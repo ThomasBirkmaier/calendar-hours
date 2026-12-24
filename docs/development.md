@@ -3,7 +3,7 @@
 ## Set up
 
 Needs Xcode in the version of `.xcode-version`. On Linux, the Swift toolchain in the version of
-`.swift-version` is enough for `Packages/HoursCore`; the gate leaves out the other packages there.
+`.swift-version` is enough for `Packages/HoursCore`.
 
 ```sh
 tools/install.sh   # the pinned tools, into .tools/, and the Git hooks
