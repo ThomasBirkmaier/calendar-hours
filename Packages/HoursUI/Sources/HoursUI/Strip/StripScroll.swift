@@ -14,6 +14,8 @@ final class StripScroll {
     static let width = middle + middle
     /// Where it rests, further away from its ends than anybody goes without a rest.
     private static let middle = 500_000.0
+    /// Further than any hand moves it between two frames.
+    private static let leap = 100_000.0
     /// How late the scroll view can report that it moves.
     private static let delay = Duration.milliseconds(100)
 
@@ -71,8 +73,12 @@ final class StripScroll {
 
     /// Follows the offset of the scroll view.
     func move(to next: Double) {
+        // When the scroll view goes to its middle, this is a new start for a hand that already
+        // holds the strip, and not a way of it.
+        let isHeld = isTouched || isRunning
+        let isNewStart = isHeld && abs(next - offset) > Self.leap
         offset = next
-        session.scroll(.moved(next))
+        session.scroll(isNewStart ? .touched(next) : .moved(next))
     }
 
     /// Follows the phases of the scroll view.

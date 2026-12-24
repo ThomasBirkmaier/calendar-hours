@@ -34,6 +34,17 @@ struct StripScrollTests {
         #expect(wheel.offset == StripScroll.width / 2)
     }
 
+    @Test
+    func `a finger that comes before the scroll view is in the middle moves no weeks by that`() {
+        let early = Hand(on: test, obeys: false)
+        early.scroll.follow(.lands(delay: 0))
+        early.obey()
+        #expect(test.week == start)
+        early.flick(-112, momentum: 0)
+        test.rest()
+        #expect(test.week == start - 2)
+    }
+
     @Test(arguments: [-400.0, -31, 17, 250], [-900.0, 0, 640])
     func `a flick rests on a whole week`(way: Double, momentum: Double) {
         hand.flick(way, momentum: momentum)

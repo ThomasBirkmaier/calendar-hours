@@ -124,7 +124,7 @@ final class Hand {
     }
 
     /// Goes where the scroll view was told to go, if it was.
-    private func obey() {
+    func obey() {
         if let goal = scroll.position.x { move(to: goal) }
     }
 
