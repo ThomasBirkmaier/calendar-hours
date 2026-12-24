@@ -4,21 +4,32 @@ import SwiftUI
 
 @testable import HoursUI
 
-/// Marks that were painted on white, and what can be seen of them.
+/// Something that was painted, and what can be seen of it.
 @MainActor
 struct Drawing {
     private static let side = 100
 
     private let pixels: [UInt8]
 
-    /// Paints marks on an area of 100 by 100 points in the colours for a light background.
-    init(_ marks: [Mark]) {
+    /// Paints marks, and the glass in front of them, on an area of 100 by 100 points in the colours
+    /// for a light background.
+    init(_ marks: [Mark], _ runner: Runner? = nil, names: [Mark] = [], isGlass: Bool = true) {
+        let palette = TonePalette(.light, .standard)
         let canvas = Canvas { context, _ in
-            MarkPainter(palette: TonePalette(.light)).paint(marks, in: context)
+            MarkPainter(palette: palette).paint(marks, in: context)
+            if let runner {
+                RunnerPainter(palette: palette, isGlass: isGlass).paint(runner, names, in: context)
+            }
         }
-        let view = canvas.frame(width: Double(Self.side), height: Double(Self.side))
+        self.init(of: canvas, on: .white)
+    }
+
+    /// Paints a view on an area of 100 by 100 points.
+    init(of content: some View, on ground: Color) {
+        let edge = Double(Self.side)
+        let view = content.frame(width: edge, height: edge, alignment: .topLeading)
         var bytes = [UInt8](repeating: 255, count: Self.side * Self.side)
-        ImageRenderer(content: view.background(.white))
+        ImageRenderer(content: view.background(ground))
             .render { size, paint in
                 bytes.withUnsafeMutableBytes { buffer in
                     let context = unsafe CGContext(

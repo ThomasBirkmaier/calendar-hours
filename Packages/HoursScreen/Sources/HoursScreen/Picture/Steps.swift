@@ -1,24 +1,41 @@
-/// A line through values that stand one step apart, each lower than the one before.
+/// A line through values at places, both in the order in which the places grow and the values fall.
 ///
 /// Beyond its ends the line goes straight on.
 struct Steps: Hashable {
-    private let values: [Double]
-
-    /// Creates the line through at least two values.
-    init(_ values: [Double]) {
-        self.values = values
+    /// A value and where it lies.
+    struct Point: Hashable {
+        let place: Double
+        let value: Double
     }
 
-    /// Returns the value at a place, where 0 is the first value and 1 the second one.
+    private let points: [Point]
+
+    /// Creates the line through at least two values.
+    init(_ points: [Point]) {
+        self.points = points
+    }
+
+    /// Returns the value at a place.
     func value(at place: Double) -> Double {
-        let index = min(max(Int(place), 0), values.dropFirst().count - 1)
-        return values[index].mixed(with: values[index + 1], place - Double(index))
+        let (start, end) = ends { $0.place < place }
+        return start.value.mixed(
+            with: end.value,
+            (place - start.place) / (end.place - start.place),
+        )
     }
 
     /// Returns the place of a value.
     func place(of value: Double) -> Double {
-        let index = values.dropFirst().dropLast().count { $0 > value }
-        let way = values[index + 1] - values[index]
-        return Double(index) + (value - values[index]) / way
+        let (start, end) = ends { $0.value > value }
+        return start.place.mixed(
+            with: end.place,
+            (value - start.value) / (end.value - start.value),
+        )
+    }
+
+    /// Returns the two points around what lies behind some of the points.
+    private func ends(behind isPassed: (Point) -> Bool) -> (Point, Point) {
+        let index = points.dropFirst().dropLast().count(where: isPassed)
+        return (points[index], points[index + 1])
     }
 }

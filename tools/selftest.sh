@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Proves that the checks work: each one refuses a tree with one mistake, for the right reason. That
 # they accept the project as it is, the gate itself shows.
+# Usage: tools/selftest.sh [<part>/<parts>], such as 1/2 for every second case
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
 
@@ -8,10 +9,15 @@ export SOURCE=Packages/HoursCore/Sources/HoursCore/Seed.swift
 export TEST=Packages/HoursCore/Tests/HoursCoreTests/SeedTests.swift
 export MANIFEST=Packages/HoursCore/Package.swift
 PARALLEL=4
+[[ "${1:-1/1}" =~ ^([1-9])/([1-9])$ && "${BASH_REMATCH[1]}" -le "${BASH_REMATCH[2]}" ]] ||
+  fail "\"$1\" is no part such as 1/2"
+part="${BASH_REMATCH[1]}"
+parts="${BASH_REMATCH[2]}"
 # Xcode names a file in the temporary folder of a Mac by another path than the tools that read its log.
 work="$(mktemp -d "${TOOLS_STORE}/selftest.XXXXXX")"
 trap 'rm -rf "${work}"' EXIT
 count=0
+started=0
 
 # Commits what is staged.
 # Usage: save <message> [option of git …]
@@ -38,6 +44,17 @@ judge() {
   fi
 }
 
+# Leaves one small package. It proves a check that builds as well as all packages do, whose builds take
+# longer with every feature.
+leave_small_package() {
+  find Packages -mindepth 1 -maxdepth 1 ! -name HoursCore -exec rm -r {} +
+  rm -r Packages/HoursCore/Sources/HoursCore Packages/HoursCore/Tests/HoursCoreTests
+  append Packages/HoursCore/Sources/HoursCore/Core.swift 'public func core() -> Int { 1 }'
+  append Packages/HoursCore/Tests/HoursCoreTests/CoreTests.swift 'import HoursCore
+import Testing
+@Test func number() { #expect(core() == 1) }'
+}
+
 # Changes a copy of the project with the command that follows the reason, then runs a check on it.
 # The hooks and the gate itself are those of the copy, and a commit, a merge or a push calls its hook.
 run_case() {
@@ -46,12 +63,14 @@ run_case() {
   printf '✗ %s: the case "%s" did not finish\n' "${check}" "${label}" >"${case}.bad"
   cp -R "${work}/project" "${case}"
   cd "${case}"
+  if [[ "${check}" =~ ^(packages|unused-code|gate\ packages)$ ]]; then leave_small_package; fi
   "$@"
   case "${check}" in
     commit-msg) set -- .githooks/commit-msg seed.txt ;;
     merge) set -- git -c core.hooksPath=.githooks merge --no-edit seed ;;
     pre-commit) set -- save "test: seed" -c core.hooksPath=.githooks ;;
     pre-push) set -- git -c core.hooksPath=.githooks push origin ;;
+    evidence) set -- "${TOOLS_DIR}/evidence.sh" ;;
     release*)
       read -ra words <<<"${check}"
       words[0]="${TOOLS_DIR}/release.sh"
@@ -65,10 +84,13 @@ run_case() {
   rm -rf "${case}"
 }
 
-# Starts a case in the background as soon as fewer than PARALLEL cases run.
+# Starts a case in the background as soon as fewer than PARALLEL cases run. A case of another part
+# only counts.
 start_case() {
   local running
   count=$((count + 1))
+  [[ $((count % parts + 1)) -eq "${part}" ]] || return 0
+  started=$((started + 1))
   running="$(jobs -rp | wc -l)"
   while [[ "${running}" -ge "${PARALLEL}" ]]; do
     sleep 0.1
@@ -140,4 +162,4 @@ wait
 find "${work}" -maxdepth 1 -name '*.good' -print0 | sort -z | xargs -0 cat
 find "${work}" -maxdepth 1 -name '*.bad' -print0 | sort -z | xargs -0 -r cat
 good="$(find "${work}" -maxdepth 1 -name '*.good' | wc -l | tr -d ' ')"
-[[ "${good}" -eq "${count}" ]] || fail "only ${good} of ${count} cases went as expected"
+[[ "${good}" -eq "${started}" ]] || fail "only ${good} of ${started} cases went as expected"

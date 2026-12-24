@@ -1,14 +1,25 @@
-import HoursScreen
 import SwiftUI
 import Testing
 
+@testable import HoursScreen
 @testable import HoursUI
 
 @Suite("The colours")
 struct TonePaletteTests {
-    /// What the guidelines for accessible content ask of a text and of anything else that means
-    /// something.
-    private static let least = [Tone.ink: 4.5, .soft: 4.5, .today: 3, .site: 3, .home: 3]
+    /// What the guidelines for accessible content ask of a text and of all that has a meaning.
+    ///
+    /// The fine lines only divide, and nothing is written with the sheet below the glass.
+    private static let least = [
+        (Tone.ink, 4.5), (.soft, 4.5), (.now, 4.5), (.site, 3), (.siteAway, 3), (.home, 3),
+        (.homeAway, 3),
+    ]
+    /// What the colours for more contrast reach instead.
+    ///
+    /// The red of now stays, because a darker one would look like a grey.
+    private static let more = [
+        (Tone.ink, 5.0), (.soft, 5), (.now, 4.5), (.site, 5), (.siteAway, 5), (.home, 5),
+        (.homeAway, 5),
+    ]
 
     /// Returns how much light a colour gives, from 0 to 1.
     private static func light(of color: Color) -> Double {
@@ -17,11 +28,58 @@ struct TonePaletteTests {
             + 0.072 * Double(parts.linearBlue)
     }
 
-    @Test(arguments: [ColorScheme.light, .dark], Tone.allCases)
-    func `every colour stands out from the background`(scheme: ColorScheme, tone: Tone) throws {
-        let light = Self.light(of: TonePalette(scheme).color(of: tone))
-        let background = scheme == .dark ? 0.0 : 1
-        let contrast = (max(light, background) + 0.05) / (min(light, background) + 0.05)
-        #expect(contrast >= (try #require(Self.least[tone])))
+    /// Returns how much a colour stands out from the background, from 1 to 21.
+    private static func contrast(of color: Color, on palette: TonePalette) -> Double {
+        let light = light(of: color)
+        let background = Self.light(of: palette.ground)
+        return (max(light, background) + 0.05) / (min(light, background) + 0.05)
+    }
+
+    @Test(arguments: [ColorScheme.light, .dark], least)
+    func `every colour stands out from the background`(scheme: ColorScheme, least: (Tone, Double)) {
+        let palette = TonePalette(scheme, .standard)
+        #expect(Self.contrast(of: palette.color(of: least.0), on: palette) >= least.1)
+    }
+
+    @Test(arguments: [ColorScheme.light, .dark], more)
+    func `every colour stands out further when a person asks for more contrast`(
+        scheme: ColorScheme,
+        more: (Tone, Double),
+    ) {
+        let palette = TonePalette(scheme, .increased)
+        #expect(Self.contrast(of: palette.color(of: more.0), on: palette) >= more.1)
+    }
+
+    @Test(arguments: Tone.allCases, [ColorSchemeContrast.standard, .increased])
+    func `every tone but the open one has a colour`(tone: Tone, contrast: ColorSchemeContrast) {
+        let colors = [ColorScheme.light, .dark].map { TonePalette($0, contrast).color(of: tone) }
+        #expect(colors.allSatisfy { $0 != .black } == (tone != .open))
+    }
+
+    @Test(arguments: [(ColorScheme.light, 0xFF, 0xFF), (.dark, 0x12, 0x00)])
+    func `the sheet is darker below glass, which adds light in the dark`(
+        scheme: ColorScheme,
+        plain: Int,
+        glass: Int,
+    ) {
+        let palette = TonePalette(scheme, .standard)
+        let seen = [palette, palette.belowGlass()]
+            .map { palette in
+                let color = palette.color(of: .pane).resolve(in: EnvironmentValues())
+                return Int((Double(color.red) * 255).rounded())
+            }
+        #expect(seen == [plain, glass])
+        #expect(palette.belowGlass().color(of: .ink) == palette.color(of: .ink))
+    }
+
+    @Test
+    func `a mark on its way to another tone has a colour between both`() {
+        let palette = TonePalette(.light, .standard)
+        let dot = Mark.Form.dot(
+            Mark.Dot(middle: Spot(left: 0, top: 0), radius: 1, outline: nil)
+        )
+        let color = palette.color(of: Mark(dot, .site).turned(to: .soft, 0.5))
+        let red = Double(color.resolve(in: EnvironmentValues()).red) * 255
+        #expect(abs(red - Double(0x2B + 0x62) / 2) < 1)
     }
 }

@@ -7,18 +7,37 @@ struct PictureView: View {
     let session: Session
     @Environment(\.colorScheme)
     private var scheme
+    @Environment(\.colorSchemeContrast)
+    private var contrast
+    @Environment(\.accessibilityReduceTransparency)
+    private var reducesTransparency
+
+    private var isGlass: Bool {
+        RunnerView.isGlass(reducesTransparency: reducesTransparency, contrast: contrast)
+    }
+
+    private var palette: TonePalette {
+        let plain = TonePalette(scheme, contrast)
+        return isGlass ? plain.belowGlass() : plain
+    }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: nil, paused: !session.isMoving)) { frame in
             let moment = session.moment(ofFrame: frame.date)
-            let marks = session.picture.marks(on: session.screen.scale(at: moment))
-            Canvas { context, _ in
-                let painter = MarkPainter(palette: TonePalette(scheme))
-                if let meter = session.meter {
-                    meter.measure { painter.paint(marks, in: context) }
-                } else {
-                    painter.paint(marks, in: context)
-                }
+            let scale = session.screen.scale(at: moment)
+            let marks = session.picture.marks(on: scale)
+            let runner = session.picture.runner(on: scale, isBent: isGlass)
+            MeasuredCanvas(meter: session.meter) { context in
+                MarkPainter(palette: palette).paint(marks, in: context)
+            }
+            .overlay(alignment: .topLeading) {
+                RunnerView(
+                    runner: runner,
+                    names: runner.names(among: marks),
+                    palette: palette,
+                    isGlass: isGlass,
+                    meter: session.meter,
+                )
             }
             .overlay(alignment: .topLeading) { NamesView(session: session, moment: moment) }
         }

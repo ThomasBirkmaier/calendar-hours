@@ -37,7 +37,7 @@ commits, all checks. For such a push, the branch is checked out and holds no unc
 | `packages` | the packages build without a warning, with the versions in `Package.resolved`, and pass their tests in three time zones; in each zone, every test runs and evaluates all its expectations, and the tests run every line of the functions of each package in `FULLY_COVERED` in `tools/packages/list.sh` |
 | `unused-code` | the sources of a package use every import and every declaration that is not public, tests not counted |
 | `app` | the app, its widget extension and its UI tests build for iPhone and, as the user gets it, for the Mac, without a warning and with the strict settings; the app that the user gets takes no options at its start; their files and the packages that need Apple frameworks use every import, except that of WidgetKit, and every declaration that is not public |
-| `requirements` | `spec/` and `reqseq-practices/` are free of errors and warnings, except for relations to an element that changed since |
+| `requirements` | `spec/` and `reqseq-practices/` are free of errors and warnings, except for relations to an element that changed since and evidence for an earlier version of a requirement |
 | `scripts` | every shell script passes ShellCheck, known by `.sh` or by its first line |
 | `workflows` | every workflow is valid and safe, and no action hides steps from this check |
 | `secrets` | neither the files, staged or not, nor the history with the messages of its commits and tags hold a credential |
@@ -56,8 +56,10 @@ A package that needs Apple frameworks stands in `APPLE_ONLY` in `tools/packages/
 builds it and the app; elsewhere the gate names them as skipped, and CI does not build them at all.
 
 `tools/selftest.sh` seeds one mistake for each kind of finding and expects the gate to refuse it.
-The gate of a pull request runs the tools of that pull request, so a person looks at every change to
-`tools/`, `.githooks/`, `.github/` and the configuration of the tools.
+With `1/2` or `2/2` it runs every second case. CI runs both halves side by side, and only when
+something changes that the gate is made of. The gate of a pull request runs the tools of that pull
+request, so a person looks at every change to `tools/`, `.githooks/`, `.github/` and the
+configuration of the tools.
 
 ## Tests
 
@@ -86,6 +88,27 @@ them, as they need a simulator. In `App/`:
 ```sh
 xcodebuild test -scheme CalendarHours -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+## Evidence
+
+The command runs the tests of all packages and the UI tests and writes what they show into a new file
+in `spec/evidence`. From there, ReqSeq knows which requirements are verified:
+
+```sh
+tools/evidence.sh
+.tools/bin/reqseq evidence degree --workspace spec
+```
+
+It tests a copy of the last commit, which the file names, and refuses changes that are not committed.
+A UI test that fails stands in the file as well, and then the command fails. A run that skipped a test
+or that Xcode did not finish writes no file. The UI tests run on the iPhone 17 of the simulator, or on
+the one whose name follows the command. Files of earlier runs stay as they are.
+
+Evidence is recorded once before each release, not with every change. After a change to a requirement,
+its earlier results no longer count: ReqSeq warns, the gate lets that pass, and `tools/release.sh`
+uploads nothing until a new run is in the repository. Neither of them sees that only the code has
+changed since the last run. The first file waits for the views: before they show a page, a passed test
+of it is no evidence (`architecture.md`, “Tests and evidence”).
 
 ## Start with invented calendars
 
@@ -127,10 +150,14 @@ end: `tools/release.sh --upload macOS`.
 tools/release.sh --upload
 ```
 
-It refuses a state that GitHub has not passed and runs the gate again. The number of the build is
-the count of commits on the main branch: it grows with each change, needs no memory, and tells which
-state a build holds. `App/Config/ExportOptions.plist` limits a build to the testers of the own team;
-the App Store does not take such a build. The version for users stands in
+It refuses a state that GitHub has not passed and runs the gate again. The last self-test on the main
+branch must have passed, too, even if it ran on an earlier commit. An upload is refused while a
+requirement has failed or outdated evidence. Without any evidence TestFlight still takes the build,
+while the App Store will need some.
+
+The number of the build is the count of commits on the main branch: it grows with each change, needs
+no memory, and tells which state a build holds. `App/Config/ExportOptions.plist` limits a build to the
+testers of the own team; the App Store does not take such a build. The version for users stands in
 `App/Config/Project.xcconfig`.
 
 `App/Config/Mac.entitlements` holds all rights of the app on a Mac. The script gives them to the app

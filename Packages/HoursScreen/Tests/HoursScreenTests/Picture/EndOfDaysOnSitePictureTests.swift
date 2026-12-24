@@ -6,7 +6,8 @@ import Testing
 
 /// How the days of a week leave their grid when days on site end while a rate is open.
 struct EndOfDaysOnSitePictureTests {
-    private static let rates = Period.Unit.allCases.map { Place.Open.attendance($0) }
+    /// In a year a day at home is lower than a day on site, so there the days change their height.
+    private static let rates = [Period.Unit.week, .month].map { Place.Open.attendance($0) }
 
     private var scenario = Scenario()
 
@@ -20,13 +21,15 @@ struct EndOfDaysOnSitePictureTests {
         }
     }
 
-    /// Returns the marks of the week of today on a screen.
+    /// Returns the marks of the week of today, which is read, on a screen.
     private func marks(on screen: Screen, at moment: Date) throws -> [Mark] {
         let week = Period(.week, containing: scenario.today)
+        let scale = screen.scale(at: moment)
         let picture = ColumnPicture(
             column: try #require(WeekColumn(week, scenario.facts)),
             number: Weeks.number(of: scenario.today),
-            scale: screen.scale(at: moment),
+            scale: scale,
+            nearness: Nearness(scale.pose, isOnGlass: true),
         )
         return picture.marks()
     }

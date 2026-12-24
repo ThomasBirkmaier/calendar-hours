@@ -7,10 +7,11 @@ struct RootView: View {
     private struct Surroundings: Equatable {
         let size: CGSize
         let text: Double
+        let density: Double
         let reducesMotion: Bool
 
         var room: Room {
-            Room(size: Size(width: size.width, height: size.height), text: text)
+            Room(size: Size(width: size.width, height: size.height), text: text, density: density)
         }
     }
 
@@ -20,13 +21,19 @@ struct RootView: View {
     private var size = CGSize.zero
     @ScaledMetric
     private var text = 1.0
+    @Environment(\.displayScale)
+    private var density
+    @Environment(\.colorScheme)
+    private var scheme
+    @Environment(\.colorSchemeContrast)
+    private var contrast
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
     @Environment(\.scenePhase)
     private var phase
 
     private var surroundings: Surroundings {
-        Surroundings(size: size, text: text, reducesMotion: reducesMotion)
+        Surroundings(size: size, text: text, density: density, reducesMotion: reducesMotion)
     }
 
     var body: some View {
@@ -37,6 +44,8 @@ struct RootView: View {
                 AccessView(access: session.facts.access)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(TonePalette(scheme, contrast).ground, ignoresSafeAreaEdges: .all)
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
         .onChange(of: surroundings, initial: true) { _, new in
             session.adapt(to: new.room, reducesMotion: new.reducesMotion)

@@ -1,0 +1,151 @@
+# Strip
+
+The strip of weeks fills the width of the window at the foot of the screen, from `Heights.strip` down to
+the line of the columns. Its dates and months stand below this line. `StripPicture` gives its marks in the
+order in which they are drawn, and a view only paints them. Some texts are still
+[missing there](../design.md#not-in-the-package-yet).
+
+## Three lengths of time
+
+`Place.unit` says which one the strip frames. The settings always frame a year.
+
+| | A few weeks | A month | A year |
+| --- | --- | --- | --- |
+| a week is | a column of day blocks | a narrower column | one bar: on site filled below, home as an outline on it |
+| what moves | the strip under a fixed cursor | the same | the cursor over a strip that stands still |
+| full tone | only in the glass | in the glass; the other weeks of the month nearly so | only the week at the hairline |
+| frame | none, the glass is enough | around all weeks of the month, down around its name | around the whole year |
+| below the line | the date of each Monday, then months | hours of the weeks in the frame, then months | hours of each month above its name |
+
+With the days on site open, the columns open out into a grid, one row for each weekday and one column for
+each week, see [Month, year and days on site](periods.md).
+
+- A day on site is a filled block, a day at home an outline, and its height is the hours. The days on site
+  lie at the foot of the column and those at home on top of them, so their share is seen. Among both,
+  later days lie below earlier ones, as in the grid.
+- The target is a level line over each week, with an upright step where it changes. Where it crosses a
+  day, a small space around it stays free. A target of no hours lies on the line of the columns, and
+  without a target there is no line.
+- A day off has no block. It is seen as a lower target, and as a dot in the grid.
+- The strip fades out at both edges of the screen, because it goes on there. A year does not fade.
+- Small lines hang from the line of the columns: one for each week, shorter ones for the days, long ones
+  between two months. They are in `edge`.
+- The long line of a month stands before the week of its first Thursday. The frame holds all weeks that
+  touch the month, so its side can stand one week further out. Then the long line stays, inside the frame.
+  It goes only where a side of the frame takes its place.
+
+## Labels below the line
+
+All of them have 13 points for every size of text, because their room does not grow. The first foot is 20
+below the line of the columns and the second one 39, in a year 38.
+
+| Label | Place | Weight and tone |
+| --- | --- | --- |
+| date of the Monday, "12", or "28 Sep" when it lies in the month before | first foot, centred below the week | medium, `soft` |
+| the same for the week that is read | in the glass | semibold, `ink` |
+| the same for the present week when it is not read | first foot | semibold, `now` as soon as it is clear of the glass, before that `ink` |
+| hours of a week in the frame of an open month, each with only its days in this month | first foot, in place of the date | semibold, `ink` |
+| hours of a week with one calendar on the strip | first foot, in place of the date | medium, `soft`; semibold, `ink` for the week that is read |
+| hours of a month in a year, as a whole number, or "–" | first foot, centred over the name | medium, `soft`; semibold, `ink` for the month that is read |
+| days on site of a month in a year, "59" | the same place | the same |
+| name of a month | second foot, 8 behind the long line at its start; in a year centred | medium, `soft`; semibold, `ink` for the month that is read |
+
+- No figure of hours is ever red. Where hours stand in place of the date, the present week has a tick
+  instead: as wide as `Design.Line.now` and 6 long, hanging from the line of the columns. It is there
+  while another week is read, from the middle of the way to a month to the middle of the way to a year. It
+  switches like all that is red and is never pale.
+- The name of a month stands in full where it fits, otherwise with three letters, otherwise not at all. It
+  changes over in 0.24 s. While its month begins beyond the left edge, it stays 12 from this edge.
+- In a year on a narrow screen a month has one letter.
+- The dates go in the first half of the way to a month, the hours of its weeks come in the second half.
+- A date is never cut into two tones by the edge of the glass: it ends at `Runner.labelBox` or is clear of
+  the glass.
+
+## Runner
+
+The runner is a clear piece of glass over the week that is read. It stands in the middle of the window, in
+a year over the week of the cursor. `Runner` gives its box, its corners and all that is seen in it.
+
+The glass of the system is no lens for the strip. Only a stripe in its middle stays straight; towards the
+rims it mirrors the picture and tears figures and fine lines. So the app draws the weeks itself, above the
+glass. The layers from below:
+
+1. **Strip.** A `Canvas` paints `StripPicture.marks(on:)`. Its last mark is the sheet below the glass in
+   `paneBelowGlass`, so nothing of the grey strip is seen through the glass.
+2. **Contour and shadow.** The view draws them around `Runner.box`, because the glass of the system shows
+   neither on a plain ground. The contour is a hairline in `contour` just outside the box. There are two
+   shadows below it: the form 1 lower with a Gaussian blur of 1 in `depth`, and the form made 11 smaller
+   on each side, 9 lower, with a blur of 10 in `shadow`. All of this lies outside the form only, so the
+   sheet stays clean.
+3. **Glass of the system** on `Runner.rest`, because it grows by itself under a finger:
+
+   ```swift
+   Color.white.opacity(0.001)
+       .frame(width: runner.rest.width, height: runner.rest.height)
+       .glassEffect(
+           .clear.interactive(),
+           in: .rect(cornerRadius: runner.radius, style: .circular)
+       )
+       .allowsHitTesting(false)
+   ```
+
+   On `Color.clear` it never answers a finger. Without `allowsHitTesting(false)` it takes the touch away
+   from the strip. It has no tint.
+4. **Weeks.** A second `Canvas` paints `Runner.marks` in a layer of their own, clipped to the box and its
+   corners. The layer is needed because `open` marks must take away weeks only, not the glass.
+5. **Dates.** `Runner.labels`, clipped to `Runner.labelBox`. The names of the months lie above the glass
+   as well: at rest they are 3.5 clear of it, but under a finger it grows over them by about as much. The
+   strip paints them everywhere, but its sheet covers them within the glass. There the second `Canvas`
+   paints them once more, clipped to the box and its corners.
+6. **Cursor.** `Runner.cursor`, not clipped, because its head reaches above the glass.
+
+- Sheet, contour, shadow, glass and clip have the same `RoundedRectangle`, with `style: .circular`.
+- A block turns from grey to ink exactly at the edge of the glass.
+- The rims bend the outlines of the weeks a little, as a thick edge does. The package has done this
+  already: the view paints finished outlines. The outer edge is bent and the line of a day at home lies
+  just inside it, so days on site and at home end at the same place. No text is bent, and nothing below
+  the line of the columns.
+- Under a finger the glass swells by `Design.Runner.swell`. As far as `box` has grown over `rest`, one
+  more shadow comes: the form made 10 smaller on each side, 16 lower, with a blur of 15 in `shadow`. An
+  inner shade in `depth` with a blur of 7 comes with it. The light under the finger is that of the system.
+  Where glass is drawn by hand, it is `glow` with a radius of 74 around the finger.
+- With Reduce Transparency or Increase Contrast, layers 2 and 3 are left out. The sheet is `pane` with a
+  border of 1 in `soft`, which lies above the weeks and below the cursor. The view asks for
+  `runner(on:isBent:)` without bend.
+- The runner never leaves the screen, also when it has grown under a finger. Near the edge it gets
+  narrower on both sides, so the hairline stays in its middle. Then `rest` gets narrower under the finger,
+  and the glass of the system fills `box` again as it grows. On the way to a year and back the runner goes
+  straight to its place.
+
+## Cursor
+
+A hairline runs down the middle of the glass from the top of the strip, with a small triangle as its head
+and a ring on the target. It is `now` in the present week and `ink` elsewhere. The colour switches when
+the present week comes under it.
+
+- It ends in the ring, whose inside is open. The weeks in the glass keep some distance from both. This gap
+  is part of `Runner.marks` and only takes away weeks; it is never painted over the glass.
+- Without a target or with a missing calendar the hairline is short and has no ring.
+- With the days on site open, only the head is left, because dates stand below it.
+- In a year a small end of the hairline below the line of the columns shows the week.
+
+## Hand
+
+| Hand | What happens |
+| --- | --- |
+| drag | the strip follows the finger; the figures follow the week under the cursor in every frame |
+| flick | it runs on and comes to rest on a whole week, further away for a faster finger |
+| touch while it runs | it stops there; this is no tap |
+| tap on a week | the strip goes to this week |
+| tap on a day of the grid | the hours of its week open; in a year the strip only goes to this week |
+| drag in a year | the strip stands still and the cursor follows the finger |
+| two fingers | the zoom follows them; when they leave, the nearest of the three lengths of time is framed |
+
+- What is open stays open for the new length of time: hours, days on site, list or one calendar.
+- Each week holds the cursor for a short moment, as a dial does. The strip is seen at
+  `week − depth · sin(2π · week) / 2π`. The depth is 0.5 for a few weeks and 0 once a week is as narrow as
+  0.8 of its width in a month. It is divided by 1 + speed / 14, in weeks per second.
+- A way to a far week is one glide of `Design.Movement.weekFromAfar`, not a run through all weeks.
+- While the settings are open, a hand on the strip goes first: what a changed setting shows there ends.
+- The hand touches the strip from its top to the foot of the months. `Screen` decides what a touch means,
+  and [Architecture](../architecture.md) says how touches reach it.

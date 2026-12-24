@@ -5,12 +5,15 @@ import HoursCore
 /// At rest it follows from the place where the person is; on the way it lies between two of them.
 public struct Pose: Hashable, Sendable {
     /// The zooms at which the strip rests: a few weeks, a quarter and a year.
-    static let zooms = 0.0...2
+    ///
+    /// They lie as far from one another as the widths of a week do on a phone, as powers. So the
+    /// way to a year goes evenly through the quarter.
+    static let zooms = 0.0...5
     static let quarter = 1.0
 
     /// The week under the cursor; a whole number is the middle of a week.
     public internal(set) var week = 0.0
-    /// How much of the time the strip shows: 0 for a few weeks, 1 for a quarter, 2 for a year.
+    /// How much of the time the strip shows: 0 for a few weeks, 1 for a quarter, 5 for a year.
     public internal(set) var zoom = 0.0
     /// How far the week is open, from 0 to 1.
     ///
@@ -33,18 +36,31 @@ public struct Pose: Hashable, Sendable {
     /// They are no whole numbers while the strip goes from one year to another.
     var firstWeek = 0.0
     var lastWeek = 0.0
+    /// The number of the month that the strip shows when it frames one.
+    var month = 0.0
+    /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
+    var grasp = 0.0
+
+    /// All weeks that touch the year.
+    var weeksOfYear: Stretch { Stretch(first: firstWeek, last: lastWeek) }
 
     /// How far a whole year has the strip for itself, from 0 to 1.
     var year: Double { zoom.part(of: Self.quarter...Self.zooms.upperBound).eased }
+
+    /// How far a single week is read and no month and no year, from 0 to 1.
+    var oneWeek: Double { 1 - zoom.part(of: Self.zooms.lowerBound...Self.quarter).eased }
+
+    /// How far a month is read, from 0 to 1.
+    var oneMonth: Double { (1 - oneWeek) * (1 - year) }
 
     /// The number of the week under the cursor.
     var nearestWeek: Int { Int(week.rounded()) }
 
     /// The length of the period that the strip frames at the nearest zoom.
     var unit: Period.Unit {
-        switch zoom.rounded() {
-        case ..<Self.quarter: .week
-        case Self.quarter: .month
+        switch zoom {
+        case ..<Self.quarter.half: .week
+        case ..<(Self.quarter + Self.zooms.upperBound).half: .month
         default: .year
         }
     }
@@ -54,6 +70,7 @@ extension Pose {
     /// Creates the pose in which the picture comes to rest at a place.
     init(at place: Place) {
         week = Double(Weeks.number(of: place.day))
+        month = Double(Months.number(of: place.day.month))
         zoom =
             switch place.unit {
             case .week: Self.zooms.lowerBound
@@ -90,11 +107,13 @@ extension Pose {
         case hours
         case firstWeek
         case lastWeek
+        case month
+        case grasp
 
         /// The numbers that say which year the strip shows.
         static let year = [Self.firstWeek, .lastWeek]
         /// The numbers that say where in time the strip is.
-        static let time = [.week] + year
+        static let time = [.week, .month] + year
 
         /// Where the number lies in a pose.
         var path: WritableKeyPath<Pose, Double> {
@@ -108,6 +127,8 @@ extension Pose {
             case .hours: \.hours
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek
+            case .month: \.month
+            case .grasp: \.grasp
             }
         }
     }

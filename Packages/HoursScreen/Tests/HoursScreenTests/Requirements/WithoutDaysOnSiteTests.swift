@@ -86,18 +86,19 @@ struct WithoutDaysOnSiteTests {
         screen.follow(scenario.facts, at: rest)
         let week = Period(.week, containing: scenario.today)
         let column = try #require(WeekColumn(week, scenario.facts))
-        let picture = StripPicture(
-            [Weeks.number(of: scenario.today): column],
-            today: scenario.today,
-            formats: .british,
-        )
         let end = max(screen.restsFrom(at: rest), rest).timeIntervalSince(rest)
         for seconds in stride(from: 0, through: end + frame, by: frame) {
-            let marks = picture.marks(on: screen.scale(at: rest + seconds))
-            let days = marks.filter { $0.block != nil || $0.dot != nil }
+            let scale = screen.scale(at: rest + seconds)
+            let picture = ColumnPicture(
+                column: column,
+                number: Weeks.number(of: scenario.today),
+                scale: scale,
+                nearness: Nearness(scale.pose, isOnGlass: true),
+            )
+            let days = picture.dayMarks()
             #expect(days.count == 5)
-            #expect(days.allSatisfy { $0.isOutlined && $0.tone == .home })
-            #expect(days.allSatisfy { $0.opacity == 1 })
+            #expect(days.allSatisfy { $0.isOutlined && $0.opacity == 1 })
+            #expect(Set(days.map(\.tone)).count == 1 && Set(days.map(\.blend)).count == 1)
         }
     }
 
