@@ -6,17 +6,8 @@ import HoursCore
 extension Scenario {
     /// Returns what is behind an open figure of the week, month or year of a day, by default of
     /// today.
-    func breakdown(
-        of open: Place.Open,
-        at day: Day? = nil,
-        region: String = "en_GB",
-    ) -> Breakdown? {
-        Breakdown(
-            of: open,
-            at: day ?? today,
-            facts,
-            Formats(locale: Locale(identifier: region)),
-        )
+    func breakdown(of open: Place.Open, at day: Day? = nil) -> Breakdown? {
+        Breakdown(of: open, at: day ?? today, facts, .british)
     }
 
     /// Returns the days of the opened week of a day, by default of this week.
@@ -63,7 +54,7 @@ extension Scenario {
     }
 
     /// Returns the page of a day.
-    func page(of day: Day, region: String = "en_GB") -> DayPage {
-        DayPage(of: day, facts, Formats(locale: Locale(identifier: region)))
+    func page(of day: Day, _ formats: Formats = .british) -> DayPage {
+        DayPage(of: day, facts, formats)
     }
 }

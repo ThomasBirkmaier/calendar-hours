@@ -118,10 +118,9 @@ struct TitleChoiceTests {
     mutating func `times and dates are written as the device does`() {
         scenario.add("Commute", on: monday, at(7, 15)..<at(8))
         addHoliday("Christmas Day", Day(25, 12, 2_026))
-        let formats = Formats(locale: Locale(identifier: "en_US"))
         let texts = [TitleList.commute, .holidays]
             .flatMap { list in
-                TitlesPage(for: list, scenario.settings, scenario.facts, formats).choices.content
+                TitlesPage(for: list, scenario.settings, scenario.facts, .american).choices.content
                     ?? []
             }
             .compactMap(\.evidence?.text)

@@ -28,7 +28,7 @@ extension Scenario {
         _ form: WidgetPage.Form,
         read: Date? = nil,
         seen: Date? = nil,
-        region: String = "en_GB",
+        _ formats: Formats = .british,
     ) throws -> WidgetPage {
         let time = read ?? self.time
         let schedule = WidgetSchedule(readingAt: time, clock: clock)
@@ -39,7 +39,7 @@ extension Scenario {
             form,
             at: entry,
             Facts(Reading(snapshot, settings: settings), at: moment),
-            Formats(locale: Locale(identifier: region)),
+            formats,
         )
     }
 }

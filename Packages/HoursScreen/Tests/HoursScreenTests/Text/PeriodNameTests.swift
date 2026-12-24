@@ -11,7 +11,7 @@ struct PeriodNameTests {
         PeriodName(
             Period(unit, containing: day),
             today: today,
-            format: DateFormat(locale: Locale(identifier: "en_GB")),
+            format: Formats.british.dates,
         )
     }
 

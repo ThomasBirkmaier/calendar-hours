@@ -9,8 +9,8 @@ struct DayPageTests {
     private let monday = Day(12, 10, 2_026)
 
     /// Returns the title and the times of each event of a day.
-    private func events(on day: Day, region: String = "en_GB") -> [[String]] {
-        (scenario.page(of: day, region: region).events.content ?? []).map { [$0.title, $0.times] }
+    private func events(on day: Day, _ formats: Formats = .british) -> [[String]] {
+        (scenario.page(of: day, formats).events.content ?? []).map { [$0.title, $0.times] }
     }
 
     @Test
@@ -44,7 +44,7 @@ struct DayPageTests {
     mutating func `[SR-475354f2ee89/AK-njpk] times stand in the format of the device`() {
         scenario.add("Review", on: monday, at(13)..<at(14))
         #expect(
-            events(on: monday, region: "en_US")
+            events(on: monday, .american)
                 == [["Review", "1:00\u{202F}PM – 2:00\u{202F}PM"]]
         )
     }
@@ -52,6 +52,6 @@ struct DayPageTests {
     @Test
     mutating func `[SR-9fb78da611a2/AK-y1q3] a title stays as the calendar holds it`() {
         scenario.add("Projektarbeit", on: monday, at(8)..<at(12))
-        #expect(events(on: monday, region: "de_DE").first?.first == "Projektarbeit")
+        #expect(events(on: monday, .german).first?.first == "Projektarbeit")
     }
 }

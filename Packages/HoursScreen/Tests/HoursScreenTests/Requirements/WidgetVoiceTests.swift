@@ -23,7 +23,7 @@ struct WidgetVoiceTests {
     @Test
     func `[SR-9fb78da611a2/AK-y9tm] on a German device every text is in English`() throws {
         let seen = scenario.time(on: scenario.today.advanced(by: 1), at(8))
-        let widget = try scenario.widget(.medium, seen: seen, region: "de_DE")
+        let widget = try scenario.widget(.medium, seen: seen, .german)
         #expect(widget.rows.map(\.name.title) == ["This week", "October", "2026"])
         #expect(widget.rows.first?.hours.actual == .known("37,5"))
         #expect(widget.age?.text == "As of Wed, 12:00")

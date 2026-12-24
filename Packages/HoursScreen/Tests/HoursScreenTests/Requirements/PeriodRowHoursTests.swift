@@ -58,7 +58,7 @@ struct PeriodRowHoursTests {
     mutating func `[SR-83fc4a84af21/AK-ds7f] [SR-475354f2ee89/AK-x64k] a year shows its hours`() {
         let days = Period(.year, containing: newYear).days.filter(\.weekday.isWorkingDay)
         scenario.addWork(lasting: at(10), on: days.prefix(170))
-        let year = scenario.row(.year, region: "en_US")
+        let year = scenario.row(.year, .american)
         #expect(days.count == 261 && year.name.title == "2027")
         #expect(year.hours.actual == .known("1,700") && year.hours.target == .known("2,088"))
     }

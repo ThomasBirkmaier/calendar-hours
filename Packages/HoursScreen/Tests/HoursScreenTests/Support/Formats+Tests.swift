@@ -5,4 +5,8 @@ import Foundation
 extension Formats {
     /// The formats of most tests, with a point in a number and the day before the month.
     static let british = Self(locale: Locale(identifier: "en_GB"))
+    /// The formats of the United States, with the month before the day and twelve hours in a clock.
+    static let american = Self(locale: Locale(identifier: "en_US"))
+    /// The formats of Germany, with a comma in a number.
+    static let german = Self(locale: Locale(identifier: "de_DE"))
 }

@@ -8,8 +8,8 @@ struct EventTextTests {
     private let monday = Day(12, 10, 2_026)
 
     /// Returns the texts of all events of a day.
-    private func events(on day: Day, region: String = "en_GB") -> [EventText] {
-        scenario.page(of: day, region: region).events.content ?? []
+    private func events(on day: Day, _ formats: Formats = .british) -> [EventText] {
+        scenario.page(of: day, formats).events.content ?? []
     }
 
     @Test

@@ -126,8 +126,7 @@ struct SettingsPageTests {
     func `the numbers are written as the device does`() throws {
         var scenario = scenario
         try scenario.setTarget(38, 30)
-        let formats = Formats(locale: Locale(identifier: "de_DE"))
-        let page = SettingsPage(scenario.shown, nil, scenario.facts, formats)
+        let page = SettingsPage(scenario.shown, nil, scenario.facts, .german)
         #expect(page.sentences[5].written == "[38,5\u{202F}h] a week")
     }
 }

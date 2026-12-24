@@ -47,7 +47,7 @@ struct WeekHoursTests {
     @Test
     mutating func `[SR-475354f2ee89/AK-ztkf] a number has the format of the region`() {
         addWork(22, 30)
-        #expect(scenario.week(of: monday, region: "de_DE").hours.actual == .known("22,5"))
+        #expect(scenario.week(of: monday, .german).hours.actual == .known("22,5"))
     }
 
     @Test
