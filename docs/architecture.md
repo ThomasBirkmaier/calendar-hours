@@ -1,7 +1,8 @@
 # Architecture
 
 Calendar Hours reads the calendars of an iPhone or a Mac. It shows the worked hours against a weekly
-target and the share of days on site, for each week, month and year, in one screen and in widgets.
+target and, for somebody who wants to know it, the share of days on site, for each week, month and
+year, in one screen and in widgets.
 
 It changes no calendar, has no server and holds no code of third parties. Requirements are in `spec/`,
 terms in `glossary.md`, the gate in `development.md`.
@@ -58,7 +59,8 @@ flowchart LR
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
-4. `Screen` is a value with the whole state of the screen. Only steps and touches change it.
+4. `Screen` is a value with the whole state of the screen. Only steps and touches change it, and new
+   facts that begin or end the use of days on site.
 5. `HomePage` holds every text of the screen, `StripPicture` every mark. The page is made from the
    reading, the settings with what `SettingsMemory` remembers, the screen and the moment, the marks
    from the reading, the screen and the moment. No text and no sum is kept.
@@ -69,8 +71,8 @@ less than 0.1 ms. So no cache of sums or texts exists that could disagree with t
 ## Where the person is
 
 There is one screen. `Place` is an anchor day, one enum for what is open, the day whose events are on
-show, and whether the rules lie above it. Week, month and year are the periods around the anchor day,
-so they always agree.
+show, whether the rules lie above it, and whether days on site are counted. Week, month and year are
+the periods around the anchor day, so they always agree.
 
 - When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
   A day that is tapped shows its events and moves the anchor only to its week.
@@ -81,6 +83,9 @@ so they always agree.
 - An open year stays on show in all weeks that touch it. From an open month, a tap on a week that it
   shares with another one can lead into that one.
 - A month or a year is framed as all weeks that touch it, so none of its days is missing.
+- Without days on site, neither a rate nor the remaining days nor the goal can be open. When they end
+  while a rate is open, the hours of the same month or year are, and in a week nothing. So the strip
+  frames the same period, and the hours take the room with the movement that every other change has.
 - Midnight changes only `today`. On another day than that of the last use, the app starts anew in the
   current week.
 
@@ -92,6 +97,11 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 
 - A figure and a day carry their `Step`, a choice its `SettingsChange`, and any other words a `Tap`.
   Whoever shows them hands it on and decides nothing.
+- Days on site are optional. `SettingsDocument.daysOnSite` is the only place that says whether they are
+  used: as long as at least one title is a commute title. Without them no `DayRecord` has an
+  attendance, and a page has no `OnSiteFigures`, its one part with the rate, the split and the goal.
+  `Facts` take it from the reading, so it changes with the figures, and before the first one from the
+  settings, so nothing comes and goes at the start.
 - `OpenState` says what is open or still seen while it closes. What nobody has asked for is nil, and
   a figure knows whether what it is made of is open.
 - Each text has its sentence for VoiceOver beside it, and `SpokenHome` puts the figures in order.
@@ -115,15 +125,18 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 4. **A figure that is no longer true is cut, never faded.** Someone still reads a figure that fades.
 5. **One change, one frame.** After a change of a setting, every value and every mark changes in the
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
-6. **A reading is replaced as a whole**, never in parts, and never moves the place or the strip.
+6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
+   it no longer knows: the events of a calendar that has got a role, and everything about days on
+   site without a commute title.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 
 ## Movement
 
-`Motion` holds eight numbers: the week under the cursor, the zoom from week to year, the opening of
-the week, the share, the settings, the hours that fill the height of the strip, and the first and the
-last week of the year. Each is a `Track`: at rest, held by a finger, or on its way.
+`Motion` holds nine numbers: the week under the cursor, the zoom from week to year, the opening of
+the week, the share, the room that days on site have beside the hours, the settings, the hours that
+fill the height of the strip, and the first and the last week of the year. Each is a `Track`: at rest,
+held by a finger, or on its way.
 A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
 takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
 clock is set back.
