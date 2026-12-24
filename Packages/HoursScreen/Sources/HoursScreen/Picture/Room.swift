@@ -20,7 +20,7 @@ public struct Room: Hashable, Sendable {
     private let spare: Double
 
     /// The width of a week while the strip shows a few weeks.
-    var week: Double { Design.Strip.week.value(at: size.width.part(of: Design.Strip.screens)) }
+    var week: Double { Design.Strip.week(on: size.width) }
 
     /// Whether the picture fits with text of this size.
     ///
@@ -42,7 +42,10 @@ public struct Room: Hashable, Sendable {
         // On a whole point, so that the columns stand sharp on every screen.
         base = (size.height - foot).rounded()
         let strip = base - Design.Rest.strip.value(at: growth)
-        let figure = Self.figure(size, text: text)
+        let figure = min(
+            Design.Rest.figure.value(at: growth) * text,
+            Self.widestFigure(in: size.width, text: text),
+        )
         spare = strip - Design.Rest.texts * text - figure * Design.Rest.digit
         // In a very tall window the strip takes the rest.
         let most = Design.Rest.mostAir
@@ -51,15 +54,14 @@ public struct Room: Hashable, Sendable {
         rest = Heights(above: strip - max(spare - most, 0), figure: figure, text: text, air: air)
     }
 
-    /// Returns the size of the text of the hours: as large as the height allows, but so that they
-    /// and their target stay clear of the days on site.
-    private static func figure(_ size: Size, text: Double) -> Double {
+    /// Returns the largest size of the text of the hours with which they and their target stay
+    /// clear of the days on site.
+    private static func widestFigure(in width: Double, text: Double) -> Double {
         typealias Figure = Design.Figure
-        let most = Design.Rest.figure.value(at: size.height.part(of: Design.Rest.screens))
-        let columns = Columns(width: size.width, open: 0)
-        let target = Figure.target.value(at: size.width.part(of: Design.Strip.screens))
+        let columns = Columns(width: width, open: 0)
+        let target = Figure.target.value(at: Design.Strip.growth(width))
         let space = columns.hours + Figure.over - columns.left - target * text
-        return min(most * text, max(space, 0) / Figure.hours)
+        return max(space, 0) / Figure.hours
     }
 
     /// Returns everything as it stands at one moment.

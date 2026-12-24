@@ -38,14 +38,14 @@ public struct StripScale: Hashable, Sendable {
         self.pose = pose
         self.frame = frame
         self.pixels = pixels
-        let growth = frame.width.part(of: Strip.screens)
+        let growth = Strip.growth(frame.width)
         let left = Strip.yearLeft.value(at: growth)
             .mixed(with: Strip.daysLeft.value(at: growth), pose.share)
         let right = Strip.yearRight.value(at: growth)
             .mixed(with: Strip.daysRight.value(at: growth), pose.share)
         let weeks = pose.lastWeek - pose.firstWeek + 1
         let least = ((frame.width - left - right) / weeks).clamped(to: Strip.weekInYear)
-        let most = Strip.week.value(at: growth)
+        let most = Strip.week(on: frame.width)
         reach = least...most * Strip.widest
         widths = Steps([
             Steps.Point(place: Pose.zooms.lowerBound, value: Foundation.log(most)),
