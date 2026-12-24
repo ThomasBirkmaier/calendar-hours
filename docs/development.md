@@ -3,7 +3,7 @@
 ## Set up
 
 Needs Xcode in the version of `.xcode-version`. On Linux, the Swift toolchain in the version of
-`.swift-version` is enough for `Packages/HoursCore`.
+`.swift-version` is enough for every package that does not need Apple frameworks.
 
 ```sh
 tools/install.sh   # the pinned tools, into .tools/, and the Git hooks
@@ -27,7 +27,7 @@ commits, all checks. For such a push, the branch is checked out and holds no unc
 | `conflicts` | no file holds the marks of a conflict that nobody solved |
 | `sizes` | no text file has more than 300 lines, except those that SwiftPM, Xcode and ReqSeq write |
 | `manifests` | every package has the strict settings for all targets, and all code is Swift in `Sources/<module>/` or `Tests/<module>/` of a package |
-| `packages` | the packages build without a warning, with the versions in `Package.resolved`, and pass their tests in three time zones; in each zone, every test runs and evaluates all its expectations, and the tests run every line of the functions of `HoursCore` |
+| `packages` | the packages build without a warning, with the versions in `Package.resolved`, and pass their tests in three time zones; in each zone, every test runs and evaluates all its expectations, and the tests run every line of the functions of each package in `FULLY_COVERED` in `tools/packages/list.sh` |
 | `unused-code` | the sources of a package use every import and every declaration that is not public, tests not counted |
 | `requirements` | `spec/` and `reqseq-practices/` are free of errors and warnings, except for relations to an element that changed since |
 | `scripts` | every shell script passes ShellCheck, known by `.sh` or by its first line |
@@ -35,7 +35,8 @@ commits, all checks. For such a push, the branch is checked out and holds no unc
 | `secrets` | neither the files, staged or not, nor the history with the messages of its commits and tags hold a credential |
 
 The coverage does not measure the initial values of constants and the default values of parameters.
-`#if` is refused in tests and in `HoursCore`, because no build compiles all the code around it.
+`#if` is refused in tests and in the packages in `FULLY_COVERED`, because no build compiles all the
+code around it.
 
 A package that needs Apple frameworks stands in `APPLE_ONLY` in `tools/packages/list.sh`. Only a Mac
 builds it; elsewhere the gate names it as skipped, and CI does not build it at all.

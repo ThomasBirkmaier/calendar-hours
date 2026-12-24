@@ -5,7 +5,7 @@ set -euo pipefail
 # These packages need Apple frameworks, so only a Mac builds them. Spaces separate the names.
 export APPLE_ONLY=""
 # The tests of these packages run every line of their sources.
-export FULLY_COVERED="HoursCore"
+export FULLY_COVERED="HoursCore HoursScreen"
 
 # Prints the manifests on disk whose name matches the pattern, one per line. It does not enter the
 # hidden folders and DerivedData, where builds that run at the same time add and remove files.
