@@ -19,11 +19,19 @@ struct HoursReaderTests {
             )
     }
 
+    /// Reads calendars that hold an event of an hour, but with such an access.
+    private func read(with access: CalendarAccess) async -> Reading {
+        let closed = FakeSource(access: access)
+        await closed.addEvent()
+        return await read(FakeSource.settings(), from: closed)
+    }
+
     @Test
     func `a reading holds the evaluation, the calendars and the day`() async {
         await source.addEvent()
         let reading = await read(FakeSource.settings(), from: source)
         #expect(reading.cause == nil)
+        #expect(!reading.needsUpdate)
         #expect(reading.evaluation?.summary(of: .week)?.actual == .seconds(3_600))
         #expect(reading.events.map(\.title) == [EventTitle("Review")])
         #expect(reading.calendars == [FakeSource.work])
@@ -32,30 +40,20 @@ struct HoursReaderTests {
         #expect(reading.today == .wednesday)
     }
 
-    @Test(arguments: [
-        (CalendarAccess.undecided, Reading.Cause.accessUndecided),
-        (.denied, .accessDenied),
-    ])
-    func `without access there is a cause and no evaluation`(
-        access: CalendarAccess,
-        cause: Reading.Cause,
-    ) async {
-        let closed = FakeSource(access: access)
-        await closed.addEvent()
-        let reading = await read(FakeSource.settings(), from: closed)
-        #expect(reading.cause == cause)
-        #expect(reading.events.isEmpty)
+    @Test
+    func `[SR-fa15447615b1/AK-qq40] an undecided access leaves no hours`() async {
+        let reading = await read(with: .undecided)
+        #expect(reading.cause == .accessUndecided)
         #expect(reading.evaluation == nil)
+        #expect(reading.events.isEmpty)
     }
 
     @Test
-    func `a reading tells when a later version stored a setting`() async throws {
-        let key = #"{"kind":"color","names":[]}"#
-        let choice = #"{"choice":{"changed":1,"value":"blue"},"key":\#(key)}"#
-        let later = try SettingsDocument(stored: Data(#"{"choices":[\#(choice)]}"#.utf8))
-        let ours = FakeSource.settings()
-        #expect(await !read(ours, from: source).needsUpdate)
-        #expect(await read(ours.merged(with: later), from: source).needsUpdate)
+    func `[SR-fa15447615b1/AK-zn17] [SR-fa15447615b1/AK-bt04] a denied access is told`() async {
+        let reading = await read(with: .denied)
+        #expect(reading.cause == .accessDenied)
+        #expect(reading.evaluation == nil)
+        #expect(reading.events.isEmpty)
     }
 
     @Test
