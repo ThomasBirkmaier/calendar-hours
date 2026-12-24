@@ -14,6 +14,8 @@ public struct Reading: Sendable {
     public let assignment: CalendarAssignment
     /// What the user has set, for the calendars of the device.
     public let rules: EvaluationRules
+    /// The attendance rate that the user wants to reach in every month, or nil without a goal.
+    public let goal: OnSiteGoal?
     /// The evaluation, or nil without access.
     ///
     /// It leaves out the numbers that a missing calendar would make wrong. The hours of the other
@@ -37,6 +39,7 @@ public struct Reading: Sendable {
         self.snapshot = snapshot
         assignment = CalendarAssignment(settings, calendars: snapshot.calendars)
         rules = EvaluationRules(settings, calendars: assignment)
+        goal = settings.onSiteGoal
         evaluation =
             missingAccess == nil
             ? Evaluation(
