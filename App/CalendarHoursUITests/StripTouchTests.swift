@@ -10,9 +10,9 @@ final class StripTouchTests: XCTestCase {
     func testManyFlicks() {
         let app = InventedApp()
         for _ in 1...Self.flicks { app.strip.swipeLeft(velocity: .fast) }
-        XCTAssertNotEqual(app.year, "2027")
+        XCTAssertNotEqual(app.figure(.hoursOfYear).periodText, "2027")
         for _ in 1...Self.flicks { app.strip.swipeRight(velocity: .fast) }
-        app.press("Today")
+        app.press("today")
         XCTAssertTrue(app.frames("This week, 11 to 17 January"))
     }
 
@@ -27,9 +27,9 @@ final class StripTouchTests: XCTestCase {
     /// A swipe above the strip goes on by one week, however fast it is.
     func testSwipeAboveTheStrip() {
         let app = InventedApp()
-        app.swipeAbove(from: 0.8, to: 0.2)
+        app.go(.forward)
         XCTAssertTrue(app.frames("Week 3, 18 to 24 January"))
-        app.swipeAbove(from: 0.2, to: 0.8)
+        app.go(.back)
         XCTAssertTrue(app.frames("This week, 11 to 17 January"))
     }
 
