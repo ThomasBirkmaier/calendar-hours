@@ -1,0 +1,97 @@
+import Foundation
+import HoursCore
+import Testing
+
+@Suite("Settings that devices exchange")
+struct SettingsDocumentTests {
+    private static let earlier = Date(timeIntervalSinceReferenceDate: 0)
+    private static let later = Date(timeIntervalSinceReferenceDate: 60)
+    private static let calendar = CalendarDescription(title: "Project", account: "Cloud")
+
+    private var phone = SettingsDocument()
+    private var mac = SettingsDocument()
+
+    @Test
+    func `without a choice nothing is set`() {
+        #expect(phone.assignedCalendars.isEmpty)
+        #expect(phone.titles(in: .commute).isEmpty)
+        #expect(phone.weeklyTargets.byStartMonth.isEmpty)
+    }
+
+    @Test
+    mutating func `of two changes to the same target the later one applies`() throws {
+        try phone.setTarget(.hours(32), from: .april2027, at: Self.earlier)
+        try mac.setTarget(.hours(30), from: .april2027, at: Self.later)
+        let day = Month.april2027.first
+        #expect(phone.merged(with: mac).weeklyTargets.target(on: day) == .hours(30))
+        #expect(mac.merged(with: phone).weeklyTargets.target(on: day) == .hours(30))
+    }
+
+    @Test
+    mutating func `changes to different settings all survive`() throws {
+        phone.select(EventTitle("Commute"), in: .commute, isSelected: true, at: Self.later)
+        phone.select(EventTitle("Sick"), in: .sickness, isSelected: true, at: Self.later)
+        mac.select(EventTitle("Way home"), in: .commute, isSelected: true, at: Self.earlier)
+        mac.assign(.work, to: Self.calendar, at: Self.earlier)
+        try mac.setTarget(.hours(30), from: .april2027, at: Self.earlier)
+
+        let merged = phone.merged(with: mac)
+        #expect(merged == mac.merged(with: phone))
+        #expect(merged.titles(in: .commute) == [EventTitle("Commute"), EventTitle("Way home")])
+        #expect(merged.titles(in: .sickness) == [EventTitle("Sick")])
+        #expect(merged.assignedCalendars == [Self.calendar: .work])
+        #expect(merged.weeklyTargets.byStartMonth == [.april2027: .hours(30)])
+    }
+
+    @Test
+    mutating func `a later removal wins over an earlier choice`() throws {
+        phone.select(EventTitle("Commute"), in: .commute, isSelected: true, at: Self.earlier)
+        phone.assign(.work, to: Self.calendar, at: Self.earlier)
+        try phone.setTarget(.hours(30), from: .april2027, at: Self.earlier)
+        mac.select(EventTitle("Commute"), in: .commute, isSelected: false, at: Self.later)
+        mac.assign(nil, to: Self.calendar, at: Self.later)
+        mac.removeTarget(from: .april2027, at: Self.later)
+
+        let merged = phone.merged(with: mac)
+        #expect(merged.titles(in: .commute).isEmpty)
+        #expect(merged.assignedCalendars.isEmpty)
+        #expect(merged.weeklyTargets.byStartMonth.isEmpty)
+    }
+
+    @Test
+    mutating func `two changes from the same moment give the same result on both devices`() throws {
+        try phone.setTarget(.hours(32), from: .april2027, at: Self.earlier)
+        try mac.setTarget(.hours(30), from: .april2027, at: Self.earlier)
+        phone.assign(.work, to: Self.calendar, at: Self.earlier)
+        mac.assign(nil, to: Self.calendar, at: Self.earlier)
+        phone.select(EventTitle(""), in: .commute, isSelected: true, at: Self.earlier)
+        mac.select(EventTitle(""), in: .commute, isSelected: false, at: Self.earlier)
+        #expect(phone.merged(with: mac) == mac.merged(with: phone))
+    }
+
+    @Test
+    mutating func `a choice is later than the one it replaces although the clock is behind`() throws
+    {
+        try phone.setTarget(.hours(32), from: .april2027, at: Self.later)
+        mac = mac.merged(with: phone)
+        try mac.setTarget(.hours(30), from: .april2027, at: Self.earlier)
+        #expect(phone.merged(with: mac).weeklyTargets.byStartMonth == [.april2027: .hours(30)])
+    }
+
+    @Test(arguments: [-1, 169])
+    mutating func `a target beyond the limits is refused`(hours: Int) {
+        #expect(throws: WeeklyTargetError.outsideAllowedRange) {
+            try phone.setTarget(.hours(hours), from: .april2027, at: Self.earlier)
+        }
+        #expect(phone == SettingsDocument())
+    }
+
+    @Test
+    mutating func `a selected title is found however it is written`() {
+        phone.select(EventTitle("Hauptstraße"), in: .commute, isSelected: true, at: Self.earlier)
+        #expect(phone.isSelected(EventTitle("HAUPTSTRASSE "), in: .commute))
+        #expect(!phone.isSelected(EventTitle("HAUPTSTRASSE "), in: .sickness))
+        phone.select(EventTitle(" HAUPTSTRASSE"), in: .commute, isSelected: false, at: Self.later)
+        #expect(phone.titles(in: .commute).isEmpty)
+    }
+}
