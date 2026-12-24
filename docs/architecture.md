@@ -153,6 +153,9 @@ other. A home day that would have to pass a day on site on its way into the grid
   One list of marks serves the app, the widgets, the touches, VoiceOver and the tests.
 - A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
   form that fits is drawn.
+- `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
+  titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
+  months of an open period. A change of the settings does not yet move the strip to the week it changes.
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
   overlay of the scroll view. A frame has at most about 500 marks. The sheet and the fading edges are
   two fixed layers.
