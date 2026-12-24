@@ -1,17 +1,34 @@
+import HoursScreen
 import SwiftUI
 
-/// The weeks, everything that moves them, and the names of what is on show.
+/// The figures, the weeks below them and everything that moves both, or a list when the text is too
+/// large for them.
 struct WeeksView: View {
     /// The session whose weeks are shown.
     let session: Session
+    /// Does what a tap asks for.
+    let take: (Tap) -> Void
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color.clear.contentShape(.rect).gesture(PullGesture(report: session.drag))
-            StripView(session: session).padding(.top, session.stripTop)
-            PictureView(session: session).allowsHitTesting(false)
+        Group {
+            if session.screen.room.fits {
+                picture
+            } else {
+                ListView(session: session, take: take)
+            }
         }
+        .background { StepKeys { session.take($0) } }
+        .task(id: session.restsFrom) { await session.waitForRest() }
+    }
+
+    private var picture: some View {
+        ZStack(alignment: .topLeading) {
+            StripView(session: session)
+                .padding(.top, session.stripTop)
+                .accessibilitySortPriority(-1)
+            PictureView(session: session, take: take)
+        }
+        .accessibilityElement(children: .contain)
         .gesture(PinchGesture(report: session.pinch))
-        .overlay(alignment: .bottom) { TimeBar(session: session) }
     }
 }

@@ -38,6 +38,7 @@ struct StripView: View {
             @unknown default: break
             }
         }
+        .accessibilityAction(.escape) { session.take(.back) }
         .accessibilityIdentifier("strip")
     }
 
