@@ -1,0 +1,44 @@
+# Glossary
+
+These terms have exactly one meaning in the requirements under `spec/`. Numbers and dates stand there in the format of the region United States, times of day in the 24-hour format; the app shows them as the device does.
+
+| Term | Meaning |
+| --- | --- |
+| Actual hours | The time within a period that is covered by at least one work event, whether past or future. |
+| Attendance day | A recorded day that counts as on site for the attendance rate. The requirements state which days these are. |
+| Attendance rate | The share of attendance days in the recorded days of a period, in percent. |
+| Calendar access | The permission of the operating system for the app to read the device calendar. |
+| Calendar hours | The time within a period that is covered by at least one event of a calendar. All-day events do not count. |
+| Calendar role | What a calendar holds for the evaluation: work, vacation or holidays. A calendar has at most one calendar role. |
+| Commute event | A timed event in the work calendar for the way to or from work. |
+| Commute title | A title that the user has selected as commute time. |
+| Commute word | One of the words “commute”, “train”, “Pendeln”, “Fahrt”, “Anfahrt”, “Heimfahrt”, “Zug” and “Arbeitsweg” as a whole word, in upper or lower case. |
+| Day off | A weekday on which no work has to be done because of vacation, sickness or a non-working holiday. |
+| Device calendar | The calendars that are set up in the Calendar app on the iPhone or Mac, in the state that has reached the device. |
+| Difference | The shown actual hours minus the shown target hours of a week. |
+| Holiday | An all-day event in a holiday calendar. |
+| Holiday calendar | A calendar with the calendar role holidays. |
+| Hours summary | The actual hours and the target hours of a period side by side. |
+| Medium widget | The widget in the medium of the sizes that the operating system offers. |
+| Non-working holiday | A holiday whose title the user has selected as non-working. |
+| On-site goal | The attendance rate that the user wants to reach in every month, in whole percent. |
+| Open day | A weekday from today on that is not a recorded day. |
+| Other calendar | A calendar in the device calendar without a calendar role. |
+| Recorded day | A weekday on which a work event or a commute event starts or that is a day off. |
+| Remaining on-site days | The smallest number of further attendance days with which the attendance rate of a month, rounded to whole percent, reaches the on-site goal when all its open days have become recorded days. |
+| Role word | A whole word in the name of a calendar, in upper or lower case, that points to a calendar role: “work”, “job” or “Arbeit” to work, “vacation” or “Urlaub” to vacation, “holidays” or “Feiertage” to holidays. |
+| Setting | What the user sets in the app: calendar roles, weekly targets, commute titles, sick titles, non-working holidays and on-site goal. Each calendar, each start month and each title is a setting of its own. |
+| Sick day | A weekday on which an all-day event with a sick title in the work calendar falls. |
+| Sick title | A title that the user has selected as sickness. |
+| Start month | The month from whose first day a weekly target applies. |
+| Target hours | The hours to be worked in a period. Each weekday contributes one fifth of the weekly target that applies on that day; days off lower the target hours. |
+| Target hours up to today | The target hours of all days of a period up to and including today. |
+| Timed event | An event with a start time and an end time, so not an all-day event. |
+| Title | The title of an event in the device calendar. Titles that differ only in upper and lower case or in spaces at either end are the same title. |
+| Vacation calendar | A calendar with the calendar role vacation. “The vacation calendar” means all of them, if there are several. |
+| View | Week view, month view or year view: what the app shows for the selected week, month or year. Several views may be visible at the same time. |
+| Week | Monday 00:00 to Sunday 24:00. |
+| Weekday | A day from Monday to Friday. |
+| Weekly target | The hours that the user sets as the working time of a week without days off. |
+| Work calendar | A calendar with the calendar role work. “The work calendar” means all of them, if there are several. |
+| Work event | A timed event in the work calendar that is not a commute event. |

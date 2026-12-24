@@ -1,0 +1,24 @@
+---
+id: 642c62e1-642f-4712-b21d-81baf2dad1e5
+type: system-requirement
+status: draft
+title: Suggest what the calendars hold
+rationale: The user should only have to confirm what is already clear from the names.
+requirement-type: functional
+acceptance-criteria:
+  - key: cbq4
+    text: Given no calendar has a calendar role and the device calendar holds “Arbeit”, “Urlaub”, “Deutsche Feiertage” and “Training”, when the app is started, then it suggests work for “Arbeit”, vacation for “Urlaub”, holidays for “Deutsche Feiertage” and nothing for “Training”.
+  - key: vy2n
+    text: Given no calendar has a calendar role and the device calendar holds “Work”, “Vacation” and “US Holidays”, when the app is started, then it suggests work for “Work”, vacation for “Vacation” and holidays for “US Holidays”.
+  - key: fz7t
+    text: Given no calendar has a calendar role and the device calendar holds only “Training”, when the app is started, then it suggests no calendar role.
+  - key: ry7v
+    text: Given no calendar has a calendar role and the device calendar holds “Workouts” and “Work and vacation”, when the app is started, then it suggests nothing for both calendars.
+verification-method: test
+refines:
+  - { id: ad3a6c66-5858-42b1-b959-662d0757b02d, version: n2:3474b6956dbc7783, title: Choose my calendars with little effort }
+based-on:
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:eee0f98a3e7397e4, title: How calendars are assigned }
+---
+
+As long as no calendar has a calendar role, the system shall suggest a calendar role for each calendar whose name contains role words of only this calendar role.

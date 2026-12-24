@@ -2,25 +2,23 @@
 id: aba5a310-05e4-4243-854c-d0bae7c1d078
 type: system-requirement
 status: draft
-title: Jeden Tag mit seinem damaligen Wochensoll auswerten
-rationale: Eine Änderung des Wochensolls darf die Auswertung früherer Monate nicht nachträglich verändern.
+title: Evaluate each day with the weekly target of its time
+rationale: A change of the weekly target must not change the evaluation of earlier months afterwards.
 requirement-type: functional
 acceptance-criteria:
   - key: fsw4
-    text: Gegeben 40 h gelten ab Januar 2027 und 32 h ab März 2027, wenn die Monatsansicht für Februar 2027 mit 20 Tagen von Montag bis Freitag ohne freie Tage angezeigt wird, dann zeigt sie 160,0 h Soll.
+    text: Given 40 h apply from January 2027 and 32 h from March 2027, when the month view of February 2027 with 20 weekdays and no day off is shown, then it shows 160.0 h of target hours.
   - key: mmbr
-    text: Gegeben 40 h gelten ab Januar 2027 und 32 h ab März 2027, wenn die Woche vom 1. März 2027 ohne freie Tage angezeigt wird, dann zeigt sie 32,0 h Soll.
+    text: Given 40 h apply from January 2027 and 32 h from March 2027, when the week of 1 March 2027 without a day off is shown, then it shows 32.0 h of target hours.
   - key: bnq3
-    text: Gegeben 40 h gelten ab Januar 2027 und 30 h ab April 2027, wenn die Woche vom 29. März bis 4. April 2027 ohne freie Tage angezeigt wird, dann zeigt sie 36,0 h Soll, die Summe aus dreimal 8 h und zweimal 6 h.
+    text: Given 40 h apply from January 2027 and 30 h from April 2027, when the week from 29 March to 4 April 2027 without a day off is shown, then it shows 36.0 h of target hours, the sum of three times 8 h and two times 6 h.
   - key: ts0m
-    text: Gegeben das früheste Wochensoll sind 40 h ab Januar 2027, wenn die Woche vom 28. Dezember 2026 bis 3. Januar 2027 ohne freie Tage angezeigt wird, dann zeigt sie 8,0 h Soll, weil nur am Freitag ein Wochensoll gilt.
-  - key: fdcn
-    text: Gegeben das früheste Wochensoll gilt ab Januar 2027, wenn die Woche vom 21. bis 27. Dezember 2026 angezeigt wird, dann zeigt sie kein Soll.
+    text: Given the earliest weekly target is 40 h from January 2027, when the week from 28 December 2026 to 3 January 2027 without a day off is shown, then it shows 8.0 h of target hours, because a weekly target applies only on the Friday.
 verification-method: test
 refines:
-  - { id: 98e46c89-0e64-44ec-9b0a-36fa9418bfc0, version: n2:3f06780df378560e, title: Wochensoll kann sich ändern }
+  - { id: 98e46c89-0e64-44ec-9b0a-36fa9418bfc0, version: n2:3f06780df378560e, title: The weekly target can change }
 based-on:
-  - { id: 30dc40df-4eee-4611-b77a-1415cee6f29e, version: n2:1a458280b5682018, title: Festlegen des Wochensolls }
+  - { id: 30dc40df-4eee-4611-b77a-1415cee6f29e, version: n2:1a458280b5682018, title: How the weekly target is set }
 ---
 
-Das System muss für jeden Tag das Wochensoll verwenden, dessen Startmonat von allen Startmonaten, die nicht nach dem Monat dieses Tages liegen, der späteste ist.
+The system shall use for each day the weekly target whose start month is the latest of all start months that are not after the month of that day.

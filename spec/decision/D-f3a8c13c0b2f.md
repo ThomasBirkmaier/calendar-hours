@@ -2,10 +2,10 @@
 id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f
 type: decision
 status: draft
-title: Stundensummen weiterer Kalender
+title: Hour totals of other calendars
 ---
 
-1. Für welche Kalender zeigt die App eine Summe? Angenommen: Für jeden außer „Arbeit“, „Urlaub“ und den Feiertagskalendern, der im gewählten Zeitraum mindestens einen Termin mit Uhrzeit hat.
-2. Zählt Zeit doppelt, in der sich zwei Termine desselben Kalenders überschneiden? Angenommen: Nein, sie zählt einmal.
-3. Zeigt die App auch die Summe der Pendelzeit? Angenommen: Nein.
-4. Zeigt das Widget diese Summen? Angenommen: Nein.
+1. For which calendars does the app show a total? Assumed: For each one except the work calendar, the vacation calendar and the holiday calendars that has at least one timed event in the selected period.
+2. Does time count twice where two events of the same calendar overlap? Assumed: No, it counts once.
+3. Does the app also show the total commute time? Assumed: No.
+4. Does the widget show these totals? Assumed: No.

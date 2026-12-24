@@ -2,18 +2,21 @@
 id: 62568332-bad7-467f-827b-f0da1184faff
 type: decision
 status: draft
-title: Erkennung freier Tage
+title: How days off are recognised
 ---
 
-Entschieden:
+Decided:
 
-- Feiertage kommen aus einem Feiertagskalender.
-- Der Nutzer wählt die arbeitsfreien Feiertage einmal am Titel aus; die Auswahl gilt für alle Jahre. Die Beschreibung reicht nicht: Bei Apple fehlt sie sowohl beim Karfreitag als auch beim Rosenmontag, und Google führt den Frauentag als Feiertag in Bayern, obwohl er dort keiner ist.
-- Halbe Urlaubstage gibt es nicht.
-- Ein Krankheitstag steht nicht im Kalender „Urlaub“, sondern als Ganztagestermin im Kalender „Arbeit“ und ist an seinem Titel zu erkennen.
+- Holidays come from a holiday calendar.
+- The user selects the non-working holidays once by title; the selection applies to all years. The description is not enough: Apple gives none for Good Friday nor for Carnival Monday, and Google lists International Women's Day as a holiday in Bavaria, although it is none there.
+- There are no half days of vacation.
+- A sick day is not in the vacation calendar. It is an all-day event in the work calendar and is recognised by its title.
+- A sick day lowers the target hours like a day of vacation.
+- A weekday lowers the target hours once, even if it is a day off for several reasons.
 
-Offen:
+Open:
 
-1. Senkt ein Krankheitstag das Soll wie ein Urlaubstag? Angenommen: Ja, um ein Fünftel des Wochensolls.
-2. Woher kennt die App die Titel für Krankheit? Angenommen: Der Nutzer wählt sie aus den Titeln der Ganztagestermine im Kalender „Arbeit“ aus.
-3. Woran erkennt die App den Feiertagskalender? Angenommen: Sein Name enthält „Feiertage“, wie „Deutsche Feiertage“ von Apple und „Feiertage in Deutschland“ von Google.
+1. How does the app know the titles for sickness? Assumed: The user selects them from the titles of the all-day events in the work calendar.
+2. Which reason does the app name when a weekday is a day off for several reasons? Assumed: The holiday before the sickness and the sickness before the vacation.
+3. How exactly must a title match a sick title or a non-working holiday? Assumed: As with commute titles, completely; upper and lower case and spaces at either end make no difference.
+4. How does the user learn that the non-working holidays still have to be selected? Assumed: The app asks for them as long as a holiday calendar is chosen and no title is selected.

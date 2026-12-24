@@ -2,31 +2,31 @@
 id: 6556e959-5dde-4d85-b761-a12787a3bdfc
 type: system-requirement
 status: draft
-title: Stundensummen weiterer Kalender anzeigen
-rationale: Die anderen Kalender enthalten ebenfalls gepflegte Zeiten, etwa für Training, deren Umfang sonst nirgends sichtbar ist.
+title: Show hour totals of other calendars
+rationale: The other calendars also hold maintained times, for example for training, whose extent is visible nowhere else.
 requirement-type: functional
 acceptance-criteria:
   - key: zbfw
-    text: Gegeben im Kalender „Training“ liegen Termine am Dienstag 18:00–19:30 und am Samstag 09:00–12:00, wenn die Wochenansicht dieser Woche angezeigt wird, dann zeigt sie 4,5 h für „Training“.
+    text: Given the calendar “Training” holds events on Tuesday 18:00–19:30 and on Saturday 09:00–12:00, when the week view of this week is shown, then it shows 4.5 h for “Training”.
   - key: jvz5
-    text: Gegeben im Kalender „Training“ liegen Termine am Dienstag 18:00–19:00 und 18:30–19:30, wenn die Wochenansicht dieser Woche angezeigt wird, dann zeigt sie 1,5 h für „Training“.
+    text: Given the calendar “Training” holds events on Tuesday 18:00–19:00 and 18:30–19:30, when the week view of this week is shown, then it shows 1.5 h for “Training”.
   - key: x8nn
-    text: Gegeben in den Kalendern „Training“ und „Haushalt“ liegt am Dienstag je ein Termin von 1 h, wenn die Wochenansicht dieser Woche angezeigt wird, dann zeigt sie 1,0 h für „Training“ und 1,0 h für „Haushalt“.
+    text: Given the calendars “Training” and “Household” each hold an event of 1 h on Tuesday, when the week view of this week is shown, then it shows 1.0 h for “Training” and 1.0 h for “Household”.
   - key: xtm2
-    text: Gegeben im Kalender „Training“ liegt in der Woche nur ein Ganztagestermin, wenn die Wochenansicht dieser Woche angezeigt wird, dann zeigt sie keine Summe für „Training“.
+    text: Given the calendar “Training” holds only an all-day event in the week, when the week view of this week is shown, then it shows no total for “Training”.
   - key: khbm
-    text: Gegeben Termine liegen nur in den Kalendern „Arbeit“ und „Urlaub“ und in einem Feiertagskalender, wenn die Wochenansicht dieser Woche angezeigt wird, dann zeigt sie keine Summe eines weiteren Kalenders.
+    text: Given events exist only in the work calendar, the vacation calendar and a holiday calendar, when the week view of this week is shown, then it shows no calendar hours of an other calendar.
   - key: sj23
-    text: Gegeben im Kalender „Training“ liegen im Februar 2027 Termine von zusammen 20 h, wenn die Monatsansicht für Februar 2027 angezeigt wird, dann zeigt sie 20,0 h für „Training“.
+    text: Given the calendar “Training” holds events of 20 h in total in February 2027, when the month view of February 2027 is shown, then it shows 20.0 h for “Training”.
   - key: jt55
-    text: Gegeben im Kalender „Training“ liegen im Jahr 2027 Termine von zusammen 250 h, wenn die Jahresansicht für 2027 angezeigt wird, dann zeigt sie 250,0 h für „Training“.
+    text: Given the calendar “Training” holds events of 250 h in total in 2027, when the year view of 2027 is shown, then it shows 250.0 h for “Training”.
 verification-method: test
 refines:
-  - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:781162344aa99b27, title: Stunden anderer Kalender sehen }
+  - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:781162344aa99b27, title: See the hours of other calendars }
 based-on:
-  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:f7e7d38f4315a7e9, title: Stundensummen weiterer Kalender }
-  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:a8f82f7a97e56232, title: Inhalt der Ansichten }
-  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: Zuordnung der Kalender }
+  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:f7e7d38f4315a7e9, title: Hour totals of other calendars }
+  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:a8f82f7a97e56232, title: What the views contain }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: How calendars are assigned }
 ---
 
-Das System muss in jeder Ansicht je weiterem Kalender die Kalenderstunden des gewählten Zeitraums anzeigen.
+The system shall show in every view, for each other calendar with at least one timed event in the selected period, its calendar hours in this period.

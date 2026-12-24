@@ -2,8 +2,8 @@
 id: 55c61554-177c-48c8-9b6e-e63bfbc8292d
 type: decision
 status: draft
-title: Aktualität der Zahlen
+title: How current the numbers are
 ---
 
-1. Wie schnell muss eine Kalenderänderung sichtbar sein? Angenommen: Höchstens 5 s, nachdem sie auf dem Gerät angekommen ist oder die App geöffnet wurde.
-2. Soll die App anzeigen, von wann ihre Zahlen sind? Angenommen: Nein, weil die Anzeige von selbst nachzieht.
+1. How soon must a calendar change be visible? Assumed: At most 5 s after it has reached the device or the app was opened.
+2. Should the app show how old its numbers are? Assumed: No, because the display follows by itself.
