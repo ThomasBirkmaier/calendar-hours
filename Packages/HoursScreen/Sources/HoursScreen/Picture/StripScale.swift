@@ -1,7 +1,9 @@
-import Foundation
+public import Foundation
 
 /// Where weeks and days lie on the strip at one moment.
 public struct StripScale: Hashable, Sendable {
+    /// Where the strip lies.
+    let frame: CGRect
     /// The width of a week.
     let width: Double
     /// The place of the cursor.
@@ -10,15 +12,26 @@ public struct StripScale: Hashable, Sendable {
     private let year: Double
     /// The week under the cursor.
     private let week: Double
+    /// The weeks that lie on the strip when it shows a whole year.
+    private let weeksOfYear: ClosedRange<Int>
     /// The width of a week in a whole year.
     private let least: Double
+
+    /// The line on which the columns stand.
+    var base: Double { frame.maxY }
+    /// The height of a row in the grid of days.
+    var row: Double { (frame.height - Design.Column.gridHead) / Double(Design.Open.workingDays) }
+    /// The weeks of which at least a part can be seen.
+    var visible: ClosedRange<Int> { week(at: frame.minX)...week(at: frame.maxX) }
 
     /// Creates the scale.
     ///
     /// The year is the numbers of all weeks that touch the year on show. At rest they lie between
     /// the margins of the strip.
     init(_ pose: Pose, in frame: CGRect, year weeks: ClosedRange<Int>) {
+        self.frame = frame
         week = pose.week
+        weeksOfYear = weeks
         let space = Double(frame.width) - Design.Strip.margin - Design.Strip.margin
         least = (space / Double(weeks.count)).clamped(to: Design.Strip.weekInYear)
         width = exp(Self.widths(least).value(at: pose.zoom))
@@ -34,9 +47,19 @@ public struct StripScale: Hashable, Sendable {
         Steps([log(Design.Strip.week), log(Design.Strip.weekInQuarter), log(least)])
     }
 
+    /// Returns the middle of a week.
+    func middle(of number: Int) -> Double {
+        cursor + (Double(number) - week) * width
+    }
+
     /// Returns the week whose column lies at a point.
     func week(at point: Double) -> Int {
         Int((week + (point - cursor) / width).rounded())
+    }
+
+    /// Returns how much of a week is seen, from 0 to 1, because a whole year stands alone.
+    func visibility(of number: Int) -> Double {
+        weeksOfYear.contains(number) ? 1 : 1 - year
     }
 
     /// Returns the zoom at which a week has a width, or the nearest one that two fingers can reach.
