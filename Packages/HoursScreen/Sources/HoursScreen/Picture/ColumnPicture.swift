@@ -16,12 +16,21 @@ struct ColumnPicture {
     /// The width of every block.
     private var width: Double { scale.width - Design.Column.sides.value(at: growth) }
 
-    /// Returns the marks of the week.
+    /// Returns the marks of the week, what lies behind first.
     func marks() -> [Mark] {
+        let blocks = blocks()
+        // A day that passes others on its way into the grid does so behind them.
+        let days = [true, false]
+            .flatMap { passes in blocks.filter { column.passes($0.day) == passes } }
+        return days.map(\.mark) + column.days.compactMap(dot) + [column.target].compactMap(line)
+    }
+
+    /// Returns the blocks of the days with hours from the foot of the column to its top.
+    private func blocks() -> [(day: WeekColumn.Entry, mark: Mark)] {
         let stack = column.stack
         let gap = Design.Column.gap.value(at: growth)
         var foot = scale.base
-        let blocks = stack.enumerated()
+        return stack.enumerated()
             .map { index, entry in
                 let height = entry.hours * pointsPerHour
                 foot -= height
@@ -29,9 +38,10 @@ struct ColumnPicture {
                 let side = min(gap, max(height - Design.Column.leastBlock, 0)).half
                 let above = index + 1 < stack.count ? side : 0
                 let below = index > 0 ? side : 0
-                return block(of: entry, from: foot + above, height: height - above - below)
+                return (
+                    entry, block(of: entry, from: foot + above, height: height - above - below),
+                )
             }
-        return blocks + column.days.compactMap(dot) + [column.target].compactMap(line)
     }
 
     /// Returns the line over the week at the height of its target, if it has one.

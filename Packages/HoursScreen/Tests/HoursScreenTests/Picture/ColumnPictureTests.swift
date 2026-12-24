@@ -24,10 +24,10 @@ struct ColumnPictureTests {
         let column = WeekColumn.invented(seed)
         for step in 0...50 {
             let marks = marks(column, share: Double(step) / 50, zoom: Double(seed % 2))
-            let blocks = zip(column.stack, marks)
-                .filter { entry, _ in
-                    [.onSite, .home].contains(entry.kind) && !column.passes(entry)
-                }
+            // Those that pass others come first.
+            let days = column.stack.filter { !column.passes($0) }
+            let blocks = zip(days, marks.dropFirst(column.stack.count - days.count))
+                .filter { entry, _ in [.onSite, .home].contains(entry.kind) }
                 .compactMap(\.1.block)
             for (below, above) in zip(blocks, blocks.dropFirst()) {
                 #expect(above.maxY <= below.minY + 0.001)
@@ -41,12 +41,13 @@ struct ColumnPictureTests {
             (8, .home), (9, .onSite), (0, .off), (7, .onSite), (0, .open), (2, nil), (0, nil),
         ])
         let marks = marks(column, share: 0)
-        let blocks = marks.compactMap(\.block)
+        let days = marks.prefix(4).sorted { ($0.block?.maxY ?? 0) > ($1.block?.maxY ?? 0) }
+        let blocks = days.compactMap(\.block)
         // Half of a gap goes off on each side where another day is.
         let hours = zip(blocks, [1.25, 2.5, 2.5, 1.25]).map { Double($0.height + $1) / 3.7 }
         #expect(hours.map { ($0 * 10).rounded() / 10 } == [7, 9, 2, 8])
         #expect(blocks.allSatisfy { abs($0.midX - 220) < 1e-6 && abs($0.width - 42) < 1e-6 })
-        #expect(marks.prefix(4).map(\.isOnSite) == [true, true, false, false])
+        #expect(days.map(\.isOnSite) == [true, true, false, false])
         let target = marks.flatMap(\.line)
         let level = 570 - 36 * 3.7
         #expect(target.map { $0.x.rounded() } == [192, 248] && target.map(\.y) == [level, level])
@@ -75,13 +76,26 @@ struct ColumnPictureTests {
             .map { share in
                 marks(column, share: share).compactMap { $0.block == nil ? nil : $0.opacity }
             }
-        #expect(
-            opacities.map(\.[0]) == [1, 1, 1, 1, 1] && opacities.map(\.[1]) == [1, 1, 1, 1, 1]
-        )
-        #expect(opacities.map { ($0[2] * 100).rounded() / 100 } == [1, 0.5, 0.02, 0.02, 1])
-        let tops = [0.49, 0.51].map { marks(column, share: $0)[2].block?.minY ?? 0 }
+        #expect(opacities.allSatisfy { $0.dropFirst() == [1, 1] })
+        #expect(opacities.map { ($0[0] * 100).rounded() / 100 } == [1, 0.5, 0.02, 0.02, 1])
+        let tops = [0.49, 0.51].map { marks(column, share: $0)[0].block?.minY ?? 0 }
         #expect(tops[0] < 500 && tops[1] < tops[0])
         #expect(marks(column, share: 0).count == 3)
+    }
+
+    @Test(arguments: 0..<60)
+    func `what passes a day on site lies behind it`(seed: Int) {
+        let column = WeekColumn.invented(seed)
+        let passing = column.stack.count(where: column.passes)
+        let blocks = marks(column, share: 0.3).filter { $0.block != nil }
+        #expect(blocks.count == column.stack.count)
+        #expect(blocks.prefix(passing).allSatisfy { !$0.isOnSite })
+        #expect(
+            blocks.dropFirst(passing).count(where: \.isOnSite) == blocks.count(where: \.isOnSite)
+        )
+        // The days after them lie as they are stacked, from the foot to the top.
+        let feet = blocks.dropFirst(passing).compactMap(\.block?.maxY)
+        #expect(zip(feet, feet.dropFirst()).allSatisfy { $0 > $1 })
     }
 
     @Test(arguments: [0.0, 1, 2])
