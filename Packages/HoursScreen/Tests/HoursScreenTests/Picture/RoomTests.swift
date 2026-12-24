@@ -8,6 +8,7 @@ struct RoomTests {
         CGSize(width: 390, height: 640), CGSize(width: 440, height: 620),
         CGSize(width: 440, height: 700), CGSize(width: 402, height: 780),
         CGSize(width: 440, height: 860), CGSize(width: 520, height: 900),
+        CGSize(width: 900, height: 1_600),
     ]
 
     @Test(arguments: sizes)
@@ -51,6 +52,14 @@ struct RoomTests {
         #expect(opening.row >= 28 && opening.block <= opening.row - 14)
     }
 
+    @Test(arguments: [1, 1.5, 1.95, 2.5])
+    func `the week opens downwards in every window that the picture fits`(text: Double) {
+        let rooms = stride(from: 620.0, through: 1_600, by: 20)
+            .map { Room(size: CGSize(width: 700, height: $0), text: text) }
+        #expect(rooms.last?.fits == true)
+        for room in rooms where room.fits { #expect(room.way > 100) }
+    }
+
     @Test
     func `the rows of the open week share its height and grow with the text`() {
         let size = CGSize(width: 440, height: 1_000)
@@ -66,9 +75,9 @@ struct RoomTests {
     @Test
     func `the text can grow only a little before the picture gives way to a list`() {
         let limits = Self.sizes.map { size in
-            (100...300).last { Room(size: size, text: Double($0) / 100).fits } ?? 0
+            (100...400).last { Room(size: size, text: Double($0) / 100).fits } ?? 0
         }
-        // In percent of the default size, for the six sizes above.
-        #expect(limits == [104, 101, 114, 127, 141, 152])
+        // In percent of the default size, for the sizes above.
+        #expect(limits == [104, 101, 114, 127, 141, 152, 316])
     }
 }

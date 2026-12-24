@@ -14,11 +14,10 @@ public struct Room: Hashable, Sendable {
     let base: Double
     /// Everything as it stands when nothing is open.
     let rest: Heights
+    /// The part of the space left over that goes above the headline.
+    let headlineAir: Double
     /// What is left over when everything has its least height; negative when that is too much.
     private let spare: Double
-
-    /// The part of the space left over that goes above the headline.
-    var headlineAir: Double { max(spare, 0) * Design.Rest.air.headline }
 
     /// Whether the picture fits with text of this size.
     ///
@@ -38,7 +37,11 @@ public struct Room: Hashable, Sendable {
         let strip = base - Design.Rest.strip.value(at: growth)
         let figure = Design.Rest.figure.value(at: growth) * text
         spare = strip - Design.Rest.texts * text - figure * Design.Rest.digit
-        rest = Heights(above: strip, figure: figure, text: text, air: max(spare, 0))
+        // In a very tall window the strip takes the rest.
+        let most = Design.Rest.mostAir
+        let air = spare.clamped(to: 0...most)
+        headlineAir = air * Design.Rest.air.headline
+        rest = Heights(above: strip - max(spare - most, 0), figure: figure, text: text, air: air)
     }
 
     /// Returns everything as it stands at one moment.

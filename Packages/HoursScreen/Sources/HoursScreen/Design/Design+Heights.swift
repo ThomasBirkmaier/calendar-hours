@@ -28,6 +28,11 @@ extension Design {
         static let texts = headline + figureHead + lineHead + monthHead + row + row + others
         /// The parts of the space left over that go above each of these, and into each row.
         static let air = (headline: 0.06, figure: 0.09, line: 0.1, month: 0.15, row: 0.19)
+        /// The most space that goes there.
+        ///
+        /// With more, the row of the month would lie so low at rest that it had to go up when the
+        /// week opens.
+        static let mostAir = 250.0
     }
 
     /// The heights while the week is open.
