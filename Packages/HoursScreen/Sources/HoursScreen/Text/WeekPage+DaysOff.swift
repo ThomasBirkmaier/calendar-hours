@@ -1,0 +1,35 @@
+public import HoursCore
+
+extension WeekPage {
+    /// Days of a week that are off for the same reason, one after the other.
+    public struct DaysOff: Hashable, Sendable {
+        /// The days, below which the reason stands.
+        public let weekdays: [Weekday]
+        /// The reason.
+        public let reason: DayOffText
+        /// The sentence that VoiceOver speaks, such as “Monday: Holiday, Whit Monday”.
+        public let spoken: String
+
+        private init(_ days: [DayRecord], _ dayOff: DayOff) {
+            weekdays = days.map(\.day.weekday)
+            reason = DayOffText(dayOff)
+            spoken = Wording.sentence(Wording.list(weekdays.map(\.name)), [reason.spoken])
+        }
+
+        /// Returns the days off of a week, from Monday on.
+        ///
+        /// Days with the same reason stand together, unless one with another reason lies between
+        /// them.
+        static func all(in week: [DayRecord]) -> [Self] {
+            let groups = week.reduce(into: [[DayRecord]]()) { groups, record in
+                guard let dayOff = record.dayOff else { return }
+                if groups.last?.last?.dayOff == dayOff {
+                    groups[groups.count - 1].append(record)
+                } else {
+                    groups.append([record])
+                }
+            }
+            return groups.compactMap { days in days.first?.dayOff.map { Self(days, $0) } }
+        }
+    }
+}
