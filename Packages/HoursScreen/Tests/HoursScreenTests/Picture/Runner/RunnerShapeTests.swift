@@ -42,6 +42,38 @@ struct RunnerShapeTests {
         #expect(abs((frame?.right ?? 0) - shape(last, width: 390).box.right) < 1e-6)
     }
 
+    @Test(arguments: [0.0, 1], [0.0, 0.5, 1, 1.13])
+    func `the glass stays on the screen under a finger as well, also while it swings`(
+        share: Double,
+        grasp: Double,
+    ) {
+        for width in [320.0, 375, 390, 393, 402, 420, 440, 1_024] {
+            for week in stride(from: 0.0, through: 52, by: 0.5) {
+                let pose = Pose(week: week, zoom: 5, share: share, lastWeek: 52)
+                let held = pose.with(.grasp, grasp)
+                let (shape, scale) = (shape(held, width: width), StripScale(held, width: width))
+                #expect(shape.box.left >= 0 && shape.box.right <= width)
+                #expect(abs(shape.box.middle - scale.cursor) < 1e-6)
+                // That of the system grows by itself, from its own box to the one that is seen.
+                #expect(abs(shape.rest.left - shape.box.left - 3 * grasp) < 1e-6)
+                #expect(shape.rest.width >= 2 * scale.width - 1e-6)
+                #expect(shape.box.width >= self.shape(pose, width: width).box.width - 1e-6)
+            }
+        }
+    }
+
+    @Test
+    func `the rims never take more than the whole glass`() {
+        for width in stride(from: 0.0, through: 400, by: 10) {
+            for zoom in [0, 1, 3.8, 5] {
+                let pose = Pose(week: 52, zoom: zoom, lastWeek: 52).with(.grasp, 1.13)
+                let shape = shape(pose, width: width)
+                #expect(shape.rim > 0 && 2 * shape.rim <= shape.box.width)
+                #expect(shape.labelBox.width > 0)
+            }
+        }
+    }
+
     @Test
     func `a finger lets the glass grow as that of the system does`() {
         for open in [nil, Place.Open.hours(.month), .hours(.year)] {

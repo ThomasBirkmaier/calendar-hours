@@ -14,7 +14,10 @@ struct Bend {
     private let raised: Double
 
     /// The part of the glass between its rims.
-    private var middle: ClosedRange<Double> { box.left + rim...box.right - rim }
+    private var middle: ClosedRange<Double> {
+        let left = box.left + rim
+        return left...max(box.right - rim, left)
+    }
 
     /// Creates the bend of the glass at the moment of a scale.
     init(_ shape: RunnerShape, on scale: StripScale) {
