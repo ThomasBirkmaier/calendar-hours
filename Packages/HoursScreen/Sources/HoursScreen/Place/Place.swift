@@ -63,9 +63,12 @@ public struct Place: Hashable, Sendable {
 
 extension Place {
     /// Opens something, or closes it when it is open.
+    ///
+    /// The settings also close when one of their questions is open.
     mutating func tap(_ target: Open) {
         shownDay = nil
-        open = open == target ? target.behind : target
+        let closesSettings = target == .settings(nil) && open?.isSettings == true
+        open = closesSettings || open == target ? target.behind : target
     }
 
     /// Goes to the day of today and keeps open what is open.
@@ -119,6 +122,9 @@ extension Place {
 }
 
 extension Place.Open {
+    /// Whether the settings are open, with a question or without one.
+    var isSettings: Bool { if case .settings = self { true } else { false } }
+
     /// The length of the period that the strip frames meanwhile.
     var unit: Period.Unit {
         switch self {

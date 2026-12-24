@@ -21,15 +21,14 @@ public struct HomeFigures: Hashable, Sendable {
     public let rules: TapText
     /// What opens and closes the settings.
     ///
-    /// An icon stands for the words until the settings are open. With one of their questions open,
-    /// a tap closes only this question.
+    /// An icon stands for the words until the settings are open.
     public let settings: TapText
 
     /// Creates the figures that a screen shows at a moment.
     init(_ screen: Screen, at time: Date, _ facts: Facts, _ formats: Formats) {
         let open = screen.place.open
         let day = screen.day(at: time)
-        let isInSettings = if case .settings = open { true } else { false }
+        let isInSettings = open?.isSettings == true
         week = WeekPage(of: day, facts, formats)
         month = PeriodRow(of: Period(.month, containing: day), facts, formats)
         year = PeriodRow(of: Period(.year, containing: day), facts, formats)

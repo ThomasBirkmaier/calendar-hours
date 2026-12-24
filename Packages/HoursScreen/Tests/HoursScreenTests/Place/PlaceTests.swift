@@ -38,6 +38,13 @@ struct PlaceTests {
     }
 
     @Test
+    func `the settings close at once, also with a question open`() {
+        var place = place(.settings(.targets))
+        place.tap(.settings(nil))
+        #expect(place == Place(today: Self.today))
+    }
+
+    @Test
     func `what is open says how much time the strip frames`() {
         #expect([nil, .rules].map { place($0).unit } == [.week, .week])
         #expect([.remaining, .settings(nil)].map { place($0).unit } == [.month, .year])
