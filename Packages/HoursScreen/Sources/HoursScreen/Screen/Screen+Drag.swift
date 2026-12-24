@@ -28,6 +28,7 @@ extension Screen {
             // It takes over from another finger above the strip and from two that zoom it, because
             // the period that they frame says how far a swipe leads.
             (grip, pinchedWidth) = (nil, nil)
+            spoilTap()
             settle(at: moment)
             grasp(axis, at: moment)
         case .moves(let way): follow(way)
@@ -46,7 +47,7 @@ extension Screen {
             guard [nil, .hours(.week)].contains(place.open) else { return }
             grip = Grip(axis: axis, from: pose.opening, rest: 0)
         case .across:
-            offset = nil
+            letGoOfStrip()
             // During a long way a swipe starts where the strip is, not where it was going. A short
             // one may be left over from the swipes before, and each of them counts.
             let seen = period(place.unit, at: moment)
