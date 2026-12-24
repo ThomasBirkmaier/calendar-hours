@@ -1,0 +1,96 @@
+# Month, year and days on site
+
+A month opens into its weeks and a year into its months. An attendance rate opens into the days behind it.
+All of them open on the strip, so they look alike and lead back the same way.
+
+## Month and year
+
+Above the strip almost nothing moves. The figure that is open gets its frame, the strip shows the time.
+
+- A chevron up stands 14 behind the name, with its middle 6.5 above the foot.
+- "Target today 72" comes below the mark in `now`: 13 semibold in `soft`, foot at `Heights.rowNote`. It is
+  centred on the mark but stays between `left` and `hours`. It is there only for the present month or
+  year.
+- The chevron down behind the target of the week goes, because the hint has been taken.
+- The line of the other calendars now has the hours of this month or year.
+- The strip has a frame around the same weeks, of the same kind as the one around the figure.
+
+On the strip an open month has the hours of its weeks in place of their dates, and an open year the hours
+of its months, see [Strip](strip.md). A month shows all weeks that touch it. The days of another month in
+them stand back as if they were beside the glass.
+
+The columns close up or spread by `Pose.zoom`, evenly from a few weeks to a year. The days of a week melt
+into a bar of two parts on the way to a year. The hours of the weeks and the names of the months cross
+over in the middle of the way.
+
+A finger that goes across above the strip leads a month or a year on, as `Step.move` does.
+
+A tap on the figure again leads back to the week that is read. A tap on the other row goes straight there,
+and the frame travels with it.
+
+## Days on site
+
+The days on site and the hours change places: the attendance rate becomes the large figure, and the hours
+move into the narrow column on the left. `Pose.share` leads everything and swings a little at the end.
+`Columns` moves the hairline between both and `Heights` the sizes.
+
+```text
+This week                    ┌──────────── On site ⌃ ┐
+                             │            60 %       │
+37.5 / 36                    │                       │
+▭ ■ ■ ■ ▭ |                  │ ━━━━━━━━━━━━━──────── │
+                             │ 3 on site, 2 home     │
+October                      ├───────────────────────┤
+152.8 / 151.2                │ 12 on site, 9 home, 1 off   59 %
+                             │ ━━━━━━━━━━━━╎────────
+2026                         │                1 more day
+1,427.3 / 1,672              │ 103 on site, 83 home  63 %
+the grid of days
+```
+
+**Week.**
+
+| Element | Place and look | On the way |
+| --- | --- | --- |
+| dates | gone, because the frame of the days on site takes their place | in 0…0.35 |
+| "On site" | 17 further left, and a chevron up behind it, 5 before `right`, its middle 5 above the foot. This is so for the week only; for month and year it stays in place | with the frame |
+| line of the week | 9 high, corners 2.5, outlines of `Design.Line.fine`, no letters, no mark of today, no reasons | letters in 0…0.3 |
+| target of the week | 5 behind the hours | |
+| bar | from the new `share` to `right`, 7 high | |
+| split | `share`, foot 28 below the middle of the bar, 15 in `soft`: "3 on site, 2 home" | in 0.55…1 |
+
+**Month and year.**
+
+| Element | Place and look | On the way |
+| --- | --- | --- |
+| hours and target | below the name: 20 further down, from `left`, made smaller to fit up to `Columns.hours`, between 0.655 and 0.74 of their size | down in 0…0.42, smaller in 0…0.62 |
+| bar of hours | gone, because its column has become too narrow | in 0…0.3 |
+| bar of days on site | from the new `share` to `right`, with the notches of the goal | |
+| split | `share`, on the foot of the name, 15 in `soft`: "12 on site, 9 home, 1 off". Where it would come closer than 10 to the figure, it gets narrower, down to 13; on a narrow screen "site" stands for "on site" | in 0.6…1 |
+| chevron up | 12 behind the split, its middle 5.5 above the foot, for the row that is open | in 0.6…1 |
+| remaining days | as at rest | |
+
+- Figures never cross each other: the hours go down before they go left.
+- The line of other calendars goes in 0…0.4, and the strip takes its space.
+- An attendance rate without any recorded day is "–" in `soft`, with an empty rail and "No days yet" as
+  its split.
+- The remaining days have no box of their own. They open with the days on site of the month, whose grid
+  shows every weekday of the month and what it is (`Place.Open.remaining`).
+
+**Grid on the strip.** One row for each weekday, Monday on top. The package moves each block from its
+place in the column into its cell; a day at home that would have to pass a day on site fades over instead.
+
+- "M T W T F" stand at the left edge, on the middles of the rows: 13 medium in `soft`, foot 4.7 below the
+  middle, centred at 11, in a year at 12 and on a narrow screen at 9. They come in 0.5…1. The strip fades
+  away before it reaches them.
+- The date stands in its cell, 13 medium, foot 4.7 below the middle: `siteText` on a day on site in full
+  tone, `awayText` beside the glass, `soft` to `ink` on a day at home. Today is bold. It comes in 0.7…1,
+  and while a week grows from 24 to 31 wide.
+- A day off is a dot in place of the block. If there was work on it, the date stands beside the dot in
+  `soft`: the dot 10 left and the text 6 right of the middle. Where a week is narrower than 30, there is
+  only the dot.
+- A day ahead without a plan and a day without a record are a very small dot in `siteAway`.
+- The hours below the line go. An open month has only its name there, 24 below the line. An open year has
+  the attendance rate of each month above its name.
+- In an open month, a tap on a day opens the hours of its week. In a year, where a day is too narrow to be
+  meant alone, it only leads to this week.

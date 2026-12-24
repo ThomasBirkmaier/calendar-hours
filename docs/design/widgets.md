@@ -1,0 +1,90 @@
+# Widgets
+
+The widgets show the same marks as the app: the line of the week, the bars and their notches. Nothing in
+them can be opened. A tap leads to the app.
+
+The background is `card`, given with `.containerBackground(for: .widget)`. Texts have fixed sizes, so all
+of them are complete at every size of text that the user has set. Lines and bars lie on whole pixels, at a
+`displayScale` of 2 as well as of 3. Blocks are filled or outlined, so they keep their meaning when the
+system tints a widget.
+
+The places are those of the sizes named here. In another size the texts keep their distance from the edges
+and the lines get longer or shorter.
+
+## Small, 170 × 170
+
+| Element | Place | Look |
+| --- | --- | --- |
+| "This week" | 16, foot at 31 | 15 semibold, `ink` |
+| hours | 14, foot at 92 | 43 medium, tracking −1.8, `ink` |
+| target | 5 behind the hours, same foot | 17, `soft`: "/ 36", or "h" without a target |
+| line of the week | 16 to 154, middle at 133 | below |
+
+**Line of the week.** 16 high. Its width stands for the hours or the target, whichever is more, and for 44
+hours at least. Each day has 1 free at both sides and corners of 3: filled in `site`, or an outline of 1
+in `home`. No letters. A rail in `rail` goes on to the target, from 3 behind the last day. The notches in
+`ink` are 3 long and `Design.Line.target` wide, from 2.5 outside the days.
+
+## Medium, 364 × 170
+
+Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133.
+
+| Element | Place | Look |
+| --- | --- | --- |
+| name | 16 | 15 semibold, `ink` |
+| hours and target | end at 238 | 15: hours semibold in `ink`, " / 36" regular in `soft` |
+| days on site | end at 348 | 15 semibold, `ink`; "–" in `soft` without a recorded day |
+| line of the week | 16 to 242, middle at 48 | as in the small widget, 10 high |
+| bars of month and year | 16 to 242, middle 13 below the foot | bar 4 in `ink`, rail in `rail`, target at 0.94, notches 2.5 long from 4.5 beside the middle |
+| target up to today | on these bars | 11 high, `Design.Line.now` in `now`, with 1.33 of `card` at both sides |
+| bars of the days on site | 268 to 348, on the same middles | bar 4 in `site`, rail in `home`; the month has notches at its goal |
+| hairlines | level at 63.5 and 112.5 from 16 to 348, upright at 253 from 18 to 152 | `line` |
+
+## Lock Screen, rectangular, 172 × 76
+
+- "This week": 15 semibold, at 2, foot at 24. On the same foot the hours and the target end at 170, 15:
+  "37.5" semibold, " / 36" regular with 0.85 of the strength.
+- The line of the week from 1 to 169, middle at 49, 22 high, with the letters of the days: 13 semibold,
+  foot 4.7 below the middle. On a filled day the letter is cut out, so that the wallpaper shows through.
+- Notches, rail and scale are those of the small widget.
+- The system gives all colours. The rail has 0.55 of the strength.
+
+## Lock Screen, round, 76 × 76
+
+`AccessoryWidgetBackground()`, and on it in the middle:
+
+- hours: 20 semibold, tracking −0.4, foot at 34;
+- a line 42 wide at 43: the rail with 0.6 of the strength, a bar of 3, notches of 2 at the target, 3
+  beside the middle. The scale is that of the line of the week;
+- "/ 36": 13 with 0.85 of the strength, foot at 62.
+
+## Lock Screen, one line
+
+"This week 37.5 / 36" as plain text of the system.
+
+## Days on site, small and round
+
+The days on site of the present month in the same two sizes.
+
+- Small: "October" 15 semibold with " on site" regular in `soft`; the attendance rate, which looks like
+  the hours; a bar from 16 to 154 with its middle at 128, 7 high in `site` on a rail in `home`, with
+  notches 2.5 long at the goal; the remaining days, 13 in `soft`, foot at 154: "1 more day".
+- Round: "59%", the line with the notches at the goal, and "on site".
+
+## When something is missing
+
+| State | Small | Medium | Lock Screen |
+| --- | --- | --- | --- |
+| vacation or holiday calendar missing | "37.5 h", days without target; the cause at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column the cause, 13 `soft`, in two lines that end at 348, feet at 32 and 49 | hours without target |
+| work calendar missing or not chosen, no access | the name, below it the cause at 92 in as many lines as it needs, 15 `soft` | the same over the whole width | the cause in place of the line |
+| nothing planned | "0" in `soft`, empty rail with its notches | the same, days on site "–" | the same |
+| days off alone | "Off" in `soft`, no line | the same | the same |
+
+**Old figures.** Once figures are older than two hours, the widget says so: "As of 14:20", 13 in `soft`.
+In the small widget it stands at 16 with its foot at 158. A cause takes its place. The Lock Screen has no
+room for it.
+
+## VoiceOver
+
+Each widget is one element. It speaks the period with its hours and its target, in the medium widget one
+sentence for each row with the days on site, then the cause or the age.

@@ -4,7 +4,8 @@ Calendar Hours reads the calendars of an iPhone or a Mac. It shows the worked ho
 target and the share of days on site, for each week, month and year, in one screen and in widgets.
 
 It changes no calendar, has no server and holds no code of third parties. Requirements are in `spec/`,
-terms in `glossary.md`, the gate in `development.md`.
+terms in `glossary.md`, the gate in `development.md`, the look and the movement of every screen in
+[`design.md`](design.md).
 
 The views, the widgets and `Page` with its texts are still being built. What this document says about
 them is the plan that they follow.
@@ -158,7 +159,8 @@ other. A home day that would have to pass a day on site on its way into the grid
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
   overlay of the scroll view. A frame has at most about 500 marks.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
-- `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
+- `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
+  a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
 - `Room` gives every height, the two columns and the sizes of the figures for a size of the window and
   of the text. When the text is too large for the picture, the screen is a list of the same `Page`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
