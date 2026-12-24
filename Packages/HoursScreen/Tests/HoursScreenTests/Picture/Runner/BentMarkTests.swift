@@ -48,6 +48,23 @@ struct BentMarkTests {
     }
 
     @Test
+    func `a text and a frame are never bent`() {
+        let box = Box(left: 180, top: 500, width: 30, height: 19)
+        let label = Mark.Form.label(Label(texts: ["12"], room: box, .center))
+        #expect(seen(label)?.form == label)
+        let frame = seen(.frame(Mark.Frame(box: box, radius: 12, width: 1)))
+        #expect(frame?.frame != nil && outline(frame) == nil)
+    }
+
+    @Test
+    func `an upright line in a rim stays upright and moves outwards`() {
+        let start = Spot(left: 195.1, top: 470)
+        let points = seen(line(from: start, to: Spot(left: 195.1, top: 400)))?.points ?? []
+        #expect(points.count == 2 && points.first?.left == points.last?.left)
+        #expect((points.first?.left ?? 0) < 195.1 && (points.first?.top ?? 0) < 470)
+    }
+
+    @Test
     func `a block over a rim is bent there and sharp elsewhere`() {
         let mark = seen(block(from: 180, to: 230.1))
         let points = mark?.points ?? []

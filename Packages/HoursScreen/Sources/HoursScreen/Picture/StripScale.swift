@@ -48,14 +48,14 @@ public struct StripScale: Hashable, Sendable {
         let most = Strip.week.value(at: growth)
         reach = least...most * Strip.widest
         widths = Steps([
-            Steps.Point(place: Pose.zooms.lowerBound, value: log(most)),
+            Steps.Point(place: Pose.zooms.lowerBound, value: Foundation.log(most)),
             Steps.Point(
                 place: Pose.quarter,
-                value: log(Strip.weekInQuarter.value(at: growth)),
+                value: Foundation.log(Strip.weekInQuarter.value(at: growth)),
             ),
-            Steps.Point(place: Pose.zooms.upperBound, value: log(least)),
+            Steps.Point(place: Pose.zooms.upperBound, value: Foundation.log(least)),
         ])
-        width = exp(widths.value(at: pose.zoom))
+        width = Foundation.exp(widths.value(at: pose.zoom))
         // In weeks and months the strip runs under a cursor at rest; in a year the cursor runs. On
         // the way it goes straight to its place there, so it never leaves the screen.
         let middle = frame.middle + (left - right).half
@@ -92,6 +92,6 @@ public struct StripScale: Hashable, Sendable {
 
     /// Returns the zoom at which a week has a width, or the nearest one that two fingers can reach.
     func zoom(forWidth width: Double) -> Double {
-        widths.place(of: log(width.clamped(to: reach)))
+        widths.place(of: Foundation.log(width.clamped(to: reach)))
     }
 }

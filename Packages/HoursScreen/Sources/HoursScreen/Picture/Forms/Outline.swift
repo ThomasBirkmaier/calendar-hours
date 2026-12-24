@@ -42,8 +42,8 @@ extension Mark.Outline {
                 // The first one leads from the left of its circle to the top.
                 let angle = .pi + (Double(index) + Double(piece) / Double(pieces)) * quarter
                 return Spot(
-                    left: middle.left + radius * cos(angle),
-                    top: middle.top + radius * sin(angle),
+                    left: middle.left + radius * Foundation.cos(angle),
+                    top: middle.top + radius * Foundation.sin(angle),
                 )
             }
     }
