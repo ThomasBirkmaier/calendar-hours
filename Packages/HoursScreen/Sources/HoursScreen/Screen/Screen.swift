@@ -30,10 +30,8 @@ public struct Screen: Hashable, Sendable {
 
     /// The numbers that fingers hold.
     private var held: [Pose.Part] {
-        let parts: [Pose.Part?] = [
-            offset == nil ? nil : .week,
-            grip.map { $0.axis == .across ? .week : .opening },
-            pinchedWidth == nil ? nil : .zoom,
+        let parts = [
+            offset == nil ? nil : .week, grip?.part, pinchedWidth == nil ? nil : .zoom,
         ]
         return parts.compactMap(\.self)
     }

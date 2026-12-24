@@ -10,6 +10,14 @@ struct Grip: Hashable {
     let rest: Double
     /// How far the finger has gone, in points.
     var way = 0.0
+
+    /// The number that follows the finger.
+    var part: Pose.Part {
+        switch axis {
+        case .across: .week
+        case .down: .opening
+        }
+    }
 }
 
 extension Screen {
@@ -17,19 +25,18 @@ extension Screen {
     public mutating func drag(_ drag: Drag, at moment: Date) {
         switch drag {
         case .begins(let axis):
-            // Only one finger at a time holds something, the last one.
-            letGo(at: moment)
+            // It takes over from another finger above the strip and from two that zoom it, because
+            // the period that they frame says how far a swipe leads.
+            (grip, pinchedWidth) = (nil, nil)
+            settle(at: moment)
             grasp(axis, at: moment)
         case .moves(let way): follow(way)
         case .ends(let speed): release(speed, at: moment)
-        case .lost: letGo(at: moment)
+        case .lost:
+            guard grip != nil else { return }
+            grip = nil
+            settle(at: moment)
         }
-    }
-
-    private mutating func letGo(at moment: Date) {
-        guard grip != nil else { return }
-        grip = nil
-        settle(at: moment)
     }
 
     private mutating func grasp(_ axis: Drag.Axis, at moment: Date) {
@@ -83,7 +90,7 @@ extension Screen {
             let isOpen = place.open != nil
             if opens(after: grip, speed, at: moment) != isOpen { place.tap(.hours(.week)) }
             let push = speed / room.way
-            hand(.opening, over: push, atMost: Design.Touch.fastestPull, at: moment)
+            hand(grip.part, over: push, atMost: Design.Touch.fastestPull, at: moment)
         case .across:
             let isFar = abs(grip.way) / Design.Strip.week > Design.Touch.swipe
             let goesOn = abs(speed) > Design.Touch.quickSwipe ? speed * grip.way > 0 : isFar
@@ -93,7 +100,7 @@ extension Screen {
                 settle(at: moment)
             } else {
                 let push = -speed / Design.Strip.week
-                hand(.week, over: push, atMost: Design.Touch.fastestSwipe, at: moment)
+                hand(grip.part, over: push, atMost: Design.Touch.fastestSwipe, at: moment)
             }
         }
     }

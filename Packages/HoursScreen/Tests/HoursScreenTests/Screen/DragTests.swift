@@ -44,6 +44,23 @@ struct DragTests {
     }
 
     @Test
+    func `a finger above the strip takes over from two that zoom it`() {
+        var screen = Screen.on()
+        screen.take(.tap(.hours(.year)), at: start - 9)
+        screen.pinch(.begins, at: start)
+        screen.pinch(.moves(6), at: start)
+        screen.drag(.begins(.across), at: start)
+        screen.drag(.moves(-40), at: start)
+        let seen = screen.pose(at: start).week
+        // Without this rule the strip would frame weeks now, and they follow the finger.
+        screen.pinch(.ends, at: start)
+        screen.drag(.moves(-41), at: start)
+        #expect(screen.pose(at: start).week == seen)
+        screen.drag(.lost, at: start)
+        #expect(screen.place.open == .hours(.year) && screen.rests(soonAfter: start))
+    }
+
+    @Test
     func `a finger above the strip takes it out of the hand that scrolls it, and back`() {
         var screen = Screen.on()
         screen.take(.tap(.hours(.year)), at: start - 9)
