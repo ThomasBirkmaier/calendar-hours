@@ -47,14 +47,7 @@ public struct Place: Hashable, Sendable {
     public internal(set) var showsDay = false
 
     /// The length of the period that the strip frames and that a step in time moves by.
-    public var unit: Period.Unit {
-        switch open {
-        case .hours(let unit), .attendance(let unit), .others(let unit), .other(_, let unit): unit
-        case .remaining: .month
-        case .settings: .year
-        case .rules, nil: .week
-        }
-    }
+    public var unit: Period.Unit { open?.unit ?? .week }
 
     /// Creates the place in the week of today with nothing open.
     init(today: Day) {
@@ -72,6 +65,13 @@ extension Place {
     mutating func tap(_ target: Open) {
         showsDay = false
         open = open == target ? target.behind : target
+    }
+
+    /// Goes to a day and opens the hours of its week.
+    mutating func openHours(of day: Day) {
+        self.day = day
+        open = .hours(.week)
+        showsDay = false
     }
 
     /// Goes back one step.
@@ -112,6 +112,16 @@ extension Place {
 }
 
 extension Place.Open {
+    /// The length of the period that the strip frames meanwhile.
+    var unit: Period.Unit {
+        switch self {
+        case .hours(let unit), .attendance(let unit), .others(let unit), .other(_, let unit): unit
+        case .remaining: .month
+        case .settings: .year
+        case .rules: .week
+        }
+    }
+
     /// What stays open when this closes, so that the strip still frames the same month or year and
     /// a question leaves the settings open.
     var behind: Self? {
