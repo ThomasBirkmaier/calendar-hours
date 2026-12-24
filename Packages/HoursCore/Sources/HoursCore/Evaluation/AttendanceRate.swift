@@ -9,7 +9,7 @@ public struct AttendanceRate: Hashable, Sendable {
 
     /// The share in whole percent, a half rounded up.
     public var percent: Int {
-        Int((Double(Self.percentOfAll * attendanceDays) / Double(recordedDays)).rounded())
+        Self.percent(attendanceDays, of: recordedDays)
     }
 
     /// Creates the rate, or nil when there is no recorded day.
@@ -17,5 +17,10 @@ public struct AttendanceRate: Hashable, Sendable {
         guard !days.isEmpty else { return nil }
         attendanceDays = days.count { $0 != .atHome }
         recordedDays = days.count
+    }
+
+    /// Returns the share of some days in at least one day, in whole percent, a half rounded up.
+    static func percent(_ part: Int, of all: Int) -> Int {
+        Int((Double(percentOfAll * part) / Double(all)).rounded())
     }
 }

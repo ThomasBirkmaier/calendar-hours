@@ -47,4 +47,19 @@ struct MonthAndYearTests {
         #expect(year.actual == "1,700.0")
         #expect(year.target == "2,088.0")
     }
+
+    @Test(arguments: [Period.Unit.month, .year])
+    mutating func `[SR-a8deef83b8d9/AK-mmjh] [SR-83fc4a84af21/AK-nbwr] an event is cut`(
+        unit: Period.Unit
+    ) throws {
+        scenario.add("Release", on: .newYearsEve, at(22)..<at(26))
+        #expect(try scenario.shows(unit, of: .newYear).actual == "2.0")
+    }
+
+    @Test(arguments: [Period.Unit.month, .year])
+    func `[SR-a8deef83b8d9/AK-sj5y] [SR-83fc4a84af21/AK-c65g] no target applies before the first`(
+        unit: Period.Unit
+    ) throws {
+        #expect(try scenario.shows(unit, of: .newYearsEve).target == nil)
+    }
 }

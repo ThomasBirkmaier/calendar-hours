@@ -12,27 +12,44 @@ struct Scenario {
 
     private static let secondsInMinute = 60.0
 
-    let clock = DayClock(timeZone: .current)
+    var clock = DayClock(timeZone: .current)
+    /// The calendars with a role that the device has.
+    var calendars = [work, vacation, holidays]
     var events: [CalendarEvent] = []
     var settings = SettingsDocument()
 
-    /// What the user has set, for a device that has all calendars.
+    /// The calendars of the device that the settings give a role.
+    var assignment: CalendarAssignment {
+        let found = calendars.map { calendar in
+            DeviceCalendar(id: calendar, description: Self.description(of: calendar))
+        }
+        return CalendarAssignment(settings, calendars: found)
+    }
+
+    /// What the user has set, for the calendars of the device.
     var rules: EvaluationRules {
-        let calendars = [Self.work, Self.vacation, Self.holidays]
-            .map { calendar in
-                DeviceCalendar(id: calendar, description: Self.description(of: calendar))
-            }
-        return EvaluationRules(settings, calendars: .init(settings, calendars: calendars))
+        EvaluationRules(settings, calendars: assignment)
     }
 
     init() {
-        settings.assign(.work, to: Self.description(of: Self.work), at: .now)
-        settings.assign(.vacation, to: Self.description(of: Self.vacation), at: .now)
-        settings.assign(.holidays, to: Self.description(of: Self.holidays), at: .now)
+        assign(.work, to: Self.work)
+        assign(.vacation, to: Self.vacation)
+        assign(.holidays, to: Self.holidays)
     }
 
     private static func description(of calendar: CalendarID) -> CalendarDescription {
         CalendarDescription(title: calendar.rawValue, account: "Cloud")
+    }
+
+    /// Gives a calendar a role, or takes its role away.
+    mutating func assign(_ role: CalendarRole?, to calendar: CalendarID) {
+        settings.assign(role, to: Self.description(of: calendar), at: .now)
+    }
+
+    /// Removes a calendar and its events from the device.
+    mutating func removeCalendar(_ calendar: CalendarID) {
+        calendars.removeAll { $0 == calendar }
+        events.removeAll { $0.calendar == calendar }
     }
 
     /// Adds a timed event; the times are minutes since the start of the day.
@@ -57,6 +74,15 @@ struct Scenario {
         in calendar: CalendarID = vacation,
     ) {
         events.append(.init(calendar: calendar, title: .init(title), time: .allDay(days)))
+    }
+
+    /// Adds a commute event in the morning of each of the days.
+    ///
+    /// Its title counts as a commute only when it is selected.
+    mutating func addCommute(on days: some Sequence<Day>) {
+        for day in days {
+            add("Commute", on: day, at(7)..<at(8))
+        }
     }
 
     /// Adds a work event of eight hours on each of the days.

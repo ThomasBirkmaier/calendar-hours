@@ -2,17 +2,15 @@
 public struct HoursSummary: Hashable, Sendable {
     /// The period whose days are added up.
     public let period: Period
-    /// The time that at least one work event covers.
-    public let actual: Duration
-    /// The hours to be worked, or nil when no weekly target applies on any weekday.
+    /// The time that at least one work event covers, or nil while a work calendar is missing.
+    public let actual: Duration?
+    /// The hours to be worked, or nil when no weekly target applies on any weekday or a missing
+    /// calendar could make days off.
     public let target: Duration?
-    /// The share of the attendance days, or nil when no day is recorded.
+    /// The share of the attendance days, or nil when no day is recorded or a missing calendar could
+    /// make days off.
     public let attendance: AttendanceRate?
-    /// The time that the events of each other calendar cover, without calendars that cover none.
+    /// The time that the events of each other calendar cover, without the calendars that have no
+    /// timed event in the period.
     public let otherCalendars: [CalendarID: Duration]
-
-    /// The actual hours minus the target hours, or nil without target hours.
-    public var difference: Duration? {
-        target.map { actual - $0 }
-    }
 }

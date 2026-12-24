@@ -1,4 +1,6 @@
 /// The form in which settings are stored and sent to other devices.
+///
+/// Later versions may add kinds of settings, but no fields: this version would lose them.
 struct StoredSettings: Codable {
     /// One setting with its choice.
     struct Entry: Codable {

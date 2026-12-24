@@ -38,7 +38,9 @@ struct TargetOfItsTimeTests {
     }
 
     @Test
-    mutating func `a week before a first target that starts at its weekend has no target`() throws {
+    mutating func `[SR-1f5b1473ecb8/AK-mcbm] a target from a Saturday on gives the week none`()
+        throws
+    {
         scenario = Scenario()
         try scenario.setTarget(40, from: Month(1, of: 2_028))
         let monday = Day(27, in: Month(12, of: 2_027))
