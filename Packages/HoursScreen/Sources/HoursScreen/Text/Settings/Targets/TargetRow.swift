@@ -14,8 +14,6 @@ public struct TargetRow: Hashable, Sendable, Identifiable {
     public let later: TapText
     /// Removes the target, so the one before it applies longer.
     public let removal: TapText
-    /// Brings the target back after its removal, when this row is no longer on the page.
-    public let undo: TapText
 
     /// Creates the row of a target.
     ///
@@ -40,6 +38,5 @@ public struct TargetRow: Hashable, Sendable, Identifiable {
         earlier = TapText(Words.earlier, move(-1))
         later = TapText(Words.later, move(1))
         removal = TapText(Words.remove(formats.dates.monthAndYear(start)), .change(end))
-        undo = TapText(Words.undo, .change(.target(TargetChange(target: target, month: start))))
     }
 }

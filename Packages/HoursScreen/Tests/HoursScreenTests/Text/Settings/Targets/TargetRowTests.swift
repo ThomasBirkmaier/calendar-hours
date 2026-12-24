@@ -19,13 +19,11 @@ struct TargetRowTests {
         let row = try #require(scenario.targets.rows.last)
         #expect(row.month == "Mar 2026" && row.hours.text == "36\u{202F}h")
         #expect(row.hours.spoken == "36 hours a week from March 2026")
-        let buttons = [
-            row.hours.less, row.hours.more, row.earlier, row.later, row.removal, row.undo,
-        ]
+        let buttons = [row.hours.less, row.hours.more, row.earlier, row.later, row.removal]
         #expect(
             buttons.map(\.text) == [
                 "Less", "More", "One month earlier", "One month later",
-                "Remove the target from March 2026", "Undo",
+                "Remove the target from March 2026",
             ]
         )
     }
@@ -41,15 +39,6 @@ struct TargetRowTests {
         try scenario.apply(scenario.targets.rows.last?.later.change)
         #expect(months == ["Dec 2025", "Mar 2026"])
         #expect(scenario.targets.rows.map(\.hours.text) == ["40\u{202F}h", "36\u{202F}h"])
-    }
-
-    @Test
-    mutating func `a removed target can come back`() throws {
-        let row = try #require(scenario.targets.rows.last)
-        try scenario.apply(row.removal.change)
-        #expect(months == ["Jan 2026"])
-        try scenario.apply(row.undo.change)
-        #expect(scenario.targets.rows.last == row)
     }
 
     @Test

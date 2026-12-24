@@ -19,10 +19,8 @@ struct Scenario {
     var calendars = [work, vacation, holidays]
     var events: [CalendarEvent] = []
     var settings = SettingsDocument()
-    /// Whether the device has kept the last change of a setting.
-    var isStored = true
-    /// What the person has answered at the first start before the confirmation.
-    var answers: [SettingsChange] = []
+    /// What the app remembers beside the settings.
+    var memory = SettingsMemory()
 
     /// Noon of today.
     var time: Date { clock.start(of: today) + 43_200 }

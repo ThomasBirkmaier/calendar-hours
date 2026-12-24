@@ -94,7 +94,11 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 - Each text has its sentence for VoiceOver beside it, and `SpokenHome` puts the figures in order.
 - `ShownSettings` are what is set or, at the first start, what the app has found in the calendars. The
   reading follows them, so the person sees at once what an answer does. Until “Start” a change is only
-  an answer that the app keeps in memory. Who leaves the settings without it has set nothing.
+  an answer that `SettingsMemory` keeps. Who leaves the settings without it has set nothing.
+- The same memory brings back what has just been removed: a weekly target for five seconds, and the
+  on-site goal until the app is quit. Nothing of it is stored.
+- The settings open on their own once after the start, as soon as the calendars are known and none of
+  them has a role.
 
 ## Rules that keep the figures true
 

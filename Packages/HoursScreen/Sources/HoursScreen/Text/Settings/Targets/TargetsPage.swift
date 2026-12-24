@@ -7,7 +7,8 @@ public struct TargetsPage: Hashable, Sendable {
 
     /// The targets, the earliest one first.
     public let rows: [TargetRow]
-    /// Adds a target after the last one.
+    /// Adds a target after the last one, or for a few seconds brings the one back that has been
+    /// removed.
     public let addition: TapText
 
     /// Creates the page.
@@ -16,17 +17,19 @@ public struct TargetsPage: Hashable, Sendable {
     /// one starts with the next month, because a change is mostly known before it applies.
     ///
     /// - Parameters:
-    ///   - settings: What is set.
+    ///   - shown: What is set.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers and dates.
-    init(_ settings: SettingsDocument, _ facts: Facts, _ formats: Formats) {
-        let targets = settings.weeklyTargets.byStartMonth.sorted { $0.key < $1.key }
+    init(_ shown: ShownSettings, _ facts: Facts, _ formats: Formats) {
+        let targets = shown.document.weeklyTargets.byStartMonth.sorted { $0.key < $1.key }
         let thisMonth = facts.moment.today.month
         let months = targets.map(\.key)
         rows = targets.enumerated()
             .map { position, target in TargetRow(at: position, in: months, target.value, formats) }
         addition =
-            if let (month, target) = targets.last {
+            if let undo = shown.undo {
+                TapText(Wording.Targets.undo, .change(.target(undo)))
+            } else if let (month, target) = targets.last {
                 Self.addition(
                     Wording.Targets.addChange,
                     target,

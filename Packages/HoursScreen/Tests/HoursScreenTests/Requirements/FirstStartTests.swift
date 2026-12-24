@@ -10,9 +10,15 @@ struct FirstStartTests {
     private var scenario = Scenario()
     private let monday = Day(12, 10, 2_026)
 
-    /// The home screen with the settings open.
-    private var figures: HomeFigures? { scenario.home(after: [Self.settings]).figures }
-    private var page: SettingsPage? { scenario.home(after: [Self.settings]).settings }
+    /// The screen of an app that has been started and has read the calendars.
+    private var screen: Screen {
+        var started = Screen.on(scenario.today)
+        started.openSettingsAtFirstStart(scenario.settings, scenario.facts, at: start)
+        return started
+    }
+    /// The home screen after the start, without any tap.
+    private var home: HomePage { scenario.home(on: screen, at: screen.restsFrom) }
+    private var page: SettingsPage? { home.settings }
     /// The sentences of the settings.
     private var sentences: [String] { page?.sentences.map(\.written) ?? [] }
 
@@ -30,15 +36,20 @@ struct FirstStartTests {
     private mutating func answer(_ calendar: String, for role: CalendarRole) throws {
         guard case .calendars(let page) = choices(for: .calendars(role)) else { return }
         let choice = page.choices.content?.first { $0.name == calendar }
-        scenario.answers.append(try #require(choice).change)
+        keep(try #require(choice).change)
+    }
+
+    /// Hands an answer over, which the app only remembers.
+    private mutating func keep(_ answer: SettingsChange) {
+        scenario.memory.keep(answer, in: scenario.shown(on: screen, at: start), at: start)
     }
 
     /// Taps “Start”.
     private mutating func confirm() throws {
-        let start = try #require(figures).settings
-        #expect(start.text == "Start")
-        try scenario.apply(start.change)
-        scenario.answers = []
+        let button = try #require(home.figures).settings
+        #expect(button.text == "Start")
+        try scenario.apply(button.change)
+        scenario.memory.forgetAnswers()
     }
 
     @Test(arguments: [
@@ -80,7 +91,9 @@ struct FirstStartTests {
         try confirm()
         #expect(scenario.chosen(for: .work) == ["Work"])
         #expect(scenario.chosen(for: .vacation) == ["Vacation"])
-        #expect(page?.introduction == nil && figures?.settings.text == "Done")
+        #expect(home.figures?.opened == nil)
+        let open = scenario.home(after: [Self.settings])
+        #expect(open.settings?.introduction == nil && open.figures?.settings.text == "Done")
     }
 
     @Test
@@ -122,8 +135,10 @@ struct FirstStartTests {
         scenario.calendars = ["Work"]
         scenario.add("Office commute", on: monday, at(7)..<at(8), in: "Work")
         #expect(sentences.contains("On site when I see [Office commute]"))
-        #expect(figures?.month.rate.percent == .known("100\u{202F}%"))
-        let left = scenario.home(after: [Self.settings, .back]).figures
+        #expect(home.figures?.month.rate.percent == .known("100\u{202F}%"))
+        var closed = screen
+        closed.take(.back, at: start)
+        let left = scenario.home(on: closed, at: closed.restsFrom).figures
         #expect(left?.week.note == .cause(CauseText(.noWorkCalendar)))
         #expect(scenario.settings.titles(in: .commute).isEmpty)
     }
@@ -134,7 +149,7 @@ struct FirstStartTests {
         scenario.add("Train", on: monday, at(7)..<at(8), in: "Work")
         #expect(sentences.contains("On site when I see [Train]"))
         guard case .titles(let page) = choices(for: .titles(.commute)) else { return }
-        scenario.answers.append(try #require(page.choices.content?.first).change)
+        keep(try #require(page.choices.content?.first).change)
         #expect(sentences.contains("On site when I see [choose a title]"))
         try confirm()
         #expect(scenario.settings.titles(in: .commute).isEmpty)
@@ -144,7 +159,7 @@ struct FirstStartTests {
     mutating func `suggestions come back when every role is gone`() {
         scenario.calendars = ["Work"]
         scenario.assign(.work, to: "Work")
-        #expect(page?.introduction == nil)
+        #expect(scenario.home(after: [Self.settings]).settings?.introduction == nil)
         scenario.assign(nil, to: "Work")
         #expect(page?.introduction != nil && sentences.first == "Work is in [Work]")
     }
@@ -152,13 +167,13 @@ struct FirstStartTests {
     @Test
     mutating func `nothing is suggested before the calendars are known`() {
         scenario.calendars = ["Work"]
-        let screen = Screen.on(scenario.today)
-        var open = screen
+        let closed = Screen.on(scenario.today)
+        var open = closed
         open.take(Self.settings, at: start)
         let isProposal = { [document = scenario.settings] (screen: Screen, facts: Facts) in
-            ShownSettings(document, isStored: true, answers: [], on: screen, facts).isProposal
+            ShownSettings(document, SettingsMemory(), on: screen, facts, at: start).isProposal
         }
-        #expect(isProposal(open, scenario.facts) && !isProposal(screen, scenario.facts))
+        #expect(isProposal(open, scenario.facts) && !isProposal(closed, scenario.facts))
         #expect(!isProposal(open, Facts(nil, at: scenario.moment)))
         scenario.access = .undecided
         #expect(!isProposal(open, scenario.facts))

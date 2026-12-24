@@ -6,15 +6,13 @@ import Testing
 
 extension Scenario {
     /// What is set, without a proposal.
-    var shown: ShownSettings {
-        ShownSettings(settings, isStored: isStored, answers: [], on: .on(today), facts)
-    }
+    var shown: ShownSettings { shown(on: .on(today), at: start) }
     /// What the settings say about what is set.
     var settingsPage: SettingsPage { SettingsPage(shown, nil, facts, .british) }
     /// The sentences of the settings as one reads them, with the words to tap in brackets.
     var sentences: [String] { settingsPage.sentences.map(\.written) }
-    var targets: TargetsPage { TargetsPage(settings, facts, .british) }
-    var goal: GoalPage { GoalPage(settings, .british) }
+    var targets: TargetsPage { TargetsPage(shown, facts, .british) }
+    var goal: GoalPage { GoalPage(shown, .british) }
 
     func calendars(for role: CalendarRole) -> CalendarsPage {
         CalendarsPage(for: role, settings, facts, .british)
@@ -41,9 +39,11 @@ extension Scenario {
         return HoursFigure(of: name, .nothing, facts, .british, saying: nil).target
     }
 
-    /// Does what a tap does.
+    /// Does what a tap at the start does.
     mutating func apply(_ change: SettingsChange?) throws {
-        try #require(change).apply(to: &settings, at: .now)
+        let wanted = try #require(change)
+        memory.keep(wanted, in: shown, at: start)
+        try wanted.apply(to: &settings, at: .now)
     }
 
     /// Taps a calendar on the page that asks for a role.

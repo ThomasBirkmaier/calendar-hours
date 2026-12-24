@@ -14,17 +14,18 @@ public enum QuestionPage: Hashable, Sendable {
     /// Creates the choices for a question.
     init(
         _ question: Place.Question,
-        _ settings: SettingsDocument,
+        _ shown: ShownSettings,
         _ facts: Facts,
         _ formats: Formats,
     ) {
+        let settings = shown.document
         self =
             switch question {
             case .calendars(let role):
                 .calendars(CalendarsPage(for: role, settings, facts, formats))
             case .titles(let list): .titles(TitlesPage(for: list, settings, facts, formats))
-            case .targets: .targets(TargetsPage(settings, facts, formats))
-            case .goal: .goal(GoalPage(settings, formats))
+            case .targets: .targets(TargetsPage(shown, facts, formats))
+            case .goal: .goal(GoalPage(shown, formats))
             }
     }
 }

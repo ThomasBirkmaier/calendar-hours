@@ -58,7 +58,7 @@ struct SpokenHomeTests {
     @Test
     mutating func `what needs an answer comes first`() {
         scenario.select("Good Friday", in: .holidays, isSelected: false)
-        scenario.isStored = false
+        scenario.memory.isStored = false
         #expect(
             scenario.elements().prefix(3).map(\.spoken) == [
                 "The last change could not be saved.", "Which holidays are days off?", "Choose",
@@ -83,7 +83,7 @@ struct SpokenHomeTests {
             ]
         )
         #expect(scenario.elements().map(\.tap) == [nil, nil, .accessQuestion])
-        scenario.isStored = false
+        scenario.memory.isStored = false
         #expect(scenario.elements().first?.spoken == "The last change could not be saved.")
     }
 

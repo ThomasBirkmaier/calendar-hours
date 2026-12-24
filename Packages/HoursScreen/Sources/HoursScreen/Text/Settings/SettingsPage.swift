@@ -40,6 +40,6 @@ public struct SettingsPage: Hashable, Sendable {
             .work(context), .vacation(context), .holidays(context), .sickness(context),
             .commute(context), .target(context), .goal(context),
         ]
-        self.question = question.map { QuestionPage($0, document, facts, formats) }
+        self.question = question.map { QuestionPage($0, settings, facts, formats) }
     }
 }

@@ -1,3 +1,4 @@
+public import Foundation
 public import HoursCore
 
 /// The settings that the screen shows.
@@ -14,6 +15,10 @@ public struct ShownSettings: Sendable {
     let proposal: Proposal?
     /// Whether the device has kept the last change of a setting.
     let isStored: Bool
+    /// What brings the weekly target back that has just been removed, or nil.
+    let undo: TargetChange?
+    /// The goal that comes back when the person switches it on, or nil when there was none.
+    let lastGoal: OnSiteGoal?
 
     /// Whether nobody has confirmed yet what is shown.
     ///
@@ -25,20 +30,23 @@ public struct ShownSettings: Sendable {
     ///
     /// - Parameters:
     ///   - document: What is set.
-    ///   - isStored: Whether the device has kept the last change of it.
-    ///   - answers: What the person has changed in a proposal, in this order.
+    ///   - memory: What the app remembers beside it.
     ///   - screen: Where the person is.
     ///   - facts: What is known, by whatever settings.
+    ///   - time: When the settings are seen.
     public init(
         _ document: SettingsDocument,
-        isStored: Bool,
-        answers: [SettingsChange],
+        _ memory: SettingsMemory,
         on screen: Screen,
         _ facts: Facts,
+        at time: Date,
     ) {
         let isOpen = screen.place.open?.isSettings == true
-        proposal = isOpen ? Proposal(answers, document, facts) : nil
-        self.document = proposal?.settings ?? document
-        self.isStored = isStored
+        proposal = isOpen ? Proposal(memory.answers, document, facts) : nil
+        let shown = proposal?.settings ?? document
+        self.document = shown
+        isStored = memory.isStored
+        lastGoal = memory.goal
+        undo = memory.undo(for: shown, at: time)
     }
 }

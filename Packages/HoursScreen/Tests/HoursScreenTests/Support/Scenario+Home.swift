@@ -13,16 +13,15 @@ extension Scenario {
         return home(on: screen, at: screen.restsFrom)
     }
 
+    /// Returns the settings that a screen shows at a moment.
+    func shown(on screen: Screen, at time: Date) -> ShownSettings {
+        ShownSettings(settings, memory, on: screen, facts, at: time)
+    }
+
     /// Returns the home screen at a moment, as the app makes it: the settings on show first, then
     /// the reading by these settings.
     func home(on screen: Screen, at time: Date) -> HomePage {
-        let shown = ShownSettings(
-            settings,
-            isStored: isStored,
-            answers: answers,
-            on: screen,
-            facts,
-        )
+        let shown = shown(on: screen, at: time)
         var scenario = self
         scenario.settings = shown.document
         return HomePage(screen, at: time, shown, scenario.facts, .british)

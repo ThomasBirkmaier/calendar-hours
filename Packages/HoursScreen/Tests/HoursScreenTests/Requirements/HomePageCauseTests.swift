@@ -37,7 +37,7 @@ struct HomePageCauseTests {
         #expect(cause.title == "No calendar access")
         #expect(scenario.home(after: [step]).noAccess?.cause == cause)
         #expect(scenario.home(after: [step]).noAccess?.notices.isEmpty == true)
-        scenario.isStored = false
+        scenario.memory.isStored = false
         #expect(scenario.home(after: [step]).noAccess?.notices == [.notStored])
     }
 
