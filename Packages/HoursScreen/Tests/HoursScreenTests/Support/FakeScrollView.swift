@@ -26,6 +26,7 @@ struct FakeScrollView {
         let goal = screen.landing(near: offset + speed * Self.reach, at: moment)
         var places: [Double] = []
         let lifted = moment
+        screen.scroll(.lifted, at: moment)
         while abs(goal - offset) > 0.1, moment < lifted + end {
             move(&screen, to: goal + (offset - goal) * exp(-frame / 0.325))
             places.append(screen.pose(at: moment).week)

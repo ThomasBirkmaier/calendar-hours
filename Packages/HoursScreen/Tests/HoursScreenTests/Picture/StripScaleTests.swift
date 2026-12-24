@@ -6,7 +6,7 @@ import Testing
 
 struct StripScaleTests {
     private static let frame = Box(left: 0, top: 350, width: 440, height: 220)
-    private static let zooms = [0.0, 0.4, 1, 1.3, 1.7, 2]
+    private static let zooms = [0.0, 0.4, 1, 2.2, 3.8, 5]
 
     private let today = Day(14, 10, 2_026)
 
@@ -15,11 +15,12 @@ struct StripScaleTests {
         zoom: Double = 0,
         width: Double = 440,
         year: ClosedRange<Int> = 0...52,
+        share: Double = 0,
     ) -> StripScale {
-        var pose = Pose(week: week, zoom: zoom)
+        var pose = Pose(week: week, zoom: zoom, share: share)
         pose.firstWeek = Double(year.lowerBound)
         pose.lastWeek = Double(year.upperBound)
-        return StripScale(pose, in: Box(left: 0, top: 350, width: width, height: 220))
+        return StripScale(pose, width: width)
     }
 
     private func labels(_ scale: StripScale) -> [Mark] {
@@ -43,16 +44,39 @@ struct StripScaleTests {
     @Test(arguments: [0...51, 0...52, 0...53])
     func `a year fits between the margins and nothing runs then`(year: ClosedRange<Int>) {
         for week in stride(from: 0.0, through: 51, by: 0.5) {
-            let scale = scale(week: week, zoom: 2, year: year)
-            let ends = (scale.middle(of: 0), scale.middle(of: year.upperBound))
-            #expect(abs(ends.0 - scale.width / 2 - 20) < 0.001)
-            #expect(abs(ends.1 + scale.width / 2 - 420) < 0.001)
+            for (width, share, left, right) in [
+                (440.0, 0.0, 20.0, 20.0), (440, 1, 28, 14), (390, 0, 14, 8), (390, 1, 25, 8),
+            ] {
+                let scale = scale(week: week, zoom: 5, width: width, year: year, share: share)
+                let ends = (scale.middle(of: 0), scale.middle(of: year.upperBound))
+                #expect(abs(ends.0 - scale.width / 2 - left) < 0.001)
+                #expect(abs(ends.1 + scale.width / 2 - width + right) < 0.001)
+            }
         }
     }
 
     @Test
+    func `a week is narrower on a small screen, and no width of the window makes it jump`() {
+        let widths = stride(from: 390.0, through: 440, by: 1)
+            .map { width in [0.0, 1].map { scale(week: 26, zoom: $0, width: width).width } }
+        #expect(widths.first?.map { $0.rounded() } == [52, 34])
+        #expect(widths.last?.map { $0.rounded() } == [56, 38])
+        for (narrow, wide) in zip(widths, widths.dropFirst()) {
+            #expect(zip(narrow, wide).allSatisfy { $0 <= $1 && $1 < $0 + 0.3 })
+        }
+    }
+
+    @Test(arguments: [390.0, 440])
+    func `on a phone the way to the year goes evenly through the quarter`(width: Double) {
+        let widths = [0.0, 1, 2, 3, 4, 5]
+            .map { log(scale(week: 26, zoom: $0, width: width).width) }
+        let steps = zip(widths, widths.dropFirst()).map { $0 - $1 }
+        #expect(steps.allSatisfy { abs($0 / steps[0] - 1) < 0.07 })
+    }
+
+    @Test
     func `the cursor sets out gently from the middle to its place in the year`() {
-        let places = [1, 1.25, 1.5, 1.75, 2].map { scale(week: 0, zoom: $0).cursor - 220 }
+        let places = [1, 2, 3, 4, 5].map { scale(week: 0, zoom: $0).cursor - 220 }
         let whole = -26 * 400.0 / 53
         for (place, part) in zip(places, [0, 5.0 / 32, 0.5, 27.0 / 32, 1]) {
             #expect(abs(place - whole * part) < 1e-9)
@@ -61,18 +85,21 @@ struct StripScaleTests {
 
     @Test
     func `a year stands alone and in the middle of a wide window, narrower than a quarter`() {
-        let scale = scale(week: 26, zoom: 2, width: 2_560)
+        let scale = scale(week: 26, zoom: 5, width: 2_560)
         #expect(scale.cursor == 1_280 && abs(scale.middle(of: 26) - 1_280) < 0.001)
-        #expect(scale.width < 38 && scale.zoom(forWidth: scale.width) == 2)
+        #expect(scale.width < 38 && scale.zoom(forWidth: scale.width) == 5)
         #expect(scale.visibility(of: 0) == 1 && scale.visibility(of: 53) == 0)
         #expect(self.scale(week: 26, zoom: 1).visibility(of: 53) == 1)
     }
 
-    @Test(arguments: zooms)
-    func `a window that has no size yet does not stop the app`(zoom: Double) {
+    @Test(arguments: zooms, [0.0, 40, 120, 174])
+    func `a window that has no size yet or is very narrow does not stop the app`(
+        zoom: Double,
+        width: Double,
+    ) {
         let pose = Pose(zoom: zoom, firstWeek: 0, lastWeek: 52)
-        let strip = Room(size: Size(width: 0, height: 0)).strip(pose)
-        let scale = StripScale(pose, in: strip)
+        let strip = Room(size: Size(width: width, height: 0)).strip(pose)
+        let scale = StripScale(pose, in: strip, on: .sharpest)
         #expect(scale.width >= 1 && scale.zoom(forWidth: 1).isFinite)
         let week = WeekColumn.of([(8, .home)])
         let weeks = Dictionary(uniqueKeysWithValues: (0...52).map { ($0, week) })
@@ -80,6 +107,13 @@ struct StripScaleTests {
         let blocks = picture.marks(on: scale).compactMap(\.block)
         #expect(!blocks.isEmpty)
         #expect(blocks.allSatisfy { $0.top.isFinite && $0.height >= 0 })
+        for grasp in [0, 1.13] {
+            let held = StripScale(pose.with(.grasp, grasp), in: strip, on: .sharpest)
+            let runner = picture.runner(on: held)
+            #expect(!runner.marks.isEmpty && runner.box.width > 0 && runner.rest.width > 0)
+            let points = runner.marks.flatMap(\.points)
+            #expect(points.allSatisfy { $0.left.isFinite && $0.top.isFinite })
+        }
     }
 
     @Test(arguments: zooms, [1_300.0, 1_345.4, 1_352.5])
@@ -118,11 +152,11 @@ struct StripScaleTests {
     func `in a year every month has a name, all of them in the same form`(width: Double) {
         for number in 2_026...2_036 {
             let year = Weeks.touching(Period(.year, containing: Day(1, 6, number)))
-            let scale = scale(week: Double(year.lowerBound), zoom: 2, width: width, year: year)
+            let scale = scale(week: Double(year.lowerBound), zoom: 5, width: width, year: year)
             let names = labels(scale).filter { $0.opacity > 0 }.compactMap(\.label)
-            let forms = width > 410 ? [["Jan", "J"], ["Feb", "F"]] : [["J"], ["F"]]
+            let forms = width > 400 ? [["Jan", "J"], ["Feb", "F"]] : [["J"], ["F"]]
             #expect(names.count == 12 && names.map(\.texts).prefix(2) == forms[...])
-            #expect(names.allSatisfy { $0.room.width > (width > 410 ? 28 : 24) })
+            #expect(names.allSatisfy { $0.room.width > (width > 400 ? 28 : 24) })
             for (index, name) in names.enumerated() {
                 // The name stands below the columns of its month.
                 let first = Weeks.first(in: Period(.month, containing: Day(1, index + 1, number)))
@@ -139,7 +173,7 @@ struct StripScaleTests {
     func `the names of the months fade and never stand twice while a year comes on show`() {
         var opacities = [1.0]
         for step in 0...100 {
-            let seen = labels(scale(week: 26, zoom: 1 + Double(step) / 100))
+            let seen = labels(scale(week: 26, zoom: 1 + Double(step) / 25))
                 .filter { $0.opacity > 0 && $0.label?.room.top == 589 }
             #expect(Set(seen.compactMap(\.label?.side)).count <= 1)
             let opacity = seen.first?.opacity ?? 0

@@ -4,7 +4,8 @@ Calendar Hours reads the calendars of an iPhone or a Mac. It shows the worked ho
 target and the share of days on site, for each week, month and year, in one screen and in widgets.
 
 It changes no calendar, has no server and holds no code of third parties. Requirements are in `spec/`,
-terms in `glossary.md`, the gate in `development.md`.
+terms in `glossary.md`, the gate in `development.md`, the look and the movement of every screen in
+[`design.md`](design.md).
 
 The views and the widgets are still being built. What this document says about them is the plan that
 they follow.
@@ -106,24 +107,30 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 ## Rules that keep the figures true
 
 1. **The figures tell of the week under the cursor** in every frame. Only the movement knows the goal.
+   Two journeys that no hand has begun are exceptions: the glide at the start, and the way of the strip
+   from the settings to a week and back. There the figures already are those of the goal, and a hand on
+   the strip ends the journey at once.
 2. **No figure without a reason.** A `Slot` holds a figure, nothing to show, `waiting`, or `withheld`
    with its cause. Each slot has its own cause: a missing vacation calendar leaves the actual hours, a
    missing work calendar leaves the hours of the other calendars.
 3. **`Moment` is newer than any reading.** Day, time zone and access are taken at once when the app
    comes back, at midnight and when they change. Without access all figures go at once; in another
    time zone they wait for the next reading.
-4. **A figure that is no longer true is cut, never faded.** Someone still reads a figure that fades.
+4. **A figure that is no longer true is cut, never faded**, and so is a word. Someone still reads a
+   figure that fades. Bars and hairlines may fade, because nobody takes a figure from them.
 5. **One change, one frame.** After a change of a setting, every value and every mark changes in the
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
+   When the strip first goes to the week that changes, this frame is the one in which it arrives.
 6. **A reading is replaced as a whole**, never in parts, and never moves the place or the strip.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 
 ## Movement
 
-`Motion` holds eight numbers: the week under the cursor, the zoom from week to year, the opening of
-the week, the share, the settings, the hours that fill the height of the strip, and the first and the
-last week of the year. Each is a `Track`: at rest, held by a finger, or on its way.
+`Motion` holds ten numbers: the week under the cursor, the zoom from week to year, the opening of
+the week, the share, the settings, the hours that fill the height of the strip, the first and the last
+week of the year, the month that is framed, and how far a finger has hold of the strip. Each is a
+`Track`: at rest, held by a finger, or on its way.
 A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
 takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
 clock is set back.
@@ -160,7 +167,8 @@ Three recognisers share the screen, and none ends another one. That of the strip
 first finger lands, the last one leaves. `StripScroll` joins it with the scroll view: the strip rests
 when no finger holds it and the scroll view stands still. After a quick flick the scroll view reports
 only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a trackpad
-or a wheel takes hold of the strip when the scroll view begins to move.
+or a wheel takes hold of the strip when the scroll view begins to move. The glass stands out only
+under a finger: `StripScroll` reports `lifted` when the last one leaves, and at once for a trackpad.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
 direction is that of the speed at the beginning, because the way is still zero there. A
@@ -173,22 +181,42 @@ other. A home day that would have to pass a day on site on its way into the grid
 
 ## Drawing
 
-- A `Mark` is a block, a line, a dot or a label, with a `Tone` that names a meaning and not a colour.
-  One list of marks serves the app, the widgets, the touches, VoiceOver and the tests.
+- A `Mark` has a form, such as a block, a line or a label, and a `Tone` that names a meaning and not a
+  colour. One list of marks serves the app, the widgets, the touches, VoiceOver and the tests. Frames,
+  the scale, the fading edges and the sheet below the glass are marks like all others.
+- An open mark takes away what was drawn before it in the same layer.
 - A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
   form that fits is drawn.
 - `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
   titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
   months of an open period. A change of the settings does not yet move the strip to the week it changes.
+- `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
+  pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
-  overlay of the scroll view. A frame has at most about 500 marks. The sheet and the fading edges are
-  two fixed layers.
+  overlay of the scroll view. A frame has about 500 marks at most on a phone, and up to 1,300 in a wide
+  window.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
-- `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
-- `Room` gives every height for a size of the window and of the text. When the text is too large for
-  the picture, the screen is a list of the same `HomePage`.
+- `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
+  a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
+- `Room` gives every height, the two columns and the sizes of the figures for a size of the window and
+  of the text. When the text is too large for the picture, the screen is a list of the same `HomePage`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
+
+**A runner of glass lies over the week that is read**, and `StripPicture` draws the weeks twice by the
+same rules: `marks` beside the glass in quiet tones, `runner` in the glass in full tone.
+
+- The glass of the system gives only the body: edge, light, shadow and the answer to a finger. It is no
+  lens for the strip, because it mirrors and tears figures and fine lines below its rims.
+- So below the glass lies only its sheet, and above it, in this order, what is seen in it: the weeks
+  within its form, the dates within `labelBox`, and the cursor, which reaches beyond the glass. The
+  weeks have a layer of their own, because open marks among them must not take away the sheet.
+- `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
+  finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
+  the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
+- Under a finger the glass of the system grows by itself. So the glass gets the box `rest`, and
+  everything that the app draws around it and in it follows `box`. Near an edge of the screen `rest`
+  gets narrower by as much as the glass grows, so `box` never leaves the screen.
 
 ## Concurrency
 
@@ -244,6 +272,7 @@ with warnings as errors, because `swift build` never compiles that code.
 | a package without SwiftUI for state and picture | most of what can be wrong is tested in seconds | view models in `HoursUI`: only a simulator could test them |
 | an empty `ScrollView` moves the strip | momentum, wheel and trackpad of each platform for free | an own momentum: more code, and foreign to the hand. `DragGesture`: it reports a resting finger far too late. Visible content in the scroll view: it cannot change its scale under the finger |
 | an anchor day | one value, three periods | a week: an open month or year would change in a week that it shares with another one |
+| the app bends the weeks in the glass itself | sharp in every frame, and the points are tested | the glass as a lens: it mirrors and tears what lies below its rims. Slices of the picture: 4 ms for a frame, and they look torn |
 | closed formulas for movement | any moment can be asked, by a frame and by a test | `withAnimation`: a finger cannot catch what is seen |
 | settings in `UserDefaults` and the key-value store of iCloud | a few kilobytes, merged by the time of each choice | CloudKit or a database: more than the data needs |
 | English words as Swift literals | the app has one language | a string catalog: a second place for each sentence |

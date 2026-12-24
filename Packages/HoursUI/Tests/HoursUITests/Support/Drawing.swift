@@ -11,10 +11,13 @@ struct Drawing {
 
     private let pixels: [UInt8]
 
-    /// Paints marks on an area of 100 by 100 points in the colours for a light background.
-    init(_ marks: [Mark]) {
+    /// Paints marks, and the glass in front of them, on an area of 100 by 100 points in the colours
+    /// for a light background.
+    init(_ marks: [Mark], _ runner: Runner? = nil) {
+        let palette = TonePalette(.light, .standard)
         let canvas = Canvas { context, _ in
-            MarkPainter(palette: TonePalette(.light)).paint(marks, in: context)
+            MarkPainter(palette: palette).paint(marks, in: context)
+            if let runner { RunnerPainter(palette: palette).paint(runner, in: context) }
         }
         let view = canvas.frame(width: Double(Self.side), height: Double(Self.side))
         var bytes = [UInt8](repeating: 255, count: Self.side * Self.side)

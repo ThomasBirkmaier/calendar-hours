@@ -7,13 +7,15 @@ struct StripTouch: Hashable {
     var offset: Double
     /// Whether it has moved the strip, so that it cannot leave as a tap any more.
     var hasScrolled = false
+    /// Whether it still lies on the strip, and not only its momentum moves the weeks on.
+    var isDown = true
 }
 
 extension Screen {
     /// Returns where the weeks lie on the strip at a moment.
     public func scale(at moment: Date) -> StripScale {
         let pose = pose(at: moment)
-        return StripScale(pose, in: room.strip(pose))
+        return StripScale(pose, in: room.strip(pose), on: room.pixels)
     }
 
     /// Follows the scroll view of the strip.
@@ -33,13 +35,18 @@ extension Screen {
             if !canBeTap { spoilTap() }
             stop(at: moment)
         case .moved(let next):
-            guard let last = touch?.offset, next != last else { return }
-            touch = StripTouch(offset: next, hasScrolled: true)
+            guard let last = touch, next != last.offset else { return }
+            touch = StripTouch(offset: next, hasScrolled: true, isDown: last.isDown)
             spoilTap()
-            let way = direction(at: moment) * (next - last) / scale(at: moment).width
+            let way = direction(at: moment) * (next - last.offset) / scale(at: moment).width
             let week = pose(at: moment).week
             motion.hold(.week, at: withinYear(week + way, from: week, at: moment))
             read(day(at: moment))
+            // The frame goes to another month as soon as the cursor stands in it.
+            settle(at: moment)
+        case .lifted:
+            touch?.isDown = false
+            settle(at: moment)
         case .rested:
             // The finger that has stopped the strip leaves about now. A mouse may click soon after,
             // and it does not report that it touches the strip. The wait also has a beginning, so

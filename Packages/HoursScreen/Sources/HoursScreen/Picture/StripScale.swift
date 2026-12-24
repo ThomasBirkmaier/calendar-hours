@@ -10,11 +10,18 @@ public struct StripScale: Hashable, Sendable {
     public let cursor: Double
     /// The state of the picture that the scale belongs to.
     let pose: Pose
-    /// The width of a week in a whole year.
-    private let least: Double
+    /// The pixels of the screen.
+    let pixels: Pixels
+    /// The width of a week for each zoom, as a power, so that a pinch feels the same everywhere.
+    private let widths: Steps
+    /// The widths that two fingers can give a week.
+    private let reach: ClosedRange<Double>
 
     /// How far a whole year has the strip for itself, from 0 to 1.
     var year: Double { pose.year }
+
+    /// How far the hours have turned into days, from 0 to 1, without the swing beyond the ends.
+    var share: Double { pose.share.clamped(to: 0...1) }
 
     /// The line on which the columns stand.
     var base: Double { frame.bottom }
@@ -26,28 +33,52 @@ public struct StripScale: Hashable, Sendable {
     /// Creates the scale.
     ///
     /// The weeks of a whole year lie between the margins of the strip.
-    init(_ pose: Pose, in frame: Box) {
+    init(_ pose: Pose, in frame: Box, on pixels: Pixels) {
+        typealias Strip = Design.Strip
         self.pose = pose
         self.frame = frame
-        let space = frame.width - Design.Strip.margin - Design.Strip.margin
+        self.pixels = pixels
+        let growth = Strip.growth(frame.width)
+        let left = Strip.yearLeft.value(at: growth)
+            .mixed(with: Strip.daysLeft.value(at: growth), pose.share)
+        let right = Strip.yearRight.value(at: growth)
+            .mixed(with: Strip.daysRight.value(at: growth), pose.share)
         let weeks = pose.lastWeek - pose.firstWeek + 1
-        least = (space / weeks).clamped(to: Design.Strip.weekInYear)
-        width = Foundation.exp(Self.widths(least).value(at: pose.zoom))
-        // In weeks and months the strip runs under a cursor at rest; in a year the cursor runs.
-        let middle = (pose.firstWeek + pose.lastWeek).half
-        cursor = frame.middle + (pose.week - middle) * least * pose.year
+        let least = ((frame.width - left - right) / weeks).clamped(to: Strip.weekInYear)
+        let most = Strip.week(on: frame.width)
+        reach = least...most * Strip.widest
+        widths = Steps([
+            Steps.Point(place: Pose.zooms.lowerBound, value: Foundation.log(most)),
+            Steps.Point(
+                place: Pose.quarter,
+                value: Foundation.log(Strip.weekInQuarter.value(at: growth)),
+            ),
+            Steps.Point(place: Pose.zooms.upperBound, value: Foundation.log(least)),
+        ])
+        width = Foundation.exp(widths.value(at: pose.zoom))
+        // In weeks and months the strip runs under a cursor at rest; in a year the cursor runs. On
+        // the way it goes straight to its place there, so it never leaves the screen.
+        let middle = frame.middle + (left - right).half
+        let place = middle + (pose.week - (pose.firstWeek + pose.lastWeek).half) * least
+        cursor = frame.middle.mixed(with: place, pose.year)
     }
 
-    /// Returns the widths of a week for each zoom, as powers, so that a pinch feels the same
-    /// everywhere.
-    private static func widths(_ least: Double) -> Steps {
-        Steps([Design.Strip.week, Design.Strip.weekInQuarter, least].map { Foundation.log($0) })
+    /// Returns how high some hours are in a column.
+    func height(of hours: Double) -> Double {
+        let most = max(frame.height - Design.Strip.head, 0)
+        return hours * most / (pose.hours + Design.Strip.spareHours)
+    }
+
+    /// Returns a length that grows with a week while its width goes through a range.
+    func grown(_ lengths: ClosedRange<Double>, over widths: ClosedRange<Double>) -> Double {
+        lengths.value(at: width.part(of: widths))
     }
 
     /// Returns the middle of a week.
-    func middle(of number: Int) -> Double {
-        cursor + (Double(number) - pose.week) * width
-    }
+    func middle(of number: Int) -> Double { place(of: Double(number)) }
+
+    /// Returns where a place in time lies, at which a whole number is the middle of a week.
+    func place(of week: Double) -> Double { cursor + (week - pose.week) * width }
 
     /// Returns the week whose column lies at a point.
     func week(at point: Double) -> Int {
@@ -56,13 +87,11 @@ public struct StripScale: Hashable, Sendable {
 
     /// Returns how much of a week is seen, from 0 to 1, because a whole year stands alone.
     func visibility(of number: Int) -> Double {
-        let inside = min(Double(number) - pose.firstWeek, pose.lastWeek - Double(number)) + 1
-        return 1 - year * (1 - inside.clamped(to: 0...1))
+        1 - year * (1 - pose.weeksOfYear.share(of: Double(number)))
     }
 
     /// Returns the zoom at which a week has a width, or the nearest one that two fingers can reach.
     func zoom(forWidth width: Double) -> Double {
-        let reached = width.clamped(to: least...Design.Strip.widestWeek)
-        return Self.widths(least).place(of: Foundation.log(reached))
+        widths.place(of: Foundation.log(width.clamped(to: reach)))
     }
 }

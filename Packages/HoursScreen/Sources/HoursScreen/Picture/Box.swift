@@ -1,4 +1,4 @@
-/// A rectangle of the picture, in points from the upper left corner of the screen.
+/// A rectangle of the picture, in points from the upper left corner of the safe area.
 ///
 /// The one of Foundation needs another module on a Mac than on Linux, and this package knows
 /// neither.
@@ -18,4 +18,14 @@ public struct Box: Hashable, Sendable {
     var right: Double { left + width }
     /// Its lower edge.
     var bottom: Double { top + height }
+
+    /// Returns the box with more space on both sides and at both ends.
+    func grown(by side: Double, atEnds end: Double) -> Self {
+        Self(
+            left: left - side,
+            top: top - end,
+            width: width + side + side,
+            height: height + end + end,
+        )
+    }
 }

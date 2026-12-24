@@ -7,10 +7,11 @@ struct RootView: View {
     private struct Surroundings: Equatable {
         let size: CGSize
         let text: Double
+        let density: Double
         let reducesMotion: Bool
 
         var room: Room {
-            Room(size: Size(width: size.width, height: size.height), text: text)
+            Room(size: Size(width: size.width, height: size.height), text: text, density: density)
         }
     }
 
@@ -20,13 +21,15 @@ struct RootView: View {
     private var size = CGSize.zero
     @ScaledMetric
     private var text = 1.0
+    @Environment(\.displayScale)
+    private var density
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
     @Environment(\.scenePhase)
     private var phase
 
     private var surroundings: Surroundings {
-        Surroundings(size: size, text: text, reducesMotion: reducesMotion)
+        Surroundings(size: size, text: text, density: density, reducesMotion: reducesMotion)
     }
 
     var body: some View {

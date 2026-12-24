@@ -73,7 +73,7 @@ extension Screen {
             let opening = grip.from + way / room.way
             motion.hold(.opening, at: opening.clamped(to: 0...1))
         case .across where place.unit != .year:
-            let weeks = way / Design.Strip.week
+            let weeks = way / room.week
             let more = max(abs(weeks) - 1, 0)
             let far = min(abs(weeks), 1) + Design.Touch.give * more / (1 + more)
             let rest = grip.rest * max(1 - abs(weeks), 0)
@@ -94,14 +94,14 @@ extension Screen {
             let push = speed / room.way
             hand(grip.part, over: push, atMost: Design.Touch.fastestPull, at: moment)
         case .across:
-            let isFar = abs(grip.way) / Design.Strip.week > Design.Touch.swipe
+            let isFar = abs(grip.way) / room.week > Design.Touch.swipe
             let goesOn = abs(speed) > Design.Touch.quickSwipe ? speed * grip.way > 0 : isFar
             if goesOn { place.move(by: grip.way < 0 ? 1 : -1, today: today) }
             if place.unit == .year {
                 // A year takes no speed either.
                 settle(at: moment)
             } else {
-                let push = -speed / Design.Strip.week
+                let push = -speed / room.week
                 hand(grip.part, over: push, atMost: Design.Touch.fastestSwipe, at: moment)
             }
         }

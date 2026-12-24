@@ -3,8 +3,6 @@ import SwiftUI
 
 /// The names of the week, the month and the year under the cursor.
 struct NamesView: View {
-    private static let margin = 20.0
-
     /// The session whose weeks are named.
     let session: Session
     /// The moment that the frame shows.
@@ -12,7 +10,8 @@ struct NamesView: View {
 
     var body: some View {
         if let figures = session.figures(at: moment) {
-            let heights = session.screen.room.heights(session.screen.pose(at: moment))
+            let pose = session.screen.pose(at: moment)
+            let heights = session.screen.room.heights(pose)
             ZStack(alignment: .topLeading) {
                 let week = figures.week.name
                 HStack(alignment: .firstTextBaseline) {
@@ -30,7 +29,7 @@ struct NamesView: View {
                     .offset(y: heights.month + heights.row)
             }
             .monospacedDigit()
-            .padding(.leading, Self.margin)
+            .padding(.leading, session.screen.room.columns(pose).left)
         }
     }
 }
