@@ -13,7 +13,6 @@ public struct HoursSummary: Hashable, Sendable {
     /// The time that the events of each other calendar cover, without the calendars that have no
     /// timed event in the period.
     ///
-    /// They have no order. The views name the calendars by their hours in the year, the most first,
-    /// and with the same hours by their names, which are not part of the evaluation.
+    /// They have no order. `Evaluation.otherCalendars` says in which one the calendars are named.
     public let otherCalendars: [CalendarID: Duration]
 }
