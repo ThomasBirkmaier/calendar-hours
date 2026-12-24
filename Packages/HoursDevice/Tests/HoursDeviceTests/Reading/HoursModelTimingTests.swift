@@ -46,6 +46,39 @@ struct HoursModelTimingTests {
     }
 
     @Test
+    func `a change of the settings asks the calendars nothing`() async throws {
+        let followed = try FollowedModel()
+        await followed.source.addEvent()
+        await followed.untilReading { _ in followed.hours == .seconds(3_600) }
+        let reads = try await followed.untilSilence()
+        let time = followed.model.reading?.snapshot.time
+        try followed.settings.change { settings in
+            settings.select(EventTitle("Review"), in: .commute, isSelected: true, at: .now)
+        }
+        await followed.untilReading { _ in followed.hours == .zero }
+        #expect(followed.hours == .zero)
+        #expect(followed.model.reading?.snapshot.time == time)
+        #expect(try await followed.untilSilence() == reads)
+    }
+
+    @Test
+    func `a change of the settings does not wait for the calendars`() async throws {
+        let followed = try FollowedModel()
+        let reads = try await followed.untilSilence()
+        await followed.source.hold()
+        followed.model.refresh()
+        try await followed.source.untilRead(after: reads)
+        try followed.settings.change { settings in
+            settings.assign(nil, to: FakeStore.work.description, at: .now)
+        }
+        await followed.untilReading { $0.cause == .noWorkCalendar }
+        let time = followed.model.reading?.snapshot.time
+        await followed.source.release()
+        await followed.untilReading { $0.snapshot.time != time }
+        #expect(followed.model.reading?.cause == .noWorkCalendar)
+    }
+
+    @Test
     func `with two windows an older look never replaces a newer one`() async throws {
         let followed = try FollowedModel()
         let reads = try await followed.untilSilence()

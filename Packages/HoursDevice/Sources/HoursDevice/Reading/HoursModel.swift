@@ -4,18 +4,22 @@ public import Observation
 
 /// Keeps a reading of the calendars up to date while the app runs.
 ///
-/// A change of the calendars, the settings, the time zone, the day or the period leads to a new
-/// reading. Changes that come close together lead to one.
+/// A change of the calendars, the time zone, the day or the period leads to a new look at the
+/// calendars. Changes that come close together lead to one. A change of the settings evaluates the
+/// last look again and asks the calendars nothing.
 @MainActor
 @Observable
 public final class HoursModel {
-    /// Everything that a reading depends on.
-    ///
-    /// A new one is due as soon as this differs.
+    /// Everything that a look at the calendars depends on.
     private struct Demand: Equatable {
         let days: [ClosedRange<Day>]
-        let settings: SettingsDocument
         let changes: Int
+    }
+
+    /// Everything that a reading depends on.
+    private struct Basis: Equatable {
+        let snapshot: Snapshot
+        let settings: SettingsDocument
     }
 
     /// The newest reading, or nil until the first one is there.
@@ -32,6 +36,7 @@ public final class HoursModel {
 
     private var changes = 0
 
+    private let snapshots = Newest<Snapshot>()
     private let readings = Newest<Reading>()
     private let source: any CalendarSource
     private let settings: SettingsStore
@@ -42,11 +47,11 @@ public final class HoursModel {
 
     private var demand: Demand {
         let today = DayClock(timeZone: timeZone()).day(of: now())
-        return Demand(
-            days: period.daysToRead(today: today),
-            settings: settings.document,
-            changes: changes,
-        )
+        return Demand(days: period.daysToRead(today: today), changes: changes)
+    }
+
+    private var basis: Basis? {
+        snapshots.answer.map { Basis(snapshot: $0, settings: settings.document) }
     }
 
     /// Creates the model, which reads nothing before `follow` runs.
@@ -58,7 +63,7 @@ public final class HoursModel {
     ///   - now: Returns the current time. Screenshots stand still at a time of their own.
     ///   - timeZone: Returns the time zone that the device is in.
     ///   - center: Reports a change of the day and of the time zone.
-    ///   - pause: How long a change waits for others, so that they share a reading.
+    ///   - pause: How long a change waits for others, so that they share a look.
     public init(
         source: any CalendarSource,
         settings: SettingsStore,
@@ -79,11 +84,8 @@ public final class HoursModel {
 
     /// Evaluates a snapshot away from the main actor.
     @concurrent
-    private static func reading(
-        _ snapshot: Snapshot,
-        settings: SettingsDocument,
-    ) async -> Reading {
-        Reading(snapshot, settings: settings)
+    private static func evaluate(_ basis: Basis) async -> Reading {
+        Reading(basis.snapshot, settings: basis.settings)
     }
 
     /// Reads the calendars now and after each change, until the task is cancelled.
@@ -99,7 +101,10 @@ public final class HoursModel {
                     for await _ in signal { await self.refresh() }
                 }
             }
-            await readings.follow({ self.demand }, pause: pause, ask: read)
+            group.addTask {
+                await self.readings.follow({ self.basis }, pause: .zero, ask: Self.evaluate)
+            }
+            await snapshots.follow({ self.demand }, pause: pause, ask: look)
         }
     }
 
@@ -119,10 +124,8 @@ public final class HoursModel {
         refresh()
     }
 
-    private func read(_ demand: Demand) async -> Reading {
-        let clock = DayClock(timeZone: timeZone())
-        let snapshot = await source.snapshot(of: demand.days, clock: clock)
-        return await Self.reading(snapshot, settings: demand.settings)
+    private func look(_ demand: Demand) async -> Snapshot {
+        await source.snapshot(of: demand.days, clock: DayClock(timeZone: timeZone()))
     }
 
     deinit {
