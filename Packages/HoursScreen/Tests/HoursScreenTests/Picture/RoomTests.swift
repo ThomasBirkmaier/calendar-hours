@@ -11,9 +11,12 @@ struct RoomTests {
         CGSize(width: 900, height: 1_600),
     ]
 
-    @Test(arguments: sizes)
-    func `everything stands below one another in every state`(size: CGSize) {
-        let room = Room(size: size)
+    @Test(arguments: sizes, [0.8, 1])
+    func `with usual and with small text everything stands below one another in every state`(
+        size: CGSize,
+        text: Double,
+    ) {
+        let room = Room(size: size, text: text)
         #expect(room.fits)
         for step in 0...100 {
             let pose = Pose(opening: Double(step) / 100)
