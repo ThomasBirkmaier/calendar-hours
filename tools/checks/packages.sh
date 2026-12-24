@@ -63,7 +63,8 @@ check_coverage() {
 # writes.
 check_references() {
   local output
-  output="$(reqseq evidence enrich-junit "$1/.build/tests.xml" gate --workspace spec 2>&1)" ||
+  output="$(reqseq evidence enrich-junit "$1/.build/tests.xml" gate --workspace spec \
+    --output "$1/.build/references.xml" 2>&1)" ||
     fail "ReqSeq refuses the name of a test:"$'\n'"${output}"
 }
 
