@@ -2,12 +2,16 @@
 strict: true
 check_for_updates: false
 
-included:
-  - App
-  - Packages
+# Everything else is read, whatever folder it lies in.
 excluded:
   - "**/.build"
+  - "**/DerivedData"
   - .tools
+  # ReqSeq writes these.
+  - .agents
+  - .claude
+  - reqseq-practices
+  - spec
 
 opt_in_rules:
   - all
@@ -81,3 +85,10 @@ no_empty_block:
   # A public type needs a written initializer to be created in another module, even an empty one.
   disabled_block_types:
     - initializer_bodies
+
+custom_rules:
+  debug_output:
+    name: "Debug Output"
+    message: "Debug output does not stay in the code"
+    regex: '(?<![.\w]|func )(print|debugPrint|dump)\('
+    match_kinds: identifier
