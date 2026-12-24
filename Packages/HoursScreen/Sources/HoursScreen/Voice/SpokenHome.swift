@@ -1,47 +1,55 @@
-import HoursCore
-
-/// What VoiceOver comes to on the home screen, one element after the other.
+/// What VoiceOver comes to among the figures of the home screen, one element after the other.
 ///
 /// Each figure is spoken with what it means. A cause is spoken once and not for every figure that
-/// it withholds, and nothing is said about what is on its way. The strip, which names the week, is
-/// an element of its own, `StripValue`.
+/// it withholds, and nothing is said about what is on its way. The strip is an element of its own,
+/// `StripValue`. The sentences of the settings and the rules stand on the screen as texts and
+/// buttons, so they need no list.
 public struct SpokenHome: Hashable, Sendable {
-    /// What VoiceOver stops at.
-    public struct Element: Hashable, Sendable {
-        /// What it speaks.
-        public let spoken: String
-        /// What a tap does, or nil when there is nothing to tap.
-        public let tap: Tap?
-    }
-
     /// The elements in their order.
     public let elements: [Element]
 
-    /// Creates the elements of a week.
-    ///
-    /// - Parameters:
-    ///   - week: What the screen says about the week.
-    ///   - open: What is open, or nil at rest.
-    public init(_ week: WeekPage, open: Place.Open?) {
-        let hours = Element(spoken: week.hours.spoken, tap: .step(week.hours.step))
-        let share = Element(spoken: week.share.spoken, tap: .step(week.share.step))
-        let difference = open == .hours(.week) ? week.difference.content : nil
-        let figures = [
-            week.hours.actual.hasAnswer ? hours : nil,
-            difference.map { Element(spoken: $0.spoken, tap: nil) },
-            week.share.percent.hasAnswer ? share : nil,
-        ]
-        elements = figures.compactMap(\.self) + (week.note.map(Self.elements) ?? [])
+    /// Creates the elements of the home screen.
+    public init(_ page: HomePage) {
+        elements =
+            switch page {
+            case .noAccess(let cause): Self.elements(of: cause)
+            case .figures(let figures): Self.elements(of: figures)
+            }
     }
 
-    /// Returns the elements of what stands below the line of the week.
-    private static func elements(of note: WeekPage.Note) -> [Element] {
-        switch note {
-        case .cause(let cause):
-            [cause.title, cause.detail].compactMap(\.self).map { Element(spoken: $0, tap: nil) }
-                + [Element(spoken: cause.button.spoken, tap: cause.button.tap)]
-        case .daysOff(let days): days.map { Element(spoken: $0.spoken, tap: nil) }
-        case .empty(let text): [Element(spoken: text, tap: nil)]
-        }
+    /// Returns the elements from the top to the bottom of the screen.
+    private static func elements(of page: HomeFigures) -> [Element] {
+        let open: Breakdown? = if case .breakdown(let open) = page.opened { open } else { nil }
+        let above = [
+            page.notices.flatMap(elements), elements(of: page.week, beside: open),
+            elements(of: page.month, beside: open), elements(of: page.year, beside: open),
+        ]
+        let below = [
+            open.map(elements), page.shownDay.map(elements), page.others.map(elements),
+            [page.today?.button, page.rules, page.settings].compactMap(\.self).map(Element.init),
+        ]
+        return (above + below.compactMap(\.self)).flatMap(\.self)
+    }
+
+    /// Returns the elements of the week.
+    private static func elements(of week: WeekPage, beside open: Breakdown?) -> [Element] {
+        let isOpen = if case .days = open { true } else { false }
+        let figures = [
+            Element(week.hours),
+            isOpen ? week.difference.content.map { Element($0.spoken) } : nil,
+            Element(week.share), Element(week.split, beside: open),
+        ]
+        // Opened days say themselves why they are off.
+        if isOpen, case .daysOff = week.note { return figures.compactMap(\.self) }
+        return figures.compactMap(\.self) + (week.note.map(elements) ?? [])
+    }
+
+    /// Returns the elements of the month or the year.
+    private static func elements(of row: PeriodRow, beside open: Breakdown?) -> [Element] {
+        let figures = [
+            Element(row.hours), Element(row.share), Element(row.split, beside: open),
+            row.remaining.map { Element($0.spoken, $0.step) },
+        ]
+        return figures.compactMap(\.self)
     }
 }
