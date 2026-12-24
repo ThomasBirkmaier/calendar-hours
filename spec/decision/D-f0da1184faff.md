@@ -11,9 +11,12 @@ Decided:
 - The user selects the non-working holidays once by title; the selection applies to all years. The description is not enough: Apple gives none for Good Friday nor for Carnival Monday, and Google lists International Women's Day as a holiday in Bavaria, although it is none there.
 - There are no half days of vacation.
 - A sick day is not in the vacation calendar. It is an all-day event in the work calendar and is recognised by its title.
+- A sick day lowers the target hours like a day of vacation.
+- A weekday lowers the target hours once, even if it is a day off for several reasons.
 
 Open:
 
-1. Does a sick day lower the target hours like a day of vacation? Assumed: Yes, by one fifth of the weekly target.
-2. How does the app know the titles for sickness? Assumed: The user selects them from the titles of the all-day events in the work calendar.
-3. How does the app recognise the holiday calendar? Assumed: Its name contains “Feiertage”, as in “Deutsche Feiertage” by Apple and “Feiertage in Deutschland” by Google.
+1. How does the app know the titles for sickness? Assumed: The user selects them from the titles of the all-day events in the work calendar.
+2. Which reason does the app name when a weekday is a day off for several reasons? Assumed: The holiday before the sickness and the sickness before the vacation.
+3. How exactly must a title match a sick title or a non-working holiday? Assumed: As with commute titles, completely; upper and lower case and spaces at either end make no difference.
+4. How does the user learn that the non-working holidays still have to be selected? Assumed: The app asks for them as long as a holiday calendar is chosen and no title is selected.

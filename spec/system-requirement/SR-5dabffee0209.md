@@ -16,10 +16,10 @@ acceptance-criteria:
     text: Given no title is a commute title and the work calendar holds “Office commute” 07:00–08:00 on Monday as the only event of the week, when the week view of this week is shown, then it shows 1.0 h of actual hours.
 verification-method: test
 refines:
-  - { id: 86c9aca3-e3ef-4443-9f8f-80fc82bfa823, version: n2:969fc15b9438c7bc, title: Separate commute time from working time }
+  - { id: 86c9aca3-e3ef-4443-9f8f-80fc82bfa823, version: n2:e6d5b0d665d841e6, title: Separate commute time from working time }
 based-on:
-  - { id: fc3160f4-1ed7-4e8a-afd3-743ff047f9a6, version: n2:02eb786b660f767b, title: How commute time is recognised }
-  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: How calendars are assigned }
+  - { id: fc3160f4-1ed7-4e8a-afd3-743ff047f9a6, version: n2:80855dff8c8b84e0, title: How commute time is recognised }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
 ---
 
 The system shall treat a timed event in the work calendar whose title is a commute title as a commute event instead of a work event.

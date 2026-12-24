@@ -18,12 +18,14 @@ acceptance-criteria:
     text: Given the user has not selected anything yet, when the user opens the selection, then no title is a sick title.
   - key: cddt
     text: Given “Sick” is a sick title, when the app is quit and started again, then “Sick” is still a sick title.
+  - key: v4v0
+    text: Given “Sick” is a sick title and no event in the work calendar has this title, when the user opens the selection, then it offers “Sick” as selected.
 verification-method: test
 refines:
-  - { id: 4b1fa676-2649-4136-968f-7c472f4f7ead, version: n2:839ddeeb47b95262, title: Vacation and holidays lower the target }
+  - { id: 4b1fa676-2649-4136-968f-7c472f4f7ead, version: n2:eea790b1389633be, title: Vacation and holidays lower the target }
 based-on:
-  - { id: 62568332-bad7-467f-827b-f0da1184faff, version: n2:1c3e01329f010a21, title: How days off are recognised }
-  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: How calendars are assigned }
+  - { id: 62568332-bad7-467f-827b-f0da1184faff, version: n2:07f22f9545543ab6, title: How days off are recognised }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
 ---
 
-The system shall let the user select the sick titles from the titles of the all-day events in the work calendar.
+The system shall let the user select the sick titles from the titles of the all-day events in the work calendar and the titles that are already sick titles.

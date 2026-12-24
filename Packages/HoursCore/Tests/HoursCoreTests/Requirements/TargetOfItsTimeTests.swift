@@ -33,7 +33,7 @@ struct TargetOfItsTimeTests {
     }
 
     @Test
-    func `[SR-d0bae7c1d078/AK-fdcn] a week before the first target has no target`() throws {
+    func `[SR-1f5b1473ecb8/AK-wkrh] a week before the first target has no target`() throws {
         #expect(try scenario.shows(.week, of: .init(21, in: .december2026)).target == nil)
     }
 

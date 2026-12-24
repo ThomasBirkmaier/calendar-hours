@@ -1,0 +1,17 @@
+---
+id: 0e5e8802-7bcc-4178-aafd-6cdc3d68e1c1
+type: decision
+status: draft
+title: No account and no server
+rationale: "Assumed: A calendar holds private events, and data that never leave the device cannot be lost elsewhere."
+---
+
+Decided:
+
+- The app needs no account of its own and no server.
+
+Open:
+
+1. Which data leave the device? Assumed: Only the settings, through the Apple Account of the user. Of the calendar they contain the names of the calendars and the titles that are chosen or were chosen before, and the names of the accounts of these calendars, so that another device finds them. A choice that was taken back stays known, because it has to replace the earlier one on the other devices.
+2. Does the app use software of third parties that collects data? Assumed: No.
+3. What applies when no Apple Account is signed in on the device? Assumed: Everything works, and the settings stay on this device.
