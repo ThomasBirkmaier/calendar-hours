@@ -28,6 +28,16 @@ extension Scenario {
         }
     }
 
+    /// Returns the weeks or months behind an open figure of the month or year of a day, by default
+    /// of today.
+    func parts(of open: Place.Open, at day: Day? = nil) -> [PeriodPart] {
+        if case .parts(let parts) = breakdown(of: open, at: day) {
+            parts.content ?? []
+        } else {
+            []
+        }
+    }
+
     /// Returns the page of a day.
     func page(of day: Day, region: String = "en_GB") -> DayPage {
         DayPage(of: day, facts, Formats(locale: Locale(identifier: region)))

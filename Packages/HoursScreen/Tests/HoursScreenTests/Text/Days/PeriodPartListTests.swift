@@ -1,0 +1,67 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+struct PeriodPartListTests {
+    private var scenario = Scenario()
+
+    @Test
+    func `the parts of a month are all weeks with one of its days`() {
+        let weeks = scenario.parts(of: .hours(.month))
+        #expect(
+            weeks.map(\.name.title) == ["Week 40", "Week 41", "This week", "Week 43", "Week 44"]
+        )
+        #expect(weeks.map(\.isSelected) == [false, false, true, false, false])
+        #expect(weeks.map(\.isCurrent) == [false, false, true, false, false])
+        let first = Weeks.number(of: Day(1, 10, 2_026))
+        #expect(weeks.map(\.step) == (0..<5).map { .visit(week: first + $0) })
+    }
+
+    @Test
+    func `the parts of a year are its months, and each leads to its first week or to today`() {
+        let months = scenario.parts(of: .hours(.year), at: Day(9, 2, 2_026))
+        #expect(months.map(\.name.title) == Wording.Dates.months)
+        #expect(months.map(\.isSelected) == (1...12).map { $0 == 2 })
+        #expect(months.map(\.isCurrent) == (1...12).map { $0 == 10 })
+        let days = [Day(1, 1, 2_026), Day(5, 2, 2_026)]
+        #expect(months.prefix(2).map(\.step) == days.map { .visit(week: Weeks.number(of: $0)) })
+        #expect(months[9].step == .visit(week: Weeks.number(of: scenario.today)))
+    }
+
+    @Test
+    func `the way to a month ends in this month, also from within its year`() {
+        var screen = Screen.on(scenario.today)
+        screen.take(.tap(.hours(.year)), at: start)
+        for (index, month) in scenario.parts(of: .hours(.year)).enumerated() {
+            screen.take(month.step, at: start)
+            #expect(screen.place.period(.month).days == Month(index + 1, of: 2_026).days)
+            #expect(screen.place.open == .hours(.year))
+        }
+    }
+
+    @Test
+    mutating func `hours that round to nothing are hours, and no hours are spoken as none`() {
+        scenario.add("Project", on: scenario.today, at(9)..<at(9, 10))
+        let months = scenario.parts(of: .hours(.year))
+        #expect(months[8...9].map(\.value) == ["–", "0"])
+        #expect(months[8].spoken == "September: actual 0 hours")
+    }
+
+    @Test
+    mutating func `only a missing work calendar withholds the hours of the parts`() throws {
+        scenario.addOrdinaryDays(scenario.today...scenario.today)
+        scenario.removeCalendar(Scenario.vacation)
+        #expect(scenario.parts(of: .hours(.year))[9].value == "8")
+        scenario.removeCalendar(Scenario.work)
+        let cause = try #require(scenario.facts.cause?.ofActualHours)
+        #expect(scenario.breakdown(of: .hours(.month)) == .parts(.withheld(cause)))
+    }
+
+    @Test
+    func `the parts of a period that has not been read are on their way`() {
+        let later = Day(1, 1, 2_050)
+        #expect(scenario.breakdown(of: .hours(.month), at: later) == .parts(.waiting))
+        #expect(scenario.breakdown(of: .hours(.year), at: later) == .parts(.waiting))
+    }
+}
