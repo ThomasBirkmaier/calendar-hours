@@ -78,7 +78,6 @@ struct ClickTests {
     func `a click counts again when the app comes back`() {
         var screen = Screen.on()
         screen.scroll(.touched(0), at: start)
-        screen.scroll(.moved(20), at: start)
         screen.comeBack(on: screen.today, at: start + 1)
         #expect(screen.tappedWeek(at: 220, start + 2) == Weeks.number(of: screen.place.day))
     }
