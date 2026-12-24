@@ -1,0 +1,192 @@
+# Architecture
+
+Calendar Hours reads the calendars of an iPhone or a Mac. It shows the worked hours against a weekly
+target and the share of days on site, for each week, month and year, in one screen and in widgets.
+
+It changes no calendar, has no server and holds no code of third parties. Requirements are in `spec/`,
+terms in `glossary.md`, the gate in `development.md`.
+
+The views, the widgets and `Page` with its texts are still being built. What this document says about
+them is the plan that they follow.
+
+## Packages
+
+```mermaid
+flowchart TD
+    App["CalendarHours<br/>app for iPhone and Mac"] --> UI
+    Widgets["Widgets<br/>extension"] --> UI
+    UI["HoursUI<br/>views, gestures, widget provider"] --> Screen
+    UI --> Device
+    UI --> Core
+    Screen["HoursScreen<br/>places, movement, picture, texts"] --> Core
+    Device["HoursDevice<br/>EventKit, storage, iCloud"] --> Core
+    Core["HoursCore<br/>rules, settings, readings"]
+```
+
+| Package | Owns | May not know | Runs on |
+| --- | --- | --- | --- |
+| `HoursCore` | days and periods, evaluation, settings and how they merge, `Snapshot`, `Reading`, `Moment`, number formats, `WidgetSchedule` | EventKit, storage, screens, the current time | Linux, Mac |
+| `HoursScreen` | where the person is, what a touch means, what moves, every mark, every word, the pages of the widgets | SwiftUI, EventKit, storage, fonts, the platform, the current time | Linux, Mac |
+| `HoursDevice` | EventKit, the store of the settings, iCloud, when to read again | `HoursScreen`, any view | Mac |
+| `HoursUI` | puts marks and texts on the screen, turns gestures into `Step`, `Scroll` and `Drag`, holds the `Session` | rules, sums, words and positions: it asks for them | Mac |
+
+The two targets in `App/` hold one file each: `@main` and the wiring. `#if os(…)` stands only in
+`HoursUI/Platform/`. A package imports only what its manifest declares; the gate checks this, because
+the compiler lets the dependency of a dependency through.
+
+## The way of the data
+
+```mermaid
+flowchart LR
+    EK[(EventKit)] -->|"Snapshot: access,<br/>calendars, events"| Model[HoursModel]
+    Store[SettingsStore] -->|SettingsDocument| Model
+    Store <--> Cloud[(UserDefaults, iCloud)]
+    Model -->|Reading| Page[Page and marks]
+    Clock["day, time zone, access"] -->|Moment| Page
+    Hand["finger, pointer, keys"] -->|"Step, Scroll, Drag"| Screen
+    Screen -->|"place, pose"| Page
+    Page --> Views
+    Screen -->|"days to read"| Model
+```
+
+1. `EventKitSource.snapshot(of:clock:)` returns access, calendars and events of one state in one
+   call. It looks a second time when the store changes meanwhile, so an access that ends or a
+   calendar that goes never leaves zero hours behind, but a cause.
+2. `Reading(snapshot, settings)` evaluates it. A changed setting evaluates the same snapshot again,
+   without another look at the calendars.
+3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
+   time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
+   years: today's year and that of the period on show, each with the year before and after it.
+4. `Screen` is a value with the whole state of the screen. Only steps and touches change it.
+5. `Page` holds every text of the screen, `StripPicture` every mark. Both are made from the reading,
+   the screen and the moment, and nothing else is kept.
+
+`Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
+less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
+
+## Where the person is
+
+There is one screen. `Place` is an anchor day, one enum for what is open, and whether the events of
+the day are on show. Week, month and year are the periods around the anchor day, so they always agree.
+
+- When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
+  A day that is tapped is the anchor itself. In a year, the anchor never leaves that year.
+- A month or a year is framed as all weeks that touch it, so none of its days is missing.
+- Midnight changes only `today`. On another day than that of the last use, the app starts anew in the
+  current week.
+
+## Rules that keep the figures true
+
+1. **The figures tell of the week under the cursor** in every frame. Only the movement knows the goal.
+2. **No figure without a reason.** A `Slot` holds a figure, nothing to show, `waiting`, or `withheld`
+   with its cause. Each slot has its own cause: a missing vacation calendar leaves the actual hours, a
+   missing work calendar leaves the hours of the other calendars.
+3. **`Moment` is newer than any reading.** Day, time zone and access are taken at once when the app
+   comes back, at midnight and when they change. Without access all figures go at once; in another
+   time zone they wait for the next reading.
+4. **A figure that is no longer true is cut, never faded.** Someone still reads a figure that fades.
+5. **One change, one frame.** After a change of a setting, every value and every mark changes in the
+   same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
+6. **A reading is replaced as a whole**, never in parts, and never moves the place or the strip.
+7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
+8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
+
+## Movement
+
+`Motion` holds eight numbers: the week under the cursor, the zoom from week to year, the opening of
+the week, the share, the settings, the hours that fill the height of the strip, and the first and the
+last week of the year. Each is a `Track`: at rest, held by a finger, or on its way.
+A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
+takes over place and speed. With Reduce Motion everything is there at once.
+
+**The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
+momentum, trackpad and wheel of the platform; nothing in it can be seen.
+
+- Only the change of its offset counts, and only between touch and rest. So the scroll view can go
+  back to its middle at each rest, and the strip has no end.
+- A change is divided by the width of a week at that moment, so the zoom may run meanwhile.
+- `ScrollTargetBehavior` asks the screen for the landing: always a whole week.
+- In a year the strip stands still, the cursor follows the finger, and nothing runs on.
+- A touch that stops the strip is not a tap, nor is a click within 0.3 s after it has come to rest.
+- `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.
+
+**Touches come from an own recogniser of UIKit or AppKit that lies on top**, because `DragGesture`
+reports a resting finger only after about 770 ms, the recogniser after 18 to 26 ms. The scroll view
+never reports its phase `tracking`, and `interacting` only about 30 ms after a movement has begun.
+Buttons of the system's bottom bar take 24 ms and need no detour. (iPhone 16 Pro Max, iOS 27.3)
+
+Above the strip, the recogniser gives a `Drag`: down opens the week, across goes on by one period. A
+pinch changes the zoom and frames the nearest period. Two touches never hold the same number: the
+last one takes it over from where it is seen.
+
+The days of a week come loose from the last to the first and spread only when they are clear of each
+other. A home day that would have to pass a day on site on its way into the grid fades over instead.
+
+## Drawing
+
+- A `Mark` is a block, a line, a dot or a label, with a `Tone` that names a meaning and not a colour.
+  One list of marks serves the app, the widgets, the touches, VoiceOver and the tests.
+- A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
+  form that fits is drawn.
+- `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
+  overlay of the scroll view. A frame has at most about 500 marks. The sheet and the fading edges are
+  two fixed layers.
+- Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
+- `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
+- `Room` gives every height for a size of the window and of the text. When the text is too large for
+  the picture, the screen is a list of the same `Page`.
+- 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
+  5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
+
+## Concurrency
+
+| Where | What | Why |
+| --- | --- | --- |
+| main actor | `Session`, `HoursModel`, `SettingsStore`, pose, page, marks | views read them, a frame costs well below 1 ms |
+| actor `EventKitSource` | the event store and its queries | the first query after a restart takes seconds |
+| `@concurrent` function | the evaluation | it takes longer than a frame |
+
+`Session` owns the screen, the model and the settings. What runs for long hangs on `.task` of the root
+view and ends with it. After an `await`, a cancelled task changes nothing.
+
+## Widgets
+
+The provider in `HoursUI` reads EventKit itself and the settings from the app group, because the app
+may not have run for days. `WidgetPage` is a value like `Page`. `WidgetSchedule` plans an entry for
+now, for the time from which the figures are old, and for each new day, week and month until the end
+of the next month, so a widget moves on even when the system does not let it read again.
+
+No change of a calendar wakes a widget. It reads every 30 minutes at best, and figures older than two
+hours show their time, with the weekday when it was another day. The app asks for a reload after each
+change that it takes over and when it leaves the foreground. A setting from another device reaches the
+widget once the app has run. Filled and outlined carry the meaning, because the system tints widgets.
+
+## Accessibility
+
+Every figure is a real button with the full sentence as its label. The strip is one adjustable
+element whose value is the week with its figures, and `accessibilityChildren` names its parts. One
+list, `Breakdown`, holds the days behind a figure: for large text, VoiceOver, month and year.
+
+## Tests and evidence
+
+| What | How | Where |
+| --- | --- | --- |
+| rules, texts, movement, picture | on values, with invented calendars, and with random touches in any order | Linux and Mac, every line of `HoursCore` and `HoursScreen` |
+| reading, settings, access | with an invented source and storage | Mac |
+| a criterion "shows …" | on `Page`, with the reference in the name; one UI test for each surface compares what is spoken with the same `Page` | Linux; simulator |
+| rate of frames, touch on glass, iCloud, reload of widgets | by hand on devices, noted with device and version | before a release |
+
+A passed test is evidence for a criterion only when the surface exists and its UI test passes. UI
+tests use XCTest, everything else Swift Testing. On a Mac, the gate also builds the app for the iPhone
+with warnings as errors, because `swift build` never compiles that code.
+
+## Decisions
+
+| Decision | Reason | What lost, and why |
+| --- | --- | --- |
+| a package without SwiftUI for state and picture | most of what can be wrong is tested in seconds | view models in `HoursUI`: only a simulator could test them |
+| an empty `ScrollView` moves the strip | momentum, wheel and trackpad of each platform for free | an own momentum: more code, and foreign to the hand. `DragGesture`: it reports a resting finger far too late. Visible content in the scroll view: it cannot change its scale under the finger |
+| an anchor day | one value, three periods | a week: the month beside it changes when a day is opened |
+| closed formulas for movement | any moment can be asked, by a frame and by a test | `withAnimation`: a finger cannot catch what is seen |
+| settings in `UserDefaults` and the key-value store of iCloud | a few kilobytes, merged by the time of each choice | CloudKit or a database: more than the data needs |
+| English words as Swift literals | the app has one language | a string catalog: a second place for each sentence |

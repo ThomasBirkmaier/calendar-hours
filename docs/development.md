@@ -3,7 +3,7 @@
 ## Set up
 
 Needs Xcode in the version of `.xcode-version`. On Linux, the Swift toolchain in the version of
-`.swift-version` is enough for `Packages/HoursCore`.
+`.swift-version` is enough for every package that does not need Apple frameworks.
 
 `App/CalendarHours.xcodeproj` holds the app for iPhone and Mac, its widget extension and its UI
 tests. The two products are one Swift file each; everything they do lies in the packages. The
@@ -34,7 +34,7 @@ commits, all checks. For such a push, the branch is checked out and holds no unc
 | `conflicts` | no file holds the marks of a conflict that nobody solved |
 | `sizes` | no text file has more than 300 lines, except those that SwiftPM, Xcode and ReqSeq write |
 | `manifests` | every package has the strict settings for all targets, the project of the app holds no settings, and all code is Swift in `Sources/<module>/` or `Tests/<module>/` of a package, except the file of the app, the file of its widget extension and the UI tests |
-| `packages` | the packages build without a warning, with the versions in `Package.resolved`, and pass their tests in three time zones; in each zone, every test runs and evaluates all its expectations, and the tests run every line of the functions of `HoursCore` |
+| `packages` | the packages build without a warning, with the versions in `Package.resolved`, and pass their tests in three time zones; in each zone, every test runs and evaluates all its expectations, and the tests run every line of the functions of each package in `FULLY_COVERED` in `tools/packages/list.sh` |
 | `unused-code` | the sources of a package use every import and every declaration that is not public, tests not counted |
 | `app` | the app, its widget extension and its UI tests build for iPhone and, as the user gets it, for the Mac, without a warning and with the strict settings; their files and the packages that need Apple frameworks use every import, except that of WidgetKit, and every declaration that is not public |
 | `requirements` | `spec/` and `reqseq-practices/` are free of errors and warnings, except for relations to an element that changed since |
