@@ -1,0 +1,24 @@
+import Foundation
+import HoursCore
+
+@testable import HoursScreen
+
+extension Scenario {
+    /// Returns the home screen once the person has done some steps and everything rests.
+    func home(after steps: [Step]) -> HomePage {
+        var screen = Screen.on(today)
+        for step in steps { screen.take(step, at: start) }
+        return HomePage(screen, at: screen.restsFrom, facts, .british)
+    }
+
+    /// Returns the other calendars on the home screen, once the person has done some steps.
+    func others(after steps: Step...) -> OtherCalendars? {
+        home(after: steps).figures?.others
+    }
+
+    /// Adds an event of whole hours to a calendar without a role, which the device then holds.
+    mutating func addOther(_ calendar: String, _ hours: Range<Int>, on day: Day) {
+        if !calendars.contains(calendar) { calendars.append(calendar) }
+        add("Event", on: day, at(hours.lowerBound)..<at(hours.upperBound), in: calendar)
+    }
+}
