@@ -45,7 +45,7 @@ struct StripPictureTests {
             let pose = Pose(week: 80, hours: picture.mostHours)
             let marks = picture.marks(pose, on: scale(pose))
             let block = marks.compactMap(\.block).first
-            #expect(abs((block?.height ?? 0) + 2.5 - 8 * (220 - 24) / most) < 1e-6)
+            #expect(abs((block?.height ?? 0) - 8 * (220 - 24) / most) < 1e-6)
         }
     }
 
@@ -66,7 +66,7 @@ struct StripPictureTests {
         let heights = stride(from: 0.0, through: 1.5, by: 0.05)
             .map { height(next, at: start + $0) }
         #expect(zip(heights, heights.dropFirst()).allSatisfy { $0 >= $1 })
-        #expect(abs((heights.last ?? 0) + 2.5 - (before + 2.5) * 40 / 60) < 1e-6)
+        #expect(abs((heights.last ?? 0) - before * 40 / 60) < 1e-6)
         // Neither a step nor another day changes what fills the height.
         screen.take(.tap(.settings(nil)), at: start + 2)
         screen.comeBack(on: today.advanced(by: 1), at: start + 9)

@@ -18,12 +18,19 @@ struct ColumnPicture {
 
     /// Returns the marks of the week.
     func marks() -> [Mark] {
+        let stack = column.stack
+        let gap = Design.Column.gap.value(at: growth)
         var foot = scale.base
-        let blocks = column.stack.map { entry in
-            let height = entry.hours * pointsPerHour
-            foot -= height
-            return block(of: entry, from: foot, height: height)
-        }
+        let blocks = stack.enumerated()
+            .map { index, entry in
+                let height = entry.hours * pointsPerHour
+                foot -= height
+                // Only between two days there is a gap, and a short day gives less to it.
+                let side = min(gap, max(height - Design.Column.leastBlock, 0)).half
+                let above = index + 1 < stack.count ? side : 0
+                let below = index > 0 ? side : 0
+                return block(of: entry, from: foot + above, height: height - above - below)
+            }
         return blocks + column.days.compactMap(dot) + [column.target].compactMap(line)
     }
 
@@ -43,19 +50,18 @@ struct ColumnPicture {
         }
     }
 
-    /// Returns the block of a day whose hours lie at a height of the column.
+    /// Returns the block of a day that has a place in the column.
     private func block(of entry: WeekColumn.Entry, from top: Double, height: Double) -> Mark {
         // Such a day fades over instead, and changes its place while it cannot be seen.
         let passes = column.passes(entry)
         let part = passes ? share.rounded() : share
-        let gap = Design.Column.gap.value(at: growth)
         let cell = min(scale.row - Design.Column.rowGap, Design.Column.highestCell)
         let cellTop = scale.level(of: entry.weekday) - cell.half
         let box = CGRect(
             x: middle - width.half,
-            y: (top + gap.half).mixed(with: cellTop, part),
+            y: top.mixed(with: cellTop, part),
             width: width,
-            height: max(height - gap, 0).mixed(with: cell, part),
+            height: height.mixed(with: cell, part),
         )
         let radius = Design.Column.radius.value(at: growth)
         let cellRadius = Design.Column.cellRadius.value(at: growth)

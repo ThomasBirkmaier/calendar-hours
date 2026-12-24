@@ -35,6 +35,8 @@ enum Design {
         static let sides = 2.0...14
         /// The space between two days.
         static let gap = 0.0...2.5
+        /// A day gives nothing of this height to the space beside it, so a short one stays seen.
+        static let leastBlock = 1.0
         static let radius = 1.5...4
         static let cellRadius = 1.5...9
         static let dot = 1.9...3.5

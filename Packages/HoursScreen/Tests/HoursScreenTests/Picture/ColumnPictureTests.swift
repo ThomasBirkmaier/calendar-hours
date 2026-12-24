@@ -42,9 +42,9 @@ struct ColumnPictureTests {
         ])
         let marks = marks(column, share: 0)
         let blocks = marks.compactMap(\.block)
-        let hours = blocks.map { block in Double(block.height + 2.5) / 3.7 }
+        // Half of a gap goes off on each side where another day is.
+        let hours = zip(blocks, [1.25, 2.5, 2.5, 1.25]).map { Double($0.height + $1) / 3.7 }
         #expect(hours.map { ($0 * 10).rounded() / 10 } == [7, 9, 2, 8])
-        #expect(blocks[0].maxY == 570 - 1.25)
         #expect(blocks.allSatisfy { abs($0.midX - 220) < 1e-6 && abs($0.width - 42) < 1e-6 })
         #expect(marks.prefix(4).map(\.isOnSite) == [true, true, false, false])
         let target = marks.flatMap(\.line)
@@ -82,6 +82,25 @@ struct ColumnPictureTests {
         let tops = [0.49, 0.51].map { marks(column, share: $0)[2].block?.minY ?? 0 }
         #expect(tops[0] < 500 && tops[1] < tops[0])
         #expect(marks(column, share: 0).count == 3)
+    }
+
+    @Test(arguments: [0.0, 1, 2])
+    func `a column is as high as its hours, and no day in it vanishes`(
+        zoom: Double
+    ) {
+        for days in [[0.5], [0.1, 0.1, 0.1], [8, 0.25, 8], [0.25, 8, 0.5, 8, 0.1]] {
+            let column = WeekColumn.of(days.map { ($0, .home) }, target: nil)
+            let blocks = marks(column, share: 0, zoom: zoom).compactMap(\.block)
+            #expect(blocks.count == days.count)
+            #expect(blocks.first?.maxY == 570)
+            #expect(abs((blocks.last?.minY ?? 0) - 570 + column.hours * 3.7) < 1e-6)
+            for (block, hours) in zip(blocks, days.reversed()) {
+                #expect(block.height >= min(hours * 3.7, 1) - 1e-6)
+            }
+            for (below, above) in zip(blocks, blocks.dropFirst()) {
+                #expect(above.maxY <= below.minY + 1e-6)
+            }
+        }
     }
 
     @Test
