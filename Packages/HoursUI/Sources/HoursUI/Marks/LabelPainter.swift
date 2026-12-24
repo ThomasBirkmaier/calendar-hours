@@ -5,7 +5,7 @@ import SwiftUI
 struct LabelPainter {
     /// The room below the strip has the same height for every size of the text, so the text has one
     /// size as well.
-    private static let size = 12.0
+    private static let size = 13.0
     private static let font = Font.system(size: size).monospacedDigit()
 
     /// The text and its room.
