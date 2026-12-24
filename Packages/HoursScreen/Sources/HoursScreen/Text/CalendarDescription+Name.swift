@@ -1,0 +1,13 @@
+import HoursCore
+
+extension CalendarDescription {
+    /// The title of the calendar, or what stands for a calendar without one.
+    var name: String {
+        title.allSatisfy(\.isWhitespace) ? Wording.Calendars.noName : title
+    }
+}
+
+extension Sequence<CalendarDescription> {
+    /// The names of the calendars, each one once and in the order of the alphabet.
+    var names: [String] { Set(map(\.name)).sorted() }
+}

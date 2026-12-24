@@ -7,7 +7,7 @@ final class SelectPeriodTests: XCTestCase {
     func testWeekBackSR52ce13288a6aAKyrs6() {
         let app = InventedApp()
         app.press("Back")
-        XCTAssertTrue(app.frames("Week 1, 4 – 10 Jan"))
+        XCTAssertTrue(app.frames("Week 1, 4 to 10 January"))
         XCTAssertTrue(app.shows(dates: "4 – 10 Jan"))
     }
 

@@ -14,11 +14,11 @@ public struct StripPicture: Sendable {
     /// - Parameters:
     ///   - columns: The weeks by their numbers. A week that is missing has not been read yet.
     ///   - today: The day of today.
-    ///   - dates: The format of the dates below the strip.
-    public init(_ columns: [Int: WeekColumn], today: Day, dates: DateFormat) {
+    ///   - formats: How the device writes the dates below the strip.
+    public init(_ columns: [Int: WeekColumn], today: Day, formats: Formats) {
         self.columns = columns
         self.today = today
-        self.dates = dates
+        dates = formats.dates
         mostHours = columns.values.flatMap { [$0.hours, $0.target ?? 0] }
             .reduce(Design.Strip.leastHours, max)
     }

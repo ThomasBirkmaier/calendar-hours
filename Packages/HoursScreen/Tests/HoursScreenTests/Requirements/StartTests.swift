@@ -21,7 +21,7 @@ struct StartTests {
         let screen = Screen.on(Day(17, 1, 2_027))
         #expect(screen.period(.week, at: start).days == Day(11, 1, 2_027)...Day(17, 1, 2_027))
         #expect(
-            screen.names([.week], at: start, region: "en_US") == ["This week", "Jan 11 – 17"]
+            screen.names([.week], at: start, .american) == ["This week", "Jan 11 – 17"]
         )
     }
 

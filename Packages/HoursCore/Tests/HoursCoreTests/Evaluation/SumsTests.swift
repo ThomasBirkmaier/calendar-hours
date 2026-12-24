@@ -80,5 +80,17 @@ struct SumsTests {
         #expect(evaluation.summary(of: Period(.month, containing: .monday)) == nil)
         #expect(evaluation.record(of: weeks[2].days.lowerBound) != nil)
         #expect(evaluation.record(of: weeks[2].days.lowerBound.advanced(by: -1)) == nil)
+        let first = weeks[0].days.lowerBound
+        #expect(evaluation.covers(first...weeks[1].days.upperBound))
+        #expect(!evaluation.covers(first...weeks[2].days.upperBound))
+    }
+
+    @Test
+    func `days are evaluated whether the work calendar is there or not`() {
+        var scenario = Scenario()
+        scenario.removeCalendar(Scenario.work)
+        let evaluation = scenario.evaluation(of: .monday ... .sunday)
+        #expect(evaluation.covers(.monday ... .sunday) && evaluation.record(of: .monday) == nil)
+        #expect(!evaluation.covers(.newYear ... .monday))
     }
 }

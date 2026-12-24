@@ -1,0 +1,61 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+/// What a widget shows long after it has read the calendars.
+struct WidgetTimeTests {
+    private var scenario = Scenario()
+    private let january2027 = Month(1, of: 2_027)
+
+    @Test
+    mutating func `[SR-d8ac060163a0/AK-pc0r] on a Monday the hours of the new week`() throws {
+        let (sunday, monday) = (Day(17, 1, 2_027), Day(18, 1, 2_027))
+        scenario.today = sunday
+        scenario.add("Project", on: Day(15, 1, 2_027), at(9)..<at(17))
+        scenario.add("Project", on: monday, at(9)..<at(12))
+        let seen = scenario.time(on: monday, at(8))
+        for form in WidgetPage.Form.allCases {
+            let before = try #require(try scenario.widget(form).rows.first)
+            #expect(before.name.dates == "11 – 17 Jan" && before.hours.actual == .known("8"))
+            let after = try #require(try scenario.widget(form, seen: seen).rows.first)
+            #expect(after.name.title == "This week" && after.name.dates == "18 – 24 Jan")
+            #expect(after.hours.actual == .known("3"))
+        }
+    }
+
+    @Test
+    mutating func `[SR-d8ac060163a0/AK-v0y3] in February no rate of January`() throws {
+        scenario.today = january2027.days.upperBound
+        scenario.addOrdinaryDays(january2027.days)
+        #expect(try scenario.widget(.medium).rows[1].rate?.percent.content != nil)
+        let seen = scenario.time(on: Day(1, 2, 2_027), at(8))
+        let month = try scenario.widget(.medium, seen: seen).rows[1]
+        #expect(month.name.title == "February" && month.rate?.percent == .nothing)
+    }
+
+    @Test
+    mutating func `[SR-d8ac060163a0/AK-szgy] on New Year's Day the hours of the new year`() throws {
+        scenario.today = Day(31, 12, 2_027)
+        scenario.add("Project", on: scenario.today, at(9)..<at(17))
+        scenario.add("Project", on: Day(29, 12, 2_028), at(9)..<at(12))
+        #expect(try scenario.widget(.medium).rows[2].hours.actual == .known("8"))
+        let seen = scenario.time(on: Day(1, 1, 2_028), at(8))
+        let year = try scenario.widget(.medium, seen: seen).rows[2]
+        #expect(year.name.title == "2028" && year.hours.actual == .known("3"))
+        #expect(year.rate?.spoken == "2028: 0 percent on site")
+    }
+
+    @Test(arguments: [WidgetPage.Form.small, .medium])
+    func `[SR-cb242e3203aa/AK-gmn7] [SR-cb242e3203aa/AK-k549] old figures tell their time`(
+        form: WidgetPage.Form
+    ) throws {
+        let read = scenario.time(on: scenario.today, at(14, 20))
+        func age(at minutes: Int) throws -> String? {
+            let seen = scenario.time(on: scenario.today, minutes)
+            return try scenario.widget(form, read: read, seen: seen).age?.text
+        }
+        #expect(try age(at: at(17, 5)) == "As of 14:20")
+        #expect(try age(at: at(15, 5)) == nil)
+    }
+}

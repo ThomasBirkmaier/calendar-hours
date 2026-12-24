@@ -68,7 +68,7 @@ extension Screen {
     ///
     /// It is asked for a click and for a finger that leaves without having scrolled. A finger that
     /// has scrolled is forgotten with the next step.
-    public func tappedWeek(at point: Double, _ moment: Date) -> Int? {
+    func tappedWeek(at point: Double, _ moment: Date) -> Int? {
         // A touch has stopped the strip before it is asked about, but a click has not.
         guard noTaps?.contains(moment) != true, !runs(at: moment) else { return nil }
         let scale = scale(at: moment)

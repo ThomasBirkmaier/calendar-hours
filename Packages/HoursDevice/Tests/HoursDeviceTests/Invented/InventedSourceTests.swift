@@ -69,8 +69,9 @@ struct InventedSourceTests {
         let snapshot = await source.snapshot(of: [month.days], clock: .current)
         let reading = Reading(snapshot, settings: settings)
         let goal = try #require(settings.onSiteGoal)
-        let outlook = reading.evaluation?.outlook(of: month, goal: goal, today: .wednesday)
-        #expect(try #require(outlook).remainingDays > 0)
+        let remaining = reading.evaluation?
+            .remainingDays(in: month, goal: goal, today: .wednesday)
+        #expect(try #require(remaining) > 0)
     }
 
     @Test

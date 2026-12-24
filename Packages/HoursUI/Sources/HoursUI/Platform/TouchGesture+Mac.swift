@@ -1,5 +1,6 @@
 #if os(macOS)
     import AppKit
+    import HoursScreen
     import SwiftUI
 
     /// Hands on the clicks on the strip.
@@ -18,7 +19,7 @@
             context: Context,
         ) {
             guard recognizer.state == .ended else { return }
-            report(.leaves(tap: context.converter.localLocation.x))
+            report(.leaves(tap: Spot(context.converter.localLocation)))
         }
     }
 #endif

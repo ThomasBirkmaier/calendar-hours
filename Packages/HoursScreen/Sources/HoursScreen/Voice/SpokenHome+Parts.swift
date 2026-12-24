@@ -1,0 +1,61 @@
+extension SpokenHome {
+    /// Returns why figures are absent and the way that leads to them.
+    static func elements(of cause: CauseText) -> [Element] {
+        [cause.title, cause.detail].compactMap(\.self).map(Element.init) + [Element(cause.button)]
+    }
+
+    /// Returns what needs an answer or has gone wrong.
+    static func elements(of notice: Notice) -> [Element] {
+        [Element(notice.text)] + [notice.button].compactMap(\.self).map(Element.init)
+    }
+
+    /// Returns the week with its days, as long as it is open.
+    static func elements(of week: WeekPage) -> [Element] {
+        let figures = [
+            Element(week.hours), week.difference.content.map { Element($0.spoken) },
+            Element(week.rate), week.split.flatMap(Element.init),
+        ]
+        let days = week.hours.isOpen ? week.days.content ?? [] : []
+        return figures.compactMap(\.self) + (week.note.map(elements) ?? [])
+            + days.map(Element.init)
+    }
+
+    /// Returns what stands below the line of the week.
+    private static func elements(of note: WeekPage.Note) -> [Element] {
+        switch note {
+        case .cause(let cause): elements(of: cause)
+        case .daysOff(let lines): lines.prefix(1).flatMap(\.daysOff).map { Element($0.spoken) }
+        case .empty(let text): [Element(text)]
+        }
+    }
+
+    /// Returns the month or the year.
+    ///
+    /// The rate says how many days the goal still needs, and opens the same days as they do.
+    static func elements(of row: PeriodRow) -> [Element] {
+        [Element(row.hours), Element(row.rate), row.split.flatMap(Element.init)]
+            .compactMap(\.self)
+    }
+
+    /// Returns a day whose events are on show.
+    static func elements(of day: DayPage) -> [Element] {
+        let statement = day.dayOff?.spoken ?? day.noEvents?.lowercased()
+        return [Element(Wording.sentence(day.name, [statement]))]
+            + (day.events.content ?? []).map { Element($0.spoken) }
+    }
+
+    /// Returns all other calendars, also those for which a line has no room, each of them with its
+    /// events as long as they are open.
+    static func elements(of others: OtherCalendars, _ opened: OpenedPage?) -> [Element] {
+        let events: [Element] =
+            if case .calendar(let page) = opened { elements(of: page) } else { [] }
+        return others.all.flatMap { [Element($0)] + ($0.isOpen ? events : []) }
+            + [others.closing].compactMap(\.self).map(Element.init)
+    }
+
+    /// Returns the events of an other calendar.
+    private static func elements(of page: OtherCalendarPage) -> [Element] {
+        ((page.days.content ?? []).map(\.spoken) + [page.noEvents].compactMap(\.self))
+            .map(Element.init)
+    }
+}

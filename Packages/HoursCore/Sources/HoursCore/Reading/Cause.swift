@@ -11,6 +11,16 @@ public enum Cause: Hashable, Sendable {
     /// Calendars have a role but are not on this device.
     case missingCalendars([CalendarDescription: CalendarRole])
 
+    /// The part of the cause that leaves the actual hours open, or nil when they are known.
+    ///
+    /// They need every work calendar, but no other one. The target hours and the attendance rate
+    /// need all calendars with a role, because each of them can make days off.
+    public var ofActualHours: Self? {
+        guard case .missingCalendars(let calendars) = self else { return self }
+        let work = calendars.filter { $0.value == .work }
+        return work.isEmpty ? nil : .missingCalendars(work)
+    }
+
     /// Creates the cause of a missing access, or nil when it is granted.
     init?(_ access: CalendarAccess) {
         switch access {

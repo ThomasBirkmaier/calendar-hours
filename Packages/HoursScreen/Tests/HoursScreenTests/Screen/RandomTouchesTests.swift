@@ -157,10 +157,11 @@ struct RandomTouchesTests {
     }
 
     private func step(_ screen: inout Screen, at moment: Date, _ dice: inout Dice) {
-        let open = Self.opens.randomElement(using: &dice) ?? .rules
+        let open = Self.opens.randomElement(using: &dice) ?? .remaining
         let day = screen.today.advanced(by: Int.random(in: -900...900, using: &dice))
         let steps: [Step] = [
             .tap(open), .day(day), .move(Int.random(in: -3...3, using: &dice)), .today, .back,
+            .rules,
             .visit(week: Weeks.number(of: day)),
         ]
         screen.take(steps.randomElement(using: &dice) ?? .back, at: moment)

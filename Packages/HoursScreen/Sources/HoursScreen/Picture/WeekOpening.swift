@@ -2,6 +2,9 @@
 ///
 /// The days come loose one after the other, the last one first, like the slats of a blind. A day
 /// first drops clear of the line and then goes sideways, so two days never share a place.
+///
+/// It places whole days only. The marks of the events, their titles and the hours above them are
+/// still missing.
 public struct WeekOpening: Hashable, Sendable {
     /// Where a day is on its way.
     public struct Position: Hashable, Sendable {

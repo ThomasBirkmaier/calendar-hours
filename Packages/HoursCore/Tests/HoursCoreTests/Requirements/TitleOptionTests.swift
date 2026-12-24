@@ -12,7 +12,6 @@ struct TitleOptionTests {
         scenario.add("Office commute", on: .tuesday, at(7)..<at(8))
         let offered = options(for: .commute)
         #expect(offered.map(\.title.text) == ["Office commute", "Project work"])
-        #expect(offered.map(\.count) == [2, 1])
     }
 
     @Test
@@ -73,8 +72,7 @@ struct TitleOptionTests {
     mutating func `[SR-bf6a1a07eceb/AK-m3s8] titles that mean the same are offered once`() {
         scenario.add("office commute", on: .monday, at(7)..<at(8))
         scenario.add("Office commute ", on: .tuesday, at(7)..<at(8))
-        let offered = options(for: .commute)
-        #expect(offered.map(\.count) == [2])
+        #expect(options(for: .commute).map(\.title.text) == ["Office commute "])
     }
 
     @Test
@@ -82,7 +80,6 @@ struct TitleOptionTests {
         scenario.select("Former title", in: .commute)
         let offered = options(for: .commute)
         #expect(offered.map(\.title.text) == ["Former title"])
-        #expect(offered.map(\.count) == [0])
         #expect(offered.map(\.isSelected) == [true])
     }
 

@@ -99,7 +99,9 @@ day that cannot be read it is noon of today, still with invented calendars:
 xcrun simctl launch booted com.thomasbirkmaier.calendar-hours -invented 2027-01-13
 ```
 
-`TAKES_START_OPTIONS` in `App/Config/Debug.xcconfig` allows it. In every other build the key in the
+With `-access denied` or `-access undecided` the calendars are out of reach.
+
+`TAKES_START_OPTIONS` in `App/Config/Debug.xcconfig` allows these options. In every other build the key in the
 `Info.plist` stays empty. The check `app` looks for it in the app for the Mac that the user gets and
 in the settings of the one for the iPhone.
 

@@ -6,8 +6,8 @@ target and the share of days on site, for each week, month and year, in one scre
 It changes no calendar, has no server and holds no code of third parties. Requirements are in `spec/`,
 terms in `glossary.md`, the gate in `development.md`.
 
-The views, the widgets and `Page` with its texts are still being built. What this document says about
-them is the plan that they follow.
+The views and the widgets are still being built. What this document says about them is the plan that
+they follow.
 
 ## Packages
 
@@ -40,8 +40,9 @@ the compiler lets the dependency of a dependency through.
 flowchart LR
     EK[(EventKit)] -->|"Snapshot: access,<br/>calendars, events"| Model[HoursModel]
     Store[SettingsStore] -->|SettingsDocument| Model
+    Store -->|SettingsDocument| Page
     Store <--> Cloud[(UserDefaults, iCloud)]
-    Model -->|Reading| Page[Page and marks]
+    Model -->|Reading| Page[HomePage and marks]
     Clock["day, time zone, access"] -->|Moment| Page
     Hand["finger, pointer, keys"] -->|"Step, Scroll, Drag"| Screen
     Screen -->|"place, pose"| Page
@@ -58,22 +59,49 @@ flowchart LR
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
 4. `Screen` is a value with the whole state of the screen. Only steps and touches change it.
-5. `Page` holds every text of the screen, `StripPicture` every mark. Both are made from the reading,
-   the screen and the moment, and nothing else is kept.
+5. `HomePage` holds every text of the screen, `StripPicture` every mark. The page is made from the
+   reading, the settings with what `SettingsMemory` remembers, the screen and the moment, the marks
+   from the reading, the screen and the moment. No text and no sum is kept.
 
 `Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
 less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
 
 ## Where the person is
 
-There is one screen. `Place` is an anchor day, one enum for what is open, and whether the events of
-the day are on show. Week, month and year are the periods around the anchor day, so they always agree.
+There is one screen. `Place` is an anchor day, one enum for what is open, the day whose events are on
+show, and whether the rules lie above it. Week, month and year are the periods around the anchor day,
+so they always agree.
 
 - When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
-  A day that is tapped is the anchor itself. In a year, the anchor never leaves that year.
+  A day that is tapped shows its events and moves the anchor only to its week.
+- A step to another month or year leads to the week of today if today lies there, otherwise to the week
+  of its first Thursday. As long as the month or the year is open, it stays on show there, also when
+  this week holds today and today still lies in the one before. Once it is closed, the week shows the
+  month and the year of its own anchor.
+- An open year stays on show in all weeks that touch it. From an open month, a tap on a week that it
+  shares with another one can lead into that one.
 - A month or a year is framed as all weeks that touch it, so none of its days is missing.
 - Midnight changes only `today`. On another day than that of the last use, the app starts anew in the
   current week.
+
+## What stands on the screen
+
+`HomePage` is why there is no access, or the figures with everything around them: what needs an
+answer, what is open, the day on show, the buttons. It is made of smaller pages, each in the same way:
+from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as it counts.
+
+- A figure and a day carry their `Step`, a choice its `SettingsChange`, and any other words a `Tap`.
+  Whoever shows them hands it on and decides nothing.
+- `OpenState` says what is open or still seen while it closes. What nobody has asked for is nil, and
+  a figure knows whether what it is made of is open.
+- Each text has its sentence for VoiceOver beside it, and `SpokenHome` puts the figures in order.
+- `ShownSettings` are what is set or, at the first start, what the app has found in the calendars. The
+  reading follows them, so the person sees at once what an answer does. Until “Start” a change is only
+  an answer that `SettingsMemory` keeps. Who leaves the settings without it has set nothing.
+- The same memory brings back what has just been removed: a weekly target for five seconds, and the
+  on-site goal until the app is quit. Nothing of it is stored.
+- The settings open on their own once after the start, as soon as the calendars are known and none of
+  them has a role.
 
 ## Rules that keep the figures true
 
@@ -149,13 +177,16 @@ other. A home day that would have to pass a day on site on its way into the grid
   One list of marks serves the app, the widgets, the touches, VoiceOver and the tests.
 - A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
   form that fits is drawn.
+- `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
+  titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
+  months of an open period. A change of the settings does not yet move the strip to the week it changes.
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
   overlay of the scroll view. A frame has at most about 500 marks. The sheet and the fading edges are
   two fixed layers.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
 - `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
 - `Room` gives every height for a size of the window and of the text. When the text is too large for
-  the picture, the screen is a list of the same `Page`.
+  the picture, the screen is a list of the same `HomePage`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 
@@ -163,7 +194,7 @@ other. A home day that would have to pass a day on site on its way into the grid
 
 | Where | What | Why |
 | --- | --- | --- |
-| main actor | `Session`, `HoursModel`, `SettingsStore`, pose, page, marks | views read them, a frame costs well below 1 ms |
+| main actor | `Session`, `HoursModel`, `SettingsStore`, pose, page, marks | views read them, and a frame costs 0.7 ms, or 1.6 ms with the rate of a year open (M1 Pro) |
 | actor `EventKitSource` | the event store and its queries | the first query after a restart takes seconds |
 | `@concurrent` function | the evaluation | it takes longer than a frame |
 
@@ -175,20 +206,23 @@ view and ends with it. After an `await`, a cancelled task changes nothing.
 ## Widgets
 
 The provider in `HoursUI` reads EventKit itself and the settings from the app group, because the app
-may not have run for days. `WidgetPage` is a value like `Page`. `WidgetSchedule` plans an entry for
+may not have run for days. `WidgetPage` is a value like `HomePage`: its rows bring the same lines and
+marks, for the week the `WeekLine` of its days. `WidgetSchedule` plans an entry for
 now, for the time from which the figures are old, and for each new day, week and month until the end
 of the next month, so a widget moves on even when the system does not let it read again.
 
-No change of a calendar wakes a widget. It reads every 30 minutes at best, and figures older than two
-hours show their time, with the weekday when it was another day. The app asks for a reload after each
-change that it takes over and when it leaves the foreground. A setting from another device reaches the
-widget once the app has run. Filled and outlined carry the meaning, because the system tints widgets.
+No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on
+the desktop, figures older than two hours show their time, with the weekday when it was another day
+of this week and with the date from the next week on. The Lock Screen has no room for it. The app asks
+for a reload after each change that it takes over and when it leaves the foreground. A setting from
+another device reaches the widget once the app has run. Filled and outlined carry the meaning, because
+the system tints widgets.
 
 ## Accessibility
 
 Every figure is a real button with the full sentence as its label. The strip is one adjustable
-element whose value is the week with its figures, and `accessibilityChildren` names its parts. One
-list, `Breakdown`, holds the days behind a figure: for large text, VoiceOver, month and year.
+element whose value is the period that it goes to. What it frames of a month or a year stands in lists
+as well, `PeriodPart` and `AttendanceDay`: for large text and for VoiceOver.
 
 ## Tests and evidence
 
@@ -196,7 +230,7 @@ list, `Breakdown`, holds the days behind a figure: for large text, VoiceOver, mo
 | --- | --- | --- |
 | rules, texts, movement, picture | on values, with invented calendars, and with random touches in any order | Linux and Mac, every line of `HoursCore` and `HoursScreen` |
 | reading, settings, access | with an invented source and storage | Mac |
-| a criterion "shows …" | on `Page`, with the reference in the name; one UI test for each surface compares what is spoken with the same `Page` | Linux; simulator |
+| a criterion "shows …" | on `HomePage`, with the reference in the name; one UI test for each surface compares what is spoken with the same `HomePage` | Linux; simulator |
 | rate of frames, touch on glass, iCloud, reload of widgets | by hand on devices, noted with device and version | before a release |
 
 A passed test is evidence for a criterion only when the surface exists and its UI test passes. UI
@@ -209,7 +243,7 @@ with warnings as errors, because `swift build` never compiles that code.
 | --- | --- | --- |
 | a package without SwiftUI for state and picture | most of what can be wrong is tested in seconds | view models in `HoursUI`: only a simulator could test them |
 | an empty `ScrollView` moves the strip | momentum, wheel and trackpad of each platform for free | an own momentum: more code, and foreign to the hand. `DragGesture`: it reports a resting finger far too late. Visible content in the scroll view: it cannot change its scale under the finger |
-| an anchor day | one value, three periods | a week: the month beside it changes when a day is opened |
+| an anchor day | one value, three periods | a week: an open month or year would change in a week that it shares with another one |
 | closed formulas for movement | any moment can be asked, by a frame and by a test | `withAnimation`: a finger cannot catch what is seen |
 | settings in `UserDefaults` and the key-value store of iCloud | a few kilobytes, merged by the time of each choice | CloudKit or a database: more than the data needs |
 | English words as Swift literals | the app has one language | a string catalog: a second place for each sentence |

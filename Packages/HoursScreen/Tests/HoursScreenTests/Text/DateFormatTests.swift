@@ -27,6 +27,16 @@ struct DateFormatTests {
         #expect(days.map { format(locale).dates($0...$0.advanced(by: 6)) } == texts)
     }
 
+    @Test(arguments: [
+        ("en_GB", ["19 to 25 October", "28 September to 4 October"], "19 October"),
+        ("en_US", ["October 19 to 25", "September 28 to October 4"], "October 19"),
+    ])
+    func `dates are spoken with whole words`(locale: String, weeks: [String], day: String) {
+        let days = [Day(19, 10, 2_026), Day(28, 9, 2_026)]
+        #expect(days.map { format(locale).spoken($0...$0.advanced(by: 6)) } == weeks)
+        #expect(format(locale).spoken(days[0]) == day)
+    }
+
     @Test
     func `numbers have the digits of the device and no marks between them`() {
         #expect(format("en_US").number(2_026) == "2026")

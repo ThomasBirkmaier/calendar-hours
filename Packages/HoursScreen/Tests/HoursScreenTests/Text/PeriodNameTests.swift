@@ -11,7 +11,7 @@ struct PeriodNameTests {
         PeriodName(
             Period(unit, containing: day),
             today: today,
-            format: DateFormat(locale: Locale(identifier: "en_GB")),
+            format: Formats.british.dates,
         )
     }
 
@@ -36,6 +36,14 @@ struct PeriodNameTests {
         )
         #expect(names.allSatisfy { $0.dates == nil })
         #expect(name(.year, today).title == "2026" && name(.year, today).dates == nil)
+    }
+
+    @Test
+    func `the dates of a week are spoken, but not those of a month or a year`() {
+        #expect(name(.week, today).spoken == "This week, 12 to 18 October")
+        #expect(name(.week, Day(1, 10, 2_026)).spoken == "Week 40, 28 September to 4 October")
+        #expect(name(.month, today).spoken == "October")
+        #expect(name(.year, today).spoken == "2026")
     }
 
     /// The numbers that the calendar of the system gives, whose weeks also start on Monday.

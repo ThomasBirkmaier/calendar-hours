@@ -1,4 +1,5 @@
 #if os(iOS)
+    import HoursScreen
     import SwiftUI
 
     /// Hands on the touches of the fingers on the strip.
@@ -16,8 +17,8 @@
                 let delay = ProcessInfo.processInfo.systemUptime - recognizer.start
                 report(.lands(delay: delay))
             case .ends:
-                let tap = recognizer.tap.map { context.converter.convert(globalPoint: $0).x }
-                report(.leaves(tap: tap.map(Double.init)))
+                let tap = recognizer.tap.map { context.converter.convert(globalPoint: $0) }
+                report(.leaves(tap: tap.map(Spot.init)))
             case .isLost: report(.leaves(tap: nil))
             case .goesOn, nil: break
             }
