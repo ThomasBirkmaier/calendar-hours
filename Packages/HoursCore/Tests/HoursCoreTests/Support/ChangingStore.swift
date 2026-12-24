@@ -61,20 +61,17 @@ final class ChangingStore: CalendarStore {
         answer().calendars
     }
 
-    func events(on days: ClosedRange<Day>, clock: DayClock) -> FoundEvents {
+    func events(on days: ClosedRange<Day>, clock: DayClock) -> [CalendarEvent] {
         self.days.append(days)
         let held = answer()
         let start = clock.start(of: days.lowerBound)
         let end = clock.start(of: days.upperBound.advanced(by: 1))
-        let found = held.events.filter { event in
+        return held.events.filter { event in
             switch event.time {
             case .timed(let time): time.start <= end && time.end >= start
             case .allDay(let touched): touched.overlaps(days)
             }
         }
-        let holders = held.calendars
-            .filter { calendar in found.contains { $0.calendar == calendar.id } }
-        return FoundEvents(found, in: Set(holders))
     }
 
     private func answer() -> Content {

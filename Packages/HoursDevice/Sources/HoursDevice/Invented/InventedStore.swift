@@ -13,10 +13,7 @@ struct InventedStore: CalendarStore {
     }
 
     /// Returns the events that touch a range of days.
-    func events(on days: ClosedRange<Day>, clock: DayClock) -> FoundEvents {
-        FoundEvents(
-            days.flatMap { InventedDay(day: $0, today: today, clock: clock).events },
-            in: Set(calendars),
-        )
+    func events(on days: ClosedRange<Day>, clock: DayClock) -> [CalendarEvent] {
+        days.flatMap { InventedDay(day: $0, today: today, clock: clock).events }
     }
 }

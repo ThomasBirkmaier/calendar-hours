@@ -11,5 +11,5 @@ public protocol CalendarStore {
     /// Returns the events that touch a range of days. It is asked only with access.
     ///
     /// An event that has only its start or its end in common with the days may be among them.
-    func events(on days: ClosedRange<Day>, clock: DayClock) -> FoundEvents
+    func events(on days: ClosedRange<Day>, clock: DayClock) -> [CalendarEvent]
 }

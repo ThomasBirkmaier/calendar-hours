@@ -67,21 +67,22 @@ struct SnapshotTests {
     }
 
     @Test
-    func `changes during both looks leave no event without its calendar`() {
+    func `a calendar that comes back during the second look is left out with its events`() {
         let club = DeviceCalendar(
             id: CalendarID("club"),
             description: CalendarDescription(title: "Club", account: "Home"),
         )
         store.content.calendars.insert(club, at: 0)
         store.content.add("Match", on: .monday, at(9)..<at(10))
-        for question in 1...20 {
-            store.changes[question] = { $0.renumber() }
+        let whole = store.content
+        // The third question of each look is the one for the events.
+        store.changes[3] = { content in
+            content.calendars = [club]
+            content.events.removeAll { $0.calendar != club.id }
         }
+        store.changes[8] = { $0 = whole }
         let snapshot = snapshot(of: Self.week)
-        let holders = Set(snapshot.events.map(\.calendar))
-        #expect(holders.count == 2)
-        #expect(holders.isSubset(of: snapshot.calendars.map(\.id)))
-        let titles = snapshot.calendars.map(\.description.title)
-        #expect(titles == ["Club", "Office", "Club", "Office"])
+        #expect(snapshot.calendars == [club])
+        #expect(snapshot.events.map(\.title.text) == ["Match"])
     }
 }

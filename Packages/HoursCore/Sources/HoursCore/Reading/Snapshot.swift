@@ -21,11 +21,12 @@ public struct Snapshot: Hashable, Sendable {
 
     /// Asks a store for everything that belongs to one moment.
     ///
-    /// When the store changes between two answers, they do not fit together. An event can then name
-    /// a calendar that is not listed, or a listed calendar has lost its events, and its hours would
-    /// be missing without a cause. So the store is asked once more. If it changes then as well, the
-    /// calendars of all events are added to the list. A calendar that is there twice counts as
-    /// missing, which leads to no figure instead of a wrong zero.
+    /// When the store changes between two answers, they do not fit together. A listed calendar can
+    /// then have lost its events, and its hours would be missing without a cause. So the store is
+    /// asked once more. If it changes then as well, only the calendars count that were listed both
+    /// before and after the events. Any other one is missing, which is a cause and leads to no
+    /// figure instead of a wrong zero. Only what goes and comes back unchanged within one look
+    /// stays unnoticed.
     ///
     /// - Parameters:
     ///   - days: The ranges of days whose events are needed.

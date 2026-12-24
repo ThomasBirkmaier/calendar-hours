@@ -13,13 +13,12 @@ struct FakeStore: CalendarStore {
     var calendars = [work]
     var events: [CalendarEvent]
 
-    func events(on days: ClosedRange<Day>, clock: DayClock) -> FoundEvents {
-        let found = events.filter { event in
+    func events(on days: ClosedRange<Day>, clock: DayClock) -> [CalendarEvent] {
+        events.filter { event in
             switch event.time {
             case .timed(let time): clock.days(in: time).overlaps(days)
             case .allDay(let touched): touched.overlaps(days)
             }
         }
-        return FoundEvents(found, in: Set(calendars))
     }
 }

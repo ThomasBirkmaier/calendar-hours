@@ -43,10 +43,14 @@ struct OneStateTests {
             content.calendars = []
             content.events = []
         case .calendarIsRenamed:
-            let id = content.calendars[0].id
+            let id = ChangingStore.Content.office.id
             let name = CalendarDescription(title: "Office 2027", account: "Home")
             content.calendars = [DeviceCalendar(id: id, description: name)]
         case .identifiersChange:
+            // A full sync also brings back what was gone.
+            let whole = store().content
+            content.calendars = whole.calendars
+            content.events = whole.events
             content.renumber()
         }
     }
@@ -54,6 +58,16 @@ struct OneStateTests {
     private static func snapshot(in store: ChangingStore) -> Snapshot {
         let clock = DayClock(timeZone: .current)
         return Snapshot(of: days, clock: clock, at: clock.start(of: .monday), in: store)
+    }
+
+    /// Returns the actual hours of both ranges, nil where a cause stands instead.
+    private static func hours(in store: ChangingStore) -> [Duration?] {
+        var settings = SettingsDocument()
+        settings.assign(.work, to: ChangingStore.Content.office.description, at: .now)
+        let evaluation = Reading(snapshot(in: store), settings: settings).evaluation
+        return days.map { days in
+            evaluation?.summary(of: Period(.week, containing: days.lowerBound))?.actual
+        }
     }
 
     @Test(arguments: Change.allCases)
@@ -69,6 +83,26 @@ struct OneStateTests {
             let store = Self.store()
             store.changes[question] = { Self.make(change, in: &$0) }
             #expect(states.contains(Self.snapshot(in: store)), "before question \(question)")
+        }
+    }
+
+    @Test(arguments: Change.allCases, Change.allCases)
+    func `whenever two of them come, both ranges have their hours or a cause`(
+        first: Change,
+        second: Change,
+    ) {
+        // Each of both looks puts six questions.
+        for earlier in 1...12 {
+            for later in earlier + 1...13 {
+                let store = Self.store()
+                store.changes[earlier] = { Self.make(first, in: &$0) }
+                store.changes[later] = { Self.make(second, in: &$0) }
+                let hours = Self.hours(in: store)
+                #expect(
+                    hours == [.hours(1), .hours(1)] || hours == [nil, nil],
+                    "before questions \(earlier) and \(later)",
+                )
+            }
         }
     }
 }

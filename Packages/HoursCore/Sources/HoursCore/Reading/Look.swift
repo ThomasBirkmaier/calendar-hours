@@ -2,9 +2,9 @@
 struct Look {
     /// The access after all answers.
     private(set) var access: CalendarAccess
-    /// The calendars, none without access.
+    /// The calendars that were listed before and after the events, none without access.
     private(set) var calendars: [DeviceCalendar] = []
-    /// The events that touch the days, each one once, none without access.
+    /// The events of these calendars that touch the days, each one once.
     private(set) var events: [CalendarEvent] = []
     /// Whether nothing speaks for a change between the answers.
     private(set) var isOfOneState = true
@@ -13,26 +13,23 @@ struct Look {
         access = store.access
         guard access == .granted else { return }
         let earlier = Set(store.calendars)
-        let answers = days.map { store.events(on: $0, clock: clock) }
-        // Both are asked again, so that a calendar that goes or an access that ends in between
-        // never leaves zero hours.
-        let listed = store.calendars
-        access = store.access
-        guard access == .granted else {
-            isOfOneState = false
-            return
-        }
-        let identifiers = Set(listed.map(\.id))
-        let unlisted = Set(answers.flatMap(\.calendars)).filter { !identifiers.contains($0.id) }
-        isOfOneState = unlisted.isEmpty && Set(listed) == earlier
-        calendars = listed + unlisted.sorted { $0.id.rawValue < $1.id.rawValue }
         // An event is in the answer for each range that it touches, and belongs to the first one.
-        events = answers.enumerated()
-            .flatMap { index, answer in
-                answer.events.filter { event in
-                    let touched = event.days(by: clock)
-                    return days.firstIndex { $0.overlaps(touched) } == index
-                }
+        let found = days.enumerated()
+            .flatMap { index, range in
+                store.events(on: range, clock: clock)
+                    .filter { event in
+                        let touched = event.days(by: clock)
+                        return days.firstIndex { $0.overlaps(touched) } == index
+                    }
             }
+        // Both are asked again, because a calendar that goes or an access that ends in between
+        // would leave zero hours without a cause.
+        let later = store.calendars
+        access = store.access
+        guard access == .granted else { return }
+        calendars = later.filter(earlier.contains)
+        let identifiers = Set(calendars.map(\.id))
+        events = found.filter { identifiers.contains($0.calendar) }
+        isOfOneState = Set(later) == earlier && events.count == found.count
     }
 }
