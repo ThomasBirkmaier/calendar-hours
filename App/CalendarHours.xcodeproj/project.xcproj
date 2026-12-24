@@ -40,6 +40,7 @@
         { "path": "App-Info.plist" },
         { "path": "Widgets-Info.plist" },
         { "path": "CalendarHours.entitlements" },
+        { "path": "Mac.entitlements" },
       ],
     }, {
       "kind": "group",
