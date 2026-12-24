@@ -199,6 +199,8 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
   titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
   months of an open period. A change of the settings does not yet move the strip to the week it changes.
+- `Pose.onSite` runs already, but nothing is drawn by it yet. So the hours do not yet take the room of
+  the rates, and `SR-07caefd9bcf7/AK-wqmj` has no test. Both come with the columns of the figures.
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
   overlay of the scroll view. A frame has at most about 500 marks. The sheet and the fading edges are
   two fixed layers.
