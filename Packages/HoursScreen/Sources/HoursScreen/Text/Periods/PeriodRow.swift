@@ -39,6 +39,6 @@ public struct PeriodRow: Hashable, Sendable {
     /// Returns the goal as a part of 1, or nil without one or while a cause withholds the rates.
     private static func goal(_ facts: Facts) -> Double? {
         guard facts.cause == nil else { return nil }
-        return facts.reading.content?.goal.map { Double($0.percent) / percentOfAll }
+        return facts.reading.content?.daysOnSite?.goal.map { Double($0.percent) / percentOfAll }
     }
 }

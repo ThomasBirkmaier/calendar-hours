@@ -11,6 +11,7 @@ struct MissingCalendarTests {
 
     init() throws {
         try scenario.setTarget(40, from: .january2027)
+        scenario.select("Commute", in: .commute)
         scenario.addWork(on: [.monday])
         scenario.add("Bookkeeping", on: .tuesday, at(9)..<at(11), in: Scenario.household)
     }

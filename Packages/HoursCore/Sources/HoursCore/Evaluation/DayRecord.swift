@@ -19,8 +19,8 @@ public struct DayRecord: Hashable, Sendable {
     public let target: Duration?
     /// Why no work has to be done on the day, or nil when no calendar that was found says so.
     public let dayOff: DayOff?
-    /// What the day is for the attendance rate, or nil when it is no recorded day or a missing
-    /// calendar could make it a day off.
+    /// What the day is for the attendance rate, or nil when it is no recorded day, the user does
+    /// not use days on site or a missing calendar could make it a day off.
     public let attendance: Attendance?
     /// The work events and commute events that touch the day, the earliest one first.
     public let events: [CountedEvent]
