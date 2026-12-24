@@ -42,6 +42,11 @@ struct RemainingDaysTests {
     }
 
     @Test
+    mutating func `more days on site than the goal needs leave none to do`() throws {
+        #expect(try remaining(in: .init(onSite: 12, empty: 3, open: 5), goal: 60) == 0)
+    }
+
+    @Test
     mutating func `[SR-b0b4788b2c7d/AK-jhcd] more days can be needed than are left`() throws {
         #expect(try remaining(in: .init(onSite: 9, atHome: 9, open: 2), goal: 60) == 3)
     }

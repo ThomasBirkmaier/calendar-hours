@@ -48,6 +48,29 @@ struct MonthAndYearTests {
         #expect(year.target == "2,088")
     }
 
+    @Test
+    mutating func `[SR-1f80bd1043c4/AK-v11d] a month has the hours of its weeks`() throws {
+        scenario.addWork(on: [3, 10, 11].map { Day($0, in: .february2027) })
+        let weeks = try [1, 8]
+            .map { monday in
+                try scenario.shows(.week, of: .init(monday, in: .february2027)).actual
+            }
+        #expect(weeks == ["8", "16"])
+    }
+
+    @Test
+    mutating func `[SR-1f80bd1043c4/AK-jp18] a year has the hours of its months`() throws {
+        for day in Month.february2027.days.prefix(15) {
+            scenario.add("Project", on: day, at(8)..<at(18))
+        }
+        scenario.add("Project", on: Month.march2027.first, 0..<at(22, 15))
+        let months = try [Month.february2027, .march2027]
+            .map { month in
+                try scenario.shows(.month, of: month.first).actual
+            }
+        #expect(months == ["150", "22.3"])
+    }
+
     @Test(arguments: [Period.Unit.month, .year])
     mutating func `[SR-a8deef83b8d9/AK-mmjh] [SR-83fc4a84af21/AK-nbwr] an event is cut`(
         unit: Period.Unit
