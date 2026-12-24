@@ -33,7 +33,9 @@ struct OneStateTests {
     private static func make(_ change: Change, in content: inout ChangingStore.Content) {
         switch change {
         case .accessEnds:
+            // The list stays, which is the worst case: only the access tells why no event is left.
             content.access = .denied
+            content.events = []
         case .calendarArrives:
             content.calendars.insert(training, at: 0)
             content.add("Run", on: .monday, at(18)..<at(19))
