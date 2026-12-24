@@ -4,7 +4,7 @@ type: need
 status: draft
 title: Maintain times only in the calendar
 based-on:
-  - { id: 43f73d3f-dc47-4b51-aca5-aa77f865bbb7, version: n2:d44425988b2650c9, title: "The calendar is the truth, the statistics only read" }
+  - { id: 43f73d3f-dc47-4b51-aca5-aa77f865bbb7, version: n2:d824fd67ecd12d41, title: "The calendar is the truth, the statistics only read" }
 ---
 
 I maintain my times in the calendar. The app should only evaluate and change nothing in my calendar.
