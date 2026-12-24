@@ -4,13 +4,16 @@ import HoursCore
 /// Draws one week of the strip: days as a column of hours, as a grid of days, or between both.
 struct ColumnPicture {
     let column: WeekColumn
+    let number: Int
     let scale: StripScale
-    /// The middle of the week.
-    let middle: Double
-    let pointsPerHour: Double
-    /// How far the hours have turned into days, from 0 to 1.
-    let share: Double
 
+    /// How far the hours have turned into days, from 0 to 1, without the swing beyond the ends.
+    private var share: Double { scale.pose.share.clamped(to: 0...1) }
+    private var pointsPerHour: Double {
+        max(scale.frame.height - Design.Strip.head, 0) / scale.pose.hours
+    }
+    /// The middle of the week.
+    private var middle: Double { scale.middle(of: number) }
     /// How far the days have grown from their finest to their full form.
     private var growth: Double { scale.width.part(of: Design.Column.weeks) }
     /// The width of every block.

@@ -9,14 +9,18 @@ struct ColumnPictureTests {
 
     /// Draws a week with its middle at 220, at the width of a week or of a week in a quarter.
     private func marks(_ column: WeekColumn, share: Double, zoom: Double = 0) -> [Mark] {
-        ColumnPicture(
-            column: column,
-            scale: StripScale(Pose(zoom: zoom, firstWeek: 0, lastWeek: 52), in: Self.frame),
-            middle: 220,
-            pointsPerHour: 3.7,
+        // An hour is 3.7 points high.
+        let hours = 196 / 3.7
+        let pose = Pose(
+            week: 26,
+            zoom: zoom,
             share: share,
+            hours: hours,
+            firstWeek: 0,
+            lastWeek: 52,
         )
-        .marks()
+        let scale = StripScale(pose, in: Self.frame)
+        return ColumnPicture(column: column, number: 26, scale: scale).marks()
     }
 
     @Test(arguments: 0..<60)

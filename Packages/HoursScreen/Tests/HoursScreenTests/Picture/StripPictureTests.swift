@@ -25,11 +25,11 @@ struct StripPictureTests {
         )
         let picture = picture(columns)
         let pose = Pose(week: 80, zoom: zoom, firstWeek: 53, lastWeek: 105)
-        let near = picture.marks(pose, on: scale(pose))
+        let near = picture.marks(on: scale(pose))
         #expect(near.count > 40 && near.count < 700)
         #expect(near.allSatisfy { $0.opacity > 0 && $0.opacity <= 1 })
         let far = Pose(week: 300, zoom: zoom, firstWeek: 280, lastWeek: 332)
-        let unread = picture.marks(far, on: scale(far))
+        let unread = picture.marks(on: scale(far))
         #expect(!unread.isEmpty && unread.allSatisfy { $0.label != nil })
     }
 
@@ -43,7 +43,7 @@ struct StripPictureTests {
         ] {
             let picture = picture(columns)
             let pose = Pose(week: 80, hours: picture.mostHours)
-            let marks = picture.marks(pose, on: scale(pose))
+            let marks = picture.marks(on: scale(pose))
             let block = marks.compactMap(\.block).first
             #expect(abs((block?.height ?? 0) - 8 * (220 - 24) / most) < 1e-6)
         }
@@ -57,7 +57,7 @@ struct StripPictureTests {
         let long = WeekColumn.of([(30, .home), (30, .home)], target: nil)
         let next = picture([week: short, week + 100: long])
         func height(_ picture: StripPicture, at moment: Date) -> Double {
-            let marks = picture.marks(screen.pose(at: moment), on: screen.scale(at: moment))
+            let marks = picture.marks(on: screen.scale(at: moment))
             return marks.compactMap(\.block?.height).first.map(Double.init) ?? 0
         }
         let before = height(picture([week: short]), at: start)
@@ -82,7 +82,7 @@ struct StripPictureTests {
         let columns = Dictionary(uniqueKeysWithValues: (0...160).map { ($0, week) })
         let pose = Pose(week: 80, zoom: 2, firstWeek: 53, lastWeek: 105)
         let scale = scale(pose, width: width)
-        let marks = picture(columns).marks(pose, on: scale)
+        let marks = picture(columns).marks(on: scale)
         #expect(marks.compactMap(\.block).count == 53)
         #expect(marks.compactMap(\.label?.texts.last) == "JFMAMJJASOND".map(String.init))
         let year =

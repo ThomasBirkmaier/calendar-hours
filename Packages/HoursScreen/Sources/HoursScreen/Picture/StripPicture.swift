@@ -1,4 +1,3 @@
-import Foundation
 public import HoursCore
 
 /// Draws the strip of weeks for one moment.
@@ -24,30 +23,14 @@ public struct StripPicture: Sendable {
             .reduce(Design.Strip.leastHours, max)
     }
 
-    /// Returns everything that is drawn, what lies behind first.
-    public func marks(_ pose: Pose, on scale: StripScale) -> [Mark] {
-        let share = pose.share.clamped(to: 0...1)
-        let weeks = scale.visible.flatMap { number in
-            marks(ofWeek: number, on: scale, pose.hours, share: share)
-                .map { $0.faded(to: scale.visibility(of: number)) }
+    /// Returns everything that is drawn at the moment of a scale, what lies behind first.
+    public func marks(on scale: StripScale) -> [Mark] {
+        let weeks = scale.visible.flatMap { number -> [Mark] in
+            guard let column = columns[number] else { return [] }
+            let part = scale.visibility(of: number)
+            return ColumnPicture(column: column, number: number, scale: scale).marks()
+                .map { $0.faded(to: part) }
         }
         return (weeks + scale.labels(dates, today: today)).filter { $0.opacity > 0 }
-    }
-
-    private func marks(
-        ofWeek number: Int,
-        on scale: StripScale,
-        _ hours: Double,
-        share: Double,
-    ) -> [Mark] {
-        guard let column = columns[number] else { return [] }
-        let days = ColumnPicture(
-            column: column,
-            scale: scale,
-            middle: scale.middle(of: number),
-            pointsPerHour: max(scale.frame.height - Design.Strip.head, 0) / hours,
-            share: share,
-        )
-        return days.marks()
     }
 }

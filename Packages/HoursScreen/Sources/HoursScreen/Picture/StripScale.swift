@@ -8,7 +8,7 @@ public struct StripScale: Hashable, Sendable {
     let width: Double
     /// The place of the cursor.
     public let cursor: Double
-    /// What the scale belongs to.
+    /// The state of the picture that the scale belongs to.
     let pose: Pose
     /// The width of a week in a whole year.
     private let least: Double
