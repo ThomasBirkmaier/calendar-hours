@@ -106,7 +106,8 @@ as they are.
 
 Evidence is recorded once before each release, not with every change. After a change to a requirement,
 its earlier results no longer count: ReqSeq warns, the gate lets that pass, and `tools/release.sh`
-uploads nothing until a new run is in the repository.
+uploads nothing until a new run is in the repository. The first file waits for the views: before they
+show a page, a passed test of it is no evidence (`architecture.md`, “Tests and evidence”).
 
 ## Start with invented calendars
 
