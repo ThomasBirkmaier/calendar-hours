@@ -25,10 +25,10 @@ extension NotePlace {
         case .empty:
             // Two weeks without a day have the same note.
             let stays = last?.isEmpty == true && next?.isEmpty == true
-            self.init(alone: stays ? 1 : seen, above: week, space)
+            self.init(alone: stays ? 1 : seen, until: space.columns.hours, above: week, space)
         case .cause:
-            // It counts for all weeks.
-            self.init(alone: 1, above: week, space)
+            // It counts for all weeks, and nobody knows any days on site beside it.
+            self.init(alone: 1, until: space.columns.right, above: week, space)
         }
     }
 
@@ -43,18 +43,23 @@ extension NotePlace {
 
     /// Creates the place of a note that stays while the week opens, unless the scale of the hours
     /// comes to its place.
-    private init?(alone seen: Double, above week: WeekAtRest?, _ space: WeekSpace) {
+    private init?(
+        alone seen: Double,
+        until end: Double,
+        above week: WeekAtRest?,
+        _ space: WeekSpace,
+    ) {
         let goes = space.opening.part(of: Design.WeekChange.lineGoes)
         let opacity = seen * space.below * (week?.hasEvents == true ? 1 - goes : 1)
         guard opacity > 0 else { return nil }
         let foot = space.heights.line + Design.DayLine.noteFoot * space.text
         let open = space.open.figure + Design.DayScale.foot * space.text
-        let columns = space.columns
+        let start = space.columns.left
         line = 0
         texts = [
             Self.text(
-                at: Spot(left: columns.left, top: foot.mixed(with: open, space.opening)),
-                width: columns.hours - columns.left,
+                at: Spot(left: start, top: foot.mixed(with: open, space.opening)),
+                width: end - start,
                 opacity,
                 space,
             )

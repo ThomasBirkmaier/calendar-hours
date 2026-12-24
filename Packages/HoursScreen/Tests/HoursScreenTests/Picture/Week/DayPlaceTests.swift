@@ -22,7 +22,7 @@ struct DayPlaceTests {
             #expect(texts.map(\.side) == [.leading, .trailing, .trailing])
             #expect(Set(texts.map(\.spot.top)).count == 1 && texts.allSatisfy { $0.opacity == 1 })
             #expect(abs(texts[0].spot.top - row.box.level - 5.333) < 0.001)
-            #expect(row.box.left == 0 && row.box.width == 440)
+            #expect(row.box.left == 8 && row.box.width == 424)
         }
         for (row, below) in zip(rows, rows.dropFirst()) {
             #expect(abs(row.box.bottom - below.box.top) < 0.001)

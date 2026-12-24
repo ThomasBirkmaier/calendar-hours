@@ -100,6 +100,7 @@ struct NotePlaceTests {
         #expect(ways.map(\.opacity) == [1, 1, 1] && ways.first?.spot.top == foot)
         #expect(abs((ways.last?.spot.top ?? 0) - Room.usual.open.figure - 29) < 0.001)
         #expect(ways[0].spot.left == 20 && ways[0].tone == .soft)
+        #expect(abs((place(at: 0)?.texts.first?.width ?? 0) - 286) < 0.001)
     }
 
     @Test
@@ -149,5 +150,7 @@ struct NotePlaceTests {
                     .note
             }
         #expect(notes.map { $0?.texts.first?.place.opacity } == [1, 0.5, nil])
+        // The days on site are unknown as well, so it has the whole width.
+        #expect(notes[0]?.texts.first?.width == 400)
     }
 }

@@ -5,7 +5,7 @@ public import HoursCore
 public struct DayPlace: Hashable, Sendable, Identifiable {
     /// The day.
     public let id: Day
-    /// The whole row, which is what a tap on the day has to hit.
+    /// The whole row, which is what a tap on the day has to hit and what answers to it.
     public let box: Box
     /// The weekday.
     public let weekday: TextPlace
@@ -39,10 +39,12 @@ extension DayPlace {
             )
         }
         id = times.day
+        // As wide as the frame around a figure, so that a touch lies below it on the same edges.
+        let side = Design.OpenFigure.side
         box = Box(
-            left: 0,
+            left: side,
             top: picture.level - picture.row.half,
-            width: space.room.size.width,
+            width: space.room.size.width - side - side,
             height: picture.row,
         )
         weekday = place(columns.left, .leading, isToday ? Text.today : Text.weekday, .ink)
