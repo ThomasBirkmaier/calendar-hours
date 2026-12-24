@@ -15,7 +15,7 @@ acceptance-criteria:
   - key: xtm2
     text: Given the calendar “Training” holds only an all-day event in the week, when the week view of this week is shown, then it shows no total for “Training”.
   - key: khbm
-    text: Given events exist only in the work calendar, the vacation calendar and a holiday calendar, when the week view of this week is shown, then it shows no total of another calendar.
+    text: Given events exist only in the work calendar, the vacation calendar and a holiday calendar, when the week view of this week is shown, then it shows no calendar hours of an other calendar.
   - key: sj23
     text: Given the calendar “Training” holds events of 20 h in total in February 2027, when the month view of February 2027 is shown, then it shows 20.0 h for “Training”.
   - key: jt55
@@ -29,4 +29,4 @@ based-on:
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: How calendars are assigned }
 ---
 
-The system shall show in every view, for each other calendar, its calendar hours in the selected period.
+The system shall show in every view, for each other calendar with at least one timed event in the selected period, its calendar hours in this period.

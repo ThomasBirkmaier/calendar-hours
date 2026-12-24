@@ -11,4 +11,4 @@ based-on:
   - { id: 17aec322-ec68-4d4e-bff1-72390eca0f3d, version: n2:6b76fa45ef62b323, title: How settings are kept in step }
 ---
 
-I want to see the evaluation on the iPhone and on the Mac, and at a glance in the widget. What I set in the app should be the same on both devices.
+I want to see the evaluation on the iPhone and on the Mac, and at a glance in the widget, also on the Lock Screen of the iPhone. What I set in the app should be the same on both devices.

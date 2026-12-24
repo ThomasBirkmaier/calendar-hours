@@ -18,6 +18,10 @@ acceptance-criteria:
     text: Given the user has not selected anything yet, when the user opens the selection, then no title is a commute title.
   - key: d9q7
     text: Given “Office commute” is a commute title, when the app is quit and started again, then “Office commute” is still a commute title.
+  - key: m3s8
+    text: Given the work calendar holds the timed events “Office commute” and “office commute”, when the user opens the selection, then it offers one title for both.
+  - key: h8ck
+    text: Given “Office commute” is a commute title and no event in the work calendar has this title, when the user opens the selection, then it offers “Office commute” as selected.
 verification-method: test
 refines:
   - { id: 86c9aca3-e3ef-4443-9f8f-80fc82bfa823, version: n2:969fc15b9438c7bc, title: Separate commute time from working time }
@@ -26,4 +30,4 @@ based-on:
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: How calendars are assigned }
 ---
 
-The system shall let the user select the commute titles from the titles of the timed events in the work calendar.
+The system shall let the user select the commute titles from the titles of the timed events in the work calendar and the titles that are already commute titles.

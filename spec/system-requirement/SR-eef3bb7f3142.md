@@ -7,9 +7,9 @@ rationale: "Assumed: The device calendar on the iPhone holds the events, so the 
 requirement-type: constraint
 acceptance-criteria:
   - key: hhy7
-    text: Given an iPhone with iOS 27.0 and granted calendar access, when the app is installed and started, then it shows the week view with the actual hours from the device calendar.
+    text: Given an iPhone with iOS 27.0 and granted calendar access, when the app is installed and started and the user gives a calendar the calendar role work, then the week view shows the actual hours from this calendar.
   - key: bwqw
-    text: Given an iPhone with the latest released version of iOS and granted calendar access, when the app is installed and started, then it shows the week view with the actual hours from the device calendar.
+    text: Given an iPhone with the latest released version of iOS and granted calendar access, when the app is installed and started and the user gives a calendar the calendar role work, then the week view shows the actual hours from this calendar.
 verification-method: demonstration
 refines:
   - { id: 6fa0c002-acad-4fa5-b0ef-77adf8d013bd, version: n2:5943b620039c8f37, title: "On iPhone, on Mac and in the widget" }

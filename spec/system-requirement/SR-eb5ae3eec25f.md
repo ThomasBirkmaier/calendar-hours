@@ -1,0 +1,22 @@
+---
+id: 1b0ba8da-81df-4781-b9cc-eb5ae3eec25f
+type: system-requirement
+status: draft
+title: Show the events of an other calendar
+rationale: The totals of the other calendars should be as easy to check as the working hours.
+requirement-type: functional
+acceptance-criteria:
+  - key: jcr4
+    text: Given the calendar “Training” holds “Run” on Tuesday 18:00–19:30 and “Ride” on Saturday 09:00–12:00, when the user opens the total of “Training” in the week view, then the app shows both titles with their days and times.
+  - key: hy0s
+    text: Given the calendar “Training” also holds an all-day event “Rest week”, when the user opens the total of “Training” in the week view, then the app does not show “Rest week”.
+verification-method: test
+refines:
+  - { id: af2a9c18-772c-44c3-830a-f594f1c191e7, version: n2:581f6866f3f2617f, title: See what a number is made of }
+  - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:dd3bb4e66066cf3d, title: See the hours of other calendars }
+based-on:
+  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:b1d0d76bbf357b19, title: Hour totals of other calendars }
+  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:0279699630d1e232, title: What the views contain }
+---
+
+The system shall show on request the title, start time and end time of each event that counts towards the calendar hours of an other calendar in the selected period.
