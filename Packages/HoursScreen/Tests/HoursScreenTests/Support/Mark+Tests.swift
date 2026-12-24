@@ -5,6 +5,17 @@ extension Mark {
     var block: Box? {
         if case .block(let box, _, _) = form { box } else { nil }
     }
+    /// The corners of a block, or nil for another form.
+    var corners: Corners? {
+        if case .block(_, let corners, _) = form { corners } else { nil }
+    }
+    /// The width of an outline, or nil for a mark that has none.
+    var outline: Double? {
+        switch form {
+        case .block(_, _, let outline), .dot(_, _, let outline): outline
+        default: nil
+        }
+    }
     /// The label, or nil for another form.
     var label: Label? {
         if case .label(let label) = form { label } else { nil }
@@ -16,8 +27,16 @@ extension Mark {
         }
         return [first, last]
     }
+    /// The width of a line, or nil for another form.
+    var weight: Double? {
+        if case .line(_, _, let width) = form { width } else { nil }
+    }
     /// The middle of a dot, or nil for another form.
     var dot: Spot? {
-        if case .dot(let point, _) = form { point } else { nil }
+        if case .dot(let point, _, _) = form { point } else { nil }
+    }
+    /// The radius of a dot, or nil for another form.
+    var radius: Double? {
+        if case .dot(_, let radius, _) = form { radius } else { nil }
     }
 }

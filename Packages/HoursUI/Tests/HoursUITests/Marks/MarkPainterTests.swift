@@ -7,10 +7,12 @@ import Testing
 @Suite("Marks on the canvas")
 struct MarkPainterTests {
     private static let box = Box(left: 20, top: 30, width: 40, height: 20)
+    private static let round = Corners(upper: 4, lower: 4)
+    private static let filled = Mark.Form.block(box, round, outline: nil)
 
     @Test
     func `a filled block fills its box and nothing else`() {
-        let drawing = Drawing([Mark(.block(Self.box, radius: 4, isFilled: true), .site)])
+        let drawing = Drawing([Mark(Self.filled, .site)])
         #expect(drawing.isPainted(40, 40))
         #expect(drawing.isPainted(20, 40) && drawing.isPainted(59, 40))
         #expect(!drawing.isPainted(19, 40) && !drawing.isPainted(60, 40))
@@ -19,7 +21,7 @@ struct MarkPainterTests {
 
     @Test
     func `an outline lies inside of its box`() {
-        let drawing = Drawing([Mark(.block(Self.box, radius: 4, isFilled: false), .site)])
+        let drawing = Drawing([Mark(.block(Self.box, Self.round, outline: 1), .site)])
         #expect(!drawing.isPainted(40, 40))
         #expect(drawing.isPainted(20, 40) && drawing.isPainted(59, 40))
         #expect(!drawing.isPainted(19, 40) && !drawing.isPainted(60, 40))
@@ -27,10 +29,9 @@ struct MarkPainterTests {
 
     @Test
     func `a mark is as strong as its opacity`() {
-        let block = Mark.Form.block(Self.box, radius: 4, isFilled: true)
         let shades = [1, 0.5, 0]
             .map { opacity in
-                Drawing([Mark(form: block, tone: .ink, opacity: opacity)]).brightness(40, 40)
+                Drawing([Mark(form: Self.filled, tone: .ink, opacity: opacity)]).brightness(40, 40)
             }
         #expect(shades[0] < shades[1] && shades[1] < shades[2])
         #expect(shades[2] == 255)
@@ -38,8 +39,8 @@ struct MarkPainterTests {
 
     @Test
     func `the last mark lies in front`() {
-        let ink = Mark(.block(Self.box, radius: 4, isFilled: true), .ink)
-        let soft = Mark(.block(Self.box, radius: 4, isFilled: true), .soft)
+        let ink = Mark(Self.filled, .ink)
+        let soft = Mark(Self.filled, .soft)
         #expect(Drawing([ink]).brightness(40, 40) < Drawing([soft]).brightness(40, 40))
         #expect(Drawing([ink, soft]).brightness(40, 40) == Drawing([soft]).brightness(40, 40))
         #expect(Drawing([soft, ink]).brightness(40, 40) == Drawing([ink]).brightness(40, 40))
@@ -53,11 +54,37 @@ struct MarkPainterTests {
             width: 2,
         )
         let drawing = Drawing([
-            Mark(.dot(Spot(left: 50, top: 20), radius: 3), .today), Mark(line, .ink),
+            Mark(.dot(Spot(left: 50, top: 20), radius: 3, outline: nil), .now), Mark(line, .ink),
         ])
         #expect(drawing.isPainted(50, 20) && !drawing.isPainted(50, 25))
         #expect(drawing.isPainted(50, 80) && !drawing.isPainted(50, 83))
         #expect(!drawing.isPainted(5, 80) && !drawing.isPainted(95, 80))
+    }
+
+    @Test
+    func `a ring is open in its middle`() {
+        let ring = Mark.Form.dot(Spot(left: 50, top: 20), radius: 8, outline: 2)
+        let drawing = Drawing([Mark(ring, .ink)])
+        #expect(!drawing.isPainted(50, 20))
+        #expect(drawing.isPainted(42, 20) && drawing.isPainted(57, 20))
+    }
+
+    @Test
+    func `the corners of a block at its top and at its foot differ`() {
+        let form = Mark.Form.block(Self.box, Corners(upper: 8, lower: 0), outline: nil)
+        let drawing = Drawing([Mark(form, .ink)])
+        #expect(!drawing.isPainted(20, 30) && !drawing.isPainted(59, 30))
+        #expect(drawing.isPainted(20, 49) && drawing.isPainted(59, 49))
+    }
+
+    @Test
+    func `an open mark takes away what lies behind it and nothing in front of it`() {
+        let line = Mark.Form.line(Spot(left: 0, top: 40), Spot(left: 99, top: 40), width: 8)
+        let hole = Mark(line, .open)
+        let ink = Mark(Self.filled, .ink)
+        #expect(!Drawing([ink, hole]).isPainted(40, 40))
+        #expect(Drawing([ink, hole]).isPainted(40, 32))
+        #expect(Drawing([hole, ink]).isPainted(40, 40))
     }
 
     @Test

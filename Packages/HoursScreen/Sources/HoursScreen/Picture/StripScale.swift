@@ -18,6 +18,9 @@ public struct StripScale: Hashable, Sendable {
     /// How far a whole year has the strip for itself, from 0 to 1.
     var year: Double { pose.year }
 
+    /// How far the hours have turned into days, from 0 to 1, without the swing beyond the ends.
+    var share: Double { pose.share.clamped(to: 0...1) }
+
     /// The line on which the columns stand.
     var base: Double { frame.bottom }
     /// The height of a row in the grid of days.
@@ -55,6 +58,17 @@ public struct StripScale: Hashable, Sendable {
         let middle = frame.middle + (left - right).half
         let place = middle + (pose.week - (pose.firstWeek + pose.lastWeek).half) * least
         cursor = frame.middle.mixed(with: place, pose.year)
+    }
+
+    /// Returns how high some hours are in a column.
+    func height(of hours: Double) -> Double {
+        let most = max(frame.height - Design.Strip.head, 0)
+        return hours * most / (pose.hours + Design.Strip.spareHours)
+    }
+
+    /// Returns a length that grows with a week while its width goes through a range.
+    func grown(_ lengths: ClosedRange<Double>, over widths: ClosedRange<Double>) -> Double {
+        lengths.value(at: width.part(of: widths))
     }
 
     /// Returns the middle of a week.

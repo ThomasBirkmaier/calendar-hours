@@ -30,31 +30,6 @@ enum Design {
         static let leastHours = 40.0
         /// So many hours more would fit above the longest week.
         static let spareHours = 2.4
-        static let targetLine = 2.0
-    }
-
-    /// The days of a week as a column of hours and as a grid of days.
-    enum Column {
-        /// The widths of a week between which its days grow from their finest to their full form.
-        ///
-        /// The ranges below give the values for both.
-        static let weeks = 8.0...50
-        /// The space between two weeks.
-        static let sides = 2.0...14
-        /// The space between two days.
-        static let gap = 0.0...2.5
-        /// A day gives nothing of this height to the space beside it, so a short one stays seen.
-        static let leastBlock = 1.0
-        static let radius = 1.5...4
-        static let cellRadius = 1.5...9
-        static let dot = 1.9...3.5
-        /// A weekday that is not recorded.
-        static let smallDot = 1.1
-        /// The space above the grid.
-        static let gridHead = 10.0
-        /// The space between two rows of the grid.
-        static let rowGap = 6.0
-        static let highestCell = 34.0
     }
 
     /// The dates and the names of the months below the strip.

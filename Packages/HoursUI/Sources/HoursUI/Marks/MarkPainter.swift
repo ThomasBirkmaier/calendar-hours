@@ -7,11 +7,15 @@ struct MarkPainter {
     let palette: TonePalette
 
     /// Draws marks on top of one another, the first one at the back.
+    ///
+    /// The context has to be that of a canvas or of a layer of its own, because an open mark takes
+    /// away everything that was drawn in it before.
     func paint(_ marks: [Mark], in context: GraphicsContext) {
         for mark in marks {
             var layer = context
             layer.opacity = mark.opacity
-            paint(mark.form, with: palette.color(of: mark.tone), in: layer)
+            if mark.tone == .open { layer.blendMode = .destinationOut }
+            paint(mark.form, with: palette.color(of: mark), in: layer)
         }
     }
 
