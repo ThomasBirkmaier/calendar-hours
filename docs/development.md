@@ -85,6 +85,29 @@ they need a simulator. In `App/`:
 xcodebuild test -scheme CalendarHours -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
+## Release
+
+The command makes the app for the iPhone from the newest state of the main branch, signed for
+TestFlight, and leaves it in `App/.build/release/export`. It uploads the app only with `--upload`.
+
+```sh
+tools/release.sh --upload
+```
+
+It refuses a state that GitHub has not passed and runs the gate once more. The number of the build is
+the count of commits on the main branch: it grows with each change, needs no memory, and tells which
+state a build holds. `App/Config/ExportOptions.plist` limits a build to the testers of the own team;
+the App Store does not take such a build. The version for users stands in
+`App/Config/Project.xcconfig`.
+
+The Mac needs `gh`, signed in to GitHub, and a key for App Store Connect as
+`~/.appstoreconnect/private_keys/AuthKey_<ID of the key>.p8`. The environment names its
+`ASC_KEY_ID` and `ASC_ISSUER_ID`, or a file `~/.appstoreconnect/<name>.env` does, with a line for
+each. None of this ever belongs in the repository.
+
+`App/CalendarHours/AppIcon.icon` is the icon of the app for all sizes and looks, a document of Icon
+Composer.
+
 ## Raise a version
 
 Change the version file or the line in `tools/pins.txt`, with the checksum of the new archive. Then

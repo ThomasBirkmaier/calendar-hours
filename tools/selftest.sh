@@ -52,6 +52,7 @@ run_case() {
     merge) set -- git -c core.hooksPath=.githooks merge --no-edit seed ;;
     pre-commit) set -- save "test: seed" -c core.hooksPath=.githooks ;;
     pre-push) set -- git -c core.hooksPath=.githooks push origin ;;
+    release) set -- "${TOOLS_DIR}/release.sh" ;;
     gate\ *) set -- tools/gate.sh "${check#gate }" ;;
     *) set -- "${TOOLS_DIR}/checks/${check}.sh" ;;
   esac
