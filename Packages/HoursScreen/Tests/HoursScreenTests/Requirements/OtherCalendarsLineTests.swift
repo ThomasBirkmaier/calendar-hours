@@ -61,6 +61,16 @@ struct OtherCalendarsLineTests {
     }
 
     @Test
+    func `beside an open month their number shows all of them in this month`() throws {
+        let month = Step.tap(.hours(.month))
+        let step = try #require(line(of: 2, after: month)?.rest?.step)
+        let others = try #require(scenario.others(after: month, step))
+        let closing = try #require(others.closing)
+        #expect(others.name.title == "October" && closing.text == "October")
+        #expect(scenario.others(after: month, step, closing.step)?.closing == nil)
+    }
+
+    @Test
     func `[SR-a12787a3bdfc/AK-x5mk] an open calendar that does not fit stands first`() {
         let line = line(of: 2, after: .tap(.others(.week)), week("Errands"))
         #expect(line?.figures.map(\.name) == ["Errands", "Garden"])
