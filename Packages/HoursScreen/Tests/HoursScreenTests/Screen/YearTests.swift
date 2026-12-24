@@ -83,7 +83,7 @@ struct YearTests {
         #expect(leap(&screen, at: moment) { $0.take(.move(1), at: moment) } < 0.01)
         #expect(screen.rests(soonAfter: moment))
         // The cursor goes to its place in the middle and not beyond it.
-        let cursors = stride(from: moment, to: screen.restsFrom, by: frame)
+        let cursors = stride(from: moment, to: screen.restsFrom(at: moment), by: frame)
             .map { screen.scale(at: $0).cursor }
         #expect(cursors.allSatisfy { $0 > 215 && $0 < 420 })
     }
@@ -97,7 +97,7 @@ struct YearTests {
         let moment = start + after
         #expect(leap(&screen, at: moment) { $0.take(.move(1), at: moment) } < 0.01)
         #expect(screen.rests(soonAfter: moment))
-        let cursors = stride(from: moment, to: screen.restsFrom, by: frame)
+        let cursors = stride(from: moment, to: screen.restsFrom(at: moment), by: frame)
             .map { screen.scale(at: $0).cursor }
         #expect(cursors.allSatisfy((0...440).contains))
         // The next one joins in, although it now has the strip for itself.

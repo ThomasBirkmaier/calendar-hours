@@ -18,15 +18,12 @@ public struct Screen: Hashable, Sendable {
     var motion: Motion
     /// The offset that the scroll view of the strip reported last, while it moves the strip.
     var offset: Double?
-    /// From when on a touch on the strip can be a tap, because one that stops it is none.
-    var tapsFrom = Date.distantPast
+    /// When a touch or a click on the strip is no tap, or nil when each of them can be one.
+    var noTaps: Range<Date>?
     /// What a finger above the strip holds.
     var grip: Grip?
     /// The width that a week had when two fingers took hold of it.
     var pinchedWidth: Double?
-
-    /// When everything has come to rest, unless a finger holds something.
-    public var restsFrom: Date { motion.restsFrom }
 
     /// The numbers that fingers hold.
     var held: [Pose.Part] {
@@ -53,6 +50,12 @@ public struct Screen: Hashable, Sendable {
 
     /// Returns what is seen at a moment.
     public func pose(at moment: Date) -> Pose { motion.pose(at: moment) }
+
+    /// Returns when everything comes to rest, or the distant past when it rests at a moment.
+    ///
+    /// What a finger holds counts as resting. The moment tells a movement of now from one that a
+    /// clock which was set back has left in the future.
+    public func restsFrom(at moment: Date) -> Date { motion.restsFrom(at: moment) }
 
     /// Returns the day in the week under the cursor that says which week, month and year the
     /// figures tell of.
@@ -100,7 +103,7 @@ public struct Screen: Hashable, Sendable {
     /// because the system may not have reported that it has left.
     public mutating func comeBack(on today: Day, at moment: Date) {
         letGoOfAll()
-        tapsFrom = .distantPast
+        noTaps = nil
         if today != self.today {
             self.today = today
             place = Place(today: today)

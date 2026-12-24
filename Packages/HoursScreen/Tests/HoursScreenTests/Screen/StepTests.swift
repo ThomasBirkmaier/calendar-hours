@@ -22,7 +22,7 @@ struct StepTests {
             var screen = Screen.on()
             screen.take(.tap(.attendance(unit)), at: start)
             screen.take(.day(day), at: start)
-            #expect(screen.place.showsDay && screen.day(at: screen.restsFrom) == day)
+            #expect(screen.place.showsDay && screen.day(at: screen.restsFrom(at: start)) == day)
         }
     }
 
@@ -87,7 +87,7 @@ struct StepTests {
             var screen = Screen.on()
             screen.take(.tap(open), at: start)
             let isShare = [.attendance(.week), .remaining].contains(open)
-            #expect(screen.pose(at: screen.restsFrom).share == (isShare ? 1 : 0))
+            #expect(screen.pose(at: screen.restsFrom(at: start)).share == (isShare ? 1 : 0))
         }
     }
 
@@ -168,6 +168,6 @@ struct StepTests {
         screen.reducesMotion = true
         screen.take(.tap(.attendance(.year)), at: start)
         #expect(screen.pose(at: start) == Pose(at: screen.place))
-        #expect(screen.restsFrom == .distantPast)
+        #expect(screen.restsFrom(at: start) == .distantPast)
     }
 }

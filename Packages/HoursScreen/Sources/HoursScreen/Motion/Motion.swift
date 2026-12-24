@@ -5,11 +5,6 @@ struct Motion: Hashable {
     /// One track for each part of a pose, in the order of the parts.
     private var tracks: [Track]
 
-    /// When everything has come to rest.
-    var restsFrom: Date {
-        tracks.map(\.restsFrom).reduce(.distantPast, max)
-    }
-
     /// Creates the motion that rests in a pose.
     init(at pose: Pose) {
         tracks = Pose.Part.allCases.map { Track(at: pose[$0]) }
@@ -18,6 +13,11 @@ struct Motion: Hashable {
     /// Returns the pose at a moment.
     func pose(at moment: Date) -> Pose {
         Pose.Part.allCases.reduce(into: Pose()) { $0[$1] = self[$1].state(at: moment).value }
+    }
+
+    /// Returns when everything comes to rest, or the distant past when it rests at a moment.
+    func restsFrom(at moment: Date) -> Date {
+        tracks.map { $0.restsFrom(at: moment) }.reduce(.distantPast, max)
     }
 
     /// Returns how much one of the numbers changes in a second.

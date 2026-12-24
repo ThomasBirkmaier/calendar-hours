@@ -150,6 +150,17 @@ struct TapTests {
     }
 
     @Test
+    func `a click counts at once after a clock that was set back`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(0), at: start)
+        screen.scroll(.moved(20), at: start)
+        screen.scroll(.rested, at: start)
+        #expect(screen.tappedWeek(at: 220, start - 0.02) == nil)
+        #expect(screen.tappedWeek(at: 220, start - 3_600) == Weeks.number(of: screen.today))
+        #expect(screen.restsFrom(at: start - 3_600) < start - 3_600)
+    }
+
+    @Test
     func `a touch is a tap as soon as the strip seems to rest`() {
         for after in stride(from: 0.02, through: 0.8, by: 0.02) {
             var screen = Screen.on()

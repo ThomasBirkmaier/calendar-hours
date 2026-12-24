@@ -18,10 +18,11 @@ extension Screen {
         case .touched(let start):
             // A touch that stops the strip, takes it over or comes beside another finger is no tap.
             let canBeTap = held.isEmpty && !runs(at: moment)
-            tapsFrom = canBeTap ? .distantPast : .distantFuture
             // Only one finger at a time moves the strip, the last one.
             if grip?.axis == .across { grip = nil }
             offset = start
+            noTaps = nil
+            if !canBeTap { spoilTap() }
             stop(at: moment)
         case .moved(let next):
             guard let last = offset, next != last else { return }
@@ -33,8 +34,10 @@ extension Screen {
             read(day(at: moment))
         case .rested:
             // The finger that has stopped the strip leaves about now. A mouse may click soon after,
-            // and it does not report that it touches the strip.
-            tapsFrom = min(tapsFrom, moment + Design.Touch.leaving)
+            // and it does not report that it touches the strip. The wait also has a beginning, so
+            // that a clock which is set back ends it.
+            let leaving = moment - Design.Touch.leaving..<moment + Design.Touch.leaving
+            noTaps = noTaps?.clamped(to: leaving)
             guard offset != nil else { return }
             offset = nil
             settle(at: moment)
@@ -56,7 +59,7 @@ extension Screen {
     /// touch has only stopped it, or the point lies beside the year that stands alone.
     public func tappedWeek(at point: Double, _ moment: Date) -> Int? {
         // A touch has stopped the strip before it is asked about, but a click has not.
-        guard moment >= tapsFrom, !runs(at: moment) else { return nil }
+        guard noTaps?.contains(moment) != true, !runs(at: moment) else { return nil }
         let scale = scale(at: moment)
         let week = scale.week(at: point)
         return scale.visibility(of: week) == 0 ? nil : week
@@ -93,7 +96,7 @@ extension Screen {
     /// A tap would undo it and go to a week that nobody aimed at. Without a touch on the strip
     /// nothing would report its end, and a click would never count again.
     mutating func spoilTap() {
-        if offset != nil { tapsFrom = .distantFuture }
+        if offset != nil { noTaps = Date.distantPast..<Date.distantFuture }
     }
 
     /// Returns whether the weeks run past so fast that nobody can aim at one of them.
