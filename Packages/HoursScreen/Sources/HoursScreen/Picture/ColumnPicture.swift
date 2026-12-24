@@ -1,16 +1,18 @@
-import Foundation
 import HoursCore
 
 /// Draws one week of the strip: days as a column of hours, as a grid of days, or between both.
 struct ColumnPicture {
     let column: WeekColumn
+    let number: Int
     let scale: StripScale
-    /// The middle of the week.
-    let middle: Double
-    let pointsPerHour: Double
-    /// How far the hours have turned into days, from 0 to 1.
-    let share: Double
 
+    /// How far the hours have turned into days, from 0 to 1, without the swing beyond the ends.
+    private var share: Double { scale.pose.share.clamped(to: 0...1) }
+    private var pointsPerHour: Double {
+        max(scale.frame.height - Design.Strip.head, 0) / scale.pose.hours
+    }
+    /// The middle of the week.
+    private var middle: Double { scale.middle(of: number) }
     /// How far the days have grown from their finest to their full form.
     private var growth: Double { scale.width.part(of: Design.Column.weeks) }
     /// The width of every block.
@@ -50,8 +52,8 @@ struct ColumnPicture {
             let level = scale.base - hours * pointsPerHour
             return Mark(
                 form: .line(
-                    CGPoint(x: middle - scale.width.half, y: level),
-                    CGPoint(x: middle + scale.width.half, y: level),
+                    Spot(left: middle - scale.width.half, top: level),
+                    Spot(left: middle + scale.width.half, top: level),
                     width: Design.Strip.targetLine,
                 ),
                 tone: .ink,
@@ -67,9 +69,9 @@ struct ColumnPicture {
         let part = passes ? share.rounded() : share
         let cell = min(scale.row - Design.Column.rowGap, Design.Column.highestCell)
         let cellTop = scale.level(of: entry.weekday) - cell.half
-        let box = CGRect(
-            x: middle - width.half,
-            y: top.mixed(with: cellTop, part),
+        let box = Box(
+            left: middle - width.half,
+            top: top.mixed(with: cellTop, part),
             width: width,
             height: height.mixed(with: cell, part),
         )
@@ -89,7 +91,7 @@ struct ColumnPicture {
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.
     private func dot(of entry: WeekColumn.Entry) -> Mark? {
         guard let kind = entry.kind, !entry.isWorked else { return nil }
-        let place = CGPoint(x: middle, y: scale.level(of: entry.weekday))
+        let place = Spot(left: middle, top: scale.level(of: entry.weekday))
         let radius =
             kind == .off ? Design.Column.dot.value(at: growth) : Design.Column.smallDot
         return Mark(form: .dot(place, radius: radius), tone: .soft, opacity: share)

@@ -1,0 +1,12 @@
+#include "Product.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(APP_IDENTIFIER)
+// The Finder of the Mac shows the name of the file.
+PRODUCT_NAME = Calendar Hours
+PRODUCT_MODULE_NAME = CalendarHours
+INFOPLIST_FILE = Config/App-Info.plist
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.productivity
+INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*] = YES
+INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphone*] = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+LD_RUNPATH_SEARCH_PATHS[sdk=macosx*] = @executable_path/../Frameworks

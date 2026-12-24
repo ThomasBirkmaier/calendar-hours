@@ -11,7 +11,7 @@ let frame = 1.0 / 120
 extension Screen {
     /// Creates a screen of a large iPhone on a day, by default Wednesday, 14 October 2026.
     static func on(_ today: Day = Day(14, 10, 2_026)) -> Self {
-        Self(today: today, room: Room(size: CGSize(width: 440, height: 860)))
+        Self(today: today, room: Room(size: Size(width: 440, height: 860)))
     }
 
     /// Whether the figures tell of the week under the cursor.

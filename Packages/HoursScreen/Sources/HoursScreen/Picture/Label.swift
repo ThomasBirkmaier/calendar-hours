@@ -1,5 +1,3 @@
-public import Foundation
-
 /// A text of the picture and the room that it has.
 public struct Label: Hashable, Sendable {
     /// Where the text stands in its room.
@@ -18,11 +16,11 @@ public struct Label: Hashable, Sendable {
     /// The room.
     ///
     /// No other label of the same picture has a part of it.
-    public let room: CGRect
+    public let room: Box
     /// Where the text stands in the room.
     public let side: Side
 
-    init(texts: [String], room: CGRect, _ side: Side) {
+    init(texts: [String], room: Box, _ side: Side) {
         self.texts = texts
         self.room = room
         self.side = side

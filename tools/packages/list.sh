@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # These packages need Apple frameworks, so only a Mac builds them. Spaces separate the names.
-export APPLE_ONLY="HoursDevice"
+export APPLE_ONLY="HoursDevice HoursUI"
 # The tests of these packages run every line of their sources.
 export FULLY_COVERED="HoursCore HoursScreen"
 

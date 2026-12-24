@@ -6,8 +6,10 @@ source "$(dirname "$0")/lib.sh"
 
 export SOURCE=Packages/HoursCore/Sources/HoursCore/Seed.swift
 export TEST=Packages/HoursCore/Tests/HoursCoreTests/SeedTests.swift
+export MANIFEST=Packages/HoursCore/Package.swift
 PARALLEL=4
-work="$(mktemp -d)"
+# Xcode names a file in the temporary folder of a Mac by another path than the tools that read its log.
+work="$(mktemp -d "${TOOLS_STORE}/selftest.XXXXXX")"
 trap 'rm -rf "${work}"' EXIT
 count=0
 
@@ -50,7 +52,7 @@ run_case() {
     merge) set -- git -c core.hooksPath=.githooks merge --no-edit seed ;;
     pre-commit) set -- save "test: seed" -c core.hooksPath=.githooks ;;
     pre-push) set -- git -c core.hooksPath=.githooks push origin ;;
-    gate) set -- tools/gate.sh packages ;;
+    gate\ *) set -- tools/gate.sh "${check#gate }" ;;
     *) set -- "${TOOLS_DIR}/checks/${check}.sh" ;;
   esac
   CHECK_ROOT="${case}" "$@" >"${case}.log" 2>&1 || result=refuses
@@ -73,6 +75,12 @@ start_case() {
 append() {
   mkdir -p "$(dirname "$1")"
   printf '%s\n' "$2" >>"$1"
+}
+
+# Puts a line into the manifest, in front of the strict settings.
+change_manifest() {
+  awk -v line="$1" '/^for target in/ { print line } { print }' "${MANIFEST}" >seed.swift
+  mv seed.swift "${MANIFEST}"
 }
 
 # Adds the text from standard input to a file; the check has to refuse the project for the reason.

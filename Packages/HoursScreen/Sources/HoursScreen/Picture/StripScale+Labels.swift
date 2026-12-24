@@ -1,4 +1,3 @@
-import Foundation
 import HoursCore
 
 extension StripScale {
@@ -22,9 +21,9 @@ extension StripScale {
                 let texts = [Wording.Dates.short(name), String(name.prefix(1))]
                 let label = Label(
                     texts: rooms < Design.Label.shortMonth ? texts.suffix(1) : texts,
-                    room: CGRect(
-                        x: start + Double(index) * part + Design.Label.side.half,
-                        y: base + Design.Label.height,
+                    room: Box(
+                        left: start + Double(index) * part + Design.Label.side.half,
+                        top: base + Design.Label.height,
                         width: rooms,
                         height: Design.Label.height,
                     ),
@@ -53,9 +52,9 @@ extension StripScale {
         let monday = week.lowerBound
         let day = dates.number(monday.numberInMonth)
         let isInMonth = monday.month == Weeks.thursday(of: number).month
-        let room = CGRect(
-            x: middle(of: number) - width.half + Design.Label.side,
-            y: base,
+        let room = Box(
+            left: middle(of: number) - width.half + Design.Label.side,
+            top: base,
             width: width - Design.Label.side - Design.Label.side,
             height: Design.Label.height,
         )
@@ -74,16 +73,16 @@ extension StripScale {
         let next = Weeks.first(of: month.advanced(by: 1))
         let start = max(
             middle(of: first) - width.half + Design.Label.side,
-            frame.minX + Design.Label.edge,
+            frame.left + Design.Label.edge,
         )
         let end = min(
             middle(of: next) - width.half - Design.Label.side,
-            frame.maxX - Design.Label.edge,
+            frame.right - Design.Label.edge,
         )
         guard end > start else { return nil }
-        let room = CGRect(
-            x: start,
-            y: base + Design.Label.height,
+        let room = Box(
+            left: start,
+            top: base + Design.Label.height,
             width: end - start,
             height: Design.Label.height,
         )

@@ -21,7 +21,7 @@ struct PullTests {
 
     @Test(
         arguments: [false, true],
-        [(0.3, 0.0), (0.36, 0), (0.64, 0), (0.7, 0), (0.05, 900), (0.95, -900)],
+        [(0.3, 0.0), (0.36, 0), (0.64, 0), (0.7, 0), (0.05, 360), (0.95, -360)],
     )
     func `past a third or with speed the week opens or closes`(
         isOpen: Bool,
@@ -34,6 +34,15 @@ struct PullTests {
         let opens = pull.speed == 0 ? pull.part > (isOpen ? 0.67 : 0.33) : pull.speed > 0
         #expect(screen.place.open == (opens ? .hours(.week) : nil))
         #expect(screen.rests(soonAfter: start))
+    }
+
+    @Test(arguments: [200.0, -200, 3_000, -3_000])
+    func `the week goes on as fast as the finger that leaves it, up to a limit`(speed: Double) {
+        var screen = Screen.on()
+        screen.drag(along: .down, by: 100, speed: speed)
+        let ways = min(max(speed / screen.room.way, -6), 6)
+        #expect(abs(screen.motion.speed(of: .opening, at: start + 0.1) - ways) < 1e-6)
+        #expect(screen.place.open == (speed > -350 ? .hours(.week) : nil))
     }
 
     @Test(arguments: [true, false], [0.04, 0.08, 0.12, 0.16, 0.2, 0.3])

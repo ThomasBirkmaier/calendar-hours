@@ -10,7 +10,7 @@ struct StripPictureTests {
     private let today = Day(14, 10, 2_026)
 
     private func scale(_ pose: Pose, width: Double = 440) -> StripScale {
-        StripScale(pose, in: CGRect(x: 0, y: 350, width: width, height: 220))
+        StripScale(pose, in: Box(left: 0, top: 350, width: width, height: 220))
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
@@ -24,11 +24,11 @@ struct StripPictureTests {
         )
         let picture = picture(columns)
         let pose = Pose(week: 80, zoom: zoom, firstWeek: 53, lastWeek: 105)
-        let near = picture.marks(pose, on: scale(pose))
+        let near = picture.marks(on: scale(pose))
         #expect(near.count > 40 && near.count < 700)
         #expect(near.allSatisfy { $0.opacity > 0 && $0.opacity <= 1 })
         let far = Pose(week: 300, zoom: zoom, firstWeek: 280, lastWeek: 332)
-        let unread = picture.marks(far, on: scale(far))
+        let unread = picture.marks(on: scale(far))
         #expect(!unread.isEmpty && unread.allSatisfy { $0.label != nil })
     }
 
@@ -42,7 +42,7 @@ struct StripPictureTests {
         ] {
             let picture = picture(columns)
             let pose = Pose(week: 80, hours: picture.mostHours)
-            let marks = picture.marks(pose, on: scale(pose))
+            let marks = picture.marks(on: scale(pose))
             let block = marks.compactMap(\.block).first
             #expect(abs((block?.height ?? 0) - 8 * (220 - 24) / most) < 1e-6)
         }
@@ -56,8 +56,8 @@ struct StripPictureTests {
         let long = WeekColumn.of([(30, .home), (30, .home)], target: nil)
         let next = picture([week: short, week + 100: long])
         func height(_ picture: StripPicture, at moment: Date) -> Double {
-            let marks = picture.marks(screen.pose(at: moment), on: screen.scale(at: moment))
-            return marks.compactMap(\.block?.height).first.map(Double.init) ?? 0
+            let marks = picture.marks(on: screen.scale(at: moment))
+            return marks.compactMap(\.block?.height).first ?? 0
         }
         let before = height(picture([week: short]), at: start)
         screen.fit(next, at: start)
@@ -81,12 +81,12 @@ struct StripPictureTests {
         let columns = Dictionary(uniqueKeysWithValues: (0...160).map { ($0, week) })
         let pose = Pose(week: 80, zoom: 2, firstWeek: 53, lastWeek: 105)
         let scale = scale(pose, width: width)
-        let marks = picture(columns).marks(pose, on: scale)
+        let marks = picture(columns).marks(on: scale)
         #expect(marks.compactMap(\.block).count == 53)
         #expect(marks.compactMap(\.label?.texts.last) == "JFMAMJJASOND".map(String.init))
         let year =
             (scale.middle(of: 53) - scale.width / 2)...(scale.middle(of: 105) + scale.width / 2)
         let rooms = marks.compactMap(\.label?.room)
-        #expect(rooms.allSatisfy { year.contains($0.minX) && year.contains($0.maxX) })
+        #expect(rooms.allSatisfy { year.contains($0.left) && year.contains($0.right) })
     }
 }

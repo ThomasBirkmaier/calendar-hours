@@ -85,6 +85,16 @@ struct PinchTests {
     }
 
     @Test
+    func `a strip that two fingers stop goes to a whole week before they zoom`() {
+        var screen = Screen.on()
+        screen.take(.visit(week: Weeks.number(of: screen.today) + 9), at: start)
+        screen.pinch(.begins, at: start + 0.2)
+        let seen = screen.pose(at: start + 0.2).week
+        #expect(seen != seen.rounded())
+        #expect(screen.pose(at: start + 2).week == seen.rounded())
+    }
+
+    @Test
     func `the end of the momentum leaves the zoom in the fingers`() {
         var screen = Screen.on()
         screen.scroll(.touched(0), at: start)

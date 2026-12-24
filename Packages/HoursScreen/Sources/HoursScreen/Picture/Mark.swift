@@ -1,5 +1,3 @@
-public import Foundation
-
 /// One thing that is drawn.
 ///
 /// The marks of a picture serve everything that has to agree with it: the drawing in the app and in
@@ -8,11 +6,11 @@ public struct Mark: Hashable, Sendable {
     /// The forms that things have.
     public enum Form: Hashable, Sendable {
         /// A day or an event, filled when it is on site and only outlined when it is not.
-        case block(CGRect, radius: Double, isFilled: Bool)
+        case block(Box, radius: Double, isFilled: Bool)
         /// A line between two points.
-        case line(CGPoint, CGPoint, width: Double)
+        case line(Spot, Spot, width: Double)
         /// A dot, such as a day off.
-        case dot(CGPoint, radius: Double)
+        case dot(Spot, radius: Double)
         /// A text that moves with the picture.
         case label(Label)
     }
