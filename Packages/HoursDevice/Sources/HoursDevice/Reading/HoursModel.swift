@@ -93,6 +93,19 @@ public final class HoursModel {
         Reading(basis.snapshot, settings: basis.settings)
     }
 
+    /// Looks at the calendars away from the main actor, because the first look can take seconds.
+    ///
+    /// A source cannot promise that. When its function is neither async nor isolated, it runs where
+    /// it is called.
+    @concurrent
+    private static func look(
+        at source: any CalendarSource,
+        for demand: Demand,
+        clock: DayClock,
+    ) async -> Snapshot {
+        await source.snapshot(of: demand.days, clock: clock)
+    }
+
     /// Reads the calendars now and after each change, until the task is cancelled.
     public func follow() async {
         let signals = [
@@ -135,7 +148,7 @@ public final class HoursModel {
     /// Otherwise the moment and the reading could contradict each other for good, and a view would
     /// show neither figures nor a cause.
     private func look(_ demand: Demand) async -> Snapshot {
-        let snapshot = await source.snapshot(of: demand.days, clock: moment.clock)
+        let snapshot = await Self.look(at: source, for: demand, clock: moment.clock)
         if !Task.isCancelled, currentMoment() != moment { refresh() }
         return snapshot
     }
