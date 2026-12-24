@@ -15,7 +15,13 @@ struct RunnerPainterTests {
         Mark.Block(box: box, corners: Corners(upper: 0, lower: 0), outline: nil)
     )
 
-    private func drawing(_ marks: [Mark], labels: [Mark] = [], cursor: [Mark] = []) -> Drawing {
+    private func drawing(
+        _ marks: [Mark],
+        labels: [Mark] = [],
+        names: [Mark] = [],
+        cursor: [Mark] = [],
+        isGlass: Bool = true,
+    ) -> Drawing {
         let runner = Runner(
             box: Self.box,
             rest: Self.box,
@@ -28,6 +34,8 @@ struct RunnerPainterTests {
         return Drawing(
             [Mark(Self.sheet, .pane)],
             runner,
+            names: names,
+            isGlass: isGlass,
         )
     }
 
@@ -53,10 +61,33 @@ struct RunnerPainterTests {
     }
 
     @Test
+    func `a name of a month lies in front of the sheet and ends at the glass`() {
+        let name = [Mark(Self.line, .ink)]
+        #expect(drawing([]).brightness(50, 50) == 255)
+        for isGlass in [true, false] {
+            let drawing = drawing([], names: name, isGlass: isGlass)
+            #expect(drawing.isPainted(21, 50) && drawing.isPainted(78, 50))
+            #expect(!drawing.isPainted(18, 50) && !drawing.isPainted(81, 50))
+        }
+    }
+
+    @Test
     func `the cursor lies in front and also reaches beyond the glass`() {
         let cursor = Mark(Self.line, .ink)
         let drawing = drawing([Mark(Self.line, .soft)], cursor: [cursor])
         #expect(drawing.isPainted(5, 50))
         #expect(drawing.brightness(50, 50) == Drawing([cursor]).brightness(50, 50))
+    }
+
+    @Test
+    func `without glass a border lies on the weeks and below the cursor`() {
+        let weeks = [Mark(Self.line, .ink)]
+        let glass = drawing(weeks)
+        let plain = drawing(weeks, isGlass: false)
+        #expect(!glass.isPainted(20, 70) && plain.isPainted(20, 70) && plain.isPainted(50, 89))
+        #expect(plain.brightness(20, 50) > glass.brightness(20, 50))
+        #expect(!plain.isPainted(19, 70) && !plain.isPainted(50, 70) && !plain.isPainted(80, 70))
+        let cursor = drawing([], cursor: weeks, isGlass: false)
+        #expect(cursor.brightness(20, 50) == glass.brightness(50, 50))
     }
 }
