@@ -9,7 +9,6 @@ struct StripScaleTests {
     private static let zooms = [0.0, 0.4, 1, 1.3, 1.7, 2]
 
     private let today = Day(14, 10, 2_026)
-    private let format = DateFormat(locale: Locale(identifier: "en_GB"))
 
     private func scale(
         week: Double,
@@ -24,7 +23,7 @@ struct StripScaleTests {
     }
 
     private func labels(_ scale: StripScale) -> [Mark] {
-        scale.labels(format, today: today)
+        scale.labels(Formats.british.dates, today: today)
     }
 
     @Test(arguments: zooms, [0, 13.4, 26, 52])
@@ -68,7 +67,7 @@ struct StripScaleTests {
         #expect(scale.width >= 1 && scale.zoom(forWidth: 1).isFinite)
         let week = WeekColumn.of([(8, .home)])
         let weeks = Dictionary(uniqueKeysWithValues: (0...52).map { ($0, week) })
-        let picture = StripPicture(weeks, today: today, dates: format)
+        let picture = StripPicture(weeks, today: today, formats: .british)
         let blocks = picture.marks(pose, on: scale).compactMap(\.block)
         #expect(!blocks.isEmpty)
         #expect(blocks.allSatisfy { $0.minY.isFinite && $0.height >= 0 })

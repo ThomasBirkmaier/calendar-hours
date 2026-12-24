@@ -1,0 +1,31 @@
+public import Foundation
+import HoursCore
+
+/// How the device writes numbers, dates and times of day.
+public struct Formats: Sendable {
+    let hours: HoursFormat
+    let dates: DateFormat
+    let times: TimeFormat
+
+    /// The hours as VoiceOver speaks them, when it is a single one.
+    private let one: String
+
+    /// Creates the formats for the locale of the device.
+    public init(locale: Locale) {
+        hours = HoursFormat(locale: locale)
+        dates = DateFormat(locale: locale)
+        times = TimeFormat(locale: locale)
+        one = hours.hours(.hours(1))
+    }
+
+    /// Returns the figures of a period as they are shown.
+    func report(_ summary: HoursSummary) -> ReportText {
+        ReportText(summary, format: hours)
+    }
+
+    /// Returns hours that are shown as a text as VoiceOver speaks them, such as “37.5 hours” or
+    /// “1 hour”.
+    func spoken(hours text: String) -> String {
+        text == one ? Wording.Hours.spokenOne(text) : Wording.Hours.spokenMany(text)
+    }
+}
