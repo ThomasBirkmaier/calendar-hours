@@ -55,7 +55,15 @@ public struct Screen: Hashable, Sendable {
     }
 
     /// Returns what is seen at a moment.
-    public func pose(at moment: Date) -> Pose { motion.pose(at: moment) }
+    ///
+    /// Each week holds the cursor for a short moment, so the strip is seen a little beside the
+    /// place to which it has been brought.
+    public func pose(at moment: Date) -> Pose {
+        var pose = motion.pose(at: moment)
+        let speed = motion.speed(of: .week, at: moment)
+        pose.week = dial(at: moment, speed: speed).seen(from: pose.week)
+        return pose
+    }
 
     /// Returns when everything comes to rest, or the distant past when it rests at a moment.
     ///

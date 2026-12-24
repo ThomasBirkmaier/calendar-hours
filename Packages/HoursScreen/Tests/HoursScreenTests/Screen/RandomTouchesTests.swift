@@ -102,7 +102,7 @@ struct RandomTouchesTests {
             let width = screen.scale(at: moment).width
             hand.offset += way
             screen.scroll(.moved(hand.offset), at: moment)
-            return Leap(week: abs(way) / width + Leap.trace)
+            return Leap(week: fastest * abs(way) / width + Leap.trace)
         case 5: screen.scroll(Bool.random(using: &dice) ? .lifted : .rested, at: moment)
         case 6 where screen.touch == nil:
             hand.offset = 0
@@ -132,7 +132,7 @@ struct RandomTouchesTests {
             let weeks = 1 + abs(screen.grip?.rest ?? 0)
             screen.drag(.moves(hand.way), at: moment)
             return Leap(
-                week: weeks * abs(step) / 56 + Leap.trace,
+                week: fastest * weeks * abs(step) / 56 + Leap.trace,
                 opening: abs(step) / screen.room.way + Leap.trace,
             )
         }
@@ -155,7 +155,9 @@ struct RandomTouchesTests {
         hand.spread *= factor
         screen.pinch(.moves(hand.spread), at: moment)
         // The steps from zoom to zoom are at least as long as that from a week to a quarter.
-        return Leap(zoom: abs(log(factor)) / log(56.0 / 38) + Leap.trace)
+        let zoom = abs(log(factor)) / log(56.0 / 38)
+        // Wider weeks hold the cursor more.
+        return Leap(week: 0.07 * zoom + Leap.trace, zoom: zoom + Leap.trace)
     }
 
     private func step(_ screen: inout Screen, at moment: Date, _ dice: inout Dice) {

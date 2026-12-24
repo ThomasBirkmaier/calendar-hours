@@ -30,6 +30,15 @@ struct Spring: Hashable {
         friction = 1 - bounce
     }
 
+    /// Creates a spring that forgets a number evenly.
+    ///
+    /// - Parameter memory: The time after which a third of it is left, when it is let go with the
+    ///   speed that takes it to nothing in this time.
+    init(memory: TimeInterval) {
+        pace = 1 / memory
+        friction = 1
+    }
+
     /// Returns the number some seconds after it was let go.
     func state(of start: Moving, to goal: Double, after seconds: TimeInterval) -> Moving {
         guard seconds > 0 else { return start }

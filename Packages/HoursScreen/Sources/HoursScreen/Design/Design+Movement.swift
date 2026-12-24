@@ -28,6 +28,18 @@ extension Design {
         static let leaving = 0.3
     }
 
+    /// The short hold of the cursor at each week.
+    enum Hold {
+        /// How much slower the strip goes in the middle of a week, as a part of its speed.
+        static let depth = 0.5
+        /// As narrow as this, as a part of its width in a quarter, a week does not hold the cursor.
+        static let narrowest = 0.8
+        /// At this speed, in weeks per second, the hold is half as deep.
+        static let speed = 14.0
+        /// How long the strip remembers the speed that a hand has given it, in seconds.
+        static let memory = 0.1
+    }
+
     /// How long the numbers of the picture take to their goals, in seconds, and how far some of
     /// them swing.
     enum Movement {
@@ -65,6 +77,7 @@ extension Spring {
         case .settings: Self(duration: Movement.settings, bounce: 0)
         case .hours: Self(duration: Movement.hours, bounce: 0)
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
+        case .pace: Self(memory: Design.Hold.memory)
         }
     }
 }

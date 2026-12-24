@@ -39,8 +39,8 @@ extension Screen {
             touch = StripTouch(offset: next, hasScrolled: true, isDown: last.isDown)
             spoilTap()
             let way = direction(at: moment) * (next - last.offset) / scale(at: moment).width
-            let week = pose(at: moment).week
-            motion.hold(.week, at: withinYear(week + way, from: week, at: moment))
+            let week = motion.pose(at: moment).week
+            bring(to: withinYear(week + way, from: week, at: moment), at: moment)
             read(day(at: moment))
             // The frame goes to another month as soon as the cursor stands in it.
             settle(at: moment)
@@ -63,7 +63,7 @@ extension Screen {
     /// system leads to.
     public func landing(near proposed: Double, at moment: Date) -> Double {
         guard let offset = touch?.offset else { return proposed }
-        let week = pose(at: moment).week
+        let week = motion.pose(at: moment).week
         let width = scale(at: moment).width
         // In a year nothing runs on, because the cursor follows the finger.
         let goal = place.unit == .year ? week : week + (proposed - offset) / width
@@ -137,7 +137,7 @@ extension Screen {
 
     /// Holds the strip where it is seen, so that the person reads the week that is there.
     private mutating func stop(at moment: Date) {
-        motion.hold(.week, at: pose(at: moment).week)
+        motion.hold(.week, at: place(underFingerAt: moment, speed: 0))
         read(day(at: moment))
         settle(at: moment)
     }
@@ -152,9 +152,9 @@ extension Screen {
     /// frames one.
     ///
     /// A strip that was stopped beyond the year goes back only as far as the finger leads it.
-    private func withinYear(_ week: Double, from seen: Double, at moment: Date) -> Double {
+    private func withinYear(_ week: Double, from last: Double, at moment: Date) -> Double {
         guard staysInYear(at: moment) else { return week }
         let year = Pose(at: place)
-        return week.clamped(to: min(year.firstWeek, seen)...max(year.lastWeek, seen))
+        return week.clamped(to: min(year.firstWeek, last)...max(year.lastWeek, last))
     }
 }

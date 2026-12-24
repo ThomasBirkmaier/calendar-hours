@@ -35,6 +35,8 @@ public struct Pose: Hashable, Sendable {
     var month = 0.0
     /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
     var grasp = 0.0
+    /// How fast a hand has moved the strip lately, in weeks per second.
+    var pace = 0.0
 
     /// All weeks that touch the year.
     var weeksOfYear: Stretch { Stretch(first: firstWeek, last: lastWeek) }
@@ -102,6 +104,7 @@ extension Pose {
         case lastWeek
         case month
         case grasp
+        case pace
 
         /// The numbers that say which year the strip shows.
         static let year = [Self.firstWeek, .lastWeek]
@@ -121,6 +124,7 @@ extension Pose {
             case .lastWeek: \.lastWeek
             case .month: \.month
             case .grasp: \.grasp
+            case .pace: \.pace
             }
         }
     }

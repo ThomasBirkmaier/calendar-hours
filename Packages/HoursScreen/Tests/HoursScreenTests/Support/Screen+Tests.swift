@@ -7,6 +7,8 @@ import HoursCore
 let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
 /// The time of a frame at 120 frames per second.
 let frame = 1.0 / 120
+/// How much faster than a hand the strip goes at most, between two weeks that hold the cursor.
+let fastest = 1.6
 
 extension Screen {
     /// The strip as VoiceOver offers it, before the first reading.
