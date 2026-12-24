@@ -13,6 +13,8 @@ public import Observation
 public final class Session {
     /// The state of the screen.
     private(set) var screen: Screen
+    /// What is known of the calendars.
+    private(set) var facts: Facts
     /// The marks of all weeks that the newest reading knows.
     private(set) var picture: StripPicture
     /// Whether something is on its way, so that each frame has to be drawn.
@@ -22,14 +24,15 @@ public final class Session {
 
     /// The calendars and what is read from them.
     let model: HoursModel
-    /// How dates are written.
-    let dates: DateFormat
+    /// The settings of the user.
+    let settings: SettingsStore
+    /// How the device writes numbers, dates and times.
+    let formats: Formats
     /// Says where the scroll view of the strip comes to rest.
     let landing: StripLanding
     /// Measures the movements, or nil when nobody has asked for it.
     let meter: StripMeter?
 
-    private let settings: SettingsStore
     private let turns = Turns()
     private let now: @Sendable () -> Date
     /// When the screen changed last.
@@ -53,7 +56,8 @@ public final class Session {
     /// - Parameters:
     ///   - model: The calendars, which nothing reads before `follow` runs.
     ///   - settings: The settings of the user.
-    ///   - locale: The one of the device, which says how dates are written.
+    ///   - locale: The one of the device, which says how numbers, dates and times are
+    ///     written.
     ///   - now: Returns the time that touches and frames go by. It is that of the device even when
     ///     the calendars are invented ones of another day.
     ///   - meter: Measures the movements, or nil when nobody wants to know.
@@ -71,9 +75,10 @@ public final class Session {
         self.now = now
         self.meter = meter
         screen = start
-        dates = DateFormat(locale: locale)
+        formats = Formats(locale: locale)
+        facts = Facts(nil, at: model.moment)
         landing = StripLanding(screen: start, now: now)
-        picture = StripPicture([:], today: today, dates: dates)
+        picture = StripPicture([:], today: today, formats: formats)
     }
 
     /// Returns the moment that a frame shows.
@@ -144,16 +149,17 @@ public final class Session {
     /// Takes over the day and the figures.
     private func take(_ news: News) {
         change { screen, moment in
-            guard news.moment.today != screen.today else { return }
+            guard news.today != screen.today else { return }
             if self.isInFront {
-                screen.today = news.moment.today
+                screen.today = news.today
             } else {
                 // The day of the last use is over.
-                screen.comeBack(on: news.moment.today, at: moment)
+                screen.comeBack(on: news.today, at: moment)
             }
         }
+        facts = news.facts
         let columns = news.columns
-        picture = StripPicture(columns, today: news.moment.today, dates: dates)
+        picture = StripPicture(columns, today: news.today, formats: formats)
         guard !columns.isEmpty else { return }
         // The first figures are there at once, and later ones go to their new heights.
         change { $0.fit(self.picture, at: self.hasFigures ? $1 : .distantPast) }

@@ -8,7 +8,6 @@ struct StripPictureTests {
     private static let zooms = [0.0, 0.4, 1, 2.2, 3.8, 5]
     /// The most by which two edges on whole pixels miss a height.
     private static let nearly = 0.34
-    private static let format = DateFormat(locale: Locale(identifier: "en_GB"))
 
     private let today = Day(14, 10, 2_026)
 
@@ -17,7 +16,7 @@ struct StripPictureTests {
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
-        StripPicture(columns, today: today, dates: Self.format)
+        StripPicture(columns, today: today, formats: .british)
     }
 
     @Test(arguments: zooms)

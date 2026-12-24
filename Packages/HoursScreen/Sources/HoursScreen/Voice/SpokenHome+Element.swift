@@ -1,0 +1,83 @@
+extension SpokenHome {
+    /// What VoiceOver stops at.
+    public struct Element: Hashable, Sendable {
+        /// What it speaks.
+        public let spoken: String
+        /// What a tap does, or nil when there is nothing to tap.
+        public let tap: Tap?
+        /// Whether what a tap opens is there, or nil when a tap opens nothing here.
+        public let disclosure: Disclosure?
+    }
+}
+
+extension SpokenHome.Element {
+    /// The two states of something that a tap opens and closes.
+    public enum Disclosure: Sendable {
+        /// It is there, and a tap closes it.
+        case open
+        /// It is not there, and a tap opens it.
+        case closed
+
+        /// Creates the state.
+        init(isOpen: Bool) {
+            self = isOpen ? .open : .closed
+        }
+    }
+
+    /// Creates words with nothing to tap.
+    init(_ spoken: String) {
+        self.init(spoken: spoken, tap: nil, disclosure: nil)
+    }
+
+    /// Creates words that can be tapped.
+    init(_ button: TapText) {
+        self.init(spoken: button.spoken, tap: button.tap, disclosure: nil)
+    }
+
+    /// Creates something that a step opens and closes.
+    init(_ spoken: String, _ step: Step, isOpen: Bool) {
+        self.init(
+            spoken: spoken,
+            tap: .step(step),
+            disclosure: Disclosure(isOpen: isOpen),
+        )
+    }
+
+    /// Creates the hours of a period, or nil when nothing can be said about them.
+    init?(_ hours: HoursFigure) {
+        guard hours.actual.hasAnswer else { return nil }
+        self.init(hours.spoken, hours.step, isOpen: hours.isOpen)
+    }
+
+    /// Creates the attendance rate of a period, or nil when nothing can be said about it.
+    init?(_ rate: RateFigure) {
+        guard rate.percent.hasAnswer else { return nil }
+        self.init(rate.spoken, rate.step, isOpen: rate.isOpen)
+    }
+
+    /// Creates the days that a rate is made of, or nil when nothing can be said about them.
+    init?(_ split: RateSplit) {
+        guard split.text.hasAnswer else { return nil }
+        self.init(split.spoken)
+    }
+
+    /// Creates a day of the opened week.
+    init(_ day: DayRow) {
+        self.init(day.spoken, day.step, isOpen: day.isOpen)
+    }
+
+    /// Creates a day behind an attendance rate.
+    init(_ day: AttendanceDay) {
+        self.init(spoken: day.spoken, tap: .step(day.step), disclosure: nil)
+    }
+
+    /// Creates a week or a month on the strip.
+    init(_ part: PeriodPart) {
+        self.init(spoken: part.spoken, tap: .step(part.step), disclosure: nil)
+    }
+
+    /// Creates the hours of an other calendar.
+    init(_ calendar: OtherCalendarFigure) {
+        self.init(calendar.spoken, calendar.step, isOpen: calendar.isOpen)
+    }
+}

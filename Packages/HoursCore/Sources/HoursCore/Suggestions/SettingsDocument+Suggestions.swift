@@ -4,9 +4,6 @@ extension SettingsDocument {
         .vacation: ["vacation", "urlaub"],
         .holidays: ["holidays", "feiertage"],
     ]
-    private static let commuteWords: Set<String> = [
-        "commute", "train", "pendeln", "fahrt", "anfahrt", "heimfahrt", "zug", "arbeitsweg",
-    ]
 
     /// Returns the roles that the names of the calendars speak for.
     ///
@@ -27,6 +24,6 @@ extension SettingsDocument {
     /// user has confirmed it, which selects the title.
     public func suggestedCommutes(among options: [TitleOption]) -> [TitleOption] {
         guard titles(in: .commute).isEmpty else { return [] }
-        return options.filter { Words(of: $0.title.text).contain(anyOf: Self.commuteWords) }
+        return options.filter(\.speaksForCommute)
     }
 }

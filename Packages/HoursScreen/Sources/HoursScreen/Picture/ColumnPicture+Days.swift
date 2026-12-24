@@ -51,8 +51,7 @@ extension ColumnPicture {
         // Such a day fades over instead, and changes its place while it cannot be seen.
         let passes = column.passes(entry)
         let part = passes ? share.rounded() : share
-        let isOnSite = entry.kind == .onSite
-        let low = isOnSite ? 1 : 1.0.mixed(with: Design.Column.homeInYear, scale.year)
+        let low = entry.isOnSite ? 1 : 1.0.mixed(with: Design.Column.homeInYear, scale.year)
         let height = cell.height * low
         let round = min(Design.Column.cellRadius, cell.width * Design.Column.roundest)
         let mark = block(
@@ -66,7 +65,7 @@ extension ColumnPicture {
                 upper: radius.mixed(with: round, part),
                 lower: (isLowest ? 0 : radius).mixed(with: round, part),
             ),
-            isOnSite: isOnSite,
+            isOnSite: entry.isOnSite,
             near: nearness.day(entry.weekday, in: number),
         )
         return mark.faded(
@@ -78,7 +77,7 @@ extension ColumnPicture {
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.
     private func dot(of entry: WeekColumn.Entry) -> Mark? {
         guard let kind = entry.kind, !entry.isWorked else { return nil }
-        let isOff = kind == .off
+        let isOff = kind == .recorded(.dayOff)
         let radius = scale.grown(Design.Column.dot, over: Design.Column.outlineGrows)
         let dot = Mark.Dot(
             middle: Spot(left: middle, top: scale.level(of: entry.weekday)),
@@ -95,7 +94,7 @@ extension WeekColumn.Entry {
     /// Whether the day has a block in the grid of days.
     ///
     /// A day off has none, whatever was done on it, because it counts as a day off.
-    var isWorked: Bool { kind == .onSite || kind == .home }
+    var isWorked: Bool { isOnSite || kind == .recorded(.atHome) }
 }
 
 extension StripScale {

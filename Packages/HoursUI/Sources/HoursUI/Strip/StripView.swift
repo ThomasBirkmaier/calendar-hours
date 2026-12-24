@@ -12,6 +12,7 @@ struct StripView: View {
     private var scroll: StripScroll
 
     var body: some View {
+        let strip = session.strip
         ScrollView(.horizontal) {
             Color.clear.frame(width: StripScroll.width)
         }
@@ -28,15 +29,16 @@ struct StripView: View {
         .contentShape(.rect)
         .gesture(TouchGesture { scroll.follow($0) })
         .accessibilityElement()
-        .accessibilityLabel("Weeks")
-        .accessibilityValue(session.framed)
+        .accessibilityLabel(strip?.name ?? "")
+        .accessibilityValue(strip?.value ?? "")
         .accessibilityAdjustableAction { direction in
             switch direction {
-            case .increment: session.take(.move(1))
-            case .decrement: session.take(.move(-1))
+            case .increment: strip.map { session.take($0.next) }
+            case .decrement: strip.map { session.take($0.previous) }
             @unknown default: break
             }
         }
+        .accessibilityHidden(strip == nil)
         .accessibilityIdentifier("strip")
     }
 

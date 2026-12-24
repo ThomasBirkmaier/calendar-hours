@@ -6,11 +6,14 @@ extension Session {
         change { $0.scroll(scroll, at: $1) }
     }
 
-    /// Goes to the week at a point of the strip, unless the touch only stopped the strip.
-    func tapStrip(at point: Double) {
+    /// Does what a tap at a point of the strip asks for, unless it only stopped the strip.
+    ///
+    /// - Parameter point: The point from the upper left corner of the strip.
+    func tapStrip(at point: Spot) {
+        let spot = Spot(left: point.left, top: stripTop + point.top)
         change { screen, moment in
-            guard let week = screen.tappedWeek(at: point, moment) else { return }
-            screen.take(.visit(week: week), at: moment)
+            guard let step = screen.tappedStep(at: spot, moment) else { return }
+            screen.take(step, at: moment)
         }
     }
 

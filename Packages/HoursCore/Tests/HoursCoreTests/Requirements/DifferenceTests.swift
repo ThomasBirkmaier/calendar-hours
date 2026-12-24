@@ -69,6 +69,14 @@ struct DifferenceTests {
         #expect(try week.difference == "−0.1")
     }
 
+    @Test
+    func `the difference can also be said in words`() {
+        let format = HoursFormat.english
+        #expect(format.shownDifference(.seconds(115_320), .seconds(115_560)) == .seconds(-360))
+        #expect(format.shownDifference(.seconds(5_400), .zero) == .seconds(5_400))
+        #expect(format.shownDifference(.seconds(100), .zero) == .zero)
+    }
+
     @Test(arguments: [(2, "0"), (3, "+0.1"), (-3, "0"), (-4, "−0.1")])
     func `half a tenth rounds up`(minutes: Int, text: String) {
         #expect(HoursFormat.english.difference(.seconds(minutes * 60), .zero) == text)

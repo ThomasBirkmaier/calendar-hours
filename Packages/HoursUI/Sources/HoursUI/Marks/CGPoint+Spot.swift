@@ -7,3 +7,10 @@ extension CGPoint {
         self.init(x: spot.left, y: spot.top)
     }
 }
+
+extension Spot {
+    /// Creates the spot of a point.
+    init(_ point: CGPoint) {
+        self.init(left: point.x, top: point.y)
+    }
+}

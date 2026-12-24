@@ -4,10 +4,16 @@ public import HoursCore
 public enum Step: Hashable, Sendable {
     /// Opens something, or closes it when it is open.
     case tap(Place.Open)
+    /// Shows the rules by which the app counts, or hides them when they are on show.
+    ///
+    /// Every other step hides them as well.
+    case rules
     /// Goes to the week with a number.
     case visit(week: Int)
     /// Shows the events of a day, or hides them when they are on show.
     case day(Day)
+    /// Opens the hours of the week that holds a day.
+    case hours(Day)
     /// Goes a number of the weeks, months or years on that the strip frames, or back for a
     /// negative number.
     case move(Int)
@@ -15,4 +21,14 @@ public enum Step: Hashable, Sendable {
     case today
     /// Goes back one step.
     case back
+}
+
+extension Step {
+    /// Creates the step of a tap on a day behind the attendance rate of a period.
+    ///
+    /// It leads to the hours of the week of this day. In a year, where a day is too narrow to be
+    /// meant alone, it only goes to the week and the rate stays open.
+    init(to day: Day, behindRateOf unit: Period.Unit) {
+        self = unit == .year ? .visit(week: Weeks.number(of: day)) : .hours(day)
+    }
 }

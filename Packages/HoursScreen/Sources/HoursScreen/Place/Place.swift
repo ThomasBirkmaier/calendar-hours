@@ -8,10 +8,9 @@ public struct Place: Hashable, Sendable {
     ///
     /// It is one value, so two things can never be open at once.
     public enum Open: Hashable, Sendable {
-        /// The days behind the actual hours.
+        /// What the actual hours and the target hours are made of: the days of a week, the weeks of
+        /// a month or the months of a year.
         case hours(Period.Unit)
-        /// The days off behind the target hours.
-        case target(Period.Unit)
         /// The days behind the attendance rate.
         case attendance(Period.Unit)
         /// The weekdays of the month and what they mean for the on-site goal.
@@ -22,8 +21,6 @@ public struct Place: Hashable, Sendable {
         case other(CalendarID, Period.Unit)
         /// The settings, with one of their questions open or none.
         case settings(Question?)
-        /// The rules by which the app counts.
-        case rules
     }
 
     /// The questions that the settings ask.
@@ -38,26 +35,20 @@ public struct Place: Hashable, Sendable {
         case goal
     }
 
-    /// The day that the person reads or goes to.
+    /// The day that says which week, which month and which year the person reads or goes to.
     ///
-    /// Week, month and year are the periods around it.
+    /// As long as the strip frames weeks, it is today in the week of today and the Thursday of any
+    /// other one, also when the person has chosen another day.
     public internal(set) var day: Day
     /// What is open, or nil at rest.
     public internal(set) var open: Open?
-    /// Whether the events of the day itself are on show, above what is open.
-    public internal(set) var showsDay = false
+    /// The day whose events are on show, above what is open, or nil.
+    public internal(set) var shownDay: Day?
+    /// Whether the rules by which the app counts are on show, above everything else.
+    public internal(set) var showsRules = false
 
     /// The length of the period that the strip frames and that a step in time moves by.
-    public var unit: Period.Unit {
-        switch open {
-        case .hours(let unit), .target(let unit), .attendance(let unit), .others(let unit),
-            .other(_, let unit):
-            unit
-        case .remaining: .month
-        case .settings: .year
-        case .rules, nil: .week
-        }
-    }
+    public var unit: Period.Unit { open?.unit ?? .week }
 
     /// Creates the place in the week of today with nothing open.
     init(today: Day) {
@@ -72,18 +63,36 @@ public struct Place: Hashable, Sendable {
 
 extension Place {
     /// Opens something, or closes it when it is open.
+    ///
+    /// The settings also close when one of their questions is open.
     mutating func tap(_ target: Open) {
-        showsDay = false
-        open = open == target ? target.behind : target
+        shownDay = nil
+        let closesSettings = target == .settings(nil) && open?.isSettings == true
+        open = closesSettings || open == target ? target.behind : target
+    }
+
+    /// Goes to the day of today and keeps open what is open.
+    mutating func goToToday(_ today: Day) {
+        shownDay = nil
+        day = today
+    }
+
+    /// Opens the hours of the week that holds a day.
+    mutating func openHours(of day: Day) {
+        self.day = day
+        open = .hours(.week)
+        shownDay = nil
     }
 
     /// Goes back one step.
     ///
-    /// It leads from a day to what is open, from one calendar to the list of all, and at last to
-    /// rest.
+    /// It leads from the rules to what lies below them, from a day to what is open, from one
+    /// calendar to the list of all, and at last to rest.
     mutating func goBack() {
-        if showsDay {
-            showsDay = false
+        if showsRules {
+            showsRules = false
+        } else if shownDay != nil {
+            shownDay = nil
         } else if case .other(_, let unit) = open {
             open = .others(unit)
         } else {
@@ -92,30 +101,43 @@ extension Place {
     }
 
     /// Moves by a number of the weeks, months or years that the strip frames.
+    ///
+    /// It leads to the week of today or to the first week of another month or year.
     mutating func move(by count: Int, today: Day) {
-        showsDay = false
-        day = Weeks.anchor(of: period(unit).advanced(by: count), today: today)
+        shownDay = nil
+        day = Weeks.entry(to: period(unit).advanced(by: count), today: today)
     }
 
     /// Lets the strip frame periods of a length and keeps open what is open, now for that length.
     ///
-    /// The settings always stand above a year and the rules above the week.
+    /// The settings always stand above a year.
     mutating func frame(_ unit: Period.Unit) {
         guard unit != self.unit else { return }
-        showsDay = false
+        shownDay = nil
         open =
             switch open {
             case .hours, nil: Open.framing(unit)
-            case .target: .target(unit)
             case .attendance, .remaining: .attendance(unit)
             case .others: .others(unit)
             case .other(let calendar, _): .other(calendar, unit)
-            case .settings, .rules: open
+            case .settings: open
             }
     }
 }
 
 extension Place.Open {
+    /// Whether the settings are open, with a question or without one.
+    var isSettings: Bool { if case .settings = self { true } else { false } }
+
+    /// The length of the period that the strip frames meanwhile.
+    var unit: Period.Unit {
+        switch self {
+        case .hours(let unit), .attendance(let unit), .others(let unit), .other(_, let unit): unit
+        case .remaining: .month
+        case .settings: .year
+        }
+    }
+
     /// What stays open when this closes, so that the strip still frames the same month or year and
     /// a question leaves the settings open.
     var behind: Self? {

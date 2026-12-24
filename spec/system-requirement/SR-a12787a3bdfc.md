@@ -36,6 +36,8 @@ acceptance-criteria:
     text: Given the calendar “Training” holds timed events in 2027 but none in a week of 2027, when the week view of this week is shown, then the app names “Training” without calendar hours.
   - key: hhwq
     text: Given the calendar “Training” holds an event of 1 h in this week, when the user opens the actual hours or the attendance rate of this week, then the app does not show the calendar hours of “Training” until the user closes them again.
+  - key: w1q6
+    text: Given the calendar “Training” holds an event of 1 h in this week, when the user opens the settings, then the app does not show the calendar hours of “Training” until the user closes them again.
 verification-method: test
 refines:
   - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:dd3bb4e66066cf3d, title: See the hours of other calendars }
@@ -45,4 +47,4 @@ based-on:
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
 ---
 
-As long as neither the hours of a week nor an attendance rate are open, the system shall show the calendar hours of the other calendars in the selected week. While the hours of a month or a year are open, the calendar hours are those of this month or this year. Each other calendar with a timed event in the selected week or the selected year is named, the one with the most calendar hours in this year first and those with the same calendar hours in the alphabetical order of their names. If they do not all fit, the system shows as many as fit and the number of the others, and all of them on request. A calendar whose calendar hours are open is always among those shown, in the first place if it does not fit otherwise.
+As long as neither the hours of a week nor an attendance rate nor the settings are open, the system shall show the calendar hours of the other calendars in the selected week. While the hours of a month or a year are open, the calendar hours are those of this month or this year. Each other calendar with a timed event in the selected week or the selected year is named, the one with the most calendar hours in this year first and those with the same calendar hours in the alphabetical order of their names. If they do not all fit, the system shows as many as fit and the number of the others, and all of them on request. A calendar whose calendar hours are open is always among those shown, in the first place if it does not fit otherwise.

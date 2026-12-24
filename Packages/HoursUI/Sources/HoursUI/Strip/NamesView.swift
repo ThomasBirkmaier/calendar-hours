@@ -1,4 +1,3 @@
-import HoursCore
 import HoursScreen
 import SwiftUI
 
@@ -10,25 +9,27 @@ struct NamesView: View {
     let moment: Date
 
     var body: some View {
-        let pose = session.screen.pose(at: moment)
-        let heights = session.screen.room.heights(pose)
-        ZStack(alignment: .topLeading) {
-            let week = name(of: .week)
-            HStack(alignment: .firstTextBaseline) {
-                Text(week.title).font(.headline).accessibilityIdentifier("week")
-                Text(week.dates ?? "").foregroundStyle(.secondary).accessibilityIdentifier("dates")
+        if let figures = session.figures(at: moment) {
+            let pose = session.screen.pose(at: moment)
+            let heights = session.screen.room.heights(pose)
+            ZStack(alignment: .topLeading) {
+                let week = figures.week.name
+                HStack(alignment: .firstTextBaseline) {
+                    Text(week.title).font(.headline).accessibilityIdentifier("week")
+                    Text(week.dates ?? "")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("dates")
+                }
+                .offset(y: heights.line)
+                Text(figures.month.name.title)
+                    .accessibilityIdentifier("month")
+                    .offset(y: heights.month)
+                Text(figures.year.name.title)
+                    .accessibilityIdentifier("year")
+                    .offset(y: heights.month + heights.row)
             }
-            .offset(y: heights.line)
-            Text(name(of: .month).title).accessibilityIdentifier("month").offset(y: heights.month)
-            Text(name(of: .year).title)
-                .accessibilityIdentifier("year")
-                .offset(y: heights.month + heights.row)
+            .monospacedDigit()
+            .padding(.leading, session.screen.room.columns(pose).left)
         }
-        .monospacedDigit()
-        .padding(.leading, session.screen.room.columns(pose).left)
-    }
-
-    private func name(of unit: Period.Unit) -> PeriodName {
-        session.name(of: session.screen.period(unit, at: moment))
     }
 }

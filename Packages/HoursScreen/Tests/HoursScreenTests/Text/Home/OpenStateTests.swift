@@ -1,0 +1,87 @@
+import Foundation
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+/// How the figures of the home screen know what is open.
+struct OpenStateTests {
+    private static let training = CalendarID("Training")
+
+    private var scenario = Scenario()
+
+    init() {
+        scenario.setGoal(60)
+        scenario.addOther("Training", 18..<20, on: scenario.today)
+    }
+
+    /// Returns whether the figures are open, by a word for each one.
+    private func openFigures(_ page: HomeFigures) -> [String] {
+        let figures = [
+            ("hours of the week", page.week.hours.isOpen),
+            ("hours of the month", page.month.hours.isOpen),
+            ("hours of the year", page.year.hours.isOpen),
+            ("rate of the week", page.week.rate.isOpen),
+            ("rate of the month", page.month.rate.isOpen),
+            ("rate of the year", page.year.rate.isOpen),
+            ("remaining days", page.month.remaining?.isOpen == true),
+            ("calendar", page.others?.all.first?.isOpen == true),
+        ]
+        return figures.filter(\.1).map(\.0)
+    }
+
+    @Test(
+        arguments: [
+            (.hours(.week), ["hours of the week"]), (.hours(.month), ["hours of the month"]),
+            (.hours(.year), ["hours of the year"]), (.attendance(.week), ["rate of the week"]),
+            (.attendance(.month), ["rate of the month"]),
+            (.attendance(.year), ["rate of the year"]), (.remaining, ["remaining days"]),
+            (.other(training, .week), ["calendar"]), (.others(.week), []), (.settings(nil), []),
+        ] as [(Place.Open, [String])]
+    )
+    func `only the figure that has been tapped is open`(open: Place.Open, names: [String]) throws {
+        #expect(openFigures(try #require(scenario.home(after: []).figures)).isEmpty)
+        let page = try #require(scenario.home(after: [.tap(open)]).figures)
+        #expect(openFigures(page) == names)
+    }
+
+    @Test(
+        arguments: [
+            (.week, nil), (.month, .hours(.month)), (.year, .hours(.year)),
+        ] as [(Period.Unit, Place.Open?)]
+    )
+    mutating func `a calendar that has got a role elsewhere is no other calendar any more`(
+        unit: Period.Unit,
+        behind: Place.Open?,
+    ) throws {
+        let steps = [behind.map(Step.tap), .tap(.other(Self.training, unit))]
+        #expect(scenario.home(after: steps).figures?.opened != nil)
+        scenario.assign(.work, to: "Training")
+        let page = try #require(scenario.home(after: steps).figures)
+        #expect(page.opened == nil && page.others == nil)
+        #expect(page == scenario.home(after: [behind.map(Step.tap)]).figures)
+    }
+
+    @Test
+    func `before the first reading a calendar stays open`() {
+        var screen = Screen.on(scenario.today)
+        screen.take(.tap(.other(Self.training, .week)), at: start)
+        let state = OpenState(of: screen, at: start, Facts(nil, at: scenario.moment))
+        #expect(state.open == .other(Self.training, .week))
+    }
+
+    @Test
+    func `days are seen as long as they open or close`() {
+        var screen = Screen.on(scenario.today)
+        let state = { (screen: Screen, time: Date) in
+            OpenState(of: screen, at: time, scenario.facts)
+        }
+        screen.take(.tap(.attendance(.month)), at: start)
+        #expect(state(screen, start).showsRates && !state(screen, start).showsDays)
+        let open = screen.restsFrom(at: start)
+        screen.take(.tap(.hours(.week)), at: open)
+        #expect(state(screen, open).showsRates && state(screen, open).showsDays)
+        #expect(!state(screen, screen.restsFrom(at: start)).showsRates)
+        #expect(state(screen, screen.restsFrom(at: start)).showsDays)
+    }
+}

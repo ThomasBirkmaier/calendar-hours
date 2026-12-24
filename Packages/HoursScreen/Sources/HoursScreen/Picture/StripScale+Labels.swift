@@ -14,11 +14,11 @@ extension StripScale {
     /// narrow for some names. Where a twelfth is too narrow as well, all of them have one letter.
     private var monthsOfYear: [Mark] {
         let start = cursor + (pose.firstWeek - pose.week) * width - width.half
-        let part = (pose.lastWeek - pose.firstWeek + 1) * width / Double(Wording.months.count)
+        let part = (pose.lastWeek - pose.firstWeek + 1) * width / Double(Wording.Dates.months.count)
         let rooms = part - Design.Label.side
-        return Wording.months.enumerated()
+        return Wording.Dates.months.enumerated()
             .map { index, name in
-                let texts = [Wording.short(name), String(name.prefix(1))]
+                let texts = [Wording.Dates.short(name), String(name.prefix(1))]
                 let label = Label(
                     texts: rooms < Design.Label.shortMonth ? texts.suffix(1) : texts,
                     room: Box(
@@ -69,8 +69,8 @@ extension StripScale {
 
     /// Returns the label of a month, or nil when nothing of it can be seen beside its edge.
     private func name(of month: Month) -> Mark? {
-        let first = Weeks.first(of: month)
-        let next = Weeks.first(of: month.advanced(by: 1))
+        let period = Period(.month, containing: month.first)
+        let (first, next) = (Weeks.first(in: period), Weeks.first(in: period.advanced(by: 1)))
         let start = max(
             middle(of: first) - width.half + Design.Label.side,
             frame.left + Design.Label.edge,

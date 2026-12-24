@@ -129,8 +129,8 @@ struct ScrollTests {
         screen.take(.day(Day(12, 10, 2_026)), at: start - 9)
         screen.scroll(.touched(0), at: start)
         screen.scroll(.moved(20), at: start)
-        #expect(screen.place.showsDay && screen.day(at: start) == Day(12, 10, 2_026))
+        #expect(screen.place.shownDay == Day(12, 10, 2_026))
         screen.scroll(.moved(40), at: start)
-        #expect(!screen.place.showsDay && screen.day(at: start) == Day(22, 10, 2_026))
+        #expect(screen.place.shownDay == nil && screen.day(at: start) == Day(22, 10, 2_026))
     }
 }

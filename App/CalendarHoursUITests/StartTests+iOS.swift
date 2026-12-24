@@ -7,7 +7,7 @@ extension StartTests {
         app.pinch(.fromWeekToYear)
         XCTAssertTrue(app.frames("2027"))
         app.startAgain()
-        XCTAssertTrue(app.frames("This week, 11 – 17 Jan"))
+        XCTAssertTrue(app.frames("This week, 11 to 17 January"))
     }
 
     /// Who comes back on the same day goes on in the year that was open.

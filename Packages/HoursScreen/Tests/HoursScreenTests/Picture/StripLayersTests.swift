@@ -1,4 +1,3 @@
-import Foundation
 import HoursCore
 import Testing
 
@@ -6,8 +5,6 @@ import Testing
 
 /// What lies in front of what on the strip, and that nothing of it is missing.
 struct StripLayersTests {
-    private static let format = DateFormat(locale: Locale(identifier: "en_GB"))
-
     private let today = Day(14, 10, 2_026)
     private var present: Int { Weeks.number(of: today) }
 
@@ -16,7 +13,7 @@ struct StripLayersTests {
         let week = WeekColumn.of([
             (8, .onSite), (8, .home), (8, .onSite), (8, .home), (8, .home),
         ])
-        return StripPicture([present: week], today: today, dates: Self.format)
+        return StripPicture([present: week], today: today, formats: .british)
     }
 
     /// Returns the marks that take something away, each with the place where it lies.

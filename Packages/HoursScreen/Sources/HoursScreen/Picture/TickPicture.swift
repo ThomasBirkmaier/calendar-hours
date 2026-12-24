@@ -60,7 +60,8 @@ struct TickPicture {
     /// line. The frame has all weeks that touch the month. So the line of this month or of the next
     /// one can stand inside of it.
     private func month(_ week: Int) -> [Mark] {
-        guard Weeks.first(of: Weeks.thursday(of: week).month) == week else { return [] }
+        let thursday = Weeks.thursday(of: week)
+        guard Weeks.first(in: Period(.month, containing: thursday)) == week else { return [] }
         let place = Double(week)
         let away = min(abs(place - framed.first), abs(place - framed.last - 1))
         let taken = max(1 - away, 0) * (1 - scale.pose.oneWeek)

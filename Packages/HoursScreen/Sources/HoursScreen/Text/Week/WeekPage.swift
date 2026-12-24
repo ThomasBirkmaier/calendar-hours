@@ -1,0 +1,75 @@
+import HoursCore
+
+/// What the home screen says about a week.
+public struct WeekPage: Hashable, Sendable {
+    /// The name of the week with its dates.
+    public let name: PeriodName
+    /// The actual hours and the target hours.
+    public let hours: HoursFigure
+    /// Whether the week holds no actual hours, so that their figure steps back.
+    public let isEmpty: Bool
+    /// The actual hours minus the target hours, or nothing until the week is open.
+    ///
+    /// It opens nothing, because it follows from the figures beside it.
+    public let difference: Slot<SpokenText>
+    /// What stands above the attendance rate, or nil while a cause withholds the rate.
+    public let rateTitle: String?
+    /// The attendance rate.
+    public let rate: RateFigure
+    /// The days that the rate is made of, or nil while no rate is open.
+    public let split: RateSplit?
+    /// What stands below the line of the week, or nil when there is nothing to say.
+    public let note: Note?
+    /// The days with their hours.
+    ///
+    /// They are always there, because a finger can pull the week open at any time.
+    public let days: Slot<[DayRow]>
+
+    /// Creates the page of the week that a day lies in.
+    ///
+    /// - Parameters:
+    ///   - day: A day of the week. While the strip runs, it is the one under the cursor.
+    ///   - state: What is open.
+    ///   - facts: What is known.
+    ///   - formats: How the device writes numbers, dates and times.
+    init(of day: Day, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
+        let week = Period(.week, containing: day)
+        let summary = facts.summary(of: week)
+        name = facts.name(of: week, formats)
+        hours = HoursFigure(of: name, state, facts, formats, saying: nil)
+        isEmpty = summary.content?.actual == .zero
+        difference =
+            state.showsDays
+            ? summary.flatMap { [name] summary in
+                Slot(Self.difference(summary, name, formats), withheldBy: facts.cause)
+            } : .nothing
+        rate = RateFigure(of: name, state, facts, formats, saying: nil)
+        split = RateSplit(of: name, state, facts, formats)
+        rateTitle = if case .withheld = rate.percent { nil } else { Wording.Rate.title }
+        note = Note(week, state, facts, formats)
+        days = DayRow.all(in: week, state, facts, formats)
+    }
+
+    /// Returns the difference of a week with a name, or nil when one of its parts is absent.
+    private static func difference(
+        _ summary: HoursSummary,
+        _ name: PeriodName,
+        _ formats: Formats,
+    ) -> SpokenText? {
+        guard let actual = summary.actual, let target = summary.target else { return nil }
+        let excess = formats.hours.shownDifference(actual, target)
+        let amount = formats.spoken(hours: formats.hours.hours(max(excess, .zero - excess)))
+        let statement =
+            if excess > .zero {
+                Wording.Hours.spokenOver(amount)
+            } else if excess < .zero {
+                Wording.Hours.spokenUnder(amount)
+            } else {
+                Wording.Hours.spokenEven
+            }
+        return SpokenText(
+            text: formats.hours.difference(actual, target),
+            spoken: Wording.sentence(name.spoken, [statement]),
+        )
+    }
+}

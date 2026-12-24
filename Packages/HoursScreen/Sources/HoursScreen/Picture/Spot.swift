@@ -4,4 +4,10 @@ public struct Spot: Hashable, Sendable {
     public let left: Double
     /// How far it lies from the upper edge.
     public let top: Double
+
+    /// Creates the point.
+    public init(left: Double, top: Double) {
+        self.left = left
+        self.top = top
+    }
 }

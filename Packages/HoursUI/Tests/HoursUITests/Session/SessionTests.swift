@@ -75,7 +75,7 @@ struct SessionTests {
         test.session.comes(toFront: true)
         #expect(test.session.screen.place.unit == .week)
         #expect(test.days == Self.nextWeek)
-        #expect(test.session.framed == "This week, 18 – 24 Jan")
+        #expect(test.session.strip?.value == "This week, 18 to 24 January")
     }
 
     @Test
