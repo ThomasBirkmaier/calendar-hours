@@ -13,17 +13,18 @@ struct DayOffReasonTests {
     }
 
     @Test
-    mutating func `[SR-9ff76a83f7a6/AK-twk6] [SR-9ff76a83f7a6/AK-n9js] a holiday has its title`()
+    mutating func `[SR-9ff76a83f7a6/AK-twk6] [SR-9ff76a83f7a6/AK-sy0v] a holiday has its title`()
         throws
     {
         let days = Self.goodFriday...Self.goodFriday
         scenario.addAllDay("Good Friday", on: days, in: Scenario.holidays)
-        #expect(try reasons(in: Month.march2027.days) == [Self.goodFriday: .holiday])
+        let week = Period(.week, containing: Self.goodFriday).days
+        #expect(try reasons(in: week) == [Self.goodFriday: .holiday])
         #expect(try title(on: Self.goodFriday) == "Good Friday")
     }
 
     @Test
-    mutating func `[SR-9ff76a83f7a6/AK-cc2q] [SR-9ff76a83f7a6/AK-v0m4] a vacation has its title`()
+    mutating func `[SR-9ff76a83f7a6/AK-cc2q] [SR-9ff76a83f7a6/AK-hc5k] a vacation has its title`()
         throws
     {
         scenario.addAllDay("Hiking", on: .monday ... .wednesday)
@@ -50,10 +51,11 @@ struct DayOffReasonTests {
     }
 
     @Test
-    mutating func `[SR-9ff76a83f7a6/AK-zt54] a year has its days off`() throws {
+    mutating func `[SR-9ff76a83f7a6/AK-c7k6] a later week has its days off`() throws {
         let day = Day(10, in: .february2027)
         scenario.addAllDay("Hiking", on: day...day)
-        #expect(try reasons(in: Period(.year, containing: day).days) == [day: .vacation])
+        #expect(try reasons(in: Period(.week, containing: day).days) == [day: .vacation])
+        #expect(try title(on: day) == "Hiking")
     }
 
     private func reasons(in days: ClosedRange<Day>) throws -> [Day: DayOff.Reason] {

@@ -27,7 +27,14 @@ struct OtherCalendarsTests {
     mutating func `[SR-a12787a3bdfc/AK-x8nn] each calendar has its own total`() throws {
         train(on: .tuesday, at(18)..<at(19))
         scenario.add("Laundry", on: .tuesday, at(18)..<at(19), in: Scenario.household)
-        #expect(try week == [Scenario.training: "1.0", Scenario.household: "1.0"])
+        #expect(try week == [Scenario.training: "1", Scenario.household: "1"])
+    }
+
+    @Test
+    mutating func `[SR-a12787a3bdfc/AK-jxgb] a week without its events gives it no total`() throws {
+        train(on: .monday.advanced(by: 7), at(18)..<at(19))
+        #expect(try scenario.shows(.year, of: .monday).otherCalendars == [Scenario.training: "1"])
+        #expect(try week.isEmpty)
     }
 
     @Test
@@ -39,7 +46,7 @@ struct OtherCalendarsTests {
     @Test
     mutating func `a calendar whose events have no duration has a total of nothing`() throws {
         train(on: .tuesday, at(18)..<at(18))
-        #expect(try week == [Scenario.training: "0.0"])
+        #expect(try week == [Scenario.training: "0"])
         #expect(events(of: Scenario.training) == ["Running"])
     }
 
@@ -56,11 +63,11 @@ struct OtherCalendarsTests {
         scenario.addWork(on: [.monday])
         #expect(try week.isEmpty)
         scenario.assign(nil, to: Scenario.work)
-        #expect(try week == [Scenario.work: "8.0"])
+        #expect(try week == [Scenario.work: "8"])
     }
 
     @Test
-    mutating func `[SR-a12787a3bdfc/AK-sj23] [SR-a12787a3bdfc/AK-jt55] month and year have totals`()
+    mutating func `[SR-a12787a3bdfc/AK-x1cr] [SR-a12787a3bdfc/AK-v2kt] month and year have totals`()
         throws
     {
         for day in Month.february2027.days.prefix(10) {
@@ -74,7 +81,7 @@ struct OtherCalendarsTests {
             .map { unit in
                 try scenario.shows(unit, of: february).otherCalendars[Scenario.training]
             }
-        #expect(totals == ["20.0", "250.0"])
+        #expect(totals == ["20", "250"])
     }
 
     @Test

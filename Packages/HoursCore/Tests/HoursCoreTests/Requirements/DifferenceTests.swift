@@ -18,14 +18,14 @@ struct DifferenceTests {
     mutating func `[SR-b572f767c010/AK-y47q] missing hours have a minus sign`() throws {
         try scenario.setTarget(40, from: .january2027)
         scenario.add("Project", on: .friday, at(8)..<at(14))
-        #expect(try week.difference == "−2.0")
+        #expect(try week.difference == "−2")
     }
 
     @Test
     mutating func `[SR-b572f767c010/AK-yg3p] no difference has no sign`() throws {
         try scenario.setTarget(40, from: .january2027)
         scenario.addWork(on: [.friday])
-        #expect(try week.difference == "0.0")
+        #expect(try week.difference == "0")
     }
 
     @Test
@@ -64,12 +64,12 @@ struct DifferenceTests {
         scenario.events.removeAll { $0.calendar == Scenario.work }
         scenario.add("Project", on: .monday, 0..<at(20))
         scenario.add("Project", on: .tuesday, 0..<at(12, 2))
-        #expect(try week.actual == "32.0")
+        #expect(try week.actual == "32")
         #expect(try week.target == "32.1")
         #expect(try week.difference == "−0.1")
     }
 
-    @Test(arguments: [(2, "0.0"), (3, "+0.1"), (-3, "0.0"), (-4, "−0.1")])
+    @Test(arguments: [(2, "0"), (3, "+0.1"), (-3, "0"), (-4, "−0.1")])
     func `half a tenth rounds up`(minutes: Int, text: String) {
         #expect(HoursFormat.english.difference(.seconds(minutes * 60), .zero) == text)
     }
