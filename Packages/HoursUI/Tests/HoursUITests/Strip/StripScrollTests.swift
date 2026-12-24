@@ -1,8 +1,8 @@
 import HoursCore
-import HoursScreen
 import SwiftUI
 import Testing
 
+@testable import HoursScreen
 @testable import HoursUI
 
 @MainActor
@@ -48,9 +48,11 @@ struct StripScrollTests {
     @Test(arguments: [-400.0, -31, 17, 250], [-900.0, 0, 640])
     func `a flick rests on a whole week`(way: Double, momentum: Double) {
         hand.flick(way, momentum: momentum)
-        #expect(test.week == test.week.rounded())
-        #expect(test.week == start + ((way + momentum) / 56).rounded())
-        #expect(!test.session.isMoving)
+        let landed = test.week
+        #expect(landed == landed.rounded())
+        #expect(landed == start + ((way + momentum) / 56).rounded())
+        test.rest()
+        #expect(test.week == landed)
     }
 
     @Test
@@ -105,6 +107,20 @@ struct StripScrollTests {
     }
 
     @Test
+    func `the glass grows under a finger only`() {
+        func grasp() -> Double { test.session.screen.pose(at: test.clock.now).grasp }
+        hand.scroll.follow(.lands(delay: 0))
+        test.rest()
+        #expect(grasp() == 1)
+        hand.scroll.follow(.leaves(tap: nil))
+        test.rest()
+        #expect(grasp() == 0)
+        hand.scroll.change(from: .idle, to: .interacting)
+        test.rest()
+        #expect(grasp() == 0)
+    }
+
+    @Test
     func `a wheel moves the strip without a touch`() {
         hand.turnWheel(90)
         #expect(abs(test.week - start - 90 / 56) < 0.001)
@@ -120,9 +136,11 @@ struct StripScrollTests {
         hand.scroll.move(to: hand.offset + 20)
         hand.scroll.follow(.leaves(tap: nil))
         try await hand.clock.go(on: .milliseconds(99))
-        #expect(!test.session.isMoving)
+        test.rest()
+        #expect(test.week != start)
+        let held = test.clock.now
         try await hand.clock.go(on: .milliseconds(1))
-        await test.until { $0.isMoving }
+        await test.until { $0.restsFrom > held }
         test.rest()
         #expect(test.week == start)
     }

@@ -41,6 +41,14 @@ struct RoomTests {
     }
 
     @Test
+    func `the columns stand on a whole point in every window`() {
+        for height in stride(from: 600.0, through: 900, by: 3.3) {
+            let room = Room(size: Size(width: 440, height: height))
+            #expect(room.base == room.base.rounded())
+        }
+    }
+
+    @Test
     func `the figure sets out gently while the rows go evenly with the finger`() {
         let room = Room(size: Self.sizes[4])
         let (rest, open) = (room.rest, room.open)

@@ -19,10 +19,10 @@ extension Design {
         static let fastestPull = 6.0
         /// Slower than this, in weeks per second, the strip seems to rest, so a touch can be a tap.
         static let restingStrip = 0.6
-        /// The same for the zoom, in steps from one zoom to the next per second.
+        /// The same for the zoom, in ways from a few weeks to a quarter per second.
         ///
         /// Then no week that is seen lies more than half its width away from its place at rest.
-        static let restingZoom = 0.1
+        static let restingZoom = 0.4
         /// How long after the strip has come to rest, in seconds, a tap can still be that of the
         /// finger that has stopped it.
         static let leaving = 0.3
@@ -35,6 +35,8 @@ extension Design {
         /// A way of more weeks than this takes longer, so that the eye can follow it.
         static let farWeek = 6.0
         static let weekFromAfar = 0.78
+        /// The same for months, because a week on such a way passes more than the weeks above.
+        static let farMonth = 1.0
         static let zoom = 0.48
         static let zoomBounce = 0.05
         static let opening = 0.61
@@ -42,6 +44,9 @@ extension Design {
         static let shareBounce = 0.1
         static let settings = 0.51
         static let hours = 0.5
+        /// The glass under a finger.
+        static let grasp = 0.307
+        static let graspBounce = 0.45
     }
 }
 
@@ -50,10 +55,11 @@ extension Spring {
     static func moving(_ part: Pose.Part, over way: Double) -> Self {
         typealias Movement = Design.Movement
         return switch part {
-        case .week, .firstWeek, .lastWeek:
-            // All of them go alike, so on a far way the cursor stays inside the year.
+        case .week, .firstWeek, .lastWeek, .month:
+            // All of them go alike, so on a far way the cursor stays inside the month and the year.
             Self(
-                duration: way > Movement.farWeek ? Movement.weekFromAfar : Movement.week,
+                duration: way > (part == .month ? Movement.farMonth : Movement.farWeek)
+                    ? Movement.weekFromAfar : Movement.week,
                 bounce: 0,
             )
         case .zoom: Self(duration: Movement.zoom, bounce: Movement.zoomBounce)
@@ -61,6 +67,7 @@ extension Spring {
         case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
         case .hours: Self(duration: Movement.hours, bounce: 0)
+        case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
         }
     }
 }

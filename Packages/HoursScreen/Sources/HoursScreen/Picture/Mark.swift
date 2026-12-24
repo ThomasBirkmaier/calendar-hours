@@ -5,27 +5,53 @@
 public struct Mark: Hashable, Sendable {
     /// The forms that things have.
     public enum Form: Hashable, Sendable {
-        /// A day or an event, filled when it is on site and only outlined when it is not.
-        case block(Box, radius: Double, isFilled: Bool)
-        /// A line between two points.
-        case line(Spot, Spot, width: Double)
-        /// A dot, such as a day off.
-        case dot(Spot, radius: Double)
+        case block(Block)
+        case line(Line)
+        case dot(Dot)
+        case frame(Frame)
+        case fade(Fade)
+        /// Any other form.
+        case outline(Outline)
         /// A text that moves with the picture.
         case label(Label)
+    }
+
+    /// The tone that a colour has gone towards.
+    public struct Blend: Hashable, Sendable {
+        /// The other tone.
+        public let tone: Tone
+        /// The part of the way there, more than 0 and less than 1, evenly in each of the colours
+        /// red, green and blue.
+        public let part: Double
     }
 
     /// The form.
     public let form: Form
     /// What the colour stands for.
-    public let tone: Tone
+    public private(set) var tone: Tone
     /// How much of it is seen, from 0 to 1.
     public private(set) var opacity: Double
+    /// The tone that the colour has gone towards, or nil when it is that of the tone alone.
+    public private(set) var blend: Blend?
+
+    /// Whether anything of it is seen.
+    var isSeen: Bool { opacity > 0 }
 
     /// Returns the mark with only a part of it seen.
     func faded(to part: Double) -> Self {
         var mark = self
         mark.opacity *= part
+        return mark
+    }
+
+    /// Returns the mark with its colour on the way to another tone, from 0 to 1.
+    func turned(to tone: Tone, _ part: Double) -> Self {
+        var mark = self
+        if part >= 1 {
+            mark.tone = tone
+        } else if part > 0 {
+            mark.blend = Blend(tone: tone, part: part)
+        }
         return mark
     }
 }

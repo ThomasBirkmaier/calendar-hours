@@ -1,0 +1,87 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+struct RunnerShapeTests {
+    private func shape(_ pose: Pose, width: Double = 440) -> RunnerShape {
+        RunnerShape(on: StripScale(pose, width: width))
+    }
+
+    @Test(arguments: [
+        (Place.Open?.none, 440.0, [64, 26, 16]), (.hours(.month), 440, [41, 26, 8]),
+        (.hours(.year), 440, [26, 5, 8]), (.attendance(.week), 440, [64, 26, 16]),
+        (.attendance(.month), 440, [41, 5, 8]), (.attendance(.year), 440, [26, 5, 8]),
+        (nil, 390, [60, 26, 16]), (.hours(.month), 390, [37, 26, 8]),
+        (.hours(.year), 390, [24, 5, 8]),
+    ])
+    func `the glass covers the week that is read and the figure below it`(
+        open: Place.Open?,
+        width: Double,
+        expected: [Double],
+    ) {
+        let shape = shape(.resting(open), width: width)
+        #expect(shape.box == shape.rest && shape.box.top == 354.5)
+        #expect([shape.box.width.rounded(), shape.box.bottom - 570, shape.radius] == expected)
+    }
+
+    @Test
+    func `the glass stays on the screen with the cursor in its middle`() {
+        for width in [375.0, 390, 402, 440, 1_024] {
+            for week in stride(from: 0.0, through: 52, by: 0.5) {
+                let pose = Pose(week: week, zoom: 5, lastWeek: 52)
+                let (shape, scale) = (shape(pose, width: width), StripScale(pose, width: width))
+                #expect(shape.box.left >= 2 - 1e-6 && shape.box.right <= width - 2 + 1e-6)
+                #expect(abs(shape.box.middle - scale.cursor) < 1e-6)
+                #expect(shape.box.width >= 2 * scale.width && shape.radius <= shape.box.width / 2)
+            }
+        }
+        // It ends on the frame of the year.
+        let last = Pose(week: 52, zoom: 5, lastWeek: 52)
+        let frame = FramePicture(scale: StripScale(last, width: 390)).frame.frame
+        #expect(abs((frame?.right ?? 0) - shape(last, width: 390).box.right) < 1e-6)
+    }
+
+    @Test
+    func `a finger lets the glass grow as that of the system does`() {
+        for open in [nil, Place.Open.hours(.month), .hours(.year)] {
+            let pose = Pose.resting(open)
+            let shapes = [0, 0.5, 1].map { shape(pose.with(.grasp, $0)) }
+            #expect(shapes.allSatisfy { $0.rest == shapes[0].box })
+            #expect(shapes.map { shapes[0].box.left - $0.box.left } == [0, 1.5, 3])
+            #expect(shapes.map { shapes[0].box.top - $0.box.top } == [0, 3.5, 7])
+            #expect(shapes.map { $0.box.bottom - shapes[0].box.bottom } == [0, 3.5, 7])
+            #expect(shapes.allSatisfy { abs($0.box.middle - shapes[0].box.middle) < 1e-6 })
+        }
+    }
+
+    @Test
+    func `the rims are widest around a single week and under a finger`() {
+        for (open, rim) in [(nil, 9.5), (Place.Open.hours(.month), 7), (.hours(.year), 5)] {
+            let pose = Pose.resting(open)
+            #expect(shape(pose).rim == rim)
+            #expect(abs(shape(pose.with(.grasp, 1)).rim - rim - 1.8) < 1e-6)
+        }
+    }
+
+    @Test(arguments: [0.0, 1])
+    func `the glass never jumps on the way from a week to a year`(share: Double) {
+        let boxes = (0...500)
+            .map { step in
+                let pose = Pose.resting().with(.zoom, Double(step) / 100).with(.share, share)
+                return shape(pose).box
+            }
+        for (one, next) in zip(boxes, boxes.dropFirst()) {
+            #expect(abs(one.left - next.left) < 2 && abs(one.width - next.width) < 1)
+            #expect(abs(one.bottom - next.bottom) < 0.5)
+        }
+    }
+
+    @Test
+    func `the sheet below the glass has its form`() {
+        let shape = shape(Pose.resting().with(.grasp, 1))
+        #expect(shape.sheet.block == shape.box && shape.sheet.tone == .pane)
+        #expect(shape.sheet.corners == Corners(upper: 16, lower: 16))
+        #expect(shape.sheet.outline == nil && shape.sheet.opacity == 1)
+    }
+}

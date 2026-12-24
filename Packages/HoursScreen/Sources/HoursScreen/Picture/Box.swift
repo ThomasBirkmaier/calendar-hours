@@ -18,4 +18,14 @@ public struct Box: Hashable, Sendable {
     var right: Double { left + width }
     /// Its lower edge.
     var bottom: Double { top + height }
+
+    /// Returns the box with more space on both sides and at both ends.
+    func grown(by side: Double, atEnds end: Double) -> Self {
+        Self(
+            left: left - side,
+            top: top - end,
+            width: width + side + side,
+            height: height + end + end,
+        )
+    }
 }

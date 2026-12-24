@@ -1,0 +1,89 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+struct CursorPictureTests {
+    private static let present = Weeks.number(of: Day(14, 10, 2_026))
+    /// From the present week on: 36 hours to work, 18, none and no target at all.
+    private static let columns = [36.0, 18, 0, nil].enumerated()
+        .reduce(into: [Int: WeekColumn]()) { columns, target in
+            columns[present + target.offset] = .of([], target: target.element)
+        }
+
+    /// Draws the cursor some weeks after the present one, with 3.7 points for each hour.
+    private func cursor(_ open: Place.Open? = nil, after weeks: Double = 0) -> CursorPicture {
+        var pose = Pose.resting(open).with(.hours, 202 / 3.7 - 2.4)
+        pose.week += weeks
+        let target = TargetPicture(columns: Self.columns, scale: StripScale(pose))
+        return CursorPicture(target: target, present: Self.present)
+    }
+
+    private func seen(_ cursor: CursorPicture) -> [Mark] { cursor.marks.filter(\.isSeen) }
+
+    private func ring(_ cursor: CursorPicture) -> Mark? { seen(cursor).first { $0.dot != nil } }
+
+    /// Returns the height of a point in hours.
+    private func hours(_ top: Double?) -> Double { ((570 - (top ?? 0)) / 3.7 * 10).rounded() / 10 }
+
+    @Test
+    func `a hairline leads from its head down to a ring on the target`() {
+        let marks = seen(cursor())
+        #expect(marks.count == 3 && marks.allSatisfy { $0.opacity == 1 })
+        #expect(marks[0].line.map(\.left) == [220, 220] && marks[0].weight == 1)
+        #expect(marks[0].line.first?.top == 350)
+        #expect(marks[1].radius == 4 && marks[1].outline == 1.333)
+        #expect(marks[1].dot?.left == 220 && hours(marks[1].dot?.top) == 36)
+        // It ends at the ring and not in it.
+        #expect((marks[1].dot?.top ?? 0) - (marks[0].line.last?.top ?? 0) == 4)
+        #expect(marks[2].points.map(\.left) == [215.5, 224.5, 220])
+        #expect(marks[2].points.map(\.top) == [350, 350, 355.5])
+    }
+
+    @Test
+    func `the cursor is red on the present week and nowhere else`() {
+        for (weeks, tone) in [(0, Tone.now), (0.49, .now), (0.51, .ink), (2, .ink)] {
+            #expect(seen(cursor(after: weeks)).allSatisfy { $0.tone == tone && $0.blend == nil })
+        }
+    }
+
+    @Test
+    func `between two weeks the ring goes evenly from one target to the other`() {
+        let levels = [0, 0.35, 0.5, 0.65, 1]
+            .map { hours(ring(cursor(after: $0))?.dot?.top) }
+        #expect(levels == [36, 36, 27, 18, 18])
+        // A week without a target has none, and the hairline ends early.
+        let rings = [2.35, 2.5, 2.65].map { ring(cursor(after: $0))?.opacity }
+        #expect(rings == [1, 0.5, nil])
+        #expect(seen(cursor(after: 3))[0].line.last?.top == 364)
+        #expect(ring(cursor(after: -1)) == nil && ring(cursor(after: -0.4)) != nil)
+    }
+
+    @Test
+    func `on the days on site no ring stands, and the hairline leaves the dates alone`() {
+        for open in [Place.Open.attendance(.week), .attendance(.year)] {
+            let cursor = cursor(open)
+            #expect(ring(cursor) == nil)
+            #expect(seen(cursor).contains { $0.line.last?.top == 355 })
+            #expect(cursor.gaps.allSatisfy { !$0.isSeen })
+        }
+    }
+
+    @Test
+    func `in a year the end of the hairline marks the week below the columns`() {
+        let end = seen(cursor(.hours(.year))).first
+        #expect(end?.line.map(\.top) == [570, 573] && end?.opacity == 1)
+        // It does not reach into a ring that stands on the line of the columns.
+        #expect(seen(cursor(.hours(.year), after: 2)).count == 3)
+        #expect(!seen(cursor()).contains { $0.line.last?.top == 573 })
+    }
+
+    @Test
+    func `the weeks in the glass stay clear of the hairline and the ring`() {
+        let gaps = cursor().gaps
+        #expect(gaps.allSatisfy { $0.tone == .open && $0.opacity == 1 })
+        #expect(gaps[0].weight == 4 && gaps[0].line.map(\.left) == [220, 220])
+        #expect(gaps[1].radius == 6.2 && gaps[1].dot == ring(cursor())?.dot)
+        #expect(gaps[0].line.last == gaps[1].dot)
+    }
+}

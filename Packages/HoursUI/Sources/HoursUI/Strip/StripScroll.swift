@@ -59,13 +59,14 @@ final class StripScroll {
             session.meter?.touches(delay)
             wait?.cancel()
             isTouched = true
-            session.scroll(.touched(offset))
+            takeHold()
         case .leaves(let tap):
             isTouched = false
             if let tap {
                 session.tapStrip(at: tap)
                 rest()
             } else {
+                session.scroll(.lifted)
                 waitForPhase()
             }
         }
@@ -78,7 +79,7 @@ final class StripScroll {
         let isHeld = isTouched || isRunning
         let isNewStart = isHeld && abs(next - offset) > Self.leap
         offset = next
-        session.scroll(isNewStart ? .touched(next) : .moved(next))
+        if isNewStart { takeHold() } else { session.scroll(.moved(next)) }
     }
 
     /// Follows the phases of the scroll view.
@@ -86,10 +87,16 @@ final class StripScroll {
     /// Trackpads and wheels report no touch, so they take hold of the strip when it begins to move.
     func change(from last: ScrollPhase, to phase: ScrollPhase) {
         isRunning = phase != .idle
-        if !isTouched, isRunning, last == .idle || phase == .interacting {
-            session.scroll(.touched(offset))
-        }
+        if !isTouched, isRunning, last == .idle || phase == .interacting { takeHold() }
         rest()
+    }
+
+    /// Takes hold of the strip where the scroll view is.
+    ///
+    /// Only a finger also lies on it. A trackpad and a wheel move it from afar.
+    private func takeHold() {
+        session.scroll(.touched(offset))
+        if !isTouched { session.scroll(.lifted) }
     }
 
     /// Ends the movement a little later, unless the scroll view goes on.

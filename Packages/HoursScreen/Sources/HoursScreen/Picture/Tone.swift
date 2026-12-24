@@ -2,14 +2,33 @@
 ///
 /// The colours themselves lie in the asset catalogue under these names.
 public enum Tone: String, CaseIterable, Sendable {
-    /// Figures, names and the target.
+    /// Figures, names, the target and the cursor away from the present week.
     case ink
-    /// Words and scales that stand back.
+    /// Words, days off and scales that stand back.
     case soft
+    /// The fine line between things.
+    case line
+    /// The stronger fine line of frames and scales.
+    case edge
     /// Days on site.
     case site
+    /// Days on site that are not being read.
+    case siteAway
     /// Days at home.
     case home
-    /// Today.
-    case today
+    /// Days at home that are not being read.
+    case homeAway
+    /// Now: the present week and what belongs to today, and nothing else.
+    ///
+    /// It comes and goes at once, never through another colour.
+    case now
+    /// The sheet below the glass.
+    case pane
+    /// No colour: such a mark takes away what lies behind it in the same drawing.
+    case open
+}
+
+extension Tone {
+    /// The date of the present week.
+    static let today = Self.now
 }
