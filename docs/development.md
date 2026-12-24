@@ -37,7 +37,7 @@ commits, all checks. For such a push, the branch is checked out and holds no unc
 | `packages` | the packages build without a warning, with the versions in `Package.resolved`, and pass their tests in three time zones; in each zone, every test runs and evaluates all its expectations, and the tests run every line of the functions of each package in `FULLY_COVERED` in `tools/packages/list.sh` |
 | `unused-code` | the sources of a package use every import and every declaration that is not public, tests not counted |
 | `app` | the app, its widget extension and its UI tests build for iPhone and, as the user gets it, for the Mac, without a warning and with the strict settings; the app that the user gets takes no options at its start; their files and the packages that need Apple frameworks use every import, except that of WidgetKit, and every declaration that is not public |
-| `requirements` | `spec/` and `reqseq-practices/` are free of errors and warnings, except for relations to an element that changed since |
+| `requirements` | `spec/` and `reqseq-practices/` are free of errors and warnings, except for relations to an element that changed since and evidence for an earlier version of a requirement |
 | `scripts` | every shell script passes ShellCheck, known by `.sh` or by its first line |
 | `workflows` | every workflow is valid and safe, and no action hides steps from this check |
 | `secrets` | neither the files, staged or not, nor the history with the messages of its commits and tags hold a credential |
@@ -100,14 +100,15 @@ tools/evidence.sh
 ```
 
 It tests a copy of the last commit, which the file names, and refuses changes that are not committed.
-A UI test that fails stands in the file as well, and then the command fails. The UI tests run on the
-iPhone 17 of the simulator, or on the one whose name follows the command. Files of earlier runs stay
-as they are.
+A UI test that fails stands in the file as well, and then the command fails. A run that skipped a test
+or that Xcode did not finish writes no file. The UI tests run on the iPhone 17 of the simulator, or on
+the one whose name follows the command. Files of earlier runs stay as they are.
 
 Evidence is recorded once before each release, not with every change. After a change to a requirement,
 its earlier results no longer count: ReqSeq warns, the gate lets that pass, and `tools/release.sh`
-uploads nothing until a new run is in the repository. The first file waits for the views: before they
-show a page, a passed test of it is no evidence (`architecture.md`, “Tests and evidence”).
+uploads nothing until a new run is in the repository. Neither of them sees that only the code has
+changed since the last run. The first file waits for the views: before they show a page, a passed test
+of it is no evidence (`architecture.md`, “Tests and evidence”).
 
 ## Start with invented calendars
 

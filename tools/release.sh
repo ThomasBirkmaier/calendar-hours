@@ -38,17 +38,17 @@ check_selftest() {
     fail "the last self-test on the main branch has not passed: ${result:-it never ran}"
 }
 
-# Evidence is due with a release and not with every change. TestFlight takes a build without any, but
-# none that contradicts it.
+# TestFlight takes a build without evidence, but none that contradicts it. A requirement that no longer
+# holds is left out, because no run of the tests can renew its evidence.
 check_evidence() {
   local files open
-  files="$(git ls-files -- spec/evidence)"
+  files="$(git ls-files -- 'spec/evidence/*.xml')"
   if [[ -z "${files}" ]]; then
     printf 'there is no evidence yet, TestFlight takes the build without it\n'
     return
   fi
   open="$(reqseq evidence status --workspace spec \
-    --where '{"verification": ["failed", "outdated"]}')"
+    --where '{"all": [{"not": {"invalid": true}}, {"verification": ["failed", "outdated"]}]}')"
   grep -qx 'total: 0' <<<"${open}" ||
     fail "tools/evidence.sh is due, the last evidence failed or is outdated:"$'\n'"${open}"
 }

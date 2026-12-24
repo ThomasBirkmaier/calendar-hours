@@ -57,17 +57,26 @@ refuses_after release "a main branch without a self-test" "has not passed: it ne
 # Makes a main branch with evidence, or without any when nothing follows.
 # Usage: publish_evidence [argument of leave_evidence] …
 publish_evidence() {
-  rm -rf spec/evidence
+  rm -f spec/evidence/*.xml
   [[ "$#" -eq 0 ]] || leave_evidence "$@"
   git add --all
   save "test: replace the evidence"
   publish success
 }
 refuses_after "release --upload" "a requirement that changed after its test" \
-  $'tools/evidence.sh is due\nSR-288a6a\ncore (outdated' publish_evidence old
+  $'tools/evidence.sh is due\nSR-ed5eed\ncore (outdated' publish_evidence old
 refuses_after "release --upload" "a requirement whose test failed" \
-  $'tools/evidence.sh is due\nSR-288a6a\ncore (failed' publish_evidence current "<failure/>"
+  $'tools/evidence.sh is due\nSR-ed5eed\ncore (failed' publish_evidence current "<failure/>"
 refuses_after "release --upload" "a Mac without a key, not the missing evidence" \
   $'there is no evidence yet\nset ASC_KEY_ID' publish_evidence
 refuses_after "release --upload" "a Mac without a key, not the good evidence" "set ASC_KEY_ID" \
   publish_evidence current
+end_requirement() {
+  leave_evidence current "<failure/>"
+  reqseq element set-status obsolete --refs SR-5eed5eed5eed --workspace spec >/dev/null
+  git add --all
+  save "test: end the requirement"
+  publish success
+}
+refuses_after "release --upload" "a Mac without a key, not a requirement that has ended" \
+  "set ASC_KEY_ID" end_requirement

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the tests of all packages and the UI tests on the last commit and writes what they show into a
 # new file in spec/evidence, where ReqSeq reads it. The file names the commit. A UI test that fails is
-# written down as well, and then the command fails.
+# written down as well, and then the command fails. A run that left a test out writes nothing.
 # Usage: tools/evidence.sh [name of a simulator]
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
@@ -40,6 +40,12 @@ collect() {
   printf '%s\n' "${output%%;*}"
 }
 
+# Prints the number of tests with such a result in the collected file.
+# Usage: count_results <failure or skipped>
+count_results() {
+  grep -c "<$1" "${OUT}/tests.xml" || true
+}
+
 [[ "${SYSTEM}" == Darwin ]] || fail "only a Mac can run all tests"
 # The files of earlier runs change nothing that is tested.
 check_committed "the tests" ':(exclude)spec/evidence'
@@ -56,9 +62,16 @@ run_ui_tests
 # ReqSeq also writes a file when it does not know a reference, so only a good one gets to its place.
 moment="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 collect "${moment}"
+
+# Of a test that did not run, the file would say nothing. Then a test of a package that stands for the
+# same criterion would hide what the UI test showed the last time.
+failures="$(count_results failure)"
+skipped="$(count_results skipped)"
+[[ "${skipped}" -eq 0 ]] || fail "a UI test was skipped, so nothing is written"
+[[ "${passed}" == true || "${failures}" -gt 0 ]] ||
+  fail "Xcode stopped before the end, so nothing is written, see ${OUT}/ui.log"
+
 file="spec/evidence/${moment//:/}-${commit:0:12}.xml"
 cp "${OUT}/tests.xml" "${file}"
 printf 'written: %s\n' "${file}"
-if [[ "${passed}" == false ]] || grep -qE '<(failure|skipped)' "${file}"; then
-  fail "not all UI tests pass, see ${OUT}/ui.log"
-fi
+[[ "${failures}" -eq 0 ]] || fail "not all UI tests pass, see ${OUT}/ui.log"
