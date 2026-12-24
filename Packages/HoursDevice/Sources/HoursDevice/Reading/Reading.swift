@@ -29,7 +29,7 @@ public struct Reading: Sendable {
     public let rules: EvaluationRules
     /// The events of the days that were read, none without access.
     ///
-    /// The lists of titles are made from them.
+    /// The lists of titles are made from them, so the days to read always hold those around today.
     public let events: [CalendarEvent]
     /// The evaluation, or nil without access.
     ///

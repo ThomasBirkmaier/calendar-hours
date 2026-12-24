@@ -4,8 +4,12 @@ import HoursDevice
 import Observation
 
 /// A model that follows its calendars, and what a test needs to wait for it.
+///
+/// Its clock runs from 08:00 on Wednesday, 13 January 2027.
 @MainActor
 final class FollowedModel {
+    nonisolated private static let start = Date.now
+
     let source = FakeSource()
     let settings: SettingsStore
     let center = NotificationCenter()
@@ -22,7 +26,9 @@ final class FollowedModel {
     init(
         pause: Duration = .milliseconds(20),
         timeZone: @escaping @Sendable () -> TimeZone = { .current },
-        now: @escaping @Sendable () -> Date = { .now },
+        now: @escaping @Sendable () -> Date = {
+            DayClock.current.time(on: .wednesday, 8) + Date.now.timeIntervalSince(start)
+        },
     ) throws {
         self.pause = pause
         let store = SettingsStore(

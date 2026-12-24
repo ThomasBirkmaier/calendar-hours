@@ -12,7 +12,7 @@ struct HoursReaderTests {
     private func read(_ settings: SettingsDocument, from source: FakeSource) async -> Reading {
         await HoursReader(source)
             .read(
-                Period.week.days,
+                [Period.week.days],
                 settings: settings,
                 timeZone: .current,
                 at: DayClock.current.time(on: .wednesday, 8),
@@ -90,7 +90,7 @@ struct HoursReaderTests {
     func `the calendars are not read on the main actor`() async {
         let threads = ThreadSource()
         _ = await HoursReader(threads)
-            .read(Period.week.days, settings: SettingsDocument(), timeZone: .current, at: .now)
+            .read([Period.week.days], settings: SettingsDocument(), timeZone: .current, at: .now)
         #expect(threads.wereOnMainThread == [false])
     }
 }

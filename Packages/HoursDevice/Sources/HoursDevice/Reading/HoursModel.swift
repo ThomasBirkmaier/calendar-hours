@@ -13,14 +13,16 @@ public final class HoursModel {
     ///
     /// A new one is due as soon as this differs.
     private struct Demand: Equatable {
-        let days: ClosedRange<Day>
+        let days: [ClosedRange<Day>]
         let settings: SettingsDocument
         let changes: Int
     }
 
     /// The newest reading, or nil until the first one is there.
     ///
-    /// It stays until the next one replaces it, so a view never has to go empty in between.
+    /// It stays until the next one replaces it. After a step to a neighbour, to another length or
+    /// back to today it already has the figures. After a jump further away, `summary(of:)` of the
+    /// period is nil until the next reading, which means that the figures are on their way.
     public private(set) var reading: Reading?
     /// The period on display, whose `daysToRead` the readings cover.
     public var period: Period
@@ -35,7 +37,12 @@ public final class HoursModel {
     private let pause: Duration
 
     private var demand: Demand {
-        Demand(days: period.daysToRead, settings: settings.document, changes: changes)
+        let today = DayClock(timeZone: timeZone()).day(of: now())
+        return Demand(
+            days: period.daysToRead(today: today),
+            settings: settings.document,
+            changes: changes,
+        )
     }
 
     /// Creates the model, which reads nothing before `follow` runs.

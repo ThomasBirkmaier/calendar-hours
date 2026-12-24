@@ -53,7 +53,7 @@ struct WidgetScheduleTests {
         let schedule = WidgetSchedule(readingAt: time, clock: clock)
         let reading = await HoursReader(FakeSource())
             .read(
-                schedule.days,
+                [schedule.days],
                 settings: FakeSource.settings(),
                 timeZone: .berlin,
                 at: time,

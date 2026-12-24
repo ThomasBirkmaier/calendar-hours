@@ -54,7 +54,7 @@ struct InventedSourceTests {
         let settings = try InventedSource.settings(today: .wednesday)
         let reading = await HoursReader(source)
             .read(
-                Period.week.days,
+                [Period.week.days],
                 settings: settings,
                 timeZone: .current,
                 at: DayClock.current.time(on: .wednesday, 12),
@@ -73,7 +73,7 @@ struct InventedSourceTests {
         let month = Month.january2027
         let reading = await HoursReader(source)
             .read(
-                Period(.month, containing: .wednesday).days,
+                [Period(.month, containing: .wednesday).days],
                 settings: settings,
                 timeZone: .current,
                 at: DayClock.current.time(on: .wednesday, 12),

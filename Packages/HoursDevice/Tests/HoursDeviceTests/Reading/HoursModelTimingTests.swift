@@ -46,6 +46,20 @@ struct HoursModelTimingTests {
     }
 
     @Test
+    func `the way back to today has its figures with the reading of the other year`() async throws {
+        let followed = try FollowedModel()
+        let reads = try await followed.untilSilence()
+        let time = try #require(followed.model.reading?.time)
+        await followed.source.hold()
+        followed.model.period = Period(.year, containing: Day(1, in: Month(1, of: 2_030)))
+        try await followed.source.untilRead(after: reads)
+        followed.model.period = .week
+        await followed.source.release()
+        await followed.untilReading { $0.time != time }
+        #expect(followed.hours == .zero)
+    }
+
+    @Test
     func `a cancelled model reads no more`() async throws {
         let followed = try FollowedModel()
         let reads = try await followed.untilSilence()
