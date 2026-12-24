@@ -53,7 +53,7 @@ struct CalendarsPageTests {
         scenario.removeCalendar(Scenario.work)
         #expect(scenario.week().hours.actual.content == nil)
         let missing = try #require(scenario.calendars(for: .work).choices.content?.first)
-        #expect(missing.title == "Office" && missing.id == nil && missing.state == .chosen)
+        #expect(missing.name == "Office" && missing.id == nil && missing.state == .chosen)
         #expect(missing.spoken == "Office, missing")
         try scenario.apply(missing.change)
         #expect(scenario.week().hours.actual == .known("2"))
@@ -65,8 +65,8 @@ struct CalendarsPageTests {
         scenario.removeCalendar(Scenario.work)
         scenario.calendars.append("Office 2027")
         let choices = scenario.calendars(for: .work).choices.content ?? []
-        #expect(choices.first?.title == "Office" && choices.first?.evidence?.text == "missing")
-        #expect(choices.first { $0.title == "Office 2027" }?.state == .open)
+        #expect(choices.first?.name == "Office" && choices.first?.evidence?.text == "missing")
+        #expect(choices.first { $0.name == "Office 2027" }?.state == .open)
     }
 
     @Test
@@ -84,8 +84,8 @@ struct CalendarsPageTests {
         scenario.assign(.work, to: "Projects")
         scenario.assign(.work, to: "Archive")
         scenario.assign(.holidays, to: "Bank holidays")
-        let titles = scenario.calendars(for: .work).choices.content?.map(\.title)
-        #expect(titles == ["Archive", "Projects", "Holidays", "Office", "Vacation"])
+        let names = scenario.calendars(for: .work).choices.content?.map(\.name)
+        #expect(names == ["Archive", "Projects", "Holidays", "Office", "Vacation"])
         #expect(scenario.chosen(for: .work) == ["Archive", "Projects", "Office"])
     }
 }

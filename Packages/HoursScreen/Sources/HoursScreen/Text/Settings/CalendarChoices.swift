@@ -8,8 +8,8 @@ struct CalendarChoices {
     private let missing: [CalendarDescription]
     private let suggested: [CalendarID: CalendarRole]
     private let evidence: [CalendarID: CalendarEvidence]
-    /// The titles that more than one calendar has.
-    private let sharedTitles: Set<String>
+    /// The names that more than one calendar has.
+    private let sharedNames: Set<String>
 
     init(
         for role: CalendarRole,
@@ -28,8 +28,8 @@ struct CalendarChoices {
             clock: snapshot.clock,
             today: today,
         )
-        let titles = missing.map(\.title) + calendars.map(\.description.title)
-        sharedTitles = Set(Dictionary(grouping: titles) { $0 }.filter { $0.value.count > 1 }.keys)
+        let names = missing.map(\.title) + calendars.map(\.description.title)
+        sharedNames = Set(Dictionary(grouping: names) { $0 }.filter { $0.value.count > 1 }.keys)
     }
 
     /// Returns all choices in their order.
@@ -46,7 +46,7 @@ struct CalendarChoices {
     private func choice(_ calendar: CalendarDescription) -> CalendarChoice {
         CalendarChoice(
             id: nil,
-            title: calendar.title,
+            name: calendar.title,
             account: account(of: calendar),
             week: [],
             evidence: SpokenText(Wording.Calendars.missing),
@@ -64,7 +64,7 @@ struct CalendarChoices {
         let hours = longestDay > .zero && role == .work ? known?.hoursOfDays : nil
         return CalendarChoice(
             id: calendar.id,
-            title: calendar.description.title,
+            name: calendar.description.title,
             account: account(of: calendar.description),
             week: hours?.map { $0 / longestDay } ?? [],
             evidence: words(for: calendar.id, formats),
@@ -74,7 +74,7 @@ struct CalendarChoices {
     }
 
     private func account(of calendar: CalendarDescription) -> String? {
-        sharedTitles.contains(calendar.title) ? calendar.account : nil
+        sharedNames.contains(calendar.title) ? calendar.account : nil
     }
 
     private func state(of calendar: CalendarID) -> ChoiceState {

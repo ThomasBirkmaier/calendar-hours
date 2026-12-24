@@ -26,7 +26,7 @@ extension Scenario {
 
     /// Returns the calendars with a role on the page that asks for it, missing ones as well.
     func chosen(for role: CalendarRole) -> [String] {
-        calendars(for: role).choices.content?.filter { $0.state == .chosen }.map(\.title) ?? []
+        calendars(for: role).choices.content?.filter { $0.state == .chosen }.map(\.name) ?? []
     }
 
     /// Returns the titles that are offered for a list in a state.
@@ -48,7 +48,7 @@ extension Scenario {
 
     /// Taps a calendar on the page that asks for a role.
     mutating func tap(_ calendar: String, for role: CalendarRole) throws {
-        try apply(calendars(for: role).choices.content?.first { $0.title == calendar }?.change)
+        try apply(calendars(for: role).choices.content?.first { $0.name == calendar }?.change)
     }
 
     /// Taps a title on the page that asks for a list.

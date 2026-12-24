@@ -32,7 +32,7 @@ struct CalendarChoiceTests {
         scenario.calendars = ["Choir", "Office", "Archive"]
         addWeeks("Choir", 1...1, until: 10)
         addWeeks("Office", 0...4, until: 16)
-        #expect(choices(for: .work).map(\.title) == ["Office", "Choir", "Archive"])
+        #expect(choices(for: .work).map(\.name) == ["Office", "Choir", "Archive"])
         #expect(
             choices(for: .work).map(\.evidence?.text) == [
                 "40\u{202F}h a week",
@@ -92,7 +92,7 @@ struct CalendarChoiceTests {
     }
 
     @Test
-    func `the account stands only beside calendars with the same title`() {
+    func `the account stands only beside calendars with the same name`() {
         let calendars = [("Private", "Cloud"), ("Private", "Mail"), ("Projects", "Mail")]
             .map { CalendarDescription(title: $0, account: $1) }
         let days = Period(.week, containing: scenario.today).daysToRead(today: scenario.today)

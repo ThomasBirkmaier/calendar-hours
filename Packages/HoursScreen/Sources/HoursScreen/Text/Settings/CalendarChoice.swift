@@ -5,9 +5,9 @@ public struct CalendarChoice: Hashable, Sendable {
     /// The identifier on this device, by which the view finds the colour of the calendar, or nil
     /// when the calendar is missing.
     public let id: CalendarID?
-    /// The title of the calendar.
-    public let title: String
-    /// The title of its account, or nil when no other calendar has the same title.
+    /// The name of the calendar as the device has it.
+    public let name: String
+    /// The name of its account, or nil when no other calendar has the same name.
     public let account: String?
     /// The calendar hours of an average week from Monday to Sunday, as parts of the longest day of
     /// all calendars, so that the calendar is known by its shape.
@@ -27,6 +27,6 @@ public struct CalendarChoice: Hashable, Sendable {
     /// The view adds whether the calendar is chosen.
     public var spoken: String {
         let suggested = state == .suggested ? Wording.Calendars.suggested : nil
-        return Wording.joined([title, account, suggested, evidence?.spoken])
+        return Wording.joined([name, account, suggested, evidence?.spoken])
     }
 }

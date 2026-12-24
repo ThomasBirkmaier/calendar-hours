@@ -29,7 +29,7 @@ struct FirstStartTests {
     /// Taps a calendar among the choices for a role.
     private mutating func answer(_ calendar: String, for role: CalendarRole) throws {
         guard case .calendars(let page) = choices(for: .calendars(role)) else { return }
-        let choice = page.choices.content?.first { $0.title == calendar }
+        let choice = page.choices.content?.first { $0.name == calendar }
         scenario.answers.append(try #require(choice).change)
     }
 
