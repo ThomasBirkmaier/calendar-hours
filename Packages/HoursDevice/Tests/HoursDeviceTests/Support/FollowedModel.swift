@@ -4,6 +4,8 @@ import HoursDevice
 import Observation
 
 /// A model that follows its calendars, and what a test needs to wait for it.
+///
+/// Its clock stands still at 08:00 on Wednesday, 13 January 2027.
 @MainActor
 final class FollowedModel {
     let source = FakeSource()
@@ -22,7 +24,7 @@ final class FollowedModel {
     init(
         pause: Duration = .milliseconds(20),
         timeZone: @escaping @Sendable () -> TimeZone = { .current },
-        now: @escaping @Sendable () -> Date = { .now },
+        now: @escaping @Sendable () -> Date = { DayClock.current.time(on: .wednesday, 8) },
     ) throws {
         self.pause = pause
         let store = SettingsStore(
@@ -45,8 +47,15 @@ final class FollowedModel {
 
     /// Waits for a reading that fulfils a condition.
     func untilReading(_ condition: @MainActor (Reading) -> Bool = { _ in true }) async {
-        for await reading in Observations({ [model] in model.reading?.time })
+        for await reading in Observations({ [model] in model.reading?.snapshot.time })
         where reading != nil && model.reading.map(condition) == true {
+            return
+        }
+    }
+
+    /// Waits for a moment that fulfils a condition.
+    func untilMoment(_ condition: @MainActor (Moment) -> Bool) async {
+        for await moment in Observations({ [model] in model.moment }) where condition(moment) {
             return
         }
     }
@@ -63,6 +72,11 @@ final class FollowedModel {
             try await Task.sleep(for: .milliseconds(200) + pause * 2)
         }
         return reads
+    }
+
+    /// Follows the calendars a second time, like another window that shows the same model.
+    func followAgain() -> Task<Void, Never> {
+        Task { [model] in await model.follow() }
     }
 
     func cancel() {

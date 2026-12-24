@@ -38,9 +38,7 @@ struct LaterVersionTests {
 
     @Test
     func `[SR-cd6dacd5b31c/AK-ztmt] the iPhone tells that it needs an update`() async {
-        let now = Date.now
-        let reading = await HoursReader(FakeSource())
-            .read(Period.week.days, settings: onPhone.document, timeZone: .current, at: now)
-        #expect(reading.needsUpdate)
+        let snapshot = await FakeSource().snapshot(of: [Period.week.days], clock: .current)
+        #expect(Reading(snapshot, settings: onPhone.document).needsUpdate)
     }
 }

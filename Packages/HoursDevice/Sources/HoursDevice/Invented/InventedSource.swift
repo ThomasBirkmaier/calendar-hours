@@ -1,5 +1,6 @@
 import Foundation
 public import HoursCore
+import Synchronization
 
 /// Calendars with invented events, for previews, UI tests and screenshots.
 ///
@@ -13,18 +14,17 @@ public actor InventedSource: CalendarSource {
     /// The seconds of 40 hours.
     private static let weeklyTarget = 144_000
     private static let onSiteGoal = 60
+    private static let halfDay: TimeInterval = 43_200
 
-    /// Whether the app may read the events at the moment.
-    public private(set) var access: CalendarAccess
-
+    private let decision: Mutex<CalendarAccess>
     private let today: Day
     private let answer: CalendarAccess
     private let center = NotificationCenter()
     private let accessChanged = Notification.Name("InventedAccessChanged")
 
-    /// The calendars that hold events, none without access.
-    public var calendars: [DeviceCalendar] {
-        access == .granted ? InventedCalendar.allCases.map(\.onDevice) : []
+    /// Whether the app may read the events at the moment.
+    nonisolated public var access: CalendarAccess {
+        decision.withLock(\.self)
     }
 
     /// Creates the source.
@@ -39,7 +39,7 @@ public actor InventedSource: CalendarSource {
         answer: CalendarAccess = .granted,
     ) {
         self.today = today
-        self.access = access
+        decision = Mutex(access)
         self.answer = answer
     }
 
@@ -68,16 +68,20 @@ public actor InventedSource: CalendarSource {
     /// - Returns: The access after the answer.
     public func requestAccess() -> CalendarAccess {
         if access == .undecided {
-            access = answer
+            decision.withLock { $0 = answer }
             center.post(name: accessChanged, object: nil)
         }
         return access
     }
 
-    /// Returns the events that touch a range of days, none without access.
-    public func events(on days: ClosedRange<Day>, clock: DayClock) -> [CalendarEvent] {
-        guard access == .granted else { return [] }
-        return days.flatMap { InventedDay(day: $0, today: today, clock: clock).events }
+    /// Returns the access, the calendars and the events of some days, always at noon of today.
+    public func snapshot(of days: [ClosedRange<Day>], clock: DayClock) -> Snapshot {
+        Snapshot(
+            of: days,
+            clock: clock,
+            at: clock.start(of: today) + Self.halfDay,
+            in: InventedStore(access: access, today: today),
+        )
     }
 
     /// Returns a stream that says when the access has changed.

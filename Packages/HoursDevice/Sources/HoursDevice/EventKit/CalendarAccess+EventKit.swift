@@ -1,4 +1,5 @@
 import EventKit
+import HoursCore
 
 extension CalendarAccess {
     /// Creates the access from what the system says.

@@ -4,38 +4,57 @@ public import Observation
 
 /// Keeps a reading of the calendars up to date while the app runs.
 ///
-/// A change of the calendars, the settings, the time zone, the day or the period leads to a new
-/// reading. Changes that come close together lead to one.
+/// A change of the calendars, the time zone, the day or the period leads to a new look at the
+/// calendars. Changes that come close together lead to one. A change of the settings evaluates the
+/// last look again and asks the calendars nothing.
 @MainActor
 @Observable
 public final class HoursModel {
-    /// Everything that a reading depends on.
-    ///
-    /// A new one is due as soon as this differs.
+    /// Everything that a look at the calendars depends on.
     private struct Demand: Equatable {
-        let days: ClosedRange<Day>
-        let settings: SettingsDocument
+        let days: [ClosedRange<Day>]
         let changes: Int
     }
 
+    /// Everything that a reading depends on.
+    private struct Basis: Equatable {
+        let snapshot: Snapshot
+        let settings: SettingsDocument
+    }
+
+    /// The day, the time zone and the access as they are now.
+    ///
+    /// It changes at once, while the next reading still takes its time. So a view asks it first
+    /// whether the figures of `reading` still count.
+    public private(set) var moment: Moment
     /// The newest reading, or nil until the first one is there.
     ///
-    /// It stays until the next one replaces it, so a view never has to go empty in between.
-    public private(set) var reading: Reading?
+    /// It stays until the next one replaces it. After a step to a neighbour, to another length or
+    /// back to today it already has the figures. After a jump further away, `summary(of:)` of the
+    /// period is nil until the next reading, which means that the figures are on their way.
+    public var reading: Reading? {
+        readings.answer
+    }
+
     /// The period on display, whose `daysToRead` the readings cover.
     public var period: Period
 
     private var changes = 0
 
+    private let snapshots = Newest<Snapshot>()
+    private let readings = Newest<Reading>()
     private let source: any CalendarSource
     private let settings: SettingsStore
-    private let now: @Sendable () -> Date
-    private let timeZone: @Sendable () -> TimeZone
+    private let currentMoment: @Sendable () -> Moment
     private let center: NotificationCenter
     private let pause: Duration
 
     private var demand: Demand {
-        Demand(days: period.daysToRead, settings: settings.document, changes: changes)
+        Demand(days: period.daysToRead(today: moment.today), changes: changes)
+    }
+
+    private var basis: Basis? {
+        snapshots.answer.map { Basis(snapshot: $0, settings: settings.document) }
     }
 
     /// Creates the model, which reads nothing before `follow` runs.
@@ -47,7 +66,7 @@ public final class HoursModel {
     ///   - now: Returns the current time. Screenshots stand still at a time of their own.
     ///   - timeZone: Returns the time zone that the device is in.
     ///   - center: Reports a change of the day and of the time zone.
-    ///   - pause: How long a change waits for others, so that they share a reading.
+    ///   - pause: How long a change waits for others, so that they share a look.
     public init(
         source: any CalendarSource,
         settings: SettingsStore,
@@ -60,10 +79,31 @@ public final class HoursModel {
         self.source = source
         self.settings = settings
         self.period = period
-        self.now = now
-        self.timeZone = timeZone
         self.center = center
         self.pause = pause
+        currentMoment = {
+            Moment(at: now(), clock: DayClock(timeZone: timeZone()), access: source.access)
+        }
+        moment = currentMoment()
+    }
+
+    /// Evaluates a snapshot away from the main actor.
+    @concurrent
+    private static func evaluate(_ basis: Basis) async -> Reading {
+        Reading(basis.snapshot, settings: basis.settings)
+    }
+
+    /// Looks at the calendars away from the main actor, because the first look can take seconds.
+    ///
+    /// A source cannot promise that. When its function is neither async nor isolated, it runs where
+    /// it is called.
+    @concurrent
+    private static func look(
+        at source: any CalendarSource,
+        for demand: Demand,
+        clock: DayClock,
+    ) async -> Snapshot {
+        await source.snapshot(of: demand.days, clock: clock)
     }
 
     /// Reads the calendars now and after each change, until the task is cancelled.
@@ -79,15 +119,19 @@ public final class HoursModel {
                     for await _ in signal { await self.refresh() }
                 }
             }
-            await answerDemands()
+            group.addTask {
+                await self.readings.follow({ self.basis }, pause: .zero, ask: Self.evaluate)
+            }
+            await snapshots.follow({ self.demand }, pause: pause, ask: look)
         }
     }
 
-    /// Asks for a new reading.
+    /// Takes over the day, the time zone and the access at once, and asks for a new reading.
     ///
     /// The app calls it when it comes to the foreground, because the system may not have reported a
     /// change while the app was suspended.
     public func refresh() {
+        moment = currentMoment()
         changes += 1
     }
 
@@ -99,23 +143,14 @@ public final class HoursModel {
         refresh()
     }
 
-    private func answerDemands() async {
-        let reader = HoursReader(source)
-        var answered: Demand?
-        for await _ in Observations({ self.demand }) where demand != answered {
-            guard (try? await Task.sleep(for: pause)) != nil else { return }
-            let current = demand
-            answered = current
-            let newest = await reader.read(
-                current.days,
-                settings: current.settings,
-                timeZone: timeZone(),
-                at: now(),
-            )
-            // Another call may have read in the meantime, and its reading is the newer one.
-            guard !Task.isCancelled else { return }
-            reading = newest
-        }
+    /// Asks for a snapshot and takes over what has changed meanwhile without a report.
+    ///
+    /// Otherwise the moment and the reading could contradict each other for good, and a view would
+    /// show neither figures nor a cause.
+    private func look(_ demand: Demand) async -> Snapshot {
+        let snapshot = await Self.look(at: source, for: demand, clock: moment.clock)
+        if !Task.isCancelled, currentMoment() != moment { refresh() }
+        return snapshot
     }
 
     deinit {

@@ -1,4 +1,4 @@
-import HoursDevice
+import HoursCore
 
 extension CalendarAccess {
     /// What the app says about the access.

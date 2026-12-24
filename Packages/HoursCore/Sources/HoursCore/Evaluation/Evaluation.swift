@@ -1,12 +1,18 @@
+import Foundation
+
 /// Evaluates the events of the device calendars by the rules that the user has set.
+///
+/// It keeps one record of each day, and every sum is made from them when it is asked for. So no
+/// sum can disagree with its days.
 ///
 /// While a calendar that a figure depends on is missing, the evaluation leaves the figure out.
 public struct Evaluation: Sendable {
-    /// The days that can be evaluated.
-    public let days: ClosedRange<Day>
-
-    private let index: EventIndex
-    private let rules: EvaluationRules
+    /// The record of each day, also of those whose figures a missing work calendar withholds.
+    private let records: [Day: DayRecord]
+    /// The calendars without a role that have a timed event.
+    private let others: [CalendarID: OtherCalendar]
+    private let known: CalendarAssignment.Known
+    private let clock: DayClock
 
     /// Creates an evaluation.
     ///
@@ -16,14 +22,16 @@ public struct Evaluation: Sendable {
     ///   - rules: What the user has set.
     ///   - clock: The clock of the time zone in which the days are counted.
     public init(
-        of days: ClosedRange<Day>,
+        of days: some Sequence<Day>,
         events: some Sequence<CalendarEvent>,
         rules: EvaluationRules,
         clock: DayClock,
     ) {
-        self.days = days
-        self.rules = rules
-        index = EventIndex(events, rules: rules, clock: clock)
+        let index = EventIndex(events, rules: rules, clock: clock)
+        records = days.reduce(into: [:]) { $0[$1] = DayRecord(of: $1, in: index, rules: rules) }
+        others = index.others
+        known = rules.known
+        self.clock = clock
     }
 
     /// Returns the sum of the target hours, or nil when no weekly target applies on any weekday.
@@ -35,53 +43,51 @@ public struct Evaluation: Sendable {
     /// Returns what the calendars say about a day, or nil when the day is not evaluated or a work
     /// calendar is missing.
     public func record(of day: Day) -> DayRecord? {
-        guard days.contains(day), rules.known != .nothing else { return nil }
-        let dayOff = index.daysOff[day]
-        return DayRecord(
-            day: day,
-            actual: index.actual(on: day),
-            target: target(on: day, isOff: dayOff != nil),
-            dayOff: dayOff,
-            attendance: attendance(on: day, isOff: dayOff != nil),
-            events: index.events(on: day),
-        )
+        known == .nothing ? nil : records[day]
     }
 
     /// Returns the sums over a period, or nil when not all of its days are evaluated.
     public func summary(of period: Period) -> HoursSummary? {
-        guard isEvaluated(period.days) else { return nil }
-        let records = period.days.compactMap(record)
+        let days = period.days
+        let found = evaluated(days)
+        guard !found.isEmpty else { return nil }
         return HoursSummary(
             period: period,
-            actual: rules.known == .nothing ? nil : records.map(\.actual).reduce(.zero, +),
-            target: Self.target(of: records),
-            attendance: AttendanceRate(of: records.compactMap(\.attendance)),
-            otherCalendars: index.otherCalendars(in: period.days),
+            actual: known == .nothing ? nil : found.map(\.actual).reduce(.zero, +),
+            target: Self.target(of: found),
+            attendance: AttendanceRate(of: found.compactMap(\.attendance)),
+            otherCalendars: others.compactMapValues { calendar in
+                let hours = days.compactMap { calendar.hours[$0] }
+                return hours.isEmpty ? nil : hours.reduce(.zero, +)
+            },
         )
     }
 
     /// Returns the target hours of a period up to and including a day of it, or nil when the day
     /// lies outside the period or the period has no target hours.
     public func target(of period: Period, upTo day: Day) -> Duration? {
-        guard isEvaluated(period.days), period.days.contains(day) else { return nil }
-        let records = period.days.compactMap(record)
-        guard Self.target(of: records) != nil else { return nil }
-        return Self.target(of: records.filter { $0.day <= day }) ?? .zero
+        let found = evaluated(period.days)
+        guard period.days.contains(day), Self.target(of: found) != nil else { return nil }
+        return Self.target(of: found.filter { $0.day <= day }) ?? .zero
     }
 
     /// Returns the timed events of an other calendar that touch a period, each one once, or none
     /// when not all days of the period are evaluated.
     public func events(of calendar: CalendarID, in period: Period) -> [CountedEvent] {
-        isEvaluated(period.days) ? index.events(of: calendar, in: period.days) : []
+        let days = period.days
+        guard let events = others[calendar]?.events, !evaluated(days).isEmpty else { return [] }
+        return days.flatMap { day in
+            events[day, default: []]
+                .filter { day == days.lowerBound || clock.day(of: $0.time.start) == day }
+        }
     }
 
     /// Returns how a month can still reach the on-site goal, or nil when the month is over or has
     /// no attendance rate to come.
     public func outlook(of month: Month, goal: OnSiteGoal, today: Day) -> GoalOutlook? {
-        guard month.days.upperBound >= today, rules.known == .everything, isEvaluated(month.days)
-        else { return nil }
-        let weekdays = month.days.filter(\.weekday.isWorkingDay)
-        let kinds = weekdays.compactMap(record)
+        guard month.days.upperBound >= today, known == .everything else { return nil }
+        let kinds = evaluated(month.days)
+            .filter(\.day.weekday.isWorkingDay)
             .reduce(into: [Day: GoalOutlook.Kind]()) { kinds, record in
                 let recorded = record.attendance.map(GoalOutlook.Kind.recorded)
                 kinds[record.day] = recorded ?? (record.day < today ? .notRecorded : .open)
@@ -89,21 +95,9 @@ public struct Evaluation: Sendable {
         return GoalOutlook(kinds, goal: goal)
     }
 
-    private func isEvaluated(_ range: ClosedRange<Day>) -> Bool {
-        days.contains(range.lowerBound) && days.contains(range.upperBound)
-    }
-
-    private func target(on day: Day, isOff: Bool) -> Duration? {
-        guard rules.known == .everything, day.weekday.isWorkingDay,
-            let weekly = rules.targets.target(on: day)
-        else { return nil }
-        return isOff ? .zero : weekly / Weekday.workingDayCount
-    }
-
-    private func attendance(on day: Day, isOff: Bool) -> DayRecord.Attendance? {
-        guard rules.known == .everything, day.weekday.isWorkingDay else { return nil }
-        if index.commuteStarts.contains(day) { return .onSite }
-        if isOff { return .dayOff }
-        return index.workStarts.contains(day) ? .atHome : nil
+    /// Returns the records of some days, or none when not all of them are evaluated.
+    private func evaluated(_ days: ClosedRange<Day>) -> [DayRecord] {
+        let found = days.compactMap { records[$0] }
+        return found.count == days.count ? found : []
     }
 }

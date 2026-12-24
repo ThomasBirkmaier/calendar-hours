@@ -1,4 +1,4 @@
-import HoursDevice
+import HoursCore
 import Testing
 
 @testable import HoursUI

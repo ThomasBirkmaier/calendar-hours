@@ -39,4 +39,12 @@ public struct CalendarEvent: Hashable, Sendable {
         self.title = title
         self.time = time
     }
+
+    /// Returns the days that the event touches with more than its end.
+    func days(by clock: DayClock) -> ClosedRange<Day> {
+        switch time {
+        case .timed(let interval): clock.days(in: interval)
+        case .allDay(let days): days
+        }
+    }
 }

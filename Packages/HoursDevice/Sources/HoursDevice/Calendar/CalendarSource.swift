@@ -5,10 +5,9 @@ public import HoursCore
 /// A source only reads. Nothing here creates, changes or deletes an event.
 public protocol CalendarSource: Sendable {
     /// Whether the app may read the events at the moment.
-    var access: CalendarAccess { get async }
-
-    /// The calendars that hold events, none without access.
-    var calendars: [DeviceCalendar] { get async }
+    ///
+    /// The answer comes at once, also while the source is busy with a snapshot.
+    var access: CalendarAccess { get }
 
     /// Lets the system ask the user for the access, if it is undecided.
     ///
@@ -16,14 +15,16 @@ public protocol CalendarSource: Sendable {
     /// - Throws: The error of the system when it could not ask.
     func requestAccess() async throws -> CalendarAccess
 
-    /// Returns the events that touch a range of days.
+    /// Returns the access, the calendars and the events of some days as they are at one moment.
+    ///
+    /// The first look after a start can take seconds, so nobody asks for it on the main actor.
     ///
     /// - Parameters:
-    ///   - days: The days, any number of them.
+    ///   - days: The ranges of days whose events are needed.
     ///   - clock: The clock of the time zone that the device is in.
-    /// - Returns: The events, none without access. Cancelled events and events that the user has
-    ///   declined are not among them.
-    func events(on days: ClosedRange<Day>, clock: DayClock) async -> [CalendarEvent]
+    /// - Returns: The snapshot. Cancelled events and events that the user has declined are not in
+    ///   it.
+    func snapshot(of days: [ClosedRange<Day>], clock: DayClock) async -> Snapshot
 
     /// Returns a stream that says when the events, the calendars or the access may have changed.
     ///

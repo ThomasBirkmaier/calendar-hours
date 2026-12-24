@@ -1,3 +1,4 @@
+import HoursCore
 public import HoursDevice
 public import SwiftUI
 
@@ -17,7 +18,7 @@ public struct RootView: View {
         }
         .task {
             for await _ in source.changes() {
-                access = await source.access
+                access = source.access
             }
         }
     }

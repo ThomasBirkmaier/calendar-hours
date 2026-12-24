@@ -16,7 +16,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "HoursUI", dependencies: ["HoursCore", "HoursDevice"]),
-        .testTarget(name: "HoursUITests", dependencies: ["HoursDevice", "HoursUI"]),
+        .testTarget(name: "HoursUITests", dependencies: ["HoursCore", "HoursUI"]),
     ],
 )
 

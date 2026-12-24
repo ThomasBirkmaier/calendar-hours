@@ -1,22 +1,24 @@
 import EventKit
+import HoursCore
+import Synchronization
 
 /// The question of the system for full access, and what has come of it.
-final class AccessQuestion {
-    private let status: () -> EKAuthorizationStatus
+final class AccessQuestion: Sendable {
+    private let status: @Sendable () -> EKAuthorizationStatus
     /// Whether the system came back from its question without full access.
     ///
     /// The system still calls the access write-only then, although it does not ask a second time.
-    private var isRefused = false
+    private let isRefused = Mutex(false)
 
     /// Whether the app may read the events at the moment.
     var access: CalendarAccess {
-        CalendarAccess(status(), isRefused: isRefused)
+        CalendarAccess(status(), isRefused: isRefused.withLock(\.self))
     }
 
     /// Creates the question.
     ///
     /// - Parameter status: Returns the access that the system reports at the moment.
-    init(status: @escaping () -> EKAuthorizationStatus) {
+    init(status: @escaping @Sendable () -> EKAuthorizationStatus) {
         self.status = status
     }
 
@@ -26,7 +28,8 @@ final class AccessQuestion {
     /// - Throws: The error of `request`. The access is then as undecided as before.
     func ask(_ request: () async throws -> Bool) async throws {
         guard access == .undecided else { return }
-        isRefused = try await !request()
+        let isGranted = try await request()
+        isRefused.withLock { $0 = !isGranted }
     }
 
     deinit {

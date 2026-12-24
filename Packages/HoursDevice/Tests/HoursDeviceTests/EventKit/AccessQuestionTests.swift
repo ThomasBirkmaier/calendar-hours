@@ -1,4 +1,6 @@
 import EventKit
+import HoursCore
+import Synchronization
 import Testing
 
 @testable import HoursDevice
@@ -9,11 +11,11 @@ struct AccessQuestionTests {
 
     @Test(arguments: [EKAuthorizationStatus.notDetermined, .writeOnly])
     func `an undecided access is granted after a yes`(before: EKAuthorizationStatus) async throws {
-        var status = before
-        let question = AccessQuestion { status }
+        let status = Mutex(before)
+        let question = AccessQuestion { status.withLock(\.self) }
         #expect(question.access == .undecided)
         try await question.ask {
-            status = .fullAccess
+            status.withLock { $0 = .fullAccess }
             return true
         }
         #expect(question.access == .granted)

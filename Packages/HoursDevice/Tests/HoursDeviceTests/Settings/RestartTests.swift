@@ -26,7 +26,7 @@ struct RestartTests {
 
     @Test
     func `[SR-73bb906900a3/AK-zb1m] a calendar keeps its role`() throws {
-        let office = FakeSource.work
+        let office = FakeStore.work
         let settings = try restarted { $0.assign(.work, to: office.description, at: .now) }
         #expect(CalendarAssignment(settings, calendars: [office]).roles == [office.id: .work])
     }
