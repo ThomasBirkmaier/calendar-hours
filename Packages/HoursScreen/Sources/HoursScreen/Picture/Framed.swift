@@ -6,6 +6,8 @@ struct Framed {
     ///
     /// All that touch the period belong to it, so none of its days is missing.
     let weeks: Stretch
+    /// The weeks of the month, also while a year is read.
+    let month: Stretch
     /// The days of the month.
     private let days: Stretch
     private let pose: Pose
@@ -16,7 +18,7 @@ struct Framed {
         let first = Months.month(Int(pose.month.rounded(.down)))
         let next = first.advanced(by: 1)
         let part = pose.month - pose.month.rounded(.down)
-        let month = Self.weeks(of: first).mixed(with: Self.weeks(of: next), part)
+        month = Self.weeks(of: first).mixed(with: Self.weeks(of: next), part)
         weeks = month.mixed(with: pose.weeksOfYear, pose.year)
         days = Self.days(of: first).mixed(with: Self.days(of: next), part)
     }

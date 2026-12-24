@@ -3,7 +3,15 @@ import HoursCore
 /// Draws the scale that hangs from the line of the columns: a fine line where each week, each day
 /// and each month begins.
 struct TickPicture {
-    let scale: StripScale
+    private let scale: StripScale
+    /// The weeks of the month that is read, on whose sides its frame stands.
+    private let framed: Stretch
+
+    /// Creates the picture at the moment of a scale.
+    init(scale: StripScale) {
+        self.scale = scale
+        framed = Framed(scale.pose).month
+    }
 
     /// Returns the marks for some weeks.
     func marks(of weeks: ClosedRange<Int>) -> [Mark] {
@@ -48,18 +56,18 @@ struct TickPicture {
     /// Returns the longer line at the left edge of a week with which a month begins, or none for
     /// another week.
     ///
-    /// Beside the month that is read, its frame takes the place of these lines.
+    /// Where a side of the frame around the month that is read stands, it takes the place of the
+    /// line. The frame has all weeks that touch the month. So the line of this month or of the next
+    /// one can stand inside of it.
     private func month(_ week: Int) -> [Mark] {
-        let month = Weeks.thursday(of: week).month
-        guard Weeks.first(of: month) == week else { return [] }
-        let away = Double(Months.number(of: month)) - scale.pose.month
-        // The line after a month is that of the next one.
-        let beside = 1 - min(abs(away), abs(away - 1))
-        let framed = max(beside, 0) * (1 - scale.pose.oneWeek)
+        guard Weeks.first(of: Weeks.thursday(of: week).month) == week else { return [] }
+        let place = Double(week)
+        let away = min(abs(place - framed.first), abs(place - framed.last - 1))
+        let taken = max(1 - away, 0) * (1 - scale.pose.oneWeek)
         return [
             line(at: start(of: week), Design.Tick.month)
                 .faded(to: 1 - scale.year.part(of: Design.Tick.monthGoes))
-                .faded(to: 1 - framed.part(of: Design.Tick.monthFramed))
+                .faded(to: 1 - taken.part(of: Design.Tick.monthFramed))
                 .faded(to: scale.visibility(of: week))
         ]
     }

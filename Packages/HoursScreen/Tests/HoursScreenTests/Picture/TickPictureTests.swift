@@ -38,6 +38,9 @@ struct TickPictureTests {
         let narrow = ticks(.resting(.hours(.month)).with(.zoom, 2.2))
         #expect(!narrow.isEmpty && lengths(narrow).allSatisfy { $0 == 6 })
         #expect(narrow.allSatisfy { $0.opacity < 1 })
+        let zoom = StripScale(.resting(.hours(.month))).zoom(forWidth: 20)
+        let half = ticks(.resting(.hours(.month)).with(.zoom, zoom))
+        #expect(!half.isEmpty && half.allSatisfy { abs($0.opacity - 0.5) < 1e-6 })
         #expect(ticks(.resting(.hours(.year))).isEmpty)
     }
 
@@ -53,11 +56,50 @@ struct TickPictureTests {
         #expect(place?.rounded() == 80)
         // The frame of October takes the place of its line and of that of November.
         #expect(months(.resting(.hours(.month))) == [1, 1])
-        // On its way to November, the line of October comes back.
+        // On its way to November, the lines around October come back, and its foot comes close to
+        // that of December.
         let month = Pose.resting(.hours(.month))
-        let half = months(month.with(.month, month.month + 0.7))
-        #expect(half.map { ($0 * 100).rounded() } == [100, 50])
+        let part = months(month.with(.month, month.month + 0.7))
+        #expect(part.map { ($0 * 100).rounded() } == [100, 100, 100, 17])
         #expect(months(month.with(.zoom, 2.2)).allSatisfy { $0 < 1 })
+        #expect(months(month.with(.zoom, 3)).allSatisfy { abs($0 - (1 - 0.5 / 0.6)) < 1e-6 })
+    }
+
+    @Test(arguments: 1...12)
+    func `the frame of a month takes the place only of the lines on which its sides stand`(
+        month: Int
+    ) {
+        let pose = Pose.resting(.hours(.month), on: Day(15, month, 2_026))
+        let scale = StripScale(pose)
+        let frame = FramePicture(scale: scale).frame.frame ?? .zero
+        let sides = [frame.left + Design.Frame.pad, frame.right - Design.Frame.pad]
+        let lines = TickPicture(scale: scale)
+            .marks(of: pose.nearestWeek - 12...pose.nearestWeek + 12)
+            .filter { lengths([$0]) == [43] }
+        #expect(lines.count >= 5)
+        for line in lines {
+            let place = line.line.first?.left ?? 0
+            let isBeside = sides.contains { abs($0 - place) < 1 }
+            #expect(line.opacity == (isBeside ? 0 : 1))
+        }
+    }
+
+    @Test
+    func `no line of a month jumps on the way to another month or to a year`() {
+        let from = Pose.resting(.hours(.month))
+        for (part, way) in [(Pose.Part.month, 2.0), (.zoom, 4), (.zoom, -1)] {
+            let lines = (0...400)
+                .map { step in
+                    let pose = from.with(part, from[part] + way * Double(step) / 400)
+                    return TickPicture(scale: StripScale(pose))
+                        .marks(of: Self.weeks.lowerBound - 9...Self.weeks.upperBound + 9)
+                        .filter { lengths([$0]) == [43] }
+                        .map(\.opacity)
+                }
+            for (one, next) in zip(lines, lines.dropFirst()) {
+                #expect(zip(one, next).allSatisfy { abs($0 - $1) < 0.05 })
+            }
+        }
     }
 
     @Test
