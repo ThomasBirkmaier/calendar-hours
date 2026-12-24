@@ -21,7 +21,7 @@ struct ActualHoursTests {
     mutating func `[SR-b2fd07b05821/AK-pg3k] another calendar does not count`() throws {
         scenario.add("Project", on: .monday, at(9)..<at(12))
         scenario.add("Running", on: .monday, at(13)..<at(15), in: Scenario.training)
-        #expect(try week.actual == "3.0")
+        #expect(try week.actual == "3")
     }
 
     @Test(arguments: [2_001, 2_099])
@@ -29,21 +29,21 @@ struct ActualHoursTests {
         let monday = Period(.week, containing: Day(1, in: Month(6, of: year))).days.lowerBound
         scenario.add("Project", on: monday, at(8)..<at(16))
         scenario.add("Project", on: monday.advanced(by: 3), at(8)..<at(16))
-        #expect(try scenario.shows(.week, of: monday).actual == "16.0")
+        #expect(try scenario.shows(.week, of: monday).actual == "16")
     }
 
     @Test
     mutating func `[SR-b2fd07b05821/AK-xfw5] overlapping events count once`() throws {
         scenario.add("Project", on: .monday, at(9)..<at(12))
         scenario.add("Meeting", on: .monday, at(11)..<at(13))
-        #expect(try week.actual == "4.0")
+        #expect(try week.actual == "4")
     }
 
     @Test
     mutating func `the order of the events makes no difference`() throws {
         scenario.add("Meeting", on: .monday, at(11)..<at(13))
         scenario.add("Project", on: .monday, at(9)..<at(12))
-        #expect(try week.actual == "4.0")
+        #expect(try week.actual == "4")
     }
 
     @Test
@@ -53,7 +53,7 @@ struct ActualHoursTests {
         scenario.events = [
             .init(calendar: Scenario.work, title: EventTitle("Project"), time: time)
         ]
-        #expect(try week.actual == "0.0")
+        #expect(try week.actual == "0")
         #expect(CalendarEvent.Time(from: .friday, to: .monday) == .allDay(.friday ... .friday))
     }
 
@@ -61,25 +61,25 @@ struct ActualHoursTests {
     mutating func `an event inside another one adds nothing`() throws {
         scenario.add("Project", on: .monday, at(9)..<at(12))
         scenario.add("Meeting", on: .monday, at(10)..<at(11))
-        #expect(try week.actual == "3.0")
+        #expect(try week.actual == "3")
     }
 
     @Test
     mutating func `[SR-b2fd07b05821/AK-rskb] only the part inside the week counts`() throws {
         scenario.add("Project", on: .monday.advanced(by: -1), at(22)..<at(26))
-        #expect(try week.actual == "2.0")
+        #expect(try week.actual == "2")
     }
 
     @Test
     mutating func `[SR-b2fd07b05821/AK-pjyh] a Saturday counts`() throws {
         scenario.add("Project", on: .saturday, at(10)..<at(11))
-        #expect(try week.actual == "1.0")
+        #expect(try week.actual == "1")
     }
 
     @Test
     mutating func `[SR-b2fd07b05821/AK-frg4] an all-day event does not count`() throws {
         scenario.addAllDay("Trade fair", on: .monday ... .monday, in: Scenario.work)
-        #expect(try week.actual == "0.0")
+        #expect(try week.actual == "0")
     }
 
     @Test
@@ -94,7 +94,32 @@ struct ActualHoursTests {
         scenario.assign(.work, to: Scenario.household)
         scenario.add("Project", on: .monday, at(9)..<at(12))
         scenario.add("Bookkeeping", on: .monday, at(11)..<at(13), in: Scenario.household)
-        #expect(try week.actual == "4.0")
+        #expect(try week.actual == "4")
+    }
+
+    @Test
+    mutating func `[SR-73bb906900a3/AK-c4h4] every work calendar adds its hours`() throws {
+        scenario.calendars.append(Scenario.household)
+        scenario.assign(.work, to: Scenario.household)
+        scenario.add("Project", on: .monday, at(9)..<at(12))
+        scenario.add("Bookkeeping", on: .tuesday, at(9)..<at(11), in: Scenario.household)
+        #expect(try week.actual == "5")
+    }
+
+    @Test
+    mutating func `[SR-73bb906900a3/AK-r5x3] a calendar counts once it has its role`() throws {
+        scenario.assign(nil, to: Scenario.work)
+        scenario.add("Project", on: .monday, at(9)..<at(12))
+        #expect(try week.actual == nil)
+        scenario.assign(.work, to: Scenario.work)
+        #expect(try week.actual == "3")
+    }
+
+    @Test
+    mutating func `[SR-b2fd07b05821/AK-bxcw] work on a day off counts`() throws {
+        scenario.addAllDay("Away", on: .wednesday ... .wednesday)
+        scenario.add("Project", on: .wednesday, at(9)..<at(12))
+        #expect(try week.actual == "3")
     }
 
     @Test

@@ -7,13 +7,13 @@ rationale: The work calendar contains working time and commute time, and commute
 requirement-type: functional
 acceptance-criteria:
   - key: npkn
-    text: Given “Office commute” is a commute title and the work calendar holds “Office commute” 07:15–08:00 and “Project work” 08:00–12:00 on Monday, when the week view of this week is shown, then it shows 4.0 h of actual hours.
+    text: Given “Office commute” is a commute title and the work calendar holds “Office commute” 07:15–08:00 and “Project work” 08:00–12:00 on Monday, when the week view of this week is shown, then it shows 4 h of actual hours.
   - key: ssj8
-    text: Given “Office commute” is a commute title and the work calendar holds “office commute” 17:00–17:45 on Monday as the only event of the week, when the week view of this week is shown, then it shows 0.0 h of actual hours.
+    text: Given “Office commute” is a commute title and the work calendar holds “office commute” 17:00–17:45 on Monday as the only event of the week, when the week view of this week is shown, then it shows 0 h of actual hours.
   - key: ffcf
-    text: Given “Office commute” is a commute title and the work calendar holds “Office commute planning” 09:00–10:00 on Monday as the only event of the week, when the week view of this week is shown, then it shows 1.0 h of actual hours.
+    text: Given “Office commute” is a commute title and the work calendar holds “Office commute planning” 09:00–10:00 on Monday as the only event of the week, when the week view of this week is shown, then it shows 1 h of actual hours.
   - key: sx67
-    text: Given no title is a commute title and the work calendar holds “Office commute” 07:00–08:00 on Monday as the only event of the week, when the week view of this week is shown, then it shows 1.0 h of actual hours.
+    text: Given no title is a commute title and the work calendar holds “Office commute” 07:00–08:00 on Monday as the only event of the week, when the week view of this week is shown, then it shows 1 h of actual hours.
 verification-method: test
 refines:
   - { id: 86c9aca3-e3ef-4443-9f8f-80fc82bfa823, version: n2:e6d5b0d665d841e6, title: Separate commute time from working time }

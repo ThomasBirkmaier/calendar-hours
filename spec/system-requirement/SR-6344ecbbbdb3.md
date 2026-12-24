@@ -9,7 +9,7 @@ acceptance-criteria:
   - key: v2t3
     text: Given an on-site goal of 60 % and a current month with 8 recorded days, 4 of them attendance days, 2 past weekdays without an event and 10 open days, when the user opens the remaining on-site days, then the app shows each of these 20 weekdays with its kind.
   - key: n398
-    text: Given an on-site goal of 60 % and a past weekday of the current month whose only event is the all-day event “Trade fair” in the work calendar, which is no sick title, when the user opens the remaining on-site days, then the app shows this weekday as a past weekday that is not a recorded day.
+    text: Given an on-site goal of 60 %, a current month with 3 remaining on-site days and a past weekday of this month whose only event is the all-day event “Trade fair” in the work calendar, which is no sick title, when the user opens the remaining on-site days, then the app shows this weekday as a past weekday that is not a recorded day.
 verification-method: test
 refines:
   - { id: af2a9c18-772c-44c3-830a-f594f1c191e7, version: n2:581f6866f3f2617f, title: See what a number is made of }
@@ -19,4 +19,4 @@ based-on:
   - { id: c857e139-ddbb-4eb5-9941-1a37d8674f89, version: n2:a5e3093adf418218, title: How the on-site goal works }
 ---
 
-The system shall show on request for each weekday of a month with remaining on-site days whether it is an attendance day, another recorded day, an open day or a past weekday that is not a recorded day.
+The system shall show on request for each weekday of a month for which it shows remaining on-site days whether it is an attendance day, another recorded day, an open day or a past weekday that is not a recorded day.

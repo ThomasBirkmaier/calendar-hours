@@ -14,8 +14,10 @@ struct VacationTests {
     }
 
     @Test
-    func `[SR-7c0d5e8a6b35/AK-zg3v] without a day off the whole target applies`() throws {
-        #expect(try target == "40.0")
+    func `[SR-7c0d5e8a6b35/AK-zg3v] [SR-1f5b1473ecb8/AK-bn7v] without a day off all of it applies`()
+        throws
+    {
+        #expect(try target == "40")
     }
 
     @Test
@@ -23,43 +25,58 @@ struct VacationTests {
         throws
     {
         scenario.addAllDay("Away", on: .wednesday ... .wednesday)
-        #expect(try target == "32.0")
+        #expect(try target == "32")
+    }
+
+    @Test
+    mutating func `[SR-7c0d5e8a6b35/AK-v461] work on a day off does not raise the target`() throws {
+        scenario.addAllDay("Away", on: .wednesday ... .wednesday)
+        scenario.addWork(on: [.wednesday])
+        #expect(try target == "32")
+    }
+
+    @Test
+    mutating func `[SR-7c0d5e8a6b35/AK-pq49] work on a Saturday does not raise the target`()
+        throws
+    {
+        scenario.addWork(on: [.saturday])
+        #expect(try target == "40")
     }
 
     @Test
     mutating func `[SR-7c0d5e8a6b35/AK-jh3b] five days off leave nothing`() throws {
         scenario.addAllDay("Away", on: .monday ... .friday)
-        #expect(try target == "0.0")
+        #expect(try target == "0")
     }
 
     @Test
     mutating func `[SR-e9898155b788/AK-w1nj] only the weekdays of a vacation count`() throws {
         scenario.addAllDay("Away", on: .thursday ... .sunday)
-        #expect(try target == "24.0")
+        #expect(try target == "24")
     }
 
     @Test
     mutating func `[SR-e9898155b788/AK-jvx7] two events on a day count once`() throws {
         scenario.addAllDay("Away", on: .wednesday ... .wednesday)
         scenario.addAllDay("Hiking", on: .wednesday ... .wednesday)
-        #expect(try target == "32.0")
+        #expect(try target == "32")
     }
 
     @Test
     mutating func `[SR-e9898155b788/AK-r8rz] a Saturday does not count`() throws {
         scenario.addAllDay("Away", on: .saturday ... .saturday)
-        #expect(try target == "40.0")
+        #expect(try target == "40")
     }
 
     @Test
     mutating func `[SR-e9898155b788/AK-j3fx] a timed event is no day off`() throws {
         scenario.add("Away", on: .wednesday, at(8)..<at(12), in: Scenario.vacation)
-        #expect(try target == "40.0")
+        #expect(try target == "40")
     }
 
     @Test
     mutating func `[SR-e9898155b788/AK-y2s3] another calendar holds no vacation`() throws {
         scenario.addAllDay("Away", on: .wednesday ... .wednesday, in: Scenario.training)
-        #expect(try target == "40.0")
+        #expect(try target == "40")
     }
 }
