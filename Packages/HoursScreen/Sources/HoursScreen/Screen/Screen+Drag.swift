@@ -75,10 +75,7 @@ extension Screen {
         switch grip.axis {
         case .down:
             let isOpen = place.open != nil
-            let part = pose(at: moment).opening
-            let isPast = part > (isOpen ? 1 - Design.Touch.pull : Design.Touch.pull)
-            let opens = abs(speed) > Design.Touch.quickPull ? speed > 0 : isPast
-            if opens != isOpen { place.tap(.hours(.week)) }
+            if opens(after: grip, speed, at: moment) != isOpen { place.tap(.hours(.week)) }
             let push = speed / room.way(days: dayRows)
             hand(.opening, over: push, atMost: Design.Touch.fastestPull, at: moment)
         case .across:
@@ -93,6 +90,16 @@ extension Screen {
                 hand(.week, over: push, atMost: Design.Touch.fastestSwipe, at: moment)
             }
         }
+    }
+
+    /// Returns whether the week is open after a finger has pulled and left with a speed.
+    private func opens(after pull: Grip, _ speed: Double, at moment: Date) -> Bool {
+        guard abs(speed) <= Design.Touch.quickPull else { return speed > 0 }
+        let part = pose(at: moment).opening
+        // A slow finger turns the week round only when it has gone against the way of the week.
+        return place.open == nil
+            ? pull.way > 0 && part > Design.Touch.pull
+            : pull.way >= 0 || part > 1 - Design.Touch.pull
     }
 
     /// Lets go of a number with the speed of the finger and sends it where it belongs.

@@ -36,6 +36,22 @@ struct PullTests {
         #expect(screen.rests(soonAfter: start))
     }
 
+    @Test(arguments: [true, false], [0.04, 0.08, 0.12, 0.16, 0.2, 0.3])
+    func `a slow finger turns a week on its way round only when it goes against it`(
+        opens: Bool,
+        after: Double,
+    ) {
+        var screen = Screen.on()
+        if !opens { screen.take(.tap(.hours(.week)), at: start - 9) }
+        screen.take(.tap(.hours(.week)), at: start)
+        let way = opens ? 1.0 : -1
+        var other = screen
+        screen.drag(along: .down, by: 15 * way, speed: 200 * way, at: start + after)
+        #expect(screen.place.open == (opens ? .hours(.week) : nil))
+        other.drag(along: .down, by: -150 * way, speed: -200 * way, at: start + after)
+        #expect(other.place.open == (opens ? nil : .hours(.week)))
+    }
+
     @Test
     func `a week that a finger closes takes the events of its day along`() {
         var screen = Screen.on()
