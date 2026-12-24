@@ -81,6 +81,22 @@ struct StripScrollTests {
     }
 
     @Test
+    func `two fingers on both sides of the edge of the strip only zoom`() {
+        hand.scroll.follow(.lands(delay: 0))
+        test.session.pinch(.begins)
+        test.session.drag(.begins(.down))
+        test.session.pinch(.moves(0.1))
+        test.session.drag(.moves(120))
+        test.session.pinch(.ends)
+        test.session.drag(.ends(speed: 0))
+        hand.scroll.follow(.leaves(tap: nil))
+        test.rest()
+        #expect(test.week == start)
+        #expect(test.session.screen.place.unit == .year)
+        #expect(test.session.screen.place.open == .hours(.year))
+    }
+
+    @Test
     func `a tap goes to the week under the finger`() {
         hand.tap(at: 220 + 2 * 56)
         #expect(test.week == start)
