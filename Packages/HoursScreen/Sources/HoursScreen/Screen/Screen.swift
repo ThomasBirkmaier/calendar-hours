@@ -36,6 +36,13 @@ public struct Screen: Hashable, Sendable {
         return parts.compactMap(\.self)
     }
 
+    /// Where the picture comes to rest.
+    private var goal: Pose {
+        var pose = Pose(at: place)
+        pose.hours = motion.goal(of: .hours)
+        return pose
+    }
+
     /// Creates the screen at rest in the week of today.
     public init(today: Day, room: Room) {
         place = Place(today: today)
@@ -77,6 +84,14 @@ public struct Screen: Hashable, Sendable {
         settle(at: moment)
     }
 
+    /// Lets the longest of all weeks of a picture fill the height of the strip.
+    ///
+    /// A reading knows only the years around the period on show, so another one can bring a longer
+    /// week or miss the longest one. All columns then go to their new heights evenly.
+    public mutating func fit(_ picture: StripPicture, at moment: Date) {
+        motion.go(.hours, to: picture.mostHours, at: moment, atOnce: reducesMotion)
+    }
+
     /// Comes back to the front on a day.
     ///
     /// On another day than that of the last use, everything starts anew in the current week. On
@@ -87,7 +102,7 @@ public struct Screen: Hashable, Sendable {
         if today != self.today {
             self.today = today
             place = Place(today: today)
-            motion = Motion(at: Pose(at: place))
+            motion = Motion(at: goal)
         }
         settle(at: moment)
     }
@@ -102,7 +117,7 @@ public struct Screen: Hashable, Sendable {
 extension Screen {
     /// Sends everything that no finger holds to where the place wants it.
     mutating func settle(at moment: Date) {
-        let goal = Pose(at: place)
+        let goal = goal
         var atOnce = reducesMotion ? Pose.Part.allCases : []
         let year = motion.goal(of: .firstWeek)
         if goal.firstWeek != year {

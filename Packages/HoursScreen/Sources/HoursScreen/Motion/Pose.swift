@@ -21,6 +21,8 @@ public struct Pose: Hashable, Sendable {
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
 
+    /// The hours that fill the height of the strip.
+    var hours = Design.Strip.leastHours
     /// The first and the last week that touch the year which the strip shows when it frames one.
     ///
     /// They are no whole numbers while the strip goes from one year to another.
@@ -78,6 +80,7 @@ extension Pose {
         case opening
         case share
         case settings
+        case hours
         case firstWeek
         case lastWeek
 
@@ -94,6 +97,7 @@ extension Pose {
             case .opening: \.opening
             case .share: \.share
             case .settings: \.settings
+            case .hours: \.hours
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek
             }

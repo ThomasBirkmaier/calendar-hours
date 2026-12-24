@@ -41,11 +41,39 @@ struct StripPictureTests {
             ([80: short, 0: long], 60.0), ([80: short], 40),
             ([80: short, 0: .of([], target: 49)], 49),
         ] {
-            let pose = Pose(week: 80)
-            let marks = picture(columns).marks(pose, on: scale(pose))
+            let picture = picture(columns)
+            let pose = Pose(week: 80, hours: picture.mostHours)
+            let marks = picture.marks(pose, on: scale(pose))
             let block = marks.compactMap(\.block).first
             #expect(abs((block?.height ?? 0) + 2.5 - 8 * (220 - 24) / most) < 1e-6)
         }
+    }
+
+    @Test
+    func `columns go evenly to their new heights when another reading holds a longer week`() {
+        var screen = Screen.on(today)
+        let week = Weeks.number(of: today)
+        let short = WeekColumn.of([(8, .home)])
+        let long = WeekColumn.of([(30, .home), (30, .home)], target: nil)
+        let next = picture([week: short, week + 100: long])
+        func height(_ picture: StripPicture, at moment: Date) -> Double {
+            let marks = picture.marks(screen.pose(at: moment), on: screen.scale(at: moment))
+            return marks.compactMap(\.block?.height).first.map(Double.init) ?? 0
+        }
+        let before = height(picture([week: short]), at: start)
+        screen.fit(next, at: start)
+        #expect(height(next, at: start) == before)
+        let heights = stride(from: 0.0, through: 1.5, by: 0.05)
+            .map { height(next, at: start + $0) }
+        #expect(zip(heights, heights.dropFirst()).allSatisfy { $0 >= $1 })
+        #expect(abs((heights.last ?? 0) + 2.5 - (before + 2.5) * 40 / 60) < 1e-6)
+        // Neither a step nor another day changes what fills the height.
+        screen.take(.tap(.settings(nil)), at: start + 2)
+        screen.comeBack(on: today.advanced(by: 1), at: start + 9)
+        #expect(screen.pose(at: start + 9).hours == 60)
+        screen.reducesMotion = true
+        screen.fit(picture([:]), at: start + 9)
+        #expect(screen.pose(at: start + 9).hours == 40)
     }
 
     @Test(arguments: [375.0, 440, 1_280, 2_560])
