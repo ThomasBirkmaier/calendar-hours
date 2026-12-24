@@ -3,16 +3,16 @@ import Testing
 
 @testable import HoursScreen
 
-struct ShareSplitTests {
+struct RateSplitTests {
     private var scenario = Scenario()
 
     private var week: Period { Period(.week, containing: scenario.today) }
-    private var split: ShareSplit { split(scenario.facts) }
+    private var split: RateSplit { split(scenario.facts) }
 
     /// Returns the split of this week by what is known.
-    private func split(_ facts: Facts) -> ShareSplit {
+    private func split(_ facts: Facts) -> RateSplit {
         let name = PeriodName(week, today: scenario.today, format: Formats.british.dates)
-        return ShareSplit(of: week, name, facts, .british)
+        return RateSplit(of: week, name, facts, .british)
     }
 
     @Test

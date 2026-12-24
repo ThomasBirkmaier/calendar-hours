@@ -17,8 +17,8 @@ struct WeekPageTests {
         #expect(week.name.title == "This week" && week.name.dates == "12 – 18 Oct")
         #expect(week.hours.actual == .known("37.5") && week.hours.behindActual == "/ 36")
         #expect(week.difference.content?.text == "+1.5")
-        #expect(week.shareTitle == "On site")
-        #expect(week.share.percent == .known("60\u{202F}%") && week.share.part == 0.6)
+        #expect(week.rateTitle == "On site")
+        #expect(week.rate.percent == .known("60\u{202F}%") && week.rate.part == 0.6)
         #expect(!week.isEmpty && week.note == nil)
     }
 
@@ -33,7 +33,7 @@ struct WeekPageTests {
     func `a tap opens what the figures are made of`() {
         let week = scenario.week()
         #expect(week.hours.step == .tap(.hours(.week)))
-        #expect(week.share.step == .tap(.attendance(.week)))
+        #expect(week.rate.step == .tap(.attendance(.week)))
     }
 
     @Test
@@ -42,9 +42,9 @@ struct WeekPageTests {
         #expect(week.name.title == "This week")
         #expect(week.hours.actual == .waiting && week.hours.target == .waiting)
         #expect(week.hours.behindActual == nil)
-        #expect(week.difference == .waiting && week.share.percent == .waiting)
-        #expect(!week.isEmpty && week.share.part == 0 && week.note == nil)
-        let spoken = [week.hours.spoken, week.share.spoken]
+        #expect(week.difference == .waiting && week.rate.percent == .waiting)
+        #expect(!week.isEmpty && week.rate.part == 0 && week.note == nil)
+        let spoken = [week.hours.spoken, week.rate.spoken]
         #expect(spoken == Array(repeating: "This week, 12 to 18 October", count: 2))
     }
 
@@ -65,8 +65,8 @@ struct WeekPageTests {
         let week = scenario.week(of: day)
         #expect(week.isEmpty && week.hours.actual == .known("0"))
         #expect(week.note == .empty(words))
-        #expect(week.share.percent == .nothing && week.shareTitle == "On site")
-        #expect(week.share.spoken == "\(week.name.spoken): no recorded days")
+        #expect(week.rate.percent == .nothing && week.rateTitle == "On site")
+        #expect(week.rate.spoken == "\(week.name.spoken): no recorded days")
     }
 
     @Test

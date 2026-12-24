@@ -1,7 +1,7 @@
 import HoursCore
 
 /// The attendance rate of a period, such as “60 %”.
-public struct ShareFigure: Hashable, Sendable {
+public struct RateFigure: Hashable, Sendable {
     /// The rate with its sign.
     public let percent: Slot<String>
     /// How far the line of the rate is filled, from 0 to 1.
@@ -16,9 +16,9 @@ public struct ShareFigure: Hashable, Sendable {
         let summary = facts.summary(of: period)
         let number = summary.map(formats.report)
             .flatMap { Slot($0.attendance, withheldBy: facts.cause) }
-        percent = number.map(Wording.Share.percent)
+        percent = number.map(Wording.Rate.percent)
         part = summary.content?.attendance.map(Self.part) ?? 0
-        let statement = number.spoken(Wording.Share.spoken, nothing: Wording.Share.spokenNothing)
+        let statement = number.spoken(Wording.Rate.spoken, nothing: Wording.Rate.spokenNothing)
         spoken = Wording.sentence(name.spoken, [statement])
         step = .tap(.attendance(period.unit))
     }

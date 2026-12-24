@@ -34,8 +34,8 @@ struct PeriodRowTests {
         let period = Period(unit, containing: scenario.today)
         let row = PeriodRow(of: period, Facts(nil, at: scenario.moment), .british)
         #expect(row.hours.actual == .waiting && row.hours.target == .waiting)
-        #expect(row.share.percent == .waiting && row.line == HoursLine(filled: 0, target: nil))
+        #expect(row.rate.percent == .waiting && row.line == HoursLine(filled: 0, target: nil))
         #expect(row.upToToday == nil && row.goal == nil && row.remaining == nil)
-        #expect(row.hours.spoken == row.name.title && row.share.spoken == row.name.title)
+        #expect(row.hours.spoken == row.name.title && row.rate.spoken == row.name.title)
     }
 }

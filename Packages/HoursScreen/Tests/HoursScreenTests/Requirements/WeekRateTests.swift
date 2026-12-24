@@ -4,11 +4,11 @@ import Testing
 @testable import HoursScreen
 
 /// The attendance rate that the home screen shows for a week.
-struct WeekShareTests {
+struct WeekRateTests {
     private var scenario = Scenario()
     private let monday = Day(11, 1, 2_027)
 
-    private var share: ShareFigure { scenario.week(of: monday).share }
+    private var rate: RateFigure { scenario.week(of: monday).rate }
 
     init() {
         scenario.today = Day(13, 1, 2_027)
@@ -25,23 +25,23 @@ struct WeekShareTests {
     @Test
     mutating func `[SR-34259204ccc7/AK-g2bm] two of five days on site`() {
         addWork(on: 5, withCommute: 2)
-        #expect(share.percent == .known("40\u{202F}%") && share.part == 0.4)
+        #expect(rate.percent == .known("40\u{202F}%") && rate.part == 0.4)
     }
 
     @Test
     mutating func `[SR-34259204ccc7/AK-z5w2] days without a record do not count`() {
         addWork(on: 3, withCommute: 1)
-        #expect(share.percent == .known("33\u{202F}%"))
+        #expect(rate.percent == .known("33\u{202F}%"))
     }
 
     @Test
     func `[SR-34259204ccc7/AK-jmd0] a week without a recorded day has no rate`() {
-        #expect(share.percent == .nothing && share.part == 0)
+        #expect(rate.percent == .nothing && rate.part == 0)
     }
 
     @Test
     mutating func `[SR-ea75e3b55960/AK-j64z] a week off counts as on site`() {
         scenario.addAllDay("Hiking", on: monday...monday.advanced(by: 4))
-        #expect(share.percent == .known("100\u{202F}%") && share.part == 1)
+        #expect(rate.percent == .known("100\u{202F}%") && rate.part == 1)
     }
 }

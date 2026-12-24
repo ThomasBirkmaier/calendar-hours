@@ -21,8 +21,8 @@ struct WeekCauseTests {
     private func onlyActualHoursStay(withheldBy cause: Cause) {
         let week = scenario.week()
         #expect(week.hours.target == .withheld(cause) && week.difference == .withheld(cause))
-        #expect(week.share.percent == .withheld(cause))
-        #expect(week.shareTitle == nil && week.share.part == 0)
+        #expect(week.rate.percent == .withheld(cause))
+        #expect(week.rateTitle == nil && week.rate.part == 0)
     }
 
     /// Checks that a cause withholds every figure.
@@ -59,7 +59,7 @@ struct WeekCauseTests {
         #expect(title == "Office calendar missing")
         noFigureStays(withheldBy: try #require(scenario.reading.cause))
         let spoken = "This week, 12 to 18 October: Office calendar missing"
-        #expect(scenario.week().hours.spoken == spoken && scenario.week().share.spoken == spoken)
+        #expect(scenario.week().hours.spoken == spoken && scenario.week().rate.spoken == spoken)
     }
 
     @Test(arguments: [Scenario.vacation, Scenario.holidays])

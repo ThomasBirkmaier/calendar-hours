@@ -12,9 +12,9 @@ struct PeriodRowVoiceTests {
         scenario.setGoal(60)
         scenario.record(Month(10, of: 2_026), onSite: 13, atHome: 9)
         let month = scenario.row(.month)
-        #expect(month.share.spoken == "October: 59 percent on site, 1 more day on site needed")
+        #expect(month.rate.spoken == "October: 59 percent on site, 1 more day on site needed")
         #expect(month.remaining?.spoken == "October: 1 more day on site needed")
-        #expect(scenario.row(.year).share.spoken == "2026: 59 percent on site")
+        #expect(scenario.row(.year).rate.spoken == "2026: 59 percent on site")
     }
 
     @Test
@@ -30,6 +30,6 @@ struct PeriodRowVoiceTests {
     mutating func `several days that are needed are spoken as such`() {
         scenario.setGoal(60)
         let month = scenario.row(.month, of: Day(1, 11, 2_026))
-        #expect(month.share.spoken == "November: no recorded days, 13 more days on site needed")
+        #expect(month.rate.spoken == "November: no recorded days, 13 more days on site needed")
     }
 }

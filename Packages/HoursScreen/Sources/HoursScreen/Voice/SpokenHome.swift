@@ -37,7 +37,7 @@ public struct SpokenHome: Hashable, Sendable {
         let figures = [
             Element(week.hours),
             isOpen ? week.difference.content.map { Element($0.spoken) } : nil,
-            Element(week.share), Element(week.split, beside: open),
+            Element(week.rate), Element(week.split, beside: open),
         ]
         // Opened days say themselves why they are off.
         if isOpen, case .daysOff = week.note { return figures.compactMap(\.self) }
@@ -47,7 +47,7 @@ public struct SpokenHome: Hashable, Sendable {
     /// Returns the elements of the month or the year.
     private static func elements(of row: PeriodRow, beside open: Breakdown?) -> [Element] {
         let figures = [
-            Element(row.hours), Element(row.share), Element(row.split, beside: open),
+            Element(row.hours), Element(row.rate), Element(row.split, beside: open),
             row.remaining.map { Element($0.spoken, $0.step) },
         ]
         return figures.compactMap(\.self)

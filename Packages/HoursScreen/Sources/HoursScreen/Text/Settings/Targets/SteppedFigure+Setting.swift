@@ -39,7 +39,7 @@ extension SteppedFigure {
             case .goal:
                 let percent = formats.dates.number(steps)
                 return SpokenText(
-                    text: Wording.Share.percent(percent),
+                    text: Wording.Rate.percent(percent),
                     spoken: Wording.Targets.spokenGoal(percent),
                 )
             }

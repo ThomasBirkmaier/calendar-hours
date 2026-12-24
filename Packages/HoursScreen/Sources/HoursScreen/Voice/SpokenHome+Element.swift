@@ -31,13 +31,13 @@ extension SpokenHome.Element {
     }
 
     /// Creates the attendance rate of a period, or nil when nothing can be said about it.
-    init?(_ share: ShareFigure) {
-        guard share.percent.hasAnswer else { return nil }
-        self.init(share.spoken, share.step)
+    init?(_ rate: RateFigure) {
+        guard rate.percent.hasAnswer else { return nil }
+        self.init(rate.spoken, rate.step)
     }
 
     /// Creates the days that a rate is made of, or nil when no rate is open.
-    init?(_ split: ShareSplit, beside open: Breakdown?) {
+    init?(_ split: RateSplit, beside open: Breakdown?) {
         guard case .attendance = open, split.text.hasAnswer else { return nil }
         self.init(split.spoken)
     }

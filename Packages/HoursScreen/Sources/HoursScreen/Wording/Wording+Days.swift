@@ -40,7 +40,7 @@ extension DayRecord.Attendance {
     /// The name, such as “On site”.
     var name: String {
         switch self {
-        case .onSite: Wording.Share.title
+        case .onSite: Wording.Rate.title
         case .atHome: "Home"
         case .dayOff: "Off"
         }

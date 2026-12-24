@@ -3,7 +3,7 @@ import HoursCore
 /// The days that an attendance rate is made of, such as “12 on site, 9 home, 1 off”.
 ///
 /// It stands beside the rates of the week, the month and the year as long as one of them is open.
-public struct ShareSplit: Hashable, Sendable {
+public struct RateSplit: Hashable, Sendable {
     /// The days of each kind.
     public let text: Slot<String>
     /// A shorter form of the same for a narrow row, such as “12 site, 9 home, 1 off”.

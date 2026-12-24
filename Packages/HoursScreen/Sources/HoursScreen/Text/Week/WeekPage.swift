@@ -17,11 +17,11 @@ public struct WeekPage: Hashable, Sendable {
     /// it.
     public let difference: Slot<SpokenText>
     /// What stands above the attendance rate, or nil while a cause withholds the rate.
-    public let shareTitle: String?
+    public let rateTitle: String?
     /// The attendance rate.
-    public let share: ShareFigure
+    public let rate: RateFigure
     /// The days that the rate is made of, which stand beside it as long as a rate is open.
-    public let split: ShareSplit
+    public let split: RateSplit
     /// What stands below the line of the week, or nil when there is nothing to say.
     public let note: Note?
 
@@ -40,9 +40,9 @@ public struct WeekPage: Hashable, Sendable {
         difference = summary.flatMap { [name] summary in
             Slot(Self.difference(summary, name, formats), withheldBy: facts.cause)
         }
-        share = ShareFigure(of: week, name, facts, formats)
-        split = ShareSplit(of: week, name, facts, formats)
-        shareTitle = if case .withheld = share.percent { nil } else { Wording.Share.title }
+        rate = RateFigure(of: week, name, facts, formats)
+        split = RateSplit(of: week, name, facts, formats)
+        rateTitle = if case .withheld = rate.percent { nil } else { Wording.Rate.title }
         note = Note(week, facts)
     }
 

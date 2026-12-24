@@ -42,7 +42,7 @@ extension SettingsSentence {
         }
         let percent = formats.dates.number(goal.percent)
         let word = Word(
-            Wording.Share.percent(percent),
+            Wording.Rate.percent(percent),
             .goal,
             spoken: Words.spoken(Words.goal, Wording.Targets.spokenGoal(percent)),
         )

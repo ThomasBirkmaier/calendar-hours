@@ -11,7 +11,7 @@ extension WidgetPage {
         case lockScreen
 
         /// Whether a row has the attendance rate.
-        var showsShare: Bool { self == .medium }
+        var showsRate: Bool { self == .medium }
         /// Whether old figures say when they were read.
         var showsAge: Bool { self != .lockScreen }
 

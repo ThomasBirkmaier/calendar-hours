@@ -16,9 +16,9 @@ struct WidgetPageTests {
     func `only the medium widget shows month, year and attendance rates`() throws {
         for form in [WidgetPage.Form.small, .lockScreen] {
             let rows = try scenario.widget(form).rows
-            #expect(rows.map(\.name.title) == ["This week"] && rows.allSatisfy { $0.share == nil })
+            #expect(rows.map(\.name.title) == ["This week"] && rows.allSatisfy { $0.rate == nil })
         }
-        #expect(try scenario.widget(.medium).rows.compactMap(\.share).count == 3)
+        #expect(try scenario.widget(.medium).rows.compactMap(\.rate).count == 3)
     }
 
     @Test

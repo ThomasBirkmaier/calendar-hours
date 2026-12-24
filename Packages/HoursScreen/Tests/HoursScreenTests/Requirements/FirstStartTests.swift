@@ -122,7 +122,7 @@ struct FirstStartTests {
         scenario.calendars = ["Work"]
         scenario.add("Office commute", on: monday, at(7)..<at(8), in: "Work")
         #expect(sentences.contains("On site when I see [Office commute]"))
-        #expect(figures?.month.share.percent == .known("100\u{202F}%"))
+        #expect(figures?.month.rate.percent == .known("100\u{202F}%"))
         let left = scenario.home(after: [Self.settings, .back]).figures
         #expect(left?.week.note == .cause(CauseText(.noWorkCalendar)))
         #expect(scenario.settings.titles(in: .commute).isEmpty)

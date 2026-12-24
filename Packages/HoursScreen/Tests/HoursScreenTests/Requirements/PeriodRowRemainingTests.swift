@@ -71,7 +71,7 @@ struct PeriodRowRemainingTests {
         #expect(remaining != nil && scenario.row(.month).goal == 0.6)
         scenario.setGoal(nil)
         #expect(remaining == nil && scenario.row(.month).goal == nil)
-        #expect(scenario.row(.month).share.spoken == "February: 60 percent on site")
+        #expect(scenario.row(.month).rate.spoken == "February: 60 percent on site")
     }
 
     @Test
@@ -79,7 +79,7 @@ struct PeriodRowRemainingTests {
         scenario.setGoal(67)
         scenario.record(january2027, onSite: 14, atHome: 7)
         #expect(remaining == nil)
-        #expect(scenario.row(.month).share.percent == .known("67\u{202F}%"))
+        #expect(scenario.row(.month).rate.percent == .known("67\u{202F}%"))
     }
 
     @Test
