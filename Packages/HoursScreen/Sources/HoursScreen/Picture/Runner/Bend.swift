@@ -38,7 +38,8 @@ struct Bend {
         }
         // In a rim an edge does not go from pixel to pixel, because the rim makes leaps of that.
         let sharp = mark.sharp(on: Pixels(density: pixels.density, sides: middle))
-        return seen(sharp.form).map { sharp.formed(.outline($0)) }
+        return sharp.form.inPieces.flatMap { seen($0, of: sharp.form) }
+            .map { sharp.formed(.outline($0)) }
     }
 
     /// Returns where a point of the strip is seen, which can be beside the glass.
@@ -70,8 +71,7 @@ struct Bend {
     ///
     /// The edge of a block is bent and not the line inside of it. So days at home and days on site
     /// end at the same places, also where a rim draws everything apart.
-    private func seen(_ form: Mark.Form) -> Mark.Outline? {
-        guard let outline = form.inPieces else { return nil }
+    private func seen(_ outline: Mark.Outline, of form: Mark.Form) -> Mark.Outline? {
         let space = box.grown(by: (outline.width ?? 0).half, atEnds: 0)
         let points = cut(outline).map { (spot: seen($0), inset: form.inset(at: $0)) }
         guard points.contains(where: { space.left < $0.spot.left && $0.spot.left < space.right })
