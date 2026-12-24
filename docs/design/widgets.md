@@ -37,7 +37,7 @@ Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133
 | line of the week | 16 to 242, middle at 48 | as in the small widget, 10 high |
 | bars of month and year | 16 to 242, middle 13 below the foot | bar 4 in `ink`, rail in `rail`, target at 0.94, notches 2.5 long from 4.5 beside the middle |
 | target up to today | on these bars | 11 high, `Design.Line.now` in `now`, with 1.33 of `card` at both sides |
-| bars of the days on site | 268 to 348, on the same middles | bar 4 in `site`, rail in `home`; the month has notches at its goal |
+| bars of the days on site | 268 to 348, on the same middles | bar 4 in `site`, rail in `home`; the month has notches at its goal, 2.5 long, from 2 outside the bar |
 | hairlines | level at 63.5 and 112.5 from 16 to 348, upright at 253 from 18 to 152 | `line` |
 
 ## Lock Screen, rectangular, 172 × 76
@@ -68,7 +68,8 @@ The days on site of the present month in the same two sizes.
 
 - Small: "October" 15 semibold with " on site" regular in `soft`; the attendance rate, which looks like
   the hours; a bar from 16 to 154 with its middle at 128, 7 high in `site` on a rail in `home`, with
-  notches 2.5 long at the goal; the remaining days, 13 in `soft`, foot at 154: "1 more day".
+  notches at the goal, 2.5 long, from 2 outside the bar; the remaining days, 13 in `soft`, foot at 154: "1
+  more day".
 - Round: "59%", the line with the notches at the goal, and "on site".
 
 ## When something is missing

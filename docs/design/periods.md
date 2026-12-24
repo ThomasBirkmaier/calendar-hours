@@ -44,7 +44,7 @@ October                      ├────────────────
 152.8 / 151.2                │ 12 on site, 9 home, 1 off   59 %
                              │ ━━━━━━━━━━━━╎────────
 2026                         │                1 more day
-1,427.3 / 1,672              │ 103 on site, 83 home  63 %
+1,427.3 / 1,672              │ 103 on site, 83 home, 41 off  63 %
 the grid of days
 ```
 
@@ -52,7 +52,7 @@ the grid of days
 
 | Element | Place and look | On the way |
 | --- | --- | --- |
-| dates | gone, because the frame of the days on site takes their place | in 0…0.35 |
+| dates | gone, because the frame of the days on site takes their place. This is so for the week only; for month and year they stay | in 0…0.35 |
 | "On site" | 17 further left, and a chevron up behind it, 5 before `right`, its middle 5 above the foot. This is so for the week only; for month and year it stays in place | with the frame |
 | line of the week | 9 high, corners 2.5, outlines of `Design.Line.fine`, no letters, no mark of today, no reasons | letters in 0…0.3 |
 | target of the week | 5 behind the hours | |
@@ -75,14 +75,16 @@ the grid of days
 - An attendance rate without any recorded day is "–" in `soft`, with an empty rail and "No days yet" as
   its split.
 - The remaining days have no box of their own. They open with the days on site of the month, whose grid
-  shows every weekday of the month and what it is (`Place.Open.remaining`).
+  shows every weekday of the month and what it is, so the box sends `.attendance(.month)`. No view sends
+  `Place.Open.remaining` or `.target`: the days off behind a target are seen in the line of the week and
+  in the grid.
 
 **Grid on the strip.** One row for each weekday, Monday on top. The package moves each block from its
 place in the column into its cell; a day at home that would have to pass a day on site fades over instead.
 
 - "M T W T F" stand at the left edge, on the middles of the rows: 13 medium in `soft`, foot 4.7 below the
-  middle, centred at 11, in a year at 12 and on a narrow screen at 9. They come in 0.5…1. The strip fades
-  away before it reaches them.
+  middle, centred at 11, in a year at 12, or at 9 when the screen is narrow. They come in 0.5…1. The strip
+  fades away before it reaches them.
 - The date stands in its cell, 13 medium, foot 4.7 below the middle: `siteText` on a day on site in full
   tone, `awayText` beside the glass, `soft` to `ink` on a day at home. Today is bold. It comes in 0.7…1,
   and while a week grows from 24 to 31 wide.

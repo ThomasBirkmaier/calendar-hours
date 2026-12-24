@@ -40,15 +40,15 @@ All are in `line`, as wide as `Design.Line.hair`.
 | "On site" | ends at `right`, same foot | 15, `soft` |
 | hours | `left`, foot at `figure` | `figureSize` medium, `ink` |
 | target | 10 behind the hours, same foot | `targetSize`, `soft`: "/ 36". A longer one such as "/ 37.6" gets smaller, so that it ends 14 before `hours` |
-| chevron down | 18 behind the target, its middle 0.3 of `targetSize` above the foot; 10 above it behind "Off" | the hint that figures open |
+| chevron down | 14 behind the target, 0.3 of `targetSize` above the foot; behind "Off" 14 as well, 10 above the foot | the hint that figures open |
 | days on site | ends at `right`, foot at `figure` | `shareSize` medium, `ink`; "–" in `soft` |
 
 **Line of the week.** Its middle is at `Heights.line`. The days with hours stand side by side from Monday
 on, each as long as its hours.
 
-- The scale is that of the strip, the same for all weeks: the width from `left` to `hours` stands for as
-  many hours as the height of the strip, the longest week and `Design.Strip.spareHours` more. So a long
-  week looks long.
+- The scale is that of the strip, the same for all weeks, so a long week looks long. The width from `left`
+  to `hours` stands for `Pose.hours` and 2.4 hours more (`Design.Strip.spareHours`). `Pose.hours` are the
+  hours of the longest week that has been read, and at least 40.
 - A day is 22 high with corners of 4, and 1.25 free at both sides. On site it is filled in `site`, at home
   it has an outline of `Design.Line.plain` in `home`.
 - Its letter is centred in it, 13 semibold, with the foot 4.7 below the middle, in `siteText` or `ink`. It
@@ -89,7 +89,8 @@ Both rows are alike. Their feet are `rowText`, `rowLine` and `rowNote` below the
   bar. The bar of the days on site has the same notches at the on-site goal, 3 long, in the month only.
 - The target up to today is an upright mark in `now`, `Design.Line.now` wide and 12 high. The bar is open
   1.5 on both sides of it. Only the present month and the present year have it.
-- Without a target there is only the bar, without a goal there are no notches and no remaining days.
+- Without a target the bar goes to 0.94, or only the rail when there are no hours, and there are no
+  notches. Without a goal there are no notches and no remaining days.
 - The remaining days go in 0…0.3 of the way when the rows get narrow, for the open week and for the list.
 
 ## Other calendars
@@ -119,9 +120,9 @@ under a finger.
 
 | Button | Place | Look |
 | --- | --- | --- |
-| how the app counts | 16 from the left | round, 48 wide, "i" |
+| how the app counts | 16 from the left | round, 48 wide, an "i": a stem from 1.3 above the middle to 6 below it, a line of 1.9 with round ends, and a dot with a radius of 1.4, its middle 5.6 above |
 | calendars and rules | 16 from the right | round, 48 wide, icon of 25: two level lines of 1.6 with a ring on each, right above and left below |
-| today | in the middle | 112 wide, "Today" 17 semibold; a chevron 7 beside it, 12 high with a line of 1.9, points to where today lies: on the left while a later week is read, on the right while an earlier one is read |
+| today | in the middle | 112 wide, "Today" 17 semibold; a chevron, 4 × 8 with a line of 1.9 and round ends, its middle 13.5 beside the word, points to where today lies: on the left while a later week is read, on the right while an earlier one is read |
 
 - "Today" is there only while another week than the present one is read, and never in the settings. It
   fades in 0.25 s and grows from 0.82 of its size, 8 lower.
@@ -133,7 +134,7 @@ under a finger.
 
 | Week | Hours and target | Line of the week | Days on site |
 | --- | --- | --- | --- |
-| nothing planned or recorded | "0" and "/ 36", both `soft` | rail up to the target with its notches. Below it at `left` 15 in `soft`, foot 34 below the middle: "Nothing planned yet", or "Nothing recorded" for a week that is over | "–", empty rail |
+| nothing planned or recorded | "0" and "/ 36", both `soft` | rail up to the target with its notches. Below it at `left` 15 in `soft`, foot 34 below the middle: "Nothing planned yet" for a week that lies ahead, otherwise "Nothing recorded". In a week with a day off its reason stands there instead | "–", empty rail |
 | all days off | "Off", 0.66 of the size, `soft`, no target | a dot for each day, the reason below | as recorded |
 | all days off, with hours | the hours and "/ 0" | the days, then the dots; no rail, no notches | as recorded |
 | no weekly target applies | the hours and "h" | the days, no rail, no notches | as recorded |
@@ -143,6 +144,6 @@ so the strip stays where it is.
 
 ## Start
 
-All figures stand in the first frame. The strip glides in by one week in 0.37 s, and the line of the week
-fills from the left in 0.42 s, fast at first. A finger ends both at once, and with Reduce Motion there is
-neither.
+All figures stand in the first frame and stay those of the present week. The strip glides in by one week
+in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. A finger ends both at
+once, and with Reduce Motion there is neither.

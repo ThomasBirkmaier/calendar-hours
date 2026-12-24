@@ -1,5 +1,5 @@
 extension Design {
-    /// The heights of what stands above one another, from the top of the screen to its bottom.
+    /// The heights of what stands above one another, from the top of the safe area to its foot.
     ///
     /// Each one but those of the strip grows with the size of the text.
     enum Rest {

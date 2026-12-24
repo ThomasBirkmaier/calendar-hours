@@ -80,8 +80,9 @@ There is one window. The picture is the same as on the iPhone and follows the wi
 window through `Room`: columns and strip get wider, the figures grow with the height up to their largest
 size.
 
-- The window opens with 440 × 840. It is at least 390 wide and 620 high, so the picture always fits at the
-  default text size.
+- The picture below the title bar opens with 440 × 840. It is at least 390 wide and 620 high, so it always
+  fits at the default text size. The window is higher by its title bar, which lies outside of the safe
+  area.
 - The background is `ground` up to the upper edge. The title bar has no line and no title, and the picture
   begins below its buttons.
 - The buttons of the app stay in the lower corners, "Today" in the middle.

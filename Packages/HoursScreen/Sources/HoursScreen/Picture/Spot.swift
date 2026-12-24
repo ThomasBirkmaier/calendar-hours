@@ -1,4 +1,4 @@
-/// A point of the picture, in points from the upper left corner of the screen.
+/// A point of the picture, in points from the upper left corner of the safe area.
 public struct Spot: Hashable, Sendable {
     /// How far it lies from the left edge.
     public let left: Double

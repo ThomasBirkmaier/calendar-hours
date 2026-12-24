@@ -1,8 +1,9 @@
 # Strip
 
 The strip of weeks fills the width of the window at the foot of the screen, from `Heights.strip` down to
-the line of the columns. Its dates and months stand below this line. `StripPicture` gives every mark of
-it, in the order in which they are drawn. A view only paints them.
+the line of the columns. Its dates and months stand below this line. `StripPicture` gives its marks in the
+order in which they are drawn, and a view only paints them. Some texts are still
+[missing there](../design.md#not-in-the-package-yet).
 
 ## Three lengths of time
 
@@ -29,6 +30,9 @@ each week, see [Month, year and days on site](periods.md).
 - The strip fades out at both edges of the screen, because it goes on there. A year does not fade.
 - Small lines hang from the line of the columns: one for each week, shorter ones for the days, long ones
   between two months. They are in `edge`.
+- The long line of a month stands before the week of its first Thursday. The frame holds all weeks that
+  touch the month, so its side can stand one week further out. Then the long line stays, inside the frame.
+  It goes only where a side of the frame takes its place.
 
 ## Labels below the line
 
@@ -40,17 +44,20 @@ below the line of the columns and the second one 39, in a year 38.
 | date of the Monday, "12", or "28 Sep" when it lies in the month before | first foot, centred below the week | medium, `soft` |
 | the same for the week that is read | in the glass | semibold, `ink` |
 | the same for the present week when it is not read | first foot | semibold, `now` as soon as it is clear of the glass, before that `ink` |
-| hours of a week: in an open month for the weeks in its frame, with one calendar on the strip for every week | first foot, in place of the date | semibold, `ink` for what is read; medium, `soft` for the others |
+| hours of a week in the frame of an open month, each with only its days in this month | first foot, in place of the date | semibold, `ink` |
+| hours of a week with one calendar on the strip | first foot, in place of the date | medium, `soft`; semibold, `ink` for the week that is read |
 | hours of a month in a year, as a whole number, or "–" | first foot, centred over the name | medium, `soft`; semibold, `ink` for the month that is read |
 | days on site of a month in a year, "59" | the same place | the same |
 | name of a month | second foot, 8 behind the long line at its start; in a year centred | medium, `soft`; semibold, `ink` for the month that is read |
 
 - No figure of hours is ever red. Where hours stand in place of the date, the present week has a tick
-  instead: as wide as `Design.Line.now` and 6 long, hanging from the line of the columns.
+  instead: as wide as `Design.Line.now` and 6 long, hanging from the line of the columns. It is there
+  while another week is read, from the middle of the way to a month to the middle of the way to a year. It
+  switches like all that is red and is never pale.
 - The name of a month stands in full where it fits, otherwise with three letters, otherwise not at all. It
   changes over in 0.24 s. While its month begins beyond the left edge, it stays 12 from this edge.
 - In a year on a narrow screen a month has one letter.
-- The dates go in the second half of the way to a month, then the hours of its weeks come.
+- The dates go in the first half of the way to a month, the hours of its weeks come in the second half.
 - A date is never cut into two tones by the edge of the glass: it ends at `Runner.labelBox` or is clear of
   the glass.
 
@@ -75,7 +82,10 @@ glass. The layers from below:
    ```swift
    Color.white.opacity(0.001)
        .frame(width: runner.rest.width, height: runner.rest.height)
-       .glassEffect(.clear.interactive(), in: .rect(cornerRadius: runner.radius))
+       .glassEffect(
+           .clear.interactive(),
+           in: .rect(cornerRadius: runner.radius, style: .circular)
+       )
        .allowsHitTesting(false)
    ```
 
@@ -83,21 +93,27 @@ glass. The layers from below:
    from the strip. It has no tint.
 4. **Weeks.** A second `Canvas` paints `Runner.marks` in a layer of their own, clipped to the box and its
    corners. The layer is needed because `open` marks must take away weeks only, not the glass.
-5. **Dates.** `Runner.labels`, clipped to `Runner.labelBox`.
+5. **Dates.** `Runner.labels`, clipped to `Runner.labelBox`. The names of the months lie above the glass
+   as well, in a layer that is not clipped: at rest they are 3.5 clear of it, but under a finger it grows
+   over them by about as much.
 6. **Cursor.** `Runner.cursor`, not clipped, because its head reaches above the glass.
 
-- Sheet, contour, shadow, glass and clip have the same `RoundedRectangle`.
+- Sheet, contour, shadow, glass and clip have the same `RoundedRectangle`, with `style: .circular`.
 - A block turns from grey to ink exactly at the edge of the glass.
 - The rims bend the outlines of the weeks a little, as a thick edge does. The package has done this
-  already: the view paints finished outlines. No text is bent, and nothing below the line of the columns.
+  already: the view paints finished outlines. The outer edge is bent and the line of a day at home lies
+  just inside it, so days on site and at home end at the same place. No text is bent, and nothing below
+  the line of the columns.
 - Under a finger the glass swells by `Design.Runner.swell`. As far as `box` has grown over `rest`, one
   more shadow comes: the form made 10 smaller on each side, 16 lower, with a blur of 15 in `shadow`. An
-  inner shade of 14 in `depth` comes with it. The light under the finger is that of the system. Where
-  glass is drawn by hand, it is `glow` with a radius of 74 around the finger.
+  inner shade in `depth` with a blur of 7 comes with it. The light under the finger is that of the system.
+  Where glass is drawn by hand, it is `glow` with a radius of 74 around the finger.
 - With Reduce Transparency or Increase Contrast, layers 2 and 3 are left out. The sheet is `pane` with a
   border of 1 in `soft`, and the view asks for `runner(on:isBent:)` without bend.
-- The runner never leaves the screen. Near the edge it gets narrower on both sides, so the hairline stays
-  in its middle. On the way to a year and back it goes straight to its place.
+- The runner never leaves the screen, also when it has grown under a finger. Near the edge it gets
+  narrower on both sides, so the hairline stays in its middle. Then `rest` gets narrower under the finger,
+  and the glass of the system fills `box` again as it grows. On the way to a year and back the runner goes
+  straight to its place.
 
 ## Cursor
 

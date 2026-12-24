@@ -29,20 +29,25 @@ The app is a measuring instrument with one screen.
 ## How to read the numbers
 
 - Lengths are points. A text stands on its foot, which is its baseline. `W` is the width of the window.
+- All heights count from the top of the safe area, and `Room` gets the size of the safe area. Only
+  `ground` goes on beyond it.
 - Numbers of the package are not repeated. `Heights`, `Columns`, `StripPicture`, `Runner` and
   `WeekOpening` give them, for the `Pose` of the moment. `Design` holds their sources.
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
-  Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. Lines,
-  corners, icons and all that belongs to the strip keep their size.
-- Two numbers such as 74…86 are for a narrow and a wide screen, mixed as in `Design.Strip.screens`.
+  Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
+  does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
+  distances from left to right, lines, corners, icons and all that belongs to the strip keep their size.
+- Two numbers such as 74…86 are for a screen 402 wide and for one 420 wide, and mixed evenly between them.
+  A "narrow screen" is less than 410 wide.
 - "Goes in 0…0.3 of `opening`" means: its opacity falls evenly to nothing in this part of the way.
 - "Spring 0.42" is `.spring(duration: 0.42, bounce: 0)`. A bounce is named only when there is one.
-- Words are examples. `Wording` has the sentences.
+- Words are examples, and what `Wording` has goes first. For all others the words of these pages count
+  until `Page` has them.
 
 ## Colours
 
-Each colour is a colour set in the asset catalogue with these four values. All greys have equal parts of
-red, green and blue. The contrast is that on `ground`, for light and dark.
+Each colour has these four values. `TonePalette` gives those of a `Tone` to the marks of the strip. All
+greys have equal parts of red, green and blue. The contrast is that on `ground`, for light and dark.
 
 | Name | Light | Dark | Light, high contrast | Dark, high contrast | Contrast | Used for |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -59,6 +64,7 @@ red, green and blue. The contrast is that on `ground`, for light and dark.
 | `homeAway` | #767676 | #8C8C8C | #4A4A4A | #BDBDBD | 4.3, 6.0 | a day at home beside the glass |
 | `rail` | #7C7C7C | #7A7A7A | #555555 | #A8A8A8 | 3.9, 4.7 | the thin rest of a bar up to its target |
 | `now` | #E0101A | #FF453A | #E0101A | #FF453A | 4.6, 5.9 | now, and nothing else |
+| `switchOn` | #2B2B2B | #8C8C8C | #2B2B2B | #8C8C8C | | the switch of the system when it is on |
 | `press` | black 5 % | white 8 % | black 5 % | white 8 % | | what a finger touches |
 | `pane` | #FFFFFF | #121212 | #FFFFFF | #121212 | | glass with Reduce Transparency, label of a touched event |
 | `card` | #FFFFFF | #181818 | #FFFFFF | #181818 | | background of the widgets |
@@ -69,7 +75,8 @@ red, green and blue. The contrast is that on `ground`, for light and dark.
 
 - `paneBelowGlass` is black in the dark because the glass of the system adds about 31 of 255 to it. It is
   seen as #202020. With Reduce Transparency or Increase Contrast there is no glass, so the last four of
-  these are not used and the sheet is `pane`.
+  these are not used and the sheet is `pane`. The package knows only the tone `pane`: the view paints it
+  in `paneBelowGlass` while there is glass, and in `pane` without it.
 - `now` stands for now, never for bad: the cursor on the present week, the mark and the date of today, the
   target up to today, and the present week when the glass is elsewhere. No figure of hours is red. It
   switches and never fades into another colour.
@@ -88,23 +95,23 @@ picture of the app:
 | `shine` | white | white 50 % | light on the edge, at the top left and at the bottom right corner |
 | `glint` | black 10 % | white 7 % | the edge at the two other corners |
 | `glow` | white 16 % | white 18 % | light around the finger |
-| `switchOn`, `switchOff` | #2B2B2B, #8A8A8A | #8C8C8C, #3E3E3E | body of a switch; its knob is white |
+| `switchOff` | #8A8A8A | #3E3E3E | body of a switch that is off; the knob is always white |
 
 Shine and glint are 0.67 wide, just inside the contour. Each fades out by itself, because a mix of both is
 a dull grey line. `depth` is strongest beside the edge and gone after the width of the rim. In a button it
-is an inner shade of 7, and of 12 while it is pressed.
+is an inner shade with a Gaussian blur of 3.5, and of 6 while it is pressed.
 
 ## Lines and corners
 
 `Design.Line` has the widths. All of them are thirds of a point.
 
-| Width | What |
-| --- | --- |
-| `hair` | hairlines in `line` and `edge`, scales, contour of glass |
-| `fine` | rail of a bar; outline of a day at home in the year and in the small line of the week |
-| `plain` | outline of a day at home everywhere else, hairline of the cursor |
-| `target` | target over the weeks, notches at a target or a goal, ring of the cursor |
-| `now` | marks of now, way to work |
+| Name | Width | What |
+| --- | --- | --- |
+| `hair` | 0.333 | hairlines in `line` and `edge`, scales, contour of glass |
+| `fine` | 0.667 | rail of a bar; outline of a day at home in the year and in the small line of the week |
+| `plain` | 1 | outline of a day at home everywhere else, hairline of the cursor |
+| `target` | 1.333 | target over the weeks, notches at a target or a goal, ring of the cursor |
+| `now` | 1.667 | marks of now, way to work |
 
 - A bar is 4 high, and 7 for the days on site of the week while they are open. Its corners have a quarter
   of its height.
@@ -114,6 +121,9 @@ is an inner shade of 7, and of 12 while it is pressed.
   place.
 - Corners: 4 for a day in the line of the week, 5 for an event of an open day, 8 for a word that can be
   tapped, 12 for a frame, 14 for what a finger touches. The strip has its own in `Design.Column`.
+- Every corner is a part of a circle: `style: .circular`, which has to be written down because
+  `RoundedRectangle` and `.rect(cornerRadius:)` have another one by themselves. The package bends round
+  corners, and only so do glass, clip and marks lie on each other.
 
 ## Type
 
@@ -146,12 +156,13 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 
 | Sign | Form | Meaning |
 | --- | --- | --- |
-| chevron down | 10 × 5, line 1.5 with round ends, `soft` | the one hint at rest that figures open. It stands 18 behind the target of the week and is there only while nothing is open |
+| chevron down | 10 × 5, line 1.5 with round ends, `soft` | the one hint at rest that figures open. It stands 14 behind the target of the week and is there only while nothing is open |
 | chevron up | 9.2 × 4.6, the same line | the way back. It stands behind the name of what is open |
 | framed word | hairline in `edge`, corners 8, semibold | opens a question |
 | semibold figure behind a soft name | | opens this calendar |
 | glass | | a button of the bar |
 
+- A distance to a chevron goes to its middle.
 - Every figure is a `Button` with the box given on its page, at least 44 high where there is space. The
   boxes of a column touch one another, so no tap falls between two.
 - A touched box is filled with `press`, corners 14. It comes in 0.05 s and goes in 0.35 s. There is none
@@ -194,7 +205,8 @@ depends on them. What only a view knows moves by these springs:
 | a day of the line of the week comes or goes; its row; its kind; its start and end | 0.31; 0.36; 0.39; 0.36 |
 | target of the line of the week | 0.39, bounce 0.2 |
 | scale of the hours of the day | 0.44 |
-| one calendar comes to the strip or leaves it; a calendar is missing | 0.42 |
+| one calendar comes to the strip or leaves it | 0.42 |
+| a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
 | places in the line of other calendars | 0.36 |
 | label of a touched event | 0.28 |
@@ -219,9 +231,36 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 Views need these from `HoursScreen` before they can be built. The pages say how they look.
 
+Texts of the strip:
+
+- the hours of the weeks of a month and of the months of a year, the attendance rates of the months, the
+  dates in the cells of the grid and the letters of the weekdays;
+- the weight of a label, and `soft` for the names of the months that are not read;
+- the names of the months on the second foot and 8 behind their line, in a year 1 higher, in the month of
+  the days on site 24 below the line. Now they stand so high that the glass covers the top of a name in
+  the first week of a month;
+- these names above the glass, in a layer of their own;
+- dates that go on the way to a month and to the days on site. Now they go only on the way to a year.
+
+Picture and movement:
+
 - the hours of one calendar on the strip, and the height of the strip above a list of all calendars;
 - the short hold of the cursor at each week;
-- the frame around an open figure above the strip, as a box between two of them on its way.
+- the frame around an open figure above the strip, as a box between two of them on its way;
+- the journey of the strip from the settings to a week and back, the glide at the start, and the columns
+  that grow in the first run.
+
+Places and texts:
+
+- `Page` with all sentences;
+- the rules beside what is open. `Place.open` is one value, so now they close a month or the settings;
+- what was open before the settings, and whether the list is open below one calendar.
+
+Values that are not public:
+
+- `Pose.hours` and `Design.Strip.spareHours` for the scale of the line of the week;
+- `Design.Settings.sentence`;
+- the rounding of `Pixels`.
 
 ## Still open
 
@@ -231,6 +270,7 @@ uses only what the design has already.
 | What | Suggestion |
 | --- | --- |
 | notices: a change could not be saved, an update is needed, holidays have to be chosen | the row of a cause, see [Causes and rules](design/states.md), one at a time and after every cause; in the settings the space below the last sentence |
+| difference to the target while the week is not open | none: at rest there is no room beside the target, and the open week shows it |
 | events of one other calendar | below the line of calendars in the way of the list: its whole name as the header, then a row for each event with its day and title on the left and its times on the right |
 | choices that the app suggests | "suggested" in `soft` in front of what speaks for the choice, and no tick |
 | age of the figures in the medium widget | behind "This week", 13 in `soft` |

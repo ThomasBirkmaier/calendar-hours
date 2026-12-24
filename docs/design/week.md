@@ -32,14 +32,17 @@ the strip
 - The times of day run from 68 behind `left` to 46 before `right`. They go from 7:00 to 19:00, and further
   to the whole hours around the earliest and the latest event of the week.
 - "8:00", "12:00" and so on, every four hours, stand 29 below the foot of the figure: 13, `soft`, centred
-  on their time. They come in 0.82…1 of `opening`.
+  on their time, or "8 AM" and "12 PM" when the device has 12 hours. They come in 0.82…1 of `opening`.
+- None stands at the two ends of the scale, neither word nor line.
 - From the upper edge of the first day an upright hairline in `line` at 0.8 of its strength goes down from
   each of them to the end of the last day. Every hour has a tick of 3 in `edge` at this upper edge.
 
 ## Days
 
-Five rows, and one more for a Saturday or a Sunday with hours. `Room.opening(days:)` gives their middles
-and the height of a block. A hairline in `line` lies above every row but the first.
+Five rows, and one more for a Saturday or a Sunday with hours. The first one begins 42 below the foot of
+the figure. `Room.opening(days:)` gives a `WeekOpening`: its `position(of:after:)` at 1 has the middle of
+a row as its `level`, and the distance of two middles is the height of a row. A hairline in `line` lies
+above every row but the first.
 
 | Element | Place | Text |
 | --- | --- | --- |
@@ -57,9 +60,10 @@ hairlines of the scale with `ground`.
   stands there when it fits with 4 at both sides, and is left out otherwise.
 - Where some title of the week does not fit in full but its first word does, all titles of the week have
   only their first word. So equal events read alike.
-- Events that overlap are one block. It has the title of the first one and the number of the others:
-  "Focus +1".
-- Two blocks that touch have no wall and no corners between them, so an hour that goes on is one shape.
+- Events that overlap or touch are one block. It has the title of the first one and the number of the
+  others: "Focus +1".
+- While blocks are on their way out of the line of the week or back, two that touch have no wall and no
+  corners between them. So a day comes apart only where there is a break.
 - The way to work and back is a line at the middle of the row, `Design.Line.now` thick, in `site`.
 
 **A day off** has its dot with a radius of 3.5 in `soft`, 5 behind the beginning of the scale, and the

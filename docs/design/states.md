@@ -26,7 +26,9 @@ October                  152.8 h
 | strip | columns without target and ring, short hairline of the cursor | empty scale |
 | other calendars | as always | as always |
 
-What goes fades with spring 0.42. The figures of a missing calendar are not rolled down to nothing.
+Figures and words that are no longer true are cut in the same frame, because someone still reads a figure
+that fades. Bars, rails, notches, hairlines and the ring fade with spring 0.42. No figure of a missing
+calendar rolls down to nothing.
 
 **Row of the cause.** It lies between `left` and `right`, 44 high, from 8 below the middle of the line of
 the week. At the left the cause, 15 in `soft`. At the right a framed word, 15 semibold: "Choose another".
@@ -51,11 +53,13 @@ Without access to the calendars nothing else is on the screen: no strip, no butt
   `Design.Line.plain` in `home`.
 - It stands 6.5 above a hairline in `line` that crosses the whole window, with a tick of 3 in `edge` every
   8: the empty scale of the strip.
-- "No calendar access": 34 semibold in `ink`, tracking −0.025 of the size, 26 below.
+- "No calendar access": 34 semibold in `ink`, tracking −0.025 of the size, its foot 58 below the outlines,
+  which is 51.5 below the hairline.
 - "Hours are read from your calendars. Nothing is ever changed there.": 17 in `soft`, lines 1.4 of the
-  size apart, at most 330 wide, 8 below.
-- A button 26 below: a capsule 50 high, filled in `site`, 24 free at both sides, "Open Settings" in 17
-  semibold and `siteText`. Pressed, it has 0.85 of its strength. It is not glass.
+  size apart, at most 330 wide. Between the lines of both texts, which are 1.15 and 1.4 of their sizes
+  high, lie 8.
+- A button 26 below the last line: a capsule 50 high, filled in `site`, 24 free at both sides, "Open
+  Settings" in 17 semibold and `siteText`. Pressed, it has 0.85 of its strength. It is not glass.
 
 As long as the person has not answered the question of the system, the same page stands there with
 "Continue".
@@ -65,7 +69,7 @@ As long as the person has not answered the question of the system, the same page
 The button "i" opens a panel of glass above it, on every screen with a strip. Nothing below it moves or
 gets dark.
 
-- It stands 12 from the left and 9 above the buttons, at most 372 wide and 12 clear of the right edge,
+- It stands 12 from the left and 10 above the buttons, at most 372 wide and 12 clear of the right edge,
   with corners of 28. Its text keeps 9 from top and foot, 14 from the left and 24 from the right.
 - Five rows, each at least 40 high: a sign of 34 × 20, 12 behind it a text, 15 in `ink`, its lines 1.25 of
   the size apart.

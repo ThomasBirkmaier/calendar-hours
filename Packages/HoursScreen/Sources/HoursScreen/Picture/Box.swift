@@ -1,4 +1,4 @@
-/// A rectangle of the picture, in points from the upper left corner of the screen.
+/// A rectangle of the picture, in points from the upper left corner of the safe area.
 ///
 /// The one of Foundation needs another module on a Mac than on Linux, and this package knows
 /// neither.

@@ -30,7 +30,7 @@ public struct Room: Hashable, Sendable {
     /// Creates the space.
     ///
     /// - Parameters:
-    ///   - size: The size of the screen or of the window.
+    ///   - size: The size of the safe area of the screen or of the window.
     ///   - text: How much larger than by default the device shows text.
     ///   - density: How many pixels lie side by side in one point of the screen.
     public init(size: Size, text: Double = 1, density: Double = 3) {

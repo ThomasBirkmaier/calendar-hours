@@ -77,4 +77,5 @@ stays as it is.
   heights with spring 0.57.
 - A calendar on the strip always stands in the line. If there is no place for it, it takes the first one.
 
-The same calendar touched again closes it. The list stays open meanwhile.
+The same calendar touched again closes it, and so does `Step.back`. Both lead to what was there before: to
+the list when it was open, otherwise to the line. The list stays open while a calendar is on the strip.

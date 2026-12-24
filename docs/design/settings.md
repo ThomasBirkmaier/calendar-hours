@@ -25,8 +25,9 @@ the strip with a whole year
 
 - The figure of the week gets small below its name, then it rises into the line of the name. `Heights`
   does this. Hours and target end at `Columns.hours` now, the days on site at `right`.
-- The three lines are 17: names, hours and days on site semibold in `ink`, targets in `soft`. A hairline
-  in `line` lies above each of them; that of the week comes in 0.5…1.
+- The three lines are 17: names, hours and days on site semibold in `ink`, targets in `soft`. Hours and
+  days on site of the week stay medium as they are at rest, so no weight changes on the way. A hairline in
+  `line` lies above each line; that of the week comes in 0.5…1.
 - Dates, chevrons and the difference go in 0…0.12, the line of the week in 0…0.14, all bars and the
   upright hairlines in 0…0.3, "On site" in 0…0.4.
 - The text stands where it is and does not move. Its opacity goes from 0 to 1 in 0.05…0.5, and it is cut
@@ -44,10 +45,19 @@ fade never reaches into the word that is open.
   what the space gives. The space below the last sentence stays free.
 - Word: 22 semibold in `ink`, with a hairline in `edge`, corners 8, 9 free at both sides, 3 above and 4
   below. Its box is 7 higher at top and foot and 3 wider at both sides.
-- The open word is filled in `site` with its text in `siteText`, over 0.2 s. All other words lose their
-  frame and get `soft` meanwhile.
+- The open word is filled in `site` with its text in `siteText`, over 0.2 s. The words of all other
+  sentences lose their frame and get `soft` meanwhile. A second word in the same sentence stays as it is.
 - A word whose calendar is missing has a frame of `Design.Line.plain` in `home`, and its text is `soft`.
-- Two titles are "Train or Bus", three are "Train or 2 more".
+- Two titles are "Train or Bus", three are "Train or 2 more". Two calendars are "Office and Projects",
+  three are "Office and 2 more".
+
+| Case | Word | What follows |
+| --- | --- | --- |
+| no calendar for vacation or for holidays | "no calendar" | |
+| no title | "nothing" | |
+| no holiday ticked, or a single one | "0 days", "1 day" | " from" and the calendar, as always |
+| the present target is the earliest one | "36 h" | " a week", and no "since July" |
+| no goal | "off" | nothing: " a month" goes |
 
 ## Questions
 
@@ -66,36 +76,42 @@ is open at a time. 4 stay free above the choices and 14 below.
 
 | Word | Choices | What speaks for them |
 | --- | --- | --- |
-| Office | calendars with hours, one of them, the most hours first | last week as seven bars, and its hours: "38.5 h" |
-| Vacation | calendars with full days, or "None" | "24 full days" |
-| Holidays | subscribed calendars, or "None" | "13 days, subscribed" |
+| Office | calendars with hours, any number, the most hours first | last week as seven bars, and its hours: "38.5 h" |
+| Vacation | calendars with full days, any number, or "None" | "24 full days" |
+| Holidays | subscribed calendars, any number, or "None" | "13 days, subscribed" |
 | Sick | titles of full days in the work calendar, any number | "3 days this year" |
 | Train | titles in the work calendar, any number | "92 times, from 7:36" |
 
-The bars of last week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide, 9 apart,
-2.2 high for an hour and at least 4, corners 1.6. A day without hours is a dot with a radius of 1. They
-are in `rail`, those of the chosen calendar in `site`.
+The bars of last week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
+between them, 2.2 high for an hour and at least 4, corners 1.6. A day without hours is a dot with a radius
+of 1. They are in `rail`, those of a chosen calendar in `site`.
 
 **Holidays.** The word "9 days" opens two columns with 18 between them. A cell is 48 high: a box of 22
-with corners of 6, then 9 behind it the title, 15 in `ink`, and the date below it, 13 in `soft`. An empty
-box has an outline of `Design.Line.plain` in `home`, and its title is `soft`. A ticked one is filled in
-`site` with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 15 semibold.
+with corners of 6, then 9 behind it the title, 15 in `ink`, and the date with its weekday below it, 13 in
+`soft`: "Thu 1 Jan". A hairline in `line` lies above every cell but the first two. The holidays stand in
+the order of their dates, and only those on a weekday, because no other one lowers a target. An empty box
+has an outline of `Design.Line.plain` in `home`, and its title is `soft`. A ticked one is filled in `site`
+with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 15 semibold.
 
 **Weekly target.** The word "36 h" opens the history: a row for each target, 48 high, 17.
 
 - At the left the month from which it applies, between two chevrons: "‹ Jul 2026 ›". The chevrons go no
   further than the months of the targets before and after it.
 - At the right "− 36 h +", the figure semibold and 56 wide, and a cross of 14 in `soft` that takes the
-  target away. The earliest target has no cross.
+  target away.
+- The earliest target says "At first" in place of month and chevrons and has no cross. The room of the
+  cross stays free, so the figures stand below one another.
+- A tap on "−" or "+" is 0.1 h, from 0 to 168 h.
 - Buttons are 44 × 44 with an icon of 18, a line of 1.6. One that can do nothing has 0.25 of its strength.
-- "−" and "+" that are held for 0.4 s run on, a step every 0.09 s. The setting changes once, when the
-  finger leaves.
+- "−" and "+" that are held for 0.4 s run on, a step every 0.09 s. After ten steps they go from one whole
+  hour to the next, so 4 hours take less than 2 s. The setting changes once, when the finger leaves.
 - The last row says "Add a change", 17 semibold. A new target begins with next month and the same hours.
   After a target has been taken away, this row says "Undo" for 5 s.
 
-**Goal.** One row: "Days on site", then "− 60 % +" and the switch of the system in `switchOn` and
-`switchOff`. Switched off, there is no figure, no notch and no remaining day; the figure comes back as it
-was.
+**Goal.** One row: "Days on site", then "− 60 % +" and the switch of the system with `.tint` in
+`switchOn`; the system colours it when it is off. A tap on "−" or "+" is 1 %, from 1 to 100 %, and held
+they go from one 5 % to the next after ten steps. Switched off, there is no figure, no notch and no
+remaining day; the figure comes back as it was.
 
 ## What a change does
 
@@ -109,6 +125,9 @@ was.
 - A hand on the strip goes first: the figures are right at once and the strip stays until the hand has
   left.
 - The control has the new value at once, before the strip has arrived.
+
+On this journey the figures do not follow the week under the cursor. It is one of two exceptions in
+[Architecture](../architecture.md#rules-that-keep-the-figures-true); the start is the other one.
 
 ## First run
 
