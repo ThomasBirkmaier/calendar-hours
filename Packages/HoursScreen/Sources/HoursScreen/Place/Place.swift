@@ -74,6 +74,13 @@ extension Place {
         open = open == target ? target.behind : target
     }
 
+    /// Goes to a day and opens the hours of its week.
+    mutating func openHours(of day: Day) {
+        self.day = day
+        open = .hours(.week)
+        showsDay = false
+    }
+
     /// Goes back one step.
     ///
     /// It leads from a day to what is open, from one calendar to the list of all, and at last to

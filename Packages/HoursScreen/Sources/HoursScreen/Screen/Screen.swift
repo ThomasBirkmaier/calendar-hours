@@ -77,6 +77,7 @@ public struct Screen: Hashable, Sendable {
             let isShown = place.showsDay && place.day == day
             read(day)
             place.showsDay = !isShown
+        case .hours(let day): place.openHours(of: day)
         case .move(let count): place.move(by: count, today: today)
         case .today: read(today)
         case .back: place.goBack()
