@@ -64,7 +64,9 @@ extension Spring {
             )
         case .zoom: Self(duration: Movement.zoom, bounce: Movement.zoomBounce)
         case .opening: Self(duration: Movement.opening, bounce: 0)
-        case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
+        case .share, .monthOpen, .yearOpen:
+            // The frame around a figure goes evenly from one to another one only with one spring.
+            Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
         case .hours: Self(duration: Movement.hours, bounce: 0)
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
