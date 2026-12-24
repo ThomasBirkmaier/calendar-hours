@@ -130,8 +130,14 @@ public final class HoursModel {
         refresh()
     }
 
+    /// Asks for a snapshot and takes over what has changed meanwhile without a report.
+    ///
+    /// Otherwise the moment and the reading could contradict each other for good, and a view would
+    /// show neither figures nor a cause.
     private func look(_ demand: Demand) async -> Snapshot {
-        await source.snapshot(of: demand.days, clock: moment.clock)
+        let snapshot = await source.snapshot(of: demand.days, clock: moment.clock)
+        if !Task.isCancelled, currentMoment() != moment { refresh() }
+        return snapshot
     }
 
     deinit {

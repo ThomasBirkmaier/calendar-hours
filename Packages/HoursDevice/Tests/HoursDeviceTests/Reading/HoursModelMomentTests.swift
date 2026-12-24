@@ -32,6 +32,35 @@ struct HoursModelMomentTests {
         #expect(followed.model.reading.map(followed.model.moment.confirms) == true)
     }
 
+    @Test(arguments: [(CalendarAccess.granted, CalendarAccess.denied), (.undecided, .granted)])
+    func `an access that changes without a report is known after one more look`(
+        before: CalendarAccess,
+        after: CalendarAccess,
+    ) async throws {
+        let followed = try FollowedModel()
+        await followed.source.change(access: before)
+        let reads = try await followed.untilSilence()
+        await followed.source.changeSilently(access: after)
+        followed.model.refresh()
+        #expect(try await followed.untilSilence(after: reads) == reads + 2)
+        #expect(followed.model.moment.access == after)
+        #expect(followed.model.reading.map(followed.model.moment.confirms) == true)
+    }
+
+    @Test
+    func `a model that is cancelled during a look keeps its moment`() async throws {
+        let followed = try FollowedModel()
+        let reads = try await followed.untilSilence()
+        await followed.source.hold()
+        await followed.source.changeSilently(access: .denied)
+        followed.model.refresh()
+        try await followed.source.untilRead(after: reads)
+        followed.cancel()
+        await followed.source.release()
+        await followed.untilEnd()
+        #expect(followed.model.moment.access == .granted)
+    }
+
     @Test
     func `another time zone is known while the calendars are still being read`() async throws {
         let zone = TravellingZone(.berlin)
