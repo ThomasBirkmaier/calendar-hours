@@ -72,9 +72,10 @@ so they always agree.
 
 - When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
   A day that is tapped shows its events and moves the anchor only to its week.
-- A step to another month or year leads to the week of its first Thursday. As long as the month or the
-  year is open, it stays on show there, also when this week holds today and today still lies in the
-  one before. Once it is closed, the week shows the month and the year of its own anchor.
+- A step to another month or year leads to the week of today if today lies there, otherwise to the week
+  of its first Thursday. As long as the month or the year is open, it stays on show there, also when
+  this week holds today and today still lies in the one before. Once it is closed, the week shows the
+  month and the year of its own anchor.
 - An open year stays on show in all weeks that touch it. From an open month, a tap on a week that it
   shares with another one can lead into that one.
 - A month or a year is framed as all weeks that touch it, so none of its days is missing.

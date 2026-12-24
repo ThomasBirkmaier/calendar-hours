@@ -106,4 +106,11 @@ struct OtherCalendarsLineTests {
         #expect(scenario.others(after: .tap(open)) == nil)
         #expect(scenario.others(after: .tap(open), .tap(open)) == scenario.others())
     }
+
+    @Test
+    func `[SR-a12787a3bdfc/AK-w1q6] the settings take their place`() {
+        let settings = Step.tap(.settings(nil))
+        #expect(scenario.others(after: settings) == nil)
+        #expect(scenario.others(after: settings, settings) == scenario.others())
+    }
 }

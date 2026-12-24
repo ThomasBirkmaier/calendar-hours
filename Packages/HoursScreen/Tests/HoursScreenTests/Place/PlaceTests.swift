@@ -116,10 +116,9 @@ struct PlaceTests {
             let before = place.period(unit)
             place.move(by: count, today: day)
             #expect(place.shownDay == nil && place.period(unit) == before.advanced(by: count))
+            #expect(place.day.weekday == .thursday)
             place.move(by: -count, today: day)
-            let week = Weeks.first(in: before)
-            #expect(place.period(unit) == before && Weeks.number(of: place.day) == week)
-            #expect(place.day == day || Weeks.number(of: day) != week)
+            #expect(place.period(unit) == before && place.day == day)
         }
     }
 }

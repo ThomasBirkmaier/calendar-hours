@@ -43,4 +43,12 @@ public enum Weeks {
     static func anchor(in week: Int, today: Day) -> Day {
         self.week(week).days.contains(today) ? today : thursday(of: week)
     }
+
+    /// Returns the day that stands for a period when the person goes there.
+    ///
+    /// It is today when the period holds today, otherwise the Thursday of its first week. That one
+    /// always lies in the period, also when today lies in the same week but not in the period.
+    static func entry(to period: Period, today: Day) -> Day {
+        period.days.contains(today) ? today : thursday(of: first(in: period))
+    }
 }

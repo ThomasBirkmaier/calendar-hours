@@ -36,11 +36,6 @@ struct OtherCalendarsTests {
     }
 
     @Test
-    func `the settings take their place`() {
-        #expect(scenario.others(after: .tap(.settings(nil))) == nil)
-    }
-
-    @Test
     func `an open calendar stays on show in a year without its events`() throws {
         let open = Step.tap(.other(training, .week))
         let next = Step.visit(week: Weeks.number(of: Day(14, 10, 2_027)))

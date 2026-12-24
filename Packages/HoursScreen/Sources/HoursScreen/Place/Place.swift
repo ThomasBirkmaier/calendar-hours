@@ -100,15 +100,12 @@ extension Place {
         }
     }
 
-    /// Moves by a number of the weeks, months or years that the strip frames, to the first week of
-    /// a month or a year.
+    /// Moves by a number of the weeks, months or years that the strip frames.
+    ///
+    /// It leads to the week of today or to the first week of another month or year.
     mutating func move(by count: Int, today: Day) {
         shownDay = nil
-        let next = period(unit).advanced(by: count)
-        let week = Weeks.first(in: next)
-        let anchor = Weeks.anchor(in: week, today: today)
-        // Today can lie in this week but still in the month or the year before.
-        day = next.days.contains(anchor) ? anchor : Weeks.thursday(of: week)
+        day = Weeks.entry(to: period(unit).advanced(by: count), today: today)
     }
 
     /// Lets the strip frame periods of a length and keeps open what is open, now for that length.

@@ -61,19 +61,16 @@ struct HomePagePeriodTests {
         #expect(names == ["3 – 9 Jan", "January", "2028"])
     }
 
-    @Test(arguments: [
-        (Period.Unit.month, -1, "28 Sep – 4 Oct", "October"),
-        (.year, 1, "29 Dec – 4 Jan", "January"),
-    ])
-    func `back in the month or the year of today its first week is selected as well`(
-        unit: Period.Unit,
-        away: Int,
-        week: String,
-        month: String,
-    ) {
-        #expect(
-            names(after: .tap(.hours(unit)), .move(away), .move(-away)) == [week, month, "2026"]
-        )
+    @Test
+    func `[SR-52ce13288a6a/AK-q5x7] one month forward to the month of today selects this week`() {
+        let names = names(after: visit(Day(16, 9, 2_026)), .tap(.hours(.month)), .move(1))
+        #expect(names == ["12 – 18 Oct", "October", "2026"])
+    }
+
+    @Test
+    func `[SR-52ce13288a6a/AK-vq9p] one year back to the year of today selects this week`() {
+        let names = names(after: visit(Day(13, 1, 2_027)), .tap(.hours(.year)), .move(-1))
+        #expect(names == ["12 – 18 Oct", "October", "2026"])
     }
 
     @Test
@@ -96,11 +93,20 @@ struct HomePagePeriodTests {
     }
 
     @Test
-    mutating func `an open month stays as well, until its hours close`() {
+    mutating func `[SR-61dedd443d7a/AK-vcpf] an open year stays in the week of today`() {
+        scenario.today = Day(30, 12, 2_026)
+        let week = visit(scenario.today)
+        let names = names(after: visit(Day(13, 1, 2_027)), .tap(.hours(.year)), week)
+        #expect(names == ["28 Dec – 3 Jan", "January", "2027"])
+    }
+
+    @Test
+    mutating func `[SR-61dedd443d7a/AK-xkqx] the next month is on show in a week it shares`() {
         scenario.today = Day(30, 11, 2_026)
-        let steps = [Step.tap(.hours(.month)), .move(1)]
-        #expect(names(after: steps[0], steps[1]) == ["30 Nov – 6 Dec", "December", "2026"])
-        #expect(names(after: steps[0], steps[1], .back) == ["30 Nov – 6 Dec", "November", "2026"])
+        let open = Step.tap(.hours(.month))
+        #expect(names(after: open, .move(1)) == ["30 Nov – 6 Dec", "December", "2026"])
+        // Once its hours are closed, the week shows the month of today.
+        #expect(names(after: open, .move(1), .back) == ["30 Nov – 6 Dec", "November", "2026"])
     }
 
     @Test

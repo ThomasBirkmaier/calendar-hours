@@ -20,14 +20,14 @@ struct PeriodPartListTests {
     }
 
     @Test
-    func `the parts of a year are its months, and each leads to its first week`() {
+    func `the parts of a year are its months, and each leads to its first week or to today`() {
         let months = scenario.parts(of: .hours(.year), at: Day(9, 2, 2_026))
         #expect(months.map(\.name.title) == Wording.Dates.months)
         #expect(months.map(\.isSelected) == (1...12).map { $0 == 2 })
         #expect(months.map(\.isCurrent) == (1...12).map { $0 == 10 })
         let days = [Day(1, 1, 2_026), Day(9, 2, 2_026), Day(5, 3, 2_026), Day(2, 4, 2_026)]
         #expect(months.prefix(4).map(\.step) == days.map { .visit(week: Weeks.number(of: $0)) })
-        #expect(months[9].step == .visit(week: Weeks.number(of: Day(1, 10, 2_026))))
+        #expect(months[9].step == .visit(week: Weeks.number(of: scenario.today)))
     }
 
     @Test

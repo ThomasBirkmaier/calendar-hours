@@ -44,4 +44,18 @@ struct WeeksTests {
             #expect(Weeks.thursday(of: Weeks.first(in: period)) == thursday)
         }
     }
+
+    @Test(arguments: units)
+    func `the way to a period leads to today, or to its first Thursday when today lies before it`(
+        unit: Period.Unit
+    ) {
+        for month in Month(1, of: 2_026)...Month(12, of: 2_036) {
+            let period = Period(unit, containing: month.first)
+            let last = period.days.upperBound
+            #expect(Weeks.entry(to: period, today: last) == last)
+            let eve = period.days.lowerBound.advanced(by: -1)
+            let thursday = Weeks.thursday(of: Weeks.first(in: period))
+            #expect(Weeks.entry(to: period, today: eve) == thursday)
+        }
+    }
 }
