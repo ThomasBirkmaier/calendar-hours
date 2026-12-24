@@ -1,0 +1,17 @@
+# Glossar
+
+Diese Begriffe haben in den Anforderungen unter `spec/` genau eine Bedeutung.
+
+| Begriff | Bedeutung |
+| --- | --- |
+| Anwesenheitstag | Ein erfasster Tag, der für die Anwesenheitsquote als vor Ort zählt. Die Anforderungen legen fest, welche Tage das sind. |
+| Arbeitstermin | Ein Termin im Kalender „Arbeit“, der weder ein Ganztagestermin noch ein Pendeltermin ist. |
+| Erfasster Tag | Ein Tag von Montag bis Freitag, an dem ein Arbeitstermin oder ein Pendeltermin beginnt oder der ein freier Tag ist. |
+| Freier Tag | Ein Tag von Montag bis Freitag, an dem wegen Urlaub oder eines arbeitsfreien Feiertags nicht gearbeitet werden muss. |
+| Gerätekalender | Die Kalender, die auf dem iPhone oder Mac in der App „Kalender“ eingerichtet sind, mit dem Stand, der auf dem Gerät angekommen ist. |
+| Ist-Stunden | Die Zeit innerhalb eines Zeitraums, die mit mindestens einem Arbeitstermin belegt ist, ob vergangen oder künftig. |
+| Pendeltermin | Ein Termin im Kalender „Arbeit“ für den Weg zur Arbeit oder von der Arbeit. |
+| Soll | Die Stunden, die in einem Zeitraum zu arbeiten sind. Jeder Tag von Montag bis Freitag trägt ein Fünftel des Wochensolls seiner Woche bei; freie Tage senken das Soll. |
+| Stundenbilanz | Die Ist-Stunden und das Soll eines Zeitraums nebeneinander. |
+| Woche | Montag 00:00 Uhr bis Sonntag 24:00 Uhr. |
+| Wochensoll | Die Stunden, die der Nutzer als Arbeitszeit einer Woche ohne freie Tage festlegt. |
