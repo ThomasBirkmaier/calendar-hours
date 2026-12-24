@@ -22,6 +22,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Medium widget | The widget in the medium of the sizes that the operating system offers. |
 | Non-working holiday | A holiday whose title the user has selected as non-working. |
 | On-site goal | The attendance rate that the user wants to reach in every month, in whole percent. |
+| Open a number | Let the app show in place what the number is made of: the actual hours and the target hours of a week open its days, those of a month or a year its weeks, an attendance rate its days, the remaining on-site days the weekdays of the month, and the calendar hours of an other calendar its events. A number stays open until the user closes it or opens another one. |
 | Open day | A weekday from today on that is not a recorded day. |
 | Other calendar | A calendar in the device calendar without a calendar role. |
 | Recorded day | A weekday on which a work event or a commute event starts or that is a day off. |

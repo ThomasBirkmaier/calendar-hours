@@ -5,7 +5,16 @@ status: draft
 title: Hour totals of other calendars
 ---
 
-1. For which calendars does the app show a total? Assumed: For each one except the work calendar, the vacation calendar and the holiday calendars that has at least one timed event in the selected period.
-2. Does time count twice where two events of the same calendar overlap? Assumed: No, it counts once.
-3. Does the app also show the total commute time? Assumed: No.
-4. Does the widget show these totals? Assumed: No.
+Decided:
+
+- The app names the other calendars in one line, the ones with the most calendar hours in the year first, so that each keeps its place from week to week.
+- If they do not all fit into the line, the app shows as many as fit and says how many more there are. One tap shows all of them with their calendar hours.
+- The line stands for the selected week or, while the hours of a month or a year are open, for this month or this year. It makes room while the hours of a week or an attendance rate are open.
+
+Open:
+
+1. Which calendars does the app name? Assumed: Each one except the work calendar, the vacation calendar and the holiday calendars that has at least one timed event in the selected week or the selected year. Without a timed event in the period it stands there without calendar hours.
+2. Which year decides about the order? Assumed: The selected one, not the current one, because the calendars of an earlier year can be others.
+3. Does time count twice where two events of the same calendar overlap? Assumed: No, it counts once.
+4. Does the app also show the total commute time? Assumed: No.
+5. Does the widget show these totals? Assumed: No.
