@@ -4,6 +4,7 @@ extension Room {
         let month = daysTop + daysHeight + Design.Open.daysFoot
         let foot = month + periodRow + periodRow
         return Heights(
+            headline: rest.headline,
             figure: figure,
             figureSize: Design.Open.figure * text,
             line: rest.line,

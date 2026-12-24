@@ -57,6 +57,38 @@ extension Design {
         static let days = 7
     }
 
+    /// The heights while the days on site are open.
+    enum Days {
+        /// From the foot of the row of the year to the strip, which takes the space of the other
+        /// calendars.
+        static let stripHead = 6.0
+    }
+
+    /// The heights while the settings are open.
+    ///
+    /// Week, month and year are three plain lines that stand on the strip.
+    enum Settings {
+        static let row = 27.0...31
+        /// The size of the text in these lines, and how far its foot lies below their middle.
+        static let text = 17.0
+        static let textFoot = 6.0
+        /// From the line of the week to the foot of its row.
+        static let weekFoot = 3.0
+        /// Where there is space, the strip has this height, and where it gets tight at least that.
+        static let strip = 110.0...136
+        static let leastStrip = 80.0
+        /// What stands above the three lines: the sentences, the links below them and the space
+        /// between all this and the first line.
+        static let sentences = 7.0
+        static let sentence = 42.0
+        static let links = 80.0
+        static let rowsHead = 8.0
+        /// The figure of the week first gets small below its label and only then comes up into the
+        /// same line, each in this part of the way.
+        static let shrinks = 0.12...0.72
+        static let rises = 0.45...0.95
+    }
+
     /// How the days come loose while the week opens, in parts of the way.
     enum Opening {
         /// Until here the rows go down with the finger; in the rest the days only spread.

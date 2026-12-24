@@ -57,6 +57,8 @@ public struct Room: Hashable, Sendable {
     public func heights(_ pose: Pose) -> Heights {
         let part = pose.opening.part(of: 0...Design.Opening.falling)
         return rest.mixed(with: open, part, figure: part.eased)
+            .withStrip(at: days, pose.share.clamped(to: 0...1))
+            .mixed(withSettings: settings, pose.settings.clamped(to: 0...1))
     }
 
     /// Returns where the strip lies at one moment.
@@ -70,7 +72,7 @@ extension Heights {
     /// Creates the heights with nothing open, with a part of the space left over above each.
     init(above strip: Double, figure size: Double, text: Double, air: Double) {
         typealias Rest = Design.Rest
-        let headline = Rest.headline * text + air * Rest.air.headline
+        headline = Rest.headline * text + air * Rest.air.headline
         let head = headline + Rest.figureHead * text + air * Rest.air.figure
         figureSize = size
         figure = head + size * Rest.digit

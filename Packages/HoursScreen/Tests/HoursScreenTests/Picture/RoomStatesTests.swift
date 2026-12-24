@@ -1,0 +1,91 @@
+import Testing
+
+@testable import HoursScreen
+
+/// The heights with the days on site or the settings open.
+struct RoomStatesTests {
+    private static let sizes = [
+        Size(width: 390, height: 640), Size(width: 440, height: 620),
+        Size(width: 440, height: 700), Size(width: 402, height: 780),
+        Size(width: 440, height: 860), Size(width: 900, height: 1_600),
+    ]
+
+    @Test(arguments: sizes)
+    func `the days on site take the space of the other calendars for the strip`(size: Size) {
+        let room = Room(size: size)
+        let open = room.heights(Pose(share: 1))
+        #expect(open.strip == room.rest.others + 6)
+        #expect(room.strip(Pose(share: 1)).height > room.strip(Pose()).height)
+        let rows = [open.headline, open.figure, open.line, open.month, open.row, open.others]
+        let rest = room.rest
+        #expect(rows == [rest.headline, rest.figure, rest.line, rest.month, rest.row, rest.others])
+    }
+
+    @Test
+    func `a swing beyond the days on site does not move the strip`() {
+        let room = Room(size: Self.sizes[4])
+        #expect(room.heights(Pose(share: 1.1)) == room.heights(Pose(share: 1)))
+        #expect(room.heights(Pose(share: -0.1)) == room.rest)
+    }
+
+    @Test(arguments: [
+        (Size(width: 390, height: 640), 451.0), (Size(width: 440, height: 700), 469.5),
+    ])
+    func `in the settings week, month and year are three lines that stand on the strip`(
+        size: Size,
+        strip: Double,
+    ) {
+        let room = Room(size: size)
+        let open = room.heights(Pose(settings: 1))
+        #expect(abs(open.strip - strip) < 0.1 && open.others == open.strip)
+        #expect(open.month + 2 * open.row == open.strip && open.row == open.row.rounded())
+        // The label of the week and its figure stand in one line of text.
+        #expect(abs(open.headline - open.figure) < 1e-6 && open.figureSize == 17)
+        #expect(open.headline > open.month - open.row && open.headline < open.month)
+        #expect(open.line > open.headline && open.line < open.month)
+    }
+
+    @Test(arguments: sizes)
+    func `the sentences of the settings fit above the lines`(size: Size) {
+        let open = Room(size: size).heights(Pose(settings: 1))
+        let lines = open.month - open.row
+        // Where it gets tight, first the strip gives way and then the lines of the text.
+        #expect(lines >= 7 * 37 + 80 + 8)
+        #expect(Room(size: size).strip(Pose(settings: 1)).height >= 80)
+        #expect(lines >= 7 * 42 + 80 + 8 || Room(size: size).base - open.strip == 80)
+    }
+
+    @Test
+    func `the lines of the settings grow with the text`() {
+        let size = Size(width: 900, height: 1_600)
+        let (plain, large) = (Room(size: size), Room(size: size, text: 2))
+        #expect(plain.settings.row == 31 && large.settings.row == 62)
+        #expect(large.settings.figureSize == 34)
+    }
+
+    @Test
+    func `the figure first gets small below its label and only then comes up beside it`() {
+        let room = Room(size: Self.sizes[4])
+        let ways = [0.0, 0.12, 0.45, 0.72, 0.95, 1].map { room.heights(Pose(settings: $0)) }
+        let rest = room.rest
+        #expect(ways[0] == rest && ways[1].figureSize == rest.figureSize)
+        #expect(ways[3].figureSize == 17 && ways[2].figureSize > 17)
+        let below = ways.map { $0.figure - $0.headline }
+        #expect(below[1] == below[0] && abs(below[2] - below[0]) < 1e-6)
+        #expect(below[3] < below[2] && below[3] > 0 && abs(below[4]) < 1e-6)
+    }
+
+    @Test(arguments: sizes)
+    func `nothing leaps on the way to any state`(size: Size) {
+        let room = Room(size: size)
+        for part in [Pose.Part.opening, .share, .settings] {
+            let ways = stride(from: 0.0, through: 1, by: 0.01)
+                .map { room.heights(Pose().with(part, $0)) }
+            for (one, next) in zip(ways, ways.dropFirst()) {
+                #expect(abs(one.strip - next.strip) < 10 && abs(one.month - next.month) < 15)
+                #expect(abs(one.figure - next.figure) < 30)
+                #expect(next.month + 2 * next.row <= next.strip + 1e-6)
+            }
+        }
+    }
+}
