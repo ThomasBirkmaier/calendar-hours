@@ -27,4 +27,4 @@ based-on:
   - { id: e54624a4-52fa-4db1-97df-2ccdc3026727, version: n2:e41d8bd42fe6f61a, title: How working hours are counted }
 ---
 
-The system shall show the actual hours, the target hours, the target hours up to today and the calendar hours of a week, a month or a year rounded to 0.1 h, with 0.05 h rounded up, and a whole number of hours without a decimal place.
+The system shall show the actual hours, the target hours, the target hours up to today and the calendar hours of a week, a month or a year rounded to 0.1 h, with 0.05 h rounded up, and a whole number of hours without a decimal place. Where a year shows the hours of its months side by side, [Show the parts of month and year](reqseq:470e716a-a683-4815-bd9f-1f80bd1043c4?version=n2:9277c50269802b34) applies.

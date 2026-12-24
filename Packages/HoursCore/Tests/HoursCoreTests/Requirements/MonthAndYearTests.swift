@@ -59,16 +59,18 @@ struct MonthAndYearTests {
     }
 
     @Test
-    mutating func `[SR-1f80bd1043c4/AK-jp18] a year has the hours of its months`() throws {
+    mutating func `[SR-1f80bd1043c4/AK-s0mk] a year has the whole hours of its months`() throws {
         for day in Month.february2027.days.prefix(15) {
             scenario.add("Project", on: day, at(8)..<at(18))
         }
-        scenario.add("Project", on: Month.march2027.first, 0..<at(22, 15))
+        scenario.add("Project", on: Month.march2027.first, 0..<at(22, 30))
         let months = try [Month.february2027, .march2027]
             .map { month in
-                try scenario.shows(.month, of: month.first).actual
+                let period = Period(.month, containing: month.first)
+                let summary = scenario.evaluation(of: period.days).summary(of: period)
+                return HoursFormat.english.wholeHours(try #require(summary?.actual))
             }
-        #expect(months == ["150", "22.3"])
+        #expect(months == ["150", "23"])
     }
 
     @Test(arguments: [Period.Unit.month, .year])

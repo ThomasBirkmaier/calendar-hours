@@ -59,6 +59,14 @@ struct RoundingTests {
         #expect(HoursFormat.english.hours(.seconds(seconds)) == text)
     }
 
+    @Test(arguments: [(1_799, "0"), (1_800, "1"), (4_212_000, "1,170")])
+    func `half an hour goes up where hours are whole`(
+        seconds: Int,
+        text: String,
+    ) {
+        #expect(HoursFormat.english.wholeHours(.seconds(seconds)) == text)
+    }
+
     @Test(arguments: [("de_DE", 81_000, "22,5"), ("en_US", 6_120_000, "1,700")])
     func `[SR-475354f2ee89/AK-ztkf] [SR-475354f2ee89/AK-x64k] the region decides on the signs`(
         region: String,

@@ -10,6 +10,8 @@ public struct HoursFormat: Sendable {
     private static let halfHundredth: Int64 = 18
     private static let hundredthsInHour = 100.0
     private static let placesOfHundredths = 0...2
+    private static let secondsInHour: Int64 = 3_600
+    private static let halfHour: Int64 = 1_800
 
     private let locale: Locale
 
@@ -41,6 +43,14 @@ public struct HoursFormat: Sendable {
         let seconds = duration.components.seconds + Self.halfHundredth
         return (Double(seconds / Self.secondsInHundredth) / Self.hundredthsInHour)
             .formatted(style(Self.placesOfHundredths))
+    }
+
+    /// Returns whole hours without the unit, for the months of a year side by side.
+    ///
+    /// Half an hour is rounded up.
+    public func wholeHours(_ duration: Duration) -> String {
+        ((duration.components.seconds + Self.halfHour) / Self.secondsInHour)
+            .formatted(.number.locale(locale))
     }
 
     /// Returns a rate in whole percent, without the unit.
