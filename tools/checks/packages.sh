@@ -33,7 +33,7 @@ check_unused_code() {
   log="$(mktemp)"
   rm -rf "$1/.build/analyze"
   swift build --package-path "$1" --scratch-path "$1/.build/analyze" --build-tests --verbose \
-    >"${log}" 2>&1 || { grep -E 'error|warning' "${log}" >&2; fail "$1 does not build"; }
+    >"${log}" 2>&1 || { grep -E '(error|warning): ' "${log}" >&2; fail "$1 does not build"; }
   swiftlint analyze --strict --quiet --config .swiftlint.yml --compiler-log-path "${log}" "$1"
 }
 
