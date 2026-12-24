@@ -48,8 +48,10 @@ check_tests() {
   done
 }
 
+# Tests that run at the same time lose counts, so here they run one after the other.
 check_coverage() {
   local report
+  swift test --quiet --disable-xctest --no-parallel --package-path "$1" --enable-code-coverage
   report="$(swift test --package-path "$1" --show-codecov-path)"
   node "${TOOLS_DIR}/coverage.js" "${report}" "$1/Sources/"
 }
