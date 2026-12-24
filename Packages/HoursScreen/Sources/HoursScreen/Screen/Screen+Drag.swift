@@ -40,8 +40,14 @@ extension Screen {
             grip = Grip(axis: axis, from: pose.opening, rest: 0)
         case .across:
             offset = nil
-            // During a long way a swipe starts where the strip is, not where it was going.
-            if abs(Pose(at: place).week - pose.week) >= 1 { read(day(at: moment)) }
+            // During a long way a swipe starts where the strip is, not where it was going. A short
+            // one may be left over from the swipes before, and each of them counts.
+            let seen = period(place.unit, at: moment)
+            let goal = place.period(place.unit)
+            let near = -Design.Touch.near...Design.Touch.near
+            if !near.contains(where: { seen.advanced(by: $0) == goal }) {
+                read(day(at: moment))
+            }
             let from = Pose(at: place).week
             grip = Grip(axis: axis, from: from, rest: pose.week - from)
         }

@@ -9,6 +9,8 @@ extension Design {
         static let swipe = 0.4
         /// After this part of the way, a pull opens or closes the week.
         static let pull = 0.33
+        /// So many periods away from its goal, a strip that runs has only a short way left.
+        static let near = 2
         /// How much further than one week a swipe can pull the strip, in weeks.
         static let give = 0.25
         /// The most speed that a swipe hands over, in weeks per second.

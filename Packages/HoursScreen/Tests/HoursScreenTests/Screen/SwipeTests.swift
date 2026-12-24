@@ -81,14 +81,30 @@ struct SwipeTests {
         #expect(screen.rests(soonAfter: touch + 0.05))
     }
 
-    @Test
-    func `quick swipes one after the other each count`() {
+    @Test(arguments: units, [0.12, 0.15, 0.2, 0.3])
+    func `quick swipes one after the other each count`(unit: Period.Unit, pause: Double) {
         var screen = Screen.on()
-        let first = Weeks.number(of: screen.today)
+        if unit != .week { screen.take(.tap(.hours(unit)), at: start - 9) }
+        let first = screen.place.period(unit)
         for count in 1...8 {
-            let moment = start + 0.2 * Double(count)
-            screen.drag(along: .across, by: -40, speed: -600, at: moment)
-            #expect(Weeks.number(of: screen.place.day) == first + count)
+            let moment = start + pause * Double(count)
+            screen.drag(along: .across, by: -24, speed: -600, at: moment)
+            #expect(screen.place.period(unit) == first.advanced(by: count))
         }
+    }
+
+    @Test(arguments: units, [0.02, 0.1, 0.2])
+    func `a finger that the system takes away leaves the swipe before it`(
+        unit: Period.Unit,
+        after: Double,
+    ) {
+        var screen = Screen.on()
+        if unit != .week { screen.take(.tap(.hours(unit)), at: start - 9) }
+        screen.drag(along: .across, by: -80, speed: -1_000)
+        let place = screen.place
+        let touch = start + 0.1 + after
+        screen.drag(.begins(.across), at: touch)
+        screen.drag(.lost, at: touch)
+        #expect(screen.place == place && screen.rests(soonAfter: touch))
     }
 }
