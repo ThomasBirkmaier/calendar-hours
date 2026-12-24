@@ -1,7 +1,8 @@
 import Foundation
 import HoursCore
-import HoursDevice
 import Testing
+
+@testable import HoursDevice
 
 @MainActor
 @Suite("Settings on several devices", .timeLimit(.minutes(1)))
@@ -69,6 +70,21 @@ struct SeveralDevicesTests {
         computer.replace(phone)
         try onPhone.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: .now) }
         #expect(onPhone.document.weeklyTargets.byStartMonth == [.april2027: .seconds(115_200)])
+    }
+
+    @Test
+    func `the widget uses what has arrived while the app was closed, and writes nothing`() throws {
+        let device = FakeStorage()
+        let closed = SettingsStore(device: device, account: FakeStorage())
+        try closed.change { try $0.setTarget(.seconds(144_000), from: .april2027, at: .now) }
+        let later = Date.now + 1
+        try onPhone.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: later) }
+        phone.replace(computer)
+
+        let settings = SettingsDocument(device: device, account: computer)
+        #expect(settings.weeklyTargets.byStartMonth == [.april2027: .seconds(115_200)])
+        #expect(device.writes == 1)
+        #expect(computer.writes == 0)
     }
 
     @Test

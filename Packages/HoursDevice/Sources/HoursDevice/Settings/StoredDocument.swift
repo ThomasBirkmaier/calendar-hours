@@ -47,10 +47,22 @@ extension KeyValueStorage {
 }
 
 extension SettingsDocument {
+    /// Reads the settings that a device uses, without a change to one of the places.
+    ///
+    /// The widget reads them this way. While the app is closed, nothing takes over what arrives
+    /// from the other devices, so the place on this device alone can hold old settings.
+    ///
+    /// - Parameters:
+    ///   - device: The place on this device.
+    ///   - account: The place that carries the settings to the other devices.
+    public init(device: some KeyValueStorage, account: some KeyValueStorage) {
+        self = Self(in: device).merged(with: Self(in: account))
+    }
+
     /// Reads the settings that a place holds, without a change to the place.
     ///
     /// Without readable settings the document holds no choice.
-    public init(in storage: some KeyValueStorage) {
+    init(in storage: some KeyValueStorage) {
         if case .settings(let settings) = storage.storedDocument {
             self = settings
         } else {

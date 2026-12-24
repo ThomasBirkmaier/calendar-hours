@@ -1,7 +1,8 @@
 import Foundation
 import HoursCore
-import HoursDevice
 import Testing
+
+@testable import HoursDevice
 
 @MainActor
 @Suite("Settings that are not readable")

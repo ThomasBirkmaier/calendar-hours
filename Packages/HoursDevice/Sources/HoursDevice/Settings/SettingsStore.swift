@@ -21,7 +21,7 @@ public final class SettingsStore {
     /// Creates the store with the settings that this device holds.
     ///
     /// - Parameters:
-    ///   - device: The place on this device, which the widget reads as well.
+    ///   - device: The place on this device.
     ///   - account: The place that carries the settings to the other devices.
     public init(device: any KeyValueStorage, account: any SharedStorage) {
         self.device = device
@@ -37,7 +37,7 @@ public final class SettingsStore {
     /// - Parameter edit: Makes the changes. When it throws, the settings stay as they are.
     /// - Throws: The error of `edit`, or `EncodingError` when the settings cannot be written.
     public func change(_ edit: (inout SettingsDocument) throws -> Void) throws {
-        var settings = document.merged(with: .init(in: device)).merged(with: .init(in: account))
+        var settings = document.merged(with: SettingsDocument(device: device, account: account))
         try edit(&settings)
         // Until here, `edit` can have changed the settings itself, and others can have arrived.
         let kept = SettingsDocument(in: device)
