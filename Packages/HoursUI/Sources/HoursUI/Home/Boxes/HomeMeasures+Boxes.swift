@@ -1,6 +1,15 @@
+import CoreGraphics
 import HoursScreen
 
 extension HomeMeasures {
+    /// The box in which a finger opens or closes a figure.
+    struct FigureBox: Identifiable {
+        /// What a tap does.
+        let id: Step
+        /// Where it lies.
+        let box: CGRect
+    }
+
     /// The upper edge of the boxes of the week.
     private static let head = 6.0
     /// How far the boxes of the week reach below the foot of the figure while its days are open,
@@ -43,7 +52,8 @@ extension HomeMeasures {
             box: box(from: Self.side, to: middle, top: top, foot: foot),
         )
         let second = rate.map { rate in
-            FigureBox(id: rate.step, box: box(from: middle, to: end, top: top, foot: foot))
+            let box = box(from: first.box.maxX, to: end, top: top, foot: foot)
+            return FigureBox(id: rate.step, box: box)
         }
         return [first, second].compactMap(\.self)
     }

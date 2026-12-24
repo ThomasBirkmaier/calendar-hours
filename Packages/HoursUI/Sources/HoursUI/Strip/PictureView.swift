@@ -8,8 +8,6 @@ struct PictureView: View {
     let session: Session
     /// Does what a tap asks for.
     let take: (Tap) -> Void
-    @Environment(\.colorScheme)
-    private var scheme
     @Environment(\.colorSchemeContrast)
     private var contrast
     @Environment(\.accessibilityReduceTransparency)
