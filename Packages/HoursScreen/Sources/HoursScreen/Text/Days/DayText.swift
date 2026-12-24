@@ -11,16 +11,13 @@ struct DayText {
     let dayOff: DayOffText?
     /// What stands for a day without a reason to be off and without an event.
     let noEvents: String?
-    /// The work events and commutes from morning to evening.
-    let events: [EventText]
 
     /// Creates the text for a day.
-    init(_ record: DayRecord, _ facts: Facts, _ formats: Formats) {
+    init(_ record: DayRecord, _ facts: Facts) {
         let isCertain = facts.cause == nil
         let reason = isCertain ? record.dayOff : nil
         kind = isCertain ? WeekColumn.Kind(record, today: facts.moment.today) : nil
         dayOff = reason.map(DayOffText.init)
         noEvents = reason == nil && record.events.isEmpty ? Wording.Days.noWork : nil
-        events = record.events.map { EventText($0, on: record.day, facts.moment.clock, formats) }
     }
 }

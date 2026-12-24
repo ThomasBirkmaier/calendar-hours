@@ -26,14 +26,14 @@ public struct DayRow: Hashable, Sendable {
     public let step: Step
 
     private init(_ record: DayRecord, _ facts: Facts, _ formats: Formats) {
-        let day = DayText(record, facts, formats)
+        let day = DayText(record, facts)
         let worked = formats.hours.hoursOfDay(record.actual)
         weekday = record.day.weekday.shortName
         letter = String(weekday.prefix(1))
         number = formats.dates.number(record.day.numberInMonth)
         isToday = record.day == facts.moment.today
         isEmpty = record.actual == .zero
-        hours = isEmpty ? Wording.Days.noHours : worked
+        hours = isEmpty ? Wording.Days.noFigure : worked
         kind = day.kind.flatMap { [.onSite, .home].contains($0) ? $0.name : nil }
         dayOff = day.dayOff
         noEvents = day.noEvents
@@ -41,9 +41,10 @@ public struct DayRow: Hashable, Sendable {
             isEmpty ? nil : formats.spoken(hours: worked), kind?.lowercased(), dayOff?.spoken,
             noEvents?.lowercased(),
         ]
+        let events = EventText.all(on: record, facts.moment.clock, formats).map(\.spoken)
         spoken = Wording.sentence(
             formats.dates.spokenWithWeekday(record.day),
-            statements.compactMap(\.self) + day.events.map(\.spoken),
+            statements.compactMap(\.self) + events,
         )
         step = .day(record.day)
     }

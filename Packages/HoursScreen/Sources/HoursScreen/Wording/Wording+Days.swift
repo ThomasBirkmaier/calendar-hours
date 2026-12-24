@@ -5,16 +5,26 @@ extension Wording {
     enum Days {
         static let home = "Home"
         static let off = "Off"
-        /// A weekday from today on that nothing is planned for.
+        /// Stands for “On site” in a narrow row.
+        static let shortOnSite = "Site"
+        /// Stands for a weekday from today on that is not recorded.
         static let open = "Open"
-        /// A weekday that has passed.
+        /// Stands for a weekday that has passed without a record.
         static let notRecorded = "Not recorded"
         static let commute = "Commute"
-        /// Stands where a day or a month has no hours.
-        static let noHours = "–"
+        /// Stands where a day or a part of a period has no hours or no attendance rate.
+        static let noFigure = "–"
         static let noWork = "No work, no commute"
         /// Stands for an event that the calendar holds without a title.
         static let noTitle = "No title"
+        /// Stands for a period without a recorded day.
+        static let noDays = "No days yet"
+
+        /// Returns how many days there are of a kind, such as “2 home”.
+        static func count(_ number: String, _ kind: String) -> String {
+            "\(number) \(kind.lowercased())"
+        }
+        static func split(_ parts: [String]) -> String { parts.joined(separator: ", ") }
 
         static func date(_ weekday: String, _ date: String) -> String { "\(weekday) \(date)" }
         static func spokenDate(_ weekday: String, _ date: String) -> String {

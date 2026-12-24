@@ -48,10 +48,31 @@ public struct PeriodPart: Hashable, Sendable {
                     let hours = days.map(\.actual).reduce(.zero, +)
                     let text = write(hours)
                     let figure = SpokenText(
-                        text: hours == .zero ? Wording.Days.noHours : text,
+                        text: hours == .zero ? Wording.Days.noFigure : text,
                         spoken: Wording.Hours.spokenActual(formats.spoken(hours: text)),
                     )
                     return Self(part, figure, at: day, facts, formats)
+                }
+            }
+    }
+
+    /// Returns the attendance rates of the months of a year, without the sign behind the number.
+    static func rates(
+        of year: Period,
+        at day: Day,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) -> Slot<[Self]> {
+        facts.certainRecords(of: year.days)
+            .map { _ in
+                year.parts.map { month in
+                    let rate = facts.summary(of: month).content?.attendance
+                    let text = rate.map(formats.hours.percent)
+                    let figure = SpokenText(
+                        text: text ?? Wording.Days.noFigure,
+                        spoken: text.map(Wording.Share.spoken) ?? Wording.Share.spokenNothing,
+                    )
+                    return Self(month, figure, at: day, facts, formats)
                 }
             }
     }

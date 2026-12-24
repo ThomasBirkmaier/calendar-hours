@@ -28,6 +28,11 @@ public struct EventText: Hashable, Sendable {
         spoken = kind == nil ? words : Wording.Days.spokenCommute(words)
     }
 
+    /// Returns the texts for the work events and commutes of a day, from morning to evening.
+    static func all(on record: DayRecord, _ clock: DayClock, _ formats: Formats) -> [Self] {
+        record.events.map { Self($0, on: record.day, clock, formats) }
+    }
+
     /// Returns a time of day, which names its own day when that is not the one on show.
     ///
     /// The midnight at the end of a day still belongs to it.

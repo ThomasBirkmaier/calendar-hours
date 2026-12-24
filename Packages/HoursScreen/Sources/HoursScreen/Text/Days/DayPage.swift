@@ -13,11 +13,11 @@ public struct DayPage: Hashable, Sendable {
 
     /// Creates the page of a day.
     public init(of day: Day, _ facts: Facts, _ formats: Formats) {
-        let days = facts.records(of: day...day)
-            .map { records in records.map { DayText($0, facts, formats) } }
+        let record = facts.records(of: day...day).flatMap { Slot($0.first, withheldBy: nil) }
+        let text = record.map { DayText($0, facts) }.content
         name = formats.dates.spokenWithWeekday(day)
-        dayOff = days.content?.first?.dayOff
-        events = days.map { $0.flatMap(\.events) }
-        noEvents = days.content?.first?.noEvents
+        dayOff = text?.dayOff
+        events = record.map { EventText.all(on: $0, facts.moment.clock, formats) }
+        noEvents = text?.noEvents
     }
 }

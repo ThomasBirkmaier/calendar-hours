@@ -38,6 +38,26 @@ extension Scenario {
         }
     }
 
+    /// Returns the days behind an open attendance rate or behind the remaining on-site days, by
+    /// default at today.
+    func attendance(of open: Place.Open, at day: Day? = nil) -> [AttendanceDay] {
+        if case .attendance(let days, _) = breakdown(of: open, at: day) {
+            days.content ?? []
+        } else {
+            []
+        }
+    }
+
+    /// Returns the rates of the months behind the open attendance rate of a period of a length
+    /// around today.
+    func rates(of unit: Period.Unit) -> Slot<[PeriodPart]> {
+        if case .attendance(_, let months) = breakdown(of: .attendance(unit)) {
+            months
+        } else {
+            .waiting
+        }
+    }
+
     /// Returns the page of a day.
     func page(of day: Day, region: String = "en_GB") -> DayPage {
         DayPage(of: day, facts, Formats(locale: Locale(identifier: region)))
