@@ -3,28 +3,37 @@ public import HoursCore
 
 /// The whole state of the screen: where the person is and what is on its way there.
 ///
-/// It changes only through steps. What is seen at a moment is `pose(at:)`, and which
+/// It changes only through steps and touches. What is seen at a moment is `pose(at:)`, and which
 /// day the figures tell of is `day(at:)`.
 public struct Screen: Hashable, Sendable {
     /// Where the person is, or where the picture goes to.
     public internal(set) var place: Place
     /// The day of today, which changes at midnight.
     public var today: Day
+    /// The space, which changes with the window and with the size of the text.
+    public var room: Room
     /// Whether the person wants less motion, so that everything is where it belongs at once.
     public var reducesMotion = false
+    /// The number of days with a row in the open week, more than five with work at the weekend.
+    public var dayRows = Design.Open.workingDays
 
     var motion: Motion
+    /// The offset that the scroll view of the strip reported last, while it moves the strip.
+    var offset: Double?
+    /// Whether the last touch on the strip stopped it, so that it is no tap.
+    var isCaught = false
 
-    /// When everything has come to rest.
+    /// When everything has come to rest, unless a finger holds something.
     public var restsFrom: Date { motion.restsFrom }
 
     /// The weeks that the strip shows while it frames a year.
     var weeksOfYear: ClosedRange<Int> { Weeks.touching(place.period(.year)) }
 
     /// Creates the screen at rest in the week of today.
-    public init(today: Day) {
+    public init(today: Day, room: Room) {
         place = Place(today: today)
         self.today = today
+        self.room = room
         motion = Motion(at: Pose(at: place))
     }
 
@@ -42,7 +51,7 @@ public struct Screen: Hashable, Sendable {
         Period(unit, containing: day(at: moment))
     }
 
-    /// Does what the person asks for.
+    /// Does what the person asks for and takes the strip out of the hand that holds it.
     public mutating func take(_ step: Step, at moment: Date) {
         switch step {
         case .tap(let target): place.tap(target)
@@ -55,6 +64,7 @@ public struct Screen: Hashable, Sendable {
         case .today: read(today)
         case .back: place.goBack()
         }
+        offset = nil
         settle(at: moment)
     }
 
@@ -66,6 +76,7 @@ public struct Screen: Hashable, Sendable {
         self.today = today
         place = Place(today: today)
         motion = Motion(at: Pose(at: place))
+        offset = nil
     }
 }
 

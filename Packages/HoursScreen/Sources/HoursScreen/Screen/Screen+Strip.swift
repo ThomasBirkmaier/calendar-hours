@@ -1,0 +1,70 @@
+public import Foundation
+import HoursCore
+
+extension Screen {
+    /// Returns where the weeks lie on the strip at a moment.
+    public func scale(at moment: Date) -> StripScale {
+        let pose = pose(at: moment)
+        return StripScale(pose, in: room.strip(pose, days: dayRows), year: weeksOfYear)
+    }
+
+    /// Follows the scroll view of the strip.
+    ///
+    /// Only the change of the offset counts, and only after a touch. So the offset itself has no
+    /// meaning: it can be set back to the middle at rest, and one that the system reports by
+    /// mistake while nobody scrolls moves nothing.
+    public mutating func scroll(_ scroll: Scroll, at moment: Date) {
+        switch scroll {
+        case .touched(let start):
+            let speed = abs(motion.speed(of: .week, at: moment))
+            isCaught = offset != nil || speed > Design.Touch.restingStrip
+            offset = start
+            stop(at: moment)
+        case .moved(let next):
+            guard let last = offset else { return }
+            offset = next
+            let way = direction(at: moment) * (next - last) / scale(at: moment).width
+            motion.hold(.week, at: withinYear(pose(at: moment).week + way))
+            read(day(at: moment))
+        case .rested:
+            guard offset != nil else { return }
+            offset = nil
+            settle(at: moment)
+        }
+    }
+
+    /// Returns the offset at which the strip rests on a week, near the one that the momentum of the
+    /// system leads to.
+    public func landing(near proposed: Double, at moment: Date) -> Double {
+        guard let offset else { return proposed }
+        let week = pose(at: moment).week
+        let width = scale(at: moment).width
+        // In a year nothing runs on, because the cursor follows the finger.
+        let goal = place.unit == .year ? week : week + (proposed - offset) / width
+        return offset + direction(at: moment) * (goal.rounded() - week) * width
+    }
+
+    /// Returns the week that a tap at a point of the strip means, or nil when the touch only
+    /// stopped the strip.
+    public func tappedWeek(at point: Double, _ moment: Date) -> Int? {
+        isCaught ? nil : scale(at: moment).week(at: point)
+    }
+
+    /// Holds the strip where it is seen, so that the person reads the week that is there.
+    private mutating func stop(at moment: Date) {
+        motion.hold(.week, at: pose(at: moment).week)
+        read(day(at: moment))
+    }
+
+    /// Returns 1 while the strip follows the finger, or -1 while a year is seen, in which the
+    /// cursor follows it.
+    private func direction(at moment: Date) -> Double {
+        pose(at: moment).unit == .year ? -1 : 1
+    }
+
+    /// Returns a place on the strip, held within the year when the strip frames one.
+    private func withinYear(_ week: Double) -> Double {
+        guard place.unit == .year else { return week }
+        return week.clamped(to: Double(weeksOfYear.lowerBound)...Double(weeksOfYear.upperBound))
+    }
+}

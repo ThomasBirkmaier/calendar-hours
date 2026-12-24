@@ -121,13 +121,14 @@ struct StepTests {
     func `midnight changes today and not the place, a return on another day changes both`() {
         var screen = Screen.on()
         screen.take(.tap(.hours(.month)), at: start)
+        screen.scroll(.touched(0), at: start)
         let place = screen.place
         screen.today = screen.today.advanced(by: 1)
         #expect(screen.place == place)
         let later = screen.today.advanced(by: 5)
         screen.comeBack(on: later)
         #expect(screen.place == Place(today: later))
-        // Nothing runs any more.
+        // Nothing runs, and no finger holds anything any more.
         #expect(screen == Screen.on(later))
     }
 

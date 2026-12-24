@@ -20,6 +20,11 @@ struct Motion: Hashable {
         Pose.Part.allCases.reduce(into: Pose()) { $0[$1] = self[$1].state(at: moment).value }
     }
 
+    /// Returns how much one of the numbers changes in a second.
+    func speed(of part: Pose.Part, at moment: Date) -> Double {
+        self[part].state(at: moment).speed
+    }
+
     /// Sends a number to where it belongs, or puts it there at once.
     ///
     /// A number that is there or on its way there is left alone.

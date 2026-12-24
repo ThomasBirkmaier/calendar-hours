@@ -1,4 +1,10 @@
 extension Design {
+    /// What a finger has to do so that something happens.
+    enum Touch {
+        /// Slower than this, in weeks per second, the strip seems to rest, so a touch can be a tap.
+        static let restingStrip = 0.6
+    }
+
     /// How long the numbers of the picture take to their goals, in seconds, and how far some of
     /// them swing.
     enum Movement {

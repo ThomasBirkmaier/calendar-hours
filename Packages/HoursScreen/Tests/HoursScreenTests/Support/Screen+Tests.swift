@@ -5,11 +5,13 @@ import HoursCore
 
 /// The moment at which the tests start.
 let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+/// The time of a frame at 120 frames per second.
+let frame = 1.0 / 120
 
 extension Screen {
-    /// Creates a screen on a day, by default Wednesday, 14 October 2026.
+    /// Creates a screen of a large iPhone on a day, by default Wednesday, 14 October 2026.
     static func on(_ today: Day = Day(14, 10, 2_026)) -> Self {
-        Self(today: today)
+        Self(today: today, room: Room(size: CGSize(width: 440, height: 860)))
     }
 
     /// Whether the figures tell of the week under the cursor.
