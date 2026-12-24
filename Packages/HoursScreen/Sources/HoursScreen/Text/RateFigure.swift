@@ -24,7 +24,10 @@ public struct RateFigure: Hashable, Sendable {
             .flatMap { Slot($0.attendance, withheldBy: facts.cause) }
         percent = number.map(Wording.Rate.percent)
         part = summary.content?.attendance.map(Self.part) ?? 0
-        let rate = number.spoken(Wording.Rate.spoken, nothing: Wording.Rate.spokenNothing)
+        let rate = number.spoken(
+            Wording.Rate.spoken,
+            nothing: facts.noDays(in: name.period).lowercased(),
+        )
         spoken = Wording.sentence(name.spoken, [rate, statement])
         step = .tap(.attendance(name.period.unit))
     }

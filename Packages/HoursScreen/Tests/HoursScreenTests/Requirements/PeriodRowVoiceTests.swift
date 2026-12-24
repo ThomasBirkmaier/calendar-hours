@@ -30,6 +30,6 @@ struct PeriodRowVoiceTests {
     mutating func `several days that are needed are spoken as such`() {
         scenario.setGoal(60)
         let month = scenario.row(.month, of: Day(1, 11, 2_026))
-        #expect(month.rate.spoken == "November: no recorded days, 13 more days on site needed")
+        #expect(month.rate.spoken == "November: no days yet, 13 more days on site needed")
     }
 }

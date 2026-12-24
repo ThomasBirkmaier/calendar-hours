@@ -59,14 +59,15 @@ struct WeekPageTests {
     }
 
     @Test(arguments: [
-        (Day(19, 10, 2_026), "Nothing planned yet"), (Day(21, 9, 2_026), "Nothing recorded"),
+        (Day(19, 10, 2_026), "Nothing planned yet", "no days yet"),
+        (Day(21, 9, 2_026), "Nothing recorded", "no recorded days"),
     ])
-    func `an empty week says whether it lies ahead`(day: Day, words: String) {
+    func `an empty week says whether it lies ahead`(day: Day, words: String, rate: String) {
         let week = scenario.week(of: day)
         #expect(week.isEmpty && week.hours.actual == .known("0"))
         #expect(week.note == .empty(words))
         #expect(week.rate.percent == .nothing && week.rateTitle == "On site")
-        #expect(week.rate.spoken == "\(week.name.spoken): no recorded days")
+        #expect(week.rate.spoken == "\(week.name.spoken): \(rate)")
     }
 
     @Test

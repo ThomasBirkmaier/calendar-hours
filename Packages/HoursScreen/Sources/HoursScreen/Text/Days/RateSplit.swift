@@ -14,9 +14,13 @@ public struct RateSplit: Hashable, Sendable {
     /// Creates the split of the rate of a period with a name.
     init(of name: PeriodName, _ facts: Facts, _ formats: Formats) {
         let kinds = facts.certainRecords(of: name.period.days).map { $0.compactMap(\.attendance) }
-        text = kinds.map { Self.text($0, onSite: DayRecord.Attendance.onSite.name, formats) }
-        shortText = kinds.map { Self.text($0, onSite: Wording.Days.shortOnSite, formats) }
-        let statement = text.spoken(\.self, nothing: nil)
+        let noDays = facts.noDays(in: name.period)
+        let split = { (onSite: String) in
+            kinds.map { $0.isEmpty ? noDays : Self.text($0, onSite: onSite, formats) }
+        }
+        text = split(DayRecord.Attendance.onSite.name)
+        shortText = split(Wording.Days.shortOnSite)
+        let statement = text.spoken({ $0.lowercased() }, nothing: nil)
         spoken = Wording.sentence(name.spoken, [statement])
     }
 
@@ -26,7 +30,6 @@ public struct RateSplit: Hashable, Sendable {
         onSite: String,
         _ formats: Formats,
     ) -> String {
-        guard !kinds.isEmpty else { return Wording.Days.noDays }
         let counts = [DayRecord.Attendance.onSite, .atHome, .dayOff]
             .compactMap { kind in
                 let count = kinds.count { $0 == kind }

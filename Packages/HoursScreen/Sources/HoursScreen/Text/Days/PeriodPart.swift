@@ -70,7 +70,8 @@ public struct PeriodPart: Hashable, Sendable {
                     let text = rate.map(formats.hours.percent)
                     let figure = (
                         value: Slot(text, withheldBy: nil),
-                        spoken: text.map(Wording.Rate.spoken) ?? Wording.Rate.spokenNothing,
+                        spoken: text.map(Wording.Rate.spoken)
+                            ?? facts.noDays(in: month).lowercased(),
                     )
                     return Self(month, figure, at: day, facts, formats)
                 }

@@ -8,8 +8,8 @@ extension Wording {
         static let commute = "Commute"
         static let noWork = "No work, no commute"
         static let noEvents = "No events"
-        /// Stands for a period without a recorded day.
-        static let noDays = "No days yet"
+        static let noDaysYet = "No days yet"
+        static let noRecordedDays = "No recorded days"
 
         /// Returns how many days there are of a kind, such as “2 home”.
         static func count(_ number: String, _ kind: String) -> String {

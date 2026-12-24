@@ -25,8 +25,13 @@ struct RateSplitTests {
     }
 
     @Test
-    func `a period without a recorded day has no days yet`() {
+    mutating func `a period without a recorded day says whether one can still come`() {
         #expect(split.text == .known("No days yet") && split.shortText == split.text)
+        #expect(split.spoken == "This week, 12 to 18 October: no days yet")
+        let period = week
+        scenario.today = Day(19, 10, 2_026)
+        let name = scenario.facts.name(of: period, .british)
+        #expect(RateSplit(of: name, scenario.facts, .british).text == .known("No recorded days"))
     }
 
     @Test

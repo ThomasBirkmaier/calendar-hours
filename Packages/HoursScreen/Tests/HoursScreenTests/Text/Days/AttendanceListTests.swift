@@ -45,7 +45,8 @@ struct AttendanceListTests {
             months.map(\.value.text) == Array(repeating: "–", count: 8) + ["64", "71", "–", "–"]
         )
         #expect(months[8].spoken == "September: 64 percent on site")
-        #expect(months[11].spoken == "December: no recorded days")
+        #expect(months[11].spoken == "December: no days yet")
+        #expect(months[7].spoken == "August: no recorded days")
         #expect(months[8].step == .visit(week: Weeks.number(of: Day(3, 9, 2_026))))
         #expect([.week, .month].allSatisfy { scenario.rates(of: $0) == .nothing })
     }

@@ -57,11 +57,25 @@ struct FactsTests {
         #expect(scenario.facts.records(of: week.days) == .withheld(cause))
     }
 
-    @Test
-    func `a period that has not been read is on its way`() {
+    @Test(arguments: [nil, Scenario.vacation, Scenario.work])
+    mutating func `a period that has not been read is on its way`(missing: String?) {
+        #expect(scenario.facts.records(of: week.days).content?.count == 7)
+        if let missing { scenario.removeCalendar(missing) }
         let later = week.advanced(by: 500)
         #expect(scenario.facts.summary(of: later) == .waiting)
         #expect(scenario.facts.records(of: later.days) == .waiting)
-        #expect(scenario.facts.records(of: week.days).content?.count == 7)
+        #expect(scenario.facts.certainRecords(of: later.days) == .waiting)
+    }
+
+    @Test
+    mutating func `two missing calendars withhold each day with both or with that of the work`()
+        throws
+    {
+        scenario.removeCalendar(Scenario.work)
+        scenario.removeCalendar(Scenario.vacation)
+        let cause = try #require(scenario.facts.cause)
+        #expect(scenario.facts.certainRecords(of: week.days) == .withheld(cause))
+        let work = try #require(cause.ofActualHours)
+        #expect(scenario.facts.records(of: week.days) == .withheld(work) && work != cause)
     }
 }

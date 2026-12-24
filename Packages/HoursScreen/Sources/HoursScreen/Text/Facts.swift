@@ -55,15 +55,4 @@ public struct Facts: Sendable {
     func summary(of period: Period) -> Slot<HoursSummary> {
         evaluation.flatMap { $0.summary(of: period).map(Slot.known) ?? .waiting }
     }
-
-    /// Returns what the calendars say about each of some days.
-    ///
-    /// Without all work calendars they say nothing about any day.
-    func records(of days: ClosedRange<Day>) -> Slot<[DayRecord]> {
-        evaluation.flatMap { evaluation in
-            if let missingWork = cause?.ofActualHours { return .withheld(missingWork) }
-            let records = days.compactMap(evaluation.record)
-            return records.count == days.count ? .known(records) : .waiting
-        }
-    }
 }
