@@ -20,23 +20,66 @@ struct TitleChoiceTests {
 
     @Test
     mutating func `a commute title says how often and from when`() {
-        #expect(spoken(for: .commute) == ["Commute, no events"])
+        #expect(spoken(for: .commute) == ["Commute, none this year"])
         for day in 0..<3 {
             scenario.add("Commute", on: monday.advanced(by: day), at(7, 15)..<at(8))
         }
         scenario.add("", on: monday, at(9)..<at(12))
         #expect(
-            spoken(for: .commute) == ["Commute, 3 times, from 07:15", "No title, once, from 09:00"]
+            spoken(for: .commute) == [
+                "Commute, 3 times this year, from 07:15", "No title, once this year, from 09:00",
+            ]
         )
     }
 
     @Test
-    mutating func `a sick title says on how many days it stands`() {
+    mutating func `a sick title says on how many weekdays it stands`() {
         #expect(spoken(for: .sickness) == ["Sick, none this year"])
         scenario.addAllDay("Sick", on: monday...monday.advanced(by: 6), in: Scenario.work)
         scenario.addAllDay("Sick", on: monday...monday, in: Scenario.work)
         scenario.addAllDay("Fair", on: monday...monday, in: Scenario.work)
-        #expect(spoken(for: .sickness) == ["Sick, 5 days this year", "Fair, 1 day this year"])
+        scenario.addAllDay(
+            "Move",
+            on: Day(17, 10, 2_026)...Day(18, 10, 2_026),
+            in: Scenario.work,
+        )
+        #expect(
+            spoken(for: .sickness) == [
+                "Sick, 5 weekdays this year", "Fair, Monday, 12 October",
+                "Move, no weekday this year",
+            ]
+        )
+    }
+
+    @Test(arguments: [Day(14, 10, 2_026), Day(14, 10, 2_029)])
+    mutating func `what stands beside a title does not change with the year on show`(shown: Day) {
+        for year in 2_024...2_030 {
+            scenario.add("Commute", on: Day(3, 3, year), at(5)..<at(6))
+            scenario.addAllDay("Sick", on: Day(4, 3, year)...Day(5, 3, year), in: Scenario.work)
+        }
+        let days = Period(.week, containing: shown).daysToRead(today: scenario.today)
+        let snapshot = Snapshot(
+            of: days,
+            clock: scenario.clock,
+            at: scenario.time,
+            in: scenario.store,
+        )
+        let facts = Facts(Reading(snapshot, settings: scenario.settings), at: scenario.moment)
+        let texts = [TitleList.commute, .sickness]
+            .flatMap { list in
+                TitlesPage(for: list, scenario.settings, facts, .british).choices.content ?? []
+            }
+            .map(\.evidence?.text)
+        #expect(texts == ["once this year, from 05:00", "2 weekdays this year"])
+    }
+
+    @Test
+    mutating func `a list of holidays counts the days as the sentence above it does`() {
+        let christmas = Day(25, 12, 2_026)...Day(26, 12, 2_026)
+        scenario.addAllDay("Christmas", on: christmas, in: Scenario.holidays)
+        scenario.select("Christmas", in: .holidays)
+        #expect(spoken(for: .holidays) == ["Christmas, 1 weekday this year"])
+        #expect(scenario.sentences[2] == "plus [1 day] from [Holidays]")
     }
 
     @Test
@@ -47,7 +90,7 @@ struct TitleChoiceTests {
         scenario.select("Former holiday", in: .holidays)
         #expect(
             Set(spoken(for: .holidays)) == [
-                "Carnival, 2 days this year", "Christmas Day, Friday, 25 December",
+                "Carnival, 2 weekdays this year", "Christmas Day, Friday, 25 December",
                 "Former holiday, none this year",
             ]
         )
@@ -124,6 +167,6 @@ struct TitleChoiceTests {
                     ?? []
             }
             .compactMap(\.evidence?.text)
-        #expect(texts == ["once, from 7:15\u{202F}AM", "Fri Dec 25"])
+        #expect(texts == ["once this year, from 7:15\u{202F}AM", "Fri Dec 25"])
     }
 }
