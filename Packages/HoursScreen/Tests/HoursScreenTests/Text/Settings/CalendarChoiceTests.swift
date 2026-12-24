@@ -1,0 +1,128 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+/// What stands beside each calendar on 14 October 2026.
+struct CalendarChoiceTests {
+    private var scenario = Scenario()
+
+    private func choices(for role: CalendarRole) -> [CalendarChoice] {
+        scenario.calendars(for: role).choices.content ?? []
+    }
+
+    /// Returns the calendars for a role as VoiceOver speaks them.
+    private func spoken(for role: CalendarRole) -> [String] {
+        choices(for: role).map(\.spoken)
+    }
+
+    /// Adds the same hours to a calendar in each of the four weeks before this one.
+    private mutating func addWeeks(_ calendar: String, _ days: ClosedRange<Int>, until end: Int) {
+        for monday in [
+            Day(14, 9, 2_026), Day(21, 9, 2_026), Day(28, 9, 2_026), Day(5, 10, 2_026),
+        ] {
+            for day in days {
+                scenario.add("Shift", on: monday.advanced(by: day), at(8)..<at(end), in: calendar)
+            }
+        }
+    }
+
+    @Test
+    mutating func `the calendar with the most hours comes first and shows its week`() {
+        scenario.calendars = ["Choir", "Office", "Archive"]
+        addWeeks("Choir", 1...1, until: 10)
+        addWeeks("Office", 0...4, until: 16)
+        #expect(choices(for: .work).map(\.title) == ["Office", "Choir", "Archive"])
+        #expect(
+            choices(for: .work).map(\.evidence?.text) == [
+                "40\u{202F}h a week",
+                "2\u{202F}h a week", nil,
+            ]
+        )
+        #expect(
+            spoken(for: .work) == [
+                "Office, 40 hours a week", "Choir, 2 hours a week",
+                "Archive",
+            ]
+        )
+        #expect(
+            choices(for: .work).map(\.week) == [
+                [1, 1, 1, 1, 1, 0, 0], [0, 0.25, 0, 0, 0, 0, 0], [],
+            ]
+        )
+        #expect(
+            choices(for: .work).map(\.id) == ["Office", "Choir", "Archive"].map(CalendarID.init)
+        )
+    }
+
+    @Test
+    mutating func `days off are known by their full days and not by hours`() {
+        scenario.calendars += ["Trips", "Birthdays", "Choir"]
+        addWeeks("Trips", 0...4, until: 16)
+        addWeeks("Choir", 1...1, until: 10)
+        scenario.addAllDay("Hiking", on: Day(3, 8, 2_026)...Day(14, 8, 2_026), in: "Trips")
+        scenario.addAllDay("Birthday", on: Day(4, 8, 2_026)...Day(4, 8, 2_026), in: "Birthdays")
+        #expect(
+            spoken(for: .vacation) == [
+                "Trips, 10 full days this year", "Birthdays, 1 full day this year",
+                "Choir", "Holidays, used for holidays", "Office, used for work", "Vacation",
+            ]
+        )
+        #expect(choices(for: .vacation).flatMap(\.week).isEmpty)
+    }
+
+    @Test
+    func `a calendar with another role says so`() {
+        #expect(
+            spoken(for: .work) == [
+                "Holidays, used for holidays", "Office", "Vacation, used for vacation",
+            ]
+        )
+        #expect(choices(for: .work).map(\.week) == [[], [], []])
+        #expect(choices(for: .work).map(\.state) == [.open, .chosen, .open])
+    }
+
+    @Test
+    mutating func `a calendar whose name speaks for the role is suggested`() {
+        scenario.settings = SettingsDocument()
+        scenario.calendars = ["Training", "Work"]
+        #expect(spoken(for: .work) == ["Training", "Work, suggested"])
+        #expect(choices(for: .work).map(\.state) == [.open, .suggested])
+        #expect(spoken(for: .vacation) == ["Training", "Work"])
+    }
+
+    @Test
+    func `the account stands only beside calendars with the same title`() {
+        let calendars = [("Private", "Cloud"), ("Private", "Mail"), ("Projects", "Mail")]
+            .map { CalendarDescription(title: $0, account: $1) }
+        let days = Period(.week, containing: scenario.today).daysToRead(today: scenario.today)
+        let snapshot = Snapshot(
+            of: days,
+            clock: scenario.clock,
+            at: scenario.time,
+            in: QuietStore(calendars),
+        )
+        let settings = SettingsDocument()
+        let facts = Facts(Reading(snapshot, settings: settings), at: scenario.moment)
+        let choices = CalendarsPage(for: .work, settings, facts, .british).choices.content
+        #expect(choices?.map(\.account) == ["Cloud", "Mail", nil])
+        #expect(choices?.map(\.spoken) == ["Private, Cloud", "Private, Mail", "Projects"])
+    }
+
+    @Test
+    mutating func `a device without calendars is told`() {
+        #expect(scenario.calendars(for: .work).note == nil)
+        scenario.calendars = []
+        scenario.settings = SettingsDocument()
+        #expect(scenario.calendars(for: .work).note == "This device has no calendars.")
+    }
+
+    @Test
+    mutating func `nothing is offered before the calendars are known`() {
+        let waiting = Facts(nil, at: scenario.moment)
+        let page = CalendarsPage(for: .work, scenario.settings, waiting, .british)
+        #expect(page.choices == .waiting && page.note == nil)
+        scenario.access = .denied
+        #expect(scenario.calendars(for: .work).choices == .withheld(.accessDenied))
+    }
+}
