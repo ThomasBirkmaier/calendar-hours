@@ -36,7 +36,6 @@ public struct TitleEvidence: Hashable, Sendable {
 
     /// Asks the events what they say about the titles that the user can select for a list.
     ///
-    ///
     /// - Parameters:
     ///   - list: The list.
     ///   - events: The events of all calendars, at least of this year.
