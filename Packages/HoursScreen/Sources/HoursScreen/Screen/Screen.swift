@@ -170,7 +170,8 @@ extension Screen {
 
     /// Returns the day that stands for a week.
     ///
-    /// A month or a year that the strip frames stays in a week that it shares with another one.
+    /// The week that the person reads keeps its day, which can lie in an open month or year that
+    /// begins in this week.
     func day(in week: Int, at moment: Date) -> Day {
         guard week != Weeks.number(of: place.day) else { return place.day }
         let anchor = Weeks.anchor(of: Weeks.week(week), today: today)

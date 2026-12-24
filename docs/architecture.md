@@ -6,8 +6,8 @@ target and the share of days on site, for each week, month and year, in one scre
 It changes no calendar, has no server and holds no code of third parties. Requirements are in `spec/`,
 terms in `glossary.md`, the gate in `development.md`.
 
-The views, the widgets and `Page` with its texts are still being built. What this document says about
-them is the plan that they follow.
+The views and the widgets are still being built. What this document says about them is the plan that
+they follow.
 
 ## Packages
 
@@ -41,7 +41,7 @@ flowchart LR
     EK[(EventKit)] -->|"Snapshot: access,<br/>calendars, events"| Model[HoursModel]
     Store[SettingsStore] -->|SettingsDocument| Model
     Store <--> Cloud[(UserDefaults, iCloud)]
-    Model -->|Reading| Page[Page and marks]
+    Model -->|Reading| Page[HomePage and marks]
     Clock["day, time zone, access"] -->|Moment| Page
     Hand["finger, pointer, keys"] -->|"Step, Scroll, Drag"| Screen
     Screen -->|"place, pose"| Page
@@ -58,8 +58,8 @@ flowchart LR
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
 4. `Screen` is a value with the whole state of the screen. Only steps and touches change it.
-5. `Page` holds every text of the screen, `StripPicture` every mark. Both are made from the reading,
-   the screen and the moment, and nothing else is kept.
+5. `HomePage` holds every text of the screen, `StripPicture` every mark. Both are made from the
+   reading, the screen and the moment, and nothing else is kept.
 
 `Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
 less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
@@ -71,10 +71,27 @@ on show. Week, month and year are the periods around the anchor day, so they alw
 
 - When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
   A day that is tapped shows its events and moves the anchor only to its week.
-- A month or a year that is open stays in a week that it shares with another one, until it is closed.
+- A step to another month or year leads to the week of its first Thursday. As long as the month or the
+  year is open, it stays on show there, also when this week holds today and today still lies in the
+  one before. Once it is closed, the week shows the month and the year of its own anchor.
+- An open year stays on show in all weeks that touch it. From an open month, a tap on a week that it
+  shares with another one can lead into that one.
 - A month or a year is framed as all weeks that touch it, so none of its days is missing.
 - Midnight changes only `today`. On another day than that of the last use, the app starts anew in the
   current week.
+
+## What stands on the screen
+
+`HomePage` is why there is no access, or the figures with everything around them: what needs an
+answer, what is open, the day on show, the buttons. It is made of smaller pages, each in the same way:
+from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as it counts.
+
+- A figure and a day carry their `Step`, a choice its `SettingsChange`, and any other words a `Tap`.
+  Whoever shows them hands it on and decides nothing.
+- Each text has its sentence for VoiceOver beside it, and `SpokenHome` puts the figures in order.
+- `ShownSettings` are what is set or, at the first start, what the app has found in the calendars. The
+  reading follows them, so the person sees at once what an answer does. Until “Start” a change is only
+  an answer that the app keeps in memory. Who leaves the settings without it has set nothing.
 
 ## Rules that keep the figures true
 
@@ -135,7 +152,7 @@ other. A home day that would have to pass a day on site on its way into the grid
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
 - `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
 - `Room` gives every height for a size of the window and of the text. When the text is too large for
-  the picture, the screen is a list of the same `Page`.
+  the picture, the screen is a list of the same `HomePage`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 
@@ -153,7 +170,7 @@ view and ends with it. After an `await`, a cancelled task changes nothing.
 ## Widgets
 
 The provider in `HoursUI` reads EventKit itself and the settings from the app group, because the app
-may not have run for days. `WidgetPage` is a value like `Page`. `WidgetSchedule` plans an entry for
+may not have run for days. `WidgetPage` is a value like `HomePage`. `WidgetSchedule` plans an entry for
 now, for the time from which the figures are old, and for each new day, week and month until the end
 of the next month, so a widget moves on even when the system does not let it read again.
 
@@ -174,7 +191,7 @@ list, `Breakdown`, holds the days behind a figure: for large text, VoiceOver, mo
 | --- | --- | --- |
 | rules, texts, movement, picture | on values, with invented calendars, and with random touches in any order | Linux and Mac, every line of `HoursCore` and `HoursScreen` |
 | reading, settings, access | with an invented source and storage | Mac |
-| a criterion "shows …" | on `Page`, with the reference in the name; one UI test for each surface compares what is spoken with the same `Page` | Linux; simulator |
+| a criterion "shows …" | on `HomePage`, with the reference in the name; one UI test for each surface compares what is spoken with the same `HomePage` | Linux; simulator |
 | rate of frames, touch on glass, iCloud, reload of widgets | by hand on devices, noted with device and version | before a release |
 
 A passed test is evidence for a criterion only when the surface exists and its UI test passes. UI
