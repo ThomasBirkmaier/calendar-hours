@@ -1,0 +1,17 @@
+# Build products
+.build/
+DerivedData/
+*.xcresult
+
+# Tools that tools/install.sh unpacks
+.tools/
+
+# Machine and user state
+.DS_Store
+xcuserdata/
+
+# Signing material never belongs in the repository
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile

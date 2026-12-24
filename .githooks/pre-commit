@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Runs the checks that need no build.
+exec tools/gate.sh assertions format lint scripts secrets sizes suppressions

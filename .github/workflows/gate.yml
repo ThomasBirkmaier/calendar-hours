@@ -1,0 +1,50 @@
+# Runs the gate on every proposed change, with the pinned Swift toolchain on Linux. The parts that
+# need Xcode do not run here.
+name: Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  # The tag swift:6.4.4-noble, the version in .swift-version.
+  SWIFT_IMAGE: swift@sha256:bebbd782deedca01bba833c13bc9c59fdedfe021d6ef297d257e2ea316998a64
+
+jobs:
+  gate:
+    name: Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # to check the files out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the secret scan reads the history
+      - name: Install the pinned tools
+        run: tools/install.sh
+      - name: Run the gate
+        run: tools/in-container.sh "${SWIFT_IMAGE}" tools/gate.sh
+
+  selftest:
+    name: Self-test of the gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # to check the files out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned tools
+        run: tools/install.sh
+      - name: Seed mistakes and expect a refusal
+        run: tools/in-container.sh "${SWIFT_IMAGE}" tools/selftest.sh

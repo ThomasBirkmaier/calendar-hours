@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# The first line of a commit message names the kind of change and what it does, in 72 characters.
+set -euo pipefail
+
+IFS= read -r summary <"$1"
+KINDS='^(feat|fix|docs|refactor|perf|test|build|ci|chore)(\([a-z-]+\))?!?: [^ ].*[^.]$'
+if [[ ! "${summary}" =~ ${KINDS} || "${#summary}" -gt 72 ]]; then
+  printf 'error: write the first line as "<kind>: <what it does>", at most 72 characters\n' >&2
+  exit 1
+fi
