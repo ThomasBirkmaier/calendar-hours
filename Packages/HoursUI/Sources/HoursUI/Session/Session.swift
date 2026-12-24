@@ -30,6 +30,7 @@ public final class Session {
     let meter: StripMeter?
 
     private let settings: SettingsStore
+    private let turns = Turns()
     private let now: @Sendable () -> Date
     /// When the screen changed last.
     ///
@@ -72,9 +73,13 @@ public final class Session {
         max(changed, isMoving ? time : screen.restsFrom)
     }
 
-    /// Changes the screen now.
-    func change(_ edit: (inout Screen, Date) -> Void) {
+    /// Changes the screen now, or right after a change that is not yet complete.
+    func change(_ edit: @escaping (inout Screen, Date) -> Void) {
         let moment = now()
+        turns.take { self.change(at: moment, edit) }
+    }
+
+    private func change(at moment: Date, _ edit: (inout Screen, Date) -> Void) {
         var next = screen
         edit(&next, moment)
         guard next != screen else { return }
@@ -93,7 +98,7 @@ public final class Session {
         while isMoving {
             let seconds = screen.restsFrom.timeIntervalSince(now())
             if seconds <= 0 {
-                isMoving = false
+                turns.take { self.isMoving = self.screen.restsFrom > self.now() }
             } else if (try? await Task.sleep(for: .seconds(seconds))) == nil {
                 return
             }
@@ -125,7 +130,7 @@ public final class Session {
     private func take(_ news: News) {
         change { screen, moment in
             guard news.moment.today != screen.today else { return }
-            if isInFront {
+            if self.isInFront {
                 screen.today = news.moment.today
             } else {
                 // The day of the last use is over.
@@ -136,7 +141,7 @@ public final class Session {
         picture = StripPicture(columns, today: news.moment.today, dates: dates)
         guard !columns.isEmpty else { return }
         // The first figures are there at once, and later ones go to their new heights.
-        change { $0.fit(picture, at: hasFigures ? $1 : .distantPast) }
+        change { $0.fit(self.picture, at: self.hasFigures ? $1 : .distantPast) }
         hasFigures = true
     }
 

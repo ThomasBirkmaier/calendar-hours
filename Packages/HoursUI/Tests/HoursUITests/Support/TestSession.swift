@@ -14,6 +14,7 @@ final class TestSession {
 
     private let center = NotificationCenter()
     private var following: Task<Void, Never>?
+    private var surprise: ((Session) -> Void)?
 
     /// The week under the cursor, a whole number when one rests there.
     var week: Double { session.screen.pose(at: clock.now).week }
@@ -75,6 +76,21 @@ final class TestSession {
         for await isFulfilled in Observations({ [session] in condition(session) })
         where isFulfilled {
             return
+        }
+    }
+
+    /// Does something once, right before a value of the session changes.
+    func beforeChange(of value: (Session) -> some Any, act: @escaping (Session) -> Void) {
+        surprise = act
+        withObservationTracking {
+            _ = value(session)
+        } onChange: {
+            MainActor.assumeIsolated {
+                // The action changes the value itself, which comes here again.
+                let action = self.surprise
+                self.surprise = nil
+                action?(self.session)
+            }
         }
     }
 
