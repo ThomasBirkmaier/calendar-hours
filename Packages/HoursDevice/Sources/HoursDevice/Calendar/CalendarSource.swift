@@ -19,7 +19,7 @@ public protocol CalendarSource: Sendable {
     /// Returns the events that touch a range of days.
     ///
     /// - Parameters:
-    ///   - days: The days, any number of them.
+    ///   - days: The days of at most four years, because EventKit leaves out what lies later.
     ///   - clock: The clock of the time zone that the device is in.
     /// - Returns: The events, none without access. Cancelled events and events that the user has
     ///   declined are not among them.

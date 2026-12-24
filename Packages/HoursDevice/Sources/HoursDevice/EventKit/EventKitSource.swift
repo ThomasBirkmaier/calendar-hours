@@ -44,17 +44,12 @@ public actor EventKitSource: CalendarSource {
     public func events(on days: ClosedRange<Day>, clock: DayClock) -> [CalendarEvent] {
         // With write-only access a look for events would already ask the user for more.
         guard access == .granted else { return [] }
-        return EventQuery.queries(for: days, clock: clock)
-            .flatMap { query in
-                let predicate = store.predicateForEvents(
-                    withStart: query.interval.start,
-                    end: query.interval.end,
-                    calendars: nil,
-                )
-                return store.events(matching: predicate)
-                    .filter { query.owns(eventFrom: $0.startDate) }
-                    .compactMap { CalendarEvent($0, clock: clock) }
-            }
+        let predicate = store.predicateForEvents(
+            withStart: clock.start(of: days.lowerBound),
+            end: clock.start(of: days.upperBound.advanced(by: 1)),
+            calendars: nil,
+        )
+        return store.events(matching: predicate).compactMap { CalendarEvent($0, clock: clock) }
     }
 
     /// Returns a stream that says when the events, the calendars or the access may have changed.

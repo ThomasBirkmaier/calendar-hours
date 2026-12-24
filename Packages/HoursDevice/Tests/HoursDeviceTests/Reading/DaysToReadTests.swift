@@ -25,4 +25,11 @@ struct DaysToReadTests {
             #expect(period.daysToRead.contains(days.upperBound))
         }
     }
+
+    @Test(arguments: Period.Unit.allCases)
+    func `the days are at most four years, for which EventKit answers in full`(unit: Period.Unit) {
+        for day in Day(1, in: Month(1, of: 2_026))...Day(31, in: Month(12, of: 2_032)) {
+            #expect(Period(unit, containing: day).daysToRead.count <= 1_461)
+        }
+    }
 }
