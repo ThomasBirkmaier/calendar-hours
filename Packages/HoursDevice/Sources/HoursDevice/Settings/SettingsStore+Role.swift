@@ -11,15 +11,17 @@ extension SettingsStore {
     /// - Parameters:
     ///   - role: The new role, or nil for none.
     ///   - calendar: The calendar.
-    ///   - calendars: All calendars of the device, among them the one with the role.
+    ///   - calendars: All calendars of the device, which tell the calendar from its namesakes.
     /// - Throws: `EncodingError` when the settings cannot be written.
     public func assign(
         _ role: CalendarRole?,
         to calendar: DeviceCalendar,
         among calendars: [DeviceCalendar],
     ) throws {
+        // Without the calendar itself, nothing would find the other names that it has a role under.
+        let all = calendars.filter { $0.id != calendar.id } + [calendar]
         try change { settings in
-            let assignment = CalendarAssignment(settings, calendars: calendars)
+            let assignment = CalendarAssignment(settings, calendars: all)
             settings.assign(role, to: calendar, in: assignment, at: .now)
         }
     }

@@ -42,6 +42,16 @@ struct ChangedRoleTests {
     }
 
     @Test
+    func `a role is taken away although the calendars at hand lack the one that has it`() throws {
+        let (atHome, inCloud) = (Self.office(in: "Home"), Self.office(in: "Cloud"))
+        try onPhone.assign(.work, to: atHome, among: [atHome])
+        phone.replace(computer)
+        try onComputer.assign(nil, to: inCloud, among: [])
+        let assignment = CalendarAssignment(onComputer.document, calendars: [inCloud])
+        #expect(assignment.roles.isEmpty)
+    }
+
+    @Test
     func `a role goes to its calendar and to no namesake`() throws {
         let calendars = ["Home", "Club"].map(Self.office)
         try onPhone.assign(.work, to: calendars[0], among: calendars)
