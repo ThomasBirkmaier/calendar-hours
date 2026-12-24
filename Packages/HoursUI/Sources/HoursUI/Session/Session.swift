@@ -134,6 +134,8 @@ public final class Session {
         }
         model.refresh()
         change { $0.comeBack(on: self.model.moment.today, at: $1) }
+        // The first frame already tells of this day.
+        take(News(of: model))
         exchangeSettings()
     }
 

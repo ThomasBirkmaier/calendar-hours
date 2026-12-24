@@ -95,11 +95,16 @@ final class Hand {
         scroll.follow(.leaves(tap: Self.spot(at: point)))
     }
 
-    /// Taps the strip at a point.
+    /// Taps the strip at a distance from its left edge.
     func tap(at point: Double) {
+        tap(Self.spot(at: point))
+    }
+
+    /// Taps a spot, which counts from the upper left corner of the strip.
+    func tap(_ spot: Spot) {
         scroll.follow(.lands(delay: 0))
         test.clock.go(on: 0.1)
-        scroll.follow(.leaves(tap: Self.spot(at: point)))
+        scroll.follow(.leaves(tap: spot))
     }
 
     /// Puts a finger down, moves it, and lifts it.
