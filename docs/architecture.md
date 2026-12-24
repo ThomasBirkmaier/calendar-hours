@@ -184,6 +184,9 @@ any more, because the system tells the end of a pinch only once the fingers are 
 The days of a week come loose from the last to the first and spread only when they are clear of each
 other. A home day that would have to pass a day on site on its way into the grid fades over instead.
 
+When days on site end while a rate is open, the first frame still shows every day where it was, now all
+alike. Then the days glide from the grid into their columns, and only the dots of the others fade.
+
 ## Drawing
 
 - A `Mark` is a block, a line, a dot or a label, with a `Tone` that names a meaning and not a colour.

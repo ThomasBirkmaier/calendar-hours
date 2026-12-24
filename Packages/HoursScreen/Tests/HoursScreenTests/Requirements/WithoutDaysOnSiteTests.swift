@@ -74,12 +74,34 @@ struct WithoutDaysOnSiteTests {
         #expect(scenario.page(of: Day(16, 10, 2_026)).noEvents == "No work")
     }
 
-    @Test
-    func `[SR-07caefd9bcf7/AK-c402] all days of the week are drawn in the same way`() throws {
-        let row = try #require(scenario.widget(.medium).rows.first)
-        let column = WeekColumn(Period(.week, containing: scenario.today), scenario.facts)
-        for days in [row.week?.blocks.map(\.isOnSite), column?.stack.map(\.isOnSite)] {
-            #expect(days?.count == 3 && Set(days ?? []).count == 1)
+    @Test(arguments: [nil, .attendance(.week), .attendance(.month)] as [Place.Open?])
+    mutating func `[SR-07caefd9bcf7/AK-c402] all days of the week are drawn in the same way`(
+        open: Place.Open?
+    ) throws {
+        scenario.events.removeAll { $0.title == EventTitle("Hiking") }
+        scenario.addOrdinaryDays(Day(15, 10, 2_026)...Day(16, 10, 2_026))
+        let line = try #require(scenario.widget(.medium).rows.first?.week)
+        #expect(line.blocks.map(\.isOnSite) == Array(repeating: false, count: 5))
+        // Until now, days on site were counted and maybe a rate was open.
+        scenario.select("Commute", in: .commute)
+        var screen = scenario.screen(open)
+        let rest = screen.restsFrom(at: start)
+        scenario.select("Commute", in: .commute, isSelected: false)
+        screen.follow(scenario.facts, at: rest)
+        let week = Period(.week, containing: scenario.today)
+        let column = try #require(WeekColumn(week, scenario.facts))
+        let picture = StripPicture(
+            [Weeks.number(of: scenario.today): column],
+            today: scenario.today,
+            formats: .british,
+        )
+        let end = max(screen.restsFrom(at: rest), rest).timeIntervalSince(rest)
+        for seconds in stride(from: 0, through: end + frame, by: frame) {
+            let marks = picture.marks(on: screen.scale(at: rest + seconds))
+            let days = marks.filter { $0.block != nil || $0.dot != nil }
+            #expect(days.count == 5)
+            #expect(days.allSatisfy { $0.isOutlined && $0.tone == .home })
+            #expect(days.allSatisfy { $0.opacity == 1 })
         }
     }
 

@@ -20,4 +20,12 @@ extension Mark {
     var dot: Spot? {
         if case .dot(let point, _) = form { point } else { nil }
     }
+    /// The radius of a dot, or nil for another form.
+    var radius: Double? {
+        if case .dot(_, let radius) = form { radius } else { nil }
+    }
+    /// Whether it is a block that is only outlined.
+    var isOutlined: Bool {
+        if case .block(_, _, false) = form { true } else { false }
+    }
 }
