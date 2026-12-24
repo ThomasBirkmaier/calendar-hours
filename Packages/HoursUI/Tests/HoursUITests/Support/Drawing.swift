@@ -37,9 +37,14 @@ struct Drawing {
         pixels = bytes
     }
 
+    /// Returns how bright a point is, from 0 for black to 255 for white.
+    func brightness(_ left: Int, _ top: Int) -> UInt8 {
+        pixels[top * Self.side + left]
+    }
+
     /// Returns whether anything is painted at a point.
     func isPainted(_ left: Int, _ top: Int) -> Bool {
-        pixels[top * Self.side + left] < 200
+        brightness(left, top) < 200
     }
 
     /// Returns whether anything is painted in columns of points.

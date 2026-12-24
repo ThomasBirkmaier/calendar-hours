@@ -42,6 +42,6 @@ struct StripView: View {
     /// Creates the part of the screen for a session.
     init(session: Session) {
         self.session = session
-        _scroll = State(initialValue: StripScroll(session: session))
+        _scroll = State(initialValue: StripScroll(session: session, clock: ContinuousClock()))
     }
 }

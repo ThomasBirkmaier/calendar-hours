@@ -23,9 +23,13 @@ final class StripLanding: ScrollTargetBehavior {
         screen.withLock { $0 = next }
     }
 
+    /// Returns the offset of a whole week near the one that the momentum leads to.
+    func landing(near proposed: Double) -> Double {
+        screen.withLock { $0.landing(near: proposed, at: now()) }
+    }
+
     func updateTarget(_ target: inout ScrollTarget, context _: TargetContext) {
-        let proposed = target.rect.origin.x
-        target.rect.origin.x = screen.withLock { $0.landing(near: proposed, at: now()) }
+        target.rect.origin.x = landing(near: target.rect.origin.x)
     }
 
     deinit {

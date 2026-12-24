@@ -38,7 +38,7 @@ struct StripScrollTests {
 
     @Test
     func `many flicks in one direction find no end and never jump`() {
-        for count in 1...300 {
+        for count in 1...400 {
             hand.flick(280, momentum: 1_120)
             #expect(test.week == start + Double(count * 25))
         }
@@ -47,9 +47,10 @@ struct StripScrollTests {
     @Test
     func `the way back to the middle moves nothing`() {
         hand.flick(280, momentum: 280)
-        #expect(hand.scroll.position.x.map(Double.init) == StripScroll.width / 2)
+        #expect(hand.offset == StripScroll.width / 2)
         #expect(test.week == start + 10)
         hand.flick(-280, momentum: -280)
+        #expect(hand.offset == StripScroll.width / 2)
         #expect(test.week == start)
     }
 
@@ -63,21 +64,22 @@ struct StripScrollTests {
 
     @Test
     func `a wheel moves the strip without a touch`() {
-        let middle = StripScroll.width / 2
-        hand.scroll.change(from: .idle, to: .interacting)
-        hand.scroll.move(to: middle + 90)
-        #expect(test.week == start + 90 / 56)
-        hand.scroll.change(from: .interacting, to: .idle)
+        hand.turnWheel(90)
+        #expect(abs(test.week - start - 90 / 56) < 0.001)
         test.rest()
         #expect(test.week == start + 2)
     }
 
     @Test(.timeLimit(.minutes(1)))
-    func `a finger that leaves before the scroll view has noticed it lets go of the strip`() async {
+    func `a finger that leaves before the scroll view has noticed it lets go of the strip`()
+        async throws
+    {
         hand.scroll.follow(.lands(delay: 0))
-        hand.scroll.move(to: StripScroll.width / 2 + 20)
+        hand.scroll.move(to: hand.offset + 20)
         hand.scroll.follow(.leaves(tap: nil))
+        try await hand.clock.go(on: .milliseconds(99))
         #expect(!test.session.isMoving)
+        try await hand.clock.go(on: .milliseconds(1))
         await test.until { $0.isMoving }
         test.rest()
         #expect(test.week == start)
@@ -85,12 +87,24 @@ struct StripScrollTests {
 
     @Test(.timeLimit(.minutes(1)))
     func `a flick that the scroll view reports late still runs on`() async throws {
-        let middle = StripScroll.width / 2
         hand.scroll.follow(.lands(delay: 0))
         hand.scroll.follow(.leaves(tap: nil))
+        try await hand.clock.go(on: .milliseconds(99))
         hand.scroll.change(from: .idle, to: .decelerating)
-        try await Task.sleep(for: .milliseconds(200))
-        hand.scroll.move(to: middle + 112)
+        try await hand.clock.go(on: .milliseconds(1))
+        hand.scroll.move(to: hand.offset + 112)
+        #expect(test.week == start + 2)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `the end of one finger does not end the flick of the next`() async throws {
+        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.leaves(tap: nil))
+        try await hand.clock.go(on: .milliseconds(70))
+        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.leaves(tap: nil))
+        try await hand.clock.go(on: .milliseconds(50))
+        hand.scroll.move(to: hand.offset + 112)
         #expect(test.week == start + 2)
     }
 }

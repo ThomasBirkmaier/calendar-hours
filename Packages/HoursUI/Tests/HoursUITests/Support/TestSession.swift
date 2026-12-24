@@ -25,13 +25,14 @@ final class TestSession {
         let watch = TestClock(today, hour: 9)
         let settings = SettingsStore(
             device: try InventedStorage(InventedSource.settings(today: today)),
-            account: try InventedStorage(),
+            account: InventedStorage(),
         )
         let model = HoursModel(
             source: InventedSource(today: today, access: access),
             settings: settings,
             period: Period(.week, containing: today),
             now: { watch.now },
+            timeZone: { watch.zone },
             center: center,
             pause: .zero,
         )
@@ -55,8 +56,13 @@ final class TestSession {
 
     /// Lets the session read the calendars and waits for the first figures.
     func follow() async {
+        await follow { $0.hasColumns }
+    }
+
+    /// Lets the session read the calendars and waits until it fulfils a condition.
+    func follow(until condition: @escaping @MainActor @Sendable (Session) -> Bool) async {
         following = Task { [session] in await session.follow() }
-        await until { $0.hasColumns }
+        await until(condition)
     }
 
     /// Says that a new day has begun, as the system does.
@@ -65,7 +71,7 @@ final class TestSession {
     }
 
     /// Waits until the session fulfils a condition.
-    func until(_ condition: @escaping @MainActor (Session) -> Bool) async {
+    func until(_ condition: @escaping @MainActor @Sendable (Session) -> Bool) async {
         for await isFulfilled in Observations({ [session] in condition(session) })
         where isFulfilled {
             return

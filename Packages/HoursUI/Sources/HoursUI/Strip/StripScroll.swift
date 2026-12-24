@@ -26,11 +26,19 @@ final class StripScroll {
     private var isTouched = false
     @ObservationIgnored
     private var isRunning = false
+    @ObservationIgnored
+    private var wait: Task<Void, Never>?
     private let session: Session
+    private let clock: any Clock<Duration>
 
     /// Creates the link between a scroll view and a session.
-    init(session: Session) {
+    ///
+    /// - Parameters:
+    ///   - session: Decides what a movement means.
+    ///   - clock: Measures how long the scroll view may take to report that it moves.
+    init(session: Session, clock: any Clock<Duration>) {
         self.session = session
+        self.clock = clock
     }
 
     /// Follows the finger on the strip, which the scroll view itself reports too late or never.
@@ -38,6 +46,7 @@ final class StripScroll {
         switch touch {
         case .lands(let delay):
             session.meter?.touches(delay)
+            wait?.cancel()
             isTouched = true
             session.scroll(.touched(offset))
         case .leaves(let tap):
@@ -71,10 +80,10 @@ final class StripScroll {
     /// Ends the movement a little later, unless the scroll view goes on.
     ///
     /// It reports that it moves only some time after it has begun, which can be after the end of a
-    /// quick flick.
+    /// quick flick. The next finger ends the wait, as it has one of its own.
     private func waitForPhase() {
-        Task {
-            try? await Task.sleep(for: Self.delay)
+        wait = Task {
+            guard (try? await clock.sleep(for: Self.delay)) != nil else { return }
             rest()
         }
     }

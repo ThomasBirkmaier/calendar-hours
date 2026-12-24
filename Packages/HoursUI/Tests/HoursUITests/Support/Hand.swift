@@ -6,21 +6,23 @@ import SwiftUI
 
 /// A finger on the strip, with everything that the system reports of it, in its order.
 ///
-/// The order is the one of the simulator and of an iPhone.
+/// The order is the one of the simulator and of an iPhone. The scroll view under the finger has
+/// ends, and it goes back to its middle only when it is told to.
 @MainActor
-struct Hand {
+final class Hand {
     private static let steps = 8
 
     let test: TestSession
     let scroll: StripScroll
+    /// Measures how long the strip waits for its scroll view.
+    let clock = WaitClock()
 
-    /// Where the scroll view rests.
-    private let middle: Double
+    /// Where the scroll view is.
+    private(set) var offset = StripScroll.width / 2
 
     init(on test: TestSession) {
         self.test = test
-        scroll = StripScroll(session: test.session)
-        middle = StripScroll.width / 2
+        scroll = StripScroll(session: test.session, clock: clock)
     }
 
     /// Flicks the strip and leaves it alone until it rests.
@@ -30,9 +32,9 @@ struct Hand {
     ///   - momentum: How far the scroll view then runs on by itself, before it looks for a week.
     func flick(_ way: Double, momentum: Double) {
         let goal = push(way, momentum: momentum)
-        run(from: middle + way, to: goal, 1)
+        run(to: goal, 1)
         scroll.change(from: .decelerating, to: .idle)
-        scroll.move(to: middle)
+        obey()
     }
 
     /// Flicks the strip and lets a second finger come down on it while it runs.
@@ -40,7 +42,7 @@ struct Hand {
     /// - Returns: Where the strip stood under the second finger.
     func flickAndStop(_ way: Double, momentum: Double) -> Double {
         let goal = push(way, momentum: momentum)
-        run(from: middle + way, to: goal, 0.4)
+        run(to: goal, 0.4)
         scroll.follow(.lands(delay: 0))
         let week = test.week
         scroll.change(from: .decelerating, to: .interacting)
@@ -48,7 +50,16 @@ struct Hand {
         scroll.follow(.leaves(tap: 300))
         scroll.change(from: .interacting, to: .decelerating)
         scroll.change(from: .decelerating, to: .idle)
+        obey()
         return week
+    }
+
+    /// Moves the strip with a wheel, which reports no touch.
+    func turnWheel(_ way: Double) {
+        scroll.change(from: .idle, to: .interacting)
+        run(to: offset + way, 1)
+        scroll.change(from: .interacting, to: .idle)
+        obey()
     }
 
     /// Taps the strip at a point.
@@ -64,19 +75,36 @@ struct Hand {
     private func push(_ way: Double, momentum: Double) -> Double {
         scroll.follow(.lands(delay: 0))
         scroll.change(from: .idle, to: .interacting)
-        run(from: middle, to: middle + way, 1)
+        run(to: offset + way, 1)
         scroll.follow(.leaves(tap: nil))
-        let proposed = middle + way + momentum
-        let goal = test.session.screen.landing(near: proposed, at: test.clock.now)
+        let goal = test.session.landing.landing(near: offset + momentum)
         scroll.change(from: .interacting, to: .decelerating)
         return goal
     }
 
-    /// Goes a part of a way in small steps.
-    private func run(from start: Double, to end: Double, _ part: Double) {
+    /// Goes a part of the way to an offset in small steps, but not beyond the ends.
+    private func run(to end: Double, _ part: Double) {
+        let start = offset
+        // SwiftUI forgets the place that it was told as soon as a person scrolls.
+        scroll.position = ScrollPosition()
         for step in 1...Self.steps {
             test.clock.go(on: 1.0 / 120)
-            scroll.move(to: start + (end - start) * part * Double(step) / Double(Self.steps))
+            let next = start + (end - start) * part * Double(step) / Double(Self.steps)
+            move(to: min(max(next, 0), StripScroll.width))
         }
+    }
+
+    /// Goes where the scroll view was told to go, if it was.
+    private func obey() {
+        if let goal = scroll.position.x { move(to: goal) }
+    }
+
+    private func move(to next: Double) {
+        offset = next
+        scroll.move(to: next)
+    }
+
+    deinit {
+        // Nothing has to be given back.
     }
 }
