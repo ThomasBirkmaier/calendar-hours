@@ -6,6 +6,8 @@ import Testing
 struct SnapshotTests {
     private static let week = Period(.week, containing: .monday).days
 
+    /// The questions of a look at one range are for the access, the calendars, the events, and then
+    /// for the calendars and the access again.
     private let store = ChangingStore()
     private let clock = DayClock(timeZone: .current)
 
@@ -67,6 +69,13 @@ struct SnapshotTests {
     }
 
     @Test
+    func `an event that ends when the days start is not among them`() {
+        store.content.events = []
+        store.content.add("Late shift", on: Day.monday.advanced(by: -1), at(22)..<at(24))
+        #expect(snapshot(of: Self.week).events.isEmpty)
+    }
+
+    @Test
     func `a range of many years has the events of all of them, each one once`() {
         let years = (2_026...2_036).map { Period(.year, containing: Month(1, of: $0).first).days }
         let days = years[0].lowerBound...years[10].upperBound
@@ -81,6 +90,34 @@ struct SnapshotTests {
     }
 
     @Test
+    func `an event of a calendar that is not listed leads to a second look`() {
+        let usual = store.content
+        store.changes[3] = { $0.renumber() }
+        store.changes[4] = { $0 = usual }
+        #expect(snapshot(of: Self.week).events == usual.events)
+        #expect(store.questions == 10)
+    }
+
+    @Test
+    func `a calendar without events that gets another identifier is there under the new one`() {
+        store.content.events = []
+        store.changes[4] = { $0.renumber() }
+        let snapshot = snapshot(of: Self.week)
+        #expect(snapshot.calendars == store.content.calendars)
+        #expect(snapshot.calendars.count == 1)
+    }
+
+    @Test
+    func `an access that ends during the second look is told`() {
+        store.changes[3] = { $0.renumber() }
+        store.changes[8] = { $0.access = .denied }
+        let snapshot = snapshot(of: Self.week)
+        #expect(snapshot.access == .denied)
+        #expect(snapshot.calendars.isEmpty)
+        #expect(snapshot.events.isEmpty)
+    }
+
+    @Test
     func `a calendar that comes back during the second look is left out with its events`() {
         let club = DeviceCalendar(
             id: CalendarID("club"),
@@ -89,7 +126,6 @@ struct SnapshotTests {
         store.content.calendars.insert(club, at: 0)
         store.content.add("Match", on: .monday, at(9)..<at(10))
         let whole = store.content
-        // The third question of each look is the one for the events.
         store.changes[3] = { content in
             content.calendars = [club]
             content.events.removeAll { $0.calendar != club.id }

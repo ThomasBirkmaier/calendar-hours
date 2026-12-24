@@ -1,6 +1,7 @@
 import Foundation
 import HoursCore
 import HoursDevice
+import Synchronization
 import Testing
 
 @MainActor
@@ -77,6 +78,19 @@ struct HoursModelTests {
         let reads = try await followed.untilSilence()
         followed.center.post(name: .NSCalendarDayChanged, object: nil)
         #expect(try await followed.untilSilence(after: reads) == reads + 1)
+    }
+
+    @Test
+    func `a new year, with which the next one is read as well`() async throws {
+        let newYear = Day(1, in: Month(1, of: 2_028))
+        let time = Mutex(DayClock.berlin.time(on: newYear.advanced(by: -1), 23, 59))
+        let late = try FollowedModel(timeZone: { .berlin }, now: { time.withLock(\.self) })
+        await late.untilReading()
+        time.withLock { $0 += 60 }
+        late.center.post(name: .NSCalendarDayChanged, object: nil)
+        let days = Period.week.daysToRead(today: newYear)
+        await late.untilReading { $0.snapshot.days == days }
+        #expect(late.model.reading?.snapshot.days == days)
     }
 
     @Test

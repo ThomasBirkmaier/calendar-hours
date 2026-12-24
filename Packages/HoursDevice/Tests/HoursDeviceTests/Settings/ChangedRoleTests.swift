@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import HoursDevice
 import Testing
@@ -49,6 +50,17 @@ struct ChangedRoleTests {
         try onComputer.assign(nil, to: inCloud, among: [])
         let assignment = CalendarAssignment(onComputer.document, calendars: [inCloud])
         #expect(assignment.roles.isEmpty)
+    }
+
+    @Test
+    func `a role stays when an older choice of another device arrives`() throws {
+        let office = Self.office(in: "Home")
+        try onPhone.change { $0.assign(.vacation, to: office.description, at: .now - 60) }
+        try onComputer.assign(.work, to: office, among: [office])
+        phone.replace(computer)
+        try onComputer.exchange()
+        let assignment = CalendarAssignment(onComputer.document, calendars: [office])
+        #expect(assignment.roles == [office.id: .work])
     }
 
     @Test
