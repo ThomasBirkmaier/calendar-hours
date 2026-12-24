@@ -25,6 +25,9 @@ struct Motion: Hashable {
         self[part].state(at: moment).speed
     }
 
+    /// Returns where one of the numbers comes to rest, or where it is held.
+    func goal(of part: Pose.Part) -> Double { self[part].goal }
+
     /// Sends a number to where it belongs, or puts it there at once.
     ///
     /// A number that is there or on its way there is left alone.

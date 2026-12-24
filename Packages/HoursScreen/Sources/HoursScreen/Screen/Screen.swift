@@ -28,9 +28,6 @@ public struct Screen: Hashable, Sendable {
     /// When everything has come to rest, unless a finger holds something.
     public var restsFrom: Date { motion.restsFrom }
 
-    /// The weeks that the strip shows while it frames a year.
-    var weeksOfYear: ClosedRange<Int> { Weeks.touching(place.period(.year)) }
-
     /// The numbers that fingers hold.
     private var held: [Pose.Part] {
         let parts: [Pose.Part?] = [
@@ -56,7 +53,9 @@ public struct Screen: Hashable, Sendable {
     /// figures tell of.
     ///
     /// While the strip runs, this is not yet the day that it runs to.
-    public func day(at moment: Date) -> Day { day(in: pose(at: moment).nearestWeek) }
+    public func day(at moment: Date) -> Day {
+        day(in: pose(at: moment).nearestWeek, at: moment)
+    }
 
     /// Returns the week, the month or the year that the figures tell of at a moment.
     public func period(_ unit: Period.Unit, at moment: Date) -> Period {
@@ -65,9 +64,10 @@ public struct Screen: Hashable, Sendable {
 
     /// Does what the person asks for and takes everything out of the hands that hold it.
     public mutating func take(_ step: Step, at moment: Date) {
+        letGoOfAll()
         switch step {
         case .tap(let target): place.tap(target)
-        case .visit(let week): read(day(in: week))
+        case .visit(let week): read(day(in: week, at: moment))
         case .day(let day):
             let isShown = place.showsDay && place.day == day
             read(day)
@@ -76,7 +76,6 @@ public struct Screen: Hashable, Sendable {
         case .today: read(today)
         case .back: place.goBack()
         }
-        letGoOfAll()
         settle(at: moment)
     }
 
@@ -106,14 +105,31 @@ extension Screen {
     /// Sends everything that no finger holds to where the place wants it.
     mutating func settle(at moment: Date) {
         let goal = Pose(at: place)
-        let seen = pose(at: moment)
-        // A year rests on the screen, so another one replaces it and does not run past.
-        let isReplaced =
-            [seen.unit, place.unit] == [.year, .year] && !weeksOfYear.contains(seen.nearestWeek)
-        for part in Pose.Part.allCases where !held.contains(part) {
-            let isAtOnce = reducesMotion || (part == .week && isReplaced)
-            motion.go(part, to: goal[part], at: moment, atOnce: isAtOnce)
+        var atOnce = reducesMotion ? Pose.Part.allCases : []
+        let year = motion.goal(of: .firstWeek)
+        if goal.firstWeek != year {
+            var seen = pose(at: moment)
+            // A year that rests alone on the strip is replaced by another one, which does not run
+            // past.
+            if place.unit == .year, seen.year > Design.Strip.wholeYear, seen.firstWeek == year {
+                atOnce += Pose.Part.time
+            }
+            // As long as nobody sees a year, the way begins in that of the week under the cursor.
+            if seen.year == 0 {
+                seen.show(period(.year, at: moment))
+                for part in Pose.Part.year { motion.hold(part, at: seen[part]) }
+            }
         }
+        for part in Pose.Part.allCases where !held.contains(part) {
+            motion.go(part, to: goal[part], at: moment, atOnce: atOnce.contains(part))
+        }
+    }
+
+    /// Returns whether a finger cannot lead the strip out of the year.
+    ///
+    /// Two fingers decide themselves how much time is seen, whatever is open.
+    func staysInYear(at moment: Date) -> Bool {
+        pinchedWidth == nil ? place.unit == .year : pose(at: moment).year > 0
     }
 
     /// Makes a day the one that the person reads.
@@ -128,12 +144,12 @@ extension Screen {
     /// Returns the day that stands for a week.
     ///
     /// A day that was chosen in this week stays.
-    func day(in week: Int) -> Day {
+    func day(in week: Int, at moment: Date) -> Day {
         guard week != Weeks.number(of: place.day) else { return place.day }
         let anchor = Weeks.anchor(of: Weeks.week(week), today: today)
-        guard place.unit == .year, weeksOfYear.contains(week) else { return anchor }
+        let year = place.period(.year)
+        guard staysInYear(at: moment), Weeks.touching(year).contains(week) else { return anchor }
         // The first and the last week of a year reach into its neighbours, but the year stays.
-        let days = place.period(.year).days
-        return min(max(anchor, days.lowerBound), days.upperBound)
+        return min(max(anchor, year.days.lowerBound), year.days.upperBound)
     }
 }

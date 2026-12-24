@@ -10,8 +10,8 @@ struct StripPictureTests {
 
     private let today = Day(14, 10, 2_026)
 
-    private func scale(_ pose: Pose, year: ClosedRange<Int>) -> StripScale {
-        StripScale(pose, in: CGRect(x: 0, y: 350, width: 440, height: 220), year: year)
+    private func scale(_ pose: Pose) -> StripScale {
+        StripScale(pose, in: CGRect(x: 0, y: 350, width: 440, height: 220))
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
@@ -24,12 +24,12 @@ struct StripPictureTests {
             uniqueKeysWithValues: (0...105).map { ($0, WeekColumn.invented($0)) }
         )
         let picture = picture(columns)
-        let pose = Pose(week: 80, zoom: zoom)
-        let near = picture.marks(pose, on: scale(pose, year: 53...105))
+        let pose = Pose(week: 80, zoom: zoom, firstWeek: 53, lastWeek: 105)
+        let near = picture.marks(pose, on: scale(pose))
         #expect(near.count > 40 && near.count < 700)
         #expect(near.allSatisfy { $0.opacity > 0 && $0.opacity <= 1 })
-        let far = Pose(week: 300, zoom: zoom)
-        let unread = picture.marks(far, on: scale(far, year: 280...332))
+        let far = Pose(week: 300, zoom: zoom, firstWeek: 280, lastWeek: 332)
+        let unread = picture.marks(far, on: scale(far))
         #expect(!unread.isEmpty && unread.allSatisfy { $0.label != nil })
     }
 
@@ -42,7 +42,7 @@ struct StripPictureTests {
             ([80: short, 0: .of([], target: 49)], 49),
         ] {
             let pose = Pose(week: 80)
-            let marks = picture(columns).marks(pose, on: scale(pose, year: 53...105))
+            let marks = picture(columns).marks(pose, on: scale(pose))
             let block = marks.compactMap(\.block).first
             #expect(abs((block?.height ?? 0) + 2.5 - 8 * (220 - 24) / most) < 1e-6)
         }
@@ -52,8 +52,8 @@ struct StripPictureTests {
     func `a year shows only its own weeks and no dates`() {
         let week = WeekColumn.of([(8, .home)], target: nil)
         let columns = Dictionary(uniqueKeysWithValues: (0...160).map { ($0, week) })
-        let pose = Pose(week: 80, zoom: 2)
-        let marks = picture(columns).marks(pose, on: scale(pose, year: 53...105))
+        let pose = Pose(week: 80, zoom: 2, firstWeek: 53, lastWeek: 105)
+        let marks = picture(columns).marks(pose, on: scale(pose))
         #expect(marks.compactMap(\.block).count == 53)
         #expect(marks.compactMap(\.label).allSatisfy { $0.side == .leading })
     }

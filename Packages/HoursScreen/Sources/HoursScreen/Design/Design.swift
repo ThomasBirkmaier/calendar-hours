@@ -14,6 +14,8 @@ enum Design {
         static let weekInYear = 1.0...19
         /// How wide two fingers can pull a week before it goes back.
         static let widestWeek = 70.0
+        /// How far a year has the strip for itself when its neighbours cannot be seen any more.
+        static let wholeYear = 0.99
         /// The space on each side of a year.
         static let margin = 20.0
         /// The space above the longest week, for the head of the cursor.

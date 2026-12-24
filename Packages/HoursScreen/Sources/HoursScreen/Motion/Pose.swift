@@ -21,6 +21,15 @@ public struct Pose: Hashable, Sendable {
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
 
+    /// The first and the last week that touch the year which the strip shows when it frames one.
+    ///
+    /// They are no whole numbers while the strip goes from one year to another.
+    var firstWeek = 0.0
+    var lastWeek = 0.0
+
+    /// How far a whole year has the strip for itself, from 0 to 1.
+    var year: Double { zoom.part(of: Self.quarter...Self.zooms.upperBound).eased }
+
     /// The number of the week under the cursor.
     var nearestWeek: Int { Int(week.rounded()) }
 
@@ -50,6 +59,14 @@ extension Pose {
         case .settings: settings = 1
         default: break
         }
+        show(place.period(.year))
+    }
+
+    /// Lets the strip show another year when it frames one.
+    mutating func show(_ year: Period) {
+        let weeks = Weeks.touching(year)
+        firstWeek = Double(weeks.lowerBound)
+        lastWeek = Double(weeks.upperBound)
     }
 }
 
@@ -61,6 +78,13 @@ extension Pose {
         case opening
         case share
         case settings
+        case firstWeek
+        case lastWeek
+
+        /// The numbers that say which year the strip shows.
+        static let year = [Self.firstWeek, .lastWeek]
+        /// The numbers that say where in time the strip is.
+        static let time = [.week] + year
 
         /// Where the number lies in a pose.
         var path: WritableKeyPath<Pose, Double> {
@@ -70,6 +94,8 @@ extension Pose {
             case .opening: \.opening
             case .share: \.share
             case .settings: \.settings
+            case .firstWeek: \.firstWeek
+            case .lastWeek: \.lastWeek
             }
         }
     }

@@ -11,9 +11,16 @@ struct RandomTouchesTests {
     /// Nobody sees the last trace of a movement, which is left out.
     private struct Leap {
         static let trace = 6e-4
+        /// The trace of a zoom in points, half a year away from the middle.
+        static let tracePoints = 0.2
         var week = Self.trace
         var zoom = Self.trace
         var opening = Self.trace
+
+        /// Returns the most that anything on the strip may move, in points, unless it zooms.
+        func points(_ scale: StripScale) -> Double {
+            zoom > Self.trace ? .infinity : week * scale.width + Self.tracePoints
+        }
     }
 
     /// What the fingers have reported last.
@@ -36,10 +43,15 @@ struct RandomTouchesTests {
         var hand = Hand()
         for _ in 0..<80 {
             moment += Double.random(in: 0...0.25, using: &dice)
-            let before = screen.pose(at: moment)
+            let (old, before) = (screen, screen.pose(at: moment))
             let leap = act(&screen, &hand, at: moment, &dice)
             let after = screen.pose(at: moment)
-            #expect(abs(after.week - before.week) <= leap.week)
+            if !replacesYear(old, by: screen, at: moment) {
+                #expect(abs(after.week - before.week) <= leap.week)
+                #expect(
+                    points(from: old, to: screen, at: moment) <= leap.points(old.scale(at: moment))
+                )
+            }
             #expect(abs(after.zoom - before.zoom) <= leap.zoom)
             // A push can lead a little beyond the ends of the opening, which nobody sees.
             let openings = [before, after].map { $0.opening.part(of: 0...1) }
@@ -52,6 +64,23 @@ struct RandomTouchesTests {
         screen.pinch(.lost, at: moment)
         screen.scroll(.rested, at: moment)
         #expect(screen.rests(soonAfter: moment))
+    }
+
+    /// Returns whether a whole year that rests on the strip has given way to another one.
+    private func replacesYear(_ old: Screen, by new: Screen, at moment: Date) -> Bool {
+        let years = [old, new].map { $0.place.period(.year) }
+        return old.pose(at: moment).year > 0.99 && years[0] != years[1]
+            && [old, new].allSatisfy { $0.place.unit == .year }
+    }
+
+    /// Returns how far the cursor and the week under it have moved on the strip.
+    private func points(from old: Screen, to new: Screen, at moment: Date) -> Double {
+        let week = Weeks.number(of: old.day(at: moment))
+        let (before, after) = (old.scale(at: moment), new.scale(at: moment))
+        return max(
+            abs(after.cursor - before.cursor),
+            abs(after.middle(of: week) - before.middle(of: week)),
+        )
     }
 
     private func act(
@@ -74,7 +103,7 @@ struct RandomTouchesTests {
             screen.scroll(.moved(0), at: moment)
         case 7...10: return drag(&screen, &hand, at: moment, &dice)
         case 11...13: return pinch(&screen, &hand, at: moment, &dice)
-        default: return step(&screen, at: moment, &dice)
+        default: step(&screen, at: moment, &dice)
         }
         return Leap()
     }
@@ -89,10 +118,7 @@ struct RandomTouchesTests {
         case 0:
             hand.way = 0
             screen.drag(.begins(Bool.random(using: &dice) ? .down : .across), at: moment)
-        case 1:
-            let seen = screen.pose(at: moment).unit
-            screen.drag(.ends(speed: .random(in: -2_000...2_000, using: &dice)), at: moment)
-            return seen == .year ? Leap(week: .infinity) : Leap()
+        case 1: screen.drag(.ends(speed: .random(in: -2_000...2_000, using: &dice)), at: moment)
         default:
             let step = Double.random(in: -60...60, using: &dice)
             hand.way += step
@@ -126,16 +152,13 @@ struct RandomTouchesTests {
         return Leap(zoom: abs(log(factor)) / log(56.0 / 38) + Leap.trace)
     }
 
-    private func step(_ screen: inout Screen, at moment: Date, _ dice: inout Dice) -> Leap {
+    private func step(_ screen: inout Screen, at moment: Date, _ dice: inout Dice) {
         let open = Self.opens.randomElement(using: &dice) ?? .rules
         let day = screen.today.advanced(by: Int.random(in: -900...900, using: &dice))
         let steps: [Step] = [
             .tap(open), .day(day), .move(Int.random(in: -3...3, using: &dice)), .today, .back,
             .visit(week: Weeks.number(of: day)),
         ]
-        let seen = screen.pose(at: moment).unit
         screen.take(steps.randomElement(using: &dice) ?? .back, at: moment)
-        // Another year replaces the one that is seen and does not run past.
-        return seen == .year ? Leap(week: .infinity) : Leap()
     }
 }

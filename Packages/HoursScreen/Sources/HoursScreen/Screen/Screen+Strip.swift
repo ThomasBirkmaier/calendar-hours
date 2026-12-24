@@ -5,7 +5,7 @@ extension Screen {
     /// Returns where the weeks lie on the strip at a moment.
     public func scale(at moment: Date) -> StripScale {
         let pose = pose(at: moment)
-        return StripScale(pose, in: room.strip(pose), year: weeksOfYear)
+        return StripScale(pose, in: room.strip(pose))
     }
 
     /// Follows the scroll view of the strip.
@@ -28,7 +28,7 @@ extension Screen {
             offset = next
             let way = direction(at: moment) * (next - last) / scale(at: moment).width
             let week = pose(at: moment).week
-            motion.hold(.week, at: withinYear(week + way, from: week))
+            motion.hold(.week, at: withinYear(week + way, from: week, at: moment))
             read(day(at: moment))
         case .rested:
             // The finger that has stopped the strip leaves about now. A mouse may click soon after,
@@ -68,10 +68,11 @@ extension Screen {
             pinchedWidth = scale(at: moment).width
             motion.hold(.zoom, at: pose(at: moment).zoom)
             stop(at: moment)
-            settle(at: moment)
         case .moves(let factor):
             // Two fingers are never at the same place, so a factor of 0 is a mistake.
             guard let pinchedWidth, factor > 0 else { return }
+            // The strip may have come into another year. From the quarter on the year is seen.
+            settle(at: moment)
             motion.hold(.zoom, at: scale(at: moment).zoom(forWidth: pinchedWidth * factor))
         case .ends, .lost:
             guard pinchedWidth != nil else { return }
@@ -85,6 +86,7 @@ extension Screen {
     private mutating func stop(at moment: Date) {
         motion.hold(.week, at: pose(at: moment).week)
         read(day(at: moment))
+        settle(at: moment)
     }
 
     /// Returns 1 while the strip follows the finger, or -1 while a year is seen, in which the
@@ -97,10 +99,9 @@ extension Screen {
     /// frames one.
     ///
     /// A strip that was stopped beyond the year goes back only as far as the finger leads it.
-    private func withinYear(_ week: Double, from seen: Double) -> Double {
-        guard place.unit == .year else { return week }
-        let first = min(Double(weeksOfYear.lowerBound), seen)
-        let last = max(Double(weeksOfYear.upperBound), seen)
-        return week.clamped(to: first...last)
+    private func withinYear(_ week: Double, from seen: Double, at moment: Date) -> Double {
+        guard staysInYear(at: moment) else { return week }
+        let year = Pose(at: place)
+        return week.clamped(to: min(year.firstWeek, seen)...max(year.lastWeek, seen))
     }
 }

@@ -11,7 +11,7 @@ struct ColumnPictureTests {
     private func marks(_ column: WeekColumn, share: Double, zoom: Double = 0) -> [Mark] {
         ColumnPicture(
             column: column,
-            scale: StripScale(Pose(zoom: zoom), in: Self.frame, year: 0...52),
+            scale: StripScale(Pose(zoom: zoom, firstWeek: 0, lastWeek: 52), in: Self.frame),
             middle: 220,
             pointsPerHour: 3.7,
             share: share,

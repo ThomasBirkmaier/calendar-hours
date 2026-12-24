@@ -45,8 +45,12 @@ extension Spring {
     static func moving(_ part: Pose.Part, over way: Double) -> Self {
         typealias Movement = Design.Movement
         return switch part {
-        case .week where way > Movement.farWeek: Self(duration: Movement.weekFromAfar, bounce: 0)
-        case .week: Self(duration: Movement.week, bounce: 0)
+        case .week, .firstWeek, .lastWeek:
+            // All of them go alike, so on a far way the cursor stays inside the year.
+            Self(
+                duration: way > Movement.farWeek ? Movement.weekFromAfar : Movement.week,
+                bounce: 0,
+            )
         case .zoom: Self(duration: Movement.zoom, bounce: Movement.zoomBounce)
         case .opening: Self(duration: Movement.opening, bounce: 0)
         case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
