@@ -8,8 +8,10 @@ struct ZoomLength {
     let year: Double
 
     /// Returns the length at a zoom, between those of the two nearest ones.
+    ///
+    /// Two fingers pull a week wider than it is at rest, and the length grows with it.
     func value(at zoom: Double) -> Double {
-        let toMonth = min(max(zoom, 0), 1)
+        let toMonth = min(zoom, 1)
         let toYear = min(max(zoom - 1, 0), 1)
         return week + (month - week) * toMonth + (year - month) * toYear
     }

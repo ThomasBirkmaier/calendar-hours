@@ -180,9 +180,14 @@ other. A home day that would have to pass a day on site on its way into the grid
 - `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
   titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
   months of an open period. A change of the settings does not yet move the strip to the week it changes.
-- `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
-  overlay of the scroll view. A frame has at most about 500 marks. The sheet and the fading edges are
-  two fixed layers.
+- `TimelineView(.animation)` drives the `Canvas` of the strip and pauses when everything rests. The
+  canvas is an overlay of the scroll view. A frame has at most about 500 marks. The sheet and the
+  fading edges are two fixed layers.
+- The runner lies on the strip in three layers: a plain pane that hides the weeks and has the contour
+  and the shadow, the clear glass of the system, and the weeks at the cursor once more in a second
+  canvas, bent at the rim of the glass, because the system blurs what lies below its glass. With
+  Reduce Transparency or Increase Contrast there is no glass: the weeks are not bent, and a border
+  lies above them.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
 - `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
 - `Room` gives every height for a size of the window and of the text. When the text is too large for

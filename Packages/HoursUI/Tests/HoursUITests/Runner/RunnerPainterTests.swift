@@ -44,11 +44,27 @@ struct RunnerPainterTests {
     }
 
     @Test
-    func `a text ends before the rim in which it could not be read`() {
+    func `a day at home ends where a day on site ends`() {
+        let bent = [true, false]
+            .map { isFilled in
+                let box = Box(left: 32, top: 30, width: 30, height: 40)
+                return draw(
+                    [Mark(.block(box, radius: 0, isFilled: isFilled), .site)],
+                    isBent: true,
+                )
+            }
+        #expect(bent[0].firstPainted != nil && bent[0].firstPainted == bent[1].firstPainted)
+        #expect(bent[0].isPainted(47, 50) && !bent[1].isPainted(47, 50))
+    }
+
+    @Test
+    func `only glass keeps a text out of its rim, in which it could not be read`() {
         let room = Box(left: 0, top: 40, width: 100, height: 19)
         let text = HoursScreen.Label(texts: ["mmmmmmmmm"], room: room, .center)
-        let drawing = draw([Mark(.label(text), .ink)], isBent: true)
-        #expect(drawing.isPainted(from: 34, to: 66))
-        #expect(!drawing.isPainted(from: 0, to: 32) && !drawing.isPainted(from: 68, to: 100))
+        let bent = draw([Mark(.label(text), .ink)], isBent: true)
+        #expect(bent.isPainted(from: 34, to: 66))
+        #expect(!bent.isPainted(from: 0, to: 32) && !bent.isPainted(from: 68, to: 100))
+        let plain = draw([Mark(.label(text), .ink)], isBent: false)
+        #expect(plain.isPainted(from: 21, to: 31) && plain.isPainted(from: 69, to: 79))
     }
 }

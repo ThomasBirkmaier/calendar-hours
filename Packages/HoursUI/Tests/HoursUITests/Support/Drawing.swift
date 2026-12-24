@@ -4,12 +4,15 @@ import SwiftUI
 
 @testable import HoursUI
 
-/// Something that was painted on white, and what can be seen of it.
+/// Something that was painted, and what can be seen of it.
 @MainActor
 struct Drawing {
     private static let side = 100
 
     private let pixels: [UInt8]
+
+    /// The first column of points, from the left, in which anything is painted, or nil.
+    var firstPainted: Int? { (0..<Self.side).first { isPainted(from: $0, to: $0 + 1) } }
 
     /// Paints marks on an area of 100 by 100 points in the colours for a light background.
     init(_ marks: [Mark]) {
@@ -20,10 +23,15 @@ struct Drawing {
 
     /// Paints on an area of 100 by 100 points.
     init(_ draw: @escaping (GraphicsContext) -> Void) {
-        let canvas = Canvas { context, _ in draw(context) }
-        let view = canvas.frame(width: Double(Self.side), height: Double(Self.side))
+        self.init(of: Canvas { context, _ in draw(context) }, on: .white)
+    }
+
+    /// Paints a view on an area of 100 by 100 points.
+    init(of content: some View, on ground: Color) {
+        let edge = Double(Self.side)
+        let view = content.frame(width: edge, height: edge, alignment: .topLeading)
         var bytes = [UInt8](repeating: 255, count: Self.side * Self.side)
-        ImageRenderer(content: view.background(.white))
+        ImageRenderer(content: view.background(ground))
             .render { size, paint in
                 bytes.withUnsafeMutableBytes { buffer in
                     let context = unsafe CGContext(

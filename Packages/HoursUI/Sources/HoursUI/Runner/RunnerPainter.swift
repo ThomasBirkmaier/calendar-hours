@@ -18,7 +18,9 @@ struct RunnerPainter {
         var body = context
         body.clip(to: runner.shape)
         var texts = body
-        texts.clip(to: Path(runner.box.insetBy(dx: runner.rim * Self.plainRim, dy: 0)))
+        if isBent {
+            texts.clip(to: Path(runner.box.insetBy(dx: runner.rim * Self.plainRim, dy: 0)))
+        }
         let bend = isBent ? RunnerBend(runner) : nil
         let painter = MarkPainter(palette: palette, bend: bend)
         for mark in marks where mark.form.frame.intersects(runner.box) {

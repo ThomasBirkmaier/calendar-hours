@@ -28,12 +28,18 @@ struct BlockPainter {
         guard box.width > 0, box.height > 0 else { return }
         let shape = RoundedRectangle(cornerRadius: radius)
         let width = Self.inset + Self.inset
+        let body = shape.path(in: CGRect(box))
         if isFilled || min(box.width, box.height) <= width + width {
-            let body = shape.path(in: CGRect(box))
             context.fill(bend?.outline(of: body) ?? body, with: .color(color))
+        } else if let bend {
+            // The rim would pull a line that lies further in away from the edge of a filled block.
+            let edge = bend.outline(of: body)
+            var inside = context
+            inside.clip(to: edge)
+            inside.stroke(edge, with: .color(color), lineWidth: width + width)
         } else {
             let line = shape.inset(by: Self.inset).path(in: CGRect(box))
-            context.stroke(bend?.outline(of: line) ?? line, with: .color(color), lineWidth: width)
+            context.stroke(line, with: .color(color), lineWidth: width)
         }
     }
 }

@@ -15,18 +15,14 @@ struct PictureView: View {
             let pose = session.screen.pose(at: moment)
             let marks = session.picture.marks(on: scale)
             let strip = session.screen.room.strip(pose)
-            Canvas { context, _ in
-                let painter = MarkPainter(palette: TonePalette(scheme), bend: nil)
-                if let meter = session.meter {
-                    meter.measure { painter.paint(marks, in: context) }
-                } else {
-                    painter.paint(marks, in: context)
-                }
+            MeasuredCanvas(meter: session.meter) { context in
+                MarkPainter(palette: TonePalette(scheme), bend: nil).paint(marks, in: context)
             }
             .overlay(alignment: .topLeading) {
                 RunnerView(
                     runner: Runner(at: scale.cursor, on: strip, zoom: pose.zoom),
                     marks: marks,
+                    meter: session.meter,
                 )
             }
             .overlay(alignment: .topLeading) { NamesView(session: session, moment: moment) }
