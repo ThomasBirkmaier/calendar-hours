@@ -17,6 +17,9 @@ public struct Room: Hashable, Sendable {
     /// What is left over when everything has its least height; negative when that is too much.
     private let spare: Double
 
+    /// The width of a week while the strip shows a few weeks.
+    var week: Double { Design.Strip.week.value(at: size.width.part(of: Design.Strip.screens)) }
+
     /// Whether the picture fits with text of this size.
     ///
     /// If not, the screen is a list.
@@ -31,7 +34,9 @@ public struct Room: Hashable, Sendable {
         self.size = size
         self.text = text
         growth = size.height.part(of: Design.Rest.screens)
-        base = size.height - Design.Rest.bottom.value(at: growth) - Design.Rest.foot
+        let foot = Design.Rest.bottom.value(at: growth) + Design.Rest.foot
+        // On a whole point, so that the columns stand sharp on every screen.
+        base = (size.height - foot).rounded()
         let strip = base - Design.Rest.strip.value(at: growth)
         let figure = Design.Rest.figure.value(at: growth) * text
         spare = strip - Design.Rest.texts * text - figure * Design.Rest.digit

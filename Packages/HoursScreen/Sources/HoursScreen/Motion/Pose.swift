@@ -5,12 +5,15 @@ import HoursCore
 /// At rest it follows from the place where the person is; on the way it lies between two of them.
 public struct Pose: Hashable, Sendable {
     /// The zooms at which the strip rests: a few weeks, a quarter and a year.
-    static let zooms = 0.0...2
+    ///
+    /// They lie as far from one another as the widths of a week do on a phone, as powers. So the
+    /// way to a year goes evenly through the quarter.
+    static let zooms = 0.0...5
     static let quarter = 1.0
 
     /// The week under the cursor; a whole number is the middle of a week.
     public internal(set) var week = 0.0
-    /// How much of the time the strip shows: 0 for a few weeks, 1 for a quarter, 2 for a year.
+    /// How much of the time the strip shows: 0 for a few weeks, 1 for a quarter, 5 for a year.
     public internal(set) var zoom = 0.0
     /// How far the week is open, from 0 to 1.
     ///
@@ -37,9 +40,9 @@ public struct Pose: Hashable, Sendable {
 
     /// The length of the period that the strip frames at the nearest zoom.
     var unit: Period.Unit {
-        switch zoom.rounded() {
-        case ..<Self.quarter: .week
-        case Self.quarter: .month
+        switch zoom {
+        case ..<Self.quarter.half: .week
+        case ..<(Self.quarter + Self.zooms.upperBound).half: .month
         default: .year
         }
     }

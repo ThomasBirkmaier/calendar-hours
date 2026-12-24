@@ -9,7 +9,8 @@ struct ColumnPicture {
     /// How far the hours have turned into days, from 0 to 1, without the swing beyond the ends.
     private var share: Double { scale.pose.share.clamped(to: 0...1) }
     private var pointsPerHour: Double {
-        max(scale.frame.height - Design.Strip.head, 0) / scale.pose.hours
+        max(scale.frame.height - Design.Strip.head, 0)
+            / (scale.pose.hours + Design.Strip.spareHours)
     }
     /// The middle of the week.
     private var middle: Double { scale.middle(of: number) }

@@ -5,7 +5,7 @@ import Testing
 @testable import HoursScreen
 
 struct StripPictureTests {
-    private static let zooms = [0.0, 0.4, 1, 1.3, 1.7, 2]
+    private static let zooms = [0.0, 0.4, 1, 2.2, 3.8, 5]
     private static let format = DateFormat(locale: Locale(identifier: "en_GB"))
 
     private let today = Day(14, 10, 2_026)
@@ -45,7 +45,7 @@ struct StripPictureTests {
             let pose = Pose(week: 80, hours: picture.mostHours)
             let marks = picture.marks(on: scale(pose))
             let block = marks.compactMap(\.block).first
-            #expect(abs((block?.height ?? 0) - 8 * (220 - 24) / most) < 1e-6)
+            #expect(abs((block?.height ?? 0) - 8 * (220 - 18) / (most + 2.4)) < 1e-6)
         }
     }
 
@@ -66,7 +66,7 @@ struct StripPictureTests {
         let heights = stride(from: 0.0, through: 1.5, by: 0.05)
             .map { height(next, at: start + $0) }
         #expect(zip(heights, heights.dropFirst()).allSatisfy { $0 >= $1 })
-        #expect(abs((heights.last ?? 0) - before * 40 / 60) < 1e-6)
+        #expect(abs((heights.last ?? 0) - before * 42.4 / 62.4) < 1e-6)
         // Neither a step nor another day changes what fills the height.
         screen.take(.tap(.settings(nil)), at: start + 2)
         screen.comeBack(on: today.advanced(by: 1), at: start + 9)
@@ -80,7 +80,7 @@ struct StripPictureTests {
     func `a year shows only its own weeks and months, and no dates`(width: Double) {
         let week = WeekColumn.of([(8, .home)], target: nil)
         let columns = Dictionary(uniqueKeysWithValues: (0...160).map { ($0, week) })
-        let pose = Pose(week: 80, zoom: 2, firstWeek: 53, lastWeek: 105)
+        let pose = Pose(week: 80, zoom: 5, firstWeek: 53, lastWeek: 105)
         let scale = scale(pose, width: width)
         let marks = picture(columns).marks(on: scale)
         #expect(marks.compactMap(\.block).count == 53)

@@ -9,7 +9,7 @@ struct ColumnPictureTests {
     /// Draws a week with its middle at 220, at the width of a week or of a week in a quarter.
     private func marks(_ column: WeekColumn, share: Double, zoom: Double = 0) -> [Mark] {
         // An hour is 3.7 points high.
-        var pose = Pose(week: 26, zoom: zoom, share: share, hours: 196 / 3.7)
+        var pose = Pose(week: 26, zoom: zoom, share: share, hours: 202 / 3.7 - 2.4)
         pose.lastWeek = 52
         let scale = StripScale(pose, in: Self.frame)
         return ColumnPicture(column: column, number: 26, scale: scale).marks()
@@ -120,7 +120,7 @@ struct ColumnPictureTests {
         #expect(zip(feet, feet.dropFirst()).allSatisfy { $0 > $1 })
     }
 
-    @Test(arguments: [0.0, 1, 2])
+    @Test(arguments: [0.0, 1, 5])
     func `a column is as high as its hours, and no day in it vanishes`(zoom: Double) {
         for days in [[0.5], [0.1, 0.1, 0.1], [8, 0.25, 8], [0.25, 8, 0.5, 8, 0.1]] {
             let column = WeekColumn.of(days.map { ($0, .home) }, target: nil)
@@ -141,7 +141,7 @@ struct ColumnPictureTests {
     func `the days of a narrow week are finer but never vanish`() {
         let column = WeekColumn.of([(8, .onSite)])
         for share in [0.0, 1] {
-            let block = marks(column, share: share, zoom: 2)[0].block ?? .zero
+            let block = marks(column, share: share, zoom: 5)[0].block ?? .zero
             #expect(block.width > 5 && block.width < 400 / 53 && block.height > 20)
         }
     }
