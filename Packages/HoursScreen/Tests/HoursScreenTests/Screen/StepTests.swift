@@ -126,10 +126,24 @@ struct StepTests {
         screen.today = screen.today.advanced(by: 1)
         #expect(screen.place == place)
         let later = screen.today.advanced(by: 5)
-        screen.comeBack(on: later)
+        screen.comeBack(on: later, at: start)
         #expect(screen.place == Place(today: later))
         // Nothing runs, and no finger holds anything any more.
         #expect(screen == Screen.on(later))
+    }
+
+    @Test
+    func `a return on the same day finds nothing between two places`() {
+        var screen = Screen.on()
+        screen.take(.tap(.hours(.month)), at: start - 9)
+        // The system has not reported that these fingers have left.
+        screen.scroll(.touched(0), at: start)
+        screen.scroll(.moved(24), at: start)
+        screen.pinch(.begins, at: start)
+        screen.pinch(.moves(1.2), at: start)
+        let place = screen.place
+        screen.comeBack(on: screen.today, at: start + 99)
+        #expect(screen.place == place && screen.rests(soonAfter: start + 99))
     }
 
     @Test

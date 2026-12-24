@@ -49,7 +49,7 @@ struct RandomTouchesTests {
             #expect(screen.tellsOfWeekUnderCursor(at: moment))
         }
         screen.drag(.lost, at: moment)
-        screen.endPinch(at: moment)
+        screen.pinch(.lost, at: moment)
         screen.scroll(.rested, at: moment)
         #expect(screen.rests(soonAfter: moment))
     }
@@ -96,9 +96,11 @@ struct RandomTouchesTests {
         default:
             let step = Double.random(in: -60...60, using: &dice)
             hand.way += step
+            // The finger also leads on what is left of the movement that it has taken over.
+            let weeks = 1 + abs(screen.grip?.rest ?? 0)
             screen.drag(.moves(hand.way), at: moment)
             return Leap(
-                week: 2 * abs(step) / 56 + Leap.trace,
+                week: weeks * abs(step) / 56 + Leap.trace,
                 opening: abs(step) / screen.room.way + Leap.trace,
             )
         }
@@ -111,14 +113,15 @@ struct RandomTouchesTests {
         at moment: Date,
         _ dice: inout Dice,
     ) -> Leap {
-        guard Int.random(in: 0..<4, using: &dice) > 0 else {
+        guard Int.random(in: 0..<3, using: &dice) > 0 else {
             hand.spread = 1
-            screen.endPinch(at: moment)
+            let ends = [Pinch.begins, .begins, .ends, .lost]
+            screen.pinch(ends.randomElement(using: &dice) ?? .lost, at: moment)
             return Leap()
         }
         let factor = Double.random(in: 0.7...1.4, using: &dice)
         hand.spread *= factor
-        screen.pinch(by: hand.spread, at: moment)
+        screen.pinch(.moves(hand.spread), at: moment)
         // The steps from zoom to zoom are at least as long as that from a week to a quarter.
         return Leap(zoom: abs(log(factor)) / log(56.0 / 38) + Leap.trace)
     }

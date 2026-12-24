@@ -29,7 +29,7 @@ struct StartTests {
     func `[SR-09f5de7985f6/AK-jg0z] another day starts in the current week`() {
         var screen = Screen.on(Day(15, 1, 2_027))
         screen.take(.tap(.hours(.month)), at: start - 9)
-        screen.comeBack(on: Day(18, 1, 2_027))
+        screen.comeBack(on: Day(18, 1, 2_027), at: start)
         #expect(screen.place.unit == .week && screen.place.open == nil)
         #expect(screen.pose(at: start) == Pose(at: screen.place))
         #expect(screen.period(.week, at: start).days == Day(18, 1, 2_027)...Day(24, 1, 2_027))
@@ -40,7 +40,7 @@ struct StartTests {
     func `[SR-09f5de7985f6/AK-z69y] the same day goes on where it was`() {
         var screen = Screen.on(Day(15, 1, 2_027))
         screen.take(.tap(.hours(.year)), at: start - 9)
-        screen.comeBack(on: Day(15, 1, 2_027))
+        screen.comeBack(on: Day(15, 1, 2_027), at: start)
         #expect(screen.place.open == .hours(.year))
         #expect(screen.pose(at: start) == Pose(at: screen.place))
         #expect(screen.names([.year], at: start) == ["2027"])

@@ -57,27 +57,28 @@ extension Screen {
         moment < tapsFrom ? nil : scale(at: moment).week(at: point)
     }
 
-    /// Follows two fingers that spread by a factor since they are down.
-    public mutating func pinch(by factor: Double, at moment: Date) {
-        let width = pinchedWidth ?? scale(at: moment).width / factor
-        if pinchedWidth == nil {
-            // Two fingers take over what one finger holds above the strip.
+    /// Follows two fingers that zoom the strip.
+    ///
+    /// When they are lifted, the strip frames the period that is nearest.
+    public mutating func pinch(_ pinch: Pinch, at moment: Date) {
+        switch pinch {
+        case .begins:
+            // They take over what one finger holds above the strip.
             grip = nil
+            pinchedWidth = scale(at: moment).width
+            motion.hold(.zoom, at: pose(at: moment).zoom)
             stop(at: moment)
             settle(at: moment)
+        case .moves(let factor):
+            // Two fingers are never at the same place, so a factor of 0 is a mistake.
+            guard let pinchedWidth, factor > 0 else { return }
+            motion.hold(.zoom, at: scale(at: moment).zoom(forWidth: pinchedWidth * factor))
+        case .ends, .lost:
+            guard pinchedWidth != nil else { return }
+            pinchedWidth = nil
+            if pinch == .ends { place.frame(pose(at: moment).unit) }
+            settle(at: moment)
         }
-        pinchedWidth = width
-        motion.hold(.zoom, at: scale(at: moment).zoom(forWidth: width * factor))
-    }
-
-    /// Lets go of two fingers.
-    ///
-    /// The strip frames the period that is nearest.
-    public mutating func endPinch(at moment: Date) {
-        guard pinchedWidth != nil else { return }
-        pinchedWidth = nil
-        place.frame(pose(at: moment).unit)
-        settle(at: moment)
     }
 
     /// Holds the strip where it is seen, so that the person reads the week that is there.

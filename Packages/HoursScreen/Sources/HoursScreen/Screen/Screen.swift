@@ -82,13 +82,17 @@ public struct Screen: Hashable, Sendable {
 
     /// Comes back to the front on a day.
     ///
-    /// On another day than that of the last use, everything starts anew in the current week.
-    public mutating func comeBack(on today: Day) {
-        guard today != self.today else { return }
-        self.today = today
-        place = Place(today: today)
-        motion = Motion(at: Pose(at: place))
+    /// On another day than that of the last use, everything starts anew in the current week. On
+    /// the same day, the person goes on at the same place. No finger holds anything any more,
+    /// because the system may not have reported that it has left.
+    public mutating func comeBack(on today: Day, at moment: Date) {
         letGoOfAll()
+        if today != self.today {
+            self.today = today
+            place = Place(today: today)
+            motion = Motion(at: Pose(at: place))
+        }
+        settle(at: moment)
     }
 
     /// Takes everything out of the hands that hold it.
