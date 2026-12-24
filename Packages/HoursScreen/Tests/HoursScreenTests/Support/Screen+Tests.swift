@@ -8,7 +8,7 @@ let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
 
 extension Screen {
     /// Creates a screen on a day, by default Wednesday, 14 October 2026.
-    static func on(_ today: Day = Day(14, in: Month(10, of: 2_026))) -> Self {
+    static func on(_ today: Day = Day(14, 10, 2_026)) -> Self {
         Self(today: today)
     }
 

@@ -1,0 +1,59 @@
+import Foundation
+import Testing
+
+@testable import HoursScreen
+
+struct RoomTests {
+    private static let sizes = [
+        CGSize(width: 390, height: 640), CGSize(width: 440, height: 620),
+        CGSize(width: 440, height: 700), CGSize(width: 402, height: 780),
+        CGSize(width: 440, height: 860), CGSize(width: 520, height: 900),
+    ]
+
+    @Test(arguments: sizes, 5...7)
+    func `everything stands below one another in every state`(size: CGSize, days: Int) {
+        let room = Room(size: size)
+        #expect(room.fits)
+        for step in 0...100 {
+            let pose = Pose(opening: Double(step) / 100)
+            let heights = room.heights(pose, days: days)
+            let order = [
+                heights.figure - heights.figureSize * 0.727, heights.figure, heights.month,
+                heights.month + 2 * heights.row, heights.strip + 0.001, room.base - 60,
+            ]
+            #expect(zip(order, order.dropFirst()).allSatisfy { $0 <= $1 })
+            let strip = room.strip(pose, days: days)
+            #expect(strip.minY == heights.strip && strip.maxY == room.base)
+            #expect(strip.minX == 0 && strip.width == size.width)
+        }
+    }
+
+    @Test
+    func `the figure sets out gently while the rows go evenly with the finger`() {
+        let room = Room(size: Self.sizes[4])
+        let (rest, open) = (room.rest, room.open(days: 5))
+        let first = room.heights(Pose(opening: 0.072), days: 5)
+        #expect(abs((first.month - rest.month) / (open.month - rest.month) - 0.1) < 1e-6)
+        #expect(abs((first.figure - rest.figure) / (open.figure - rest.figure) - 0.028) < 1e-6)
+        #expect(room.heights(Pose(), days: 5) == rest)
+        #expect(abs(room.heights(Pose(opening: 0.72), days: 5).others - open.others) < 1e-6)
+    }
+
+    @Test(arguments: sizes, 1...7)
+    func `the rows of the days end above the month`(size: CGSize, days: Int) {
+        let room = Room(size: size)
+        let opening = room.opening(days: days)
+        let end = opening.middle(of: days - 1) + opening.row / 2
+        #expect(abs(room.open(days: days).month - end - 5) < 0.001)
+        #expect(opening.row >= 28 && opening.block <= opening.row - 14)
+    }
+
+    @Test
+    func `the text can grow only a little before the picture gives way to a list`() {
+        let limits = Self.sizes.map { size in
+            (100...300).last { Room(size: size, text: Double($0) / 100).fits } ?? 0
+        }
+        // In percent of the default size, for the six sizes above.
+        #expect(limits == [104, 101, 114, 127, 141, 152])
+    }
+}
