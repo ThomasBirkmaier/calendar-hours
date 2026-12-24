@@ -19,8 +19,11 @@ public enum Weeks {
     }
 
     /// Returns all weeks that share at least one day with a period.
-    static func touching(_ period: Period) -> ClosedRange<Int> {
-        number(of: period.days.lowerBound)...number(of: period.days.upperBound)
+    static func touching(_ period: Period) -> ClosedRange<Int> { touching(period.days) }
+
+    /// Returns all weeks that hold at least one of some days.
+    static func touching(_ days: ClosedRange<Day>) -> ClosedRange<Int> {
+        number(of: days.lowerBound)...number(of: days.upperBound)
     }
 
     /// Returns the number of the first week whose Thursday lies in a period.

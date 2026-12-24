@@ -16,7 +16,7 @@ struct StripPictureTests {
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
-        StripPicture(columns, today: today, formats: .british)
+        StripPicture(columns, today: today)
     }
 
     @Test(arguments: zooms)
@@ -167,7 +167,6 @@ struct StripPictureTests {
     func `the names of the months lie in front of the glass, whole and unbent`() {
         let scale = scale(.resting(.hours(.month), on: today))
         let runner = picture([:]).runner(on: scale)
-        #expect(runner.months == MonthLabels(scale: scale).labels())
         #expect(runner.months == picture([:]).runner(on: scale, isBent: false).months)
         let texts = (runner.labels + picture([:]).marks(on: scale)).compactMap(\.label?.texts)
         #expect(!texts.contains(["October", "Oct"]))

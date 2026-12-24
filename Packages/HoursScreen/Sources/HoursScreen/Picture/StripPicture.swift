@@ -8,19 +8,29 @@ public struct StripPicture: Sendable {
     let today: Day
     let texts: StripTexts
 
+    /// Whether no week has been read or something withholds all of them.
+    public var isEmpty: Bool { columns.isEmpty }
     /// The number of the present week.
     var present: Int { Weeks.number(of: today) }
 
-    /// Creates the picture.
+    /// Creates the picture of all weeks that have been read.
     ///
     /// - Parameters:
-    ///   - columns: The weeks by their numbers. A week that is missing has not been read yet.
-    ///   - today: The day of today.
-    ///   - formats: How the device writes the dates below the strip.
-    public init(_ columns: [Int: WeekColumn], today: Day, formats: Formats) {
+    ///   - facts: What is known.
+    ///   - formats: How the device writes numbers and dates.
+    public init(_ facts: Facts, _ formats: Formats) {
+        let weeks = Set((facts.snapshot.content?.days ?? []).flatMap(Weeks.touching))
+        let found = weeks.compactMap { week in
+            WeekColumn(Weeks.week(week), facts).map { (week, $0) }
+        }
+        self.init(Dictionary(uniqueKeysWithValues: found), facts, formats)
+    }
+
+    /// Creates the picture of some weeks by their numbers.
+    init(_ columns: [Int: WeekColumn], _ facts: Facts, _ formats: Formats) {
         self.columns = columns
-        self.today = today
-        texts = StripTexts(formats)
+        today = facts.moment.today
+        texts = StripTexts(facts, formats)
         mostHours = columns.values.flatMap { [$0.hours, $0.target ?? 0] }
             .reduce(Design.Strip.leastHours, max)
     }
@@ -67,7 +77,7 @@ public struct StripPicture: Sendable {
             marks: marks + cursor.gaps.filter(\.isSeen),
             labels: labels(of: scale.weeks(in: labelBox), on: scale, isOnGlass: true),
             labelBox: labelBox,
-            months: MonthLabels(scale: scale).labels(),
+            months: MonthLabels(scale: scale, texts: texts).labels(),
             cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )
     }

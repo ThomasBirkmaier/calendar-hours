@@ -1,7 +1,7 @@
-public import HoursCore
+import HoursCore
 
 /// What the strip shows of one week.
-public struct WeekColumn: Hashable, Sendable {
+struct WeekColumn: Hashable {
     /// One day.
     struct Entry: Hashable {
         let weekday: Weekday
@@ -40,7 +40,7 @@ public struct WeekColumn: Hashable, Sendable {
 
 extension WeekColumn {
     /// Creates the column of a week, or nil as long as its days are not known.
-    public init?(_ week: Period, _ facts: Facts) {
+    init?(_ week: Period, _ facts: Facts) {
         guard let records = facts.records(of: week.days).content else { return nil }
         let targets = records.compactMap(\.target)
         target = targets.isEmpty ? nil : targets.reduce(.zero, +) / .hours(1)

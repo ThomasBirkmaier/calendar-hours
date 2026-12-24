@@ -6,10 +6,14 @@ import Testing
 struct MonthLabelsTests {
     private let today = Day(14, 10, 2_026)
 
-    /// Returns the names that are seen.
-    private func names(_ scale: StripScale) -> [Mark] {
-        MonthLabels(scale: scale).labels().map(\.name)
+    /// Returns the months that are seen, with what is known of them.
+    private func labels(_ scale: StripScale, _ facts: Facts? = nil) -> [MonthLabel] {
+        let texts = StripTexts(facts ?? .none(on: today), .british)
+        return MonthLabels(scale: scale, texts: texts).labels()
     }
+
+    /// Returns the names that are seen.
+    private func names(_ scale: StripScale) -> [Mark] { labels(scale).map(\.name) }
 
     /// Returns the scale of a year at its first week.
     private func year(_ number: Int, width: Double = 440) -> StripScale {
@@ -65,7 +69,7 @@ struct MonthLabelsTests {
             Pose.resting().with(.week, 1_345.3).with(.zoom, 0.5),
         ]
         for pose in poses {
-            let labels = MonthLabels(scale: StripScale(pose)).labels()
+            let labels = labels(StripScale(pose))
             #expect(Set(labels.map(\.id)).count == labels.count)
             let name = labels.first { $0.id == october }?.name
             #expect(name?.label?.texts.first?.hasPrefix("Oct") == true)
@@ -92,6 +96,28 @@ struct MonthLabelsTests {
                 #expect(abs(label.room.middle - middle) < scale.width)
             }
         }
+    }
+
+    @Test
+    func `in a year the hours or the rate of each month stand above its name`() {
+        var scenario = Scenario()
+        scenario.addOrdinaryDays(Day(1, 9, 2_026)...Day(9, 10, 2_026))
+        func figures(_ pose: Pose) -> [Mark] {
+            labels(StripScale(pose), scenario.facts).compactMap(\.figure)
+        }
+        let year = Pose.resting(.hours(.year))
+        let marks = figures(year)
+        let texts = marks.compactMap(\.label?.texts.first)
+        #expect(texts == Array(repeating: "–", count: 8) + ["166", "51", "–", "–"])
+        #expect(marks.map(\.tone).firstIndex(of: .ink) == 9)
+        #expect(marks[9].label?.style == Design.Label.read && marks[8].tone == .soft)
+        let rooms = marks.compactMap(\.label?.room)
+        #expect(rooms.allSatisfy { abs(($0.top + $0.bottom) / 2 + 4.7 - 590) < 1e-9 })
+        #expect(rooms.map(\.left) == names(StripScale(year)).compactMap(\.label?.room.left))
+        // The figure of the one is never pale beside that of the other.
+        let days = [0.49, 0.51, 1].map { figures(year.with(.share, $0))[8].label?.texts.first }
+        #expect(days == ["166", "64", "64"])
+        #expect(figures(.resting(.hours(.month))).isEmpty)
     }
 
     @Test

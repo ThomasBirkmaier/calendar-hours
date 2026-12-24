@@ -15,7 +15,7 @@ public final class Session {
     private(set) var screen: Screen
     /// What is known of the calendars.
     private(set) var facts: Facts
-    /// The marks of all weeks that the newest reading knows.
+    /// The strip with all weeks that the newest reading knows.
     private(set) var picture: StripPicture
     /// Whether something is on its way, so that each frame has to be drawn.
     private(set) var isMoving = false
@@ -78,7 +78,7 @@ public final class Session {
         formats = Formats(locale: locale)
         facts = Facts(nil, at: model.moment)
         landing = StripLanding(screen: start, now: now)
-        picture = StripPicture([:], today: today, formats: formats)
+        picture = StripPicture(facts, formats)
     }
 
     /// Returns the moment that a frame shows.
@@ -160,9 +160,8 @@ public final class Session {
             }
         }
         facts = news.facts
-        let columns = news.columns
-        picture = StripPicture(columns, today: news.today, formats: formats)
-        guard !columns.isEmpty else { return }
+        picture = StripPicture(facts, formats)
+        guard !picture.isEmpty else { return }
         // The first figures are there at once, and later ones go to their new heights.
         change { $0.fit(self.picture, at: self.hasFigures ? $1 : .distantPast) }
         hasFigures = true

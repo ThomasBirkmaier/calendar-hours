@@ -1,8 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// Draws the weeks that are seen in the glass, and in front of it the names of the months and the
-/// cursor.
+/// Draws the weeks that are seen in the glass, and in front of it the months and the cursor.
 struct RunnerPainter {
     /// The colours.
     let palette: TonePalette
@@ -18,6 +17,7 @@ struct RunnerPainter {
             layer.clip(to: Path(CGRect(runner.labelBox)))
             painter.paint(runner.labels, in: layer)
         }
-        painter.paint(runner.months.map(\.name) + runner.cursor, in: context)
+        let months = runner.months.map(\.name) + runner.months.compactMap(\.figure)
+        painter.paint(months + runner.cursor, in: context)
     }
 }

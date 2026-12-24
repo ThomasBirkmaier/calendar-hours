@@ -48,6 +48,12 @@ public struct Pose: Hashable, Sendable {
     /// How far a month is read, from 0 to 1.
     var oneMonth: Double { (1 - oneWeek) * (1 - year) }
 
+    /// Whether the figures below the strip tell of days on site and no longer of hours.
+    var showsDays: Bool { share > 1.0.half }
+
+    /// Whether dates stand below the weeks and no hours.
+    var hasDates: Bool { unit == .week }
+
     /// The number of the week under the cursor.
     var nearestWeek: Int { Int(week.rounded()) }
 

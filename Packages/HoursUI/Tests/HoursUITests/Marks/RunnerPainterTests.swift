@@ -59,11 +59,17 @@ struct RunnerPainterTests {
     }
 
     @Test
-    func `the name of a month lies in front of the glass and also stands beside it`() {
-        let name = MonthLabel(id: 0, name: Mark(Self.line, .ink))
-        let drawing = drawing([Mark(Self.line, .soft)], months: [name])
-        #expect(drawing.isPainted(5, 50))
-        #expect(drawing.brightness(50, 50) == Drawing([name.name]).brightness(50, 50))
+    func `a month lies in front of the glass and also stands beside it`() {
+        let name = Mark(Self.line, .ink)
+        let above = Mark.Line(
+            start: Spot(left: 0, top: 25),
+            end: Spot(left: 100, top: 25),
+            width: 9,
+        )
+        let month = MonthLabel(id: 0, name: name, figure: Mark(.line(above), .ink))
+        let drawing = drawing([Mark(Self.line, .soft)], months: [month])
+        #expect(drawing.isPainted(5, 50) && drawing.isPainted(5, 25))
+        #expect(drawing.brightness(50, 50) == Drawing([name]).brightness(50, 50))
     }
 
     @Test

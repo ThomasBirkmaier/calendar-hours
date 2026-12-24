@@ -99,7 +99,7 @@ struct StripScaleTests {
         #expect(scale.width >= 1 && scale.zoom(forWidth: 1).isFinite)
         let week = WeekColumn.of([(8, .home)])
         let weeks = Dictionary(uniqueKeysWithValues: (0...52).map { ($0, week) })
-        let picture = StripPicture(weeks, today: today, formats: .british)
+        let picture = StripPicture(weeks, today: today)
         let blocks = picture.marks(on: scale).compactMap(\.block)
         #expect(!blocks.isEmpty)
         #expect(blocks.allSatisfy { $0.top.isFinite && $0.height >= 0 })

@@ -4,15 +4,22 @@ import Testing
 @testable import HoursScreen
 
 struct WeekLabelsTests {
-    private let today = Day(14, 10, 2_026)
-    private var present: Int { Weeks.number(of: today) }
+    private var scenario = Scenario()
+    private var present: Int { Weeks.number(of: scenario.today) }
+
+    /// Creates ordinary days from the middle of September to the middle of November, and two hours
+    /// on the first of November, a Sunday.
+    init() {
+        scenario.addOrdinaryDays(Day(14, 9, 2_026)...Day(15, 11, 2_026))
+        scenario.add("Project", on: Day(1, 11, 2_026), at(9)..<at(11))
+    }
 
     /// Returns the labels of the weeks that are seen, beside the glass or in it.
     private func labels(_ pose: Pose, width: Double = 440, isOnGlass: Bool = false) -> [Mark] {
         let scale = StripScale(pose, width: width)
         return WeekLabels(
             scale: scale,
-            texts: StripTexts(.british),
+            texts: StripTexts(scenario.facts, .british),
             present: present,
             isOnGlass: isOnGlass,
         )
@@ -59,18 +66,53 @@ struct WeekLabelsTests {
         }
         #expect([0, 0.79, -0.79].map { tone($0) } == [.ink, .ink, .ink])
         #expect([0.81, -0.81, 2].map { tone($0) } == [.now, .now, .now])
-        #expect(tone(2, 0.49) == .now && tone(2, 0.5) == nil)
+        #expect(tone(2, 0.49) == .now && tone(2, 0.51) == nil)
     }
 
     @Test
-    func `dates go in the first half of the way to a month and stay on the days on site`() {
-        let seen = [0, 0.25, 0.4, 0.5, 1, 5]
-            .map { zoom in
-                labels(.resting().with(.zoom, zoom)).map(\.opacity).max()
-            }
-        #expect(seen[0] == 1 && seen[1] == 0.6875)
-        #expect(seen[2].map { 0 < $0 && $0 < 0.4 } == true)
-        #expect(seen.suffix(3) == [nil, nil, nil])
+    func `the hours of the weeks take the place of the dates on the way to a month`() {
+        func seen(_ zoom: Double, of open: Place.Open? = nil) -> (isDate: Bool, opacity: Double) {
+            let marks = labels(.resting(open).with(.zoom, zoom))
+            let isDate = texts(marks).contains(["28 Sep", "28"])
+            return (isDate, marks.map(\.opacity).max() ?? 0)
+        }
+        #expect(seen(0) == (true, 1) && seen(0.25) == (true, 0.6875))
+        #expect(seen(0.75) == (false, 0.6875) && seen(1) == (false, 1))
+        let turn = [0.45, 0.49, 0.5, 0.51, 0.55].map { seen($0) }
+        #expect(turn.allSatisfy { $0.opacity < 0.16 } && turn[2].opacity == 0)
+        #expect(turn.map(\.isDate) == [true, true, false, false, false])
+    }
+
+    @Test
+    func `hours stand below the weeks of the month that is read and nowhere else`() {
+        let marks = labels(.resting(.hours(.month)))
+        #expect(texts(marks) == [["13.5", "14"]] + Array(repeating: ["37.5", "38"], count: 4))
+        #expect(marks.allSatisfy { $0.tone == .ink && $0.label?.style == Design.Label.read })
+        #expect(marks.allSatisfy { $0.opacity == 1 && $0.label?.room.width.rounded() == 38 })
+        #expect(labels(.resting(.hours(.month), on: Day(9, 12, 2_026))).isEmpty)
+    }
+
+    @Test
+    func `the hours move with the frame, and only their own month counts for a week it leaves`() {
+        let october = Months.number(of: scenario.today.month)
+        let next = Pose.resting(.hours(.month), on: Day(5, 11, 2_026))
+        let marks = labels(next.with(.month, Double(october) + 0.25))
+        // The week of 26 October has the hours of its Sunday now.
+        let hours = texts(marks).map(\.first)
+        #expect(hours == ["37.5", "37.5", "37.5", "2", "37.5", "37.5"])
+        #expect(marks.map(\.opacity) == [1, 1, 1, 1, 1, 0.25])
+    }
+
+    @Test
+    func `the hours go on the way to a year and to the days on site, the dates stay`() {
+        let month = Pose.resting(.hours(.month))
+        for part in [0.1, 0.3] {
+            let year = labels(month.with(.zoom, 1 + 4 * part)).map(\.opacity).max() ?? 0
+            let days = labels(month.with(.share, part)).map(\.opacity).max() ?? 0
+            #expect(0 < year && year < 1 && 0 < days && days < 1)
+        }
+        #expect(labels(.resting(.hours(.year))).isEmpty)
+        #expect(labels(.resting(.attendance(.month))).isEmpty)
         #expect(texts(labels(.resting(.attendance(.week)))) == texts(labels(.resting())))
     }
 

@@ -1,18 +1,18 @@
 import HoursCore
 
-/// Writes the names of the months below the strip.
+/// Writes the names of the months below the strip, and in a year their figures above the names.
 struct MonthLabels {
     let scale: StripScale
+    let texts: StripTexts
 
-    /// Returns the names that are seen.
+    /// Returns the months that are seen.
     ///
     /// A year has names of its own, which come only when the others have gone.
     func labels() -> [MonthLabel] {
         typealias Label = Design.Label
         let strip = 1 - scale.year.part(of: Label.namesGo)
         let year = scale.year.part(of: Label.yearComes)
-        return (strip > 0 ? onStrip(opacity: strip) : ofYear(opacity: year))
-            .filter(\.name.isSeen)
+        return strip > 0 ? onStrip(opacity: strip) : year > 0 ? inYear(opacity: year) : []
     }
 
     /// Returns the names of all months of which a part is seen, each at its first week.
@@ -22,11 +22,13 @@ struct MonthLabels {
         let last = Weeks.thursday(of: weeks.upperBound).month
         return (first...last)
             .compactMap { month in
-                room(of: month)
-                    .map { room in
-                        let texts = [month.name, month.shortName]
-                        return label(of: month, texts, room, .leading, opacity: opacity)
-                    }
+                guard let room = room(of: month) else { return nil }
+                let names = [month.name, month.shortName]
+                return MonthLabel(
+                    id: Months.number(of: month),
+                    name: mark(of: month, names, room, .leading).faded(to: opacity),
+                    figure: nil,
+                )
             }
     }
 
@@ -42,28 +44,39 @@ struct MonthLabels {
         return scale.room(on: Label.second, from: left, width: right - left)
     }
 
-    /// Returns the names of the twelve months below a whole year.
+    /// Returns the twelve months below a whole year.
     ///
     /// Each one has a twelfth of the year, because the columns of a month with four weeks are too
     /// narrow for some names. Where a twelfth is too narrow as well, all of them have one letter.
-    private func ofYear(opacity: Double) -> [MonthLabel] {
+    private func inYear(opacity: Double) -> [MonthLabel] {
         typealias Label = Design.Label
-        let year = scale.day.month.year
+        let months = Period(.year, containing: scale.day).parts
         let start = scale.place(of: scale.pose.firstWeek) - scale.width.half
         let end = scale.place(of: scale.pose.lastWeek) + scale.width.half
-        let part = (end - start) / Double(Wording.Dates.months.count)
-        let isShort = part - Label.between < Label.shortMonth
-        return Wording.Dates.months.indices.map { index in
-            let month = Month(index + 1, of: year)
-            let room = scale.room(
-                on: Label.secondInYear,
-                from: start + Double(index) * part + Label.between.half,
-                width: part - Label.between,
-            )
-            let letter = String(month.name.prefix(1))
-            let texts = isShort ? [letter] : [month.shortName, letter]
-            return label(of: month, texts, room, .center, opacity: opacity)
-        }
+        let part = (end - start) / Double(months.count)
+        let width = part - Label.between
+        return months.enumerated()
+            .map { index, period in
+                let month = period.days.lowerBound.month
+                let left = start + Double(index) * part + Label.between.half
+                let letter = String(month.name.prefix(1))
+                let names = width < Label.shortMonth ? [letter] : [month.shortName, letter]
+                let name = scale.room(on: Label.secondInYear, from: left, width: width)
+                let figure = scale.room(on: Label.first, from: left, width: width)
+                return MonthLabel(
+                    id: Months.number(of: month),
+                    name: mark(of: month, names, name, .center).faded(to: opacity),
+                    figure: self.figure(of: period)
+                        .map { mark(of: month, [$0], figure, .center).faded(to: opacity) },
+                )
+            }
+    }
+
+    /// Returns the hours of a month, or its attendance rate once the days on site are open.
+    private func figure(of month: Period) -> String? {
+        scale.pose.showsDays
+            ? texts.rate(of: month)
+            : texts.hours(of: month, in: Period(.year, containing: scale.day))
     }
 
     /// Returns where the line of a month stands.
@@ -71,21 +84,14 @@ struct MonthLabels {
         scale.middle(of: Weeks.first(in: month)) - scale.width.half
     }
 
-    /// Returns the name of a month, which stands out when the person reads this month.
-    private func label(
-        of month: Month,
-        _ texts: [String],
-        _ room: Box,
-        _ side: Label.Side,
-        opacity: Double,
-    ) -> MonthLabel {
+    /// Returns a text of a month, which stands out when the person reads this month.
+    private func mark(of month: Month, _ texts: [String], _ room: Box, _ side: Label.Side) -> Mark {
         let isRead = month == scale.day.month
         let style = isRead ? Design.Label.read : Design.Label.plain
-        let name = Mark(
+        return Mark(
             form: .label(Label(texts: texts, style, room: room, side)),
             tone: isRead ? .ink : .soft,
-            opacity: opacity,
+            opacity: 1,
         )
-        return MonthLabel(id: Months.number(of: month), name: name)
     }
 }

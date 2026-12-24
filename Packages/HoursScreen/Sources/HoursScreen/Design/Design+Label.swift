@@ -33,6 +33,10 @@ extension Design {
         static let edgeFades = 7.0...20
         /// How far a single week is read while the dates come.
         static let datesCome = 0.5...1
+        /// How far a single week is left while the hours of the weeks of a month come.
+        static let hoursCome = 0.5...1
+        /// The part of the way into a year and into the days on site on which they go.
+        static let hoursGo = 0.0...0.4
         /// The part of the way into a year on which the names on the strip go, and the one on
         /// which those of the year come.
         static let namesGo = 0.0...0.5
