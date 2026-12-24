@@ -38,4 +38,4 @@ based-on:
   - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:27591947c088bea3, title: Days on site are optional }
 ---
 
-As long as no title is a commute title, the app and its widgets shall show nothing about days on site and leave no empty place for it. Only the settings say that the app does not count days on site.
+As long as no title is a commute title, the app and its widgets shall show nothing about days on site and leave no empty place for it. Only the settings say that the app does not count days on site, and what a commute title does.

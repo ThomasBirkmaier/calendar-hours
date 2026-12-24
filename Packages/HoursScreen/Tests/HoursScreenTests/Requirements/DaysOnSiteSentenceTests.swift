@@ -6,6 +6,9 @@ import Testing
 /// The sentence of the settings that leads to the commute titles, and the goal behind them.
 struct DaysOnSiteSentenceTests {
     private static let sentence = "Days on site are [not counted]"
+    private static let explanation =
+        "Choose the titles of your commute. They don’t count as work, and a day with one is on "
+        + "site."
 
     private var scenario = Scenario()
 
@@ -39,6 +42,40 @@ struct DaysOnSiteSentenceTests {
         }
         #expect(titles.choices.content?.map(\.title) == ["Commute"])
         #expect(open?.sentences.flatMap(\.words).filter(\.isOpen).map(\.text) == ["not counted"])
+    }
+
+    @Test
+    mutating func `[SR-bbfacb6796b7/AK-ds82] the titles say what a choice does`() throws {
+        try clear()
+        scenario.add("Project work", on: Day(13, 10, 2_026), at(8)..<at(12))
+        let page = scenario.titles(for: .commute)
+        #expect(page.choices.content?.map(\.title) == ["Commute", "Project work"])
+        #expect(page.explanation == Self.explanation && page.note == nil)
+        #expect(scenario.titles(for: .sickness).explanation == nil)
+        // What it says is so.
+        #expect(scenario.week().hours.actual == .known("4.8"))
+        try scenario.tap("Commute", for: .commute)
+        #expect(scenario.week().hours.actual == .known("4"))
+        #expect(scenario.week().onSite?.rate.percent == .known("100\u{202F}%"))
+    }
+
+    @Test
+    func `[SR-bbfacb6796b7/AK-syxc] with a commute title nothing is explained`() {
+        #expect(scenario.titles(for: .commute, .chosen) == ["Commute"])
+        #expect(scenario.titles(for: .commute).explanation == nil)
+    }
+
+    @Test
+    mutating func `a choice is explained as long as there is one, whatever else is missing`() throws
+    {
+        try clear()
+        scenario.assign(.work, to: "Shifts")
+        let page = scenario.titles(for: .commute)
+        #expect(page.note == "Calendar missing: Shifts" && page.explanation == Self.explanation)
+        scenario.events = []
+        #expect(scenario.titles(for: .commute).explanation == nil)
+        let unread = TitlesPage(for: .commute, scenario.settings, scenario.unread, .british)
+        #expect(unread.explanation == nil)
     }
 
     @Test

@@ -31,13 +31,14 @@ struct WithoutDaysOnSiteTests {
 
     /// Returns the texts that say something about days on site, a rate or a commute.
     ///
-    /// “Commute” is also the title of an event, which is work here, and one sentence of the
-    /// settings leads to the titles.
+    /// “Commute” is also the title of an event, which is work here. One sentence of the settings
+    /// leads to the titles, and above them stands what a choice does.
     private func telling(_ texts: [String]) -> [String] {
         let words = ["site", "home", "commute", "percent", "goal", "%"]
+        let allowed = ["Days on site are", "Choose the titles of your commute."]
         return texts.filter { text in
             let rest = text.replacing("Commute", with: "").lowercased()
-            return words.contains(where: rest.contains) && !text.hasPrefix("Days on site are")
+            return words.contains(where: rest.contains) && !allowed.contains(where: text.hasPrefix)
         }
     }
 
