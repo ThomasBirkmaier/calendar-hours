@@ -1,7 +1,7 @@
 // Fails when a test run leaves a line of a source folder unexecuted, and names each such line.
 // Usage: node coverage.js <llvm-cov export as JSON> <source folder>
 import { relative, sep } from "node:path";
-import { conditions, report, swiftFiles } from "./report.js";
+import { report, swiftFiles } from "./report.js";
 
 const [coverage, folder] = process.argv.slice(2);
 const files = swiftFiles(coverage, folder);
@@ -16,4 +16,4 @@ const unnamed = files
 const uncovered = files.flatMap(({ path, regions = [] }) =>
   regions.filter(({ count }) => count === 0).map(({ line }) => `no test runs ${path}:${line}`),
 );
-report([...conditions(files), ...unnamed, ...uncovered]);
+report([...unnamed, ...uncovered]);

@@ -25,7 +25,7 @@ struct SetTargetTests {
     @Test
     mutating func `[SR-279b4275022b/AK-k959] a target can start in a past month`() throws {
         try scenario.setTarget(32, from: .february2027)
-        #expect(try scenario.shows(.month, of: Month.february2027.first).target == "128.0")
+        #expect(try scenario.shows(.month, of: Month.february2027.first).target == "128")
     }
 
     @Test
@@ -33,7 +33,7 @@ struct SetTargetTests {
         throws
     {
         try scenario.setTarget(32, from: .january2027)
-        #expect(try scenario.shows(.week, of: .monday).target == "32.0")
+        #expect(try scenario.shows(.week, of: .monday).target == "32")
         #expect(scenario.settings.weeklyTargets.byStartMonth == [.january2027: .hours(32)])
     }
 
@@ -50,14 +50,14 @@ struct SetTargetTests {
         #expect(throws: WeeklyTargetError.notAllowed) {
             try scenario.setTarget(hours, from: .january2027)
         }
-        #expect(try scenario.shows(.week, of: .monday).target == "40.0")
+        #expect(try scenario.shows(.week, of: .monday).target == "40")
     }
 
     @Test
     mutating func `without a removed target the one before applies longer`() throws {
         try scenario.setTarget(32, from: .march2027)
         scenario.settings.removeTarget(from: .march2027, at: .now)
-        #expect(try scenario.shows(.week, of: .init(1, in: .march2027)).target == "40.0")
+        #expect(try scenario.shows(.week, of: .init(1, in: .march2027)).target == "40")
     }
 
     @Test
@@ -70,7 +70,7 @@ struct SetTargetTests {
     @Test
     mutating func `[SR-279b4275022b/AK-rb3w] a stored target still applies`() throws {
         scenario.settings = try SettingsDocument(stored: scenario.settings.stored())
-        #expect(try scenario.shows(.week, of: .monday).target == "40.0")
+        #expect(try scenario.shows(.week, of: .monday).target == "40")
     }
 
     @Test

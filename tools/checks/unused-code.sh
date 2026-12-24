@@ -3,10 +3,10 @@
 # test does not count.
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/../lib.sh"
-# shellcheck source=tools/swift-env.sh
-source "${TOOLS_DIR}/swift-env.sh"
 # shellcheck source=tools/packages/list.sh
 source "${TOOLS_DIR}/packages/list.sh"
+# shellcheck source=tools/analyze.sh
+source "${TOOLS_DIR}/analyze.sh"
 
 # Writes the compiler calls of a clean build into a log.
 log_build() {
@@ -18,16 +18,9 @@ log_build() {
   fail "$1 does not build"
 }
 
-# The analyzer passes over a file without a word when the log names no compiler call for it.
 check_unused_code() {
-  local log="$1/.build/analyze.log" summary="$1/.build/analyze.txt" files analyzed
-  log_build "$1" "${log}"
-  swiftlint analyze --strict --config .swiftlint.yml --compiler-log-path "${log}" "$1/Sources" \
-    2>"${summary}" || { tail -n 1 "${summary}" >&2; fail "the analyzer refuses $1"; }
-  files="$(swift_files "$1/Sources" | wc -l | tr -d ' ')"
-  analyzed="$(sed -n 's/^Done analyzing.* in \([0-9]*\) files*\.$/\1/p' "${summary}")"
-  [[ "${analyzed}" == "${files}" ]] ||
-    fail "$1: the build log names a compiler call for ${analyzed:-no} of ${files} files"
+  log_build "$1" "$1/.build/analyze.log"
+  analyze "$1/Sources" "$1/.build/analyze.log"
 }
 
 each_package check_unused_code

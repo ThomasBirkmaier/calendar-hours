@@ -64,7 +64,7 @@ Packages/HoursCore/Sources/.swiftlint.yml
 Packages/HoursCore/Sources/.swift-format" add_configurations
 
 add_disabled_button() {
-  append App/Seed.swift 'import SwiftUI
+  append Packages/HoursUI/Sources/HoursUI/Seed.swift 'import SwiftUI
 let seed = Button("Save") {}.disabled(true) // not an exit (yet)'
 }
 accepts_after suppressions "a button that is switched off" "" add_disabled_button

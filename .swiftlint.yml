@@ -20,6 +20,7 @@ analyzer_rules:
 
 disabled_rules:
   # Layout belongs to swift-format; these rules ask for a different layout.
+  - attributes
   - conditional_returns_on_newline
   - contrasted_opening_brace
   - indentation_width
@@ -36,6 +37,7 @@ disabled_rules:
   - explicit_top_level_acl # asks for the word internal, which is the default
   - explicit_type_interface # contradicts redundant_type_annotation
   - extension_access_modifier # contradicts no_extension_access_modifier
+  - incompatible_concurrency_annotation # asks for @preconcurrency, which the gate refuses
   - no_grouping_extension # extensions group conformances and keep types short
   # Would hide what the code says.
   - sorted_enum_cases # the order of days, periods and priorities carries meaning
@@ -74,6 +76,9 @@ large_tuple:
   error: 2
 
 unused_import:
+  # Gives a bundle of widgets its `main`, which the analyzer does not see.
+  always_keep_imports:
+    - WidgetKit
   # On Linux, Foundation hands on the types of these modules.
   allowed_transitive_imports:
     - module: Foundation

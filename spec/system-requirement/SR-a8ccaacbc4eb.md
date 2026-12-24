@@ -7,7 +7,7 @@ rationale: Otherwise a deleted calendar would block the numbers for good.
 requirement-type: functional
 acceptance-criteria:
   - key: rc7r
-    text: Given “Office” and “Side project” have the calendar role work, “Office” is missing in the device calendar and “Side project” holds an event of 2 h in a week, when the user takes the calendar role away from “Office” and opens the week view of this week, then it shows 2.0 h of actual hours.
+    text: Given “Office” and “Side project” have the calendar role work, “Office” is missing in the device calendar and “Side project” holds an event of 2 h in a week, when the user takes the calendar role away from “Office”, then the week view of this week shows 2 h of actual hours.
 verification-method: test
 refines:
   - { id: 73ee9004-7127-401d-807f-53043e1243db, version: n2:156e49b9e73d621f, title: See the cause instead of a wrong zero }

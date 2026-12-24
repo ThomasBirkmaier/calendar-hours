@@ -3,6 +3,10 @@ import PackageDescription
 
 let package = Package(
     name: "HoursCore",
+    platforms: [
+        .iOS(.v27),
+        .macOS(.v27),
+    ],
     products: [
         .library(name: "HoursCore", targets: ["HoursCore"])
     ],
