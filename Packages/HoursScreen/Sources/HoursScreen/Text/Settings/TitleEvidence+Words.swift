@@ -1,7 +1,7 @@
 import HoursCore
 
 extension TitleEvidence {
-    /// Returns what the events say about the title, such as “12 times, from 7:15”, “3 days this
+    /// Returns what the events say about the title, such as “12 times, from 07:15”, “3 days this
     /// year” or “Fri 25 Dec”.
     ///
     /// The time is written in the time zone of a clock.
@@ -25,7 +25,7 @@ extension TitleEvidence {
     private func times(_ clock: DayClock, _ formats: Formats) -> String {
         typealias Words = Wording.Titles
         guard let usualStart else { return Words.noEvents }
-        let count = option.count == 1 ? Words.once : Words.times(formats.dates.number(option.count))
+        let count = timedCount == 1 ? Words.once : Words.times(formats.dates.number(timedCount))
         return Words.from(count, formats.times.time(usualStart, clock: clock))
     }
 

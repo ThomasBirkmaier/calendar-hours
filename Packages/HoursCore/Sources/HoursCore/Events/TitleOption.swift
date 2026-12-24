@@ -2,13 +2,11 @@
 public struct TitleOption: Hashable, Sendable {
     /// The title as the user has selected it or as one of the events has it.
     public let title: EventTitle
-    /// The number of events with the title.
-    public let count: Int
     /// Whether the user has selected the title.
     public let isSelected: Bool
 
-    /// Returns the titles that the user can select for a list, each one once, the most frequent
-    /// first.
+    /// Returns the titles that the user can select for a list, each one once, in the order of the
+    /// alphabet.
     ///
     /// Selected titles stay among them even when no event has them any more.
     public static func options(
@@ -23,14 +21,8 @@ public struct TitleOption: Hashable, Sendable {
             .compactMap { meaning in
                 let titles = found[meaning, default: []].map(\.title)
                 return (selected[meaning] ?? titles.min { $0.text < $1.text })
-                    .map { title in
-                        Self(
-                            title: title,
-                            count: titles.count,
-                            isSelected: selected[meaning] != nil,
-                        )
-                    }
+                    .map { Self(title: $0, isSelected: selected[meaning] != nil) }
             }
-            .sorted { ($1.count, $0.title.text) < ($0.count, $1.title.text) }
+            .sorted { $0.title.text < $1.title.text }
     }
 }

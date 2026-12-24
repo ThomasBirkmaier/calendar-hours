@@ -2,7 +2,8 @@ public import Foundation
 
 /// A title that the user can select, with what the events say about it.
 ///
-/// It helps the user to recognise the title. No figure depends on it.
+/// It helps the user to recognise the title. No figure depends on it. Only the events of this year
+/// count, because a reading holds others only while they are on show.
 public struct TitleEvidence: Hashable, Sendable {
     /// A quarter of the starts lie before the usual one.
     ///
@@ -10,12 +11,15 @@ public struct TitleEvidence: Hashable, Sendable {
     /// start changes nothing.
     private static let partBeforeUsualStart = 4
 
-    /// The title, with the number of its events and whether it is selected.
+    /// The title and whether it is selected.
     public let option: TitleOption
+    /// The number of timed events with the title that start in this year.
+    public let timedCount: Int
     /// The days of this year that all-day events with the title take, each one once and the first
     /// one first.
     public let days: [Day]
-    /// The start of a timed event that begins at the usual time of day, or nil without one.
+    /// The start of one of the timed events that begins at the usual time of day, or nil without
+    /// one.
     public let usualStart: Date?
 
     /// The number of weekdays among the days.
@@ -31,7 +35,9 @@ public struct TitleEvidence: Hashable, Sendable {
     ) {
         self.option = option
         days = Set(events.flatMap { $0.wholeDays(in: year) }).sorted()
-        usualStart = Self.usualStart(of: events, clock: clock)
+        let starts = events.compactMap(\.start).filter { year.contains(clock.day(of: $0)) }
+        timedCount = starts.count
+        usualStart = Self.usual(starts, clock: clock)
     }
 
     /// Asks the events what they say about the titles that the user can select for a list.
@@ -61,10 +67,11 @@ public struct TitleEvidence: Hashable, Sendable {
             }
         switch list {
         case .commute:
-            return titles.filter(\.option.speaksForCommute)
-                + titles.filter { !$0.option.speaksForCommute }
+            let frequent = mostFrequentFirst(titles, by: \.timedCount)
+            return frequent.filter(\.option.speaksForCommute)
+                + frequent.filter { !$0.option.speaksForCommute }
         case .sickness:
-            return titles
+            return mostFrequentFirst(titles, by: \.weekdayCount)
         case .holidays:
             let never = year.upperBound.advanced(by: 1)
             return titles.sorted { left, right in
@@ -81,12 +88,17 @@ public struct TitleEvidence: Hashable, Sendable {
             .count(where: \.weekday.isWorkingDay)
     }
 
-    private static func usualStart(of events: [CalendarEvent], clock: DayClock) -> Date? {
-        let starts = events.compactMap { event -> (TimeInterval, Date)? in
-            guard case .timed(let time) = event.time else { return nil }
-            return (clock.timeOfDay(at: time.start), time.start)
+    /// Returns titles by one of their numbers, those with the same number in the order of the
+    /// alphabet.
+    private static func mostFrequentFirst(_ titles: [Self], by number: (Self) -> Int) -> [Self] {
+        titles.sorted { left, right in
+            (number(right), left.option.title.text) < (number(left), right.option.title.text)
         }
+    }
+
+    private static func usual(_ starts: [Date], clock: DayClock) -> Date? {
         guard !starts.isEmpty else { return nil }
-        return starts.sorted { $0 < $1 }[starts.count / partBeforeUsualStart].1
+        let sorted = starts.map { (clock.timeOfDay(at: $0), $0) }.sorted { $0 < $1 }
+        return sorted[starts.count / partBeforeUsualStart].1
     }
 }

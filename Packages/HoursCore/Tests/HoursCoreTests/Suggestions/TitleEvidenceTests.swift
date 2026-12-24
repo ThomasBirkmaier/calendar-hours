@@ -55,6 +55,35 @@ struct TitleEvidenceTests {
     }
 
     @Test
+    mutating func `a sick title for more weekdays comes first, others follow the alphabet`() {
+        scenario.addAllDay("Fair", on: .monday ... .monday, in: Scenario.work)
+        scenario.addAllDay("Sick", on: .tuesday ... .wednesday, in: Scenario.work)
+        scenario.addAllDay("Move", on: .saturday ... .sunday, in: Scenario.work)
+        scenario.select("Former title", in: .sickness)
+        #expect(
+            evidence(for: .sickness).map(\.option.title.text)
+                == ["Sick", "Fair", "Former title", "Move"]
+        )
+    }
+
+    @Test
+    mutating func `events of other years change neither the figures nor the order`() {
+        scenario.add("Walk", on: .monday, at(8)..<at(9))
+        scenario.add("Walk", on: .tuesday, at(8)..<at(9))
+        scenario.add("Ride", on: .wednesday, at(7)..<at(8))
+        let expected = evidence(for: .commute)
+        #expect(expected.map(\.timedCount) == [2, 1])
+        for day in [Day.newYearsEve, Day(3, in: Month(1, of: 2_028)), .newYearsEve] {
+            scenario.add("Ride", on: day, at(5)..<at(6))
+        }
+        #expect(evidence(for: .commute) == expected)
+        scenario.add("Drive", on: .newYearsEve, at(5)..<at(6))
+        let others = evidence(for: .commute)
+        #expect(others.map(\.option.title.text) == ["Walk", "Ride", "Drive"])
+        #expect(others.last?.timedCount == 0 && others.last?.usualStart == nil)
+    }
+
+    @Test
     mutating func `days are those of this year, each one once and the first one first`() {
         scenario.addAllDay("Sick", on: .friday ... .sunday, in: Scenario.work)
         scenario.addAllDay("sick", on: .monday ... .monday, in: Scenario.work)
@@ -96,6 +125,6 @@ struct TitleEvidenceTests {
         scenario.select("Former title", in: .commute)
         let former = evidence(for: .commute).first
         #expect(former?.option.isSelected == true && former?.days.isEmpty == true)
-        #expect(former?.usualStart == nil)
+        #expect(former?.usualStart == nil && former?.timedCount == 0)
     }
 }
