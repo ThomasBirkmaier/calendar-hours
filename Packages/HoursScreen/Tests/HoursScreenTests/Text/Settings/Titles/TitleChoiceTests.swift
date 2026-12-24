@@ -70,7 +70,7 @@ struct TitleChoiceTests {
                 TitlesPage(for: list, scenario.settings, facts, .british).choices.content ?? []
             }
             .map(\.evidence?.text)
-        #expect(texts == ["once this year, from 05:00", "2 weekdays this year"])
+        #expect(texts == ["once, from 05:00", "2 weekdays this year"])
     }
 
     @Test
@@ -176,6 +176,6 @@ struct TitleChoiceTests {
                     ?? []
             }
             .compactMap(\.evidence?.text)
-        #expect(texts == ["once this year, from 7:15\u{202F}AM", "Fri Dec 25"])
+        #expect(texts == ["once, from 7:15\u{202F}AM", "Fri Dec 25"])
     }
 }

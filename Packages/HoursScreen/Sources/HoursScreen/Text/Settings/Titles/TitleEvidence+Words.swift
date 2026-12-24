@@ -1,8 +1,8 @@
 import HoursCore
 
 extension TitleEvidence {
-    /// Returns what the events of this year say about the title, such as “12 times this year, from
-    /// 07:15”, “3 weekdays this year” or “Fri 25 Dec”.
+    /// Returns what the events of this year say about the title, such as “12 times, from 07:15”,
+    /// “3 weekdays this year” or “Fri 25 Dec”.
     ///
     /// The time is written in the time zone of a clock.
     func words(for list: TitleList, _ clock: DayClock, _ formats: Formats) -> SpokenText {
@@ -14,7 +14,11 @@ extension TitleEvidence {
         typealias Words = Wording.Titles
         guard let usualStart else { return SpokenText(Words.noneThisYear) }
         let count = timedCount == 1 ? Words.once : Words.times(formats.dates.number(timedCount))
-        return SpokenText(Words.from(count, formats.times.time(usualStart, clock: clock)))
+        let start = formats.times.time(usualStart, clock: clock)
+        return SpokenText(
+            text: Words.from(count, start),
+            spoken: Words.from(Words.thisYear(count), start),
+        )
     }
 
     /// Returns the only day, or how many weekdays there are.

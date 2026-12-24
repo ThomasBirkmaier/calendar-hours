@@ -3,7 +3,7 @@ extension Wording {
     enum Titles {
         /// Stands for an event that the calendar holds without a title.
         static let noTitle = "No title"
-        static let once = "once this year"
+        static let once = "once"
         static let weekdays = Counted(one: "weekday this year", many: "weekdays this year")
         /// Tells that all days of this year with the title lie at a weekend, where nothing is off.
         static let noWeekday = "no weekday this year"
@@ -17,7 +17,8 @@ extension Wording {
         static let noAllDayEvents = "Your work calendar has no all-day events yet."
         static let noHolidays = "Your holiday calendar has no all-day events yet."
 
-        static func times(_ number: String) -> String { "\(number) times this year" }
+        static func times(_ number: String) -> String { "\(number) times" }
+        static func thisYear(_ count: String) -> String { "\(count) this year" }
         static func from(_ count: String, _ start: String) -> String { "\(count), from \(start)" }
     }
 }
