@@ -25,6 +25,14 @@ fail() {
   exit 1
 }
 
+# Refuses a state that differs from the last commit.
+# Usage: check_committed <what needs the commit> [pattern of git for files that do not count]
+check_committed() {
+  local changes
+  changes="$(git status --porcelain --untracked-files=normal -- . "${@:2}")"
+  [[ -z "${changes}" ]] || fail "commit or remove these changes before $1:"$'\n'"${changes}"
+}
+
 # Lists the files that match the patterns, NUL-separated: tracked files and new ones, as far as they
 # are on disk. Ignored files do not count.
 project_files() {
