@@ -117,7 +117,7 @@ struct SpokenHomeTests {
         }
         let spoken = home(scenario.today, scenario)
         #expect(spoken.contains("Wednesday, 14 October: Vacation, Hiking"))
-        #expect(spoken.contains("Call from 9:00 to 10:00"))
+        #expect(spoken.contains("Call from 09:00 to 10:00"))
         let monday = home(days.lowerBound, scenario)
         #expect(monday.contains("Monday, 12 October: no work, no commute"))
     }

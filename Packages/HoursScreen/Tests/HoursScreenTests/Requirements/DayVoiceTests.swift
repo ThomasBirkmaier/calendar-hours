@@ -19,8 +19,8 @@ struct DayVoiceTests {
         scenario.add("Project work", on: monday, at(8)..<at(12))
         #expect(
             scenario.days(of: monday).first?.spoken
-                == "Monday, 11 January: 4 hours, on site, Office commute from 7:15 to 8:00 as a "
-                + "commute, Project work from 8:00 to 12:00"
+                == "Monday, 11 January: 4 hours, on site, Office commute from 07:15 to 08:00 as a "
+                + "commute, Project work from 08:00 to 12:00"
         )
     }
 

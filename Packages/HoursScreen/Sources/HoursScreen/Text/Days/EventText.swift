@@ -1,11 +1,11 @@
 import Foundation
 import HoursCore
 
-/// An event with its times, such as “Project work, 8:00 – 12:00”.
+/// An event with its times, such as “Project work, 08:00 – 12:00”.
 public struct EventText: Hashable, Sendable {
     /// The title as the calendar holds it, or what stands for an event without one.
     public let title: String
-    /// The start and the end, such as “8:00 – 12:00” or “Mon 22:00 – 2:00”.
+    /// The start and the end, such as “08:00 – 12:00” or “Mon 22:00 – 02:00”.
     public let times: String
     /// The word that marks a commute, or nil for every other event and when the title says it.
     public let kind: String?

@@ -30,7 +30,7 @@ struct DayRowKindTests {
         #expect(rows.allSatisfy { $0.dayOff?.title == "Hiking" })
         #expect(
             rows.last?.spoken
-                == "Tuesday, 13 October: 1 hour, Vacation, Hiking, Project from 8:00 to 9:00"
+                == "Tuesday, 13 October: 1 hour, Vacation, Hiking, Project from 08:00 to 09:00"
         )
     }
 
@@ -41,7 +41,7 @@ struct DayRowKindTests {
         let row = scenario.days().last
         #expect(row?.weekday == "Sat" && row?.kind == nil)
         #expect(row?.hours == .nothing && row?.noEvents == nil)
-        #expect(row?.spoken == "Saturday, 17 October: Commute from 7:15 to 8:00")
+        #expect(row?.spoken == "Saturday, 17 October: Commute from 07:15 to 08:00")
     }
 
     @Test

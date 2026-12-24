@@ -19,7 +19,9 @@ struct DayPageTests {
         scenario.add("Project work", on: monday, at(8)..<at(12))
         #expect(scenario.days().first?.step == .day(monday))
         #expect(
-            events(on: monday) == [["Project work", "8:00 – 12:00"], ["Review", "13:00 – 14:00"]]
+            events(on: monday) == [
+                ["Project work", "08:00 – 12:00"], ["Review", "13:00 – 14:00"],
+            ]
         )
         #expect(scenario.page(of: monday).name == "Monday, 12 October")
     }
@@ -29,15 +31,15 @@ struct DayPageTests {
         scenario.select("Office commute", in: .commute)
         scenario.add("Office commute", on: monday, at(7, 15)..<at(8))
         scenario.add("Project work", on: monday, at(8)..<at(12))
-        #expect(events(on: monday).first == ["Office commute", "7:15 – 8:00"])
+        #expect(events(on: monday).first == ["Office commute", "07:15 – 08:00"])
         #expect(scenario.page(of: monday).events.content?.map(\.kind) == ["Commute", nil])
     }
 
     @Test
     mutating func `[SR-2c058470ca47/AK-czc7] a start on another day names it`() {
         scenario.add("Release", on: monday, at(22)..<at(26))
-        #expect(events(on: monday.advanced(by: 1)) == [["Release", "Mon 22:00 – 2:00"]])
-        #expect(events(on: monday) == [["Release", "22:00 – Tue 2:00"]])
+        #expect(events(on: monday.advanced(by: 1)) == [["Release", "Mon 22:00 – 02:00"]])
+        #expect(events(on: monday) == [["Release", "22:00 – Tue 02:00"]])
     }
 
     @Test

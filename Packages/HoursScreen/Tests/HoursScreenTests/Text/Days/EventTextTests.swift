@@ -18,30 +18,30 @@ struct EventTextTests {
         let texts = (0...2).map { events(on: monday.advanced(by: $0)) }
         #expect(
             texts.flatMap { $0.map(\.times) } == [
-                "22:00 – Wed 2:00", "Mon 22:00 – Wed 2:00", "Mon 22:00 – 2:00",
+                "22:00 – Wed 02:00", "Mon 22:00 – Wed 02:00", "Mon 22:00 – 02:00",
             ]
         )
-        #expect(texts[1].map(\.spoken) == ["Release from Monday 22:00 to Wednesday 2:00"])
+        #expect(texts[1].map(\.spoken) == ["Release from Monday 22:00 to Wednesday 02:00"])
     }
 
     @Test
     mutating func `the midnight at the end of a day belongs to it`() {
         scenario.add("Release", on: monday, at(22)..<at(24))
         scenario.add("Watch", on: monday, at(23)..<at(48))
-        #expect(events(on: monday).map(\.times) == ["22:00 – 0:00", "23:00 – Wed 0:00"])
-        #expect(events(on: monday.advanced(by: 1)).map(\.times) == ["Mon 23:00 – 0:00"])
+        #expect(events(on: monday).map(\.times) == ["22:00 – 00:00", "23:00 – Wed 00:00"])
+        #expect(events(on: monday.advanced(by: 1)).map(\.times) == ["Mon 23:00 – 00:00"])
     }
 
     @Test
     mutating func `an event of more than a week names its days by their dates`() {
         scenario.add("Watch", on: monday, at(8)..<at(8 + 7 * 24))
-        #expect(events(on: monday).map(\.times) == ["8:00 – 19 Oct 8:00"])
+        #expect(events(on: monday).map(\.times) == ["08:00 – 19 Oct 08:00"])
         #expect(
-            events(on: monday.advanced(by: 1)).map(\.times) == ["12 Oct 8:00 – 19 Oct 8:00"]
+            events(on: monday.advanced(by: 1)).map(\.times) == ["12 Oct 08:00 – 19 Oct 08:00"]
         )
         #expect(
             events(on: monday.advanced(by: 7)).map(\.spoken)
-                == ["Watch from 12 October 8:00 to 8:00"]
+                == ["Watch from 12 October 08:00 to 08:00"]
         )
     }
 
@@ -56,6 +56,6 @@ struct EventTextTests {
     mutating func `an event without a title says so`(title: String) {
         scenario.add(title, on: monday, at(8)..<at(12))
         #expect(events(on: monday).map(\.title) == ["No title"])
-        #expect(events(on: monday).map(\.spoken) == ["No title from 8:00 to 12:00"])
+        #expect(events(on: monday).map(\.spoken) == ["No title from 08:00 to 12:00"])
     }
 }

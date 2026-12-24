@@ -20,7 +20,7 @@ struct CommuteSuggestionTests {
         scenario.add("Office commute", on: monday, at(7)..<at(8))
         #expect(suggested == ["Office commute"])
         let choice = scenario.titles(for: .commute).choices.content?.first
-        #expect(choice?.spoken == "Office commute, suggested, once, from 7:00")
+        #expect(choice?.spoken == "Office commute, suggested, once, from 07:00")
     }
 
     @Test

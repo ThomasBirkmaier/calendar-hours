@@ -26,7 +26,7 @@ struct TitleChoiceTests {
         }
         scenario.add("", on: monday, at(9)..<at(12))
         #expect(
-            spoken(for: .commute) == ["Commute, 3 times, from 7:15", "No title, once, from 9:00"]
+            spoken(for: .commute) == ["Commute, 3 times, from 07:15", "No title, once, from 09:00"]
         )
     }
 

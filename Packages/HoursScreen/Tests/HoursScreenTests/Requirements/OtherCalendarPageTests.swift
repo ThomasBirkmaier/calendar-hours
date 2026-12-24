@@ -24,7 +24,7 @@ struct OtherCalendarPageTests {
     func `[SR-eb5ae3eec25f/AK-jcr4] the events stand with their days and times`(unit: Period.Unit) {
         #expect(
             events(in: unit) == [
-                ["Tue 13 Oct", "Run", "18:00 – 19:30"], ["Sat 17 Oct", "Ride", "9:00 – 12:00"],
+                ["Tue 13 Oct", "Run", "18:00 – 19:30"], ["Sat 17 Oct", "Ride", "09:00 – 12:00"],
             ]
         )
     }
@@ -47,8 +47,8 @@ struct OtherCalendarPageTests {
     @Test
     mutating func `an event from before the period stands on its first day`() {
         scenario.add("Camp", on: Day(11, 10, 2_026), at(20)..<at(30), in: "Training")
-        #expect(events(in: .week).first == ["Mon 12 Oct", "Camp", "Sun 20:00 – 6:00"])
-        #expect(events(in: .month).first == ["Sun 11 Oct", "Camp", "20:00 – Mon 6:00"])
+        #expect(events(in: .week).first == ["Mon 12 Oct", "Camp", "Sun 20:00 – 06:00"])
+        #expect(events(in: .month).first == ["Sun 11 Oct", "Camp", "20:00 – Mon 06:00"])
     }
 
     @Test
