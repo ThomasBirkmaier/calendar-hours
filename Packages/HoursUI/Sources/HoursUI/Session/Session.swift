@@ -118,10 +118,15 @@ public final class Session {
     /// Notes whether the person uses the app now.
     ///
     /// The system may not have reported a change while the app was suspended, so everything is
-    /// looked at anew when the app comes to the front.
+    /// looked at anew when the app comes to the front. When it leaves, no finger holds anything any
+    /// more, because the system tells its end only once it is lifted, if at all.
     func comes(toFront isInFront: Bool) {
         self.isInFront = isInFront
-        guard isInFront else { return }
+        guard isInFront else {
+            pinch(.lost)
+            drag(.lost)
+            return
+        }
         model.refresh()
         change { $0.comeBack(on: self.model.moment.today, at: $1) }
         exchangeSettings()

@@ -119,6 +119,24 @@ struct SessionTests {
     }
 
     @Test
+    func `fingers that are still down hold nothing once the app has left the front`() throws {
+        let test = try TestSession()
+        test.session.pinch(.begins)
+        test.session.pinch(.moves(0.3))
+        test.session.comes(toFront: false)
+        test.session.pinch(.moves(0.1))
+        test.rest()
+        #expect(test.session.screen.pose(at: test.clock.now).zoom == 0)
+
+        test.session.drag(.begins(.down))
+        test.session.drag(.moves(90))
+        test.session.comes(toFront: false)
+        test.session.drag(.moves(200))
+        test.rest()
+        #expect(test.session.screen.pose(at: test.clock.now).opening == 0)
+    }
+
+    @Test
     func `a clock that is set back stops the frames`() async throws {
         let test = try TestSession()
         let start = test.week
