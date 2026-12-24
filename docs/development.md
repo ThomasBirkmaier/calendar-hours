@@ -56,8 +56,9 @@ A package that needs Apple frameworks stands in `APPLE_ONLY` in `tools/packages/
 builds it and the app; elsewhere the gate names them as skipped, and CI does not build them at all.
 
 `tools/selftest.sh` seeds one mistake for each kind of finding and expects the gate to refuse it.
-The gate of a pull request runs the tools of that pull request, so a person looks at every change to
-`tools/`, `.githooks/`, `.github/` and the configuration of the tools.
+With `1/2` or `2/2` it runs every second case; CI runs both halves side by side. The gate of a pull
+request runs the tools of that pull request, so a person looks at every change to `tools/`,
+`.githooks/`, `.github/` and the configuration of the tools.
 
 ## Tests
 

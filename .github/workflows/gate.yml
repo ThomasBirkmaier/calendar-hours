@@ -35,9 +35,13 @@ jobs:
         run: tools/in-container.sh "${SWIFT_IMAGE}" tools/gate.sh
 
   selftest:
-    name: Self-test of the gate
+    name: Self-test of the gate (${{ matrix.part }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2]
     permissions:
       contents: read # to check the files out
     steps:
@@ -47,4 +51,6 @@ jobs:
       - name: Install the pinned tools
         run: tools/install.sh
       - name: Seed mistakes and expect a refusal
-        run: tools/in-container.sh "${SWIFT_IMAGE}" tools/selftest.sh
+        env:
+          PART: ${{ matrix.part }}
+        run: tools/in-container.sh "${SWIFT_IMAGE}" tools/selftest.sh "${PART}"
