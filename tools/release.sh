@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Makes the app for the iPhone as TestFlight takes it, from the newest state of the main branch, and
-# uploads it only when asked. TestFlight gives the build to nobody outside of the team.
-# Usage: tools/release.sh [--upload]
+# Makes the app for the iPhone and the Mac as TestFlight takes it, from the newest state of the main
+# branch, and uploads it only when asked. TestFlight gives the builds to nobody outside of the team.
+# With the name of a system, it makes only that app, so that a failed upload can be repeated.
+# Usage: tools/release.sh [--upload] [iOS|macOS]
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
 
@@ -63,8 +64,62 @@ signed() {
   fail "Xcode did not finish, see ${log}"
 }
 
+# Prints a setting that all targets have in common.
+setting() {
+  sed -n "s/^$1 = //p" "${OUT}/source/App/Config/Project.xcconfig"
+}
+
+# Gives the app for the Mac its rights. Xcode would do so only for a Mac that is registered at Apple.
+# The export keeps the rights and puts the signature of Apple in the place of this one.
+give_rights() {
+  local app="$1/Products/Applications/Calendar Hours.app" rights="${OUT}/Mac.entitlements"
+  local team identifier part
+  team="$(setting DEVELOPMENT_TEAM)"
+  identifier="$(setting APP_IDENTIFIER)"
+  sed -e "s/[$](TeamIdentifierPrefix)/${team}./" -e "s/[$](APP_IDENTIFIER)/${identifier}/" \
+    "${OUT}/source/App/Config/Mac.entitlements" >"${rights}"
+  if grep '[$](' "${rights}" >&2; then
+    fail "give_rights in tools/release.sh does not know this variable of Mac.entitlements"
+  fi
+  for part in "${app}/Contents/PlugIns/Widgets.appex" "${app}"; do
+    codesign --force --sign - --options runtime --entitlements "${rights}" "${part}"
+  done
+}
+
+# Makes the app for a system from the copy of the commit.
+make_app() {
+  local signs=YES
+  [[ "$1" == iOS ]] || signs=NO
+  signed "archive-$1" archive -project "${OUT}/source/App/CalendarHours.xcodeproj" \
+    -scheme CalendarHours -configuration Release -destination "generic/platform=$1" \
+    -derivedDataPath "${OUT}/build-$1" -archivePath "${OUT}/$1.xcarchive" \
+    -onlyUsePackageVersionsFromResolvedFile CURRENT_PROJECT_VERSION="${number}" \
+    CODE_SIGNING_ALLOWED="${signs}"
+  [[ "${signs}" == YES ]] || give_rights "${OUT}/$1.xcarchive"
+  signed "export-$1" -exportArchive -archivePath "${OUT}/$1.xcarchive" \
+    -exportOptionsPlist "${OUT}/source/App/Config/ExportOptions.plist" -exportPath "${OUT}/$1"
+}
+
+# Prints the file that Xcode has made for a system: an archive for the iPhone, an installer for the
+# Mac.
+product() {
+  local file
+  file="$(find "${OUT}/$1" -name '*.ipa' -o -name '*.pkg')"
+  [[ -f "${file}" ]] || fail "Xcode made no app for $1, see ${OUT}/export-$1.log"
+  printf '%s\n' "${file}"
+}
+
 [[ "${SYSTEM}" == Darwin ]] || fail "only a Mac can build the app"
-[[ $# -eq 0 || "$*" == --upload ]] || fail "usage: tools/release.sh [--upload]"
+uploads=false
+if [[ "${1:-}" == --upload ]]; then
+  uploads=true
+  shift
+fi
+case "$*" in
+  '') systems=(iOS macOS) ;;
+  iOS | macOS) systems=("$1") ;;
+  *) fail "usage: tools/release.sh [--upload] [iOS|macOS]" ;;
+esac
 commit="$(git rev-parse HEAD)"
 check_state
 check_results
@@ -80,17 +135,21 @@ key="${ACCESS}/private_keys/AuthKey_${key_id}.p8"
 rm -rf "${OUT}"
 mkdir -p "${OUT}/source"
 git archive "${commit}" | tar -xf - -C "${OUT}/source"
-signed archive archive -project "${OUT}/source/App/CalendarHours.xcodeproj" -scheme CalendarHours \
-  -configuration Release -destination generic/platform=iOS -derivedDataPath "${OUT}/build" \
-  -archivePath "${OUT}/CalendarHours.xcarchive" -onlyUsePackageVersionsFromResolvedFile \
-  CURRENT_PROJECT_VERSION="${number}"
-signed export -exportArchive -archivePath "${OUT}/CalendarHours.xcarchive" \
-  -exportOptionsPlist "${OUT}/source/App/Config/ExportOptions.plist" -exportPath "${OUT}/export"
-app="${OUT}/export/Calendar Hours.ipa"
-printf 'build %s of %s: %s\n' "${number}" "${commit}" "${app}"
+for system in "${systems[@]}"; do
+  make_app "${system}"
+  file="$(product "${system}")"
+  printf 'build %s of %s: %s\n' "${number}" "${commit}" "${file}"
+done
 
-if [[ "$*" == --upload ]]; then
-  xcrun altool --upload-package "${app}" --wait --api-key "${key_id}" --api-issuer "${issuer}"
-else
+# Nothing is uploaded before all apps are made.
+if [[ "${uploads}" == false ]]; then
   printf 'not uploaded: tools/release.sh --upload does that\n'
+  exit
 fi
+failed=()
+for system in "${systems[@]}"; do
+  file="$(product "${system}")"
+  xcrun altool --upload-package "${file}" --wait --api-key "${key_id}" --api-issuer "${issuer}" ||
+    failed+=("${system}")
+done
+[[ "${#failed[@]}" -eq 0 ]] || fail "the upload failed for ${failed[*]}"
