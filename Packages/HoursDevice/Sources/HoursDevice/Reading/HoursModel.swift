@@ -1,0 +1,124 @@
+public import Foundation
+public import HoursCore
+public import Observation
+
+/// Keeps a reading of the calendars up to date while the app runs.
+///
+/// A change of the calendars, the settings, the time zone, the day or the period leads to a new
+/// reading. Changes that come close together lead to one.
+@MainActor
+@Observable
+public final class HoursModel {
+    /// Everything that a reading depends on.
+    ///
+    /// A new one is due as soon as this differs.
+    private struct Demand: Equatable {
+        let days: ClosedRange<Day>
+        let settings: SettingsDocument
+        let changes: Int
+    }
+
+    /// The newest reading, or nil until the first one is there.
+    ///
+    /// It stays until the next one replaces it, so a view never has to go empty in between.
+    public private(set) var reading: Reading?
+    /// The period on display, whose `daysToRead` the readings cover.
+    public var period: Period
+
+    private var changes = 0
+
+    private let source: any CalendarSource
+    private let settings: SettingsStore
+    private let now: @Sendable () -> Date
+    private let timeZone: @Sendable () -> TimeZone
+    private let center: NotificationCenter
+    private let pause: Duration
+
+    private var demand: Demand {
+        Demand(days: period.daysToRead, settings: settings.document, changes: changes)
+    }
+
+    /// Creates the model, which reads nothing before `follow` runs.
+    ///
+    /// - Parameters:
+    ///   - source: The calendars.
+    ///   - settings: The settings of the user.
+    ///   - period: The period that is on display first.
+    ///   - now: Returns the current time. Screenshots stand still at a time of their own.
+    ///   - timeZone: Returns the time zone that the device is in.
+    ///   - center: Reports a change of the day and of the time zone.
+    ///   - pause: How long a change waits for others, so that they share a reading.
+    public init(
+        source: any CalendarSource,
+        settings: SettingsStore,
+        period: Period,
+        now: @escaping @Sendable () -> Date = { .now },
+        timeZone: @escaping @Sendable () -> TimeZone = { .current },
+        center: NotificationCenter = .default,
+        pause: Duration = .milliseconds(100),
+    ) {
+        self.source = source
+        self.settings = settings
+        self.period = period
+        self.now = now
+        self.timeZone = timeZone
+        self.center = center
+        self.pause = pause
+    }
+
+    /// Reads the calendars now and after each change, until the task is cancelled.
+    public func follow() async {
+        let signals = [
+            source.changes(),
+            center.signals(of: .NSCalendarDayChanged),
+            center.signals(of: .NSSystemTimeZoneDidChange),
+        ]
+        await withDiscardingTaskGroup { group in
+            for signal in signals {
+                group.addTask {
+                    for await _ in signal { await self.refresh() }
+                }
+            }
+            await answerDemands()
+        }
+    }
+
+    /// Asks for a new reading.
+    ///
+    /// The app calls it when it comes to the foreground, because the system may not have reported a
+    /// change while the app was suspended.
+    public func refresh() {
+        changes += 1
+    }
+
+    /// Lets the system ask the user for the calendar access, if it is undecided.
+    ///
+    /// - Throws: The error of the system when it could not ask.
+    public func requestAccess() async throws {
+        _ = try await source.requestAccess()
+        refresh()
+    }
+
+    private func answerDemands() async {
+        let reader = HoursReader(source)
+        var answered: Demand?
+        for await _ in Observations({ self.demand }) where demand != answered {
+            guard (try? await Task.sleep(for: pause)) != nil else { return }
+            let current = demand
+            answered = current
+            let newest = await reader.read(
+                current.days,
+                settings: current.settings,
+                timeZone: timeZone(),
+                at: now(),
+            )
+            // Another call may have read in the meantime, and its reading is the newer one.
+            guard !Task.isCancelled else { return }
+            reading = newest
+        }
+    }
+
+    deinit {
+        // Nothing has to be given back.
+    }
+}

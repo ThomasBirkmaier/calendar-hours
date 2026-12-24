@@ -1,0 +1,81 @@
+import Foundation
+import HoursCore
+import HoursDevice
+import Testing
+
+@MainActor
+@Suite("When the model reads", .timeLimit(.minutes(1)))
+struct HoursModelTimingTests {
+    @Test
+    func `several changes in a short time lead to one reading`() async throws {
+        let followed = try FollowedModel(pause: .milliseconds(300))
+        let reads = try await followed.untilSilence()
+        for _ in 1...10 {
+            followed.model.refresh()
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(try await followed.untilSilence(after: reads) == reads + 1)
+    }
+
+    @Test
+    func `the last reading stays until the next one is there`() async throws {
+        let followed = try FollowedModel()
+        let reads = try await followed.untilSilence()
+        let time = try #require(followed.model.reading?.time)
+        await followed.source.hold()
+        followed.model.refresh()
+        try await followed.source.untilRead(after: reads)
+        #expect(followed.model.reading?.time == time)
+        await followed.source.release()
+        await followed.untilReading { $0.time != time }
+        #expect(followed.model.reading?.time != time)
+    }
+
+    @Test
+    func `a change during a reading leads to another one`() async throws {
+        let followed = try FollowedModel()
+        let reads = try await followed.untilSilence()
+        await followed.source.hold()
+        followed.model.refresh()
+        try await followed.source.untilRead(after: reads)
+        let period = Period(.year, containing: Day(1, in: Month(1, of: 2_030)))
+        followed.model.period = period
+        await followed.source.release()
+        await followed.untilReading { $0.evaluation?.days == period.daysToRead }
+        #expect(followed.model.reading?.evaluation?.days == period.daysToRead)
+    }
+
+    @Test
+    func `a cancelled model reads no more`() async throws {
+        let followed = try FollowedModel()
+        let reads = try await followed.untilSilence()
+        followed.cancel()
+        await followed.untilEnd()
+        followed.model.refresh()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(await followed.source.reads == reads)
+    }
+
+    @Test
+    func `a model that is cancelled during a reading keeps the last one`() async throws {
+        let followed = try FollowedModel()
+        let reads = try await followed.untilSilence()
+        let time = try #require(followed.model.reading?.time)
+        await followed.source.hold()
+        followed.model.refresh()
+        try await followed.source.untilRead(after: reads)
+        followed.cancel()
+        await followed.source.release()
+        await followed.untilEnd()
+        #expect(followed.model.reading?.time == time)
+    }
+
+    @Test
+    func `a model can stand still at a time`() async throws {
+        let time = DayClock.berlin.time(on: .wednesday, 8)
+        let still = try FollowedModel(timeZone: { .berlin }, now: { time })
+        await still.untilReading()
+        #expect(still.model.reading?.time == time)
+        #expect(still.model.reading?.today == .wednesday)
+    }
+}
