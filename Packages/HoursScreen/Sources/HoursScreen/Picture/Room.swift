@@ -6,6 +6,8 @@ public struct Room: Hashable, Sendable {
     let size: Size
     /// How much larger than by default the device shows text.
     let text: Double
+    /// The pixels of the screen.
+    let pixels: Pixels
     /// How far the screen has grown from a small to a large one, from 0 to 1.
     let growth: Double
     /// The line on which the columns of the strip stand.
@@ -30,9 +32,11 @@ public struct Room: Hashable, Sendable {
     /// - Parameters:
     ///   - size: The size of the screen or of the window.
     ///   - text: How much larger than by default the device shows text.
-    public init(size: Size, text: Double = 1) {
+    ///   - density: How many pixels lie side by side in one point of the screen.
+    public init(size: Size, text: Double = 1, density: Double = 3) {
         self.size = size
         self.text = text
+        pixels = Pixels(density: density)
         growth = size.height.part(of: Design.Rest.screens)
         let foot = Design.Rest.bottom.value(at: growth) + Design.Rest.foot
         // On a whole point, so that the columns stand sharp on every screen.

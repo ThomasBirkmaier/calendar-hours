@@ -23,11 +23,9 @@ struct BlockPainter {
 
     /// Draws the block.
     ///
-    /// An outline lies inside of the block, so both kinds have the same size. A block that is too
-    /// small for an outline is filled, as nothing of its inside could be seen.
+    /// An outline lies inside of the block, so both kinds have the same size.
     func paint(_ color: Color, in context: GraphicsContext) {
-        guard block.box.width > 0, block.box.height > 0 else { return }
-        if let outline = block.outline, min(space.width, space.height) > outline + outline {
+        if let outline = block.outline {
             let line = shape.inset(by: outline * Self.outside).path(in: space)
             context.stroke(line, with: .color(color), lineWidth: outline)
         } else {

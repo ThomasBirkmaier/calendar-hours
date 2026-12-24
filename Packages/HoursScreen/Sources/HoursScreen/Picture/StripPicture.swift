@@ -36,7 +36,7 @@ public struct StripPicture: Sendable {
             + weeks(scale.visible, on: scale, isOnGlass: false)
             + [TickPicture(scale: scale).now(present)]
             + labels(on: scale) + picture.fades + [picture.frame, RunnerShape(on: scale).sheet]
-        return marks.filter(\.isSeen)
+        return marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) }
     }
 
     /// Returns the glass at the moment of a scale with everything that is seen in it.
@@ -48,14 +48,17 @@ public struct StripPicture: Sendable {
             target: TargetPicture(columns: columns, scale: scale),
             present: present,
         )
+        let marks = self.weeks(weeks, on: scale, isOnGlass: true)
+            .filter(\.isSeen)
+            .map { $0.sharp(on: scale.pixels) }
         return Runner(
-            box: box,
-            rest: shape.rest,
+            box: scale.pixels.box(box),
+            rest: scale.pixels.box(shape.rest),
             radius: shape.radius,
-            marks: (self.weeks(weeks, on: scale, isOnGlass: true) + cursor.gaps).filter(\.isSeen),
+            marks: marks + cursor.gaps.filter(\.isSeen),
             labels: dates(in: shape.labelBox, on: scale).filter(\.isSeen),
             labelBox: shape.labelBox,
-            cursor: cursor.marks.filter(\.isSeen),
+            cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )
     }
 }

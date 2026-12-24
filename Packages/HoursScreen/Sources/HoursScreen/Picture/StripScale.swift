@@ -10,6 +10,8 @@ public struct StripScale: Hashable, Sendable {
     public let cursor: Double
     /// The state of the picture that the scale belongs to.
     let pose: Pose
+    /// The pixels of the screen.
+    let pixels: Pixels
     /// The width of a week for each zoom, as a power, so that a pinch feels the same everywhere.
     private let widths: Steps
     /// The widths that two fingers can give a week.
@@ -31,10 +33,11 @@ public struct StripScale: Hashable, Sendable {
     /// Creates the scale.
     ///
     /// The weeks of a whole year lie between the margins of the strip.
-    init(_ pose: Pose, in frame: Box) {
+    init(_ pose: Pose, in frame: Box, on pixels: Pixels) {
         typealias Strip = Design.Strip
         self.pose = pose
         self.frame = frame
+        self.pixels = pixels
         let growth = frame.width.part(of: Strip.screens)
         let left = Strip.yearLeft.value(at: growth)
             .mixed(with: Strip.daysLeft.value(at: growth), pose.share)

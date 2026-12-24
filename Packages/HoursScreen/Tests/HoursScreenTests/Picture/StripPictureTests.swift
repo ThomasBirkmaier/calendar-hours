@@ -6,12 +6,14 @@ import Testing
 
 struct StripPictureTests {
     private static let zooms = [0.0, 0.4, 1, 2.2, 3.8, 5]
+    /// The most by which two edges on whole pixels miss a height.
+    private static let nearly = 0.34
     private static let format = DateFormat(locale: Locale(identifier: "en_GB"))
 
     private let today = Day(14, 10, 2_026)
 
     private func scale(_ pose: Pose, width: Double = 440) -> StripScale {
-        StripScale(pose, in: Box(left: 0, top: 350, width: width, height: 220))
+        StripScale(pose, width: width)
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
@@ -32,7 +34,7 @@ struct StripPictureTests {
         let unread = picture.marks(on: scale(far))
         #expect(!unread.isEmpty)
         #expect(unread.compactMap(\.block) == [picture.runner(on: scale(far)).box])
-        #expect(unread.allSatisfy { $0.weight != Design.Line.target })
+        #expect(unread.allSatisfy { $0.weight != Pixels.sharpest.width(Design.Line.target) })
     }
 
     @Test
@@ -40,7 +42,7 @@ struct StripPictureTests {
         let picture = picture([80: .of([(8, .home)], target: 0)])
         let marks = picture.marks(on: scale(Pose(week: 80)))
         let lines = marks.filter { $0.tone == .line }
-        #expect(lines.map { $0.line.map(\.top) } == [[350, 350], [570, 570]])
+        #expect(lines.map { $0.line.map { $0.top.rounded() } } == [[350, 350], [570, 570]])
         #expect(lines.map { $0.line.map(\.left) } == [[0, 440], [0, 440]])
         // The target of no hours opens what lies behind it, but not the line of the columns.
         let gap = marks.lastIndex { $0.tone == .open && $0.weight != nil }
@@ -75,7 +77,7 @@ struct StripPictureTests {
             let pose = Pose(week: 80, hours: picture.mostHours)
             let marks = picture.marks(on: scale(pose))
             let block = marks.compactMap(\.block).first
-            #expect(abs((block?.height ?? 0) - 8 * (220 - 18) / (most + 2.4)) < 1e-6)
+            #expect(abs((block?.height ?? 0) - 8 * (220 - 18) / (most + 2.4)) < Self.nearly)
         }
     }
 
@@ -96,7 +98,7 @@ struct StripPictureTests {
         let heights = stride(from: 0.0, through: 1.5, by: 0.05)
             .map { height(next, at: start + $0) }
         #expect(zip(heights, heights.dropFirst()).allSatisfy { $0 >= $1 })
-        #expect(abs((heights.last ?? 0) - before * 42.4 / 62.4) < 1e-6)
+        #expect(abs((heights.last ?? 0) - before * 42.4 / 62.4) < Self.nearly)
         // Neither a step nor another day changes what fills the height.
         screen.take(.tap(.settings(nil)), at: start + 2)
         screen.comeBack(on: today.advanced(by: 1), at: start + 9)

@@ -26,7 +26,7 @@ public struct Mark: Hashable, Sendable {
     }
 
     /// The form.
-    public let form: Form
+    public private(set) var form: Form
     /// What the colour stands for.
     public private(set) var tone: Tone
     /// How much of it is seen, from 0 to 1.
@@ -36,6 +36,22 @@ public struct Mark: Hashable, Sendable {
 
     /// Whether anything of it is seen.
     var isSeen: Bool { opacity > 0 }
+
+    /// Returns the mark with its straight edges between the pixels of a screen.
+    ///
+    /// A text stays where it is, and so does a form of many pieces.
+    func sharp(on pixels: Pixels) -> Self {
+        var mark = self
+        switch form {
+        case .block(let block): mark.form = .block(block.sharp(on: pixels))
+        case .line(let line): mark.form = .line(line.sharp(on: pixels))
+        case .dot(let dot): mark.form = .dot(dot.sharp(on: pixels))
+        case .frame(let frame): mark.form = .frame(frame.sharp(on: pixels))
+        case .fade(let fade): mark.form = .fade(fade.sharp(on: pixels))
+        case .outline, .label: break
+        }
+        return mark
+    }
 
     /// Returns the mark with only a part of it seen.
     func faded(to part: Double) -> Self {

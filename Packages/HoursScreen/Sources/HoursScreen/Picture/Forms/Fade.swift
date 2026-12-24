@@ -7,5 +7,10 @@ extension Mark {
         public let full: Double
         /// From where on it is empty.
         public let empty: Double
+
+        /// Returns the fade with the edges of its space between the pixels of a screen.
+        func sharp(on pixels: Pixels) -> Self {
+            Self(box: pixels.box(box), full: full, empty: empty)
+        }
     }
 }
