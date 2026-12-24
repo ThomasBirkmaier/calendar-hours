@@ -17,14 +17,18 @@ public struct OtherCalendars: Hashable, Sendable {
 extension OtherCalendars {
     /// Creates the calendars beside what is open, or nil when there are none or something else
     /// stands in their place.
-    init?(_ periods: ShownPeriods, open: Place.Open?, _ facts: Facts, _ formats: Formats) {
+    init?(beside open: Place.Open?, at day: Day, _ facts: Facts, _ formats: Formats) {
         guard let unit = Self.unit(beside: open), let evaluation = facts.evaluation.content,
             let calendars = facts.snapshot.content?.calendars
         else { return nil }
-        let period = periods[unit]
+        let period = Period(unit, containing: day)
         let periodName = PeriodName(period, today: facts.moment.today, format: formats.dates)
         let report = facts.summary(of: period).map(formats.report)
-        let named = evaluation.otherCalendars(among: calendars, in: periods[.week], periods[.year])
+        let named = evaluation.otherCalendars(
+            among: calendars,
+            in: Period(.week, containing: day),
+            Period(.year, containing: day),
+        )
         // A calendar whose events are open stays, also in a year without any of them.
         let opened = calendars.filter { open == .other($0.id, unit) && !named.contains($0) }
         let figures = (named + opened)

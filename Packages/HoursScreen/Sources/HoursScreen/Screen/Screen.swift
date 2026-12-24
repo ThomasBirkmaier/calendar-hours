@@ -9,7 +9,9 @@ public struct Screen: Hashable, Sendable {
     /// Where the person is, or where the picture goes to.
     public internal(set) var place: Place
     /// The day of today, which changes at midnight.
-    public var today: Day
+    public var today: Day {
+        didSet { anchor() }
+    }
     /// The space, which changes with the window and with the size of the text.
     public var room: Room
     /// Whether the person wants less motion, so that everything is where it belongs at once.
@@ -57,6 +59,7 @@ public struct Screen: Hashable, Sendable {
     /// Returns the day in the week under the cursor that says which week, month and year the
     /// figures tell of.
     ///
+    /// It is today or a Thursday and says nothing about a day that the person has chosen.
     /// While the strip runs, this is not yet the day that it runs to.
     public func day(at moment: Date) -> Day {
         day(in: pose(at: moment).nearestWeek, at: moment)
@@ -74,12 +77,12 @@ public struct Screen: Hashable, Sendable {
         case .tap(let target): place.tap(target)
         case .visit(let week): read(day(in: week, at: moment))
         case .day(let day):
-            let isShown = place.showsDay && place.day == day
-            read(day)
-            place.showsDay = !isShown
+            let isShown = place.shownDay == day
+            read(self.day(in: Weeks.number(of: day), at: moment))
+            place.shownDay = isShown ? nil : day
         case .hours(let day): place.openHours(of: day)
         case .move(let count): place.move(by: count, today: today)
-        case .today: read(today)
+        case .today: place.goToToday(today)
         case .back: place.goBack()
         }
         settle(at: moment)
@@ -118,6 +121,7 @@ public struct Screen: Hashable, Sendable {
 extension Screen {
     /// Sends everything that no finger holds to where the place wants it.
     mutating func settle(at moment: Date) {
+        anchor()
         let goal = goal
         var atOnce = reducesMotion ? Pose.Part.allCases : []
         let year = motion.goal(of: .firstWeek)
@@ -146,18 +150,27 @@ extension Screen {
         pinchedWidth == nil ? place.unit == .year : pose(at: moment).year > 0
     }
 
-    /// Makes a day the one that the person reads.
+    /// Lets a week that no month and no year frames tell of the month and the year of today or of
+    /// its Thursday.
     ///
-    /// The events of another day do not stay on show.
+    /// Two fingers may be on their way to a year, which then already stays.
+    private mutating func anchor() {
+        guard place.unit == .week, pinchedWidth == nil else { return }
+        place.day = Weeks.anchor(of: place.period(.week), today: today)
+    }
+
+    /// Makes a day the one that says what the person reads.
+    ///
+    /// The events of a day do not stay on show in another week.
     mutating func read(_ day: Day) {
         guard day != place.day else { return }
         place.day = day
-        place.showsDay = false
+        place.shownDay = nil
     }
 
     /// Returns the day that stands for a week.
     ///
-    /// A day that was chosen in this week stays.
+    /// A month or a year that the strip frames stays in a week that it shares with another one.
     func day(in week: Int, at moment: Date) -> Day {
         guard week != Weeks.number(of: place.day) else { return place.day }
         let anchor = Weeks.anchor(of: Weeks.week(week), today: today)

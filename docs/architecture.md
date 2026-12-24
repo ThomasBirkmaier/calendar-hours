@@ -66,11 +66,12 @@ less than 0.1 ms. So no cache of sums or texts exists that could disagree with t
 
 ## Where the person is
 
-There is one screen. `Place` is an anchor day, one enum for what is open, and whether the events of
-the day are on show. Week, month and year are the periods around the anchor day, so they always agree.
+There is one screen. `Place` is an anchor day, one enum for what is open, and the day whose events are
+on show. Week, month and year are the periods around the anchor day, so they always agree.
 
 - When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
-  A day that is tapped is the anchor itself. In a year, the anchor never leaves that year.
+  A day that is tapped shows its events and moves the anchor only to its week.
+- A month or a year that is open stays in a week that it shares with another one, until it is closed.
 - A month or a year is framed as all weeks that touch it, so none of its days is missing.
 - Midnight changes only `today`. On another day than that of the last use, the app starts anew in the
   current week.
@@ -186,7 +187,7 @@ with warnings as errors, because `swift build` never compiles that code.
 | --- | --- | --- |
 | a package without SwiftUI for state and picture | most of what can be wrong is tested in seconds | view models in `HoursUI`: only a simulator could test them |
 | an empty `ScrollView` moves the strip | momentum, wheel and trackpad of each platform for free | an own momentum: more code, and foreign to the hand. `DragGesture`: it reports a resting finger far too late. Visible content in the scroll view: it cannot change its scale under the finger |
-| an anchor day | one value, three periods | a week: the month beside it changes when a day is opened |
+| an anchor day | one value, three periods | a week: an open month or year would change in a week that it shares with another one |
 | closed formulas for movement | any moment can be asked, by a frame and by a test | `withAnimation`: a finger cannot catch what is seen |
 | settings in `UserDefaults` and the key-value store of iCloud | a few kilobytes, merged by the time of each choice | CloudKit or a database: more than the data needs |
 | English words as Swift literals | the app has one language | a string catalog: a second place for each sentence |

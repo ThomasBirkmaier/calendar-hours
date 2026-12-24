@@ -34,7 +34,6 @@ struct WeekOfDayTests {
         let place = try choose(Day(1, 1, 2_027), of: .month)
         #expect(place.open == .hours(.week))
         #expect(place.period(.week).days == Day(28, 12, 2_026)...Day(3, 1, 2_027))
-        #expect(place.period(.month).days == Month(1, of: 2_027).days)
     }
 
     @Test

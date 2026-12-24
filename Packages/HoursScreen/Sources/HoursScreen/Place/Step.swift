@@ -8,7 +8,7 @@ public enum Step: Hashable, Sendable {
     case visit(week: Int)
     /// Shows the events of a day, or hides them when they are on show.
     case day(Day)
-    /// Goes to a day and opens the hours of its week.
+    /// Opens the hours of the week that holds a day.
     case hours(Day)
     /// Goes a number of the weeks, months or years on that the strip frames, or back for a
     /// negative number.

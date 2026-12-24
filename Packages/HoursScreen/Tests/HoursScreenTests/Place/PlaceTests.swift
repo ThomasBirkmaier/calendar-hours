@@ -50,17 +50,17 @@ struct PlaceTests {
     @Test
     func `a tap on something else opens it at once`() {
         var place = place(.hours(.month))
-        place.showsDay = true
+        place.shownDay = Self.today
         place.tap(.hours(.week))
-        #expect(place.open == .hours(.week) && !place.showsDay)
+        #expect(place.open == .hours(.week) && place.shownDay == nil)
     }
 
     @Test
     func `each step back leads one step nearer to rest`() {
         var place = place(.other(Self.training, .month))
-        place.showsDay = true
+        place.shownDay = Self.today
         place.goBack()
-        #expect(!place.showsDay)
+        #expect(place.shownDay == nil)
         let opens = (0..<4)
             .map { _ in
                 place.goBack()
@@ -89,7 +89,7 @@ struct PlaceTests {
     @Test
     func `the frame of weeks shows the hours at rest and the days on site as they are`() {
         var hours = place(.hours(.month))
-        hours.showsDay = true
+        hours.shownDay = Self.today
         hours.frame(.week)
         #expect(hours == Place(today: Self.today))
         var days = place(.remaining)
@@ -102,10 +102,10 @@ struct PlaceTests {
         for day in Day.weekdays where day.numberInMonth < 6 {
             var place = Place(today: day)
             place.tap(.attendance(unit))
-            place.showsDay = true
+            place.shownDay = Self.today
             let before = place.period(unit)
             place.move(by: count, today: day)
-            #expect(!place.showsDay && place.period(unit) == before.advanced(by: count))
+            #expect(place.shownDay == nil && place.period(unit) == before.advanced(by: count))
             place.move(by: -count, today: day)
             #expect(place.period(unit) == before && place.day == day)
         }

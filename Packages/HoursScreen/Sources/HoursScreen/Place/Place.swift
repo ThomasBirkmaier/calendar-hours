@@ -37,14 +37,15 @@ public struct Place: Hashable, Sendable {
         case goal
     }
 
-    /// The day that the person reads or goes to.
+    /// The day that says which week, which month and which year the person reads or goes to.
     ///
-    /// Week, month and year are the periods around it.
+    /// As long as the strip frames weeks, it is today in the week of today and the Thursday of any
+    /// other one, also when the person has chosen another day.
     public internal(set) var day: Day
     /// What is open, or nil at rest.
     public internal(set) var open: Open?
-    /// Whether the events of the day itself are on show, above what is open.
-    public internal(set) var showsDay = false
+    /// The day whose events are on show, above what is open, or nil.
+    public internal(set) var shownDay: Day?
 
     /// The length of the period that the strip frames and that a step in time moves by.
     public var unit: Period.Unit { open?.unit ?? .week }
@@ -63,15 +64,21 @@ public struct Place: Hashable, Sendable {
 extension Place {
     /// Opens something, or closes it when it is open.
     mutating func tap(_ target: Open) {
-        showsDay = false
+        shownDay = nil
         open = open == target ? target.behind : target
     }
 
-    /// Goes to a day and opens the hours of its week.
+    /// Goes to the day of today and keeps open what is open.
+    mutating func goToToday(_ today: Day) {
+        shownDay = nil
+        day = today
+    }
+
+    /// Opens the hours of the week that holds a day.
     mutating func openHours(of day: Day) {
         self.day = day
         open = .hours(.week)
-        showsDay = false
+        shownDay = nil
     }
 
     /// Goes back one step.
@@ -79,8 +86,8 @@ extension Place {
     /// It leads from a day to what is open, from one calendar to the list of all, and at last to
     /// rest.
     mutating func goBack() {
-        if showsDay {
-            showsDay = false
+        if shownDay != nil {
+            shownDay = nil
         } else if case .other(_, let unit) = open {
             open = .others(unit)
         } else {
@@ -90,7 +97,7 @@ extension Place {
 
     /// Moves by a number of the weeks, months or years that the strip frames.
     mutating func move(by count: Int, today: Day) {
-        showsDay = false
+        shownDay = nil
         day = Weeks.anchor(of: period(unit).advanced(by: count), today: today)
     }
 
@@ -99,7 +106,7 @@ extension Place {
     /// The settings always stand above a year and the rules above the week.
     mutating func frame(_ unit: Period.Unit) {
         guard unit != self.unit else { return }
-        showsDay = false
+        shownDay = nil
         open =
             switch open {
             case .hours, nil: Open.framing(unit)

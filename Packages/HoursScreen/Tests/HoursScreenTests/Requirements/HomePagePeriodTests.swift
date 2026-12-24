@@ -65,8 +65,12 @@ struct HomePagePeriodTests {
     mutating func `a day that is chosen in a week changes neither month nor year`() {
         let newYear = Step.day(Day(1, 1, 2_027))
         #expect(names(after: newYear) == ["28 Dec – 3 Jan", "December", "2026"])
+        let names = names(after: newYear, .tap(.hours(.month)))
+        #expect(names == ["28 Dec – 3 Jan", "December", "2026"])
         scenario.today = Day(1, 1, 2_027)
-        #expect(names(after: .day(Day(29, 12, 2_026))) == ["28 Dec – 3 Jan", "January", "2027"])
+        #expect(
+            self.names(after: .day(Day(29, 12, 2_026))) == ["28 Dec – 3 Jan", "January", "2027"]
+        )
     }
 
     @Test
@@ -74,6 +78,14 @@ struct HomePagePeriodTests {
         let week = visit(Day(1, 1, 2_027))
         let names = names(after: visit(Day(13, 1, 2_027)), .tap(.hours(.year)), week)
         #expect(names == ["28 Dec – 3 Jan", "January", "2027"])
+    }
+
+    @Test
+    mutating func `an open month stays as well, until its hours close`() {
+        scenario.today = Day(30, 11, 2_026)
+        let steps = [Step.tap(.hours(.month)), .move(1)]
+        #expect(names(after: steps[0], steps[1]) == ["30 Nov – 6 Dec", "December", "2026"])
+        #expect(names(after: steps[0], steps[1], .back) == ["30 Nov – 6 Dec", "November", "2026"])
     }
 
     @Test

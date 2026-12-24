@@ -28,14 +28,15 @@ public struct HomeFigures: Hashable, Sendable {
     /// Creates the figures that a screen shows at a moment.
     init(_ screen: Screen, at time: Date, _ facts: Facts, _ formats: Formats) {
         let open = screen.place.open
-        let periods = ShownPeriods(screen, at: time, today: facts.moment.today)
+        let day = screen.day(at: time)
         let isInSettings = if case .settings = open { true } else { false }
-        week = WeekPage(of: screen.day(at: time), facts, formats)
-        month = PeriodRow(of: periods[.month], facts, formats)
-        year = PeriodRow(of: periods[.year], facts, formats)
-        others = OtherCalendars(periods, open: open, facts, formats)
+        week = WeekPage(of: day, facts, formats)
+        month = PeriodRow(of: Period(.month, containing: day), facts, formats)
+        year = PeriodRow(of: Period(.year, containing: day), facts, formats)
+        others = OtherCalendars(beside: open, at: day, facts, formats)
         today =
-            isInSettings ? nil : WayToToday(from: periods[.week], today: facts.moment.today)
+            isInSettings
+            ? nil : WayToToday(from: Period(.week, containing: day), today: screen.today)
         rules = Self.button(Wording.Home.rules, .rules)
         settings = Self.button(
             isInSettings ? Wording.Home.closeSettings : Wording.Home.settings,

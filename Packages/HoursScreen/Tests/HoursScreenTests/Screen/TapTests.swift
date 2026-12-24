@@ -69,8 +69,9 @@ struct TapTests {
         for _ in 0..<2 {
             screen.take(.day(screen.today), at: start)
             screen.take(.hours(day), at: start)
-            #expect(screen.place.open == .hours(.week) && screen.place.day == day)
-            #expect(!screen.place.showsDay && screen.rests(soonAfter: start))
+            #expect(screen.place.open == .hours(.week) && screen.place.shownDay == nil)
+            #expect(screen.period(.week, at: start).days.contains(day))
+            #expect(screen.rests(soonAfter: start))
         }
     }
 }
