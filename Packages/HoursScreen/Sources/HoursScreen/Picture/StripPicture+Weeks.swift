@@ -31,31 +31,9 @@ extension StripPicture {
         return Mark(form: .line(line), tone: .line, opacity: 1)
     }
 
-    /// Returns the dates and the names of the months beside the glass.
-    ///
-    /// The date of the present week has the colour of now only where it is clear of the glass, so
-    /// that the edge of the glass cuts no date into two colours, and only while dates stand below
-    /// the weeks, because a tick says the same in a month.
-    func labels(on scale: StripScale) -> [Mark] {
-        let isClear = abs(Double(present) - scale.pose.week) > Design.Nearness.clear
-        let saysNow = isClear && scale.pose.unit == .week
-        return scale.labels(dates, today: today)
-            .map { $0.tone == .now && !saysNow ? $0.turned(to: .ink, 1) : $0 }
-    }
-
-    /// Returns the dates that are seen in a part of the glass, which ends above the names of the
-    /// months.
-    func dates(in box: Box, on scale: StripScale) -> [Mark] {
-        scale.labels(dates, today: today)
-            .compactMap { mark in
-                if case .label(let label) = mark.form,
-                    label.room.top < scale.base + Design.Label.height,
-                    label.room.left < box.right, label.room.right > box.left
-                {
-                    mark.turned(to: .ink, 1)
-                } else {
-                    nil
-                }
-            }
+    /// Returns what stands below some weeks, in the glass or beside it.
+    func labels(of weeks: ClosedRange<Int>, on scale: StripScale, isOnGlass: Bool) -> [Mark] {
+        WeekLabels(scale: scale, texts: texts, present: present, isOnGlass: isOnGlass)
+            .marks(of: weeks)
     }
 }

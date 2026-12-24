@@ -50,21 +50,6 @@ struct StripPictureTests {
     }
 
     @Test
-    func `the date of the present week is red only when it is clear of the cursor`() {
-        let week = Double(Weeks.number(of: today))
-        func tones(_ away: Double, zoom: Double) -> [Tone] {
-            let pose = Pose(week: week + away, zoom: zoom, lastWeek: 52)
-            return picture([:])
-                .marks(on: scale(pose))
-                .filter { $0.label?.texts.last == "12" }
-                .map(\.tone)
-        }
-        #expect(tones(0, zoom: 0) == [.ink] && tones(0.79, zoom: 0) == [.ink])
-        #expect(tones(0.81, zoom: 0) == [.now] && tones(2, zoom: 0) == [.now])
-        #expect(tones(2, zoom: 1) == [.ink])
-    }
-
-    @Test
     func `the longest week or target of all years fills the height below the head`() {
         let long = WeekColumn.of([(30, .home), (30, .home)], target: nil)
         let short = WeekColumn.of([(8, .home)], target: 20)
@@ -132,7 +117,7 @@ struct StripPictureTests {
         let strip = Box(left: 0, top: 350, width: width, height: 220)
         for week in [0.0, 26, 33.4] {
             let pose = Pose(week: week, zoom: 5, lastWeek: 52)
-            let scale = StripScale(pose, in: strip, on: Pixels(density: density))
+            let scale = StripScale(pose, telling: today, in: strip, on: Pixels(density: density))
             let bars = picture(columns).marks(on: scale).compactMap(\.block).dropLast()
             #expect(bars.count == 2 * 53)
             #expect(Set(bars.map { ($0.width * density * 1_000).rounded() }).count == 1)

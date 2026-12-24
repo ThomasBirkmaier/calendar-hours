@@ -6,7 +6,7 @@ public struct StripPicture: Sendable {
     let mostHours: Double
     let columns: [Int: WeekColumn]
     let today: Day
-    let dates: DateFormat
+    let texts: StripTexts
 
     /// The number of the present week.
     var present: Int { Weeks.number(of: today) }
@@ -20,7 +20,7 @@ public struct StripPicture: Sendable {
     public init(_ columns: [Int: WeekColumn], today: Day, formats: Formats) {
         self.columns = columns
         self.today = today
-        dates = formats.dates
+        texts = StripTexts(formats)
         mostHours = columns.values.flatMap { [$0.hours, $0.target ?? 0] }
             .reduce(Design.Strip.leastHours, max)
     }
@@ -35,7 +35,10 @@ public struct StripPicture: Sendable {
             [hairline(at: scale.frame.top, on: scale)]
             + weeks(scale.visible, on: scale, isOnGlass: false)
             + [TickPicture(scale: scale).now(present)]
-            + labels(on: scale) + picture.fades + [picture.frame, RunnerShape(on: scale).sheet]
+            + labels(of: scale.visible, on: scale, isOnGlass: false)
+            + MonthLabels(scale: scale).marks() + picture.fades + [
+                picture.frame, RunnerShape(on: scale).sheet,
+            ]
         return marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) }
     }
 
@@ -46,7 +49,7 @@ public struct StripPicture: Sendable {
         let shape = RunnerShape(on: scale)
         let bend = isBent ? Bend(shape, on: scale) : nil
         let labelBox = isBent ? shape.labelBox : shape.box
-        let weeks = scale.week(at: shape.box.left)...scale.week(at: shape.box.right)
+        let weeks = scale.weeks(in: shape.box)
         let cursor = CursorPicture(
             target: TargetPicture(columns: columns, scale: scale),
             present: present,
@@ -62,7 +65,7 @@ public struct StripPicture: Sendable {
             rest: scale.pixels.box(shape.rest),
             radius: shape.radius,
             marks: marks + cursor.gaps.filter(\.isSeen),
-            labels: dates(in: labelBox, on: scale).filter(\.isSeen),
+            labels: labels(of: scale.weeks(in: labelBox), on: scale, isOnGlass: true),
             labelBox: labelBox,
             cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )

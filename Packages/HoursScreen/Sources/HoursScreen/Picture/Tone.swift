@@ -28,8 +28,3 @@ public enum Tone: CaseIterable, Sendable {
     /// No colour: such a mark takes away what lies behind it in the same drawing.
     case open
 }
-
-extension Tone {
-    /// The date of the present week.
-    static let today = Self.now
-}

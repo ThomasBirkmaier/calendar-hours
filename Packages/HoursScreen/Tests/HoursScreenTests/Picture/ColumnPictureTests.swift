@@ -11,7 +11,12 @@ struct ColumnPictureTests {
         // An hour is 3.7 points high.
         var pose = Pose(week: 26, zoom: zoom, share: share, hours: 202 / 3.7 - 2.4)
         pose.lastWeek = 52
-        let scale = StripScale(pose, in: Self.frame, on: .sharpest)
+        let scale = StripScale(
+            pose,
+            telling: Weeks.thursday(of: 26),
+            in: Self.frame,
+            on: .sharpest,
+        )
         return ColumnPicture(
             column: column,
             number: 26,

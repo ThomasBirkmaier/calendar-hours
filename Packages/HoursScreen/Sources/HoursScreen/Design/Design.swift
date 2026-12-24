@@ -37,21 +37,6 @@ enum Design {
         /// Returns the width of a week while a strip of a width shows a few weeks.
         static func week(on width: Double) -> Double { week.value(at: growth(width)) }
     }
-
-    /// The dates and the names of the months below the strip.
-    enum Label {
-        // All of them have one size for every size of the text of the device, because their room
-        // does not grow.
-        private static let size = 13.0
-        static let plain = TextStyle(size: size, weight: .medium)
-        static let height = 19.0
-        /// The space on each side of a text.
-        static let side = 3.0
-        /// The space between the edge of the screen and the name of a month.
-        static let edge = 12.0
-        /// The room in which every month fits with three letters.
-        static let shortMonth = 28.0
-    }
 }
 
 extension ClosedRange<Double> {

@@ -1,4 +1,5 @@
 import Foundation
+import HoursCore
 
 /// Where weeks and days lie on the strip at one moment.
 public struct StripScale: Hashable, Sendable {
@@ -10,6 +11,8 @@ public struct StripScale: Hashable, Sendable {
     public let cursor: Double
     /// The state of the picture that the scale belongs to.
     let pose: Pose
+    /// The day that says of which week, which month and which year the figures tell.
+    let day: Day
     /// The pixels of the screen.
     let pixels: Pixels
     /// The width of a week for each zoom, as a power, so that a pinch feels the same everywhere.
@@ -28,14 +31,15 @@ public struct StripScale: Hashable, Sendable {
     /// The height of a row in the grid of days.
     var row: Double { (frame.height - Design.Column.gridHead) / Double(Design.Open.workingDays) }
     /// The weeks of which at least a part can be seen.
-    var visible: ClosedRange<Int> { week(at: frame.left)...week(at: frame.right) }
+    var visible: ClosedRange<Int> { weeks(in: frame) }
 
     /// Creates the scale.
     ///
     /// The weeks of a whole year lie between the margins of the strip.
-    init(_ pose: Pose, in frame: Box, on pixels: Pixels) {
+    init(_ pose: Pose, telling day: Day, in frame: Box, on pixels: Pixels) {
         typealias Strip = Design.Strip
         self.pose = pose
+        self.day = day
         self.frame = frame
         self.pixels = pixels
         let growth = Strip.growth(frame.width)
@@ -84,6 +88,9 @@ public struct StripScale: Hashable, Sendable {
     func week(at point: Double) -> Int {
         Int((pose.week + (point - cursor) / width).rounded())
     }
+
+    /// Returns the weeks of which at least a part lies in a box.
+    func weeks(in box: Box) -> ClosedRange<Int> { week(at: box.left)...week(at: box.right) }
 
     /// Returns how much of a week is seen, from 0 to 1, because a whole year stands alone.
     func visibility(of number: Int) -> Double {
