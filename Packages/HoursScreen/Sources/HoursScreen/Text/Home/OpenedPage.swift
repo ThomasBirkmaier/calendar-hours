@@ -34,7 +34,7 @@ public enum OpenedPage: Hashable, Sendable {
             // The goal belongs to a month and counts the same days as its rate.
             self = .attendance(AttendancePage(of: period, facts, formats))
         case .other(let calendar, _):
-            self = .calendar(OtherCalendarPage(calendar, in: period, facts, formats))
+            self = .calendar(OtherCalendarPage(calendar, in: open.unit, at: day, facts, formats))
         case .settings(let question):
             self = .settings(SettingsPage(settings, question, facts, formats))
         case .hours, .others: return nil

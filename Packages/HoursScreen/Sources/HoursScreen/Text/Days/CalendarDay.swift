@@ -5,17 +5,30 @@ public import HoursCore
 public struct CalendarDay: Hashable, Sendable, Identifiable {
     /// The day.
     public let id: Day
-    /// The date, such as “Tue 13 Oct”.
-    public let name: String
+    /// The weekday, such as “Tue”.
+    public let weekday: String
+    /// The number of the day in its month, such as “13”, or in a year the date, such as “13 Oct”.
+    public let date: String
+    /// Whether it is today.
+    public let isToday: Bool
     /// The events from morning to evening.
     public let events: [EventText]
     /// The sentence that VoiceOver speaks.
     public let spoken: String
 
-    private init(_ day: Day, _ events: [CountedEvent], _ clock: DayClock, _ formats: Formats) {
-        let texts = EventText.all(events, on: day, clock, formats)
+    private init(
+        _ day: Day,
+        in unit: Period.Unit,
+        _ events: [CountedEvent],
+        _ moment: Moment,
+        _ formats: Formats,
+    ) {
+        let texts = EventText.all(events, on: day, moment.clock, formats)
         id = day
-        name = formats.dates.dateWithWeekday(day)
+        weekday = day.weekday.shortName
+        date =
+            unit == .year ? formats.dates.date(day) : formats.dates.number(day.numberInMonth)
+        isToday = day == moment.today
         self.events = texts
         spoken = Wording.sentence(formats.dates.spokenWithWeekday(day), texts.map(\.spoken))
     }
@@ -26,13 +39,13 @@ public struct CalendarDay: Hashable, Sendable, Identifiable {
     static func all(
         of events: [CountedEvent],
         in period: Period,
-        _ clock: DayClock,
+        _ moment: Moment,
         _ formats: Formats,
     ) -> [Self] {
         Dictionary(grouping: events) { event in
-            max(clock.day(of: event.time.start), period.days.lowerBound)
+            max(moment.clock.day(of: event.time.start), period.days.lowerBound)
         }
         .sorted { $0.key < $1.key }
-        .map { Self($0.key, $0.value, clock, formats) }
+        .map { Self($0.key, in: period.unit, $0.value, moment, formats) }
     }
 }
