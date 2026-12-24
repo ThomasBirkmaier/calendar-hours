@@ -31,6 +31,10 @@ public struct Pose: Hashable, Sendable {
     /// They are no whole numbers while the strip goes from one year to another.
     var firstWeek = 0.0
     var lastWeek = 0.0
+    /// The number of the month that the strip shows when it frames one.
+    var month = 0.0
+    /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
+    var grasp = 0.0
 
     /// How far a whole year has the strip for itself, from 0 to 1.
     var year: Double { zoom.part(of: Self.quarter...Self.zooms.upperBound).eased }
@@ -52,6 +56,7 @@ extension Pose {
     /// Creates the pose in which the picture comes to rest at a place.
     init(at place: Place) {
         week = Double(Weeks.number(of: place.day))
+        month = Double(Months.number(of: place.day.month))
         zoom =
             switch place.unit {
             case .week: Self.zooms.lowerBound
@@ -86,11 +91,13 @@ extension Pose {
         case hours
         case firstWeek
         case lastWeek
+        case month
+        case grasp
 
         /// The numbers that say which year the strip shows.
         static let year = [Self.firstWeek, .lastWeek]
         /// The numbers that say where in time the strip is.
-        static let time = [.week] + year
+        static let time = [.week, .month] + year
 
         /// Where the number lies in a pose.
         var path: WritableKeyPath<Pose, Double> {
@@ -103,6 +110,8 @@ extension Pose {
             case .hours: \.hours
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek
+            case .month: \.month
+            case .grasp: \.grasp
             }
         }
     }

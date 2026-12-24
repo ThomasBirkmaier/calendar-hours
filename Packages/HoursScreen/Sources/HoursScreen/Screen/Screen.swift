@@ -37,6 +37,7 @@ public struct Screen: Hashable, Sendable {
     private var goal: Pose {
         var pose = Pose(at: place)
         pose.hours = motion.goal(of: .hours)
+        pose.grasp = touch?.isDown == true ? 1 : 0
         return pose
     }
 

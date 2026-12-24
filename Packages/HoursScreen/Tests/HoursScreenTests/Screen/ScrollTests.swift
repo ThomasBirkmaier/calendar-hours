@@ -20,7 +20,7 @@ struct ScrollTests {
         let last = screen.pose(at: view.moment).week
         #expect(last == last.rounded())
         #expect(last == Double(Weeks.number(of: screen.place.day)))
-        #expect(screen.restsFrom(at: view.moment) <= view.moment)
+        #expect(screen.rests(soonAfter: view.moment))
         let direction = screen.place.unit == .year ? -1.0 : 1
         #expect((last - first) * speed * direction >= 0)
         // After the finger has left, the strip never turns back on its way.
