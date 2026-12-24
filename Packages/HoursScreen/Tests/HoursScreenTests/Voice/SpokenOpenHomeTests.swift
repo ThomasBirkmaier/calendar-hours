@@ -85,6 +85,16 @@ struct SpokenOpenHomeTests {
     }
 
     @Test
+    mutating func `the events of a calendar are not spoken before they have been read`() {
+        scenario.addOther("Training", 18..<20, on: scenario.today)
+        let training = Step.tap(.other(CalendarID("Training"), .week))
+        let later = Step.visit(week: Weeks.number(of: Day(1, 1, 2_050)))
+        let spoken = SpokenHome(scenario.home(after: [training, later])).elements.map(\.spoken)
+        #expect(spoken.first == "Training, Week 52, 27 December to 2 January")
+        #expect(!spoken.contains("No events"))
+    }
+
+    @Test
     mutating func `a day that is on show says its events`() {
         scenario.addAllDay("Hiking", on: scenario.today...scenario.today)
         scenario.add("Call", on: scenario.today, at(9)..<at(10))

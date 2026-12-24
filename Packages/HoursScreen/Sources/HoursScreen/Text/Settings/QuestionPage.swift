@@ -1,5 +1,3 @@
-import HoursCore
-
 /// The choices behind a word of the settings.
 public enum QuestionPage: Hashable, Sendable {
     /// The calendars for a role.

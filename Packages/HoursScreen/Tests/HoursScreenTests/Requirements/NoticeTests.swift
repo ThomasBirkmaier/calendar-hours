@@ -63,6 +63,7 @@ struct NoticeTests {
     mutating func `a change that is not stored is told first`() throws {
         scenario.memory.isStored = false
         #expect(try notices() == [.notStored, .holidaysOpen])
+        #expect(try Set(notices().map(\.id)).count == 2)
         #expect(Notice.notStored.text == "The last change could not be saved.")
         #expect(Notice.notStored.button == nil)
     }

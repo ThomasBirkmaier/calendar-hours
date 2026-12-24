@@ -24,7 +24,7 @@ extension SpokenHome {
     private static func elements(of note: WeekPage.Note) -> [Element] {
         switch note {
         case .cause(let cause): elements(of: cause)
-        case .daysOff(let lines): lines.first?.daysOff.map { Element($0.spoken) } ?? []
+        case .daysOff(let lines): lines.prefix(1).flatMap(\.daysOff).map { Element($0.spoken) }
         case .empty(let text): [Element(text)]
         }
     }

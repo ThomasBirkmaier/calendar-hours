@@ -19,5 +19,6 @@ struct RulesPageTests {
     func `each sign of the picture is explained once`() {
         #expect(lines.map(\.sign) == [.work, .onSite, .atHome, .dayOff, .today])
         #expect(Set(lines.map(\.text)).count == lines.count)
+        #expect(Set(lines.map(\.id)).count == lines.count)
     }
 }

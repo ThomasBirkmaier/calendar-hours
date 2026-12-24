@@ -1,5 +1,3 @@
-import HoursCore
-
 /// What the settings say: one text, whose words open the questions behind them.
 ///
 /// It tells of the settings and not of the reading, because a changed setting is on show at once.

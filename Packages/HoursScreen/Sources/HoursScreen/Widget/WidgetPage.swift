@@ -43,8 +43,10 @@ public struct WidgetPage: Hashable, Sendable {
                 : Row(PeriodRow(of: period, .nothing, later, formats))
         }
         rows = shown
-        note = entry.day == nil ? .outdated : later.cause.map(Note.init)
-        text = shown.first?.text ?? (note ?? .outdated).short
+        let cause = entry.day == nil ? nil : later.cause
+        let absence = cause.map(Note.init) ?? .outdated
+        note = entry.day == nil || cause != nil ? absence : nil
+        text = shown.first?.text ?? absence.short
         let reading = entry.isOld && form.showsAge && day != nil ? later.reading.content : nil
         age = reading.map { Self.age(of: $0.snapshot, later, formats) }
         spoken = Wording.Voice.sentences(

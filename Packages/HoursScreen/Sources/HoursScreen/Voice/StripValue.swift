@@ -1,5 +1,3 @@
-import HoursCore
-
 /// The strip as VoiceOver offers it: one element whose value goes to another week, month or year.
 public struct StripValue: Hashable, Sendable {
     /// What the value is, such as “Week”.

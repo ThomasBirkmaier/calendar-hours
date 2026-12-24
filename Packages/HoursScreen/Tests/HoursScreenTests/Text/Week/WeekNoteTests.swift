@@ -29,6 +29,14 @@ struct WeekNoteTests {
         )
     }
 
+    @Test
+    mutating func `the same reason can stand twice in a week`() {
+        scenario.addAllDay("Hiking", on: days(0...2))
+        scenario.addAllDay("Sick", on: days(1...1), in: Scenario.work)
+        #expect(daysOff.map(\.reason.title) == ["Hiking", "Sick", "Hiking"])
+        #expect(daysOff.map(\.id) == [[.monday], [.tuesday], [.wednesday]])
+    }
+
     @Test(arguments: ["Vacation", " vacation ", "", " "])
     mutating func `a title that says no more than the kind stands alone`(title: String) {
         scenario.addAllDay(title, on: days(2...2))
