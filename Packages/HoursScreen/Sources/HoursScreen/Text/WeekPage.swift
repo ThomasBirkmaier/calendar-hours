@@ -1,4 +1,4 @@
-public import HoursCore
+import HoursCore
 
 /// What the home screen says about a week.
 ///
@@ -29,7 +29,7 @@ public struct WeekPage: Hashable, Sendable {
     ///   - day: A day of the week. While the strip runs, it is the one under the cursor.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers and dates.
-    public init(of day: Day, _ facts: Facts, _ formats: Formats) {
+    init(of day: Day, _ facts: Facts, _ formats: Formats) {
         let week = Period(.week, containing: day)
         let summary = facts.summary(of: week)
         name = PeriodName(week, today: facts.moment.today, format: formats.dates)

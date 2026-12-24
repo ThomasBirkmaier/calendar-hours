@@ -1,2 +1,10 @@
-/// The buttons that stand on the home screen all the time.
-extension Wording {}
+extension Wording {
+    /// The buttons that stand on the home screen all the time.
+    enum Home {
+        static let today = "Today"
+        static let spokenToday = "Go to today"
+        static let rules = "How it counts"
+        static let settings = "Calendars and rules"
+        static let closeSettings = "Done"
+    }
+}
