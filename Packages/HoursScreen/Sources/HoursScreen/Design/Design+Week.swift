@@ -1,0 +1,146 @@
+extension Design {
+    /// The line of the week above the strip: its days side by side, each as long as its hours.
+    enum DayLine {
+        /// The height of a day, and the same while the days on site are open.
+        static let block = 22.0
+        static let blockOfDays = 9.0
+        /// The space between two days.
+        static let gap = 2.5
+        /// The least width of a day or an event, so that a short one stays seen.
+        static let least = 2.0
+        static let radius = 4.0
+        static let radiusOfDays = 2.5
+        /// The space beside the letter of a day at which it is gone and at which it is whole.
+        ///
+        /// Both are close together, so that hardly any day has a pale letter at rest.
+        static let letterSides = 3.0...4
+
+        /// How far the thin rest up to the target begins behind the hours, or behind nothing.
+        static let railHead = 1.0...4
+        /// The way from the hours to the target on which this rest comes.
+        static let railComes = 5.0...8
+        /// The target of a week with fewer hours to work than this has no mark.
+        static let leastTarget = 0.3
+        /// The marks above and below the line at the target.
+        static let notch = 5.0
+        static let notchAir = 2.5
+        /// The mark below today.
+        static let today = 10.0
+        static let todayAir = 6.0
+        /// How far around the present week it is seen, in weeks.
+        static let todayGoes = 0.0...0.45
+
+        /// A day off, and the space between the last one and the end of the hours.
+        static let dot = 3.5
+        static let dotsFoot = 8.0
+        /// The hours that a day off has room for in a week without a target.
+        static let day = 8.0
+
+        /// From the line to the foot of what stands below it, and the space between two reasons.
+        static let noteFoot = 34.0
+        static let noteGap = 10.0
+        /// The reason of so many days begins at the first dot instead of standing below its middle.
+        static let manyDays = 3
+    }
+
+    /// The days of the opened week by their times.
+    enum DayTime {
+        /// From when to when the times go in a usual week, in hours.
+        static let usual = 7.0...19
+        /// The room for the name of a day on the left of the times, and for its hours on the right.
+        static let head = 68.0
+        static let foot = 58.0
+        static let radius = 5.0
+        /// The space beside the title of an event at which it is gone and at which it is whole.
+        static let titleSides = 1.0...3
+        /// A day whose titles have room for less than one of so many of its hours has none.
+        static let hoursOfTitle = 3.0
+        /// The space between two events up to which their corners get round and their walls full.
+        static let rounds = 0.0...5
+        static let closes = 0.0...2
+        /// From the last event of a day off to its dot, and from the start of the times to the dot
+        /// of a day without events.
+        static let dotAir = 10.0
+        static let dotHead = 5.0
+        /// From the middle of the dot to the name of the reason.
+        static let nameHead = 12.0
+        /// What stays free of lines around this name.
+        static let nameAir = 3.0
+        /// The end of the date, from the left margin.
+        static let date = 58.0
+        /// From the middle of a row to the foot of its texts.
+        static let textFoot = 5.333
+    }
+
+    /// The scale above the days of the opened week.
+    enum DayScale {
+        /// From the foot of the figure to that of the times.
+        static let foot = 29.0
+        static let tick = 3.0
+        static let line = 0.8
+        /// The hours between two times, of which the first one is taken that leaves this space.
+        static let step = 4
+        static let wideStep = 6
+        static let widestStep = 12
+        static let air = 12.0
+        /// The room of a time on each side of its place, which is more than any of them needs.
+        static let room = 60.0
+        /// How far a time is seen when it comes in from the end of the scale.
+        static let edge = 1.0...8
+    }
+
+    /// What goes and what comes on the way from one week to another and while the week opens, in
+    /// parts of the way.
+    enum WeekChange {
+        /// What only one of two weeks has is gone before what only the other one has comes.
+        static let lastGoes = 0.0...0.45
+        static let nextComes = 0.55...1
+        /// A day whose letter or title stands on black in one week and on white in the other one
+        /// has none in between.
+        static let text = 0.6...0.95
+        /// How far a day that only one of two weeks has must be there until its block has its tone.
+        static let dayComes = 0.0...0.1
+        /// How far an event has to be there until the one beside it in the line makes room for it.
+        static let touches = 0.0...0.3
+        /// How soon nothing shines through a block that comes.
+        static let covers = 0.0...0.25
+
+        /// The rest of the line and what stands below it.
+        static let lineGoes = 0.0...0.16
+        /// The same when the days on site open and when the settings do.
+        static let lineGoesForDays = 0.0...0.3
+        static let goesForSettings = 0.0...0.14
+        /// The blocks grow to the height that they have in their rows.
+        static let blockGrows = 0.0...0.5
+        static let scaleComes = 0.6...1
+        static let timesCome = 0.82...1
+    }
+
+    /// What comes and goes while a day spreads into its row, in parts of this way.
+    enum Spread {
+        static let letterGoes = 0.0...0.25
+        /// The same for a day of several events, between which a break opens.
+        static let letterBreaks = 0.0...0.05
+        /// An event that only one of two weeks has is no longer seen by its width alone.
+        static let eventComes = 0.0...0.1
+        static let titleComes = 0.5...0.8
+        static let commuteComes = 0.7...1
+        /// The name of a day comes at the latest on the last tenth.
+        static let nameComes = 0.0...0.9
+        /// The weekend that only one of two weeks has.
+        static let weekendComes = 0.55...1
+    }
+
+    /// The hairline around the figure that is open above the strip.
+    enum OpenFigure {
+        /// The part of the way of the week on which its frame comes.
+        static let comes = 0.3...0.9
+        /// The space on the left and on the right of it.
+        static let side = 8.0
+        /// From its upper edge to the foot of the headline, and from the foot of the figures to
+        /// its lower edge.
+        static let head = 21.0
+        static let foot = 13.0
+        static let radius = 12.0
+    }
+}
