@@ -89,6 +89,20 @@ struct ScrollTests {
         #expect(screen.tappedWeek(at: 220 + 56, later) == Weeks.number(of: screen.place.day) + 1)
     }
 
+    @Test(arguments: [440.0, 1_280, 2_560])
+    func `a tap beside a year means no week`(width: Double) {
+        var screen = Screen.on()
+        screen.room = Room(size: CGSize(width: width, height: 860))
+        let weeks = Weeks.touching(screen.place.period(.year))
+        #expect(screen.tappedWeek(at: 4, start) != nil)
+        screen.take(.tap(.hours(.year)), at: start - 9)
+        #expect(screen.tappedWeek(at: 4, start) == nil)
+        #expect(screen.tappedWeek(at: width - 4, start) == nil)
+        let ends = [weeks.lowerBound, weeks.upperBound]
+        let points = ends.map { screen.scale(at: start).middle(of: $0) }
+        #expect(points.map { screen.tappedWeek(at: $0, start) } == ends)
+    }
+
     /// A mouse sends no touch before its click, so nothing but the time tells the two apart.
     @Test
     func `a click counts again soon after a strip that was stopped has come to rest`() {

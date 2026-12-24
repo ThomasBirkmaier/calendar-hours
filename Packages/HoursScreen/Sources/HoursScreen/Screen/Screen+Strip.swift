@@ -52,9 +52,11 @@ extension Screen {
     }
 
     /// Returns the week that a tap at a point of the strip means, or nil when the touch only
-    /// stopped the strip.
+    /// stopped the strip or lies beside the year that stands alone.
     public func tappedWeek(at point: Double, _ moment: Date) -> Int? {
-        moment < tapsFrom ? nil : scale(at: moment).week(at: point)
+        let scale = scale(at: moment)
+        let week = scale.week(at: point)
+        return moment < tapsFrom || scale.visibility(of: week) == 0 ? nil : week
     }
 
     /// Follows two fingers that zoom the strip.
