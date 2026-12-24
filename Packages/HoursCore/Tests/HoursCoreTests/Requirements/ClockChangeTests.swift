@@ -17,13 +17,13 @@ struct ClockChangeTests {
     @Test
     mutating func `[SR-b2fd07b05821/AK-f24b] a night is an hour shorter`() throws {
         work(on: Self.forward.advanced(by: -1), 22, on: Self.forward, 5)
-        #expect(try scenario.shows(.week, of: Self.forward).actual == "7.0")
+        #expect(try scenario.shows(.week, of: Self.forward).actual == "7")
     }
 
     @Test
     mutating func `[SR-b2fd07b05821/AK-jvmt] a night is an hour longer`() throws {
         work(on: Self.back.advanced(by: -1), 22, on: Self.back, 7)
-        #expect(try scenario.shows(.week, of: Self.back).actual == "9.0")
+        #expect(try scenario.shows(.week, of: Self.back).actual == "9")
     }
 
     @Test(arguments: [(Self.forward, 22), (Self.back, 24)])

@@ -12,7 +12,7 @@ public struct HoursFormat: Sendable {
     private let locale: Locale
 
     private var style: FloatingPointFormatStyle<Double> {
-        .number.precision(.fractionLength(1)).locale(locale)
+        .number.precision(.fractionLength(0...1)).locale(locale)
     }
 
     /// Creates a format with the number format of a locale.
@@ -20,7 +20,9 @@ public struct HoursFormat: Sendable {
         self.locale = locale
     }
 
-    /// Returns hours with one decimal place and without the unit, half a tenth rounded up.
+    /// Returns hours without the unit, with one decimal place unless their number is whole.
+    ///
+    /// Half a tenth is rounded up.
     public func hours(_ duration: Duration) -> String {
         (tenths(duration) / Self.tenthsInHour).formatted(style)
     }
