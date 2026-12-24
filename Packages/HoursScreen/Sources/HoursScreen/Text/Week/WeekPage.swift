@@ -12,12 +12,8 @@ public struct WeekPage: Hashable, Sendable {
     ///
     /// It opens nothing, because it follows from the figures beside it.
     public let difference: Slot<SpokenText>
-    /// What stands above the attendance rate, or nil while a cause withholds the rate.
-    public let rateTitle: String?
-    /// The attendance rate.
-    public let rate: RateFigure
-    /// The days that the rate is made of, or nil while no rate is open.
-    public let split: RateSplit?
+    /// The attendance rate, or nil for somebody who does not use days on site.
+    public let onSite: OnSiteFigures?
     /// What stands below the line of the week, or nil when there is nothing to say.
     public let note: Note?
     /// The days with their hours.
@@ -43,9 +39,7 @@ public struct WeekPage: Hashable, Sendable {
             ? summary.flatMap { [name] summary in
                 Slot(Self.difference(summary, name, formats), withheldBy: facts.cause)
             } : .nothing
-        rate = RateFigure(of: name, state, facts, formats, saying: nil)
-        split = RateSplit(of: name, state, facts, formats)
-        rateTitle = if case .withheld = rate.percent { nil } else { Wording.Rate.title }
+        onSite = OnSiteFigures(of: name, state, facts, formats)
         note = Note(week, state, facts, formats)
         days = DayRow.all(in: week, state, facts, formats)
     }

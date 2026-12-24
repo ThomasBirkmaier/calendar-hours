@@ -27,7 +27,7 @@ extension Scenario {
         return WidgetPage(
             form,
             at: entry,
-            Facts(Reading(snapshot, settings: settings), at: moment),
+            Facts(Reading(snapshot, settings: settings), by: settings, at: moment),
             formats,
         )
     }

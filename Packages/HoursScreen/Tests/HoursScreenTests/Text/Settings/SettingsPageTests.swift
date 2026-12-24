@@ -135,7 +135,7 @@ struct SettingsPageTests {
 
     @Test
     mutating func `what is set can be read before the first reading and without access`() {
-        let unread = Facts(nil, at: scenario.moment)
+        let unread = scenario.unread
         let waiting = SettingsPage(scenario.shown, nil, unread, .british)
         scenario.access = .denied
         #expect(waiting == scenario.settingsPage)

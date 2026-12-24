@@ -41,23 +41,43 @@ public struct Place: Hashable, Sendable {
     /// other one, also when the person has chosen another day.
     public internal(set) var day: Day
     /// What is open, or nil at rest.
-    public internal(set) var open: Open?
+    ///
+    /// Only `show` sets it, so nothing about days on site can be open for somebody who does not use
+    /// them.
+    public private(set) var open: Open?
     /// The day whose events are on show, above what is open, or nil.
     public internal(set) var shownDay: Day?
     /// Whether the rules by which the app counts are on show, above everything else.
     public internal(set) var showsRules = false
+    /// Whether days on site are counted, so that there are rates, a goal and the days behind them.
+    public private(set) var countsDaysOnSite: Bool
 
     /// The length of the period that the strip frames and that a step in time moves by.
     public var unit: Period.Unit { open?.unit ?? .week }
 
     /// Creates the place in the week of today with nothing open.
-    init(today: Day) {
+    init(today: Day, countsDaysOnSite: Bool) {
         day = today
+        self.countsDaysOnSite = countsDaysOnSite
     }
 
     /// Returns the period of a length that the person reads.
     func period(_ unit: Period.Unit) -> Period {
         Period(unit, containing: day)
+    }
+
+    /// Notes whether days on site are counted.
+    ///
+    /// When they no longer are, what is open about them closes, and the person stays in the same
+    /// week, month or year.
+    mutating func count(daysOnSite isCounted: Bool) {
+        countsDaysOnSite = isCounted
+        show(open)
+    }
+
+    /// Opens something, or what is left of it without days on site.
+    private mutating func show(_ target: Open?) {
+        open = countsDaysOnSite ? target : target?.withoutDaysOnSite
     }
 }
 
@@ -68,7 +88,7 @@ extension Place {
     mutating func tap(_ target: Open) {
         shownDay = nil
         let closesSettings = target == .settings(nil) && open?.isSettings == true
-        open = closesSettings || open == target ? target.behind : target
+        show(closesSettings || open == target ? target.behind : target)
     }
 
     /// Goes to the day of today and keeps open what is open.
@@ -80,7 +100,7 @@ extension Place {
     /// Opens the hours of the week that holds a day.
     mutating func openHours(of day: Day) {
         self.day = day
-        open = .hours(.week)
+        show(.hours(.week))
         shownDay = nil
     }
 
@@ -94,9 +114,9 @@ extension Place {
         } else if shownDay != nil {
             shownDay = nil
         } else if case .other(_, let unit) = open {
-            open = .others(unit)
+            show(.others(unit))
         } else {
-            open = open?.behind
+            show(open?.behind)
         }
     }
 
@@ -114,7 +134,7 @@ extension Place {
     mutating func frame(_ unit: Period.Unit) {
         guard unit != self.unit else { return }
         shownDay = nil
-        open =
+        let next: Open? =
             switch open {
             case .hours, nil: Open.framing(unit)
             case .attendance, .remaining: .attendance(unit)
@@ -122,6 +142,7 @@ extension Place {
             case .other(let calendar, _): .other(calendar, unit)
             case .settings: open
             }
+        show(next)
     }
 }
 
@@ -145,6 +166,18 @@ extension Place.Open {
         case .settings(.some): .settings(nil)
         case .others(let unit), .other(_, let unit): .framing(unit)
         default: nil
+        }
+    }
+
+    /// What is left of this for somebody who does not use days on site.
+    ///
+    /// Behind a rate it is the hours of the same month or year, and in a week nothing, so the strip
+    /// keeps framing the same period. Behind the goal it is the settings.
+    var withoutDaysOnSite: Self? {
+        switch self {
+        case .attendance, .remaining: .framing(unit)
+        case .settings(.goal): .settings(nil)
+        default: self
         }
     }
 

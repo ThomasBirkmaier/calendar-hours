@@ -37,6 +37,30 @@ struct PlaceTests {
         #expect(place.open == change.to)
     }
 
+    @Test(
+        arguments: [
+            (.attendance(.week), nil), (.attendance(.month), .hours(.month)),
+            (.attendance(.year), .hours(.year)), (.remaining, .hours(.month)),
+            (.settings(.goal), .settings(nil)),
+            // These say nothing about days on site.
+            (nil, nil), (.hours(.week), .hours(.week)), (.others(.year), .others(.year)),
+            (.other(training, .month), .other(training, .month)),
+            (.settings(.titles(.commute)), .settings(.titles(.commute))),
+        ] as [Change]
+    )
+    func `without days on site nothing about them is or can be opened`(change: Change) {
+        var ended = place(change.from)
+        let period = ended.period(ended.unit)
+        ended.count(daysOnSite: false)
+        #expect(ended.open == change.to && ended.period(ended.unit) == period)
+        // Nothing opens again on its own.
+        ended.count(daysOnSite: true)
+        #expect(ended.open == change.to)
+        var never = Place(today: Self.today, countsDaysOnSite: false)
+        if let open = change.from { never.tap(open) }
+        #expect(never.open == change.to)
+    }
+
     @Test
     func `the settings close at once, also with a question open`() {
         var place = place(.settings(.targets))

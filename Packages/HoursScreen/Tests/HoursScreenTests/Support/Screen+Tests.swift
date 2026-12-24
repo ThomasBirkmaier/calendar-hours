@@ -8,17 +8,40 @@ let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
 /// The time of a frame at 120 frames per second.
 let frame = 1.0 / 120
 
+extension SettingsDocument {
+    /// Settings with nothing but a commute title, so days on site are used.
+    static let withCommute: Self = {
+        var settings = Self()
+        settings.select(EventTitle("Commute"), in: .commute, isSelected: true, at: .now)
+        return settings
+    }()
+}
+
+extension Place {
+    /// Creates the place in the week of today for somebody who uses days on site.
+    init(today: Day) {
+        self.init(today: today, countsDaysOnSite: true)
+    }
+}
+
 extension Screen {
     /// The strip as VoiceOver offers it, before the first reading.
-    var strip: StripValue {
-        let clock = DayClock(timeZone: .current)
-        let moment = Moment(at: clock.start(of: today), clock: clock, access: .granted)
-        return StripValue(place, Facts(nil, at: moment), .british)
+    var strip: StripValue { StripValue(place, Self.facts(on: today, .withCommute), .british) }
+
+    /// Creates a screen of a large iPhone on a day, by default Wednesday, 14 October 2026 and for
+    /// somebody who uses days on site.
+    static func on(
+        _ today: Day = Day(14, 10, 2_026),
+        _ settings: SettingsDocument = .withCommute,
+    ) -> Self {
+        Self(facts(on: today, settings), room: Room(size: Size(width: 440, height: 860)))
     }
 
-    /// Creates a screen of a large iPhone on a day, by default Wednesday, 14 October 2026.
-    static func on(_ today: Day = Day(14, 10, 2_026)) -> Self {
-        Self(today: today, room: Room(size: Size(width: 440, height: 860)))
+    /// Returns what is known on a day before the first reading.
+    private static func facts(on today: Day, _ settings: SettingsDocument) -> Facts {
+        let clock = DayClock(timeZone: .current)
+        let moment = Moment(at: clock.start(of: today), clock: clock, access: .granted)
+        return Facts(nil, by: settings, at: moment)
     }
 
     /// Whether the figures tell of the week under the cursor.

@@ -32,8 +32,16 @@ struct RandomTouchesTests {
 
     private static let opens: [Place.Open] = [
         .hours(.week), .hours(.month), .hours(.year), .attendance(.week), .attendance(.month),
-        .attendance(.year), .settings(nil), .others(.week), .remaining,
+        .attendance(.year), .settings(nil), .others(.week), .remaining, .settings(.goal),
     ]
+
+    /// What is known with and without a commute title.
+    private static let news = [true, false]
+        .map { isSelected in
+            var scenario = Scenario()
+            scenario.select("Commute", in: .commute, isSelected: isSelected)
+            return scenario.unread
+        }
 
     @Test(arguments: 0..<100)
     func `nothing jumps, and in the end everything rests where the place wants it`(seed: Int) {
@@ -58,6 +66,8 @@ struct RandomTouchesTests {
             #expect(abs(openings[1] - openings[0]) <= leap.opening)
             #expect(abs(after.share - before.share) <= Leap.trace)
             #expect(abs(after.settings - before.settings) <= Leap.trace)
+            #expect(abs(after.onSite - before.onSite) <= Leap.trace)
+            #expect(screen.place.countsDaysOnSite || !isAboutDaysOnSite(screen.place.open))
             #expect(screen.tellsOfWeekUnderCursor(at: moment))
         }
         screen.drag(.lost, at: moment)
@@ -68,6 +78,14 @@ struct RandomTouchesTests {
         let click = moment + 3
         let cursor = screen.scale(at: click).cursor
         #expect(screen.tappedWeek(at: cursor, click) == Weeks.number(of: screen.place.day))
+    }
+
+    /// Returns whether something is open that nobody without a commute title can open.
+    private func isAboutDaysOnSite(_ open: Place.Open?) -> Bool {
+        switch open {
+        case .attendance, .remaining, .settings(.goal): true
+        default: false
+        }
     }
 
     /// Returns whether a whole year that rests on the strip has given way to another one.
@@ -93,7 +111,7 @@ struct RandomTouchesTests {
         at moment: Date,
         _ dice: inout Dice,
     ) -> Leap {
-        switch Int.random(in: 0..<16, using: &dice) {
+        switch Int.random(in: 0..<17, using: &dice) {
         case 0: screen.scroll(.touched(hand.offset), at: moment)
         case 1...4:
             let way = Double.random(in: -120...120, using: &dice)
@@ -107,6 +125,7 @@ struct RandomTouchesTests {
             screen.scroll(.moved(0), at: moment)
         case 7...10: return drag(&screen, &hand, at: moment, &dice)
         case 11...13: return pinch(&screen, &hand, at: moment, &dice)
+        case 16: Self.news.randomElement(using: &dice).map { screen.follow($0, at: moment) }
         default: step(&screen, at: moment, &dice)
         }
         return Leap()

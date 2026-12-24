@@ -40,6 +40,7 @@ extension Design {
         static let opening = 0.61
         static let share = 0.48
         static let shareBounce = 0.1
+        static let onSite = 0.48
         static let settings = 0.51
         static let hours = 0.5
     }
@@ -59,6 +60,7 @@ extension Spring {
         case .zoom: Self(duration: Movement.zoom, bounce: Movement.zoomBounce)
         case .opening: Self(duration: Movement.opening, bounce: 0)
         case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
+        case .onSite: Self(duration: Movement.onSite, bounce: 0)
         case .settings: Self(duration: Movement.settings, bounce: 0)
         case .hours: Self(duration: Movement.hours, bounce: 0)
         }

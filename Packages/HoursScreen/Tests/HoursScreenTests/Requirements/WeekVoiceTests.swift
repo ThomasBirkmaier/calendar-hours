@@ -22,7 +22,7 @@ struct WeekVoiceTests {
             week.hours.spoken
                 == "Week 2, 11 to 17 January: actual 37.5 hours, target 36 hours"
         )
-        #expect(week.rate.spoken == "Week 2, 11 to 17 January: 60 percent on site")
+        #expect(week.onSite?.rate.spoken == "Week 2, 11 to 17 January: 60 percent on site")
     }
 
     @Test
