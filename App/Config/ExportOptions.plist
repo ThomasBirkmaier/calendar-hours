@@ -6,6 +6,8 @@
 	<string>app-store-connect</string>
 	<key>manageAppVersionAndBuildNumber</key>
 	<false/>
+	<key>teamID</key>
+	<string>85MBLM5G92</string>
 	<key>testFlightInternalTestingOnly</key>
 	<true/>
 </dict>
