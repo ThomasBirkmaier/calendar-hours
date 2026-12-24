@@ -18,8 +18,23 @@ public enum Weeks {
         Period(.week, containing: start.advanced(by: number * length))
     }
 
+    /// Returns all weeks that share at least one day with a period.
+    static func touching(_ period: Period) -> ClosedRange<Int> {
+        number(of: period.days.lowerBound)...number(of: period.days.upperBound)
+    }
+
     /// Returns the Thursday of a week, which says to which month and to which year it belongs.
     static func thursday(of number: Int) -> Day {
         week(number).days.lowerBound.advanced(by: daysToThursday)
+    }
+
+    /// Returns the day that stands for a period when the person comes there.
+    ///
+    /// It is today when the period holds today, so the month and the year beside the week of today
+    /// are those of today. Otherwise it is the first Thursday, so each month and each year can be
+    /// reached week by week.
+    static func anchor(of period: Period, today: Day) -> Day {
+        guard !period.days.contains(today) else { return today }
+        return thursday(of: number(of: period.days.lowerBound.advanced(by: daysToThursday)))
     }
 }

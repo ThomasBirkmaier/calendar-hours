@@ -1,0 +1,86 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+struct PlaceTests {
+    /// Something that is open and what is open after a change.
+    typealias Change = (from: Place.Open?, to: Place.Open?)
+
+    private static let units = Period.Unit.allCases
+    private static let training = CalendarID("Training")
+    private static let today = Day(14, 10, 2_026)
+
+    /// Creates a place on which something is open.
+    private func place(_ open: Place.Open?) -> Place {
+        var place = Place(today: Self.today)
+        if let open { place.tap(open) }
+        return place
+    }
+
+    @Test(
+        arguments: [
+            (.hours(.week), nil), (.hours(.month), nil), (.target(.year), nil),
+            (.attendance(.month), nil), (.remaining, nil), (.rules, nil), (.settings(nil), nil),
+            // A question closes and the settings stay.
+            (.settings(.goal), .settings(nil)),
+            // The strip still frames the same month.
+            (.others(.week), nil), (.others(.month), .hours(.month)),
+            (.other(training, .week), nil), (.other(training, .year), .hours(.year)),
+        ] as [Change]
+    )
+    func `a second tap closes what the first one opened, and nothing else`(change: Change) throws {
+        let open = try #require(change.from)
+        var place = place(open)
+        #expect(place.open == open)
+        place.tap(open)
+        #expect(place.open == change.to)
+    }
+
+    @Test
+    func `what is open says how much time the strip frames`() {
+        #expect([nil, .rules].map { place($0).unit } == [.week, .week])
+        #expect([.remaining, .settings(nil)].map { place($0).unit } == [.month, .year])
+        for unit in Self.units {
+            let opens = [Place.Open.hours(unit), .target(unit), .attendance(unit), .others(unit)]
+            #expect(opens.allSatisfy { place($0).unit == unit })
+        }
+    }
+
+    @Test
+    func `a tap on something else opens it at once`() {
+        var place = place(.hours(.month))
+        place.showsDay = true
+        place.tap(.hours(.week))
+        #expect(place.open == .hours(.week) && !place.showsDay)
+    }
+
+    @Test
+    func `each step back leads one step nearer to rest`() {
+        var place = place(.other(Self.training, .month))
+        place.showsDay = true
+        place.goBack()
+        #expect(!place.showsDay)
+        let opens = (0..<4)
+            .map { _ in
+                place.goBack()
+                return place.open
+            }
+        #expect(opens == [.others(.month), .hours(.month), nil, nil])
+        #expect(place == Place(today: Self.today))
+    }
+
+    @Test(arguments: units, [-15, -1, 1, 7])
+    func `a step moves by what the strip frames, and back again`(unit: Period.Unit, count: Int) {
+        for day in Day.weekdays where day.numberInMonth < 6 {
+            var place = Place(today: day)
+            place.tap(.target(unit))
+            place.showsDay = true
+            let before = place.period(unit)
+            place.move(by: count, today: day)
+            #expect(!place.showsDay && place.period(unit) == before.advanced(by: count))
+            place.move(by: -count, today: day)
+            #expect(place.period(unit) == before && place.day == day)
+        }
+    }
+}
