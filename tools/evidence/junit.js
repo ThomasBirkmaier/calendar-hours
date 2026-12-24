@@ -42,10 +42,11 @@ const suiteOfApp = () => {
   return [`<testsuite name="CalendarHoursUITests" tests="${tests.length}">`, ...lines, "</testsuite>"];
 };
 
-// Swift gives the suite of every package the same name.
+// Swift gives the suite of every package the same name. The copy that is tested lies in a build folder
+// itself, so only the last one in the path is that of the package.
 const suiteOfPackage = (file) => {
   const [suite] = readFileSync(file, "utf8").match(/<testsuite .*<\/testsuite>/s);
-  const [, name] = file.match(/([^/]+)\/\.build\//);
+  const [, name] = file.match(/([^/]+)\/\.build\/[^/]+$/);
   return suite.replace(/name="[^"]*"/, `name="${name}"`);
 };
 
