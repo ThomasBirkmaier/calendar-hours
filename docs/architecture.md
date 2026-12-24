@@ -119,10 +119,11 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 
 ## Movement
 
-`Motion` holds ten numbers: the week under the cursor, the zoom from week to year, the opening of
-the week, the share, the settings, the hours that fill the height of the strip, the first and the last
-week of the year, the month that is framed, and how far a finger has hold of the strip. Each is a
-`Track`: at rest, held by a finger, or on its way.
+`Motion` holds twelve numbers: the week under the cursor, the zoom from week to year, the opening of
+the week, the share, the settings, how far a figure of the month and one of the year are open, the
+hours that fill the height of the strip, the first and the last week of the year, the month that is
+framed, and how far a finger has hold of the strip. Each is a `Track`: at rest, held by a finger, or
+on its way.
 A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
 takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
 clock is set back.
@@ -179,17 +180,18 @@ other. A home day that would have to pass a day on site on its way into the grid
 - An open mark takes away what was drawn before it in the same layer.
 - A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
   form that fits is drawn.
-- `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
-  titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
-  months of an open period. A change of the settings does not yet move the strip to the week it changes.
+- `StripPicture` draws the weeks, their dates and the months. Still missing are the values of
+  `PeriodPart` below the weeks and months of an open period. A change of the settings does not yet move
+  the strip to the week it changes.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
   overlay of the scroll view. A frame has at most about 500 marks.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
 - `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
-- `Room` gives every height, the two columns and the sizes of the figures for a size of the window and
-  of the text. When the text is too large for the picture, the screen is a list of the same `HomePage`.
+- `Room` gives every height, the two columns, the frame around the open figure and the sizes of the
+  figures for a size of the window and of the text. When the text is too large for the picture, the
+  screen is a list of the same `HomePage`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 
@@ -206,6 +208,32 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
   the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
 - Under a finger the glass of the system grows by itself. So the glass gets the box `rest`, and
   everything that the app draws around it and in it follows `box`.
+
+**`WeekPicture` draws the week above the strip**, in one call for each frame: its marks, the places of
+the rows and that of the note. `WeekTimes` is what it needs of a week and changes only with a reading.
+
+- There is one picture and not one for the line and one for the opened week: the line is the opened
+  week at the beginning of its way. Each day is one block there, falls into its row and only then
+  spreads to its events. `WeekOpening` keeps two days from ever sharing a place on this way.
+- It has no springs and no memory. Between two weeks it is a mix of both by the place of the strip, so
+  a finger can stop and turn round everywhere, and on a week it is that week exactly.
+- `WeekAtRest` decides for each week alone what has room: the titles, all of them long or all short,
+  the hours of the scale, the names of days off. So nothing changes its mind on the way.
+- `WeekMix` joins two of them. What both weeks have goes evenly from the one to the other, such as the
+  hours of a day, or an event that shares time with one of the other week. What only one has grows out
+  of nothing in the line and fades in the opened week, after what goes has gone. A week that has not
+  been read shows nothing.
+- A block is the time without a break, so events that overlap count once and two blocks never cover
+  each other. Its times are those of a clock on the wall, also on a day on which the clocks change.
+- Nothing of its widths can be known here. The view hands over a function that measures a text in a
+  `TextStyle`, and keeps the widths, because each frame asks for the same few texts.
+- The weekday, the date, the hours and the note are views, so that a finger and VoiceOver find them.
+  `DayPlace` and `NotePlace` say where their texts stand and how much of them is seen. The whole row
+  of a day is one place to tap: it leads to the page with all of its events.
+- With larger text, first the titles in the blocks get short and go, then the names of days off beside
+  work. The scale has fewer hours, and in the line short days lose their letter. The days, their
+  dates, hours and blocks stay as long as the picture has room at all.
+- `BlockPicture` alone says how a day on site differs from one at home, for the line and for the rows.
 
 ## Concurrency
 
