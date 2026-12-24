@@ -32,8 +32,9 @@ struct TargetRowTests {
 
     @Test
     mutating func `a target can move but not onto another one`() throws {
+        let row = scenario.targets.rows.last?.id
         try scenario.apply(scenario.targets.rows.last?.earlier.change)
-        #expect(months == ["Jan 2026", "Feb 2026"])
+        #expect(months == ["Jan 2026", "Feb 2026"] && scenario.targets.rows.last?.id == row)
         #expect(scenario.targets.rows.last?.earlier.change == nil)
         #expect(scenario.targets.rows.first?.later.change == nil)
         try scenario.apply(scenario.targets.rows.first?.earlier.change)

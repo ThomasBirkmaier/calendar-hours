@@ -47,6 +47,19 @@ struct SettingsPageTests {
     }
 
     @Test
+    func `the word whose choices are open says so`() {
+        let page = { (question: Place.Question?) in
+            SettingsPage(scenario.shown, question, scenario.facts, .british).sentences
+        }
+        #expect(page(nil).flatMap(\.words).allSatisfy { !$0.isOpen })
+        for sentence in page(nil) {
+            let open = page(sentence.id).flatMap(\.words).filter(\.isOpen)
+            #expect(open.map(\.step) == [.tap(.settings(sentence.id))])
+        }
+        #expect(Set(page(nil).map(\.id)).count == 7)
+    }
+
+    @Test
     mutating func `each word opens its question and is a whole sentence for VoiceOver`() throws {
         try scenario.setTarget(37, 30)
         try scenario.apply(scenario.goal.toggle.change)

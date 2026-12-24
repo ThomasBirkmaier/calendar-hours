@@ -17,7 +17,7 @@ public struct DayPage: Hashable, Sendable {
         let text = record.map { DayText($0, facts) }.content
         name = formats.dates.spokenWithWeekday(day)
         dayOff = text?.dayOff
-        events = record.map { EventText.all(on: $0, facts.moment.clock, formats) }
+        events = record.map { EventText.all($0.events, on: day, facts.moment.clock, formats) }
         noEvents = text?.noEvents
     }
 }

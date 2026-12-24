@@ -3,13 +3,16 @@ import HoursCore
 /// What the home screen says although the figures are there.
 ///
 /// What is missing for a figure is no notice but its cause.
-public enum Notice: Hashable, Sendable {
+public enum Notice: Hashable, Sendable, Identifiable {
     /// The last change of a setting has not reached the memory of the device.
     case notStored
     /// A later version of the app has stored a setting that this version cannot read.
     case updateNeeded
     /// There is a holiday calendar, but nobody has said yet which of its days are off.
     case holidaysOpen
+
+    /// The notice itself, because each one stands there once.
+    public var id: Self { self }
 
     /// What is said.
     public var text: String {

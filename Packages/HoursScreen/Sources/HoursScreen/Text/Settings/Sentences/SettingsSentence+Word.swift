@@ -11,18 +11,32 @@ extension SettingsSentence {
         public let spoken: String
         /// Opens the question behind the word, or closes it when it is open.
         public let step: Step
+        /// Whether the choices behind the word are open.
+        public let isOpen: Bool
 
         /// Creates a word that names no missing calendar.
-        init(_ text: String, _ question: Place.Question, spoken: String) {
-            self.init(text, question, spoken: spoken, isMissing: false)
+        init(
+            _ text: String,
+            _ question: Place.Question,
+            spoken: String,
+            _ context: SettingsContext,
+        ) {
+            self.init(text, question, spoken: spoken, isMissing: false, context)
         }
 
         /// Creates a word.
-        init(_ text: String, _ question: Place.Question, spoken: String, isMissing: Bool) {
+        init(
+            _ text: String,
+            _ question: Place.Question,
+            spoken: String,
+            isMissing: Bool,
+            _ context: SettingsContext,
+        ) {
             self.text = text
             self.isMissing = isMissing
             self.spoken = isMissing ? Wording.Settings.spokenMissing(spoken) : spoken
             step = .tap(.settings(question))
+            isOpen = context.question == question
         }
 
         /// Joins names so that they stay short in a sentence, such as “Office”, “Office and

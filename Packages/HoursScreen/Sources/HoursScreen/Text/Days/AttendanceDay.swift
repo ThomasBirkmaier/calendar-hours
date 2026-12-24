@@ -1,7 +1,9 @@
-import HoursCore
+public import HoursCore
 
 /// A weekday behind an attendance rate or behind the remaining on-site days.
-public struct AttendanceDay: Hashable, Sendable {
+public struct AttendanceDay: Hashable, Sendable, Identifiable {
+    /// The day.
+    public let id: Day
     /// The date, such as “Mon 12 Oct”.
     public let name: String
     /// The number of the day in its month, such as “12”.
@@ -26,6 +28,7 @@ public struct AttendanceDay: Hashable, Sendable {
     ) {
         let day = DayText(record, facts)
         guard let dayKind = day.kind else { return nil }
+        id = record.day
         name = formats.dates.dateWithWeekday(record.day)
         number = formats.dates.number(record.day.numberInMonth)
         isToday = record.day == facts.moment.today

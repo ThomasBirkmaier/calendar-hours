@@ -2,13 +2,16 @@ public import HoursCore
 
 extension WeekPage {
     /// Days of a week that are off for the same reason, one after the other.
-    public struct DaysOff: Hashable, Sendable {
+    public struct DaysOff: Hashable, Sendable, Identifiable {
         /// The days, below which the reason stands.
         public let weekdays: [Weekday]
         /// The reason.
         public let reason: DayOffText
         /// The sentence that VoiceOver speaks, such as “Monday: Holiday, Whit Monday”.
         public let spoken: String
+
+        /// The days, because the same reason can stand there twice.
+        public var id: [Weekday] { weekdays }
 
         private init(_ days: [DayRecord], _ dayOff: DayOff) {
             weekdays = days.map(\.day.weekday)

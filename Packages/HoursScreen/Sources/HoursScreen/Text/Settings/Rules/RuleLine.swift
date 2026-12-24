@@ -1,5 +1,5 @@
 /// A rule by which the app counts.
-public struct RuleLine: Hashable, Sendable {
+public struct RuleLine: Hashable, Sendable, Identifiable {
     /// What stands in front of a rule, as the picture of the week draws it.
     public enum Sign: Hashable, Sendable {
         /// Two blocks with a break between them.
@@ -18,4 +18,7 @@ public struct RuleLine: Hashable, Sendable {
     public let sign: Sign
     /// The rule.
     public let text: String
+
+    /// The sign, because each rule has its own.
+    public var id: Sign { sign }
 }

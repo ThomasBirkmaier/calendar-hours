@@ -25,6 +25,14 @@ struct EventTextTests {
     }
 
     @Test
+    mutating func `the same event in two calendars stands there twice`() {
+        for _ in 1...2 { scenario.add("Release", on: monday, at(9)..<at(10)) }
+        let texts = events(on: monday)
+        #expect(texts.map(\.title) == ["Release", "Release"] && Set(texts).count == 2)
+        #expect(texts.map(\.id) == [0, 1])
+    }
+
+    @Test
     mutating func `the midnight at the end of a day belongs to it`() {
         scenario.add("Release", on: monday, at(22)..<at(24))
         scenario.add("Watch", on: monday, at(23)..<at(48))

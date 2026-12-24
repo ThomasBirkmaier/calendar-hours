@@ -1,8 +1,10 @@
 import Foundation
-import HoursCore
+public import HoursCore
 
 /// The events of an other calendar on one day.
-public struct CalendarDay: Hashable, Sendable {
+public struct CalendarDay: Hashable, Sendable, Identifiable {
+    /// The day.
+    public let id: Day
     /// The date, such as “Tue 13 Oct”.
     public let name: String
     /// The events from morning to evening.
@@ -11,7 +13,8 @@ public struct CalendarDay: Hashable, Sendable {
     public let spoken: String
 
     private init(_ day: Day, _ events: [CountedEvent], _ clock: DayClock, _ formats: Formats) {
-        let texts = events.map { EventText($0, on: day, clock, formats) }
+        let texts = EventText.all(events, on: day, clock, formats)
+        id = day
         name = formats.dates.dateWithWeekday(day)
         self.events = texts
         spoken = Wording.sentence(formats.dates.spokenWithWeekday(day), texts.map(\.spoken))

@@ -1,7 +1,9 @@
-import HoursCore
+public import HoursCore
 
 /// A day of the week with its hours, as the opened week shows it.
-public struct DayRow: Hashable, Sendable {
+public struct DayRow: Hashable, Sendable, Identifiable {
+    /// The day.
+    public let id: Day
     /// The weekday, such as “Mon”.
     public let weekday: String
     /// The number of the day in its month, such as “12”.
@@ -31,6 +33,7 @@ public struct DayRow: Hashable, Sendable {
     ) {
         let day = DayText(record, facts)
         let worked = record.actual == .zero ? nil : formats.hours.hoursOfDay(record.actual)
+        id = record.day
         weekday = record.day.weekday.shortName
         number = formats.dates.number(record.day.numberInMonth)
         isToday = record.day == facts.moment.today
@@ -42,7 +45,8 @@ public struct DayRow: Hashable, Sendable {
         let statements = [
             worked.map(formats.spoken), kind?.lowercased(), dayOff?.spoken, noEvents?.lowercased(),
         ]
-        let events: [String?] = EventText.all(on: record, facts.moment.clock, formats)
+        let events: [String?] =
+            EventText.all(record.events, on: record.day, facts.moment.clock, formats)
             .map(\.spoken)
         spoken = Wording.sentence(
             formats.dates.spokenWithWeekday(record.day),

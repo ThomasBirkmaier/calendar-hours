@@ -51,8 +51,18 @@ struct CalendarChoiceTests {
             ]
         )
         #expect(
-            choices(for: .work).map(\.id) == ["Office", "Choir", "Archive"].map(CalendarID.init)
+            choices(for: .work).map(\.id)
+                == ["Office", "Choir", "Archive"].map { .device(CalendarID($0)) }
         )
+    }
+
+    @Test
+    mutating func `calendars that are missing are told from each other`() {
+        scenario.assign(.work, to: "Side project")
+        scenario.removeCalendar(Scenario.work)
+        let missing = choices(for: .work).prefix(2)
+        #expect(missing.map(\.name) == ["Office", "Side project"])
+        #expect(Set(missing.map(\.id)).count == 2)
     }
 
     @Test

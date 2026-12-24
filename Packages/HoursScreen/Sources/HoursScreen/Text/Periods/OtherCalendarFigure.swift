@@ -1,7 +1,9 @@
-import HoursCore
+public import HoursCore
 
 /// The hours of one other calendar in a period, such as “Training 6.3”.
-public struct OtherCalendarFigure: Hashable, Sendable {
+public struct OtherCalendarFigure: Hashable, Sendable, Identifiable {
+    /// The identifier on this device, by which the view finds the colour of the calendar.
+    public let id: CalendarID
     /// The name of the calendar as the device has it, which may need more room than there is.
     public let name: String
     /// The time that its events cover, or nothing when the period holds no timed event of it.
@@ -21,6 +23,7 @@ public struct OtherCalendarFigure: Hashable, Sendable {
         _ report: Slot<ReportText>,
         _ formats: Formats,
     ) {
+        id = calendar.id
         name = calendar.description.name
         hours = report.flatMap { Slot($0.otherCalendars[calendar.id], withheldBy: nil) }
         let statement = hours.spoken(

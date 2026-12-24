@@ -45,7 +45,7 @@ struct CalendarChoices {
     /// Without its identifier, only its role can be taken away.
     private func choice(_ calendar: CalendarDescription) -> CalendarChoice {
         CalendarChoice(
-            id: nil,
+            id: .missing(calendar),
             name: calendar.name,
             account: account(of: calendar),
             week: [],
@@ -63,7 +63,7 @@ struct CalendarChoices {
         let known = evidence[calendar.id]
         let hours = longestDay > .zero && role == .work ? known?.hoursOfDays : nil
         return CalendarChoice(
-            id: calendar.id,
+            id: .device(calendar.id),
             name: calendar.description.name,
             account: account(of: calendar.description),
             week: hours?.map { $0 / longestDay } ?? [],

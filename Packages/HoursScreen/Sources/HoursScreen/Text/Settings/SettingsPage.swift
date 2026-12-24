@@ -10,7 +10,7 @@ public struct SettingsPage: Hashable, Sendable {
     public let sentences: [SettingsSentence]
     /// The choices behind the word that is open, or nil.
     ///
-    /// They stand below the sentence of this word, whose step is the tap on what is open.
+    /// They stand below the sentence of this word.
     public let question: QuestionPage?
 
     /// Creates the page.
@@ -30,14 +30,15 @@ public struct SettingsPage: Hashable, Sendable {
         introduction = settings.proposal.map { proposal in
             proposal.hasFoundRoles ? Wording.Settings.found : Wording.Settings.nothingFound
         }
+        let context = SettingsContext(
+            settings: document,
+            question: question,
+            facts: facts,
+            formats: formats,
+        )
         sentences = [
-            .work(document, facts, formats),
-            .vacation(document, facts, formats),
-            .holidays(document, facts, formats),
-            .sickness(document, formats),
-            .commute(document, formats),
-            .target(document, facts.moment.today, formats),
-            .goal(document, formats),
+            .work(context), .vacation(context), .holidays(context), .sickness(context),
+            .commute(context), .target(context), .goal(context),
         ]
         self.question = question.map { QuestionPage($0, document, facts, formats) }
     }

@@ -1,10 +1,17 @@
 public import HoursCore
 
 /// A calendar that can have the role that is asked for.
-public struct CalendarChoice: Hashable, Sendable {
-    /// The identifier on this device, by which the view finds the colour of the calendar, or nil
-    /// when the calendar is missing.
-    public let id: CalendarID?
+public struct CalendarChoice: Hashable, Sendable, Identifiable {
+    /// What tells the calendar from all others.
+    public enum Identity: Hashable, Sendable {
+        /// The identifier on this device, by which the view finds the colour of the calendar.
+        case device(CalendarID)
+        /// The description by which the settings know a calendar that is missing.
+        case missing(CalendarDescription)
+    }
+
+    /// What tells the calendar from all others.
+    public let id: Identity
     /// The name of the calendar as the device has it.
     public let name: String
     /// The name of its account, or nil when no other calendar has the same name.

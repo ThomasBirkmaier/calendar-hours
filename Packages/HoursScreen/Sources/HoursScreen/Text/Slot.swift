@@ -19,7 +19,7 @@ public enum Slot<Content: Sendable>: Sendable {
     case withheld(Cause)
 
     /// The figure, or nil when it is absent.
-    var content: Content? {
+    public var content: Content? {
         if case .known(let content) = self { content } else { nil }
     }
 

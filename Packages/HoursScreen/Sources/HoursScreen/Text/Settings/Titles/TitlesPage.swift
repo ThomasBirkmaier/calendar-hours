@@ -33,6 +33,7 @@ public struct TitlesPage: Hashable, Sendable {
             titles.map { evidence in
                 let (title, isSelected) = (evidence.option.title, evidence.option.isSelected)
                 return TitleChoice(
+                    id: title,
                     title: title.name,
                     evidence: missing.isEmpty
                         ? evidence.words(for: list, facts.moment.clock, formats) : nil,

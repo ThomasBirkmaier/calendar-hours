@@ -53,7 +53,7 @@ struct CalendarsPageTests {
         scenario.removeCalendar(Scenario.work)
         #expect(scenario.week().hours.actual.content == nil)
         let missing = try #require(scenario.calendars(for: .work).choices.content?.first)
-        #expect(missing.name == "Office" && missing.id == nil && missing.state == .chosen)
+        #expect(missing.name == "Office" && missing.state == .chosen)
         #expect(missing.spoken == "Office, missing")
         try scenario.apply(missing.change)
         #expect(scenario.week().hours.actual == .known("2"))

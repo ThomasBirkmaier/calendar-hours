@@ -22,9 +22,9 @@ public struct TargetsPage: Hashable, Sendable {
     init(_ settings: SettingsDocument, _ facts: Facts, _ formats: Formats) {
         let targets = settings.weeklyTargets.byStartMonth.sorted { $0.key < $1.key }
         let thisMonth = facts.moment.today.month
-        rows = targets.map { month, target in
-            TargetRow(target, from: month, among: targets.map(\.key), formats)
-        }
+        let months = targets.map(\.key)
+        rows = targets.enumerated()
+            .map { position, target in TargetRow(at: position, in: months, target.value, formats) }
         addition =
             if let (month, target) = targets.last {
                 Self.addition(
