@@ -10,6 +10,14 @@ public struct DayClock: Hashable, Sendable {
 
     private let calendar: Calendar
 
+    /// The time zone in which the days start.
+    ///
+    /// Times and dates that belong to these days are written in it. In another one, the start of a
+    /// Monday can read as a Sunday.
+    public var timeZone: TimeZone {
+        calendar.timeZone
+    }
+
     /// Creates a clock for a time zone.
     public init(timeZone: TimeZone) {
         var gregorian = Calendar(identifier: .gregorian)

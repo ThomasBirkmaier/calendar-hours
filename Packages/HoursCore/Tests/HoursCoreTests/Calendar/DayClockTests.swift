@@ -19,6 +19,16 @@ struct DayClockTests {
         }
     }
 
+    @Test(arguments: zones)
+    func `the start of a day names this day when it is written in the zone of the clock`(
+        zone: String
+    ) throws {
+        let clock = DayClock(timeZone: try #require(TimeZone(identifier: zone)))
+        let weekday = Date.FormatStyle(locale: Locale(identifier: "en"), timeZone: clock.timeZone)
+            .weekday(.wide)
+        #expect(clock.start(of: .monday).formatted(weekday) == "Monday")
+    }
+
     @Test
     func `a day lasts 23 or 25 hours when the clocks change`() throws {
         let clock = DayClock(timeZone: try #require(TimeZone(identifier: "Europe/Berlin")))
