@@ -123,6 +123,23 @@ struct StripPictureTests {
         #expect(rooms.allSatisfy { year.contains($0.left) && year.contains($0.right) })
     }
 
+    @Test(arguments: [375.0, 390, 402, 440, 1_024, 1_280, 1_728, 2_560], [1.0, 2, 3])
+    func `all bars of a year are equally wide on the pixels of the screen`(
+        width: Double,
+        density: Double,
+    ) {
+        let hours = WeekColumn.of([(8, .onSite), (8, .home)], target: nil)
+        let columns = Dictionary(uniqueKeysWithValues: (0...52).map { ($0, hours) })
+        let strip = Box(left: 0, top: 350, width: width, height: 220)
+        for week in [0.0, 26, 33.4] {
+            let pose = Pose(week: week, zoom: 5, lastWeek: 52)
+            let scale = StripScale(pose, in: strip, on: Pixels(density: density))
+            let bars = picture(columns).marks(on: scale).compactMap(\.block).dropLast()
+            #expect(bars.count == 2 * 53)
+            #expect(Set(bars.map { ($0.width * density * 1_000).rounded() }).count == 1)
+        }
+    }
+
     @Test(arguments: [nil, Place.Open.hours(.month), .hours(.year), .attendance(.month)])
     func `the glass shows the weeks at the same places in their full tones`(open: Place.Open?) {
         let present = Weeks.number(of: today)

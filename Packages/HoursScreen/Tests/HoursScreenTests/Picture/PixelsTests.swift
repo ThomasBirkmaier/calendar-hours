@@ -26,6 +26,16 @@ struct PixelsTests {
     }
 
     @Test
+    func `the last digits of a place in the middle of a pixel do not decide where it goes`() {
+        let pixels = Pixels(density: 2)
+        for middle in [-3.25, 7.25, 1_023.75] {
+            for place in [middle.nextDown, middle, middle.nextUp] {
+                #expect(pixels.edge(near: place) == middle + 0.25)
+            }
+        }
+    }
+
+    @Test
     func `the widths of the design are whole pixels on the sharpest screens`() {
         let widths = [0.333, 0.667, 1, 1.333, 1.667].map { Pixels.sharpest.width($0) * 3 }
         #expect(widths.map { $0.rounded() } == [1, 2, 3, 4, 5])
