@@ -67,6 +67,11 @@ final class FollowedModel {
         return reads
     }
 
+    /// Follows the calendars a second time, like another window that shows the same model.
+    func followAgain() -> Task<Void, Never> {
+        Task { [model] in await model.follow() }
+    }
+
     func cancel() {
         following.cancel()
     }

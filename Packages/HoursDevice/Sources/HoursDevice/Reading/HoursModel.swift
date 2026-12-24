@@ -23,12 +23,16 @@ public final class HoursModel {
     /// It stays until the next one replaces it. After a step to a neighbour, to another length or
     /// back to today it already has the figures. After a jump further away, `summary(of:)` of the
     /// period is nil until the next reading, which means that the figures are on their way.
-    public private(set) var reading: Reading?
+    public var reading: Reading? {
+        readings.answer
+    }
+
     /// The period on display, whose `daysToRead` the readings cover.
     public var period: Period
 
     private var changes = 0
 
+    private let readings = Newest<Reading>()
     private let source: any CalendarSource
     private let settings: SettingsStore
     private let now: @Sendable () -> Date
@@ -95,7 +99,7 @@ public final class HoursModel {
                     for await _ in signal { await self.refresh() }
                 }
             }
-            await answerDemands()
+            await readings.follow({ self.demand }, pause: pause, ask: read)
         }
     }
 
@@ -115,19 +119,10 @@ public final class HoursModel {
         refresh()
     }
 
-    private func answerDemands() async {
-        var answered: Demand?
-        for await _ in Observations({ self.demand }) where demand != answered {
-            guard (try? await Task.sleep(for: pause)) != nil else { return }
-            let current = demand
-            answered = current
-            let clock = DayClock(timeZone: timeZone())
-            let snapshot = await source.snapshot(of: current.days, clock: clock)
-            let newest = await Self.reading(snapshot, settings: current.settings)
-            // Another call may have read in the meantime, and its reading is the newer one.
-            guard !Task.isCancelled else { return }
-            reading = newest
-        }
+    private func read(_ demand: Demand) async -> Reading {
+        let clock = DayClock(timeZone: timeZone())
+        let snapshot = await source.snapshot(of: demand.days, clock: clock)
+        return await Self.reading(snapshot, settings: demand.settings)
     }
 
     deinit {

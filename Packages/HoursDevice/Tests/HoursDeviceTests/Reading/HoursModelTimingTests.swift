@@ -46,6 +46,23 @@ struct HoursModelTimingTests {
     }
 
     @Test
+    func `with two windows an older look never replaces a newer one`() async throws {
+        let followed = try FollowedModel()
+        let reads = try await followed.untilSilence()
+        await followed.source.hold()
+        followed.model.refresh()
+        try await followed.source.untilRead(after: reads)
+        let other = followed.followAgain()
+        await followed.source.addEvent()
+        await followed.untilReading { _ in followed.hours == .seconds(3_600) }
+        let time = followed.model.reading?.snapshot.time
+        await followed.source.release()
+        await followed.untilReading { $0.snapshot.time != time }
+        #expect(followed.hours == .seconds(3_600))
+        other.cancel()
+    }
+
+    @Test
     func `the way back to today has its figures with the reading of the other year`() async throws {
         let followed = try FollowedModel()
         let reads = try await followed.untilSilence()
@@ -82,6 +99,14 @@ struct HoursModelTimingTests {
         await followed.source.release()
         await followed.untilEnd()
         #expect(followed.model.reading?.snapshot.time == time)
+
+        await followed.source.hold()
+        let next = followed.followAgain()
+        try await followed.source.untilRead(after: reads + 1)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(followed.model.reading?.snapshot.time == time)
+        next.cancel()
+        await followed.source.release()
     }
 
     @Test
