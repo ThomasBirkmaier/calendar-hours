@@ -60,8 +60,8 @@ struct StripPictureTests {
                 .filter { $0.label?.texts.last == "12" }
                 .map(\.tone)
         }
-        #expect(tones(0, zoom: 0) == [.ink] && tones(0.7, zoom: 0) == [.ink])
-        #expect(tones(0.9, zoom: 0) == [.now] && tones(2, zoom: 0) == [.now])
+        #expect(tones(0, zoom: 0) == [.ink] && tones(0.79, zoom: 0) == [.ink])
+        #expect(tones(0.81, zoom: 0) == [.now] && tones(2, zoom: 0) == [.now])
         #expect(tones(2, zoom: 1) == [.ink])
     }
 

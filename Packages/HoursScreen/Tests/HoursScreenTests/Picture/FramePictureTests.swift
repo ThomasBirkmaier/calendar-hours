@@ -15,6 +15,8 @@ struct FramePictureTests {
         // The third of five weeks lies in the middle.
         #expect(box?.left == 220 - 2.5 * 38 - 2.667 && box?.right == 220 + 2.5 * 38 + 2.667)
         #expect(box?.top == 350 && box?.bottom == 614 && opacity == 1)
+        let form = FramePicture(scale: StripScale(.resting(.hours(.month)))).frame.form
+        #expect(form == .frame(Mark.Frame(box: box ?? .zero, radius: 12, width: 0.333)))
     }
 
     @Test
@@ -33,6 +35,31 @@ struct FramePictureTests {
         let widths = frames.compactMap(\.box?.width)
         #expect(widths.last.map { abs($0 - 56 - 2 * 2.667) < 1e-6 } == true)
         #expect(zip(widths, widths.dropFirst()).allSatisfy { abs($0 - $1) < 12 })
+        // Its foot leaves the names of the months, and halfway its line has begun to go.
+        #expect(frames.last?.box?.bottom == 598)
+        #expect(abs(frame(pose.with(.zoom, 0.5)).opacity - 0.9) < 1e-6)
+    }
+
+    @Test(arguments: [Place.Open.hours(.month), .attendance(.month)])
+    func `frame and fading edges go evenly over every length of time`(open: Place.Open) {
+        let pose = Pose.resting(open)
+        let pictures = (0...1_000)
+            .map { FramePicture(scale: StripScale(pose.with(.zoom, Double($0) / 200))) }
+        for (one, next) in zip(pictures, pictures.dropFirst()) {
+            let (frame, following) = (one.frame, next.frame)
+            for edge in [\Box.left, \.right, \.bottom] {
+                let way =
+                    (following.frame?[keyPath: edge] ?? 0) - (frame.frame?[keyPath: edge] ?? 0)
+                #expect(abs(way) < 2.5)
+            }
+            #expect(abs(following.opacity - frame.opacity) < 0.02)
+            // A fade that is no longer there has the width 0.
+            let widths = [one, next].map { $0.fades.map { $0.fade?.width ?? 0 } }
+            for index in 0..<2 {
+                let (width, other) = (widths[0].dropFirst(index), widths[1].dropFirst(index))
+                #expect(abs((width.first ?? 0) - (other.first ?? 0)) < 0.2)
+            }
+        }
     }
 
     @Test

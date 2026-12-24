@@ -9,9 +9,11 @@ struct GraspTests {
         var screen = Screen.on()
         screen.scroll(.touched(0), at: start)
         #expect(screen.pose(at: start).grasp == 0)
-        // It swings a little beyond its end.
-        let most = (0..<60).map { screen.pose(at: start + Double($0) * frame).grasp }.max() ?? 0
-        #expect(most > 1.05 && most < 1.2)
+        // It swings a little beyond its end, like a spring of the stiffness 420 with 0.55 of the
+        // friction that lets nothing swing.
+        let grasps = (0..<60).map { screen.pose(at: start + Double($0) * frame).grasp }
+        let most = grasps.max() ?? 0
+        #expect(abs(most - 1.126) < 0.001 && grasps.firstIndex(of: most) == 22)
         screen.scroll(.moved(30), at: start + 2)
         #expect(screen.pose(at: start + 2).grasp == 1)
         screen.scroll(.lifted, at: start + 2)

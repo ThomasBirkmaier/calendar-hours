@@ -74,6 +74,13 @@ struct BentMarkTests {
         #expect(points.map(\.left).max() == 230)
         let level = points.filter { $0.left > 197.5 && $0.left < 226 }.map(\.top)
         #expect(Set(level).isSubset(of: [500, 540 + 1.0 / 3]))
+        // Even a small corner is round.
+        let small = Mark.Outline(
+            around: Box(left: 0, top: 0, width: 5, height: 9),
+            Corners(upper: 1, lower: 0),
+            width: nil,
+        )
+        #expect(small.points.count == 2 * 4 + 2)
         // In the rim its upper edge rises, and its pieces are short.
         let edge = points.filter { $0.left > 188 && $0.left < 197.4 && $0.top < 510 }
         #expect(edge.count >= 6 && longest(edge) <= 1.5)

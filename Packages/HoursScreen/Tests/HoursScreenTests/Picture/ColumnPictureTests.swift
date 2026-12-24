@@ -150,6 +150,10 @@ struct ColumnPictureTests {
         // At home a day is only a low outline there, so that the days on site stand out.
         #expect(blocks.compactMap(\.block?.height).map { $0.rounded() } == [14, 34])
         #expect(marks(column, share: 1).compactMap(\.block?.height) == [34, 34])
+        // Their corners take a third of the narrow width.
+        for block in blocks.filter({ $0.block != nil }) {
+            #expect(block.corners?.upper == (block.block?.width ?? 0) * 0.333)
+        }
     }
 
     @Test

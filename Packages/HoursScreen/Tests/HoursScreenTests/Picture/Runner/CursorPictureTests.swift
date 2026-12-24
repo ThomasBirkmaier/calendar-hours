@@ -8,7 +8,9 @@ struct CursorPictureTests {
     /// Where a line of one point has its middle when it lies on whole pixels next to the cursor.
     private static let middle = 220 + 1.0 / 6
     /// From the present week on: 36 hours to work, 18, none and no target at all.
-    private static let columns = [36.0, 18, 0, nil].enumerated()
+    ///
+    /// The target of the last week stands 5 points above the line of the columns.
+    private static let columns = [36.0, 18, 0, nil, 5 / 3.7].enumerated()
         .reduce(into: [Int: WeekColumn]()) { columns, target in
             columns[present + target.offset] = .of([], target: target.element)
         }
@@ -59,6 +61,11 @@ struct CursorPictureTests {
         #expect(rings == [1, 0.5, nil])
         #expect(seen(cursor(after: 3))[0].line.last?.top == 364)
         #expect(ring(cursor(after: -1)) == nil && ring(cursor(after: -0.4)) != nil)
+        // It stands at the only target that there is, on both sides of it.
+        #expect(
+            [-0.6, -0.5, -0.4].map { hours(ring(cursor(after: $0))?.dot?.top) } == [36, 36, 36]
+        )
+        #expect([2.4, 2.6].map { ring(cursor(after: $0))?.dot?.top.rounded() } == [569, 569])
     }
 
     @Test
@@ -77,6 +84,8 @@ struct CursorPictureTests {
         #expect(end?.line.map(\.top) == [570, 573] && end?.opacity == 1)
         // It does not reach into a ring that stands on the line of the columns.
         #expect(seen(cursor(.hours(.year), after: 2)).count == 3)
+        let half = seen(cursor(.hours(.year), after: 4)).first
+        #expect(half?.line.last?.top == 573 && half.map { abs($0.opacity - 0.5) < 0.01 } == true)
         #expect(!seen(cursor()).contains { $0.line.last?.top == 573 })
     }
 
