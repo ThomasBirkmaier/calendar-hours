@@ -10,11 +10,11 @@ struct PullTests {
     func `the row of the month stays under the finger that pulls the week open`() {
         var screen = Screen.on()
         let rest = screen.room.rest.month
-        let whole = screen.room.open(days: 5).month - rest
+        let whole = screen.room.open.month - rest
         screen.drag(.begins(.down), at: start)
         for way in stride(from: 0.0, through: 160, by: 5) {
             screen.drag(.moves(way), at: start)
-            let month = screen.room.heights(screen.pose(at: start), days: 5).month
+            let month = screen.room.heights(screen.pose(at: start)).month
             #expect(abs(month - rest - min(way, whole)) < 0.001)
         }
     }
@@ -29,7 +29,7 @@ struct PullTests {
     ) {
         var screen = Screen.on()
         if isOpen { screen.take(.tap(.hours(.week)), at: start - 9) }
-        let way = (pull.part - (isOpen ? 1 : 0)) * screen.room.way(days: 5)
+        let way = (pull.part - (isOpen ? 1 : 0)) * screen.room.way
         screen.drag(along: .down, by: way, speed: pull.speed)
         let opens = pull.speed == 0 ? pull.part > (isOpen ? 0.67 : 0.33) : pull.speed > 0
         #expect(screen.place.open == (opens ? .hours(.week) : nil))

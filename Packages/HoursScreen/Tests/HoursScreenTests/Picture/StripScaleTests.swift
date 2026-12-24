@@ -59,7 +59,7 @@ struct StripScaleTests {
     @Test(arguments: zooms)
     func `a window that has no size yet does not stop the app`(zoom: Double) {
         let pose = Pose(zoom: zoom)
-        let strip = Room(size: .zero).strip(pose, days: 5)
+        let strip = Room(size: .zero).strip(pose)
         let scale = StripScale(pose, in: strip, year: 0...52)
         #expect(scale.width >= 1 && scale.zoom(forWidth: 1).isFinite)
         let week = WeekColumn.of([(8, .home)])

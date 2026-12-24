@@ -23,9 +23,7 @@ public struct Room: Hashable, Sendable {
     /// Whether the picture fits with text of this size.
     ///
     /// If not, the screen is a list.
-    public var fits: Bool {
-        spare >= 0 && rowHeight(for: Design.Open.days) >= leastRow
-    }
+    public var fits: Bool { spare >= 0 && fitsDays }
 
     /// Creates the space.
     ///
@@ -46,14 +44,14 @@ public struct Room: Hashable, Sendable {
     /// Returns everything as it stands at one moment.
     ///
     /// The rows go evenly, because one of them lies under the finger that opens the week.
-    public func heights(_ pose: Pose, days: Int) -> Heights {
+    public func heights(_ pose: Pose) -> Heights {
         let part = pose.opening.part(of: 0...Design.Opening.falling)
-        return rest.mixed(with: open(days: days), part, figure: part.eased)
+        return rest.mixed(with: open, part, figure: part.eased)
     }
 
     /// Returns where the strip lies at one moment.
-    public func strip(_ pose: Pose, days: Int) -> CGRect {
-        let top = heights(pose, days: days).strip
+    public func strip(_ pose: Pose) -> CGRect {
+        let top = heights(pose).strip
         return CGRect(x: 0, y: top, width: size.width, height: base - top)
     }
 }

@@ -14,8 +14,6 @@ public struct Screen: Hashable, Sendable {
     public var room: Room
     /// Whether the person wants less motion, so that everything is where it belongs at once.
     public var reducesMotion = false
-    /// The number of days with a row in the open week, more than five with work at the weekend.
-    public var dayRows = Design.Open.workingDays
 
     var motion: Motion
     /// The offset that the scroll view of the strip reported last, while it moves the strip.

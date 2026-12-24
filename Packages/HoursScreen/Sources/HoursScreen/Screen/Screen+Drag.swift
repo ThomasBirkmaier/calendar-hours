@@ -61,7 +61,7 @@ extension Screen {
         self.grip = grip
         switch grip.axis {
         case .down:
-            let opening = grip.from + way / room.way(days: dayRows)
+            let opening = grip.from + way / room.way
             motion.hold(.opening, at: opening.clamped(to: 0...1))
         case .across where place.unit != .year:
             let weeks = way / Design.Strip.week
@@ -82,7 +82,7 @@ extension Screen {
         case .down:
             let isOpen = place.open != nil
             if opens(after: grip, speed, at: moment) != isOpen { place.tap(.hours(.week)) }
-            let push = speed / room.way(days: dayRows)
+            let push = speed / room.way
             hand(.opening, over: push, atMost: Design.Touch.fastestPull, at: moment)
         case .across:
             let isFar = abs(grip.way) / Design.Strip.week > Design.Touch.swipe

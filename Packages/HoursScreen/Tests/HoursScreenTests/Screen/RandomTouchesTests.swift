@@ -99,7 +99,7 @@ struct RandomTouchesTests {
             screen.drag(.moves(hand.way), at: moment)
             return Leap(
                 week: 2 * abs(step) / 56 + Leap.trace,
-                opening: abs(step) / screen.room.way(days: 5) + Leap.trace,
+                opening: abs(step) / screen.room.way + Leap.trace,
             )
         }
         return Leap()

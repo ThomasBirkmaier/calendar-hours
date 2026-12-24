@@ -42,9 +42,8 @@ extension Design {
         /// The rows of the month and of the year.
         static let row = 46.0...60
         static let strip = 78.0...110
+        /// The height of a day in a week of five; more days share the height of these.
         static let day = 44.0...54
-        /// The most height of a day when the week has more than five.
-        static let dayWithWeekend = 44.0
         static let leastDay = 28.0
         static let block = 26.0
         /// The space above and below a block in its row, together.
