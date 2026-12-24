@@ -17,6 +17,8 @@ public struct Mark: Hashable, Sendable {
         /// A line of this width around a box, open at its top and round at its lower corners.
         /// there to another place, where it is empty.
         case fade(Box, full: Double, empty: Double)
+        /// Any other form.
+        case outline(Outline)
         /// A text that moves with the picture.
         case label(Label)
     }
@@ -38,6 +40,9 @@ public struct Mark: Hashable, Sendable {
     public private(set) var opacity: Double
     /// The tone that the colour has gone towards, or nil when it is that of the tone alone.
     public private(set) var blend: Blend?
+
+    /// Whether anything of it is seen.
+    var isSeen: Bool { opacity > 0 }
 
     /// Returns the mark with only a part of it seen.
     func faded(to part: Double) -> Self {

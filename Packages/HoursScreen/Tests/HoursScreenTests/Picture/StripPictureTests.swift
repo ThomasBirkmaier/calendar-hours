@@ -31,7 +31,8 @@ struct StripPictureTests {
         let far = Pose(week: 300, zoom: zoom, firstWeek: 280, lastWeek: 332)
         let unread = picture.marks(on: scale(far))
         #expect(!unread.isEmpty)
-        #expect(unread.allSatisfy { $0.block == nil && $0.weight != Design.Line.target })
+        #expect(unread.compactMap(\.block) == [picture.runner(on: scale(far)).box])
+        #expect(unread.allSatisfy { $0.weight != Design.Line.target })
     }
 
     @Test
@@ -112,11 +113,54 @@ struct StripPictureTests {
         let pose = Pose(week: 80, zoom: 5, firstWeek: 53, lastWeek: 105)
         let scale = scale(pose, width: width)
         let marks = picture(columns).marks(on: scale)
-        #expect(marks.compactMap(\.block).count == 53)
+        #expect(marks.compactMap(\.block).count == 53 + 1)
         #expect(marks.compactMap(\.label?.texts.last) == "JFMAMJJASOND".map(String.init))
         let year =
             (scale.middle(of: 53) - scale.width / 2)...(scale.middle(of: 105) + scale.width / 2)
         let rooms = marks.compactMap(\.label?.room)
         #expect(rooms.allSatisfy { year.contains($0.left) && year.contains($0.right) })
+    }
+
+    @Test(arguments: [nil, Place.Open.hours(.month), .hours(.year), .attendance(.month)])
+    func `the glass shows the weeks at the same places in their full tones`(open: Place.Open?) {
+        let present = Weeks.number(of: today)
+        let columns = Dictionary(
+            uniqueKeysWithValues: (present - 52...present + 52)
+                .map { ($0, WeekColumn.invented($0)) }
+        )
+        let picture = picture(columns)
+        let scale = scale(.resting(open, on: today))
+        let (marks, runner) = (picture.marks(on: scale), picture.runner(on: scale))
+        #expect(marks.last?.tone == .pane && marks.last?.block == runner.box)
+        #expect(marks.last?.corners?.upper == runner.radius)
+        let blocks = runner.marks.compactMap(\.block)
+        #expect(!blocks.isEmpty && blocks.allSatisfy(marks.compactMap(\.block).contains))
+        // All that is seen of a week in the glass belongs to those that it covers.
+        #expect(blocks.allSatisfy { $0.right > runner.box.left - scale.width })
+        #expect(blocks.allSatisfy { $0.left < runner.box.right + scale.width })
+        #expect(runner.marks.contains { $0.tone == .site && $0.blend == nil })
+        #expect(marks.allSatisfy { ![.site, .home].contains($0.tone) })
+        #expect(!runner.cursor.isEmpty && runner.cursor.allSatisfy { $0.tone == .now })
+    }
+
+    @Test
+    func `the glass shows the date of its week in ink, but neither its month nor a frame`() {
+        let week = picture([:]).runner(on: scale(.resting(on: today)))
+        #expect(week.labels.map(\.label?.texts.last) == ["12"])
+        #expect(week.labels.map(\.tone) == [.ink])
+        // They end before the rims, which would bend them.
+        #expect((week.labelBox.left - week.box.left).rounded() == 6)
+        #expect((week.box.right - week.labelBox.right).rounded() == 6)
+        #expect(week.labelBox.bottom == week.box.bottom)
+        #expect(week.marks.allSatisfy { $0.label == nil && $0.frame == nil && $0.fade == nil })
+        #expect(picture([:]).runner(on: scale(.resting(.hours(.year)))).labels.isEmpty)
+    }
+
+    @Test
+    func `under a finger the glass is larger, but that of the system grows by itself`() {
+        let pose = Pose.resting(on: today).with(.grasp, 1)
+        let runner = picture([:]).runner(on: scale(pose))
+        #expect(runner.rest == picture([:]).runner(on: scale(.resting(on: today))).box)
+        #expect(runner.box.width == runner.rest.width + 6)
     }
 }

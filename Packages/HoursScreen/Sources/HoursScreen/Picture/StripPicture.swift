@@ -8,6 +8,9 @@ public struct StripPicture: Sendable {
     let today: Day
     let dates: DateFormat
 
+    /// The number of the present week.
+    var present: Int { Weeks.number(of: today) }
+
     /// Creates the picture.
     ///
     /// - Parameters:
@@ -22,14 +25,37 @@ public struct StripPicture: Sendable {
             .reduce(Design.Strip.leastHours, max)
     }
 
-    /// Returns everything that is drawn at the moment of a scale, what lies behind first.
+    /// Returns everything that is drawn beside the glass at the moment of a scale, what lies behind
+    /// first.
+    ///
+    /// The last mark is the sheet below the glass, which covers the strip.
     public func marks(on scale: StripScale) -> [Mark] {
         let picture = FramePicture(scale: scale)
         let marks =
             [hairline(at: scale.frame.top, on: scale)]
-            + weeks(scale.visible, on: scale)
-            + [TickPicture(scale: scale).now(Weeks.number(of: today))]
-            + labels(on: scale) + picture.fades + [picture.frame]
-        return marks.filter { $0.opacity > 0 }
+            + weeks(scale.visible, on: scale, isOnGlass: false)
+            + [TickPicture(scale: scale).now(present)]
+            + labels(on: scale) + picture.fades + [picture.frame, RunnerShape(on: scale).sheet]
+        return marks.filter(\.isSeen)
+    }
+
+    /// Returns the glass at the moment of a scale with everything that is seen in it.
+    public func runner(on scale: StripScale) -> Runner {
+        let shape = RunnerShape(on: scale)
+        let box = shape.box
+        let weeks = scale.week(at: box.left)...scale.week(at: box.right)
+        let cursor = CursorPicture(
+            target: TargetPicture(columns: columns, scale: scale),
+            present: present,
+        )
+        return Runner(
+            box: box,
+            rest: shape.rest,
+            radius: shape.radius,
+            marks: (self.weeks(weeks, on: scale, isOnGlass: true) + cursor.gaps).filter(\.isSeen),
+            labels: dates(in: shape.labelBox, on: scale).filter(\.isSeen),
+            labelBox: shape.labelBox,
+            cursor: cursor.marks.filter(\.isSeen),
+        )
     }
 }

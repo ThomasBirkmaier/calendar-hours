@@ -1,9 +1,9 @@
 import HoursCore
 
 extension StripPicture {
-    /// Returns some weeks with everything that stands and hangs below them.
-    func weeks(_ numbers: ClosedRange<Int>, on scale: StripScale) -> [Mark] {
-        let nearness = Nearness(scale.pose, isOnGlass: false)
+    /// Returns some weeks with everything that hangs below them, in the glass or beside it.
+    func weeks(_ numbers: ClosedRange<Int>, on scale: StripScale, isOnGlass: Bool) -> [Mark] {
+        let nearness = Nearness(scale.pose, isOnGlass: isOnGlass)
         let target = TargetPicture(columns: columns, scale: scale)
         let days = numbers.flatMap { number -> [Mark] in
             guard let column = columns[number] else { return [] }
@@ -34,16 +34,27 @@ extension StripPicture {
         )
     }
 
-    /// Returns the dates and the names of the months.
+    /// Returns the dates and the names of the months beside the glass.
     ///
     /// The date of the present week has the colour of now only where it is clear of the glass, so
     /// that the edge of the glass cuts no date into two colours, and only while dates stand below
     /// the weeks, because a tick says the same in a month.
     func labels(on scale: StripScale) -> [Mark] {
-        let present = Weeks.number(of: today)
         let isClear = abs(Double(present) - scale.pose.week) > Design.Nearness.clear
         let saysNow = isClear && scale.pose.unit == .week
         return scale.labels(dates, today: today)
             .map { $0.tone == .now && !saysNow ? $0.turned(to: .ink, 1) : $0 }
+    }
+
+    /// Returns the dates that are seen in a part of the glass, which ends above the names of the
+    /// months.
+    func dates(in box: Box, on scale: StripScale) -> [Mark] {
+        scale.labels(dates, today: today)
+            .filter { mark in
+                guard case .label(let label) = mark.form else { return false }
+                return label.room.top < scale.base + Design.Label.height
+                    && label.room.left < box.right && label.room.right > box.left
+            }
+            .map { $0.turned(to: .ink, 1) }
     }
 }

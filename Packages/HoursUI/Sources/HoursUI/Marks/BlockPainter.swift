@@ -17,6 +17,7 @@ struct BlockPainter {
             bottomLeadingRadius: corners.lower,
             bottomTrailingRadius: corners.lower,
             topTrailingRadius: corners.upper,
+            style: .circular,
         )
     }
 

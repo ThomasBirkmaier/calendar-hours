@@ -54,4 +54,8 @@ extension Mark {
         }
         return [full, empty]
     }
+    /// The points of an outline, or nothing for another form.
+    var points: [Spot] {
+        if case .outline(let outline) = form { outline.points } else { [] }
+    }
 }

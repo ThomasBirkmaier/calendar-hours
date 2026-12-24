@@ -89,6 +89,21 @@ struct MarkPainterTests {
     }
 
     @Test
+    func `an outline is filled, or a line along its pieces`() {
+        let corners = [
+            Spot(left: 20, top: 20), Spot(left: 80, top: 20), Spot(left: 50, top: 60),
+        ]
+        let triangle = Outline(points: corners, isClosed: true, width: nil)
+        let area = Drawing([Mark(.outline(triangle), .ink)])
+        #expect(area.isPainted(50, 30) && !area.isPainted(25, 50))
+        let pieces = Outline(points: corners, isClosed: false, width: 4)
+        let drawnPieces = Drawing([Mark(.outline(pieces), .ink)])
+        #expect(drawnPieces.isPainted(50, 20) && !drawnPieces.isPainted(50, 35))
+        // An open line has no piece from its end back to its beginning.
+        #expect(drawnPieces.isPainted(65, 39) && !drawnPieces.isPainted(35, 39))
+    }
+
+    @Test
     func `a fade is full up to one place and gone from another one on`() {
         let form = Mark.Form.fade(Self.box, full: 30, empty: 50)
         let drawing = Drawing([Mark(form, .ink)])
