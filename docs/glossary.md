@@ -34,10 +34,12 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Start month | The month from whose first day a weekly target applies. |
 | Target hours | The hours to be worked in a period. Each weekday contributes one fifth of the weekly target that applies on that day; days off lower the target hours. |
 | Target hours up to today | The target hours of all days of a period up to and including today. |
+| Text size | The size of the text that the user has set in the operating system, from the smallest to the largest of the sizes for accessibility. |
 | Timed event | An event with a start time and an end time, so not an all-day event. |
 | Title | The title of an event in the device calendar. Titles that differ only in upper and lower case or in spaces at either end are the same title. |
 | Vacation calendar | A calendar with the calendar role vacation. “The vacation calendar” means all of them, if there are several. |
 | View | Week view, month view or year view: what the app shows for the selected week, month or year. Several views may be visible at the same time. |
+| VoiceOver | The screen reader of the operating system: it speaks what stands on the screen and lets the user operate it without seeing it. |
 | Week | Monday 00:00 to Sunday 24:00. |
 | Weekday | A day from Monday to Friday. |
 | Weekly target | The hours that the user sets as the working time of a week without days off. |
