@@ -9,7 +9,7 @@ acceptance-criteria:
   - key: v2t3
     text: Given “Office commute” is a commute title, an on-site goal of 60 % and a current month with 8 recorded days, 4 of them attendance days, 2 past weekdays without an event and 10 open days, when the user opens the remaining on-site days, then the app shows each of these 20 weekdays with its kind.
   - key: n398
-    text: Given “Office commute” is a commute title, an on-site goal of 60 %, a current month with 3 remaining on-site days and a past weekday whose only event is the all-day event “Trade fair”, which is no sick title, when the user opens the remaining on-site days, then the app shows this weekday as past and not recorded.
+    text: Given a commute title, an on-site goal of 60 %, 3 remaining on-site days in the current month and a past weekday of this month whose only event is the all-day event “Trade fair” in the work calendar, which is no sick title, when the user opens the remaining on-site days, then the app shows this weekday as past and not recorded.
 verification-method: test
 refines:
   - { id: af2a9c18-772c-44c3-830a-f594f1c191e7, version: n2:581f6866f3f2617f, title: See what a number is made of }
