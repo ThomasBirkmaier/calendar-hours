@@ -40,7 +40,7 @@ struct CauseTextTests {
     func `a missing calendar is named and the way leads to the choice of another one`() {
         let text = missing(["Vacation": .vacation])
         #expect(text.title == "Calendar missing: Vacation" && text.detail == nil)
-        #expect(text.button.text == "Choose another")
+        #expect(text.button.text == "Choose")
         #expect(text.button.tap == .step(.tap(.settings(.calendars(.vacation)))))
     }
 

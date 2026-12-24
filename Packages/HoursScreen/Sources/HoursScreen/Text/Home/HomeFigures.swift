@@ -5,11 +5,10 @@ import HoursCore
 ///
 /// The figures stay on show when something is open, also below the sentences of the settings.
 public struct HomeFigures: Hashable, Sendable {
-    /// What needs an answer or has gone wrong, although the figures are there.
-    public let notices: [Notice]
     /// The week under the cursor.
     ///
-    /// Its note says why figures are absent, also those of the month and the year.
+    /// Its note says why figures are absent, also those of the month and the year, or what needs an
+    /// answer although they are there.
     public let week: WeekPage
     /// The month of the week.
     public let month: PeriodRow
@@ -45,8 +44,8 @@ public struct HomeFigures: Hashable, Sendable {
     ) {
         let state = OpenState(of: screen, at: time, facts)
         let day = screen.day(at: time)
-        notices = Notice.all(settings, state, facts)
-        week = WeekPage(of: day, state, facts, formats)
+        let notice = Notice.current(settings, facts, isInSettings: state.isInSettings)
+        week = WeekPage(of: day, notice, state, facts, formats)
         month = PeriodRow(of: Period(.month, containing: day), state, facts, formats)
         year = PeriodRow(of: Period(.year, containing: day), state, facts, formats)
         parts = PeriodPart.all(beside: state.open, at: day, facts, formats)

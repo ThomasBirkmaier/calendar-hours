@@ -7,7 +7,6 @@ extension Wording {
         static let openSettings = "Open Settings"
         static let noWorkCalendar = "Which calendar holds your work?"
         static let choose = "Choose"
-        static let chooseAnother = "Choose another"
 
         /// Tells that calendars are missing, as far as nobody asks which ones.
         static func missing(_ count: Int) -> String {

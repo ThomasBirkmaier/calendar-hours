@@ -34,7 +34,7 @@ public struct CauseText: Hashable, Sendable {
             title = Words.missing(names.flatMap(\.self))
             detail = nil
             let question = roles.first.map(Place.Question.calendars)
-            button = TapText(Words.chooseAnother, .step(.tap(.settings(question))))
+            button = TapText(Words.choose, .step(.tap(.settings(question))))
         }
     }
 }
