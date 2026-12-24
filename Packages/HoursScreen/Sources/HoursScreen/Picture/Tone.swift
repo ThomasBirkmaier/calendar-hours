@@ -1,7 +1,8 @@
 /// What a colour stands for.
 ///
-/// The colours themselves lie in the asset catalogue under these names.
-public enum Tone: String, CaseIterable, Sendable {
+/// The colours themselves belong to the views, which have four of each: for a light and a dark
+/// background, and both for more contrast.
+public enum Tone: CaseIterable, Sendable {
     /// Figures, names, the target and the cursor away from the present week.
     case ink
     /// Words, days off and scales that stand back.
