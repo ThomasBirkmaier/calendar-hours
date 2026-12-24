@@ -12,7 +12,8 @@ public struct GoalOutlook: Hashable, Sendable {
 
     /// The weekdays of the month and what they mean for the goal.
     public let weekdays: [Day: Kind]
-    /// The smallest number of further attendance days with which the month reaches the goal.
+    /// The smallest number of further attendance days with which the month reaches the goal, or 0
+    /// when it has reached the goal and the views show no number.
     ///
     /// It can be higher than the number of open days, because the event of a past day can still be
     /// entered.

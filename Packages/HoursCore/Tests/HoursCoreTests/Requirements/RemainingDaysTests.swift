@@ -36,7 +36,7 @@ struct RemainingDaysTests {
     }
 
     @Test
-    mutating func `[SR-b0b4788b2c7d/AK-db9q] a goal within reach needs nothing more`() throws {
+    mutating func `[SR-b0b4788b2c7d/AK-fbkr] a goal that is reached needs nothing more`() throws {
         let weekdays = Weekdays(onSite: 9, atHome: 1, empty: 5, open: 5)
         #expect(try remaining(in: weekdays, goal: 60) == 0)
     }
@@ -47,7 +47,7 @@ struct RemainingDaysTests {
     }
 
     @Test
-    mutating func `[SR-b0b4788b2c7d/AK-tgjh] a rate that rounds up to the goal is enough`() throws {
+    mutating func `[SR-b0b4788b2c7d/AK-jkw9] a rate that rounds up to the goal is enough`() throws {
         #expect(try remaining(in: .init(onSite: 14, atHome: 7), goal: 67) == 0)
     }
 

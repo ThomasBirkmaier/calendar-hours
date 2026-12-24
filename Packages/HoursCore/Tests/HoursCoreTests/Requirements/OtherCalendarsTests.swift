@@ -31,6 +31,13 @@ struct OtherCalendarsTests {
     }
 
     @Test
+    mutating func `[SR-a12787a3bdfc/AK-jxgb] a week without its events gives it no total`() throws {
+        train(on: .monday.advanced(by: 7), at(18)..<at(19))
+        #expect(try scenario.shows(.year, of: .monday).otherCalendars == [Scenario.training: "1"])
+        #expect(try week.isEmpty)
+    }
+
+    @Test
     mutating func `[SR-a12787a3bdfc/AK-xtm2] all-day events have no hours`() throws {
         scenario.addAllDay("Training camp", on: .monday ... .friday, in: Scenario.training)
         #expect(try week.isEmpty)
