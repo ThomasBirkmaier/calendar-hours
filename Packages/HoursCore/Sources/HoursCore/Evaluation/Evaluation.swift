@@ -82,17 +82,21 @@ public struct Evaluation: Sendable {
         }
     }
 
-    /// Returns how a month can still reach the on-site goal, or nil when the month is over or has
-    /// no attendance rate to come.
-    public func outlook(of month: Month, goal: OnSiteGoal, today: Day) -> GoalOutlook? {
+    /// Returns the smallest number of further attendance days with which a month reaches the goal,
+    /// 0 when it has reached the goal, or nil when it is over or none of its days counts.
+    ///
+    /// The number can be higher than that of the open days, because the event of a past day can
+    /// still be entered.
+    public func remainingDays(in month: Month, goal: OnSiteGoal, today: Day) -> Int? {
         guard month.days.upperBound >= today, known == .everything else { return nil }
-        let kinds = evaluated(month.days)
-            .filter(\.day.weekday.isWorkingDay)
-            .reduce(into: [Day: GoalOutlook.Kind]()) { kinds, record in
-                let recorded = record.attendance.map(GoalOutlook.Kind.recorded)
-                kinds[record.day] = recorded ?? (record.day < today ? .notRecorded : .open)
-            }
-        return GoalOutlook(kinds, goal: goal)
+        let counting = evaluated(month.days)
+            .compactMap { DayKind($0, today: today) }
+            .filter { $0 != .notRecorded }
+        guard !counting.isEmpty else { return nil }
+        let attended = counting.count { $0 != .open && $0 != .recorded(.atHome) }
+        let tooFew = (0...counting.count)
+            .prefix { AttendanceRate.percent($0, of: counting.count) < goal.percent }
+        return max(tooFew.count - attended, 0)
     }
 
     /// Returns the records of some days, or none when not all of them are evaluated.

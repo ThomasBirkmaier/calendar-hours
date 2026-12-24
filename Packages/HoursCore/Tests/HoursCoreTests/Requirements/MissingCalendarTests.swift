@@ -42,7 +42,12 @@ struct MissingCalendarTests {
         let evaluation = scenario.evaluation(of: month.days)
         #expect(evaluation.target(of: Period(.month, containing: .monday), upTo: .monday) == nil)
         let goal = OnSiteGoal(percent: 60)
-        #expect(evaluation.outlook(of: month, goal: try #require(goal), today: .monday) == nil)
+        let remaining = evaluation.remainingDays(
+            in: month,
+            goal: try #require(goal),
+            today: .monday,
+        )
+        #expect(remaining == nil)
     }
 
     @Test
@@ -60,9 +65,9 @@ struct MissingCalendarTests {
         #expect(scenario.assignment.missing.map(\.key.title) == [missing.rawValue])
         let january = Month.january2027
         let goal = OnSiteGoal(percent: 60)
-        let outlook = scenario.evaluation(of: january.days)
-            .outlook(of: january, goal: try #require(goal), today: .monday)
-        #expect(outlook == nil)
+        let remaining = scenario.evaluation(of: january.days)
+            .remainingDays(in: january, goal: try #require(goal), today: .monday)
+        #expect(remaining == nil)
         #expect(try week.actual == "8")
         #expect(try week.target == nil)
         #expect(try week.difference == nil)

@@ -3,14 +3,8 @@ import HoursCore
 extension Wording {
     /// What the figures are made of: days, their events and the parts of a longer period.
     enum Days {
-        static let home = "Home"
-        static let off = "Off"
         /// Stands for “On site” in a narrow row.
         static let shortOnSite = "Site"
-        /// Stands for a weekday from today on that is not recorded.
-        static let open = "Open"
-        /// Stands for a weekday that has passed without a record.
-        static let notRecorded = "Not recorded"
         static let commute = "Commute"
         static let noWork = "No work, no commute"
         static let noEvents = "No events"
@@ -31,15 +25,24 @@ extension Wording {
     }
 }
 
-extension WeekColumn.Kind {
+extension DayKind {
+    /// The name, such as “Open”.
+    var name: String {
+        switch self {
+        case .recorded(let attendance): attendance.name
+        case .open: "Open"
+        case .notRecorded: "Not recorded"
+        }
+    }
+}
+
+extension DayRecord.Attendance {
     /// The name, such as “On site”.
     var name: String {
         switch self {
         case .onSite: Wording.Share.title
-        case .home: Wording.Days.home
-        case .off: Wording.Days.off
-        case .open: Wording.Days.open
-        case .notRecorded: Wording.Days.notRecorded
+        case .atHome: "Home"
+        case .dayOff: "Off"
         }
     }
 }

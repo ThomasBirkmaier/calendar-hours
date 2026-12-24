@@ -31,7 +31,8 @@ public struct DayRow: Hashable, Sendable {
         number = formats.dates.number(record.day.numberInMonth)
         isToday = record.day == facts.moment.today
         hours = Slot(worked, withheldBy: nil)
-        kind = day.kind.flatMap { [.onSite, .home].contains($0) ? $0.name : nil }
+        let places = [DayKind.recorded(.onSite), .recorded(.atHome)]
+        kind = day.kind.flatMap { places.contains($0) ? $0.name : nil }
         dayOff = day.dayOff
         noEvents = day.noEvents
         let statements = [

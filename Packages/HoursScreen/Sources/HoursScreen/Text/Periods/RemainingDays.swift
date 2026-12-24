@@ -14,9 +14,7 @@ public struct RemainingDays: Hashable, Sendable {
     /// Creates the days of a month with a name, or nil when the month needs none or nothing says
     /// how many.
     init?(in month: Month, _ name: PeriodName, _ facts: Facts, _ formats: Formats) {
-        guard let count = facts.outlook(of: month).content?.remainingDays, count > 0 else {
-            return nil
-        }
+        guard let count = facts.remainingDays(in: month).content, count > 0 else { return nil }
         let number = formats.dates.number(count)
         text = count == 1 ? Wording.Periods.oneMoreDay(number) : Wording.Periods.moreDays(number)
         statement = Wording.Periods.spokenMoreDays(text)

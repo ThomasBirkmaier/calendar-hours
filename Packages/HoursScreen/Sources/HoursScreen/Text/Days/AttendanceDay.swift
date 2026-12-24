@@ -28,7 +28,7 @@ public struct AttendanceDay: Hashable, Sendable {
         isToday = record.day == facts.moment.today
         kind = dayKind.name
         // A day off with a commute counts as a day on site and nothing else.
-        dayOff = dayKind == .off ? day.dayOff : nil
+        dayOff = dayKind == .recorded(.dayOff) ? day.dayOff : nil
         spoken = Wording.sentence(
             formats.dates.spokenWithWeekday(record.day),
             [kind.lowercased(), dayOff?.spoken],

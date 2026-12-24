@@ -14,7 +14,7 @@ public struct ShareSplit: Hashable, Sendable {
     /// Creates the split of a period with a name.
     init(of period: Period, _ name: PeriodName, _ facts: Facts, _ formats: Formats) {
         let kinds = facts.certainRecords(of: period.days).map { $0.compactMap(\.attendance) }
-        text = kinds.map { Self.text($0, onSite: Wording.Share.title, formats) }
+        text = kinds.map { Self.text($0, onSite: DayRecord.Attendance.onSite.name, formats) }
         shortText = kinds.map { Self.text($0, onSite: Wording.Days.shortOnSite, formats) }
         let statement = text.spoken(\.self, nothing: nil)
         spoken = Wording.sentence(name.spoken, [statement])
@@ -27,14 +27,12 @@ public struct ShareSplit: Hashable, Sendable {
         _ formats: Formats,
     ) -> String {
         guard !kinds.isEmpty else { return Wording.Days.noDays }
-        let names = [
-            (DayRecord.Attendance.onSite, onSite), (.atHome, Wording.Days.home),
-            (.dayOff, Wording.Days.off),
-        ]
-        let counts = names.compactMap { kind, name in
-            let count = kinds.count { $0 == kind }
-            return count == 0 ? nil : Wording.Days.count(formats.dates.number(count), name)
-        }
+        let counts = [DayRecord.Attendance.onSite, .atHome, .dayOff]
+            .compactMap { kind in
+                let count = kinds.count { $0 == kind }
+                let name = kind == .onSite ? onSite : kind.name
+                return count == 0 ? nil : Wording.Days.count(formats.dates.number(count), name)
+            }
         return Wording.joined(counts)
     }
 }

@@ -13,23 +13,13 @@ struct AttendanceListTests {
     }
 
     @Test
-    func `the days have the kinds with which the goal counts`() throws {
-        let goal = try #require(OnSiteGoal(percent: 60))
-        let evaluation = try #require(scenario.reading.evaluation)
-        let october = Month(10, of: 2_026)
-        let outlook = evaluation.outlook(of: october, goal: goal, today: scenario.today)
-        let counted = try #require(outlook).weekdays.sorted { $0.key < $1.key }
-            .map { _, kind in
-                switch kind {
-                case .recorded(.onSite): "On site"
-                case .recorded(.atHome): "Home"
-                case .recorded(.dayOff): "Off"
-                case .open: "Open"
-                case .notRecorded: "Not recorded"
-                }
-            }
-        #expect(scenario.attendance(of: .remaining).map(\.kind) == counted)
-        #expect(Set(counted).count == 5)
+    func `the days up to today and behind it have names of their own`() {
+        let kinds = scenario.attendance(of: .remaining).map(\.kind)
+        let passed = [
+            "On site", "Home", "Off", "On site", "On site", "On site", "Home", "Not recorded",
+            "Not recorded",
+        ]
+        #expect(kinds == passed + Array(repeating: "Open", count: 13))
     }
 
     @Test
