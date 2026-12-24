@@ -30,6 +30,16 @@ struct SettingsDocumentTests {
     }
 
     @Test
+    mutating func `[SR-1f4741d87a6b/AK-mdcq] titles from two devices are both selected`() {
+        let title = EventTitle("Office commute")
+        phone.select(title, in: .commute, isSelected: true, at: Self.earlier)
+        mac.select(EventTitle("Train"), in: .commute, isSelected: true, at: Self.later)
+        let merged = phone.merged(with: mac)
+        #expect(merged == mac.merged(with: phone))
+        #expect(merged.titles(in: .commute) == [title, EventTitle("Train")])
+    }
+
+    @Test
     mutating func `changes to different settings all survive`() throws {
         phone.select(EventTitle("Commute"), in: .commute, isSelected: true, at: Self.later)
         phone.select(EventTitle("Sick"), in: .sickness, isSelected: true, at: Self.later)

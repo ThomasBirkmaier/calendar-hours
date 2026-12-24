@@ -3,7 +3,7 @@ id: 6556e959-5dde-4d85-b761-a12787a3bdfc
 type: system-requirement
 status: draft
 title: Show hour totals of other calendars
-rationale: The other calendars also hold maintained times, for example for training, whose extent is visible nowhere else.
+rationale: The other calendars also hold maintained times, for example for training, whose extent is visible nowhere else. In the order of the year each calendar keeps its place from week to week. A single line leaves the room to the working hours.
 requirement-type: functional
 acceptance-criteria:
   - key: zbfw
@@ -11,15 +11,31 @@ acceptance-criteria:
   - key: jvz5
     text: Given the calendar “Training” holds events on Tuesday 18:00–19:00 and 18:30–19:30, when the week view of this week is shown, then it shows 1.5 h for “Training”.
   - key: x8nn
-    text: Given the calendars “Training” and “Household” each hold an event of 1 h on Tuesday, when the week view of this week is shown, then it shows 1.0 h for “Training” and 1.0 h for “Household”.
+    text: Given the calendars “Training” and “Household” each hold an event of 1 h on Tuesday, when the week view of this week is shown, then it shows 1 h for “Training” and 1 h for “Household”.
   - key: xtm2
     text: Given the calendar “Training” holds only an all-day event in the week, when the week view of this week is shown, then it shows no total for “Training”.
   - key: khbm
     text: Given events exist only in the work calendar, the vacation calendar and a holiday calendar, when the week view of this week is shown, then it shows no calendar hours of an other calendar.
-  - key: sj23
-    text: Given the calendar “Training” holds events of 20 h in total in February 2027, when the month view of February 2027 is shown, then it shows 20.0 h for “Training”.
-  - key: jt55
-    text: Given the calendar “Training” holds events of 250 h in total in 2027, when the year view of 2027 is shown, then it shows 250.0 h for “Training”.
+  - key: x1cr
+    text: Given the calendar “Training” holds events of 20 h in total in February 2027, when the user opens the actual hours of February 2027, then the app shows 20 h for “Training”.
+  - key: v2kt
+    text: Given the calendar “Training” holds events of 250 h in total in 2027, when the user opens the actual hours of 2027, then the app shows 250 h for “Training”.
+  - key: fnyb
+    text: Given “Training” has 100 h and “Household” 60 h in 2027 and a week of 2027 holds 1 h of “Training” and 3 h of “Household”, when the week view of this week is shown, then “Training” stands before “Household”.
+  - key: yt6k
+    text: Given “Training” and “Household” each have 60 h in 2027 and hold timed events in a week of 2027, when the week view of this week is shown, then “Household” stands before “Training”.
+  - key: gzdt
+    text: Given no number is open, five other calendars hold timed events in this week and there is room for two of them, when the week view of this week is shown, then the app shows the calendar hours of the two with the most calendar hours in the year and that there are 3 more.
+  - key: s3gt
+    text: Given five other calendars hold timed events in this week and the app shows two of them and that there are 3 more, when the user taps the number of the others, then the app shows all five with their calendar hours in this week.
+  - key: x5mk
+    text: Given five other calendars hold timed events in this week, there is room for two of them and the calendar hours of the one with the fewest calendar hours in the year are open, when the user closes the list of all five, then this calendar stands in the first place.
+  - key: vvr8
+    text: Given two other calendars hold timed events in this week and there is room for both, when the week view of this week is shown, then the app shows the calendar hours of both and no number of others.
+  - key: jxgb
+    text: Given the calendar “Training” holds timed events in 2027 but none in a week of 2027, when the week view of this week is shown, then the app names “Training” without calendar hours.
+  - key: hhwq
+    text: Given the calendar “Training” holds an event of 1 h in this week, when the user opens the actual hours or the attendance rate of this week, then the app does not show the calendar hours of “Training” until the user closes them again.
 verification-method: test
 refines:
   - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:dd3bb4e66066cf3d, title: See the hours of other calendars }
@@ -29,4 +45,4 @@ based-on:
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
 ---
 
-The system shall show in every view, for each other calendar with at least one timed event in the selected period, its calendar hours in this period.
+As long as neither the hours of a week nor an attendance rate are open, the system shall show the calendar hours of the other calendars in the selected week. While the hours of a month or a year are open, the calendar hours are those of this month or this year. Each other calendar with a timed event in the selected week or the selected year is named, the one with the most calendar hours in this year first and those with the same calendar hours in the alphabetical order of their names. If they do not all fit, the system shows as many as fit and the number of the others, and all of them on request. A calendar whose calendar hours are open is always among those shown, in the first place if it does not fit otherwise.

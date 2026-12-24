@@ -7,15 +7,15 @@ rationale: "Assumed: Over a month, weeks above and below the target balance out,
 requirement-type: functional
 acceptance-criteria:
   - key: cf7k
-    text: Given a weekly target of 40 h, no day off and work events of 150 h in total in February 2027, when the month view of February 2027 is shown, then it shows 150.0 h of actual hours and 160.0 h of target hours.
+    text: Given a weekly target of 40 h, no day off and work events of 150 h in total in February 2027, when the month view of February 2027 is shown, then it shows 150 h of actual hours and 160 h of target hours.
   - key: txrj
-    text: Given a weekly target of 40 h from January 2027 and no day off, when the month view of January 2027 with its 21 weekdays is shown, then it shows 168.0 h of target hours.
+    text: Given a weekly target of 40 h from January 2027 and no day off, when the month view of January 2027 with its 21 weekdays is shown, then it shows 168 h of target hours.
   - key: q3rt
-    text: Given work events of 8 h each on 31 December 2026 and on 1 January 2027 and no other in January 2027, when the month view of January 2027 is shown, then it shows 8.0 h of actual hours.
+    text: Given work events of 8 h each on 31 December 2026 and on 1 January 2027 and no other in January 2027, when the month view of January 2027 is shown, then it shows 8 h of actual hours.
   - key: sj5y
     text: Given the earliest weekly target applies from January 2027, when the month view of December 2026 is shown, then it shows no target hours.
   - key: mmjh
-    text: Given a work event from 31 December 2026, 22:00, to 1 January 2027, 02:00, as the only event, when the month view of January 2027 is shown, then it shows 2.0 h of actual hours.
+    text: Given a work event from 31 December 2026, 22:00, to 1 January 2027, 02:00, as the only event, when the month view of January 2027 is shown, then it shows 2 h of actual hours.
 verification-method: test
 refines:
   - { id: a46fcc7d-926b-4390-9326-66cf70020f4e, version: n2:5931289f4a4a564c, title: "A few fixed views: week, month, year" }

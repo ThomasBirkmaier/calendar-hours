@@ -48,7 +48,7 @@ struct MissingCalendarTests {
     @Test
     mutating func `[SR-fa15447615b1/AK-jcp6] other calendars keep their hours`() throws {
         scenario.removeCalendar(Scenario.work)
-        #expect(try week.otherCalendars == [Scenario.household: "2.0"])
+        #expect(try week.otherCalendars == [Scenario.household: "2"])
     }
 
     @Test(arguments: [Scenario.vacation, Scenario.holidays])
@@ -63,7 +63,7 @@ struct MissingCalendarTests {
         let outlook = scenario.evaluation(of: january.days)
             .outlook(of: january, goal: try #require(goal), today: .monday)
         #expect(outlook == nil)
-        #expect(try week.actual == "8.0")
+        #expect(try week.actual == "8")
         #expect(try week.target == nil)
         #expect(try week.difference == nil)
         #expect(try week.attendance == nil)
@@ -75,7 +75,7 @@ struct MissingCalendarTests {
         scenario.assign(nil, to: Scenario.holidays)
         scenario.calendars = [Scenario.work]
         #expect(scenario.assignment.known == .everything)
-        #expect(try week.target == "40.0")
+        #expect(try week.target == "40")
     }
 
     @Test
@@ -86,7 +86,7 @@ struct MissingCalendarTests {
         scenario.calendars = [Scenario.household, Scenario.vacation, Scenario.holidays]
         hasNoNumber(in: .week)
         scenario.assign(nil, to: Scenario.work)
-        #expect(try week.actual == "2.0")
+        #expect(try week.actual == "2")
     }
 
     @Test
