@@ -32,7 +32,7 @@ extension SelectPeriodTests {
         app.pinch(.fromYearToWeek)
         XCTAssertTrue(app.shows(year: "2025"))
         app.press("Today")
-        XCTAssertTrue(app.frames("This week, 11 – 17 Jan"))
+        XCTAssertTrue(app.frames("This week, 11 to 17 January"))
         XCTAssertTrue(app.shows(year: "2027"))
     }
 }

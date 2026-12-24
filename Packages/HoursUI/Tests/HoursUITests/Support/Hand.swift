@@ -11,6 +11,8 @@ import SwiftUI
 @MainActor
 final class Hand {
     private static let steps = 8
+    /// How far below the upper edge of the strip it taps.
+    private static let depth = 60.0
 
     let test: TestSession
     let scroll: StripScroll
@@ -31,6 +33,8 @@ final class Hand {
         scroll.appear()
         if obeys { obey() }
     }
+
+    private static func spot(at point: Double) -> Spot { Spot(left: point, top: depth) }
 
     /// Flicks the strip and leaves it alone until it rests.
     ///
@@ -54,7 +58,7 @@ final class Hand {
         let week = test.week
         scroll.change(from: .decelerating, to: .interacting)
         test.clock.go(on: 1)
-        scroll.follow(.leaves(tap: 300))
+        scroll.follow(.leaves(tap: Self.spot(at: 300)))
         scroll.change(from: .interacting, to: .decelerating)
         scroll.change(from: .decelerating, to: .idle)
         obey()
@@ -88,14 +92,19 @@ final class Hand {
 
     /// Clicks on the strip with a mouse, which reports nothing before.
     func click(at point: Double) {
-        scroll.follow(.leaves(tap: point))
+        scroll.follow(.leaves(tap: Self.spot(at: point)))
     }
 
-    /// Taps the strip at a point.
+    /// Taps the strip at a distance from its left edge.
     func tap(at point: Double) {
+        tap(Self.spot(at: point))
+    }
+
+    /// Taps a spot, which counts from the upper left corner of the strip.
+    func tap(_ spot: Spot) {
         scroll.follow(.lands(delay: 0))
         test.clock.go(on: 0.1)
-        scroll.follow(.leaves(tap: point))
+        scroll.follow(.leaves(tap: spot))
     }
 
     /// Puts a finger down, moves it, and lifts it.

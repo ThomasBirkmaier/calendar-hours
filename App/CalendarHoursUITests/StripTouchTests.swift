@@ -13,7 +13,7 @@ final class StripTouchTests: XCTestCase {
         XCTAssertNotEqual(app.year, "2027")
         for _ in 1...Self.flicks { app.strip.swipeRight(velocity: .fast) }
         app.press("Today")
-        XCTAssertTrue(app.frames("This week, 11 – 17 Jan"))
+        XCTAssertTrue(app.frames("This week, 11 to 17 January"))
     }
 
     /// A tap goes to the week under the finger.
@@ -21,16 +21,16 @@ final class StripTouchTests: XCTestCase {
         let app = InventedApp()
         let middle = app.strip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
         middle.withOffset(CGVector(dx: 56, dy: 0)).tap()
-        XCTAssertTrue(app.frames("Week 3, 18 – 24 Jan"))
+        XCTAssertTrue(app.frames("Week 3, 18 to 24 January"))
     }
 
     /// A swipe above the strip goes on by one week, however fast it is.
     func testSwipeAboveTheStrip() {
         let app = InventedApp()
         app.swipeAbove(from: 0.8, to: 0.2)
-        XCTAssertTrue(app.frames("Week 3, 18 – 24 Jan"))
+        XCTAssertTrue(app.frames("Week 3, 18 to 24 January"))
         app.swipeAbove(from: 0.2, to: 0.8)
-        XCTAssertTrue(app.frames("This week, 11 – 17 Jan"))
+        XCTAssertTrue(app.frames("This week, 11 to 17 January"))
     }
 
     deinit {

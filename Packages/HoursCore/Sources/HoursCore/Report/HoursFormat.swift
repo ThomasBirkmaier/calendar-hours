@@ -35,6 +35,13 @@ public struct HoursFormat: Sendable {
             .replacing("-", with: "−")
     }
 
+    /// Returns the actual hours minus the target hours, calculated from both numbers as shown.
+    ///
+    /// It says in words what `difference` says with a sign.
+    public func shownDifference(_ actual: Duration, _ target: Duration) -> Duration {
+        .seconds((tenths(actual) - tenths(target)) * Double(Self.secondsInTenth))
+    }
+
     /// Returns the hours of a single day without the unit, with up to two decimal places and
     /// without zeros at the end, such as “6.75” or “8.5”.
     ///

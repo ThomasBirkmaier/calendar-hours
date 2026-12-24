@@ -67,7 +67,7 @@ struct PullTests {
         screen.take(.tap(.hours(.week)), at: start - 9)
         screen.take(.day(screen.today), at: start - 9)
         screen.drag(along: .down, by: 5, speed: 0)
-        #expect(screen.place.showsDay)
+        #expect(screen.place.shownDay == screen.today)
         screen.drag(along: .down, by: -200, speed: 0, at: start + 9)
         #expect(screen.place == Place(today: screen.today))
     }

@@ -68,30 +68,29 @@ struct RemainingDaysTests {
         throws
     {
         scenario.addAllDay("Away", on: .monday ... .friday)
-        let outlook = try #require(try outlook(of: .january2027, today: .newYearsEve))
-        #expect(outlook.remainingDays == 8)
-        #expect(outlook.weekdays.values.count { $0 == .recorded(.dayOff) } == 5)
-        #expect(outlook.weekdays.values.count { $0 == .open } == 16)
+        #expect(try remaining(in: .january2027, today: .newYearsEve) == 8)
+        let kinds = kinds(in: .january2027, today: .newYearsEve)
+        #expect(kinds.count { $0 == .recorded(.dayOff) } == 5)
+        #expect(kinds.count { $0 == .open } == 16)
     }
 
     @Test
     mutating func `[SR-b0b4788b2c7d/AK-x125] a past month needs nothing more`() throws {
         scenario.addWork(on: .monday ... .friday)
-        #expect(try outlook(of: .january2027, today: Month.february2027.first) == nil)
-        #expect(try outlook(of: .january2027, today: .init(31, in: .january2027)) != nil)
+        #expect(try remaining(in: .january2027, today: Month.february2027.first) == nil)
+        #expect(try remaining(in: .january2027, today: .init(31, in: .january2027)) != nil)
     }
 
     @Test
     func `[SR-b0b4788b2c7d/AK-ycxd] a month whose days are all empty needs nothing`() throws {
-        #expect(try outlook(of: .january2027, today: .init(31, in: .january2027)) == nil)
+        #expect(try remaining(in: .january2027, today: .init(31, in: .january2027)) == nil)
     }
 
     @Test
-    mutating func `[SR-6344ecbbbdb3/AK-v2t3] each weekday has its kind`() throws {
+    mutating func `[SR-6344ecbbbdb3/AK-v2t3] each weekday has its kind`() {
         let weekdays = Weekdays(onSite: 4, atHome: 4, empty: 2, open: 10)
         let today = fill(weekdays)
-        let outlook = try #require(try outlook(of: weekdays.month, today: today))
-        let kinds = outlook.weekdays.sorted { $0.key < $1.key }.map(\.value)
+        let kinds = kinds(in: weekdays.month, today: today)
         #expect(kinds.prefix(4).allSatisfy { $0 == .recorded(.onSite) })
         #expect(kinds.dropFirst(4).prefix(4).allSatisfy { $0 == .recorded(.atHome) })
         #expect(kinds.dropFirst(8).prefix(2).allSatisfy { $0 == .notRecorded })
@@ -100,19 +99,16 @@ struct RemainingDaysTests {
     }
 
     @Test
-    mutating func `[SR-6344ecbbbdb3/AK-n398] an all-day event at work is not a recorded day`()
-        throws
-    {
+    mutating func `[SR-6344ecbbbdb3/AK-n398] an all-day event at work is not a recorded day`() {
         scenario.addAllDay("Trade fair", on: .monday ... .monday, in: Scenario.work)
         scenario.addWork(on: [.tuesday])
-        let outlook = try #require(try outlook(of: .january2027, today: .wednesday))
-        #expect(outlook.weekdays[.monday] == .notRecorded)
-        #expect(outlook.weekdays[.tuesday] == .recorded(.atHome))
+        let kinds = kinds(in: .january2027, today: .wednesday)
+        #expect(kinds[6] == .notRecorded && kinds[7] == .recorded(.atHome))
     }
 
     private mutating func remaining(in weekdays: Weekdays, goal: Int) throws -> Int? {
         let today = fill(weekdays)
-        return try outlook(of: weekdays.month, today: today, goal: goal)?.remainingDays
+        return try remaining(in: weekdays.month, today: today, goal: goal)
     }
 
     /// Fills the month of the weekdays and returns its first open day, or else its last day.
@@ -125,9 +121,15 @@ struct RemainingDaysTests {
         return open.first ?? weekdays.month.days.upperBound
     }
 
-    private func outlook(of month: Month, today: Day, goal: Int = 60) throws -> GoalOutlook? {
+    private func remaining(in month: Month, today: Day, goal: Int = 60) throws -> Int? {
         let chosen = OnSiteGoal(percent: goal)
         return scenario.evaluation(of: month.days)
-            .outlook(of: month, goal: try #require(chosen), today: today)
+            .remainingDays(in: month, goal: try #require(chosen), today: today)
+    }
+
+    /// Returns what each weekday of a month means, from the first one on.
+    private func kinds(in month: Month, today: Day) -> [DayKind] {
+        let evaluation = scenario.evaluation(of: month.days)
+        return month.days.compactMap(evaluation.record).compactMap { DayKind($0, today: today) }
     }
 }

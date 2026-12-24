@@ -17,12 +17,28 @@ struct StepTests {
     }
 
     @Test(arguments: units)
-    func `a day that is opened keeps its month and its year`(unit: Period.Unit) {
+    func `a day that is opened leaves the month and the year to its week`(unit: Period.Unit) {
         for day in Day.weekdays {
             var screen = Screen.on()
             screen.take(.tap(.attendance(unit)), at: start)
+            screen.take(.visit(week: Weeks.number(of: day)), at: start)
+            let week = screen.place.day
             screen.take(.day(day), at: start)
-            #expect(screen.place.showsDay && screen.day(at: screen.restsFrom(at: start)) == day)
+            #expect(screen.place.shownDay == day && screen.place.day == week)
+        }
+    }
+
+    @Test
+    func `the hours of a week show its own month, whatever month or year led there`() {
+        let newYear = Day(1, 1, 2_027)
+        for steps in [
+            [Step.tap(.attendance(.month)), .hours(newYear)],
+            [.tap(.hours(.year)), .visit(week: Weeks.number(of: newYear)), .back],
+            [.day(newYear), .tap(.hours(.week))],
+        ] {
+            var screen = Screen.on(Day(13, 1, 2_027))
+            for step in steps { screen.take(step, at: start) }
+            #expect(screen.place.day == Day(31, 12, 2_026) && screen.rests(soonAfter: start))
         }
     }
 
@@ -31,16 +47,16 @@ struct StepTests {
         var screen = Screen.on()
         screen.take(.day(screen.today), at: start)
         screen.take(.day(screen.today), at: start)
-        #expect(!screen.place.showsDay)
+        #expect(screen.place.shownDay == nil)
         for step in [Step.visit(week: 1_300), .today, .move(1)] {
             screen.take(.day(Day(12, 10, 2_026)), at: start)
             screen.take(step, at: start)
-            #expect(!screen.place.showsDay)
+            #expect(screen.place.shownDay == nil)
         }
         // The week of the day itself is no other place.
         screen.take(.day(screen.today), at: start)
         screen.take(.visit(week: Weeks.number(of: screen.today)), at: start)
-        #expect(screen.place.showsDay)
+        #expect(screen.place.shownDay == screen.today)
     }
 
     @Test
@@ -54,15 +70,35 @@ struct StepTests {
     @Test
     func `everything opens and closes on its way to where the place wants it`() {
         var screen = Screen.on()
-        for open in [Place.Open.hours(.week), .attendance(.month), .settings(nil), .rules] {
+        for open in [Place.Open.hours(.week), .attendance(.month), .settings(nil)] {
             screen.take(.tap(open), at: start)
             #expect(screen.place.open == open && screen.rests(soonAfter: start))
-            #expect(
-                screen.pose(at: start + 0.02) != screen.pose(at: start + 0.04) || open == .rules
-            )
+            #expect(screen.pose(at: start + 0.02) != screen.pose(at: start + 0.04))
         }
         screen.take(.back, at: start)
         #expect(screen.place.open == nil && screen.rests(soonAfter: start))
+    }
+
+    @Test
+    func `the rules lie above what is open and go with every other step`() {
+        var screen = Screen.on()
+        for step in [Step.tap(.settings(.goal)), .day(screen.today)] {
+            screen.take(step, at: start)
+            let below = screen
+            screen.take(.rules, at: start)
+            #expect(screen.place.showsRules && screen.place.open == below.place.open)
+            for closing in [Step.rules, .back] {
+                var closed = screen
+                closed.take(closing, at: start)
+                #expect(closed == below)
+            }
+            screen = below
+        }
+        for step in [Step.tap(.hours(.week)), .move(1), .today, .visit(week: 0)] {
+            screen.take(.rules, at: start)
+            screen.take(step, at: start)
+            #expect(!screen.place.showsRules)
+        }
     }
 
     /// The times are those of the design, measured until 2 % of the way are left.
@@ -83,7 +119,7 @@ struct StepTests {
 
     @Test
     func `the strip shows days while the attendance is read, otherwise hours`() {
-        for open in [Place.Open.attendance(.week), .remaining, .hours(.month), .target(.month)] {
+        for open in [Place.Open.attendance(.week), .remaining, .hours(.month)] {
             var screen = Screen.on()
             screen.take(.tap(open), at: start)
             let isShare = [.attendance(.week), .remaining].contains(open)
@@ -131,6 +167,15 @@ struct StepTests {
         screen.take(.tap(.settings(nil)), at: moment)
         #expect(screen.pose(at: moment).week == seen.week)
         #expect(screen.rests(soonAfter: moment))
+    }
+
+    @Test
+    func `the first day of a month is in the new month from midnight on`() {
+        var screen = Screen.on(Day(31, 10, 2_026))
+        screen.today = Day(1, 11, 2_026)
+        #expect(screen.period(.month, at: start).days == Month(11, of: 2_026).days)
+        screen.today = Day(2, 11, 2_026)
+        #expect(screen.day(at: start) == Day(29, 10, 2_026))
     }
 
     @Test

@@ -6,7 +6,6 @@ import Testing
 
 struct StripPictureTests {
     private static let zooms = [0.0, 0.4, 1, 1.3, 1.7, 2]
-    private static let format = DateFormat(locale: Locale(identifier: "en_GB"))
 
     private let today = Day(14, 10, 2_026)
 
@@ -15,7 +14,7 @@ struct StripPictureTests {
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
-        StripPicture(columns, today: today, dates: Self.format)
+        StripPicture(columns, today: today, formats: .british)
     }
 
     @Test(arguments: zooms)

@@ -20,8 +20,8 @@ struct PlaceTests {
 
     @Test(
         arguments: [
-            (.hours(.week), nil), (.hours(.month), nil), (.target(.year), nil),
-            (.attendance(.month), nil), (.remaining, nil), (.rules, nil), (.settings(nil), nil),
+            (.hours(.week), nil), (.hours(.month), nil), (.hours(.year), nil),
+            (.attendance(.month), nil), (.remaining, nil), (.settings(nil), nil),
             // A question closes and the settings stay.
             (.settings(.goal), .settings(nil)),
             // The strip still frames the same month.
@@ -38,11 +38,18 @@ struct PlaceTests {
     }
 
     @Test
+    func `the settings close at once, also with a question open`() {
+        var place = place(.settings(.targets))
+        place.tap(.settings(nil))
+        #expect(place == Place(today: Self.today))
+    }
+
+    @Test
     func `what is open says how much time the strip frames`() {
-        #expect([nil, .rules].map { place($0).unit } == [.week, .week])
+        #expect(place(nil).unit == .week)
         #expect([.remaining, .settings(nil)].map { place($0).unit } == [.month, .year])
         for unit in Self.units {
-            let opens = [Place.Open.hours(unit), .target(unit), .attendance(unit), .others(unit)]
+            let opens = [Place.Open.hours(unit), .attendance(unit), .others(unit)]
             #expect(opens.allSatisfy { place($0).unit == unit })
         }
     }
@@ -50,17 +57,20 @@ struct PlaceTests {
     @Test
     func `a tap on something else opens it at once`() {
         var place = place(.hours(.month))
-        place.showsDay = true
+        place.shownDay = Self.today
         place.tap(.hours(.week))
-        #expect(place.open == .hours(.week) && !place.showsDay)
+        #expect(place.open == .hours(.week) && place.shownDay == nil)
     }
 
     @Test
     func `each step back leads one step nearer to rest`() {
         var place = place(.other(Self.training, .month))
-        place.showsDay = true
+        place.shownDay = Self.today
+        place.showsRules = true
         place.goBack()
-        #expect(!place.showsDay)
+        #expect(place.shownDay == Self.today && !place.showsRules)
+        place.goBack()
+        #expect(place.shownDay == nil)
         let opens = (0..<4)
             .map { _ in
                 place.goBack()
@@ -73,12 +83,11 @@ struct PlaceTests {
     @Test(
         arguments: [
             (nil, .hours(.month)), (.hours(.week), .hours(.month)),
-            (.hours(.year), .hours(.month)),
-            (.target(.week), .target(.month)), (.attendance(.year), .attendance(.month)),
+            (.hours(.year), .hours(.month)), (.attendance(.year), .attendance(.month)),
             (.others(.week), .others(.month)),
             (.other(training, .year), .other(training, .month)),
             // These already frame a month or never do.
-            (.remaining, .remaining), (.settings(.targets), .settings(.targets)), (.rules, .rules),
+            (.remaining, .remaining), (.settings(.targets), .settings(.targets)),
         ] as [Change]
     )
     func `another frame keeps open what is open`(change: Change) {
@@ -90,7 +99,7 @@ struct PlaceTests {
     @Test
     func `the frame of weeks shows the hours at rest and the days on site as they are`() {
         var hours = place(.hours(.month))
-        hours.showsDay = true
+        hours.shownDay = Self.today
         hours.frame(.week)
         #expect(hours == Place(today: Self.today))
         var days = place(.remaining)
@@ -102,11 +111,12 @@ struct PlaceTests {
     func `a step moves by what the strip frames, and back again`(unit: Period.Unit, count: Int) {
         for day in Day.weekdays where day.numberInMonth < 6 {
             var place = Place(today: day)
-            place.tap(.target(unit))
-            place.showsDay = true
+            place.tap(.attendance(unit))
+            place.shownDay = Self.today
             let before = place.period(unit)
             place.move(by: count, today: day)
-            #expect(!place.showsDay && place.period(unit) == before.advanced(by: count))
+            #expect(place.shownDay == nil && place.period(unit) == before.advanced(by: count))
+            #expect(place.day.weekday == .thursday)
             place.move(by: -count, today: day)
             #expect(place.period(unit) == before && place.day == day)
         }

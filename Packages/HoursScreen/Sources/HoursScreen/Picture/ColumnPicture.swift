@@ -81,9 +81,9 @@ struct ColumnPicture {
             form: .block(
                 box,
                 radius: radius.mixed(with: cellRadius, part),
-                isFilled: entry.kind == .onSite,
+                isFilled: entry.isOnSite,
             ),
-            tone: entry.kind == .onSite ? .site : .home,
+            tone: entry.isOnSite ? .site : .home,
             opacity: (passes ? abs(share + share - 1) : 1) * (entry.isWorked ? 1 : 1 - share),
         )
     }
@@ -93,7 +93,8 @@ struct ColumnPicture {
         guard let kind = entry.kind, !entry.isWorked else { return nil }
         let place = Spot(left: middle, top: scale.level(of: entry.weekday))
         let radius =
-            kind == .off ? Design.Column.dot.value(at: growth) : Design.Column.smallDot
+            kind == .recorded(.dayOff)
+            ? Design.Column.dot.value(at: growth) : Design.Column.smallDot
         return Mark(form: .dot(place, radius: radius), tone: .soft, opacity: share)
     }
 }
@@ -102,7 +103,7 @@ extension WeekColumn.Entry {
     /// Whether the day has a block in the grid of days.
     ///
     /// A day off has none, whatever was done on it, because it counts as a day off.
-    var isWorked: Bool { kind == .onSite || kind == .home }
+    var isWorked: Bool { isOnSite || kind == .recorded(.atHome) }
 }
 
 extension StripScale {
