@@ -1,0 +1,67 @@
+import Foundation
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+struct FactsTests {
+    private var scenario = Scenario()
+
+    private var week: Period { Period(.week, containing: scenario.today) }
+
+    /// The states of all that the facts give, with a reading that was made before.
+    private func areWaiting(_ facts: Facts) -> Bool {
+        facts.summary(of: week) == .waiting && facts.records(of: week.days) == .waiting
+            && facts.cause == nil
+    }
+
+    @Test
+    func `figures wait for the first reading`() {
+        #expect(areWaiting(Facts(nil, at: scenario.moment)))
+    }
+
+    @Test
+    mutating func `figures of another time zone make room for the next reading`() throws {
+        let reading = scenario.reading
+        #expect(!areWaiting(Facts(reading, at: scenario.moment)))
+        let offset = scenario.clock.timeZone.secondsFromGMT() == 0 ? 3_600 : 0
+        scenario.clock = DayClock(timeZone: try #require(TimeZone(secondsFromGMT: offset)))
+        #expect(areWaiting(Facts(reading, at: scenario.moment)))
+    }
+
+    @Test
+    mutating func `figures go as soon as the access ends`() {
+        let reading = scenario.reading
+        scenario.access = .denied
+        let facts = Facts(reading, at: scenario.moment)
+        #expect(facts.cause == .accessDenied)
+        #expect(facts.summary(of: week) == .withheld(.accessDenied))
+        #expect(facts.records(of: week.days) == .withheld(.accessDenied))
+    }
+
+    @Test
+    mutating func `a cause of an access that has come does not stay`() {
+        scenario.access = .undecided
+        let reading = scenario.reading
+        scenario.access = .granted
+        #expect(areWaiting(Facts(reading, at: scenario.moment)))
+    }
+
+    @Test
+    mutating func `without all work calendars the days are unknown`() throws {
+        scenario.calendars.append("Shifts")
+        scenario.assign(.work, to: "Shifts")
+        #expect(scenario.facts.records(of: week.days).content != nil)
+        scenario.removeCalendar("Shifts")
+        let cause = try #require(scenario.facts.cause)
+        #expect(scenario.facts.records(of: week.days) == .withheld(cause))
+    }
+
+    @Test
+    func `a period that has not been read is on its way`() {
+        let later = week.advanced(by: 500)
+        #expect(scenario.facts.summary(of: later) == .waiting)
+        #expect(scenario.facts.records(of: later.days) == .waiting)
+        #expect(scenario.facts.records(of: week.days).content?.count == 7)
+    }
+}
