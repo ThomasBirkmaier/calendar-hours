@@ -7,7 +7,9 @@ public struct Reading: Sendable {
     public enum Cause: Hashable, Sendable {
         /// The app may not read the calendars yet and should ask for it.
         case accessUndecided
-        /// The app may not read the calendars.
+        /// The app may not read the calendars and cannot ask for it.
+        ///
+        /// In a widget it also stands for an access that nobody has decided yet.
         case accessDenied
         /// No calendar has the role work.
         case noWorkCalendar
