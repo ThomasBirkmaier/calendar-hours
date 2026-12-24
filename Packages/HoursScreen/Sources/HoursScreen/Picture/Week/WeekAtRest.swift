@@ -1,5 +1,3 @@
-import HoursCore
-
 /// A week as it stands at rest in some space: what has room there, and where.
 ///
 /// All that depends on the widths of texts is decided for each week by itself. So nothing changes

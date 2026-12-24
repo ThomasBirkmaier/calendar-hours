@@ -127,8 +127,6 @@ extension Design {
         static let commuteComes = 0.7...1
         /// The name of a day comes at the latest on the last tenth.
         static let nameComes = 0.0...0.9
-        /// The weekend that only one of two weeks has.
-        static let weekendComes = 0.55...1
     }
 
     /// The hairline around the figure that is open above the strip.

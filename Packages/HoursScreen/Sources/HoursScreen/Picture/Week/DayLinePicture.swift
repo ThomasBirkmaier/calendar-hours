@@ -1,5 +1,3 @@
-import HoursCore
-
 /// Draws what belongs to the line of the week beside its days: the rest up to the target, the
 /// target itself, and today.
 struct DayLinePicture {

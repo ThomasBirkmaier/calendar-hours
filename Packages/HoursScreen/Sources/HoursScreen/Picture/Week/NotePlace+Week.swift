@@ -1,5 +1,3 @@
-import HoursCore
-
 extension NotePlace {
     /// Creates the place of the note of the week under the cursor, or nil when it is not seen.
     ///
