@@ -100,11 +100,12 @@ struct StripPictureTests {
         let scale = scale(pose, width: width)
         let marks = picture(columns).marks(on: scale)
         #expect(marks.compactMap(\.block).count == 53 + 1)
-        #expect(marks.compactMap(\.label?.texts.last) == "JFMAMJJASOND".map(String.init))
+        #expect(marks.allSatisfy { $0.label == nil })
+        let names = picture(columns).runner(on: scale).months.compactMap(\.name.label)
+        #expect(names.map(\.texts.last) == "JFMAMJJASOND".map(String.init))
         let year =
             (scale.middle(of: 53) - scale.width / 2)...(scale.middle(of: 105) + scale.width / 2)
-        let rooms = marks.compactMap(\.label?.room)
-        #expect(rooms.allSatisfy { year.contains($0.left) && year.contains($0.right) })
+        #expect(names.map(\.room).allSatisfy { year.contains($0.left) && year.contains($0.right) })
     }
 
     @Test(arguments: [375.0, 390, 402, 440, 1_024, 1_280, 1_728, 2_560], [1.0, 2, 3])
@@ -160,6 +161,17 @@ struct StripPictureTests {
         #expect(plain.labelBox == RunnerShape(on: scale).box && plain.box == bent.box)
         #expect(bent.labelBox == plain.labelBox.grown(by: -0.6 * 7, atEnds: 0))
         #expect(bent.cursor == plain.cursor)
+    }
+
+    @Test
+    func `the names of the months lie in front of the glass, whole and unbent`() {
+        let scale = scale(.resting(.hours(.month), on: today))
+        let runner = picture([:]).runner(on: scale)
+        #expect(runner.months == MonthLabels(scale: scale).labels())
+        #expect(runner.months == picture([:]).runner(on: scale, isBent: false).months)
+        let texts = (runner.labels + picture([:]).marks(on: scale)).compactMap(\.label?.texts)
+        #expect(!texts.contains(["October", "Oct"]))
+        #expect(runner.months.contains { $0.name.label?.texts == ["October", "Oct"] })
     }
 
     @Test

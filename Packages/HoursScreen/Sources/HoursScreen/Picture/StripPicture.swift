@@ -36,7 +36,7 @@ public struct StripPicture: Sendable {
             + weeks(scale.visible, on: scale, isOnGlass: false)
             + [TickPicture(scale: scale).now(present)]
             + labels(of: scale.visible, on: scale, isOnGlass: false)
-            + MonthLabels(scale: scale).marks() + picture.fades + [
+            + picture.fades + [
                 picture.frame, RunnerShape(on: scale).sheet,
             ]
         return marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) }
@@ -67,6 +67,7 @@ public struct StripPicture: Sendable {
             marks: marks + cursor.gaps.filter(\.isSeen),
             labels: labels(of: scale.weeks(in: labelBox), on: scale, isOnGlass: true),
             labelBox: labelBox,
+            months: MonthLabels(scale: scale).labels(),
             cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )
     }

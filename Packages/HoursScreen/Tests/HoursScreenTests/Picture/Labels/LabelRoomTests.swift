@@ -12,7 +12,9 @@ struct LabelRoomTests {
         let day = Weeks.thursday(of: Int(week))
         let pose = Pose.resting(.hours(.year), on: day).with(.week, week).with(.zoom, zoom)
         let picture = StripPicture([:], today: Day(14, 10, 2_026), formats: .british)
-        let labels = picture.marks(on: StripScale(pose, telling: day)).compactMap(\.label)
+        let scale = StripScale(pose, telling: day)
+        let labels = (picture.marks(on: scale) + picture.runner(on: scale).months.map(\.name))
+            .compactMap(\.label)
         #expect(!labels.isEmpty)
         for (index, one) in labels.enumerated() {
             #expect(one.room.width > 0 && !one.texts.isEmpty)

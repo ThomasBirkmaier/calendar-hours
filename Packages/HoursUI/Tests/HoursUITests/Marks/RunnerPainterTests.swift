@@ -15,7 +15,12 @@ struct RunnerPainterTests {
         Mark.Block(box: box, corners: Corners(upper: 0, lower: 0), outline: nil)
     )
 
-    private func drawing(_ marks: [Mark], labels: [Mark] = [], cursor: [Mark] = []) -> Drawing {
+    private func drawing(
+        _ marks: [Mark],
+        labels: [Mark] = [],
+        months: [MonthLabel] = [],
+        cursor: [Mark] = [],
+    ) -> Drawing {
         let runner = Runner(
             box: Self.box,
             rest: Self.box,
@@ -23,6 +28,7 @@ struct RunnerPainterTests {
             marks: marks,
             labels: labels,
             labelBox: Self.box.grown(by: -10, atEnds: 0),
+            months: months,
             cursor: cursor,
         )
         return Drawing(
@@ -50,6 +56,14 @@ struct RunnerPainterTests {
         let drawing = drawing([], labels: [Mark(Self.line, .ink)])
         #expect(drawing.isPainted(31, 50) && drawing.isPainted(68, 50))
         #expect(!drawing.isPainted(28, 50) && !drawing.isPainted(71, 50))
+    }
+
+    @Test
+    func `the name of a month lies in front of the glass and also stands beside it`() {
+        let name = MonthLabel(id: 0, name: Mark(Self.line, .ink))
+        let drawing = drawing([Mark(Self.line, .soft)], months: [name])
+        #expect(drawing.isPainted(5, 50))
+        #expect(drawing.brightness(50, 50) == Drawing([name.name]).brightness(50, 50))
     }
 
     @Test

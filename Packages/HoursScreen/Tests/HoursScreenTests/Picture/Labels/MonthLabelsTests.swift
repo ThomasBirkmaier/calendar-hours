@@ -8,7 +8,7 @@ struct MonthLabelsTests {
 
     /// Returns the names that are seen.
     private func names(_ scale: StripScale) -> [Mark] {
-        MonthLabels(scale: scale).marks().filter(\.isSeen)
+        MonthLabels(scale: scale).labels().map(\.name)
     }
 
     /// Returns the scale of a year at its first week.
@@ -54,6 +54,21 @@ struct MonthLabelsTests {
             let labels = names(StripScale(pose)).compactMap(\.label)
             #expect(labels.allSatisfy { $0.room.left >= 12 && $0.room.right <= 434 })
             #expect(labels.contains { $0.texts == ["October", "Oct"] })
+        }
+    }
+
+    @Test
+    func `a name keeps its number while it goes, moves and changes its form`() {
+        let october = Months.number(of: today.month)
+        let poses = [
+            Pose.resting(), .resting(.hours(.month)), .resting(.hours(.year)),
+            Pose.resting().with(.week, 1_345.3).with(.zoom, 0.5),
+        ]
+        for pose in poses {
+            let labels = MonthLabels(scale: StripScale(pose)).labels()
+            #expect(Set(labels.map(\.id)).count == labels.count)
+            let name = labels.first { $0.id == october }?.name
+            #expect(name?.label?.texts.first?.hasPrefix("Oct") == true)
         }
     }
 

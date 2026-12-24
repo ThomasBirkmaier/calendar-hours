@@ -18,6 +18,10 @@ public struct Runner: Hashable, Sendable {
     public let labels: [Mark]
     /// The part of the glass in which the dates are seen.
     public let labelBox: Box
+    /// The names of the months, which lie in front of the glass.
+    ///
+    /// At rest they are clear of it, but under a finger it grows over them.
+    public let months: [MonthLabel]
     /// The cursor, which lies in front of everything and also reaches above the glass.
     public let cursor: [Mark]
 }
