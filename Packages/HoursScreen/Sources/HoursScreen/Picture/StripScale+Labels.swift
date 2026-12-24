@@ -21,6 +21,7 @@ extension StripScale {
                 let texts = [Wording.Dates.short(name), String(name.prefix(1))]
                 let label = Label(
                     texts: rooms < Design.Label.shortMonth ? texts.suffix(1) : texts,
+                    Design.Label.plain,
                     room: Box(
                         left: start + Double(index) * part + Design.Label.side.half,
                         top: base + Design.Label.height,
@@ -60,7 +61,12 @@ extension StripScale {
         )
         return Mark(
             form: .label(
-                Label(texts: isInMonth ? [day] : [dates.date(monday), day], room: room, .center)
+                Label(
+                    texts: isInMonth ? [day] : [dates.date(monday), day],
+                    Design.Label.plain,
+                    room: room,
+                    .center,
+                )
             ),
             tone: week.contains(today) ? .today : .soft,
             opacity: 1 - year,
@@ -86,8 +92,9 @@ extension StripScale {
             width: end - start,
             height: Design.Label.height,
         )
+        let texts = [month.name, month.shortName]
         return Mark(
-            form: .label(Label(texts: [month.name, month.shortName], room: room, .leading)),
+            form: .label(Label(texts: texts, Design.Label.plain, room: room, .leading)),
             tone: .ink,
             opacity: 1,
         )
