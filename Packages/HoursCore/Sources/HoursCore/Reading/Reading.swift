@@ -10,7 +10,7 @@ public struct Reading: Sendable {
     /// The calendars of the device that have a role.
     ///
     /// It is there to be shown. Settings that arrived since can know a calendar under another name,
-    /// so a role is changed by an assignment made at that moment.
+    /// so a role is changed through the store of the settings, which makes its own assignment.
     public let assignment: CalendarAssignment
     /// What the user has set, for the calendars of the device.
     public let rules: EvaluationRules
