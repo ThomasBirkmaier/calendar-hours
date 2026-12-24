@@ -45,6 +45,15 @@ public enum Slot<Content: Sendable>: Sendable {
         flatMap { .known(next($0)) }
     }
 
+    /// Returns the slot of what is known as soon as it is certain whether there is a figure.
+    func settled<Next>(_ next: () -> Next) -> Slot<Next> {
+        switch self {
+        case .known, .nothing: .known(next())
+        case .waiting: .waiting
+        case .withheld(let cause): .withheld(cause)
+        }
+    }
+
     /// Puts the figure into the words that VoiceOver speaks.
     ///
     /// - Parameters:

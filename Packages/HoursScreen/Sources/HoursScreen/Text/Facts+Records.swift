@@ -30,3 +30,44 @@ extension Facts {
         }
     }
 }
+
+extension Facts {
+    /// Returns the hours of a week or a month as a part of a longer period.
+    ///
+    /// The strip and the pages both ask here for the figures of weeks and months, so none of the
+    /// strip can differ from that of a page.
+    ///
+    /// - Parameters:
+    ///   - calendar: A calendar without a role, or nil for the actual hours.
+    ///   - part: The week or the month.
+    ///   - period: The period. Only its days count, so its weeks add up to it.
+    /// - Returns: The hours, or nothing when no event has any.
+    func hours(
+        of calendar: CalendarID?,
+        in part: Period,
+        of period: Period,
+    ) -> Slot<Duration> {
+        let days = part.days.clamped(to: period.days)
+        guard let calendar else {
+            return records(of: days)
+                .flatMap { records in
+                    let hours = records.map(\.actual).reduce(.zero, +)
+                    return hours == .zero ? .nothing : .known(hours)
+                }
+        }
+        return evaluation.flatMap { evaluation in
+            guard evaluation.covers(days) else { return .waiting }
+            return Slot(evaluation.hours(of: calendar, on: days), withheldBy: nil)
+        }
+    }
+
+    /// Returns the attendance rate of a period, or nothing when it has no recorded day.
+    ///
+    /// The strip and the pages both ask here for the rates of the months.
+    func rate(of period: Period) -> Slot<AttendanceRate> {
+        certainRecords(of: period.days)
+            .flatMap { _ in
+                Slot(summary(of: period).content?.attendance, withheldBy: nil)
+            }
+    }
+}
