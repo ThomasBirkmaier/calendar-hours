@@ -5,16 +5,6 @@ import Testing
 @testable import HoursScreen
 
 extension Scenario {
-    /// The calendars as they were at the look of the app.
-    private struct Store: CalendarStore {
-        let snapshot: Snapshot
-
-        var access: CalendarAccess { snapshot.access }
-        var calendars: [DeviceCalendar] { snapshot.calendars }
-
-        func events(in _: DateInterval, clock _: DayClock) -> [CalendarEvent] { snapshot.events }
-    }
-
     /// Returns a time of day; the minutes count from the start of the day.
     func time(on day: Day, _ minutes: Int) -> Date {
         clock.start(of: day) + Double(minutes * 60)
@@ -32,7 +22,6 @@ extension Scenario {
     ) throws -> WidgetPage {
         let time = read ?? self.time
         let schedule = WidgetSchedule(readingAt: time, clock: clock)
-        let store = Store(snapshot: reading.snapshot)
         let snapshot = Snapshot(of: [schedule.days], clock: clock, at: time, in: store)
         let entry = try #require(schedule.entries.last { $0.date <= seen ?? time })
         return WidgetPage(

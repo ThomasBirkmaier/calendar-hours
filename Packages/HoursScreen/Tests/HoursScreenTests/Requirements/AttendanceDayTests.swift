@@ -28,12 +28,6 @@ struct AttendanceDayTests {
         return days
     }
 
-    /// Sets the on-site goal to 60 %.
-    private mutating func setGoal() throws {
-        let goal = try #require(OnSiteGoal(percent: 60))
-        scenario.settings.setOnSiteGoal(goal, at: .now)
-    }
-
     @Test
     mutating func `[SR-bd72cb1b3771/AK-ch49] each day of a week has its kind`() {
         let monday = Day(8, in: february)
@@ -74,12 +68,10 @@ struct AttendanceDayTests {
     }
 
     @Test
-    mutating func `[SR-6344ecbbbdb3/AK-v2t3] each weekday of the month of the goal has its kind`()
-        throws
-    {
+    mutating func `[SR-6344ecbbbdb3/AK-v2t3] each weekday of the month of the goal has its kind`() {
         let days = fill(february, onSite: 4, off: 0, home: 4)
         scenario.today = days[10]
-        try setGoal()
+        scenario.setGoal(60)
         let kinds = scenario.attendance(of: .remaining).map(\.kind)
         #expect(kinds.count == 20)
         #expect(kinds.prefix(4).allSatisfy { $0 == "On site" })
@@ -94,7 +86,7 @@ struct AttendanceDayTests {
     {
         let monday = Day(18, 1, 2_027)
         scenario.addAllDay("Trade fair", on: monday...monday, in: Scenario.work)
-        try setGoal()
+        scenario.setGoal(60)
         let day = try #require(
             scenario.attendance(of: .remaining).first { $0.name == "Mon 18 Jan" }
         )

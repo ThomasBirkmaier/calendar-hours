@@ -8,22 +8,6 @@ import HoursCore
 /// It is Wednesday, 14 October 2026, and each role has its calendar. A calendar has its title as
 /// its identifier.
 struct Scenario {
-    /// The calendars as the device holds them.
-    private struct Store: CalendarStore {
-        let access: CalendarAccess
-        let calendars: [DeviceCalendar]
-        let events: [CalendarEvent]
-
-        func events(in interval: DateInterval, clock: DayClock) -> [CalendarEvent] {
-            events.filter { event in
-                switch event.time {
-                case .timed(let time): time.intersects(interval)
-                case .allDay(let days): clock.interval(of: days).intersects(interval)
-                }
-            }
-        }
-    }
-
     static let work = "Office"
     static let vacation = "Vacation"
     static let holidays = "Holidays"
@@ -46,16 +30,20 @@ struct Scenario {
     /// What the app knows after a look at the calendars at this moment.
     var facts: Facts { Facts(reading, at: moment) }
 
-    /// The reading of a look at the calendars, which covers at least the year of today.
-    var reading: Reading {
+    /// The calendars as the device holds them.
+    var store: InventedStore {
         let devices = calendars.map { title in
             DeviceCalendar(id: CalendarID(title), description: Self.description(of: title))
         }
+        return InventedStore(access: access, calendars: devices, events: events)
+    }
+    /// The reading of a look at the calendars, which covers at least the year of today.
+    var reading: Reading {
         let snapshot = Snapshot(
             of: Period(.week, containing: today).daysToRead(today: today),
             clock: clock,
             at: time,
-            in: Store(access: access, calendars: devices, events: events),
+            in: store,
         )
         return Reading(snapshot, settings: settings)
     }

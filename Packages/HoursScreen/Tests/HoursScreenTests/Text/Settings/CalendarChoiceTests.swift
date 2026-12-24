@@ -94,13 +94,18 @@ struct CalendarChoiceTests {
     @Test
     func `the account stands only beside calendars with the same name`() {
         let calendars = [("Private", "Cloud"), ("Private", "Mail"), ("Projects", "Mail")]
-            .map { CalendarDescription(title: $0, account: $1) }
+            .map { name, account in
+                DeviceCalendar(
+                    id: CalendarID("\(name), \(account)"),
+                    description: CalendarDescription(title: name, account: account),
+                )
+            }
         let days = Period(.week, containing: scenario.today).daysToRead(today: scenario.today)
         let snapshot = Snapshot(
             of: days,
             clock: scenario.clock,
             at: scenario.time,
-            in: QuietStore(calendars),
+            in: InventedStore(access: .granted, calendars: calendars, events: []),
         )
         let settings = SettingsDocument()
         let facts = Facts(Reading(snapshot, settings: settings), at: scenario.moment)
