@@ -66,8 +66,9 @@ less than 0.1 ms. So no cache of sums or texts exists that could disagree with t
 
 ## Where the person is
 
-There is one screen. `Place` is an anchor day, one enum for what is open, and the day whose events are
-on show. Week, month and year are the periods around the anchor day, so they always agree.
+There is one screen. `Place` is an anchor day, one enum for what is open, the day whose events are on
+show, and whether the rules lie above it. Week, month and year are the periods around the anchor day,
+so they always agree.
 
 - When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
   A day that is tapped shows its events and moves the anchor only to its week.
@@ -88,6 +89,8 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 
 - A figure and a day carry their `Step`, a choice its `SettingsChange`, and any other words a `Tap`.
   Whoever shows them hands it on and decides nothing.
+- `OpenState` says what is open or still seen while it closes. What nobody has asked for is nil, and
+  a figure knows whether what it is made of is open.
 - Each text has its sentence for VoiceOver beside it, and `SpokenHome` puts the figures in order.
 - `ShownSettings` are what is set or, at the first start, what the app has found in the calendars. The
   reading follows them, so the person sees at once what an answer does. Until “Start” a change is only
@@ -182,8 +185,8 @@ widget once the app has run. Filled and outlined carry the meaning, because the 
 ## Accessibility
 
 Every figure is a real button with the full sentence as its label. The strip is one adjustable
-element whose value is the week with its figures, and `accessibilityChildren` names its parts. One
-list, `Breakdown`, holds the days behind a figure: for large text, VoiceOver, month and year.
+element whose value is the period that it goes to. What it frames of a month or a year stands in lists
+as well, `PeriodPart` and `AttendanceDay`: for large text and for VoiceOver.
 
 ## Tests and evidence
 

@@ -14,10 +14,8 @@ struct HomePageTests {
     /// Returns a word for a page that the person has opened.
     private func name(of page: OpenedPage?) -> String? {
         switch page {
-        case .breakdown(.days): "days"
-        case .breakdown(.parts): "parts"
-        case .breakdown(.attendance): "attendance"
-        case .breakdown(.calendar): "calendar"
+        case .attendance: "attendance"
+        case .calendar: "calendar"
         case .settings(let page): page.question.map(name) ?? "settings"
         case nil: nil
         }
@@ -34,9 +32,9 @@ struct HomePageTests {
 
     @Test(
         arguments: [
-            (.hours(.week), "days"), (.hours(.month), "parts"), (.hours(.year), "parts"),
+            (.hours(.week), nil), (.hours(.month), nil), (.others(.week), nil),
             (.attendance(.week), "attendance"), (.remaining, "attendance"),
-            (.others(.week), nil), (.other(training, .week), "calendar"),
+            (.other(training, .week), "calendar"),
             (.settings(nil), "settings"), (.settings(.calendars(.work)), "calendars"),
             (.settings(.titles(.commute)), "titles"), (.settings(.targets), "targets"),
             (.settings(.goal), "goal"),
@@ -53,7 +51,10 @@ struct HomePageTests {
     func `a day stands above what is open, until something else is tapped`() {
         let steps = [Step.tap(.hours(.week)), .day(scenario.today)]
         let page = scenario.home(after: steps).figures
-        #expect(page?.shownDay?.name == "Wednesday, 14 October" && name(of: page?.opened) == "days")
+        #expect(page?.shownDay?.name == "Wednesday, 14 October")
+        #expect(page?.week.hours.isOpen == true)
+        let days = page?.week.days.content?.map(\.isOpen)
+        #expect(days == [false, false, true, false, false])
         #expect(scenario.home(after: steps + [.tap(.remaining)]).figures?.shownDay == nil)
     }
 
@@ -81,6 +82,20 @@ struct HomePageTests {
         #expect(today.isAhead == isAhead)
         #expect(today.button.text == "Today" && today.button.spoken == "Go to today")
         #expect(scenario.home(after: [.move(weeks), today.button.step]) == start)
+    }
+
+    @Test(arguments: [(18, 19, "Week 42", true), (19, 18, "Week 43", false)])
+    mutating func `today is the day of the moment, also before the screen knows it`(
+        shown: Int,
+        now: Int,
+        title: String,
+        isAhead: Bool,
+    ) throws {
+        let screen = Screen.on(Day(shown, 10, 2_026))
+        scenario.today = Day(now, 10, 2_026)
+        let page = try #require(scenario.home(on: screen, at: start).figures)
+        #expect(page.week.name.title == title && page.today?.isAhead == isAhead)
+        #expect(page.strip.value == page.week.name.spoken)
     }
 
     @Test

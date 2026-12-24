@@ -73,10 +73,4 @@ struct OtherCalendarPageTests {
         let page = scenario.other("Training", in: .week)
         #expect(page?.name == .nothing && page?.noEvents == "No events")
     }
-
-    @Test
-    func `nothing else has a breakdown`() {
-        let others: [Place.Open] = [.others(.week), .settings(nil)]
-        #expect(others.allSatisfy { scenario.breakdown(of: $0) == nil })
-    }
 }

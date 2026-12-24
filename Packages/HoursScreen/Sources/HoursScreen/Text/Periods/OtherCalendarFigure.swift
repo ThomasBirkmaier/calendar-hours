@@ -10,11 +10,14 @@ public struct OtherCalendarFigure: Hashable, Sendable {
     public let spoken: String
     /// What a tap does.
     public let step: Step
+    /// Whether the events of the calendar are open.
+    public let isOpen: Bool
 
-    /// Creates the hours of a calendar in a period with a name.
+    /// Creates the hours of a calendar in a period with a name, beside what is open.
     init(
         _ calendar: DeviceCalendar,
         in periodName: PeriodName,
+        beside open: Place.Open?,
         _ report: Slot<ReportText>,
         _ formats: Formats,
     ) {
@@ -28,6 +31,8 @@ public struct OtherCalendarFigure: Hashable, Sendable {
             Wording.joined([name, periodName.spoken]),
             [statement],
         )
-        step = .tap(.other(calendar.id, periodName.period.unit))
+        let target = Place.Open.other(calendar.id, periodName.period.unit)
+        step = .tap(target)
+        isOpen = open == target
     }
 }

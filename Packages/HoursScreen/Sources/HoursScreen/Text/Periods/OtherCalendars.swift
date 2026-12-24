@@ -30,12 +30,12 @@ public struct OtherCalendars: Hashable, Sendable {
         // A calendar whose events are open stays, also in a year without any of them.
         let opened = calendars.filter { open == .other($0.id, unit) && !named.contains($0) }
         let figures = (named + opened)
-            .map { OtherCalendarFigure($0, in: periodName, report, formats) }
+            .map { OtherCalendarFigure($0, in: periodName, beside: open, report, formats) }
         guard !figures.isEmpty else { return nil }
         name = periodName
         all = figures
         lines = (1...figures.count).reversed()
-            .map { Line(of: $0, among: figures, open: open, unit, formats) }
+            .map { Line(of: $0, among: figures, unit, formats) }
         closing =
             open == .others(unit)
             ? TapText(

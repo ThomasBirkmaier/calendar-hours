@@ -37,6 +37,8 @@ extension Month {
 extension Weekday {
     /// The name, such as “Monday”.
     var name: String { Wording.Dates.weekdays[rawValue] }
+    /// The first letter of the name, such as “M”.
+    var letter: String { String(name.prefix(1)) }
     /// The name in three letters, such as “Mon”.
     var shortName: String { Wording.Dates.short(name) }
 }

@@ -81,8 +81,11 @@ struct OtherCalendarsLineTests {
 
     @Test
     func `an open calendar that fits keeps its place`() {
-        #expect(line(of: 2, after: week("Choir")) == line(of: 2))
-        #expect(scenario.others(after: week("Errands"))?.lines.first == line(of: 5))
+        let names = line(of: 2, after: week("Choir"))?.figures.map(\.name)
+        #expect(names == ["Garden", "Choir"])
+        let all = scenario.others(after: week("Errands"))?.lines.first
+        #expect(all?.figures.map(\.name) == line(of: 5)?.figures.map(\.name))
+        #expect(all?.figures.map(\.isOpen) == [false, false, false, false, true])
     }
 
     @Test

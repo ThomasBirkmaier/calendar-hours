@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -16,7 +17,7 @@ struct WeekPageTests {
         let week = scenario.week()
         #expect(week.name.title == "This week" && week.name.dates == "12 – 18 Oct")
         #expect(week.hours.actual == .known("37.5") && week.hours.behindActual == "/ 36")
-        #expect(week.difference.content?.text == "+1.5")
+        #expect(week.difference == .nothing)
         #expect(week.rateTitle == "On site")
         #expect(week.rate.percent == .known("60\u{202F}%") && week.rate.part == 0.6)
         #expect(!week.isEmpty && week.note == nil)
@@ -30,6 +31,21 @@ struct WeekPageTests {
     }
 
     @Test
+    func `the difference stands there from the first pull at the week until it has closed`() {
+        var screen = Screen.on(scenario.today)
+        let difference = { (screen: Screen, time: Date) in
+            scenario.home(on: screen, at: time).figures?.week.difference.content?.text
+        }
+        screen.drag(.begins(.down), at: start)
+        #expect(difference(screen, start) == nil)
+        screen.drag(.moves(20), at: start)
+        #expect(difference(screen, start) == "+1.5" && screen.place.open == nil)
+        screen.drag(.ends(speed: 0), at: start)
+        #expect(difference(screen, start) == "+1.5")
+        #expect(difference(screen, screen.restsFrom) == nil)
+    }
+
+    @Test
     func `a tap opens what the figures are made of`() {
         let week = scenario.week()
         #expect(week.hours.step == .tap(.hours(.week)))
@@ -38,7 +54,8 @@ struct WeekPageTests {
 
     @Test
     func `before the first reading the week has only its name`() {
-        let week = WeekPage(of: scenario.today, Facts(nil, at: scenario.moment), .british)
+        let unread = Facts(nil, at: scenario.moment)
+        let week = WeekPage(of: scenario.today, scenario.state(.hours(.week)), unread, .british)
         #expect(week.name.title == "This week")
         #expect(week.hours.actual == .waiting && week.hours.target == .waiting)
         #expect(week.hours.behindActual == nil)
@@ -52,7 +69,7 @@ struct WeekPageTests {
     func `without a target the hours have their unit`() {
         var scenario = scenario
         scenario.settings = Scenario().settings
-        let week = scenario.week()
+        let week = scenario.week(beside: .hours(.week))
         #expect(week.hours.target == .nothing && week.difference == .nothing)
         #expect(week.hours.behindActual == "h")
         #expect(week.hours.spoken == "This week, 12 to 18 October: actual 37.5 hours")

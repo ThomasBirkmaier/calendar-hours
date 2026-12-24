@@ -23,6 +23,13 @@ public struct Formats: Sendable {
         ReportText(summary, format: hours)
     }
 
+    /// Returns the hours of a part of a month or a year.
+    ///
+    /// The months of a year stand side by side in whole hours.
+    func hours(ofPartOf period: Period, _ duration: Duration) -> String {
+        period.unit == .year ? hours.wholeHours(duration) : hours.hours(duration)
+    }
+
     /// Returns hours that are shown as a text as VoiceOver speaks them, such as “37.5 hours” or
     /// “1 hour”.
     func spoken(hours text: String) -> String {

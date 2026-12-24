@@ -12,6 +12,8 @@ public struct HoursFigure: Hashable, Sendable {
     public let spoken: String
     /// What a tap does.
     public let step: Step
+    /// Whether what the hours are made of is open.
+    public let isOpen: Bool
 
     /// What stands behind the actual hours, or nil when they are absent: the target hours, such as
     /// “/ 36”, or where there are none the unit.
@@ -24,10 +26,17 @@ public struct HoursFigure: Hashable, Sendable {
     ///
     /// - Parameters:
     ///   - name: The name of the period.
+    ///   - state: What is open.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers.
     ///   - statement: What VoiceOver says behind the hours, or nil.
-    init(of name: PeriodName, _ facts: Facts, _ formats: Formats, saying statement: String?) {
+    init(
+        of name: PeriodName,
+        _ state: OpenState,
+        _ facts: Facts,
+        _ formats: Formats,
+        saying statement: String?,
+    ) {
         let report = facts.summary(of: name.period).map(formats.report)
         actual = report.flatMap { Slot($0.actual, withheldBy: facts.cause?.ofActualHours) }
         target = report.flatMap { Slot($0.target, withheldBy: facts.cause) }
@@ -38,5 +47,6 @@ public struct HoursFigure: Hashable, Sendable {
         ]
         spoken = Wording.sentence(name.spoken, statements)
         step = .tap(.hours(name.period.unit))
+        isOpen = state.open == .hours(name.period.unit)
     }
 }

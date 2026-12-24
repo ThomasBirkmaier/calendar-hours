@@ -1,9 +1,7 @@
 import HoursCore
 
-/// A day of the opened week.
+/// A day of the week with its hours, as the opened week shows it.
 public struct DayRow: Hashable, Sendable {
-    /// The letter in the block of the day as long as the week is closed, such as “M”.
-    public let letter: String
     /// The weekday, such as “Mon”.
     public let weekday: String
     /// The number of the day in its month, such as “12”.
@@ -22,12 +20,18 @@ public struct DayRow: Hashable, Sendable {
     public let spoken: String
     /// What a tap does.
     public let step: Step
+    /// Whether the events of the day are on show.
+    public let isOpen: Bool
 
-    private init(_ record: DayRecord, _ facts: Facts, _ formats: Formats) {
+    private init(
+        _ record: DayRecord,
+        _ state: OpenState,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
         let day = DayText(record, facts)
         let worked = record.actual == .zero ? nil : formats.hours.hoursOfDay(record.actual)
         weekday = record.day.weekday.shortName
-        letter = String(weekday.prefix(1))
         number = formats.dates.number(record.day.numberInMonth)
         isToday = record.day == facts.moment.today
         hours = Slot(worked, withheldBy: nil)
@@ -45,15 +49,21 @@ public struct DayRow: Hashable, Sendable {
             statements + events,
         )
         step = .day(record.day)
+        isOpen = record.day == state.shownDay
     }
 
     /// Returns the rows of a week: Monday to Friday, and a day at the weekend when it holds an
     /// event.
-    static func all(in week: Period, _ facts: Facts, _ formats: Formats) -> Slot<[Self]> {
+    static func all(
+        in week: Period,
+        _ state: OpenState,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) -> Slot<[Self]> {
         facts.records(of: week.days)
             .map { records in
                 records.filter { $0.day.weekday.isWorkingDay || !$0.events.isEmpty }
-                    .map { Self($0, facts, formats) }
+                    .map { Self($0, state, facts, formats) }
             }
     }
 }

@@ -5,6 +5,7 @@ import Testing
 
 struct PeriodPartListTests {
     private var scenario = Scenario()
+    private let training = CalendarID("Training")
 
     @Test
     func `the parts of a month are all weeks with one of its days`() {
@@ -55,13 +56,15 @@ struct PeriodPartListTests {
         #expect(scenario.parts(of: .hours(.year))[9].value == .known("8"))
         scenario.removeCalendar(Scenario.work)
         let cause = try #require(scenario.facts.cause?.ofActualHours)
-        #expect(scenario.breakdown(of: .hours(.month)) == .parts(.withheld(cause)))
+        #expect(scenario.strip(beside: .hours(.month)) == .withheld(cause))
     }
 
     @Test
     func `the parts of a period that has not been read are on their way`() {
         let later = Day(1, 1, 2_050)
-        #expect(scenario.breakdown(of: .hours(.month), at: later) == .parts(.waiting))
-        #expect(scenario.breakdown(of: .hours(.year), at: later) == .parts(.waiting))
+        let opened: [Place.Open] = [
+            .hours(.month), .hours(.year), .attendance(.year), .other(training, .month),
+        ]
+        #expect(opened.allSatisfy { scenario.strip(beside: $0, at: later) == .waiting })
     }
 }

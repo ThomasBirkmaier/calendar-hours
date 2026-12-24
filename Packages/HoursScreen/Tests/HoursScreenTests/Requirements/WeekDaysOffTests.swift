@@ -16,7 +16,7 @@ struct WeekDaysOffTests {
     }
 
     private func reasons(of day: Day) -> [WeekPage.DaysOff] {
-        if case .daysOff(let days) = scenario.week(of: day).note { days } else { [] }
+        scenario.week(of: day).daysOff
     }
 
     @Test

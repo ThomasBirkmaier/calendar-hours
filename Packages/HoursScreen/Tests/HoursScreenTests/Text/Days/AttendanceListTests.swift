@@ -32,23 +32,17 @@ struct AttendanceListTests {
     @Test
     func `the days of the goal are those of the rate of the month`() {
         for day in [scenario.today, Day(1, 9, 2_026)] {
-            let days = scenario.breakdown(of: .remaining, at: day)
-            #expect(days == scenario.breakdown(of: .attendance(.month), at: day))
+            let days = scenario.opened(.remaining, at: day)
+            #expect(days == scenario.opened(.attendance(.month), at: day))
             #expect(!scenario.attendance(of: .remaining, at: day).isEmpty)
         }
     }
 
     @Test
-    func `a year has the rates of its months as well`() {
-        let months = scenario.rates(of: .year).content ?? []
-        #expect(
-            months.map(\.value.text) == Array(repeating: "–", count: 8) + ["64", "71", "–", "–"]
-        )
-        #expect(months[8].spoken == "September: 64 percent on site")
-        #expect(months[11].spoken == "December: no days yet")
-        #expect(months[7].spoken == "August: no recorded days")
-        #expect(months[8].step == .visit(week: Weeks.number(of: Day(3, 9, 2_026))))
-        #expect([.week, .month].allSatisfy { scenario.rates(of: $0) == .nothing })
+    func `the rows of the days have the letters of their weekdays`() {
+        let page = scenario.attendancePage(of: .attendance(.year))
+        #expect(page?.letters == ["M", "T", "W", "T", "F"])
+        #expect(page?.days.content?.prefix(3).map(\.number) == ["1", "2", "5"])
     }
 
     @Test
@@ -56,12 +50,12 @@ struct AttendanceListTests {
         scenario.removeCalendar(Scenario.vacation)
         let cause = try #require(scenario.facts.cause)
         let page = scenario.attendancePage(of: .attendance(.year))
-        #expect(page?.days == .withheld(cause) && page?.months == .withheld(cause))
+        #expect(page?.days == .withheld(cause))
     }
 
     @Test
     func `the days of a year that has not been read are on their way`() {
         let page = scenario.attendancePage(of: .attendance(.year), at: Day(1, 1, 2_050))
-        #expect(page?.days == .waiting && page?.months == .waiting)
+        #expect(page?.days == .waiting)
     }
 }

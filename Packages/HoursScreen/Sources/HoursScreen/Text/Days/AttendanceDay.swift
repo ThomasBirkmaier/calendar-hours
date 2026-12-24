@@ -4,6 +4,8 @@ import HoursCore
 public struct AttendanceDay: Hashable, Sendable {
     /// The date, such as “Mon 12 Oct”.
     public let name: String
+    /// The number of the day in its month, such as “12”.
+    public let number: String
     /// Whether it is today.
     public let isToday: Bool
     /// What the day is: “On site”, “Home”, “Off”, “Nothing planned” or “Not recorded”.
@@ -25,6 +27,7 @@ public struct AttendanceDay: Hashable, Sendable {
         let day = DayText(record, facts)
         guard let dayKind = day.kind else { return nil }
         name = formats.dates.dateWithWeekday(record.day)
+        number = formats.dates.number(record.day.numberInMonth)
         isToday = record.day == facts.moment.today
         kind = dayKind.name
         // A day off with a commute counts as a day on site and nothing else.

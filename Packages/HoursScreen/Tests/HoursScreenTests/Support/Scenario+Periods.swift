@@ -4,9 +4,15 @@ import HoursCore
 @testable import HoursScreen
 
 extension Scenario {
-    /// Returns what the home screen says about a month or a year, by default about that of today.
-    func row(_ unit: Period.Unit, of day: Day? = nil, _ formats: Formats = .british) -> PeriodRow {
-        PeriodRow(of: Period(unit, containing: day ?? today), facts, formats)
+    /// Returns what the home screen says about a month or a year, by default about that of today
+    /// and with nothing open.
+    func row(
+        _ unit: Period.Unit,
+        of day: Day? = nil,
+        _ formats: Formats = .british,
+        beside open: Place.Open? = nil,
+    ) -> PeriodRow {
+        PeriodRow(of: Period(unit, containing: day ?? today), state(open), facts, formats)
     }
 
     /// Adds a work event that lasts a number of minutes on each of some days.

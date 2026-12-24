@@ -46,7 +46,7 @@ struct HoursLineTests {
         scenario.addAllDay("Hiking", on: scenario.today.month.days)
         #expect(line == HoursLine(filled: 0, target: nil))
         #expect(scenario.row(.month).hours.behindActual == "/ 0")
-        #expect(scenario.row(.month).upToToday?.place == 0)
+        #expect(scenario.row(.month).upToToday == nil)
         scenario.addWork(lasting: at(1), on: [scenario.today])
         #expect(line == HoursLine(filled: end, target: nil))
     }

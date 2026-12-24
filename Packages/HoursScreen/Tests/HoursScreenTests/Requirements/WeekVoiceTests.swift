@@ -8,7 +8,7 @@ struct WeekVoiceTests {
     private var scenario = Scenario()
     private let monday = Day(11, 1, 2_027)
 
-    private var week: WeekPage { scenario.week(of: monday) }
+    private var week: WeekPage { scenario.week(of: monday, beside: .hours(.week)) }
 
     init() throws {
         scenario.today = Day(20, 1, 2_027)

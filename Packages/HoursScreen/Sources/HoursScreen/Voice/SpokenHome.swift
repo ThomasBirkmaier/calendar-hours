@@ -12,44 +12,35 @@ public struct SpokenHome: Hashable, Sendable {
     public init(_ page: HomePage) {
         elements =
             switch page {
-            case .noAccess(let cause): Self.elements(of: cause)
+            case .noAccess(let page):
+                page.notices.flatMap(Self.elements) + Self.elements(of: page.cause)
             case .figures(let figures): Self.elements(of: figures)
             }
     }
 
     /// Returns the elements from the top to the bottom of the screen.
+    ///
+    /// What is open follows the figure that it belongs to.
     private static func elements(of page: HomeFigures) -> [Element] {
-        let open: Breakdown? = if case .breakdown(let open) = page.opened { open } else { nil }
-        let above = [
-            page.notices.flatMap(elements), elements(of: page.week, beside: open),
-            elements(of: page.month, beside: open), elements(of: page.year, beside: open),
+        let figures = [
+            page.notices.flatMap(elements), elements(of: page.week),
+            page.shownDay.map(elements) ?? [], elements(of: page.month), elements(of: page.year),
+            page.others.map { elements(of: $0, page.opened) } ?? [],
         ]
-        let below = [
-            open.map(elements), page.shownDay.map(elements), page.others.map(elements),
-            [page.today?.button, page.rules, page.settings].compactMap(\.self).map(Element.init),
-        ]
-        return (above + below.compactMap(\.self)).flatMap(\.self)
+        return figures.flatMap(\.self) + days(behind: page.opened)
+            + (page.parts?.content ?? []).map(Element.init) + buttons(of: page)
     }
 
-    /// Returns the elements of the week.
-    private static func elements(of week: WeekPage, beside open: Breakdown?) -> [Element] {
-        let isOpen = if case .days = open { true } else { false }
-        let figures = [
-            Element(week.hours),
-            isOpen ? week.difference.content.map { Element($0.spoken) } : nil,
-            Element(week.rate), Element(week.split, beside: open),
-        ]
-        // Opened days say themselves why they are off.
-        if isOpen, case .daysOff = week.note { return figures.compactMap(\.self) }
-        return figures.compactMap(\.self) + (week.note.map(elements) ?? [])
+    /// Returns the days behind an open attendance rate.
+    private static func days(behind opened: OpenedPage?) -> [Element] {
+        guard case .attendance(let page) = opened else { return [] }
+        return (page.days.content ?? []).map(Element.init)
     }
 
-    /// Returns the elements of the month or the year.
-    private static func elements(of row: PeriodRow, beside open: Breakdown?) -> [Element] {
-        let figures = [
-            Element(row.hours), Element(row.rate), Element(row.split, beside: open),
-            row.remaining.map { Element($0.spoken, $0.step) },
-        ]
-        return figures.compactMap(\.self)
+    /// Returns the buttons at the end.
+    private static func buttons(of page: HomeFigures) -> [Element] {
+        let rules = Element(page.rules.spoken, .rules, isOpen: page.shownRules != nil)
+        return [page.today?.button].compactMap(\.self).map(Element.init)
+            + [rules, Element(page.settings)]
     }
 }

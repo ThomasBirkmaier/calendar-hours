@@ -9,6 +9,13 @@ let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
 let frame = 1.0 / 120
 
 extension Screen {
+    /// The strip as VoiceOver offers it, before the first reading.
+    var strip: StripValue {
+        let clock = DayClock(timeZone: .current)
+        let moment = Moment(at: clock.start(of: today), clock: clock, access: .granted)
+        return StripValue(place, Facts(nil, at: moment), .british)
+    }
+
     /// Creates a screen of a large iPhone on a day, by default Wednesday, 14 October 2026.
     static func on(_ today: Day = Day(14, 10, 2_026)) -> Self {
         Self(today: today, room: Room(size: Size(width: 440, height: 860)))

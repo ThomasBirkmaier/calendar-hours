@@ -4,7 +4,7 @@ import HoursCore
 /// What the home screen says.
 public enum HomePage: Hashable, Sendable {
     /// Without calendar access, nothing stands there but why and the way to it.
-    case noAccess(CauseText)
+    case noAccess(NoAccessPage)
     /// With calendar access, everything stands there, each figure or the reason why it is absent.
     case figures(HomeFigures)
 
@@ -26,7 +26,7 @@ public enum HomePage: Hashable, Sendable {
     ) {
         self =
             if let missingAccess = facts.moment.missingAccess {
-                .noAccess(CauseText(missingAccess))
+                .noAccess(NoAccessPage(missingAccess, settings, facts))
             } else {
                 .figures(HomeFigures(screen, at: time, settings, facts, formats))
             }

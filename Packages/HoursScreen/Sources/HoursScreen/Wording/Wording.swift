@@ -19,6 +19,9 @@ enum Wording {
         words.compactMap(\.self).joined(separator: ", ")
     }
 
+    /// Returns how many more there are than those that are named, such as “+3”.
+    static func more(_ number: String) -> String { "+\(number)" }
+
     /// Returns names as a list, such as “Office”, “Office and Vacation” or
     /// “Office, Vacation and Holidays”.
     static func list(_ names: [String]) -> String {

@@ -15,10 +15,9 @@ public struct StripValue: Hashable, Sendable {
     /// Goes one week, one month or one year back.
     public var previous: Step { .move(-1) }
 
-    /// Creates the value for the state of the screen.
-    init(_ screen: Screen, _ formats: Formats) {
-        let period = screen.place.period(screen.place.unit)
-        name = Wording.Voice.strip(period.unit)
-        value = PeriodName(period, today: screen.today, format: formats.dates).spoken
+    /// Creates the value for the place where the person is or goes to.
+    init(_ place: Place, _ facts: Facts, _ formats: Formats) {
+        name = Wording.Voice.strip(place.unit)
+        value = facts.name(of: place.period(place.unit), formats).spoken
     }
 }

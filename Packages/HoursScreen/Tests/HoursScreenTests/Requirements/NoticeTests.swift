@@ -65,7 +65,7 @@ struct NoticeTests {
     @Test
     func `before the first reading only the settings speak`() {
         let facts = Facts(nil, at: scenario.moment)
-        #expect(Notice.all(scenario.shown, isInSettings: false, facts).isEmpty)
+        #expect(Notice.all(scenario.shown, .nothing, facts).isEmpty)
     }
 
     @Test

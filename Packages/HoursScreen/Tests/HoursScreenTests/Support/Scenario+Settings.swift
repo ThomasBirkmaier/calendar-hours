@@ -38,7 +38,7 @@ extension Scenario {
     func targetHours(of month: Month) -> Slot<String> {
         let period = Period(.month, containing: month.first)
         let name = facts.name(of: period, .british)
-        return HoursFigure(of: name, facts, .british, saying: nil).target
+        return HoursFigure(of: name, .nothing, facts, .british, saying: nil).target
     }
 
     /// Does what a tap does.

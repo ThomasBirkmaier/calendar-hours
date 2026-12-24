@@ -12,6 +12,12 @@ struct WeekHoursTests {
     private var days: ClosedRange<Day> { monday...monday.advanced(by: 4) }
     private var week: WeekPage { scenario.week(of: monday) }
 
+    /// The page of the week on the home screen, once the person has opened its hours.
+    private var openWeek: WeekPage? {
+        let steps = [Step.visit(week: Weeks.number(of: monday)), .tap(.hours(.week))]
+        return scenario.home(after: steps).figures?.week
+    }
+
     init() {
         scenario.today = Day(13, 1, 2_027)
     }
@@ -92,28 +98,32 @@ struct WeekHoursTests {
     ) throws {
         try scenario.setTarget(40, from: january2027)
         addWork(hours)
-        #expect(week.difference.content?.text == difference)
+        #expect(openWeek?.difference.content?.text == difference)
     }
 
     @Test
     mutating func `[SR-b572f767c010/AK-gj0m] additional hours have a plus`() throws {
         try scenario.setTarget(40, from: january2027)
         addWork(41, 30)
-        #expect(week.difference.content?.text == "+1.5")
+        #expect(openWeek?.difference.content?.text == "+1.5")
     }
 
     @Test
     mutating func `[SR-b572f767c010/AK-hgcx] without a target there is no difference`() {
         addWork(38)
-        #expect(week.difference == .nothing)
+        #expect(openWeek?.difference == .nothing)
     }
 
     @Test
     mutating func `[SR-b572f767c010/AK-c6c2] the difference fits the hours beside it`() throws {
         try scenario.setTarget(40, from: january2027)
         addWork(22, 15)
-        #expect(week.hours.actual == .known("22.3"))
-        #expect(week.difference.content?.text == "−17.7")
+        #expect(openWeek?.hours.actual == .known("22.3"))
+        #expect(openWeek?.difference.content?.text == "−17.7")
+        #expect(
+            openWeek?.difference.content?.spoken
+                == "This week, 11 to 17 January: 17.7 hours under the target"
+        )
     }
 
     @Test
@@ -121,7 +131,8 @@ struct WeekHoursTests {
         try scenario.setTarget(40, 6, from: january2027)
         scenario.addAllDay("Hiking", on: scenario.today...scenario.today)
         addWork(32, 2)
-        #expect(week.hours.actual == .known("32") && week.hours.target == .known("32.1"))
-        #expect(week.difference.content?.text == "−0.1")
+        let hours = openWeek?.hours
+        #expect(hours?.actual == .known("32") && hours?.target == .known("32.1"))
+        #expect(openWeek?.difference.content?.text == "−0.1")
     }
 }

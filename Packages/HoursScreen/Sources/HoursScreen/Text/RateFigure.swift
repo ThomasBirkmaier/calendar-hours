@@ -10,15 +10,24 @@ public struct RateFigure: Hashable, Sendable {
     public let spoken: String
     /// What a tap does.
     public let step: Step
+    /// Whether the days behind the rate are open.
+    public let isOpen: Bool
 
     /// Creates the attendance rate of a period.
     ///
     /// - Parameters:
     ///   - name: The name of the period.
+    ///   - state: What is open.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers.
     ///   - statement: What VoiceOver says behind the rate, or nil.
-    init(of name: PeriodName, _ facts: Facts, _ formats: Formats, saying statement: String?) {
+    init(
+        of name: PeriodName,
+        _ state: OpenState,
+        _ facts: Facts,
+        _ formats: Formats,
+        saying statement: String?,
+    ) {
         let summary = facts.summary(of: name.period)
         let number = summary.map(formats.report)
             .flatMap { Slot($0.attendance, withheldBy: facts.cause) }
@@ -30,6 +39,7 @@ public struct RateFigure: Hashable, Sendable {
         )
         spoken = Wording.sentence(name.spoken, [rate, statement])
         step = .tap(.attendance(name.period.unit))
+        isOpen = state.open == .attendance(name.period.unit)
     }
 
     /// Returns a rate as a part of 1.

@@ -8,9 +8,7 @@ struct WeekNoteTests {
     private var scenario = Scenario()
     private let monday = Day(12, 10, 2_026)
 
-    private var daysOff: [WeekPage.DaysOff] {
-        if case .daysOff(let days) = scenario.week().note { days } else { [] }
-    }
+    private var daysOff: [WeekPage.DaysOff] { scenario.week().daysOff }
 
     private func days(_ days: ClosedRange<Int>) -> ClosedRange<Day> {
         monday.advanced(by: days.lowerBound)...monday.advanced(by: days.upperBound)
@@ -49,11 +47,41 @@ struct WeekNoteTests {
     }
 
     @Test
-    mutating func `a cause goes before the days off`() {
+    mutating func `where the reasons do not all fit the others are counted`() throws {
+        scenario.addAllDay("Hiking", on: days(0...0))
+        scenario.addAllDay("Moving", on: days(1...1))
+        scenario.addAllDay("Fishing", on: days(3...4))
+        guard case .daysOff(let lines) = scenario.week().note else { throw CancellationError() }
+        #expect(lines.map(\.daysOff.count) == [3, 2, 1])
+        #expect(lines.last?.daysOff.first?.reason.title == "Hiking")
+        #expect(lines.map(\.rest?.text) == [nil, "+1", "+2"])
+        let words = ["1 more reason for days off", "2 more reasons for days off"]
+        #expect(lines.compactMap(\.rest?.spoken) == words)
+        #expect(lines.last?.rest?.step == .tap(.hours(.week)))
+    }
+
+    @Test
+    mutating func `the settings have no room for a note`() {
+        #expect(scenario.week().note != nil && scenario.week(beside: .settings(nil)).note == nil)
+        scenario.removeCalendar(Scenario.holidays)
+        #expect(scenario.week(beside: .settings(.goal)).note == nil)
+    }
+
+    @Test
+    mutating func `the days of an opened week say themselves why they are off or empty`() {
+        #expect(scenario.week(beside: .hours(.month)).note == .empty("Nothing recorded"))
+        #expect(scenario.week(beside: .hours(.week)).note == nil)
+        scenario.addAllDay("Hiking", on: days(0...1))
+        #expect(scenario.week(beside: .attendance(.week)).daysOff.count == 1)
+        #expect(scenario.week(beside: .hours(.week)).note == nil)
+    }
+
+    @Test(arguments: [nil, .hours(.week)] as [Place.Open?])
+    mutating func `a cause goes before the days off`(open: Place.Open?) {
         scenario.addAllDay("Hiking", on: days(0...1))
         scenario.removeCalendar(Scenario.holidays)
         let cause = scenario.facts.cause.map(CauseText.init)
         #expect(cause?.title == "Calendar missing: Holidays")
-        #expect(scenario.week().note == cause.map(WeekPage.Note.cause))
+        #expect(scenario.week(beside: open).note == cause.map(WeekPage.Note.cause))
     }
 }

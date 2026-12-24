@@ -30,16 +30,16 @@ public enum Notice: Hashable, Sendable {
     ///
     /// - Parameters:
     ///   - settings: What is set.
-    ///   - isInSettings: Whether the settings are open, which ask for the holidays themselves.
+    ///   - state: What is open. The settings ask for the holidays themselves.
     ///   - facts: What is known.
     /// - Returns: The notices that apply, the most urgent one first.
     static func all(
         _ settings: ShownSettings,
-        isInSettings: Bool,
+        _ state: OpenState,
         _ facts: Facts,
     ) -> [Self] {
         let rules = facts.rules(by: settings.document).content
-        let asksForHolidays = !isInSettings && rules?.needsHolidays == true
+        let asksForHolidays = !state.isInSettings && rules?.needsHolidays == true
         return [
             settings.isStored ? nil : .notStored,
             settings.document.hasUnreadableChoice ? .updateNeeded : nil,

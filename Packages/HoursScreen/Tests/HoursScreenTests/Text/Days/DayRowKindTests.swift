@@ -13,7 +13,6 @@ struct DayRowKindTests {
         scenario.addOrdinaryDays(monday...monday.advanced(by: 4))
         let rows = scenario.days()
         #expect(rows.map(\.kind) == ["Home", "On site", "On site", "On site", "Home"])
-        #expect(rows.map(\.letter) == ["M", "T", "W", "T", "F"])
         #expect(rows.map(\.isToday) == [false, false, true, false, false])
         #expect(rows.allSatisfy { $0.hours != .nothing && $0.noEvents == nil })
     }
@@ -62,7 +61,7 @@ struct DayRowKindTests {
     mutating func `without the work calendar no day is said to be empty`() throws {
         scenario.removeCalendar(Scenario.work)
         let cause = try #require(scenario.facts.cause)
-        #expect(scenario.breakdown(of: .hours(.week)) == .days(.withheld(cause)))
+        #expect(scenario.week().days == .withheld(cause))
         let page = scenario.page(of: monday)
         #expect(page.name == "Monday, 12 October" && page.events == .withheld(cause))
         #expect(page.noEvents == nil && page.dayOff == nil)
@@ -71,7 +70,7 @@ struct DayRowKindTests {
     @Test
     func `the days of a week that has not been read are on their way`() {
         let later = monday.advanced(by: 5_000)
-        #expect(scenario.breakdown(of: .hours(.week), at: later) == .days(.waiting))
+        #expect(scenario.week(of: later).days == .waiting)
         #expect(scenario.page(of: later).events == .waiting)
     }
 

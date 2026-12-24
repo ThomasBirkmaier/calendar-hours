@@ -4,35 +4,38 @@ import HoursCore
 @testable import HoursScreen
 
 extension Scenario {
-    /// Returns what is behind an open figure of the week, month or year of a day, by default of
-    /// today.
-    func breakdown(of open: Place.Open, at day: Day? = nil) -> Breakdown? {
-        Breakdown(of: open, at: day ?? today, facts, .british)
+    /// Returns the state of the screen once something has been opened and everything rests.
+    func state(_ open: Place.Open?) -> OpenState {
+        var screen = Screen.on(today)
+        if let open { screen.take(.tap(open), at: start) }
+        return OpenState(of: screen, at: screen.restsFrom, facts)
     }
 
-    /// Returns the days of the opened week of a day, by default of this week.
+    /// Returns what the person has opened for the period of a day, by default of today.
+    func opened(_ open: Place.Open, at day: Day? = nil) -> OpenedPage? {
+        OpenedPage(open, at: day ?? today, shown, facts, .british)
+    }
+
+    /// Returns the days of the week of a day, by default of this week.
     func days(of day: Day? = nil) -> [DayRow] {
-        if case .days(let days) = breakdown(of: .hours(.week), at: day) {
-            days.content ?? []
-        } else {
-            []
-        }
+        week(of: day).days.content ?? []
     }
 
-    /// Returns the weeks or months behind an open figure of the month or year of a day, by default
-    /// of today.
+    /// Returns what the strip shows of the month or year of a day beside what is open, by default
+    /// of today, or nil when it shows no parts.
+    func strip(beside open: Place.Open?, at day: Day? = nil) -> Slot<[PeriodPart]>? {
+        PeriodPart.all(beside: open, at: day ?? today, facts, .british)
+    }
+
+    /// Returns the weeks or months on this strip.
     func parts(of open: Place.Open, at day: Day? = nil) -> [PeriodPart] {
-        if case .parts(let parts) = breakdown(of: open, at: day) {
-            parts.content ?? []
-        } else {
-            []
-        }
+        strip(beside: open, at: day)?.content ?? []
     }
 
     /// Returns what is behind an open attendance rate or behind the remaining on-site days, by
     /// default at today.
     func attendancePage(of open: Place.Open, at day: Day? = nil) -> AttendancePage? {
-        if case .attendance(let page) = breakdown(of: open, at: day) { page } else { nil }
+        if case .attendance(let page) = opened(open, at: day) { page } else { nil }
     }
 
     /// Returns the days on this page.
@@ -40,17 +43,11 @@ extension Scenario {
         attendancePage(of: open, at: day)?.days.content ?? []
     }
 
-    /// Returns the rates of the months behind the open attendance rate of a period of a length
-    /// around today.
-    func rates(of unit: Period.Unit) -> Slot<[PeriodPart]> {
-        attendancePage(of: .attendance(unit))?.months ?? .waiting
-    }
-
     /// Returns what is behind the hours of an other calendar in the period of a length around a
     /// day, by default around today.
     func other(_ calendar: String, in unit: Period.Unit, at day: Day? = nil) -> OtherCalendarPage? {
         let open = Place.Open.other(CalendarID(calendar), unit)
-        return if case .calendar(let page) = breakdown(of: open, at: day) { page } else { nil }
+        return if case .calendar(let page) = opened(open, at: day) { page } else { nil }
     }
 
     /// Returns the page of a day.

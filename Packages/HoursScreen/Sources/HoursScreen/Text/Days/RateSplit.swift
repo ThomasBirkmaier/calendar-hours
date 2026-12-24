@@ -2,7 +2,8 @@ import HoursCore
 
 /// The days that an attendance rate is made of, such as “12 on site, 9 home, 1 off”.
 ///
-/// It stands beside the rates of the week, the month and the year as long as one of them is open.
+/// It stands beside the rates of the week, the month and the year as long as one of them is seen
+/// open.
 public struct RateSplit: Hashable, Sendable {
     /// The days of each kind.
     public let text: Slot<String>
@@ -11,8 +12,9 @@ public struct RateSplit: Hashable, Sendable {
     /// The sentence that VoiceOver speaks.
     public let spoken: String
 
-    /// Creates the split of the rate of a period with a name.
-    init(of name: PeriodName, _ facts: Facts, _ formats: Formats) {
+    /// Creates the split of the rate of a period with a name, or nil while no rate is open.
+    init?(of name: PeriodName, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
+        guard state.showsRates else { return nil }
         let kinds = facts.certainRecords(of: name.period.days).map { $0.compactMap(\.attendance) }
         let noDays = facts.noDays(in: name.period)
         let split = { (onSite: String) in

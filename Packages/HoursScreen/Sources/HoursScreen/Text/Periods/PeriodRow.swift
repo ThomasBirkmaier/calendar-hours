@@ -16,8 +16,8 @@ public struct PeriodRow: Hashable, Sendable {
     public let upToToday: UpToToday?
     /// The attendance rate.
     public let rate: RateFigure
-    /// The days that the rate is made of, which stand beside it as long as a rate is open.
-    public let split: RateSplit
+    /// The days that the rate is made of, or nil while no rate is open.
+    public let split: RateSplit?
     /// Where the goal stands on the line of the attendance rate of a month, from 0 to 1, or nil
     /// without a goal.
     public let goal: Double?
@@ -25,15 +25,15 @@ public struct PeriodRow: Hashable, Sendable {
     public let remaining: RemainingDays?
 
     /// Creates the row of a month or a year.
-    init(of period: Period, _ facts: Facts, _ formats: Formats) {
+    init(of period: Period, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
         name = facts.name(of: period, formats)
         line = HoursLine(of: period, facts)
-        upToToday = UpToToday(in: period, facts, formats)
-        hours = HoursFigure(of: name, facts, formats, saying: upToToday?.statement)
+        upToToday = UpToToday(in: period, state, facts, formats)
+        hours = HoursFigure(of: name, state, facts, formats, saying: upToToday?.statement)
         goal = period.unit == .month ? Self.goal(facts) : nil
-        remaining = RemainingDays(in: name, facts, formats)
-        split = RateSplit(of: name, facts, formats)
-        rate = RateFigure(of: name, facts, formats, saying: remaining?.statement)
+        remaining = RemainingDays(in: name, state, facts, formats)
+        split = RateSplit(of: name, state, facts, formats)
+        rate = RateFigure(of: name, state, facts, formats, saying: remaining?.statement)
     }
 
     /// Returns the goal as a part of 1, or nil without one or while a cause withholds the rates.

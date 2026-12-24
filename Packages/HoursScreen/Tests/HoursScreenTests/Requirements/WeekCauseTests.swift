@@ -19,8 +19,9 @@ struct WeekCauseTests {
 
     /// Checks that a cause withholds everything but the actual hours.
     private func onlyActualHoursStay(withheldBy cause: Cause) {
-        let week = scenario.week()
+        let week = scenario.week(beside: .hours(.week))
         #expect(week.hours.target == .withheld(cause) && week.difference == .withheld(cause))
+        #expect(scenario.week().difference == .nothing)
         #expect(week.rate.percent == .withheld(cause))
         #expect(week.rateTitle == nil && week.rate.part == 0)
     }
