@@ -1,16 +1,14 @@
 import HoursCore
-import HoursDevice
 import SwiftUI
 
-/// Says that the app may not read the calendars, or nothing when it may.
+/// Says why the app may not read the calendars, in place of everything else.
 struct AccessView: View {
-    /// The session that reads them.
-    let session: Session
+    /// The access that is not granted.
+    let access: CalendarAccess
 
     var body: some View {
-        let access = session.model.moment.access
-        if access != .granted {
-            Text(access.text)
-        }
+        Text(access.text)
+            .accessibilityIdentifier("access")
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }

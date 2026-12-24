@@ -16,6 +16,8 @@ publish() {
   HOME="${PWD}/.git/seed"
   unset ASC_KEY_ID ASC_ISSUER_ID
 }
+refuses_after "release tvOS" "a system that has no app" "usage: tools/release.sh" publish success
+refuses_after "release iOS macOS" "two systems by name" "usage: tools/release.sh" publish success
 leave_change() {
   publish success
   append seed.txt seed
