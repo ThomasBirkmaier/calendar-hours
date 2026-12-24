@@ -3,16 +3,16 @@ extension Room {
     var open: Heights {
         let month = daysTop + daysHeight + Design.Open.daysFoot
         let foot = month + periodRow + periodRow
-        return Heights(
-            headline: rest.headline,
-            figure: figure,
-            figureSize: Design.Open.figure * text,
-            line: rest.line,
-            month: month,
-            row: periodRow,
-            others: foot,
-            strip: foot,
-        )
+        var heights = rest
+        heights.figure = figure
+        heights.figureSize = Design.Open.figure * text
+        heights.targetSize = Design.Open.target * text
+        heights.month = month
+        heights.row = periodRow
+        heights.rowText = periodRow.half + Design.Open.rowText * text
+        heights.others = foot
+        heights.strip = foot
+        return heights
     }
 
     /// How far a finger moves until the week is open.

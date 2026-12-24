@@ -71,7 +71,7 @@ struct RoomStatesTests {
         #expect(ways[0] == rest && ways[1].figureSize == rest.figureSize)
         #expect(ways[3].figureSize == 17 && ways[2].figureSize > 17)
         let below = ways.map { $0.figure - $0.headline }
-        #expect(below[1] == below[0] && abs(below[2] - below[0]) < 1e-6)
+        #expect(below.prefix(3).allSatisfy { abs($0 - below[0]) < 1e-6 })
         #expect(below[3] < below[2] && below[3] > 0 && abs(below[4]) < 1e-6)
     }
 

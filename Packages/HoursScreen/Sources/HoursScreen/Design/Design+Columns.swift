@@ -1,0 +1,39 @@
+extension Design {
+    /// The columns above the strip: the hours on the left and the days on site on the right.
+    ///
+    /// The days on site get more space while they are open.
+    enum Columns {
+        /// The space on the left and on the right of everything.
+        static let margin = 20.0
+        /// The width of the days on site.
+        static let share = 74.0...86
+        /// From the end of the hours to there.
+        static let gap = 22.0...28
+        /// The width of the hours while the days on site are open, together with the gap.
+        static let hoursOfDays = 120.0...128
+        static let gapOfDays = 20.0...24
+        /// From the hairline to the days on site while they are open.
+        static let lineOfDays = 12.0
+    }
+
+    /// The figures of the week.
+    ///
+    /// The widths are those of the widest figure, as a part of the size of its text.
+    enum Figure {
+        /// Hours such as 38.8.
+        static let hours = 2.127
+        /// All days on site, as a percentage.
+        static let share = 3.082
+        /// What the target takes beside the hours, and how far a figure can reach into the gap.
+        static let target = 74.0...92
+        static let over = 2.0
+    }
+
+    /// The parts of the row of a month or a year, below the foot of its text.
+    enum Row {
+        /// The middle of the line that shows the hours.
+        static let line = 13.0
+        /// The foot of the small text below it.
+        static let note = 36.0
+    }
+}

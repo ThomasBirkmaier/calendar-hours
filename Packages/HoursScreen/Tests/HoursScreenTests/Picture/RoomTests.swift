@@ -94,6 +94,6 @@ struct RoomTests {
             (100...400).last { Room(size: size, text: Double($0) / 100).fits } ?? 0
         }
         // In percent of the default size, for the sizes above.
-        #expect(limits == [104, 101, 114, 127, 141, 152, 316])
+        #expect(limits == [105, 101, 119, 131, 145, 154, 314])
     }
 }
