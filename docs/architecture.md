@@ -79,15 +79,20 @@ the day are on show. Week, month and year are the periods around the anchor day,
 ## Rules that keep the figures true
 
 1. **The figures tell of the week under the cursor** in every frame. Only the movement knows the goal.
+   Two journeys that no hand has begun are exceptions: the glide at the start, and the way of the strip
+   from the settings to a week and back. There the figures already are those of the goal, and a hand on
+   the strip ends the journey at once.
 2. **No figure without a reason.** A `Slot` holds a figure, nothing to show, `waiting`, or `withheld`
    with its cause. Each slot has its own cause: a missing vacation calendar leaves the actual hours, a
    missing work calendar leaves the hours of the other calendars.
 3. **`Moment` is newer than any reading.** Day, time zone and access are taken at once when the app
    comes back, at midnight and when they change. Without access all figures go at once; in another
    time zone they wait for the next reading.
-4. **A figure that is no longer true is cut, never faded.** Someone still reads a figure that fades.
+4. **A figure that is no longer true is cut, never faded**, and so is a word. Someone still reads a
+   figure that fades. Bars and hairlines may fade, because nobody takes a figure from them.
 5. **One change, one frame.** After a change of a setting, every value and every mark changes in the
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
+   When the strip first goes to the week that changes, this frame is the one in which it arrives.
 6. **A reading is replaced as a whole**, never in parts, and never moves the place or the strip.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
@@ -157,7 +162,8 @@ other. A home day that would have to pass a day on site on its way into the grid
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
-  overlay of the scroll view. A frame has at most about 500 marks.
+  overlay of the scroll view. A frame has about 500 marks at most on a phone, and up to 1,300 in a wide
+  window.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
@@ -178,7 +184,8 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
   finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
   the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
 - Under a finger the glass of the system grows by itself. So the glass gets the box `rest`, and
-  everything that the app draws around it and in it follows `box`.
+  everything that the app draws around it and in it follows `box`. Near an edge of the screen `rest`
+  gets narrower by as much as the glass grows, so `box` never leaves the screen.
 
 ## Concurrency
 
