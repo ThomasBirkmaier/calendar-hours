@@ -1,4 +1,4 @@
-public import HoursCore
+import HoursCore
 
 /// The on-site goal and the switch for it.
 public struct GoalPage: Hashable, Sendable {
@@ -17,7 +17,7 @@ public struct GoalPage: Hashable, Sendable {
     /// - Parameters:
     ///   - settings: What is set.
     ///   - formats: How the device writes numbers.
-    public init(_ settings: SettingsDocument, _ formats: Formats) {
+    init(_ settings: SettingsDocument, _ formats: Formats) {
         title = Wording.Targets.daysOnSite
         goal = settings.onSiteGoal.map { SteppedFigure(.goal, steps: $0.percent, formats) }
         toggle = TapText(

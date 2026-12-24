@@ -24,8 +24,6 @@ extension Wording {
 
         static let spokenSickness = "Days off are days called"
 
-        static let done = "Done"
-        static let start = "Start"
         static let found = "Found in your calendars. Tap to change."
         static let nothingFound = "Tap to choose your calendars."
 

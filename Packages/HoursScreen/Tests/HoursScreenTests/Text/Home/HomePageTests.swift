@@ -1,0 +1,87 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+struct HomePageTests {
+    /// Something that is open and a word for what then stands on the screen, or nil for nothing.
+    typealias Opened = (open: Place.Open, page: String?)
+
+    private static let training = CalendarID("Training")
+
+    private var scenario = Scenario()
+
+    /// Returns a word for a page that the person has opened.
+    private func name(of page: OpenedPage?) -> String? {
+        switch page {
+        case .breakdown(.days): "days"
+        case .breakdown(.parts): "parts"
+        case .breakdown(.attendance): "attendance"
+        case .breakdown(.calendar): "calendar"
+        case .settings(let page): page.question.map(name) ?? "settings"
+        case .rules: "rules"
+        case nil: nil
+        }
+    }
+
+    private func name(of question: QuestionPage) -> String {
+        switch question {
+        case .calendars: "calendars"
+        case .titles: "titles"
+        case .targets: "targets"
+        case .goal: "goal"
+        }
+    }
+
+    @Test(
+        arguments: [
+            (.hours(.week), "days"), (.hours(.month), "parts"), (.hours(.year), "parts"),
+            (.attendance(.week), "attendance"), (.remaining, "attendance"),
+            (.others(.week), nil), (.other(training, .week), "calendar"), (.rules, "rules"),
+            (.settings(nil), "settings"), (.settings(.calendars(.work)), "calendars"),
+            (.settings(.titles(.commute)), "titles"), (.settings(.targets), "targets"),
+            (.settings(.goal), "goal"),
+        ] as [Opened]
+    )
+    func `what is open stands there beside the figures`(opened: Opened) throws {
+        #expect(scenario.home(after: []).figures?.opened == nil)
+        let page = try #require(scenario.home(after: [.tap(opened.open)]).figures)
+        #expect(name(of: page.opened) == opened.page)
+        #expect(page.month.name.title == "October")
+    }
+
+    @Test
+    func `a day stands above what is open, until something else is tapped`() {
+        let steps = [Step.tap(.hours(.week)), .day(scenario.today)]
+        let page = scenario.home(after: steps).figures
+        #expect(page?.shownDay?.name == "Wednesday, 14 October" && name(of: page?.opened) == "days")
+        #expect(scenario.home(after: steps + [.tap(.rules)]).figures?.shownDay == nil)
+    }
+
+    @Test
+    func `the strip says what it frames`() {
+        #expect(scenario.home(after: []).figures?.strip.name == "Week")
+        #expect(scenario.home(after: [.tap(.hours(.year))]).figures?.strip.value == "2026")
+    }
+
+    @Test(arguments: [(-1, true), (1, false)])
+    func `in another week a button leads back to today`(weeks: Int, isAhead: Bool) throws {
+        let start = scenario.home(after: [])
+        #expect(start.figures?.today == nil)
+        let today = try #require(scenario.home(after: [.move(weeks)]).figures?.today)
+        #expect(today.isAhead == isAhead)
+        #expect(today.button.text == "Today" && today.button.spoken == "Go to today")
+        #expect(scenario.home(after: [.move(weeks), today.button.step]) == start)
+    }
+
+    @Test
+    func `two buttons open and close the rules and the settings`() throws {
+        let page = try #require(scenario.home(after: []).figures)
+        #expect(page.rules.spoken == "How it counts" && page.rules.step == .tap(.rules))
+        #expect(page.settings.spoken == "Calendars and rules")
+        let open = try #require(scenario.home(after: [.move(1), page.settings.step]).figures)
+        #expect(open.settings.text == "Done" && open.settings.spoken == "Done")
+        #expect(open.today == nil && open.rules == page.rules)
+        #expect(scenario.home(after: [page.settings.step, open.settings.step]).figures == page)
+    }
+}

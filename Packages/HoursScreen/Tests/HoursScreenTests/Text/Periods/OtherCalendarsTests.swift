@@ -44,8 +44,7 @@ struct OtherCalendarsTests {
 
     @Test
     func `before the first reading no calendar is named`() {
-        let screen = Screen.on(scenario.today)
-        let page = HomePage(screen, at: start, Facts(nil, at: scenario.moment), .british)
-        #expect(page.figures != nil && page.figures?.others == nil)
+        let unread = Facts(nil, at: scenario.moment)
+        #expect(OtherCalendars(beside: nil, at: scenario.today, unread, .british) == nil)
     }
 }

@@ -1,4 +1,4 @@
-public import HoursCore
+import HoursCore
 
 /// What the home screen says although the figures are there.
 ///
@@ -30,19 +30,20 @@ public enum Notice: Hashable, Sendable {
     ///
     /// - Parameters:
     ///   - settings: What is set.
+    ///   - isInSettings: Whether the settings are open, which ask for the holidays themselves.
     ///   - facts: What is known.
-    ///   - isStored: Whether the device has kept the last change of a setting.
     /// - Returns: The notices that apply, the most urgent one first.
-    public static func all(
-        _ settings: SettingsDocument,
+    static func all(
+        _ settings: ShownSettings,
+        isInSettings: Bool,
         _ facts: Facts,
-        isStored: Bool,
     ) -> [Self] {
-        let needsHolidays = facts.rules(by: settings).content?.needsHolidays == true
+        let rules = facts.rules(by: settings.document).content
+        let asksForHolidays = !isInSettings && rules?.needsHolidays == true
         return [
-            isStored ? nil : .notStored,
-            settings.hasUnreadableChoice ? .updateNeeded : nil,
-            needsHolidays ? .holidaysOpen : nil,
+            settings.isStored ? nil : .notStored,
+            settings.document.hasUnreadableChoice ? .updateNeeded : nil,
+            asksForHolidays ? .holidaysOpen : nil,
         ]
         .compactMap(\.self)
     }

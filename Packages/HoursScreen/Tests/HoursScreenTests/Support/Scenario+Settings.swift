@@ -5,10 +5,14 @@ import Testing
 @testable import HoursScreen
 
 extension Scenario {
-    /// The sentences of the settings as one reads them, with the words to tap in brackets.
-    var sentences: [String] {
-        SettingsPage(settings, facts, .british).sentences.map(\.written)
+    /// What is set, without a proposal.
+    var shown: ShownSettings {
+        ShownSettings(settings, isStored: isStored, answers: [], on: .on(today), facts)
     }
+    /// What the settings say about what is set.
+    var settingsPage: SettingsPage { SettingsPage(shown, nil, facts, .british) }
+    /// The sentences of the settings as one reads them, with the words to tap in brackets.
+    var sentences: [String] { settingsPage.sentences.map(\.written) }
     var targets: TargetsPage { TargetsPage(settings, facts, .british) }
     var goal: GoalPage { GoalPage(settings, .british) }
 

@@ -64,17 +64,13 @@ struct AttendanceListTests {
     mutating func `a missing vacation calendar withholds what the days are`() throws {
         scenario.removeCalendar(Scenario.vacation)
         let cause = try #require(scenario.facts.cause)
-        #expect(
-            scenario.breakdown(of: .attendance(.year))
-                == .attendance(days: .withheld(cause), months: .withheld(cause))
-        )
+        let page = scenario.attendancePage(of: .attendance(.year))
+        #expect(page?.days == .withheld(cause) && page?.months == .withheld(cause))
     }
 
     @Test
     func `the days of a year that has not been read are on their way`() {
-        #expect(
-            scenario.breakdown(of: .attendance(.year), at: Day(1, 1, 2_050))
-                == .attendance(days: .waiting, months: .waiting)
-        )
+        let page = scenario.attendancePage(of: .attendance(.year), at: Day(1, 1, 2_050))
+        #expect(page?.days == .waiting && page?.months == .waiting)
     }
 }

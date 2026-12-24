@@ -20,6 +20,8 @@ public struct WeekPage: Hashable, Sendable {
     public let shareTitle: String?
     /// The attendance rate.
     public let share: ShareFigure
+    /// The days that the rate is made of, which stand beside it as long as a rate is open.
+    public let split: ShareSplit
     /// What stands below the line of the week, or nil when there is nothing to say.
     public let note: Note?
 
@@ -39,6 +41,7 @@ public struct WeekPage: Hashable, Sendable {
             Slot(Self.difference(summary, name, formats), withheldBy: facts.cause)
         }
         share = ShareFigure(of: week, name, facts, formats)
+        split = ShareSplit(of: week, name, facts, formats)
         shareTitle = if case .withheld = share.percent { nil } else { Wording.Share.title }
         note = Note(week, facts)
     }

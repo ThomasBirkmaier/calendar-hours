@@ -16,7 +16,7 @@ public struct StripValue: Hashable, Sendable {
     public var previous: Step { .move(-1) }
 
     /// Creates the value for the state of the screen.
-    public init(_ screen: Screen, _ formats: Formats) {
+    init(_ screen: Screen, _ formats: Formats) {
         let period = screen.place.period(screen.place.unit)
         name = Wording.Voice.strip(period.unit)
         value = PeriodName(period, today: screen.today, format: formats.dates).spoken

@@ -92,7 +92,7 @@ struct HomePagePeriodTests {
     func `on the way to another week the figures tell of the one under the cursor`() {
         var screen = Screen.on(scenario.today)
         screen.take(visit(Day(26, 4, 2_027)), at: start)
-        let page = HomePage(screen, at: start, scenario.facts, .british).figures
+        let page = scenario.home(on: screen, at: start).figures
         #expect(page?.week.name.title == "This week" && page?.month.name.title == "October")
         #expect(page?.today == nil)
     }

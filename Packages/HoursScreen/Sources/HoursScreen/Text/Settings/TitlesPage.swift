@@ -1,4 +1,4 @@
-public import HoursCore
+import HoursCore
 
 /// The titles that can be selected for a list.
 public struct TitlesPage: Hashable, Sendable {
@@ -18,7 +18,7 @@ public struct TitlesPage: Hashable, Sendable {
     ///   - settings: What is set.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers, dates and times.
-    public init(
+    init(
         for list: TitleList,
         _ settings: SettingsDocument,
         _ facts: Facts,

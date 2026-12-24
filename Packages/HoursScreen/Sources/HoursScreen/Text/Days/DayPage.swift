@@ -1,4 +1,4 @@
-public import HoursCore
+import HoursCore
 
 /// One day with its events, above what is open.
 public struct DayPage: Hashable, Sendable {
@@ -12,7 +12,7 @@ public struct DayPage: Hashable, Sendable {
     public let noEvents: String?
 
     /// Creates the page of a day.
-    public init(of day: Day, _ facts: Facts, _ formats: Formats) {
+    init(of day: Day, _ facts: Facts, _ formats: Formats) {
         let record = facts.records(of: day...day).flatMap { Slot($0.first, withheldBy: nil) }
         let text = record.map { DayText($0, facts) }.content
         name = formats.dates.spokenWithWeekday(day)

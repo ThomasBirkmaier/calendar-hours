@@ -14,14 +14,21 @@ public enum HomePage: Hashable, Sendable {
     ///   - screen: Where the person is.
     ///   - time: When the page is seen. While the strip runs, the figures tell of the week that is
     ///     then under the cursor.
-    ///   - facts: What is known.
+    ///   - settings: What is set, or what the app proposes.
+    ///   - facts: What is known by these settings.
     ///   - formats: How the device writes numbers and dates.
-    public init(_ screen: Screen, at time: Date, _ facts: Facts, _ formats: Formats) {
+    public init(
+        _ screen: Screen,
+        at time: Date,
+        _ settings: ShownSettings,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
         self =
             if let missingAccess = facts.moment.missingAccess {
                 .noAccess(CauseText(missingAccess))
             } else {
-                .figures(HomeFigures(screen, at: time, facts, formats))
+                .figures(HomeFigures(screen, at: time, settings, facts, formats))
             }
     }
 }

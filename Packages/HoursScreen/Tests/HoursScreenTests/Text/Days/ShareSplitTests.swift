@@ -7,7 +7,13 @@ struct ShareSplitTests {
     private var scenario = Scenario()
 
     private var week: Period { Period(.week, containing: scenario.today) }
-    private var split: ShareSplit { ShareSplit(of: week, scenario.facts, .british) }
+    private var split: ShareSplit { split(scenario.facts) }
+
+    /// Returns the split of this week by what is known.
+    private func split(_ facts: Facts) -> ShareSplit {
+        let name = PeriodName(week, today: scenario.today, format: Formats.british.dates)
+        return ShareSplit(of: week, name, facts, .british)
+    }
 
     @Test
     mutating func `a rate says how many days there are of each kind`() {
@@ -34,7 +40,7 @@ struct ShareSplitTests {
 
     @Test
     func `before the first reading only the name is spoken`() {
-        let unread = ShareSplit(of: week, Facts(nil, at: scenario.moment), .british)
+        let unread = split(Facts(nil, at: scenario.moment))
         #expect(unread.text == .waiting && unread.spoken == "This week, 12 to 18 October")
     }
 }

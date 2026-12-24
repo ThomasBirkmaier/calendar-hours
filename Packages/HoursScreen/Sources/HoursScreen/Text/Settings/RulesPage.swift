@@ -4,7 +4,7 @@ public struct RulesPage: Hashable, Sendable {
     public let lines: [RuleLine]
 
     /// Creates the page, which is the same for everyone.
-    public init() {
+    init() {
         typealias Words = Wording.Rules
         lines = [
             RuleLine(sign: .work, text: Words.work),

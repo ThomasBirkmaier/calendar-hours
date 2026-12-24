@@ -16,6 +16,8 @@ public struct PeriodRow: Hashable, Sendable {
     public let upToToday: UpToToday?
     /// The attendance rate.
     public let share: ShareFigure
+    /// The days that the rate is made of, which stand beside it as long as a rate is open.
+    public let split: ShareSplit
     /// Where the goal stands on the line of the attendance rate of a month, from 0 to 1, or nil
     /// without a goal.
     public let goal: Double?
@@ -32,6 +34,7 @@ public struct PeriodRow: Hashable, Sendable {
         goal = isMonth ? Self.goal(facts) : nil
         remaining =
             isMonth ? RemainingDays(in: period.days.lowerBound.month, name, facts, formats) : nil
+        split = ShareSplit(of: period, name, facts, formats)
         share = ShareFigure(of: period, name, facts, formats).saying(remaining?.statement)
     }
 

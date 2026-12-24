@@ -1,4 +1,4 @@
-public import HoursCore
+import HoursCore
 
 /// What an opened figure is made of.
 ///
@@ -9,9 +9,8 @@ public enum Breakdown: Hashable, Sendable {
     case days(Slot<[DayRow]>)
     /// The weeks of a month or the months of a year with their hours.
     case parts(Slot<[PeriodPart]>)
-    /// The weekdays behind an attendance rate or the on-site goal and, for a year, the rates of
-    /// its months.
-    case attendance(days: Slot<[AttendanceDay]>, months: Slot<[PeriodPart]>)
+    /// The weekdays behind an attendance rate or the on-site goal.
+    case attendance(AttendancePage)
     /// The events of an other calendar.
     case calendar(OtherCalendarPage)
 
@@ -22,7 +21,7 @@ public enum Breakdown: Hashable, Sendable {
     ///   - day: The day that says which week, month and year the figures tell of.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers, dates and times.
-    public init?(
+    init?(
         of open: Place.Open,
         at day: Day,
         _ facts: Facts,
@@ -34,11 +33,7 @@ public enum Breakdown: Hashable, Sendable {
         case .hours: self = .parts(PeriodPart.hours(of: period, at: day, facts, formats))
         // The goal belongs to a month and counts the same days as its rate.
         case .attendance, .remaining:
-            self = .attendance(
-                days: AttendanceDay.all(in: period, facts, formats),
-                months: period.unit == .year
-                    ? PeriodPart.rates(of: period, at: day, facts, formats) : .nothing,
-            )
+            self = .attendance(AttendancePage(of: period, at: day, facts, formats))
         case .other(let calendar, _):
             self = .calendar(OtherCalendarPage(calendar, in: period, facts, formats))
         case .others, .settings, .rules: return nil

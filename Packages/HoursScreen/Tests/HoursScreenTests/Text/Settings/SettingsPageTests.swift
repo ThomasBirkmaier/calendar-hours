@@ -10,7 +10,7 @@ struct SettingsPageTests {
 
     /// Returns the words to tap of the sentence with a number.
     private func words(_ sentence: Int) -> [SettingsSentence.Word] {
-        SettingsPage(scenario.settings, scenario.facts, .british).sentences[sentence].words
+        scenario.settingsPage.sentences[sentence].words
     }
 
     @Test
@@ -30,7 +30,7 @@ struct SettingsPageTests {
                 "Goal on site is [60\u{202F}%] a month",
             ]
         )
-        #expect(SettingsPage(scenario.settings, scenario.facts, .british).done == "Done")
+        #expect(scenario.settingsPage.introduction == nil)
     }
 
     @Test
@@ -100,10 +100,10 @@ struct SettingsPageTests {
 
     @Test
     mutating func `what is set can be read before the first reading and without access`() {
-        let settings = scenario.settings
-        let waiting = SettingsPage(settings, Facts(nil, at: scenario.moment), .british)
+        let unread = Facts(nil, at: scenario.moment)
+        let waiting = SettingsPage(scenario.shown, nil, unread, .british)
         scenario.access = .denied
-        #expect(waiting.sentences == SettingsPage(settings, scenario.facts, .british).sentences)
+        #expect(waiting == scenario.settingsPage)
         #expect(waiting.sentences[2].written == "plus [days] from [Holidays]")
         #expect(Set(waiting.sentences.flatMap(\.words).map(\.isMissing)) == [false])
     }
@@ -127,7 +127,7 @@ struct SettingsPageTests {
         var scenario = scenario
         try scenario.setTarget(38, 30)
         let formats = Formats(locale: Locale(identifier: "de_DE"))
-        let page = SettingsPage(scenario.settings, scenario.facts, formats)
+        let page = SettingsPage(scenario.shown, nil, scenario.facts, formats)
         #expect(page.sentences[5].written == "[38,5\u{202F}h] a week")
     }
 }

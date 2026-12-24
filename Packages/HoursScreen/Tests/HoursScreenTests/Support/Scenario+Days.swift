@@ -38,24 +38,21 @@ extension Scenario {
         }
     }
 
-    /// Returns the days behind an open attendance rate or behind the remaining on-site days, by
+    /// Returns what is behind an open attendance rate or behind the remaining on-site days, by
     /// default at today.
+    func attendancePage(of open: Place.Open, at day: Day? = nil) -> AttendancePage? {
+        if case .attendance(let page) = breakdown(of: open, at: day) { page } else { nil }
+    }
+
+    /// Returns the days on this page.
     func attendance(of open: Place.Open, at day: Day? = nil) -> [AttendanceDay] {
-        if case .attendance(let days, _) = breakdown(of: open, at: day) {
-            days.content ?? []
-        } else {
-            []
-        }
+        attendancePage(of: open, at: day)?.days.content ?? []
     }
 
     /// Returns the rates of the months behind the open attendance rate of a period of a length
     /// around today.
     func rates(of unit: Period.Unit) -> Slot<[PeriodPart]> {
-        if case .attendance(_, let months) = breakdown(of: .attendance(unit)) {
-            months
-        } else {
-            .waiting
-        }
+        attendancePage(of: .attendance(unit))?.months ?? .waiting
     }
 
     /// Returns what is behind the hours of an other calendar in the period of a length around a

@@ -1,48 +1,34 @@
 import Foundation
-public import HoursCore
+import HoursCore
 
-/// The settings at the first start, with everything that the app has found in the calendars.
+/// What the app has found in the calendars at the first start, and what the person has answered.
 ///
-/// Nothing on it counts before the person confirms it. As long as the page exists, it stands where
-/// the settings stand otherwise.
-public struct FirstRunPage: Hashable, Sendable {
-    /// What stands above the sentences.
-    public let introduction: String
-    /// The sentences from the top to the bottom.
-    public let sentences: [SettingsSentence]
+/// Nothing of it counts before the person confirms it.
+struct Proposal {
+    /// Whether the name of a calendar speaks for a role.
+    let hasFoundRoles: Bool
+    /// Sets everything that is proposed.
+    let change: SettingsChange
     /// What would be set after the confirmation.
-    ///
-    /// The questions behind the words and the figures below them are made from it, so the person
-    /// sees at once what an answer does.
-    public let proposal: SettingsDocument
-    /// Confirms everything.
-    public let start: TapText
+    let settings: SettingsDocument
 
-    /// Creates the page, or nil when a calendar has a role already, maybe from another device, and
-    /// before the calendars are known.
+    /// Creates the proposal, or nil when a calendar has a role already, maybe from another device,
+    /// and before the calendars are known.
     ///
     /// - Parameters:
-    ///   - answers: What the person has changed on this page, in this order. The app keeps it only
-    ///     until the confirmation.
+    ///   - answers: What the person has changed in the proposal, in this order.
     ///   - settings: What is set.
     ///   - facts: What is known.
-    ///   - formats: How the device writes numbers and dates.
-    public init?(
-        _ answers: [SettingsChange],
-        _ settings: SettingsDocument,
-        _ facts: Facts,
-        _ formats: Formats,
-    ) {
+    init?(_ answers: [SettingsChange], _ settings: SettingsDocument, _ facts: Facts) {
         guard settings.assignedCalendars.isEmpty else { return nil }
         let roles = Self.roles(settings, facts.snapshot.content?.calendars ?? [])
         // Which titles are commutes depends on the work calendar, and so on the answers.
         let answered = Self.settings(settings, after: roles + answers)
         guard let titles = facts.titles(for: .commute, by: answered).content else { return nil }
         let changes = roles + Self.commutes(settings, titles) + answers
-        introduction = roles.isEmpty ? Wording.Settings.nothingFound : Wording.Settings.found
-        proposal = Self.settings(settings, after: changes)
-        sentences = SettingsPage(proposal, facts, formats).sentences
-        start = TapText(Wording.Settings.start, .start(.all(changes)))
+        hasFoundRoles = !roles.isEmpty
+        change = .all(changes)
+        self.settings = Self.settings(settings, after: changes)
     }
 
     /// Returns the roles that the names of the calendars speak for.

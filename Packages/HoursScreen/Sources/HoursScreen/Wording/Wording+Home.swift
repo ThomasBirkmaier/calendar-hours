@@ -5,6 +5,8 @@ extension Wording {
         static let spokenToday = "Go to today"
         static let rules = "How it counts"
         static let settings = "Calendars and rules"
-        static let closeSettings = "Done"
+        static let done = "Done"
+        /// Confirms what the app has found at the first start.
+        static let start = "Start"
     }
 }

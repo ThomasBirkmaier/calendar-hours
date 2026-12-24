@@ -1,4 +1,4 @@
-public import HoursCore
+import HoursCore
 
 /// The days that an attendance rate is made of, such as “12 on site, 9 home, 1 off”.
 ///
@@ -11,12 +11,11 @@ public struct ShareSplit: Hashable, Sendable {
     /// The sentence that VoiceOver speaks.
     public let spoken: String
 
-    /// Creates the split of a period.
-    public init(of period: Period, _ facts: Facts, _ formats: Formats) {
+    /// Creates the split of a period with a name.
+    init(of period: Period, _ name: PeriodName, _ facts: Facts, _ formats: Formats) {
         let kinds = facts.certainRecords(of: period.days).map { $0.compactMap(\.attendance) }
         text = kinds.map { Self.text($0, onSite: Wording.Share.title, formats) }
         shortText = kinds.map { Self.text($0, onSite: Wording.Days.shortOnSite, formats) }
-        let name = PeriodName(period, today: facts.moment.today, format: formats.dates)
         let statement = text.spoken(\.self, nothing: nil)
         spoken = Wording.sentence(name.spoken, [statement])
     }

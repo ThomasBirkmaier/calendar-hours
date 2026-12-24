@@ -1,4 +1,4 @@
-public import HoursCore
+import HoursCore
 
 /// The weekly targets, each with the month from which it applies.
 public struct TargetsPage: Hashable, Sendable {
@@ -19,7 +19,7 @@ public struct TargetsPage: Hashable, Sendable {
     ///   - settings: What is set.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers and dates.
-    public init(_ settings: SettingsDocument, _ facts: Facts, _ formats: Formats) {
+    init(_ settings: SettingsDocument, _ facts: Facts, _ formats: Formats) {
         let targets = settings.weeklyTargets.byStartMonth.sorted { $0.key < $1.key }
         let thisMonth = facts.moment.today.month
         rows = targets.map { month, target in

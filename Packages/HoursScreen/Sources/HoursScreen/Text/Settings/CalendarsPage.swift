@@ -1,4 +1,4 @@
-public import HoursCore
+import HoursCore
 
 /// The calendars that can have a role, each with a tick of its own, because several can have the
 /// same one.
@@ -16,7 +16,7 @@ public struct CalendarsPage: Hashable, Sendable {
     ///   - settings: What is set.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers.
-    public init(
+    init(
         for role: CalendarRole,
         _ settings: SettingsDocument,
         _ facts: Facts,

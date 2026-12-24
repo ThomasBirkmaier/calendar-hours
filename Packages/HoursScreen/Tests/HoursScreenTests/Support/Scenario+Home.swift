@@ -10,7 +10,22 @@ extension Scenario {
     func home(after steps: [Step?]) -> HomePage {
         var screen = Screen.on(today)
         for step in steps.compactMap(\.self) { screen.take(step, at: start) }
-        return HomePage(screen, at: screen.restsFrom, facts, .british)
+        return home(on: screen, at: screen.restsFrom)
+    }
+
+    /// Returns the home screen at a moment, as the app makes it: the settings on show first, then
+    /// the reading by these settings.
+    func home(on screen: Screen, at time: Date) -> HomePage {
+        let shown = ShownSettings(
+            settings,
+            isStored: isStored,
+            answers: answers,
+            on: screen,
+            facts,
+        )
+        var scenario = self
+        scenario.settings = shown.document
+        return HomePage(screen, at: time, shown, scenario.facts, .british)
     }
 
     /// Returns the other calendars on the home screen, once the person has done some steps.

@@ -4,16 +4,16 @@ import Testing
 @testable import HoursScreen
 
 /// What the app suggests at the first start and what comes of it.
-struct FirstRunPageTests {
+struct FirstStartTests {
+    private static let settings = Step.tap(.settings(nil))
+
     private var scenario = Scenario()
-    /// What the person has changed before the confirmation.
-    private var answers: [SettingsChange] = []
     private let monday = Day(12, 10, 2_026)
 
-    private var page: FirstRunPage? {
-        FirstRunPage(answers, scenario.settings, scenario.facts, .british)
-    }
-    /// The sentences on the page, or none without the page.
+    /// The home screen with the settings open.
+    private var figures: HomeFigures? { scenario.home(after: [Self.settings]).figures }
+    private var page: SettingsPage? { scenario.home(after: [Self.settings]).settings }
+    /// The sentences of the settings.
     private var sentences: [String] { page?.sentences.map(\.written) ?? [] }
 
     init() {
@@ -21,12 +21,24 @@ struct FirstRunPageTests {
         scenario.calendars = []
     }
 
-    /// Taps a calendar on the page that asks for a role.
+    /// Returns the choices behind a word of the settings.
+    private func choices(for question: Place.Question) -> QuestionPage? {
+        scenario.home(after: [.tap(.settings(question))]).settings?.question
+    }
+
+    /// Taps a calendar among the choices for a role.
     private mutating func answer(_ calendar: String, for role: CalendarRole) throws {
-        let proposal = try #require(page).proposal
-        let choices = CalendarsPage(for: role, proposal, scenario.facts, .british).choices
-        let choice = choices.content?.first { $0.title == calendar }
-        answers.append(try #require(choice).change)
+        guard case .calendars(let page) = choices(for: .calendars(role)) else { return }
+        let choice = page.choices.content?.first { $0.title == calendar }
+        scenario.answers.append(try #require(choice).change)
+    }
+
+    /// Taps “Start”.
+    private mutating func confirm() throws {
+        let start = try #require(figures).settings
+        #expect(start.text == "Start")
+        try scenario.apply(start.change)
+        scenario.answers = []
     }
 
     @Test(arguments: [
@@ -63,13 +75,12 @@ struct FirstRunPageTests {
     @Test
     mutating func `[SR-12ff0158f242/AK-rc6q] only a tap confirms the suggestions`() throws {
         scenario.calendars = ["Work", "Vacation"]
-        let start = try #require(page).start
-        #expect(start.text == "Start" && scenario.settings.assignedCalendars.isEmpty)
+        #expect(sentences.first == "Work is in [Work]")
         #expect(scenario.chosen(for: .work).isEmpty)
-        try scenario.apply(start.change)
+        try confirm()
         #expect(scenario.chosen(for: .work) == ["Work"])
         #expect(scenario.chosen(for: .vacation) == ["Vacation"])
-        #expect(page == nil)
+        #expect(page?.introduction == nil && figures?.settings.text == "Done")
     }
 
     @Test
@@ -80,7 +91,7 @@ struct FirstRunPageTests {
         try answer("Work", for: .work)
         #expect(sentences.first == "Work is in [Office]")
         #expect(scenario.settings == SettingsDocument())
-        try scenario.apply(page?.start.change)
+        try confirm()
         #expect(scenario.chosen(for: .work) == ["Office"])
         #expect(scenario.settings.assignedCalendars.count == 1)
     }
@@ -95,43 +106,61 @@ struct FirstRunPageTests {
         #expect(!sentences.contains(sentence))
         try answer("Office", for: .work)
         #expect(sentences.contains(sentence))
+    }
+
+    @Test
+    mutating func `[SR-12ff0158f242/AK-k5qt] a suggested commute counts once confirmed`() throws {
+        scenario.calendars = ["Work"]
+        scenario.add("Office commute", on: monday, at(7)..<at(8), in: "Work")
         #expect(scenario.titles(for: .commute, .chosen).isEmpty)
-        try scenario.apply(page?.start.change)
+        try confirm()
         #expect(scenario.titles(for: .commute, .chosen) == ["Office commute"])
+    }
+
+    @Test
+    mutating func `[SR-12ff0158f242/AK-yr9d] nothing counts when the settings are left`() {
+        scenario.calendars = ["Work"]
+        scenario.add("Office commute", on: monday, at(7)..<at(8), in: "Work")
+        #expect(sentences.contains("On site when I see [Office commute]"))
+        #expect(figures?.month.share.percent == .known("100\u{202F}%"))
+        let left = scenario.home(after: [Self.settings, .back]).figures
+        #expect(left?.week.note == .cause(CauseText(.noWorkCalendar)))
+        #expect(scenario.settings.titles(in: .commute).isEmpty)
     }
 
     @Test
     mutating func `a suggested commute can be refused`() throws {
         scenario.calendars = ["Work"]
         scenario.add("Train", on: monday, at(7)..<at(8), in: "Work")
-        let proposal = try #require(page).proposal
-        #expect(proposal.titles(in: .commute) == [EventTitle("Train")])
-        let choices = TitlesPage(for: .commute, proposal, scenario.facts, .british).choices
-        answers.append(try #require(choices.content?.first).change)
-        #expect(page?.proposal.titles(in: .commute).isEmpty == true)
-        try scenario.apply(page?.start.change)
+        #expect(sentences.contains("On site when I see [Train]"))
+        guard case .titles(let page) = choices(for: .titles(.commute)) else { return }
+        scenario.answers.append(try #require(page.choices.content?.first).change)
+        #expect(sentences.contains("On site when I see [nothing]"))
+        try confirm()
         #expect(scenario.settings.titles(in: .commute).isEmpty)
     }
 
     @Test
-    mutating func `suggestions come back when every role is gone`() throws {
+    mutating func `suggestions come back when every role is gone`() {
         scenario.calendars = ["Work"]
         scenario.assign(.work, to: "Work")
-        #expect(page == nil)
+        #expect(page?.introduction == nil)
         scenario.assign(nil, to: "Work")
-        #expect(sentences.first == "Work is in [Work]")
-        try scenario.apply(page?.start.change)
-        #expect(scenario.chosen(for: .work) == ["Work"])
+        #expect(page?.introduction != nil && sentences.first == "Work is in [Work]")
     }
 
     @Test
     mutating func `nothing is suggested before the calendars are known`() {
         scenario.calendars = ["Work"]
+        let screen = Screen.on(scenario.today)
+        var open = screen
+        open.take(Self.settings, at: start)
+        let isProposal = { [document = scenario.settings] (screen: Screen, facts: Facts) in
+            ShownSettings(document, isStored: true, answers: [], on: screen, facts).isProposal
+        }
+        #expect(isProposal(open, scenario.facts) && !isProposal(screen, scenario.facts))
+        #expect(!isProposal(open, Facts(nil, at: scenario.moment)))
         scenario.access = .undecided
-        #expect(page == nil)
-        scenario.access = .granted
-        #expect(page != nil)
-        let waiting = Facts(nil, at: scenario.moment)
-        #expect(FirstRunPage([], scenario.settings, waiting, .british) == nil)
+        #expect(!isProposal(open, scenario.facts))
     }
 }
