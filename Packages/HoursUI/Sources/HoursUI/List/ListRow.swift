@@ -1,0 +1,35 @@
+import HoursScreen
+import SwiftUI
+
+/// A name with its figure on the right, or below it when both do not fit.
+struct ListRow: View {
+    /// The name.
+    let name: String
+    /// The figure, or nil as long as there is none.
+    let value: String?
+    /// Whether the name stands out, because it is the one of today or of the week that is read.
+    let isStrong: Bool
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: ListDesign.column) {
+                title.lineLimit(1)
+                Spacer(minLength: 0)
+                figure.lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: ListDesign.gap) {
+                title
+                figure
+            }
+        }
+    }
+
+    private var title: some View {
+        Text(verbatim: name)
+            .listText(.subheadline, isStrong ? .semibold : .regular, isStrong ? .ink : .soft)
+    }
+
+    private var figure: some View {
+        Text(verbatim: value ?? "").listText(.subheadline, .semibold, .ink)
+    }
+}
