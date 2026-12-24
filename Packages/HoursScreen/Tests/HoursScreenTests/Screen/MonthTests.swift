@@ -48,4 +48,27 @@ struct MonthTests {
             }
         }
     }
+
+    /// A frame that goes over months of four and of five weeks is a little earlier or later than
+    /// the weeks below it.
+    @Test(arguments: [(2, 0.01), (4, 0.01), (5, 0.01), (6, 0.01), (7, 0.01), (13, 0.31)])
+    func `the week at the cursor stays inside the frame on every way to another month`(
+        way: Int,
+        nearly: Double,
+    ) {
+        for day in stride(from: 0, to: 2 * 365, by: 7) {
+            for weeks in [-way, way] {
+                var screen = Screen.on(Day(1, 1, 2_026).advanced(by: day))
+                screen.take(.tap(.hours(.month)), at: start)
+                let week = Weeks.number(of: screen.place.day) + weeks
+                screen.take(.visit(week: week), at: start + 3)
+                for step in 0...30 {
+                    let pose = screen.pose(at: start + 3 + Double(step) / 30)
+                    let framed = Framed(pose).weeks
+                    let bounds = framed.first - nearly...framed.last + nearly
+                    #expect(bounds.contains(pose.week))
+                }
+            }
+        }
+    }
 }
