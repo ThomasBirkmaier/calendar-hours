@@ -25,7 +25,9 @@ struct SettingsMemoryTests {
     }
 
     @Test
-    mutating func `a removed target can come back for five seconds`() throws {
+    mutating func `[SR-cd9996d11564/AK-rf4q] [SR-cd9996d11564/AK-zg6r] a target can come back`()
+        throws
+    {
         let rowsBefore = scenario.targets.rows
         #expect(scenario.memory.undoEnds == nil && button(after: 0).text == "Add a change")
         try scenario.apply(rowsBefore.last?.removal.change)
@@ -37,7 +39,7 @@ struct SettingsMemoryTests {
     }
 
     @Test
-    mutating func `a target that has been set meanwhile stays`() throws {
+    mutating func `[SR-cd9996d11564/AK-n8vw] a target that has been set meanwhile stays`() throws {
         try scenario.apply(scenario.targets.rows.last?.removal.change)
         try scenario.setTarget(32, from: march)
         #expect(button(after: 1).text == "Add a change")
@@ -55,7 +57,7 @@ struct SettingsMemoryTests {
     }
 
     @Test
-    mutating func `a goal that is switched off comes back as it was`() throws {
+    mutating func `[SR-847d79aebf19/AK-dwwr] a goal that is switched off comes back`() throws {
         scenario.setGoal(45)
         try scenario.apply(scenario.goal.toggle.change)
         #expect(scenario.goal.goal == nil)
