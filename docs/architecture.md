@@ -93,9 +93,10 @@ the day are on show. Week, month and year are the periods around the anchor day,
 
 ## Movement
 
-`Motion` holds eight numbers: the week under the cursor, the zoom from week to year, the opening of
-the week, the share, the settings, the hours that fill the height of the strip, and the first and the
-last week of the year. Each is a `Track`: at rest, held by a finger, or on its way.
+`Motion` holds ten numbers: the week under the cursor, the zoom from week to year, the opening of
+the week, the share, the settings, the hours that fill the height of the strip, the first and the last
+week of the year, the month that is framed, and how far a finger has hold of the strip. Each is a
+`Track`: at rest, held by a finger, or on its way.
 A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
 takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
 clock is set back.
@@ -132,7 +133,8 @@ Three recognisers share the screen, and none ends another one. That of the strip
 first finger lands, the last one leaves. `StripScroll` joins it with the scroll view: the strip rests
 when no finger holds it and the scroll view stands still. After a quick flick the scroll view reports
 only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a trackpad
-or a wheel takes hold of the strip when the scroll view begins to move.
+or a wheel takes hold of the strip when the scroll view begins to move. The glass stands out only
+under a finger: `StripScroll` reports `lifted` when the last one leaves, and at once for a trackpad.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
 direction is that of the speed at the beginning, because the way is still zero there. A
@@ -145,19 +147,36 @@ other. A home day that would have to pass a day on site on its way into the grid
 
 ## Drawing
 
-- A `Mark` is a block, a line, a dot or a label, with a `Tone` that names a meaning and not a colour.
-  One list of marks serves the app, the widgets, the touches, VoiceOver and the tests.
+- A `Mark` has a form, such as a block, a line or a label, and a `Tone` that names a meaning and not a
+  colour. One list of marks serves the app, the widgets, the touches, VoiceOver and the tests. Frames,
+  the scale, the fading edges and the sheet below the glass are marks like all others.
+- An open mark takes away what was drawn before it in the same layer.
 - A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
   form that fits is drawn.
+- `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
+  pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
-  overlay of the scroll view. A frame has at most about 500 marks. The sheet and the fading edges are
-  two fixed layers.
+  overlay of the scroll view. A frame has at most about 500 marks.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
 - `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
-- `Room` gives every height for a size of the window and of the text. When the text is too large for
-  the picture, the screen is a list of the same `Page`.
+- `Room` gives every height, the two columns and the sizes of the figures for a size of the window and
+  of the text. When the text is too large for the picture, the screen is a list of the same `Page`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
+
+**A runner of glass lies over the week that is read**, and `StripPicture` draws the weeks twice by the
+same rules: `marks` beside the glass in quiet tones, `runner` in the glass in full tone.
+
+- The glass of the system gives only the body: edge, light, shadow and the answer to a finger. It is no
+  lens for the strip, because it mirrors and tears figures and fine lines below its rims.
+- So below the glass lies only its sheet, and above it, in this order, what is seen in it: the weeks
+  within its form, the dates within `labelBox`, and the cursor, which reaches beyond the glass. The
+  weeks have a layer of their own, because open marks among them must not take away the sheet.
+- `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
+  finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
+  the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
+- Under a finger the glass of the system grows by itself. So the glass gets the box `rest`, and
+  everything that the app draws around it and in it follows `box`.
 
 ## Concurrency
 
@@ -210,6 +229,7 @@ with warnings as errors, because `swift build` never compiles that code.
 | a package without SwiftUI for state and picture | most of what can be wrong is tested in seconds | view models in `HoursUI`: only a simulator could test them |
 | an empty `ScrollView` moves the strip | momentum, wheel and trackpad of each platform for free | an own momentum: more code, and foreign to the hand. `DragGesture`: it reports a resting finger far too late. Visible content in the scroll view: it cannot change its scale under the finger |
 | an anchor day | one value, three periods | a week: the month beside it changes when a day is opened |
+| the app bends the weeks in the glass itself | sharp in every frame, and the points are tested | the glass as a lens: it mirrors and tears what lies below its rims. Slices of the picture: 4 ms for a frame, and they look torn |
 | closed formulas for movement | any moment can be asked, by a frame and by a test | `withAnimation`: a finger cannot catch what is seen |
 | settings in `UserDefaults` and the key-value store of iCloud | a few kilobytes, merged by the time of each choice | CloudKit or a database: more than the data needs |
 | English words as Swift literals | the app has one language | a string catalog: a second place for each sentence |
