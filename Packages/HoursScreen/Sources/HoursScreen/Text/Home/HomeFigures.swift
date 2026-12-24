@@ -25,7 +25,9 @@ public struct HomeFigures: Hashable, Sendable {
     public let strip: StripValue
     /// The way back to today, or nil in the week of today and in the settings.
     public let today: WayToToday?
-    /// What opens and closes the rules by which the app counts; an icon stands for the words.
+    /// The rules by which the app counts, above everything else, or nil until somebody asks.
+    public let shownRules: RulesPage?
+    /// What shows and hides the rules; an icon stands for the words.
     public let rules: TapText
     /// What opens and closes the settings, and at the first start confirms them.
     ///
@@ -54,7 +56,8 @@ public struct HomeFigures: Hashable, Sendable {
         today =
             isInSettings
             ? nil : WayToToday(from: Period(.week, containing: day), today: screen.today)
-        rules = TapText(Wording.Home.rules, .step(.tap(.rules)))
+        shownRules = screen.place.showsRules ? RulesPage() : nil
+        rules = TapText(Wording.Home.rules, .step(.rules))
         self.settings =
             if let proposal = settings.proposal {
                 TapText(Wording.Home.start, .start(proposal.change))

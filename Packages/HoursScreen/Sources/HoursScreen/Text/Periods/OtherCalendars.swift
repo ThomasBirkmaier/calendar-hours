@@ -52,7 +52,7 @@ public struct OtherCalendars: Hashable, Sendable {
         switch open {
         case .hours(.week), .attendance, .settings: nil
         case .hours(let unit), .others(let unit), .other(_, let unit): unit
-        case .remaining, .rules, nil: .week
+        case .remaining, nil: .week
         }
     }
 }

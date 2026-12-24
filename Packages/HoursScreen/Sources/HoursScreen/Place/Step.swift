@@ -4,6 +4,10 @@ public import HoursCore
 public enum Step: Hashable, Sendable {
     /// Opens something, or closes it when it is open.
     case tap(Place.Open)
+    /// Shows the rules by which the app counts, or hides them when they are on show.
+    ///
+    /// Every other step hides them as well.
+    case rules
     /// Goes to the week with a number.
     case visit(week: Int)
     /// Shows the events of a day, or hides them when they are on show.

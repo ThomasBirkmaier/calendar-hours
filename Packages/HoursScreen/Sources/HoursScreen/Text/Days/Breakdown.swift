@@ -36,7 +36,7 @@ public enum Breakdown: Hashable, Sendable {
             self = .attendance(AttendancePage(of: period, at: day, facts, formats))
         case .other(let calendar, _):
             self = .calendar(OtherCalendarPage(calendar, in: period, facts, formats))
-        case .others, .settings, .rules: return nil
+        case .others, .settings: return nil
         }
     }
 }

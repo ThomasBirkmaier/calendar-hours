@@ -73,6 +73,17 @@ public struct Screen: Hashable, Sendable {
     /// Does what the person asks for and takes everything out of the hands that hold it.
     public mutating func take(_ step: Step, at moment: Date) {
         letGoOfAll()
+        if step == .rules, !place.showsRules {
+            place.showsRules = true
+        } else {
+            go(step, at: moment)
+            place.showsRules = false
+        }
+        settle(at: moment)
+    }
+
+    /// Goes where a step leads from what lies below the rules, or from the rules back to it.
+    private mutating func go(_ step: Step, at moment: Date) {
         switch step {
         case .tap(let target): place.tap(target)
         case .visit(let week): read(day(in: week, at: moment))
@@ -83,9 +94,8 @@ public struct Screen: Hashable, Sendable {
         case .hours(let day): place.openHours(of: day)
         case .move(let count): place.move(by: count, today: today)
         case .today: place.goToToday(today)
-        case .back: place.goBack()
+        case .back, .rules: place.goBack()
         }
-        settle(at: moment)
     }
 
     /// Lets the longest of all weeks of a picture fill the height of the strip.

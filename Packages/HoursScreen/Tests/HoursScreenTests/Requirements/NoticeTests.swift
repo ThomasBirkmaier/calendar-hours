@@ -72,6 +72,6 @@ struct NoticeTests {
     mutating func `the settings ask for the holidays themselves`() {
         scenario.isStored = false
         #expect(scenario.home(after: [.tap(.settings(nil))]).figures?.notices == [.notStored])
-        #expect(scenario.home(after: [.tap(.rules)]).figures?.notices.count == 2)
+        #expect(scenario.home(after: [.rules]).figures?.notices.count == 2)
     }
 }

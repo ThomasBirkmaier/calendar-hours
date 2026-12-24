@@ -21,7 +21,7 @@ struct PlaceTests {
     @Test(
         arguments: [
             (.hours(.week), nil), (.hours(.month), nil), (.hours(.year), nil),
-            (.attendance(.month), nil), (.remaining, nil), (.rules, nil), (.settings(nil), nil),
+            (.attendance(.month), nil), (.remaining, nil), (.settings(nil), nil),
             // A question closes and the settings stay.
             (.settings(.goal), .settings(nil)),
             // The strip still frames the same month.
@@ -46,7 +46,7 @@ struct PlaceTests {
 
     @Test
     func `what is open says how much time the strip frames`() {
-        #expect([nil, .rules].map { place($0).unit } == [.week, .week])
+        #expect(place(nil).unit == .week)
         #expect([.remaining, .settings(nil)].map { place($0).unit } == [.month, .year])
         for unit in Self.units {
             let opens = [Place.Open.hours(unit), .attendance(unit), .others(unit)]
@@ -66,6 +66,9 @@ struct PlaceTests {
     func `each step back leads one step nearer to rest`() {
         var place = place(.other(Self.training, .month))
         place.shownDay = Self.today
+        place.showsRules = true
+        place.goBack()
+        #expect(place.shownDay == Self.today && !place.showsRules)
         place.goBack()
         #expect(place.shownDay == nil)
         let opens = (0..<4)
@@ -84,7 +87,7 @@ struct PlaceTests {
             (.others(.week), .others(.month)),
             (.other(training, .year), .other(training, .month)),
             // These already frame a month or never do.
-            (.remaining, .remaining), (.settings(.targets), .settings(.targets)), (.rules, .rules),
+            (.remaining, .remaining), (.settings(.targets), .settings(.targets)),
         ] as [Change]
     )
     func `another frame keeps open what is open`(change: Change) {

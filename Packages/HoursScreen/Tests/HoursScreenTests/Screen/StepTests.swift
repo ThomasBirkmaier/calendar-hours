@@ -70,15 +70,35 @@ struct StepTests {
     @Test
     func `everything opens and closes on its way to where the place wants it`() {
         var screen = Screen.on()
-        for open in [Place.Open.hours(.week), .attendance(.month), .settings(nil), .rules] {
+        for open in [Place.Open.hours(.week), .attendance(.month), .settings(nil)] {
             screen.take(.tap(open), at: start)
             #expect(screen.place.open == open && screen.rests(soonAfter: start))
-            #expect(
-                screen.pose(at: start + 0.02) != screen.pose(at: start + 0.04) || open == .rules
-            )
+            #expect(screen.pose(at: start + 0.02) != screen.pose(at: start + 0.04))
         }
         screen.take(.back, at: start)
         #expect(screen.place.open == nil && screen.rests(soonAfter: start))
+    }
+
+    @Test
+    func `the rules lie above what is open and go with every other step`() {
+        var screen = Screen.on()
+        for step in [Step.tap(.settings(.goal)), .day(screen.today)] {
+            screen.take(step, at: start)
+            let below = screen
+            screen.take(.rules, at: start)
+            #expect(screen.place.showsRules && screen.place.open == below.place.open)
+            for closing in [Step.rules, .back] {
+                var closed = screen
+                closed.take(closing, at: start)
+                #expect(closed == below)
+            }
+            screen = below
+        }
+        for step in [Step.tap(.hours(.week)), .move(1), .today, .visit(week: 0)] {
+            screen.take(.rules, at: start)
+            screen.take(step, at: start)
+            #expect(!screen.place.showsRules)
+        }
     }
 
     /// The times are those of the design, measured until 2 % of the way are left.

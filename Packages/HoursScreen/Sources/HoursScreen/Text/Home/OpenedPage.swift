@@ -6,8 +6,6 @@ public enum OpenedPage: Hashable, Sendable {
     case breakdown(Breakdown)
     /// The settings, above the figures.
     case settings(SettingsPage)
-    /// The rules by which the app counts.
-    case rules(RulesPage)
 
     /// Creates what is open, or nil for the list of the other calendars, which stands in their own
     /// place.
@@ -21,7 +19,6 @@ public enum OpenedPage: Hashable, Sendable {
         switch open {
         case .settings(let question):
             self = .settings(SettingsPage(settings, question, facts, formats))
-        case .rules: self = .rules(RulesPage())
         case .hours, .attendance, .remaining, .others, .other:
             guard let breakdown = Breakdown(of: open, at: day, facts, formats) else { return nil }
             self = .breakdown(breakdown)

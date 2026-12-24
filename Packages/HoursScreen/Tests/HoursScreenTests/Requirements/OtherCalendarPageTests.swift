@@ -76,7 +76,7 @@ struct OtherCalendarPageTests {
 
     @Test
     func `nothing else has a breakdown`() {
-        let others: [Place.Open] = [.others(.week), .settings(nil), .rules]
+        let others: [Place.Open] = [.others(.week), .settings(nil)]
         #expect(others.allSatisfy { scenario.breakdown(of: $0) == nil })
     }
 }

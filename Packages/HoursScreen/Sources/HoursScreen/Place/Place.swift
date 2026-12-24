@@ -21,8 +21,6 @@ public struct Place: Hashable, Sendable {
         case other(CalendarID, Period.Unit)
         /// The settings, with one of their questions open or none.
         case settings(Question?)
-        /// The rules by which the app counts.
-        case rules
     }
 
     /// The questions that the settings ask.
@@ -46,6 +44,8 @@ public struct Place: Hashable, Sendable {
     public internal(set) var open: Open?
     /// The day whose events are on show, above what is open, or nil.
     public internal(set) var shownDay: Day?
+    /// Whether the rules by which the app counts are on show, above everything else.
+    public internal(set) var showsRules = false
 
     /// The length of the period that the strip frames and that a step in time moves by.
     public var unit: Period.Unit { open?.unit ?? .week }
@@ -86,10 +86,12 @@ extension Place {
 
     /// Goes back one step.
     ///
-    /// It leads from a day to what is open, from one calendar to the list of all, and at last to
-    /// rest.
+    /// It leads from the rules to what lies below them, from a day to what is open, from one
+    /// calendar to the list of all, and at last to rest.
     mutating func goBack() {
-        if shownDay != nil {
+        if showsRules {
+            showsRules = false
+        } else if shownDay != nil {
             shownDay = nil
         } else if case .other(_, let unit) = open {
             open = .others(unit)
@@ -106,7 +108,7 @@ extension Place {
 
     /// Lets the strip frame periods of a length and keeps open what is open, now for that length.
     ///
-    /// The settings always stand above a year and the rules above the week.
+    /// The settings always stand above a year.
     mutating func frame(_ unit: Period.Unit) {
         guard unit != self.unit else { return }
         shownDay = nil
@@ -116,7 +118,7 @@ extension Place {
             case .attendance, .remaining: .attendance(unit)
             case .others: .others(unit)
             case .other(let calendar, _): .other(calendar, unit)
-            case .settings, .rules: open
+            case .settings: open
             }
     }
 }
@@ -131,7 +133,6 @@ extension Place.Open {
         case .hours(let unit), .attendance(let unit), .others(let unit), .other(_, let unit): unit
         case .remaining: .month
         case .settings: .year
-        case .rules: .week
         }
     }
 

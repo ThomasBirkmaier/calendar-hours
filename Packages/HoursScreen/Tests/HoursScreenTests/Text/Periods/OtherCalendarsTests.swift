@@ -13,7 +13,7 @@ struct OtherCalendarsTests {
 
     @Test(
         arguments: [
-            (nil, .week), (.remaining, .week), (.rules, .week), (.hours(.month), .month),
+            (nil, .week), (.remaining, .week), (.hours(.month), .month),
             (.others(.month), .month), (.other(CalendarID("Training"), .year), .year),
         ] as [(Place.Open?, Period.Unit)]
     )

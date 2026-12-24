@@ -19,7 +19,6 @@ struct HomePageTests {
         case .breakdown(.attendance): "attendance"
         case .breakdown(.calendar): "calendar"
         case .settings(let page): page.question.map(name) ?? "settings"
-        case .rules: "rules"
         case nil: nil
         }
     }
@@ -37,7 +36,7 @@ struct HomePageTests {
         arguments: [
             (.hours(.week), "days"), (.hours(.month), "parts"), (.hours(.year), "parts"),
             (.attendance(.week), "attendance"), (.remaining, "attendance"),
-            (.others(.week), nil), (.other(training, .week), "calendar"), (.rules, "rules"),
+            (.others(.week), nil), (.other(training, .week), "calendar"),
             (.settings(nil), "settings"), (.settings(.calendars(.work)), "calendars"),
             (.settings(.titles(.commute)), "titles"), (.settings(.targets), "targets"),
             (.settings(.goal), "goal"),
@@ -55,7 +54,17 @@ struct HomePageTests {
         let steps = [Step.tap(.hours(.week)), .day(scenario.today)]
         let page = scenario.home(after: steps).figures
         #expect(page?.shownDay?.name == "Wednesday, 14 October" && name(of: page?.opened) == "days")
-        #expect(scenario.home(after: steps + [.tap(.rules)]).figures?.shownDay == nil)
+        #expect(scenario.home(after: steps + [.tap(.remaining)]).figures?.shownDay == nil)
+    }
+
+    @Test
+    func `the rules stand there above a question of the settings, which stays`() {
+        let steps = [Step.tap(.settings(.goal))]
+        let below = scenario.home(after: steps).figures
+        let page = scenario.home(after: steps + [.rules]).figures
+        #expect(below?.shownRules == nil && page?.shownRules == RulesPage())
+        #expect(page?.opened == below?.opened && page?.opened != nil)
+        #expect(scenario.home(after: steps + [.rules, .rules]).figures == below)
     }
 
     @Test
@@ -77,7 +86,7 @@ struct HomePageTests {
     @Test
     func `two buttons open and close the rules and the settings`() throws {
         let page = try #require(scenario.home(after: []).figures)
-        #expect(page.rules.spoken == "How it counts" && page.rules.step == .tap(.rules))
+        #expect(page.rules.spoken == "How it counts" && page.rules.step == .rules)
         #expect(page.settings.spoken == "Calendars and rules")
         let open = try #require(scenario.home(after: [.move(1), page.settings.step]).figures)
         #expect(open.settings.text == "Done" && open.settings.spoken == "Done")
