@@ -52,11 +52,24 @@ struct UnreadableSettingsTests {
     }
 
     @Test
-    func `the widget reads without a change to the place`() {
+    func `the widget reads without a change to the places`() {
         device.set(Self.damaged, forKey: Self.name)
         let writes = device.writes
-        #expect(SettingsDocument(in: device) == SettingsDocument())
-        #expect(SettingsDocument(in: FakeStorage()) == SettingsDocument())
+        #expect(SettingsDocument(device: device, account: account) == SettingsDocument())
         #expect(device.writes == writes)
+        #expect(account.writes == 0)
+    }
+
+    @Test
+    func `only unreadable settings are reported, without what they hold`() async throws {
+        let readable = try SettingsDocument().stored()
+        let reports = try await SettingsLog.reports {
+            for value in [nil, readable, "invented text"] as [Any?] {
+                device.set(value, forKey: Self.name)
+                #expect(SettingsDocument(in: device) == SettingsDocument())
+            }
+        }
+        #expect(!reports.contains { $0.contains("text") })
+        #expect(reports.count { $0 == "The stored settings are not readable." } == 1)
     }
 }
