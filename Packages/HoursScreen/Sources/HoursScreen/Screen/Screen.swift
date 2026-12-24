@@ -170,7 +170,7 @@ extension Screen {
     /// Two fingers may be on their way to a year, which then already stays.
     private mutating func anchor() {
         guard place.unit == .week, pinchedWidth == nil else { return }
-        place.day = Weeks.anchor(of: place.period(.week), today: today)
+        place.day = Weeks.anchor(in: Weeks.number(of: place.day), today: today)
     }
 
     /// Makes a day the one that says what the person reads.
@@ -188,7 +188,7 @@ extension Screen {
     /// begins in this week.
     func day(in week: Int, at moment: Date) -> Day {
         guard week != Weeks.number(of: place.day) else { return place.day }
-        let anchor = Weeks.anchor(of: Weeks.week(week), today: today)
+        let anchor = Weeks.anchor(in: week, today: today)
         let year = place.period(.year)
         guard staysInYear(at: moment), Weeks.touching(year).contains(week) else { return anchor }
         // The first and the last week of a year reach into its neighbours, but the year stays.

@@ -117,7 +117,9 @@ struct PlaceTests {
             place.move(by: count, today: day)
             #expect(place.shownDay == nil && place.period(unit) == before.advanced(by: count))
             place.move(by: -count, today: day)
-            #expect(place.period(unit) == before && place.day == day)
+            let week = Weeks.first(in: before)
+            #expect(place.period(unit) == before && Weeks.number(of: place.day) == week)
+            #expect(place.day == day || Weeks.number(of: day) != week)
         }
     }
 }

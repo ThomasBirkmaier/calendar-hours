@@ -14,7 +14,8 @@ public struct PeriodPart: Hashable, Sendable, Identifiable {
     public let isCurrent: Bool
     /// The sentence that VoiceOver speaks.
     public let spoken: String
-    /// What a tap does.
+    /// What a tap does: it leads to the first week of the part and leaves the one that the person
+    /// reads where it is.
     public let step: Step
 
     /// Creates a part with its figure, beside the day that the person reads.
@@ -25,14 +26,13 @@ public struct PeriodPart: Hashable, Sendable, Identifiable {
         _ facts: Facts,
         _ formats: Formats,
     ) {
-        let today = facts.moment.today
         id = part
         name = facts.name(of: part, formats)
         value = figure.value
         isSelected = part.days.contains(day)
-        isCurrent = part.days.contains(today)
+        isCurrent = part.days.contains(facts.moment.today)
         spoken = Wording.sentence(name.spoken, [figure.spoken])
-        step = .visit(week: Weeks.number(of: Weeks.anchor(of: part, today: today)))
+        step = .visit(week: isSelected ? Weeks.number(of: day) : Weeks.first(in: part))
     }
 }
 

@@ -125,8 +125,10 @@ struct StripScaleTests {
             #expect(names.allSatisfy { $0.room.width > (width > 410 ? 28 : 24) })
             for (index, name) in names.enumerated() {
                 // The name stands below the columns of its month.
-                let first = Weeks.first(of: Month(index + 1, of: number))
-                let next = Weeks.first(of: Month(index + 1, of: number).advanced(by: 1))
+                let first = Weeks.first(in: Period(.month, containing: Day(1, index + 1, number)))
+                let next = Weeks.first(
+                    in: Period(.month, containing: Day(1, index + 1, number)).advanced(by: 1)
+                )
                 let middle = (scale.middle(of: first) + scale.middle(of: next - 1)) / 2
                 #expect(abs(name.room.middle - middle) < scale.width)
             }
@@ -150,7 +152,7 @@ struct StripScaleTests {
 
     @Test
     func `the name of a month stays on the screen while a part of the month does`() {
-        let number = Weeks.first(of: today.month)
+        let number = Weeks.first(in: Period(.month, containing: today))
         for step in 0...40 {
             let week = Double(number) + Double(step) / 10
             let names = labels(scale(week: week, zoom: 0)).compactMap(\.label)

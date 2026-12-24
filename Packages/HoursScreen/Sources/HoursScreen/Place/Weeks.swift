@@ -23,12 +23,12 @@ public enum Weeks {
         number(of: period.days.lowerBound)...number(of: period.days.upperBound)
     }
 
-    /// Returns the number of the first week whose Thursday lies in a month.
+    /// Returns the number of the first week whose Thursday lies in a period.
     ///
-    /// The week belongs to this month as calendars with numbers for the weeks count, and the
-    /// fourth day of a month always lies in it.
-    static func first(of month: Month) -> Int {
-        number(of: month.first.advanced(by: daysToThursday))
+    /// The week belongs to this month or year as calendars with numbers for the weeks count, and
+    /// the fourth day of a period always lies in it.
+    static func first(in period: Period) -> Int {
+        number(of: period.days.lowerBound.advanced(by: daysToThursday))
     }
 
     /// Returns the Thursday of a week, which says to which month and to which year it belongs.
@@ -36,13 +36,11 @@ public enum Weeks {
         week(number).days.lowerBound.advanced(by: daysToThursday)
     }
 
-    /// Returns the day that stands for a period when the person comes there.
+    /// Returns the day that stands for a week when the person comes there.
     ///
-    /// It is today when the period holds today, so the month and the year beside the week of today
-    /// are those of today. Otherwise it is the first Thursday, so each month and each year can be
-    /// reached week by week.
-    static func anchor(of period: Period, today: Day) -> Day {
-        guard !period.days.contains(today) else { return today }
-        return thursday(of: number(of: period.days.lowerBound.advanced(by: daysToThursday)))
+    /// It is today when the week holds today, so the month and the year beside this week are those
+    /// of today. Otherwise it is the Thursday.
+    static func anchor(in week: Int, today: Day) -> Day {
+        self.week(week).days.contains(today) ? today : thursday(of: week)
     }
 }

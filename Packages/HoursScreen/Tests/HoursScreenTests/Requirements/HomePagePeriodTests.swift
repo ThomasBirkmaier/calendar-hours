@@ -61,6 +61,21 @@ struct HomePagePeriodTests {
         #expect(names == ["3 – 9 Jan", "January", "2028"])
     }
 
+    @Test(arguments: [
+        (Period.Unit.month, -1, "28 Sep – 4 Oct", "October"),
+        (.year, 1, "29 Dec – 4 Jan", "January"),
+    ])
+    func `back in the month or the year of today its first week is selected as well`(
+        unit: Period.Unit,
+        away: Int,
+        week: String,
+        month: String,
+    ) {
+        #expect(
+            names(after: .tap(.hours(unit)), .move(away), .move(-away)) == [week, month, "2026"]
+        )
+    }
+
     @Test
     mutating func `a day that is chosen in a week changes neither month nor year`() {
         let newYear = Step.day(Day(1, 1, 2_027))

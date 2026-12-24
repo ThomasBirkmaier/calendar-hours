@@ -69,8 +69,8 @@ extension StripScale {
 
     /// Returns the label of a month, or nil when nothing of it can be seen beside its edge.
     private func name(of month: Month) -> Mark? {
-        let first = Weeks.first(of: month)
-        let next = Weeks.first(of: month.advanced(by: 1))
+        let period = Period(.month, containing: month.first)
+        let (first, next) = (Weeks.first(in: period), Weeks.first(in: period.advanced(by: 1)))
         let start = max(
             middle(of: first) - width.half + Design.Label.side,
             frame.left + Design.Label.edge,
