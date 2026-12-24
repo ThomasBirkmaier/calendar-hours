@@ -52,6 +52,7 @@ run_case() {
     merge) set -- git -c core.hooksPath=.githooks merge --no-edit seed ;;
     pre-commit) set -- save "test: seed" -c core.hooksPath=.githooks ;;
     pre-push) set -- git -c core.hooksPath=.githooks push origin ;;
+    evidence) set -- "${TOOLS_DIR}/evidence.sh" ;;
     release*)
       read -ra words <<<"${check}"
       words[0]="${TOOLS_DIR}/release.sh"

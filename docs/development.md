@@ -87,6 +87,22 @@ them, as they need a simulator. In `App/`:
 xcodebuild test -scheme CalendarHours -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
+## Evidence
+
+The command runs the tests of all packages and the UI tests and writes what they show into a new file
+in `spec/evidence`. From there, ReqSeq knows which requirements are verified:
+
+```sh
+tools/evidence.sh
+.tools/bin/reqseq evidence degree --workspace spec
+```
+
+It tests a copy of the last commit, which the file names, and refuses changes that are not committed.
+A UI test that fails stands in the file as well, and then the command fails. The UI tests run on the
+iPhone 17 of the simulator, or on the one whose name follows the command. ReqSeq compares versions:
+after a change to a requirement, its earlier results no longer count, and a new run is due. Files of
+earlier runs stay as they are.
+
 ## Start with invented calendars
 
 A debug build takes options at its start. `-invented 2027-01-13` shows invented calendars in which it

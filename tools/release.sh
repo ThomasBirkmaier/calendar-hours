@@ -12,9 +12,8 @@ ACCESS="${HOME}/.appstoreconnect"
 
 # A build comes from the newest state that everybody can read on the main branch.
 check_state() {
-  local changes newest
-  changes="$(git status --porcelain --untracked-files=normal)"
-  [[ -z "${changes}" ]] || fail "commit or remove these changes before a release:"$'\n'"${changes}"
+  local newest
+  check_committed "a release"
   git fetch --quiet origin main
   newest="$(git rev-parse FETCH_HEAD)"
   [[ "${commit}" == "${newest}" ]] ||

@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Runs the tests of all packages and the UI tests on the last commit and writes what they show into a
+# new file in spec/evidence, where ReqSeq reads it. The file names the commit. A UI test that fails is
+# written down as well, and then the command fails.
+# Usage: tools/evidence.sh [name of a simulator]
+# shellcheck source=tools/lib.sh
+source "$(dirname "$0")/lib.sh"
+# shellcheck source=tools/packages/list.sh
+source "${TOOLS_DIR}/packages/list.sh"
+
+OUT=App/.build/evidence
+SOURCE="${OUT}/source"
+SIMULATOR="${1:-iPhone 17}"
+
+# Runs the UI tests. What failed stands in their result, so the run goes on after a failure. When the
+# app does not build, Xcode still writes a result, but one without a test.
+run_ui_tests() {
+  printf 'UI tests on the %s …\n' "${SIMULATOR}"
+  xcodebuild test -project "${SOURCE}/App/CalendarHours.xcodeproj" -scheme CalendarHours \
+    -destination "platform=iOS Simulator,name=${SIMULATOR}" -derivedDataPath "${OUT}/build" \
+    -resultBundlePath "${OUT}/ui.xcresult" -onlyUsePackageVersionsFromResolvedFile \
+    >"${OUT}/ui.log" 2>&1 || passed=false
+  {
+    xcrun xcresulttool get test-results tests --path "${OUT}/ui.xcresult" >"${OUT}/ui.json" &&
+      grep -q '"Test Case"' "${OUT}/ui.json"
+  } || fail "no UI test ran, see ${OUT}/ui.log"
+}
+
+# Puts all results into one file, each with the requirement and the version that it stands for. All
+# have the same time: of two results for a criterion, ReqSeq takes the later one, and of two from the
+# same time the one that failed.
+collect() {
+  local folders folder output files=()
+  folders="$(cd "${SOURCE}" && package_folders)"
+  for folder in ${folders}; do files+=("${SOURCE}/${folder}/.build/tests.xml"); done
+  node "${TOOLS_DIR}/evidence/junit.js" "${OUT}/ui.json" "${files[@]}" >"${OUT}/tests.xml"
+  output="$(reqseq evidence enrich-junit "${OUT}/tests.xml" "commit ${commit}" \
+    --date "$1" --workspace "${SOURCE}/spec" 2>&1)" ||
+    fail "ReqSeq refuses the name of a test:"$'\n'"${output}"
+  printf '%s\n' "${output%%;*}"
+}
+
+[[ "${SYSTEM}" == Darwin ]] || fail "only a Mac can run all tests"
+# The files of earlier runs change nothing that is tested.
+check_committed "the tests" ':(exclude)spec/evidence'
+commit="$(git rev-parse HEAD)"
+passed=true
+
+# A copy of the commit keeps out what changes while the tests run.
+rm -rf "${OUT}"
+mkdir -p "${SOURCE}"
+git archive "${commit}" | tar -xf - -C "${SOURCE}"
+CHECK_ROOT="${PWD}/${SOURCE}" "${TOOLS_DIR}/checks/packages.sh"
+run_ui_tests
+
+# ReqSeq also writes a file when it does not know a reference, so only a good one gets to its place.
+moment="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+collect "${moment}"
+file="spec/evidence/${moment//:/}-${commit:0:12}.xml"
+cp "${OUT}/tests.xml" "${file}"
+printf 'written: %s\n' "${file}"
+if [[ "${passed}" == false ]] || grep -qE '<(failure|skipped)' "${file}"; then
+  fail "not all UI tests pass, see ${OUT}/ui.log"
+fi
