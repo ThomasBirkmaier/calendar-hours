@@ -9,7 +9,7 @@ acceptance-criteria:
   - key: cf7k
     text: Gegeben ein Wochensoll von 40 h, kein freier Tag und Arbeitstermine von zusammen 150 h im Februar 2027, wenn die Monatsansicht für Februar 2027 angezeigt wird, dann zeigt sie 150,0 h Ist-Stunden und 160,0 h Soll.
   - key: txrj
-    text: Gegeben ein Wochensoll von 40 h ab der Woche vom 28. Dezember 2026 und kein freier Tag, wenn die Monatsansicht für Januar 2027 mit seinen 21 Tagen von Montag bis Freitag angezeigt wird, dann zeigt sie 168,0 h Soll.
+    text: Gegeben ein Wochensoll von 40 h ab Januar 2027 und kein freier Tag, wenn die Monatsansicht für Januar 2027 mit seinen 21 Tagen von Montag bis Freitag angezeigt wird, dann zeigt sie 168,0 h Soll.
   - key: q3rt
     text: Gegeben Arbeitstermine von je 8 h am 31. Dezember 2026 und am 1. Januar 2027 und kein weiterer im Januar 2027, wenn die Monatsansicht für Januar 2027 angezeigt wird, dann zeigt sie 8,0 h Ist-Stunden.
 verification-method: test

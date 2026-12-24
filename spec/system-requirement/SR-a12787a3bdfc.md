@@ -26,6 +26,7 @@ refines:
 based-on:
   - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:f7e7d38f4315a7e9, title: Stundensummen weiterer Kalender }
   - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:42b2d9d0cb256d8b, title: Inhalt der Ansichten }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: Zuordnung der Kalender }
 ---
 
 Das System muss in jeder Ansicht je weiterem Kalender die Kalenderstunden des gewählten Zeitraums anzeigen.

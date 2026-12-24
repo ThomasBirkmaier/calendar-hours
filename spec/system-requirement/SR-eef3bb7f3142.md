@@ -7,7 +7,7 @@ rationale: "Angenommen: Der Gerätekalender auf dem iPhone enthält die Termine,
 requirement-type: constraint
 acceptance-criteria:
   - key: hhy7
-    text: Gegeben ein iPhone mit iOS 26 und erlaubtem Kalenderzugriff, wenn die App installiert und gestartet wird, dann zeigt sie die Wochenansicht mit den Ist-Stunden aus dem Gerätekalender.
+    text: Gegeben ein iPhone mit iOS 27.0 und erlaubtem Kalenderzugriff, wenn die App installiert und gestartet wird, dann zeigt sie die Wochenansicht mit den Ist-Stunden aus dem Gerätekalender.
   - key: bwqw
     text: Gegeben ein iPhone mit der neuesten veröffentlichten Version von iOS und erlaubtem Kalenderzugriff, wenn die App installiert und gestartet wird, dann zeigt sie die Wochenansicht mit den Ist-Stunden aus dem Gerätekalender.
 verification-method: demonstration
@@ -18,4 +18,4 @@ based-on:
   - { id: fb951988-9178-4bc3-a95a-ccdbe1670945, version: n2:aed7378b459e28f4, title: Unterstützte Systemversionen }
 ---
 
-Das System muss als App auf einem iPhone mit iOS 26 oder neuer laufen.
+Das System muss als App auf einem iPhone mit iOS 27 oder neuer laufen.
