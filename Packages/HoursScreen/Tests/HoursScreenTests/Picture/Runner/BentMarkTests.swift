@@ -102,6 +102,26 @@ struct BentMarkTests {
     }
 
     @Test
+    func `a day at home ends in the rims where a day on site does`() {
+        for left in stride(from: 160.0, through: 246, by: 0.7) {
+            let (filled, outlined) = (
+                seen(block(from: left, to: left + 42)),
+                seen(block(from: left, to: left + 42, outline: 1)),
+            )
+            #expect((filled == nil) == (outlined == nil))
+            guard let area = filled?.points, let line = outlined?.points, !line.isEmpty
+            else { continue }
+            // Half of the line lies outside of its middle. A round corner at the very edge of the
+            // glass is drawn apart so far that the line rises there by a pixel at most.
+            for (edge, nearly) in [(\Spot.left, 1e-6), (\.top, 0.3)] {
+                let (one, other) = (area.map { $0[keyPath: edge] }, line.map { $0[keyPath: edge] })
+                #expect(abs((other.min() ?? 0) - 0.5 - (one.min() ?? 0)) < nearly)
+                #expect(abs((other.max() ?? 0) + 0.5 - (one.max() ?? 0)) < nearly)
+            }
+        }
+    }
+
+    @Test
     func `a dot gets a round outline`() {
         let dot = Mark.Dot(middle: Spot(left: 240, top: 500), radius: 3.5, outline: nil)
         let points = seen(.dot(dot))?.points ?? []

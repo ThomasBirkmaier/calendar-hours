@@ -16,6 +16,8 @@ public struct Mark: Hashable, Sendable {
         case label(Label)
 
         /// The same form in straight pieces, or nil for one that the glass never bends.
+        ///
+        /// Those of a block are its edge, also when only a line inside of it is seen.
         var inPieces: Outline? {
             switch self {
             case .block(let block): block.inPieces
@@ -23,6 +25,11 @@ public struct Mark: Hashable, Sendable {
             case .dot(let dot): dot.inPieces
             case .frame, .fade, .outline, .label: nil
             }
+        }
+
+        /// Returns how far the line that is seen lies inside of a point of these pieces.
+        func inset(at edge: Spot) -> (across: Double, down: Double) {
+            if case .block(let block) = self { block.inset(at: edge) } else { (0, 0) }
         }
     }
 

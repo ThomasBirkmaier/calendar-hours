@@ -8,16 +8,22 @@ extension Mark {
         /// The width of its outline, which lies inside of the box, or nil when it is filled.
         public let outline: Double?
 
-        /// The same block in straight pieces.
-        var inPieces: Outline {
-            let inside = (outline ?? 0).half
-            return Outline(
-                around: box.grown(by: -inside, atEnds: -inside),
-                Corners(
-                    upper: max(corners.upper - inside, 0),
-                    lower: max(corners.lower - inside, 0),
-                ),
-                width: outline,
+        /// The edge of the block in straight pieces.
+        var inPieces: Outline { Outline(around: box, corners, width: outline) }
+
+        /// Returns how far the middle of the outline lies inside of a point of the edge.
+        ///
+        /// The corners of both have the same middle. The outline of a square corner is square too.
+        func inset(at edge: Spot) -> (across: Double, down: Double) {
+            guard let outline else { return (0, 0) }
+            let isUpper = edge.top < box.top + box.height.half
+            let radius = max(isUpper ? corners.upper : corners.lower, outline.half)
+            func way(_ start: Double, _ end: Double) -> Double {
+                outline.half * (max(1 - start / radius, 0) - max(1 - end / radius, 0))
+            }
+            return (
+                across: way(edge.left - box.left, box.right - edge.left),
+                down: way(edge.top - box.top, box.bottom - edge.top),
             )
         }
 
