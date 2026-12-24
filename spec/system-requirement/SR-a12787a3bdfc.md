@@ -22,11 +22,11 @@ acceptance-criteria:
     text: Given the calendar “Training” holds events of 250 h in total in 2027, when the year view of 2027 is shown, then it shows 250.0 h for “Training”.
 verification-method: test
 refines:
-  - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:781162344aa99b27, title: See the hours of other calendars }
+  - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:dd3bb4e66066cf3d, title: See the hours of other calendars }
 based-on:
-  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:f7e7d38f4315a7e9, title: Hour totals of other calendars }
-  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:a8f82f7a97e56232, title: What the views contain }
-  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: How calendars are assigned }
+  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:b1d0d76bbf357b19, title: Hour totals of other calendars }
+  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:0279699630d1e232, title: What the views contain }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
 ---
 
 The system shall show in every view, for each other calendar with at least one timed event in the selected period, its calendar hours in this period.
