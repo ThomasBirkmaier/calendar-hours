@@ -1,0 +1,30 @@
+import EventKit
+import HoursCore
+
+/// The event store of the device with its answers in the form of the core.
+struct EventKitStore: CalendarStore {
+    /// The only event store of the process.
+    let store: EKEventStore
+    /// The source that the store belongs to.
+    let source: EventKitSource
+
+    /// Whether the app may read the events at the moment.
+    var access: CalendarAccess {
+        source.access
+    }
+
+    /// The calendars that hold events.
+    var calendars: [DeviceCalendar] {
+        store.calendars(for: .event).map(DeviceCalendar.init)
+    }
+
+    /// Returns the events that touch an interval.
+    func events(in interval: DateInterval, clock: DayClock) -> [CalendarEvent] {
+        let predicate = store.predicateForEvents(
+            withStart: interval.start,
+            end: interval.end,
+            calendars: nil,
+        )
+        return store.events(matching: predicate).compactMap { CalendarEvent($0, clock: clock) }
+    }
+}

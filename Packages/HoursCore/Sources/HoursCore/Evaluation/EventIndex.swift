@@ -1,20 +1,38 @@
 import Foundation
 
-/// The events sorted by what they mean and by the days they touch.
+/// The events sorted by what they mean and by the days they touch, from which the days are
+/// evaluated.
 struct EventIndex {
-    /// The days on which a commute event starts.
-    private(set) var commuteStarts: Set<Day> = []
-    /// The days on which a work event starts.
-    private(set) var workStarts: Set<Day> = []
+    /// What a timed event has to do with one of the days it touches.
+    private struct Share {
+        let event: CountedEvent
+        /// The part of the event that lies on the day.
+        let time: DateInterval?
+    }
+
     /// The days off with the reason that counts first.
     private(set) var daysOff: [Day: DayOff] = [:]
 
+    /// The days on which a commute event starts.
+    private var commuteStarts: Set<Day> = []
+    /// The days on which a work event starts.
+    private var workStarts: Set<Day> = []
     /// The work events and commute events of each day.
-    private var work: [Day: [CountedEvent]] = [:]
-    /// The timed events of each other calendar.
-    private var other: [CalendarID: [Day: [CountedEvent]]] = [:]
+    private var work: [Day: [Share]] = [:]
+    /// The timed events of each calendar without a role, by the days they touch.
+    private var other: [CalendarID: [Day: [Share]]] = [:]
     private let rules: EvaluationRules
     private let clock: DayClock
+
+    /// The calendars without a role that have a timed event.
+    var others: [CalendarID: OtherCalendar] {
+        other.mapValues { days in
+            OtherCalendar(
+                hours: days.mapValues { CoveredTime.duration(of: $0.compactMap(\.time)) },
+                events: days.mapValues { $0.map(\.event).sorted() },
+            )
+        }
+    }
 
     init(_ events: some Sequence<CalendarEvent>, rules: EvaluationRules, clock: DayClock) {
         self.rules = rules
@@ -27,50 +45,40 @@ struct EventIndex {
         }
     }
 
-    private static func sort(
-        _ event: CountedEvent,
-        on touched: ClosedRange<Day>,
-        into days: inout [Day: [CountedEvent]],
-    ) {
-        for day in touched {
-            days[day, default: []].append(event)
-        }
+    /// Returns the work events and commute events that touch a day, the earliest one first.
+    func events(on day: Day) -> [CountedEvent] {
+        work[day, default: []].map(\.event).sorted()
     }
 
     /// Returns the time on a day that at least one work event covers.
     func actual(on day: Day) -> Duration {
-        covered(by: events(on: day).filter { !$0.isCommute }, on: day)
+        let shares = work[day, default: []].filter { !$0.event.isCommute }
+        return CoveredTime.duration(of: shares.compactMap(\.time))
     }
 
-    /// Returns the work events and commute events that touch a day.
-    func events(on day: Day) -> [CountedEvent] {
-        work[day, default: []].sorted()
+    /// Returns what a day is for the attendance rate, or nil when it is no recorded day.
+    func attendance(on day: Day) -> DayRecord.Attendance? {
+        guard day.weekday.isWorkingDay else { return nil }
+        if commuteStarts.contains(day) { return .onSite }
+        if daysOff[day] != nil { return .dayOff }
+        return workStarts.contains(day) ? .atHome : nil
     }
 
-    /// Returns the time in a range of days that the events of each other calendar cover, without
-    /// the calendars that have no timed event there.
-    func otherCalendars(in days: ClosedRange<Day>) -> [CalendarID: Duration] {
-        other
-            .filter { calendar in days.contains { calendar.value[$0] != nil } }
-            .mapValues { events in
-                days.map { covered(by: events[$0, default: []], on: $0) }.reduce(.zero, +)
-            }
-    }
-
-    /// Returns the timed events of an other calendar that touch a range of days, each one once.
-    func events(of calendar: CalendarID, in days: ClosedRange<Day>) -> [CountedEvent] {
-        let events = other[calendar, default: [:]]
-        return days.flatMap { day in
-            events[day, default: []]
-                .filter { day == days.lowerBound || clock.day(of: $0.time.start) == day }
-                .sorted()
+    /// Returns the days that an event touches with its share of each.
+    ///
+    /// Most events lie on one day and need no cut, for which the clock would have to find out when
+    /// the day starts and ends.
+    private func shares(of event: CountedEvent) -> [(Day, Share)] {
+        let days = clock.days(in: event.time)
+        guard days.count > 1 else {
+            return [(days.lowerBound, Share(event: event, time: event.time))]
         }
-    }
-
-    private func covered(by events: [CountedEvent], on day: Day) -> Duration {
-        guard !events.isEmpty else { return .zero }
-        let whole = clock.interval(of: day)
-        return CoveredTime.duration(of: events.compactMap { $0.time.intersection(with: whole) })
+        return days.map { day in
+            (
+                day,
+                Share(event: event, time: event.time.intersection(with: clock.interval(of: day))),
+            )
+        }
     }
 
     private mutating func addTimed(_ event: CalendarEvent, _ interval: DateInterval) {
@@ -83,14 +91,14 @@ struct EventIndex {
             )
             let start = clock.day(of: interval.start)
             if counted.isCommute { commuteStarts.insert(start) } else { workStarts.insert(start) }
-            Self.sort(counted, on: clock.days(in: interval), into: &work)
+            for (day, share) in shares(of: counted) {
+                work[day, default: []].append(share)
+            }
         case nil:
             let counted = CountedEvent(title: event.title, time: interval, isCommute: false)
-            Self.sort(
-                counted,
-                on: clock.days(in: interval),
-                into: &other[event.calendar, default: [:]],
-            )
+            for (day, share) in shares(of: counted) {
+                other[event.calendar, default: [:]][day, default: []].append(share)
+            }
         case .vacation, .holidays:
             break
         }

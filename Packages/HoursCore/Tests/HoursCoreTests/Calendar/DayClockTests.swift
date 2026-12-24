@@ -19,6 +19,16 @@ struct DayClockTests {
         }
     }
 
+    @Test(arguments: zones)
+    func `the start of a day names this day when it is written in the zone of the clock`(
+        zone: String
+    ) throws {
+        let clock = DayClock(timeZone: try #require(TimeZone(identifier: zone)))
+        let weekday = Date.FormatStyle(locale: Locale(identifier: "en"), timeZone: clock.timeZone)
+            .weekday(.wide)
+        #expect(clock.start(of: .monday).formatted(weekday) == "Monday")
+    }
+
     @Test
     func `a day lasts 23 or 25 hours when the clocks change`() throws {
         let clock = DayClock(timeZone: try #require(TimeZone(identifier: "Europe/Berlin")))
@@ -27,6 +37,17 @@ struct DayClockTests {
                 clock.interval(of: day).duration / 3_600
             }
         #expect(hours == [23, 25])
+    }
+
+    @Test
+    func `several days last from the start of the first to the end of the last one`() throws {
+        let clock = DayClock(timeZone: try #require(TimeZone(identifier: "Europe/Berlin")))
+        let year = clock.interval(of: Period(.year, containing: .monday).days)
+        #expect(year.start == clock.start(of: .newYear))
+        #expect(clock.day(of: year.end - 1) == Day(31, in: Month(12, of: 2_027)))
+        #expect(clock.day(of: year.end) == Day(1, in: Month(1, of: 2_028)))
+        let weekOfChange = Day(22, in: .march2027)...Day(28, in: .march2027)
+        #expect(clock.interval(of: weekOfChange).duration == 7 * 86_400 - 3_600)
     }
 
     @Test
