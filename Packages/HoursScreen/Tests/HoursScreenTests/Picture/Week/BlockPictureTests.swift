@@ -1,0 +1,67 @@
+import Testing
+
+@testable import HoursScreen
+
+struct BlockPictureTests {
+    private let box = Box(left: 10, top: 20, width: 40, height: 22)
+
+    private func picture(
+        _ left: BlockPicture.End = .free,
+        _ right: BlockPicture.End = .free,
+    ) -> BlockPicture {
+        BlockPicture(box: box, left: left, right: right, radius: 5, outline: 1)
+    }
+
+    @Test
+    func `on site it is filled, and nothing of an outline is drawn`() {
+        let marks = picture().marks(onSite: 1, seen: 1)
+        #expect(marks.map(\.tone) == [.site] && marks.first?.block == box)
+        #expect(marks.first?.outline == nil && marks.first?.corners == Corners(upper: 5, lower: 5))
+    }
+
+    @Test
+    func `at home it is an outline through which nothing is seen`() {
+        let marks = picture().marks(onSite: 0, seen: 1).filter(\.isSeen)
+        #expect(marks.map(\.tone) == [.open, .home] && marks.allSatisfy { $0.block == box })
+        #expect(marks.last?.outline == 1)
+    }
+
+    @Test
+    func `between both it gets filled inside its outline`() {
+        let marks = picture().marks(onSite: 0.5, seen: 1)
+        #expect(marks.last?.tone == .site && marks.last?.opacity == 0.5)
+        #expect(marks.contains { $0.outline == 1 })
+    }
+
+    @Test
+    func `one that comes covers what is behind it before it is whole`() {
+        for onSite in [0.0, 0.5, 1] {
+            let marks = picture().marks(onSite: onSite, seen: 0.25)
+            #expect(marks.first?.tone == .open && marks.first?.opacity == 1)
+            #expect(marks.dropFirst().filter { $0.tone != .open }.allSatisfy { $0.opacity <= 0.25 })
+        }
+    }
+
+    @Test
+    func `a side at which the next block begins has neither corners nor a wall of its own`() {
+        let near = BlockPicture.End(round: 0, wall: 0)
+        let marks = picture(.free, near).marks(onSite: 0, seen: 1).filter(\.isSeen)
+        #expect(marks.map(\.tone) == [.open, .home, .open])
+        // What is free inside of the outline goes up to the next block.
+        #expect(marks[2].space == Box(left: 11, top: 21, width: 39, height: 20))
+        #expect(marks[1].points.contains(Spot(left: 50, top: 20)))
+        #expect(!marks[1].points.contains(Spot(left: 10, top: 20)))
+    }
+
+    @Test
+    func `one that is smaller than its outline is full`() {
+        let small = BlockPicture(
+            box: Box(left: 0, top: 0, width: 1, height: 22),
+            left: .free,
+            right: BlockPicture.End(round: 0.5, wall: 0.5),
+            radius: 5,
+            outline: 1,
+        )
+        #expect(small.marks(onSite: 0, seen: 1).filter(\.isSeen).map(\.tone) == [.open, .home])
+    }
+}

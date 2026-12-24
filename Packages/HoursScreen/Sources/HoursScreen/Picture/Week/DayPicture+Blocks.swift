@@ -1,0 +1,129 @@
+extension DayPicture {
+    /// The blocks of its events, or the one of the whole day.
+    ///
+    /// Events that only one of two weeks has lie behind the others, which stay.
+    var events: [Mark] {
+        let stays = { (index: Int) in side == 0 || day.events[index].presence == 1 }
+        return (blocks.indices.filter { !stays($0) } + blocks.indices.filter(stays))
+            .flatMap(marks(of:))
+    }
+
+    /// The letter of the day in its block, which is gone before the block falls apart.
+    var letters: [Mark] {
+        let breaks = (day.events.reduce(0) { $0 + $1.presence } - 1).clamped(to: 0...1)
+        let goes = side.part(of: Design.Spread.letterGoes)
+            .mixed(with: side.part(of: Design.Spread.letterBreaks), breaks)
+        let seen = (1 - goes) * (1 - space.share.part(of: Design.WeekChange.lineGoesForDays))
+        guard seen > 0, !blocks.isEmpty else { return [] }
+        return day.letters.map { letter in
+            text(letter, Design.Text.letter, in: span, Design.DayLine.letterSides)
+                .faded(to: seen)
+        }
+    }
+
+    /// From the first block to the last one, of which one that comes or goes has only a part of
+    /// its say.
+    private var span: ClosedRange<Double> {
+        guard side > 0 else { return whole }
+        let blocks = zip(blocks, day.events).map { (place: $0, part: presence(of: $1)) }
+        let sum = blocks.reduce(0) { $0 + $1.part }
+        let middle = blocks.reduce(0) { $0 + $1.place.middle * $1.part } / sum
+        let left = blocks.reduce(0) { max($0, (middle - $1.place.lowerBound) * $1.part) }
+        let right = blocks.reduce(0) { max($0, ($1.place.upperBound - middle) * $1.part) }
+        return (middle - left)...(middle + right)
+    }
+
+    /// The names in the events.
+    var titles: [Mark] {
+        let seen = side.part(of: Design.Spread.titleComes)
+        guard seen > 0 else { return [] }
+        return zip(day.events, blocks)
+            .flatMap { event, place in
+                event.names.map { name in
+                    text(name, Design.Text.title, in: place, Design.DayTime.titleSides)
+                        .faded(to: seen * event.seen)
+                }
+            }
+    }
+
+    private func marks(of index: Int) -> [Mark] {
+        let radius = Design.DayLine.radius
+            .mixed(with: Design.DayLine.radiusOfDays, space.share)
+            .mixed(with: Design.DayTime.radius, side)
+        let height = space.block(to: block)
+        let box = Box(
+            left: blocks[index].lowerBound,
+            top: level - height.half,
+            width: blocks[index].length,
+            height: height,
+        )
+        let picture = BlockPicture(
+            box: space.room.pixels.box(box),
+            left: end(of: index, to: blocks.indices.prefix(index), isLeft: true),
+            right: end(of: index, to: blocks.indices.suffix(from: index + 1), isLeft: false),
+            radius: radius,
+            outline: space.room.pixels
+                .width(Design.Line.plain.mixed(with: Design.Line.fine, space.share)),
+        )
+        let event = day.events[index]
+        let seen = side > 0 ? presence(of: event).mixed(with: event.seen, side) : 1
+        // Even the smallest block has the width of a pixel, so it does not go by its width alone.
+        let isThere = day.presence.part(of: Design.WeekChange.dayComes)
+        return picture.marks(onSite: day.onSite, seen: seen * isThere)
+    }
+
+    /// Returns how much an event counts, which only one of two weeks may have.
+    ///
+    /// In the line it has the width for its part, and that is all.
+    private func presence(of event: DayMix.Event) -> Double {
+        1.0.mixed(with: event.presence, side.part(of: Design.Spread.eventComes))
+    }
+
+    /// Returns how a block ends towards the others on one side.
+    ///
+    /// One that is about to go or has just come has little to say.
+    private func end(of index: Int, to others: Range<Int>, isLeft: Bool) -> BlockPicture.End {
+        others.reduce(.free) { end, other in
+            let gap =
+                isLeft
+                ? blocks[index].lowerBound - blocks[other].upperBound
+                : blocks[other].lowerBound - blocks[index].upperBound
+            let event = day.events[other]
+            let inLine = event.presence.part(of: Design.WeekChange.touches)
+            let free = 1 - inLine.mixed(with: event.seen, side)
+            return BlockPicture.End(
+                round: min(end.round, max(gap.part(of: Design.DayTime.rounds), free)),
+                wall: min(end.wall, max(gap.part(of: Design.DayTime.closes), free)),
+            )
+        }
+    }
+
+    /// Returns a text in the middle of a block, which is only seen while it has room there and
+    /// the block is black or white and not in between.
+    private func text(
+        _ text: WeekChange.Seen<MeasuredText>,
+        _ style: TextStyle,
+        in place: ClosedRange<Double>,
+        _ sides: ClosedRange<Double>,
+    ) -> Mark {
+        let side = (place.length - text.value.width).half
+        let height = style.size * space.text * Design.Text.line
+        let label = Label(
+            texts: [text.value.text],
+            style.grown(by: space.text),
+            room: Box(
+                left: place.lowerBound,
+                top: level - height.half,
+                width: place.length,
+                height: height,
+            ),
+            .center,
+        )
+        let contrast = abs(day.onSite + day.onSite - 1).part(of: Design.WeekChange.text)
+        return Mark(
+            form: .label(label),
+            tone: day.onSite > 1.0.half ? .siteText : .ink,
+            opacity: text.part * side.part(of: sides) * contrast,
+        )
+    }
+}

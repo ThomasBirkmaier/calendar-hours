@@ -1,0 +1,112 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+/// The picture while the strip goes from one week to the next one.
+struct WeekToWeekTests {
+    private var scenario = Scenario()
+    private let monday = Day(12, 10, 2_026)
+    private var next: Day { monday.advanced(by: 7) }
+
+    /// Returns what is seen after a part of the way from this week to the next one.
+    private func drawing(at part: Double, opening: Double = 0) -> WeekDrawing {
+        let start = Pose.resting(on: monday).with(.opening, opening)
+        return scenario.weekPicture(monday, next)
+            .drawing(
+                start.with(.week, start.week + part),
+                in: .usual,
+                nil,
+                width: Ruler.width(of:_:),
+            )
+    }
+
+    private func width(at part: Double) -> Double { drawing(at: part).blocks.first?.width ?? 0 }
+
+    @Test(arguments: [0, 0.5, 1])
+    mutating func `at rest on a week it is this week alone`(opening: Double) {
+        scenario.addOrdinaryDays(monday...monday.advanced(by: 4))
+        let alone = scenario.drawing(opening: opening)
+        scenario.addAllDay("Hiking", on: next...next.advanced(by: 5))
+        scenario.add("Night", on: next.advanced(by: 5), at(0)..<at(24))
+        let start = Pose.resting(on: scenario.today).with(.opening, opening)
+        let drawing = scenario.weekPicture(scenario.today, next)
+            .drawing(start, in: .usual, scenario.week().note, width: Ruler.width(of:_:))
+        #expect(drawing == alone)
+    }
+
+    @Test
+    mutating func `a day goes evenly from its hours to those of the next week`() {
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        scenario.add("Focus", on: next, at(8)..<at(16))
+        let widths = stride(from: 0.0, through: 1, by: 0.125).map(width)
+        #expect(widths == widths.sorted())
+        #expect(abs(widths[4] - (widths[0] + widths[8]) / 2) < 0.67)
+    }
+
+    @Test
+    mutating func `what only one week has grows out of nothing and shrinks to nothing`() {
+        scenario.add("Focus", on: monday, at(8)..<at(16))
+        #expect(width(at: 0.95) < 2 && width(at: 0.5) > 20 && width(at: 0.5) < 40)
+        scenario.add("Focus", on: next.advanced(by: 1), at(8)..<at(16))
+        #expect(drawing(at: 0.01).blocks.last.map(\.width).map { $0 < 1 } == true)
+        #expect(drawing(at: 0.5).blocks.count == 2)
+    }
+
+    @Test
+    mutating func `in the opened week events that share time go to each other's times`() {
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        scenario.add("Focus", on: next, at(10)..<at(16))
+        let blocks = [0, 0.5, 1].map { drawing(at: $0, opening: 1).blocks }
+        #expect(blocks.allSatisfy { $0.count == 1 })
+        let lefts = blocks.compactMap(\.first?.left)
+        #expect(abs(lefts[1] - (lefts[0] + lefts[2]) / 2) < 0.67)
+        // Its name is the same in both weeks and stays.
+        #expect(
+            drawing(at: 0.5, opening: 1).labels.first { $0.text == "Focus" }?.mark.opacity == 1
+        )
+    }
+
+    @Test
+    mutating func `other events stay where they are and fade one after the other`() {
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        scenario.add("Review", on: next, at(13)..<at(17))
+        let parts = [0.2, 0.5, 0.8].map { drawing(at: $0, opening: 1) }
+        #expect(parts[1].blocks.isEmpty)
+        #expect(parts[0].blocks.map(\.width) == drawing(at: 0, opening: 1).blocks.map(\.width))
+        #expect(!parts[0].labels.contains { $0.text == "Review" })
+        #expect(!parts[2].labels.contains { $0.text == "Focus" })
+    }
+
+    @Test
+    mutating func `the texts of the rows change in the middle`() {
+        scenario.add("Project", on: monday.advanced(by: 5), at(8)..<at(16))
+        let days = [0.45, 0.55].map { drawing(at: $0, opening: 1).rows.map(\.id) }
+        #expect(days.map(\.first) == [monday, next])
+        // A Saturday that is about to go says nothing any more.
+        #expect(days.map(\.count) == [6, 5])
+        #expect(drawing(at: 0.45, opening: 1).rows.last?.hours.opacity == 0)
+        #expect(drawing(at: 0.45, opening: 1).rows.first?.hours.opacity == 1)
+    }
+
+    @Test
+    mutating func `a week that has not been read shows nothing, and the next one comes beside it`()
+    {
+        scenario.addOrdinaryDays(next...next.advanced(by: 4))
+        let picture = scenario.weekPicture(next)
+        let start = Pose.resting(.hours(.week), on: monday)
+        let drawings = [0, 0.4, 0.75, 1]
+            .map { part in
+                picture.drawing(
+                    start.with(.week, start.week + part),
+                    in: .usual,
+                    nil,
+                    width: Ruler.width(of:_:),
+                )
+            }
+        #expect(drawings[0].marks.isEmpty && drawings[1].marks.isEmpty)
+        #expect(drawings[2].blocks.count == 10 && drawings[3].blocks.count == 10)
+        #expect(drawings.map(\.rows.count) == [0, 0, 5, 5])
+        #expect((drawings[2].rows.first?.hours.opacity ?? 1) < 1)
+    }
+}
