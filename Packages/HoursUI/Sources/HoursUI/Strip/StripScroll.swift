@@ -17,11 +17,12 @@ final class StripScroll {
     /// How late the scroll view can report that it moves.
     private static let delay = Duration.milliseconds(100)
 
-    /// Where the scroll view is.
-    var position = ScrollPosition(x: middle)
+    /// Where the scroll view has to go.
+    var position = ScrollPosition()
 
+    /// Where the scroll view is, which begins at its left end.
     @ObservationIgnored
-    private var offset = middle
+    private var offset = 0.0
     @ObservationIgnored
     private var isTouched = false
     @ObservationIgnored
@@ -39,6 +40,14 @@ final class StripScroll {
     init(session: Session, clock: any Clock<Duration>) {
         self.session = session
         self.clock = clock
+    }
+
+    /// Goes to the middle once the scroll view is there.
+    ///
+    /// On a Mac, a place that it gets any earlier is sometimes lost, as its content then has no
+    /// width.
+    func appear() {
+        position.scrollTo(x: Self.middle)
     }
 
     /// Follows the finger on the strip, which the scroll view itself reports too late or never.

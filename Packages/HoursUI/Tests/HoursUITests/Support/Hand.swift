@@ -18,11 +18,18 @@ final class Hand {
     let clock = WaitClock()
 
     /// Where the scroll view is.
-    private(set) var offset = StripScroll.width / 2
+    private(set) var offset = 0.0
 
-    init(on test: TestSession) {
+    /// Creates a finger over a strip that has just appeared.
+    ///
+    /// - Parameters:
+    ///   - test: The session whose weeks it moves.
+    ///   - obeys: Whether the scroll view goes to the place that it is told at its start.
+    init(on test: TestSession, obeys: Bool) {
         self.test = test
         scroll = StripScroll(session: test.session, clock: clock)
+        scroll.appear()
+        if obeys { obey() }
     }
 
     /// Flicks the strip and leaves it alone until it rests.

@@ -15,8 +15,23 @@ struct StripScrollTests {
 
     init() throws {
         test = try TestSession()
-        hand = Hand(on: test)
         start = test.week
+        hand = Hand(on: test, obeys: true)
+    }
+
+    @Test
+    func `the strip begins in the middle of its scroll view and at the week of today`() {
+        #expect(hand.offset == StripScroll.width / 2)
+        #expect(test.week == start)
+    }
+
+    @Test
+    func `a scroll view that begins at its end moves the weeks no further than the wheel`() {
+        let wheel = Hand(on: test, obeys: false)
+        wheel.turnWheel(112)
+        test.rest()
+        #expect(test.week == start + 2)
+        #expect(wheel.offset == StripScroll.width / 2)
     }
 
     @Test(arguments: [-400.0, -31, 17, 250], [-900.0, 0, 640])

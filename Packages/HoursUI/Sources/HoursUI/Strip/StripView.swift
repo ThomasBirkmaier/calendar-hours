@@ -24,6 +24,7 @@ struct StripView: View {
             scroll.move(to: offset)
         }
         .onScrollPhaseChange { scroll.change(from: $0, to: $1) }
+        .onAppear { scroll.appear() }
         .contentShape(.rect)
         .gesture(TouchGesture { scroll.follow($0) })
         .accessibilityElement()
