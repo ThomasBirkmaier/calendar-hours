@@ -5,7 +5,7 @@ PRODUCT_BUNDLE_IDENTIFIER = $(APP_IDENTIFIER)
 PRODUCT_NAME = Calendar Hours
 PRODUCT_MODULE_NAME = CalendarHours
 INFOPLIST_FILE = Config/App-Info.plist
-// The document of Icon Composer next to the code. Xcode makes the icons of all sizes and looks from it.
+// The document of Icon Composer next to the code, from which Xcode makes all sizes and looks.
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.productivity
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*] = YES

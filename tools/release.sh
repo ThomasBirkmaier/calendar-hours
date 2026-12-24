@@ -9,7 +9,7 @@ OUT=App/.build/release
 # Where the tools of Apple look for keys, too.
 ACCESS="${HOME}/.appstoreconnect"
 
-# The build is what everybody can read on the main branch, with nothing added.
+# A build comes from the newest state that everybody can read on the main branch.
 check_state() {
   local changes newest
   changes="$(git status --porcelain --untracked-files=normal)"
@@ -68,21 +68,24 @@ signed() {
 commit="$(git rev-parse HEAD)"
 check_state
 check_results
+number="$(build_number)"
 key_id="$(credential ASC_KEY_ID)"
 issuer="$(credential ASC_ISSUER_ID)"
 key="${ACCESS}/private_keys/AuthKey_${key_id}.p8"
 [[ -f "${key}" ]] || fail "there is no key of this ID in ${ACCESS}/private_keys"
-number="$(build_number)"
 "${TOOLS_DIR}/gate.sh"
 
+# Xcode takes in whole folders. A copy of the commit alone keeps out what Git ignores, such as a
+# key, and what has changed while the gate ran.
 rm -rf "${OUT}"
-mkdir -p "${OUT}"
-signed archive archive -project App/CalendarHours.xcodeproj -scheme CalendarHours \
+mkdir -p "${OUT}/source"
+git archive "${commit}" | tar -xf - -C "${OUT}/source"
+signed archive archive -project "${OUT}/source/App/CalendarHours.xcodeproj" -scheme CalendarHours \
   -configuration Release -destination generic/platform=iOS -derivedDataPath "${OUT}/build" \
   -archivePath "${OUT}/CalendarHours.xcarchive" -onlyUsePackageVersionsFromResolvedFile \
   CURRENT_PROJECT_VERSION="${number}"
 signed export -exportArchive -archivePath "${OUT}/CalendarHours.xcarchive" \
-  -exportOptionsPlist App/Config/ExportOptions.plist -exportPath "${OUT}/export"
+  -exportOptionsPlist "${OUT}/source/App/Config/ExportOptions.plist" -exportPath "${OUT}/export"
 app="${OUT}/export/Calendar Hours.ipa"
 printf 'build %s of %s: %s\n' "${number}" "${commit}" "${app}"
 

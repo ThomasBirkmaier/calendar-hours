@@ -30,6 +30,7 @@
       "children": [
         { "path": "App.xcconfig" },
         { "path": "Debug.xcconfig" },
+        { "path": "ExportOptions.plist" },
         { "path": "Product.xcconfig" },
         { "path": "Project.xcconfig" },
         { "path": "Release.xcconfig" },

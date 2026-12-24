@@ -94,7 +94,7 @@ TestFlight, and leaves it in `App/.build/release/export`. It uploads the app onl
 tools/release.sh --upload
 ```
 
-It refuses a state that GitHub has not passed and runs the gate once more. The number of the build is
+It refuses a state that GitHub has not passed and runs the gate again. The number of the build is
 the count of commits on the main branch: it grows with each change, needs no memory, and tells which
 state a build holds. `App/Config/ExportOptions.plist` limits a build to the testers of the own team;
 the App Store does not take such a build. The version for users stands in

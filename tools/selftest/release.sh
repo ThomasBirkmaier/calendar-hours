@@ -14,6 +14,7 @@ publish() {
   chmod +x .git/seed/gh
   PATH="${PWD}/.git/seed:${PATH}"
   HOME="${PWD}/.git/seed"
+  unset ASC_KEY_ID ASC_ISSUER_ID
 }
 leave_change() {
   publish success
@@ -29,7 +30,13 @@ refuses_after release "a state that is not the main branch" "needs the newest ma
 fail_on_github() {
   publish failure
 }
-refuses_after release "a state that GitHub refuses" "Gate: failure" fail_on_github
+refuses_after release "a state that GitHub refuses" $'Gate: failure\nGitHub has not passed' \
+  fail_on_github
+cut_history() {
+  publish success
+  git rev-parse HEAD >.git/shallow
+}
+refuses_after release "a clone without the whole history" "git fetch --unshallow" cut_history
 hide_key() {
   publish success
 }
