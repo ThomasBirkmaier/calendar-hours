@@ -1,4 +1,4 @@
-# Causes and rules
+# Causes, notices and rules
 
 ## A calendar is missing
 
@@ -9,7 +9,7 @@ place of the reasons for days off, so nothing below moves.
 This week  12 – 18 Oct
 37.5 h ⌄
 [ M ][ T ][ W ][ T ][ F ]
-Vacation calendar missing       [ Choose another ]
+Calendar missing: Vacation              [ Choose ]
 ──────────────────────────────────────────────────
 October                  152.8 h
 
@@ -30,11 +30,13 @@ Figures and words that are no longer true are cut in the same frame, because som
 that fades. Bars, rails, notches, hairlines and the ring fade with spring 0.42. No figure of a missing
 calendar rolls down to nothing.
 
-**Row of the cause.** It lies between `left` and `right`, 44 high, from 8 below the middle of the line of
-the week. At the left the cause, 15 in `soft`. At the right a framed word, 15 semibold: "Choose another".
-It has the form of a word in the settings, and its box is 10 higher and 4 wider at each side. It opens the
-settings with the question for this calendar.
+**Row of the cause.** `Room.note` gives its box: between `left` and `right`, 44 high, from 8 below the middle
+of the line of the week. At the left the cause, 15 in `soft`, with its foot 5 below the middle of the row. At
+the right a framed word, 15 semibold: "Choose". It has the form of a word in the settings, and its box is 10
+higher and 4 wider at each side. It opens the settings with the question for this calendar.
 
+- The cause has one line. When several calendars are missing, a long one ends with "…", 14 before the word.
+  VoiceOver speaks all names, and the settings mark each of them.
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
 - It is not there with the week open and in the settings, where the word of the calendar says it.
 - The box of the hours covers the whole width, but ends 14 below the line of the week. The rows of month
@@ -42,6 +44,29 @@ settings with the question for this calendar.
 
 **No work calendar chosen.** The same as a missing one, with the question in the row: "Which calendar
 holds your work?" and "Choose".
+
+## Notices
+
+A notice tells of something that changes no figure. It stands in the row of a cause, looks like one, and
+comes and goes with it.
+
+| Notice | Text | Word |
+| --- | --- | --- |
+| a setting has not reached the memory of the device | "The last change was not saved." | |
+| a holiday calendar is chosen, but none of its days | "Which holidays are days off?" | "Choose" |
+| a later version of the app has stored a setting that this one cannot read | "Update the app to use all settings." | |
+
+- There is one at a time: the first of this table, and at home none while there is a cause. `WeekPage.note`
+  has it.
+- It takes the place of the reasons for days off and of "Nothing planned yet", but only in the present week.
+  Every other week keeps them. The dots of the days off stay in any case.
+- It is not there with the week open. With the days on site open it goes in 0…0.3 of `share`.
+- In the settings it stands fixed above the three lines, in `Room.settingsNotice`, so it is in sight wherever
+  the text has scrolled to. The text ends above it, at `Room.sentences(aboveNotice:)`. At rest this is the
+  space that stays free below the last sentence, so nothing moves. The holidays are not asked for here,
+  because their sentence does it.
+- Without access to the calendars it is one line at `left`, 15 in `soft`, with its foot at
+  `Heights.headline`.
 
 ## No access
 
@@ -72,14 +97,14 @@ gets dark.
 - It stands 12 from the left and 10 above the buttons, at most 372 wide and 12 clear of the right edge,
   with corners of 28. Its text keeps 9 from top and foot, 14 from the left and 24 from the right.
 - Five rows, each at least 40 high: a sign of 34 × 20, 12 behind it a text, 15 in `ink`, its lines 1.25 of
-  the size apart.
+  the size apart. The one about days off has three lines on a phone, with its sign on their middle.
 
 | Sign | Text |
 | --- | --- |
 | two blocks, 16 and 12 wide, 10 high, 4 apart, corners 2, `site` | Work counts, breaks don't. |
 | a block, 20 × 14, corners 3.5, `site` | On site: a day with a commute. |
 | an outline, 17 × 11, corners 2.6, 1 wide, `home` | Home: any other work day. |
-| a dot, radius 3.2, `soft` | Day off: less target, counts as on site. |
+| a dot, radius 3.2, `soft` | Days off lower the target and count as on site: vacation, sick days and non-working holidays. |
 | a level line, 30 long, `Design.Line.target`, `ink`, with an upright mark, 12 high, `Design.Line.now`, `now` | Where the target stands today. |
 
 - The glass leaves its button, rises and widens in 0.45 s and swings a little at the end. The text comes

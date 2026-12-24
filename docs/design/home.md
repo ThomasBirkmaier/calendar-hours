@@ -98,6 +98,11 @@ Both rows are alike. Their feet are `rowText`, `rowLine` and `rowNote` below the
 One line, on the middle between `Heights.others` and `Heights.strip`: the length of time that the strip
 frames, then as many calendars as fit. [Other calendars](calendars.md) describes it.
 
+## Difference to the target
+
+None stands here. Beside the target there is no room for it, and a line of its own would be one figure more
+in every glance. The line of the week shows it as the way to the notches, and the open week as a figure.
+
 ## What a finger does
 
 | Box | From left to right | From top to bottom | Opens |
@@ -144,6 +149,10 @@ so the strip stays where it is.
 
 ## Start
 
-All figures stand in the first frame and stay those of the present week. The strip glides in by one week
-in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. A finger ends both at
-once, and with Reduce Motion there is neither.
+No figure is stored, so every start waits for its first reading. The names, the hairlines, the scale of the
+strip and the buttons stand there meanwhile. There is no "–", no rail and no sign of waiting, because each
+of them would say something that nobody knows yet. Mostly this is shorter than a glance.
+
+Then all figures stand there in one frame and stay those of the present week. The strip glides in by one
+week in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. A finger ends both
+at once, and with Reduce Motion there is neither.

@@ -1,11 +1,12 @@
 # Other calendars
 
 Calendars without a part in the evaluation still have hours. They stand in one line at rest, all of them
-in a list, and one of them on the strip.
+in a list, and one of them on the strip, with its events above it.
 
 ## Line
 
-The line stands in the middle between `Heights.others` and `Heights.strip`, its foot 5 below this middle.
+The line stands in the middle between `Heights.others` and `Heights.strip`. `Heights.calendars` is its foot,
+5 below this middle.
 
 | Element | Place | Text |
 | --- | --- | --- |
@@ -20,6 +21,8 @@ The line stands in the middle between `Heights.others` and `Heights.strip`, its 
 - When a figure changes its width, what stands behind it follows by spring 0.36 and never overlaps.
 - The line has gone while the week is open, the days on site are open or the settings are open. It goes in
   0…0.18 of `opening`, in 0…0.25 of `settings` and in 0…0.4 of `share`.
+- When every calendar has a part in the evaluation, there is no line and no hairline above it. The space
+  stays, so a calendar that comes later moves nothing.
 
 Boxes: a calendar from 9 before its name to 9 behind its hours, "+2" 44 wide up to `W` − 8, both as high
 as the line.
@@ -61,8 +64,7 @@ Closing is the same way back in 0.36 s.
 
 ## One calendar on the strip
 
-A tap on a calendar, in the line or in the list, shows its hours on the strip. Everything above the strip
-stays as it is.
+A tap on a calendar, in the line or in the list, shows its hours on the strip and its events above it.
 
 - The strip has one block for each week: `siteAway` beside the glass and `soft` in it, upper corners 3,
   without days in it. It is as wide as the column of a week.
@@ -71,11 +73,74 @@ stays as it is.
 - Days, target and ring fade away, and the hairline of the cursor ends 3 above the block.
 - The hours of each week stand in place of its date. A week without hours has nothing there, but the week
   that is read has its date. In a year each month has its sum.
-- A line in `ink`, `Design.Line.target` thick, lies 8 below the foot of the name and the hours of this
-  calendar; in the list it is as long as the name.
 - All of this comes and goes with spring 0.42. From one calendar to another the blocks go to their new
   heights with spring 0.57.
 - A calendar on the strip always stands in the line. If there is no place for it, it takes the first one.
 
 The same calendar touched again closes it, and so does `Step.back`. Both lead to what was there before: to
-the list when it was open, otherwise to the line. The list stays open while a calendar is on the strip.
+the list when it was open, otherwise to the line.
+
+## Its events
+
+The rows of month and year get as narrow as with the week open and the strip gets lower. The events of the
+period that the strip frames stand between them. `OtherCalendarPage` has the texts.
+
+```text
+October          152.8 / 151.2    │          59 %
+2026           1,427.3 / 1,672    │          63 %
+──────────────────────────────────────────────────
+This week  Training 6.3 ⌃  Study 3             +2
+──────────────────────────────────────────────────
+Tue 13   Evening run                18:30 – 20:00
+──────────────────────────────────────────────────
+Wed 14   Strength                   07:00 – 08:00
+         Stretching                 20:00 – 20:30
+──────────────────────────────────────────────────
+Sat 17   Long ride along the        09:00 – 12:18
+         river and home
+══════════════════════════════════════════════════
+the strip with the hours of Training
+```
+
+**Header.** The line of the calendars rises until its foot is 25 below `others`. So every other calendar and
+"+2" stay one tap away.
+
+- A chevron up comes 14 behind the hours of the open calendar, its middle 5 above the foot. While it is
+  there, the rows of month and year have none, also when one of them is open. It keeps its frame.
+- The open calendar has its whole name. Where the name needs more room, the calendars behind it leave the
+  line first and the time goes next. Only a name that is too long for the line alone ends with "…", and it
+  stands in full above the first event, 15 in `soft`.
+
+**Rows.** `Room.eventRows(_:in:)` gives an `EventRows`. The first row begins 9 below the foot of the line, on
+the whole way as well. A row holds one event. It is 34 high, with the foot of its text 5 below the middle.
+
+| Element | Place | Text |
+| --- | --- | --- |
+| weekday | `left` | 15 medium, `ink`: "Tue"; bold for today |
+| date | ends at `EventRows.dates` | 15, `soft`: "13", in a year "13 Oct"; semibold and `now` for today |
+| title | from `EventRows.titles` to 14 before the times | 15, `ink`; a longer one goes on in further lines, each 19 below the one before, and the row grows by them |
+| times | end at `right` | 15, `soft`: "18:30 – 20:00" |
+
+- The weekday and the date stand in the first row of a day only. A hairline in `line` lies above each day
+  and none between the events of one.
+- Without events the first row says "No events" at `left`, 15 in `soft`, below its hairline.
+- The space is the same for any number of events: whole rows and half of one more. The rows scroll in it.
+  Where they go on, they fade out 22 high above the strip, as the text of the settings does.
+- The list begins with the week that is read, at the day `OtherCalendarPage.first`. While the strip runs,
+  the events change in the same frame as the hours in the line. In an open month or year the list follows
+  the cursor in 0.42 s, unless a finger holds it.
+- Nothing in a row can be touched. The box of the open calendar closes them, as everywhere.
+
+**Coming and going.** `Pose.events` leads, with spring 0.48. The strip, the rows and the line go with
+`Heights`.
+
+| In this part of `events` | What happens |
+| --- | --- |
+| 0…0.3 | the remaining days of the month go |
+| 0…1 | the chevron comes |
+| 0.3…0.62 | the first row of events comes and falls 8 into its place |
+| 0.05 later each, up to the seventh | the next rows do the same |
+
+They go the same way back. From the list of all calendars the events take its place: its cells fade in
+0.08 s and only then do the rows come. From one calendar to another the rows switch at once, because the
+line above them stays where it is.

@@ -37,12 +37,13 @@ the strip with a whole year
 
 ## Text
 
-The area begins 6 below the safe area, with `left` and `right` as its sides, and ends 8 above the first of
-the three lines. It scrolls. Where it goes on, it fades out: 18 high at the top, 22 at the foot. The upper
-fade never reaches into the word that is open.
+`Room.sentences(aboveNotice:)` is the area: it begins 6 below the safe area, with `left` and `right` as
+its sides, and ends 8 above the first of the three lines. It scrolls. Where it goes on, it fades out: 18
+high at the top, 22 at the foot. The upper fade never reaches into the word that is open.
 
 - Sentence: 22 in `soft`, tracking −0.012 of the size. A line is 37…52 high: `Design.Settings.sentence` or
-  what the space gives. The space below the last sentence stays free.
+  what the space gives. The space below the last sentence stays free. A notice takes 44 of it, see
+  [Notices](states.md#notices).
 - Word: 22 semibold in `ink`, with a hairline in `edge`, corners 8, 9 free at both sides, 3 above and 4
   below. Its box is 7 higher at top and foot and 3 wider at both sides.
 - The open word is filled in `site` with its text in `siteText`, over 0.2 s. The words of all other
@@ -53,10 +54,12 @@ fade never reaches into the word that is open.
 
 | Case | Word | What follows |
 | --- | --- | --- |
-| no calendar for vacation or for holidays | "no calendar" | |
-| no title | "nothing" | |
-| no holiday ticked, or a single one | "0 days", "1 day" | " from" and the calendar, as always |
+| no calendar for vacation | "no calendar" | |
+| no calendar for holidays | "plus holidays from" and "no calendar" | |
+| no title | "choose a title" | |
+| no holiday ticked, or a single one | "no days", "1 day" | " from" and the calendar, as always |
 | the present target is the earliest one | "36 h" | " a week", and no "since July" |
+| no target at all | "No weekly target" | nothing |
 | no goal | "off" | nothing: " a month" goes |
 
 ## Questions
@@ -74,15 +77,28 @@ is open at a time. 4 stay free above the choices and 14 below.
   1.8 with round ends in `ink`. It is drawn in 0.28 s. The room for it is there on every row.
 - A touched row is filled with `press`.
 
-| Word | Choices | What speaks for them |
+| Word | Choices, any number of them | What speaks for them |
 | --- | --- | --- |
-| Office | calendars with hours, any number, the most hours first | last week as seven bars, and its hours: "38.5 h" |
-| Vacation | calendars with full days, any number, or "None" | "24 full days" |
-| Holidays | subscribed calendars, any number, or "None" | "13 days, subscribed" |
-| Sick | titles of full days in the work calendar, any number | "3 days this year" |
-| Train | titles in the work calendar, any number | "92 times, from 7:36" |
+| Office | all calendars, those with the most hours first | an average week as seven bars, and its hours: "37.5 h a week" |
+| Vacation, Holidays | all calendars, those with the most full days first | "24 full days this year" |
+| Sick | titles of full days in the work calendar | "3 weekdays this year" |
+| Train | titles in the work calendar | "92 times, from 07:36" |
 
-The bars of last week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
+- What speaks for a choice has one line and is never cut. A name that is too long for the rest goes on in
+  further lines, each 20 below the one before, and the row grows by them.
+- **A choice that the app suggests** says "suggested" below its name, 13 in `soft`, and has no tick. Both
+  lines fit into the row of 44: the feet are 5 above and 11 below its middle. So nothing moves when it is
+  ticked, and the word goes in 0.12 s while the tick is drawn.
+- Of two calendars with the same name each says its account in the same place: "On this device". When the app
+  suggests one of them as well, both words share the line: "On this device, suggested".
+- **A calendar that is missing** stands first and keeps its tick, so that it can be taken away. In place of
+  the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide, because its colour is not known. "missing"
+  is what speaks about it.
+- **Nothing to choose from.** One row in place of the choices says why, 44 high, 15 in `soft`: "This device
+  has no calendars." or "Choose your work calendar first." Above choices that belong to a missing calendar it
+  says which one is missing.
+
+The bars of an average week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
 between them, 2.2 high for an hour and at least 4, corners 1.6. A day without hours is a dot with a radius
 of 1. They are in `rail`, those of a chosen calendar in `site`.
 
@@ -133,7 +149,12 @@ On this journey the figures do not follow the week under the cursor. It is one o
 
 The first start opens the same text, filled with what the app has found.
 
-- Above the first sentence: "Found in your calendars. Tap to change.", 17 in `soft`, 34 high.
+- Above the first sentence: "Found in your calendars. Please check.", 17 in `soft`, 34 high.
 - The sentences come one after another: each from 10 below in 0.5 s, the first after 0.25 s and the next
   ones 0.09 s apart. The columns of the year grow from the line in 0.57 s meanwhile.
 - "Start" stands in place of "Done". Nothing is set before it is pressed.
+- Where nothing has been found, the line above says "Choose your calendars.", and the words are "no
+  calendar", "choose a title", "No weekly target" and "off". A word that does not fit behind its text begins
+  the next line; it never breaks. The three lines have "–" in `soft`, and the strip has only its scale.
+  "Start" is there all the same. Without a work calendar the screen then asks for it, see
+  [Causes, notices and rules](states.md).

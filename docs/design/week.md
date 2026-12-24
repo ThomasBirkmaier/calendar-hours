@@ -72,17 +72,34 @@ behind `left`, and the reason 10 behind the last event if there is room for it.
 
 **A weekday without anything** has only its name and "–".
 
-## One event
+## Events of a day
 
-A touch in a row shows what the nearest event is: `Focus  8:30 – 12:00`. On a day off its reason stands in
-front: `Whit Monday, Focus  8:30 – 12:00`. An event under the finger counts more than one beside it, and
-of two the shorter one.
+A tap in a row shows all events of this day with their times, so no finger has to aim at a block.
+`HomeFigures.shownDay` has the texts.
 
-- The label is a sheet in `pane` with a hairline in `edge`, corners 6, 20 high, 9 free at both sides, 13
-  medium in `ink`. It stands centred over the event, 2 above it, and stays 8 clear of the edges of the
-  window. In rows lower than 40 it takes the place of the event.
-- The other events of the row go back to 0.6 of their strength meanwhile.
-- The same event touched again closes it, and so does every way to another week.
+```text
+Wed 14   ──[ Focus  ] [ Project ]──     [ ]    8.5
+         ┌───────────────────────────────────────┐
+         │ Train  Commute           06:55 – 07:40│
+         │ Focus                    08:00 – 12:00│
+         │ Project                  12:30 – 16:30│
+         │ Train  Commute           16:45 – 17:30│
+         └───────────────────────────────────────┘
+```
+
+- They stand on a sheet in `pane` with a hairline in `edge`, corners 12. `Room.sheet(ofDay:of:lines:)` gives
+  its box: from 62 behind `left`, so weekday and date stay free, to `W` − 8.
+- It lies 5 beside the block of the day: below it for the days in the upper half of the week, above it for
+  the others. The row itself is never covered.
+- An event is a line 22 high, with its foot 4.7 below the middle and 6 free above the first and below the
+  last. The title stands 12 behind the edge, 13 medium in `ink`, and "Commute" 6 behind it, 13 in `soft`,
+  unless the title says so itself. The times end at `right`, 13 in `soft`. A title that comes closer to them
+  than 14 goes on in the next line.
+- On a day off its reason is the first line, 13 in `soft`. A weekday without anything says "No work, no
+  commute".
+- More events than fit scroll within the sheet, which ends 6 above the strip or 15 below the figure.
+- It comes and goes with spring 0.28. The same row touched again closes it, and so do a tap beside it, every
+  way to another week and `Step.back`. A tap on another row takes the sheet there in the same time.
 - The box of a row reaches from 8 to `W` − 8.
 
 ## Opening and closing

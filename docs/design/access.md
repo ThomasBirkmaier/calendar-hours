@@ -22,7 +22,8 @@ Above that the screen is a list that scrolls. It says the same, in the order in 
   text is shortened, it wraps.
 - The line of the week and the bars stand there as in the picture, over the whole width. The strip does
   not: two buttons lead back and on, as `Step.move` does, with the name of the period between them.
-- What opens comes out below its figure: days with their events, weeks, months, days on site, calendars.
+- What opens comes out below its figure: days with their events, weeks, months, days on site, calendars
+  with their events.
   Each is a row with its name on the left and its figure on the right, or below it when both do not fit.
 - The settings are the same sentences. A sentence may take several lines, its words stay whole.
 - The buttons at the bottom keep their places and their size.
@@ -31,12 +32,13 @@ Above that the screen is a list that scrolls. It says the same, in the order in 
 
 The order is that of the meaning, not of the place:
 
-1. what needs an answer, such as a missing calendar, with its button;
-2. the week: name and dates, hours and target, difference, attendance rate, split, days off and their
-   reasons; with the week open, each day with its events;
+1. the week: name and dates, hours and target, difference, attendance rate, split;
+2. what stands below its line: a missing calendar or a notice, each with its button, or the days off and
+   their reasons; with the week open, each day, then the events of the day that is touched;
 3. the month: hours and target, target up to today, attendance rate, remaining days, split;
 4. the year in the same way;
-5. the other calendars, each with the period, then "2 more calendars" or "Close the list";
+5. the other calendars, each with the period, then "2 more calendars" or "Close the list"; behind the open
+   one its events, day by day;
 6. what is open on the strip: the days behind an attendance rate, the weeks of a month, the months of a
    year;
 7. the strip;

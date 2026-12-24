@@ -77,13 +77,29 @@ The days on site of the present month in the same two sizes.
 | State | Small | Medium | Lock Screen |
 | --- | --- | --- | --- |
 | vacation or holiday calendar missing | "37.5 h", days without target; the cause at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column the cause, 13 `soft`, in two lines that end at 348, feet at 32 and 49 | hours without target |
-| work calendar missing or not chosen, no access | the name, below it the cause at 92 in as many lines as it needs, 15 `soft` | the same over the whole width | the cause in place of the line |
+| work calendar missing or not chosen, no access | only the cause, in as many lines as it needs | the same over the whole width | the cause in place of the line |
 | nothing planned | "0" in `soft`, empty rail with its notches | the same, days on site "–" | the same |
 | days off alone | "Off" in `soft`, no line | the same | the same |
 
-**Old figures.** Once figures are older than two hours, the widget says so: "As of 14:20", 13 in `soft`.
-In the small widget it stands at 16 with its foot at 158. A cause takes its place. The Lock Screen has no
-room for it.
+**Only a text.** Without a single figure there is no name either. The text stands in its place: at 16, foot
+at 31 in the small and at 32 in the medium widget, 15 in `soft`, its lines 19 apart. An empty rail in `rail`
+closes the picture: at 133 from 16 to 154, or at 146 from 16 to 348. So it is the same widget at a glance.
+
+**Old figures.** Once figures are older than two hours, the widget says so: "As of 14:20", 13 in `soft`, at
+16 with its foot at 158. A cause takes its place. The Lock Screen has no room for it.
+
+In the medium widget its three rows move closer for this line and nothing else changes:
+
+| Element | Without the line | With it |
+| --- | --- | --- |
+| feet of the rows | 32, 84 and 133 | 28, 76 and 124 |
+| middle of the line of the week | 48 | 44 |
+| bars, from the foot | 13 below | 13 below |
+| level hairlines | 63.5 and 112.5 | 58.5 and 106.5 |
+| upright hairline | from 18 to 152 | from 14 to 143 |
+
+The figures of one reading last until the end of the next month. After that "Open the app to refresh" stands
+there alone.
 
 ## VoiceOver
 
