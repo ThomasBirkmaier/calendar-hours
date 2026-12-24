@@ -1,4 +1,3 @@
-import HoursScreen
 import SwiftUI
 
 /// What lies under the glass of the runner: a plain ground, its contour and its shadow.
