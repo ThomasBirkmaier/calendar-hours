@@ -40,6 +40,17 @@ struct DayClockTests {
     }
 
     @Test
+    func `several days last from the start of the first to the end of the last one`() throws {
+        let clock = DayClock(timeZone: try #require(TimeZone(identifier: "Europe/Berlin")))
+        let year = clock.interval(of: Period(.year, containing: .monday).days)
+        #expect(year.start == clock.start(of: .newYear))
+        #expect(clock.day(of: year.end - 1) == Day(31, in: Month(12, of: 2_027)))
+        #expect(clock.day(of: year.end) == Day(1, in: Month(1, of: 2_028)))
+        let weekOfChange = Day(22, in: .march2027)...Day(28, in: .march2027)
+        #expect(clock.interval(of: weekOfChange).duration == 7 * 86_400 - 3_600)
+    }
+
+    @Test
     func `an event that ends at midnight stays on its day`() {
         let clock = DayClock(timeZone: .current)
         #expect(clock.days(in: clock.interval(of: .monday)) == .monday ... .monday)

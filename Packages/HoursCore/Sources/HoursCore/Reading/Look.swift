@@ -16,7 +16,7 @@ struct Look {
         // An event is in the answer for each range that it touches, and belongs to the first one.
         let found = days.enumerated()
             .flatMap { index, range in
-                store.events(on: range, clock: clock)
+                store.events(in: clock.interval(of: range), clock: clock)
                     .filter { event in
                         let touched = event.days(by: clock)
                         return days.firstIndex { $0.overlaps(touched) } == index

@@ -3,8 +3,8 @@ import HoursCore
 
 /// A store that a test can change before any of its answers.
 ///
-/// It answers for the days that it is asked for and for no other. As a store of the system may do,
-/// it counts an event that ends when they start, or starts when they end, as one of them.
+/// It answers for the interval that it is asked for and for no other. As a store of the system may
+/// do, it counts an event that ends when it starts, or starts when it ends, as one that touches it.
 final class ChangingStore: CalendarStore {
     /// What the store holds at a moment.
     struct Content {
@@ -50,8 +50,8 @@ final class ChangingStore: CalendarStore {
     var changes: [Int: (inout Content) -> Void] = [:]
     /// The number of questions so far.
     private(set) var questions = 0
-    /// The days whose events were asked for.
-    private(set) var days: [ClosedRange<Day>] = []
+    /// The intervals whose events were asked for.
+    private(set) var intervals: [DateInterval] = []
 
     var access: CalendarAccess {
         answer().access
@@ -61,17 +61,15 @@ final class ChangingStore: CalendarStore {
         answer().calendars
     }
 
-    func events(on days: ClosedRange<Day>, clock: DayClock) -> [CalendarEvent] {
-        self.days.append(days)
-        let held = answer()
-        let start = clock.start(of: days.lowerBound)
-        let end = clock.start(of: days.upperBound.advanced(by: 1))
-        return held.events.filter { event in
-            switch event.time {
-            case .timed(let time): time.start <= end && time.end >= start
-            case .allDay(let touched): touched.overlaps(days)
+    func events(in interval: DateInterval, clock: DayClock) -> [CalendarEvent] {
+        intervals.append(interval)
+        return answer().events
+            .filter { event in
+                switch event.time {
+                case .timed(let time): time.intersects(interval)
+                case .allDay(let days): clock.interval(of: days).intersects(interval)
+                }
             }
-        }
     }
 
     private func answer() -> Content {

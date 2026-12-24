@@ -44,8 +44,14 @@ public struct DayClock: Hashable, Sendable {
     ///
     /// It lasts 23 or 25 hours when the clocks change on that day.
     public func interval(of day: Day) -> DateInterval {
-        let start = start(of: day)
-        return DateInterval(start: start, end: max(start, self.start(of: day.advanced(by: 1))))
+        interval(of: day...day)
+    }
+
+    /// Returns the time from the start of the first of some days to the end of the last one.
+    public func interval(of days: ClosedRange<Day>) -> DateInterval {
+        let start = start(of: days.lowerBound)
+        let end = self.start(of: days.upperBound.advanced(by: 1))
+        return DateInterval(start: start, end: max(start, end))
     }
 
     /// Returns all days that an interval touches with more than its end.

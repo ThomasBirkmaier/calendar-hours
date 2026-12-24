@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 
 /// What the invented source holds at one moment.
@@ -12,8 +13,9 @@ struct InventedStore: CalendarStore {
         InventedCalendar.allCases.map(\.onDevice)
     }
 
-    /// Returns the events that touch a range of days.
-    func events(on days: ClosedRange<Day>, clock: DayClock) -> [CalendarEvent] {
-        days.flatMap { InventedDay(day: $0, today: today, clock: clock).events }
+    /// Returns the events that touch an interval.
+    func events(in interval: DateInterval, clock: DayClock) -> [CalendarEvent] {
+        clock.days(in: interval)
+            .flatMap { InventedDay(day: $0, today: today, clock: clock).events }
     }
 }

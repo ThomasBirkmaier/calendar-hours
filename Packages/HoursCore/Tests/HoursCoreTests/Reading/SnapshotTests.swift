@@ -27,7 +27,7 @@ struct SnapshotTests {
         #expect(snapshot.access == .granted)
         #expect(snapshot.calendars == store.content.calendars)
         #expect(snapshot.events == store.content.events)
-        #expect(store.days == [Self.week])
+        #expect(store.intervals == [clock.interval(of: Self.week)])
     }
 
     @Test(arguments: [CalendarAccess.undecided, .denied])
