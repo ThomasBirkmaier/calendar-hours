@@ -15,7 +15,7 @@ public enum Breakdown: Hashable, Sendable {
     /// The events of an other calendar.
     case calendar(OtherCalendarPage)
 
-    /// Creates what is behind the open figure, or nil when none is open.
+    /// Creates what is behind the open figure, or nil when other pages show what is open.
     ///
     /// - Parameters:
     ///   - open: What is open.
@@ -23,12 +23,11 @@ public enum Breakdown: Hashable, Sendable {
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers, dates and times.
     public init?(
-        of open: Place.Open?,
+        of open: Place.Open,
         at day: Day,
         _ facts: Facts,
         _ formats: Formats,
     ) {
-        guard let open else { return nil }
         let period = Period(open.unit, containing: day)
         switch open {
         case .hours(.week): self = .days(DayRow.all(in: period, facts, formats))
