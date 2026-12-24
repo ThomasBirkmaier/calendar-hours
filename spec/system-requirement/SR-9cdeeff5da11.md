@@ -14,6 +14,12 @@ acceptance-criteria:
     text: Given work events of 22 h 15 min in total in a week, when the week view of this week is shown, then it shows 22.3 h of actual hours.
   - key: sp09
     text: Given work events of 35 h 58 min in total in a week, when the week view of this week is shown, then it shows 36 h of actual hours, without a decimal place.
+  - key: ft6c
+    text: Given work events of 22 h 15 min in total in February 2027 as the only ones in 2027, when the month view of February 2027 and the year view of 2027 are shown, then both show 22.3 h of actual hours.
+  - key: sygc
+    text: Given the calendar “Training” holds one event of 4 h 15 min in a week, when the week view of this week is shown, then it shows 4.3 h for “Training”.
+  - key: vxyv
+    text: Given a weekly target of 38.4 h from January 2027, no day off and today is Monday, 1 February 2027, when the month view of February 2027 is shown, then it marks 7.7 h of the 153.6 h of target hours.
 verification-method: test
 refines:
   - { id: 53e6f25d-a289-415f-b54b-5fbb78834e8d, version: n2:219de5803908ccd9, title: See working hours against the weekly target }
@@ -21,4 +27,4 @@ based-on:
   - { id: e54624a4-52fa-4db1-97df-2ccdc3026727, version: n2:e41d8bd42fe6f61a, title: How working hours are counted }
 ---
 
-The system shall show the actual hours, the target hours and the calendar hours of a week, a month or a year rounded to 0.1 h, with 0.05 h rounded up, and a whole number of hours without a decimal place.
+The system shall show the actual hours, the target hours, the target hours up to today and the calendar hours of a week, a month or a year rounded to 0.1 h, with 0.05 h rounded up, and a whole number of hours without a decimal place.
