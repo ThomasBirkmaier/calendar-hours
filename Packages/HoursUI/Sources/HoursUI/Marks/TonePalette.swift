@@ -20,6 +20,7 @@ struct TonePalette {
 
     private static let white = 255.0
 
+    private static let ground: Grey = (0xF8, 0x07)
     private static let ink: Grey = (0x11, 0xF2)
     private static let soft: Grey = (0x62, 0x98)
     private static let line: Grey = (0xD2, 0x30)
@@ -47,6 +48,9 @@ struct TonePalette {
     private let contrast: ColorSchemeContrast
     /// Whether glass lies on the sheet.
     private var hasGlass = false
+
+    /// The background of everything.
+    var ground: Color { color(of: Self.ground) }
 
     private var now: Color {
         let parts = scheme == .dark ? Self.nowInDark : Self.now
@@ -87,6 +91,10 @@ struct TonePalette {
         if hasGlass, tone == .pane { return scheme == .dark ? .black : .white }
         let all = contrast == .increased ? Self.strongerGreys : Self.greys
         guard let grey = all[tone] else { return tone == .now ? now : .black }
-        return Color(white: (scheme == .dark ? grey.dark : grey.light) / Self.white)
+        return color(of: grey)
+    }
+
+    private func color(of grey: Grey) -> Color {
+        Color(white: (scheme == .dark ? grey.dark : grey.light) / Self.white)
     }
 }

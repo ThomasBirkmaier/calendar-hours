@@ -29,16 +29,16 @@ struct TonePaletteTests {
     }
 
     /// Returns how much a colour stands out from the background, from 1 to 21.
-    private static func contrast(of color: Color, on scheme: ColorScheme) -> Double {
+    private static func contrast(of color: Color, on palette: TonePalette) -> Double {
         let light = light(of: color)
-        let background = scheme == .dark ? 0.0 : 1
+        let background = Self.light(of: palette.ground)
         return (max(light, background) + 0.05) / (min(light, background) + 0.05)
     }
 
     @Test(arguments: [ColorScheme.light, .dark], least)
     func `every colour stands out from the background`(scheme: ColorScheme, least: (Tone, Double)) {
-        let color = TonePalette(scheme, .standard).color(of: least.0)
-        #expect(Self.contrast(of: color, on: scheme) >= least.1)
+        let palette = TonePalette(scheme, .standard)
+        #expect(Self.contrast(of: palette.color(of: least.0), on: palette) >= least.1)
     }
 
     @Test(arguments: [ColorScheme.light, .dark], more)
@@ -46,8 +46,8 @@ struct TonePaletteTests {
         scheme: ColorScheme,
         more: (Tone, Double),
     ) {
-        let color = TonePalette(scheme, .increased).color(of: more.0)
-        #expect(Self.contrast(of: color, on: scheme) >= more.1)
+        let palette = TonePalette(scheme, .increased)
+        #expect(Self.contrast(of: palette.color(of: more.0), on: palette) >= more.1)
     }
 
     @Test(arguments: Tone.allCases, [ColorSchemeContrast.standard, .increased])
