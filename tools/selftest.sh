@@ -4,37 +4,57 @@
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
 
-SOURCE=Packages/HoursCore/Sources/HoursCore/Seed.swift
-TEST=Packages/HoursCore/Tests/HoursCoreTests/SeedTests.swift
+export SOURCE=Packages/HoursCore/Sources/HoursCore/Seed.swift
+export TEST=Packages/HoursCore/Tests/HoursCoreTests/SeedTests.swift
 PARALLEL=4
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 count=0
 
-# Creates the tree of a case: the project's own files as they are now, one of them with the text.
-new_tree() {
-  local tree="$1" file="$2" text="$3"
-  mkdir -p "${tree}"
-  own_files | xargs -0 tar -cf - | tar -xf - -C "${tree}"
-  cp -R spec "${tree}/spec"
-  mkdir -p "$(dirname "${tree}/${file}")"
-  printf '%s\n' "${text}" >>"${tree}/${file}"
-  git -C "${tree}" init --quiet
-  git -C "${tree}" add --all --force
+# Commits what is staged.
+# Usage: save <message> [option of git …]
+save() {
+  local message="$1"
+  shift
+  git "$@" commit --quiet --allow-empty --message "${message}"
 }
 
-# Runs one check on a tree and writes down whether the check refused it for the given reason.
-run_case() {
-  local case="$1" check="$2" label="$3" reason="$4" result=accepts
-  new_tree "${case}" "$5" "$6"
-  CHECK_ROOT="${case}" "${TOOLS_DIR}/checks/${check}.sh" >"${case}.log" 2>&1 || result=refuses
-  if [[ "${result}" == refuses ]] && grep -qF -- "${reason}" "${case}.log"; then
-    printf '✓ %s refuses %s\n' "${check}" "${label}" >"${case}.good"
+# Writes down the result of a case: as expected when the check decided so and its output names every
+# line of the reason.
+judge() {
+  local case="$1" expected="$2" check="$3" label="$4" reason="$5" result="$6" line
+  while IFS= read -r line; do
+    [[ -z "${line}" ]] || grep -qF -- "${line}" "${case}.log" ||
+      result="${result}, but does not say \"${line}\","
+  done <<<"${reason}"
+  if [[ "${result}" == "${expected}" ]]; then
+    printf '✓ %s %s %s\n' "${check}" "${result}" "${label}" >"${case}.good"
+    rm "${case}.bad"
   else
-    printf '✗ %s %s %s, reason not found: %s\n' "${check}" "${result}" "${label}" "${reason}" \
-      >"${case}.bad"
+    printf '✗ %s %s %s\n' "${check}" "${result}" "${label}" >"${case}.bad"
     sed 's/^/    /' "${case}.log" >>"${case}.bad"
   fi
+}
+
+# Changes a copy of the project with the command that follows the reason, then runs a check on it.
+# The hooks and the gate itself are those of the copy, and a commit, a merge or a push calls its hook.
+run_case() {
+  local case="$1" expected="$2" check="$3" label="$4" reason="$5" result=accepts
+  shift 5
+  printf '✗ %s: the case "%s" did not finish\n' "${check}" "${label}" >"${case}.bad"
+  cp -R "${work}/project" "${case}"
+  cd "${case}"
+  "$@"
+  case "${check}" in
+    commit-msg) set -- .githooks/commit-msg seed.txt ;;
+    merge) set -- git -c core.hooksPath=.githooks merge --no-edit seed ;;
+    pre-commit) set -- save "test: seed" -c core.hooksPath=.githooks ;;
+    pre-push) set -- git -c core.hooksPath=.githooks push origin ;;
+    gate) set -- tools/gate.sh packages ;;
+    *) set -- "${TOOLS_DIR}/checks/${check}.sh" ;;
+  esac
+  CHECK_ROOT="${case}" "$@" >"${case}.log" 2>&1 || result=refuses
+  judge "${case}" "${expected}" "${check}" "${label}" "${reason}" "${result}"
   rm -rf "${case}"
 }
 
@@ -50,19 +70,61 @@ start_case() {
   run_case "${work}/$((count + 100))" "$@" &
 }
 
-# Seeds the text from standard input into a file; the check has to refuse the tree for the reason.
-# Usage: refuses <check> <what is wrong> <reason in the output> <file>
+append() {
+  mkdir -p "$(dirname "$1")"
+  printf '%s\n' "$2" >>"$1"
+}
+
+# Adds the text from standard input to a file; the check has to refuse the project for the reason.
+# Usage: refuses <check> <what is wrong> <reasons in the output, one per line> <file>
 refuses() {
   local text
   text="$(cat)"
-  start_case "$1" "$2" "$3" "$4" "${text}"
+  start_case refuses "$1" "$2" "$3" append "$4" "${text}"
 }
 
-# shellcheck source=tools/selftest-cases.sh
-source "${TOOLS_DIR}/selftest-cases.sh"
+# The same for a text that the check has to accept, though it looks like a mistake.
+# Usage: accepts <check> <what is right> <file>
+accepts() {
+  local text
+  text="$(cat)"
+  start_case accepts "$1" "$2" "" append "$3" "${text}"
+}
+
+# Changes the project with a function; the check has to refuse it for the reason.
+# Usage: refuses_after <check> <what is wrong> <reasons in the output, one per line> <function>
+refuses_after() {
+  start_case refuses "$@"
+}
+
+# The same for a change that the check has to accept; it needs no line in the output.
+accepts_after() {
+  start_case accepts "$@"
+}
+
+# The project as it is now, committed, with the installed tools at hand for the hooks. A push sends
+# every branch to an empty repository.
+mkdir "${work}/project"
+project_files | copy_files "${work}/project"
+track_files "${work}/project"
+cd "${work}/project"
+ln -s "${TOOLS_STORE}" .tools
+printf '.tools\n' >>.git/info/exclude
+git config user.name Seed
+git config user.email seed@example.org
+git config commit.gpgsign false
+save "test: seed"
+git init --quiet --bare .git/server
+git remote add origin .git/server
+git config remote.origin.push 'refs/heads/*'
+
+for cases in "${TOOLS_DIR}"/selftest/*.sh; do
+  # shellcheck source=/dev/null
+  source "${cases}"
+done
 wait
 
-find "${work}" -name '*.good' -print0 | sort -z | xargs -0 cat
-find "${work}" -name '*.bad' -print0 | sort -z | xargs -0 -r cat
-good="$(find "${work}" -name '*.good' | wc -l | tr -d ' ')"
+find "${work}" -maxdepth 1 -name '*.good' -print0 | sort -z | xargs -0 cat
+find "${work}" -maxdepth 1 -name '*.bad' -print0 | sort -z | xargs -0 -r cat
+good="$(find "${work}" -maxdepth 1 -name '*.good' | wc -l | tr -d ' ')"
 [[ "${good}" -eq "${count}" ]] || fail "only ${good} of ${count} cases went as expected"

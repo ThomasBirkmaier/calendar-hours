@@ -1,14 +1,38 @@
-# Prints the place of every Swift Testing test that holds no expectation.
+# Prints every Swift Testing test that holds no expectation, and every one that names an acceptance
+# criterion in a form that ReqSeq passes over. The layout that the check `format` enforces shows where
+# a test starts, with its attribute at the start of a line, and where it ends: in the line of its
+# function or at a closing brace right below the attribute.
 function report() {
-  if (test != "" && !asserts) print test
+  if (test != "" && !asserts) print test ": holds no expectation"
   test = ""
 }
 FNR == 1 { report() }
-{ sub(/\/\/.*/, "") }
-/@Test/ {
+{
+  sub(/(^|[^:])\/\/.*/, "") # an address holds two slashes as well
+  match($0, /^ */)
+}
+/^ *@Test([^A-Za-z]|$)/ {
   report()
   test = FILENAME ":" FNR
-  asserts = 0
+  edge = RLENGTH
+  asserts = body = 0
 }
-/#expect|#require|confirmation[(]|Issue[.]record[(]/ { asserts = 1 }
+test == "" { next }
+
+{ ends = body && RLENGTH == edge && substr($0, edge + 1, 1) == "}" }
+!body {
+  head = $0
+  if (/(^| )func /) {
+    body = 1
+    ends = /} *$/
+  }
+  # Only the name of the function reaches ReqSeq, not the one that an attribute gives.
+  sub(/func `(\[SR-[0-9a-f]+\/AK-[0-9a-z]+\] )+/, "", head)
+  if (head ~ /(^|[^A-Za-z0-9])(SR|AK)-/) {
+    print FILENAME ":" FNR ": the name of the function does not start with [SR-<id>/AK-<key>]"
+  }
+}
+# A recorded issue alone is no expectation: a run that never comes by it proves nothing.
+body && /#expect|#require|(^|[^A-Za-z.])confirmation *[({]/ { asserts = 1 }
+ends { report() }
 END { report() }

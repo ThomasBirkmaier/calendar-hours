@@ -4,6 +4,6 @@
 source "$(dirname "$0")/../lib.sh"
 
 for workspace in spec reqseq-practices; do
-  [[ -d "${workspace}" ]] || continue
-  reqseq workspace check --workspace "${workspace}"
+  reqseq workspace check --workspace "${workspace}" --severity warning --json |
+    node "${TOOLS_DIR}/requirements.js"
 done
