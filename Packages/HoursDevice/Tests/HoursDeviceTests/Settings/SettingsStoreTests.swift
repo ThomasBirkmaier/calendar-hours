@@ -1,0 +1,83 @@
+import Foundation
+import HoursCore
+import HoursDevice
+import Testing
+
+@MainActor
+@Suite("Keep the settings")
+struct SettingsStoreTests {
+    private let device = FakeStorage()
+    private let account = FakeStorage()
+
+    private let store: SettingsStore
+
+    init() {
+        store = SettingsStore(device: device, account: account)
+    }
+
+    @Test
+    func `[SR-bd410cb69cdb/AK-krzc] without an account a goal survives a restart`() throws {
+        let none = FakeStorage(isClosed: true)
+        try SettingsStore(device: device, account: none).change { try $0.setGoal() }
+        let started = SettingsStore(device: device, account: none)
+        try started.exchange()
+        #expect(started.document.onSiteGoal?.percent == 60)
+    }
+
+    @Test
+    func `the first start asks for the settings of the other devices and sends nothing`() throws {
+        try store.exchange()
+        #expect(store.document == SettingsDocument())
+        #expect(account.writes == 0)
+        #expect(account.synchronizations == 1)
+    }
+
+    @Test
+    func `a change is on the device and in the account at once`() throws {
+        try store.change { try $0.setGoal() }
+        #expect(SettingsDocument(in: device).onSiteGoal?.percent == 60)
+        #expect(SettingsDocument(in: account).onSiteGoal?.percent == 60)
+    }
+
+    @Test
+    func `a change that fails leaves the settings as they are`() throws {
+        #expect(throws: WeeklyTargetError.self) {
+            try store.change { settings in
+                try settings.setGoal()
+                try settings.setTarget(.seconds(1), from: .january2027, at: .now)
+            }
+        }
+        #expect(store.document == SettingsDocument())
+        #expect(device.writes == 0)
+    }
+
+    @Test
+    func `settings that the device gives later than at the start survive`() throws {
+        try store.change { try $0.setGoal() }
+        device.isClosed = true
+        let early = SettingsStore(device: device, account: FakeStorage(isClosed: true))
+        #expect(early.document == SettingsDocument())
+        device.isClosed = false
+        try early.exchange()
+        #expect(early.document == store.document)
+        #expect(SettingsDocument(in: device) == store.document)
+    }
+
+    @Test
+    func `nothing is sent that is there already`() throws {
+        try store.change { try $0.setGoal() }
+        try store.exchange()
+        try store.exchange()
+        #expect(account.writes == 1)
+    }
+
+    @Test
+    func `a new device takes over what the account holds`() throws {
+        try store.change { try $0.setGoal() }
+        let other = FakeStorage()
+        let started = SettingsStore(device: other, account: account)
+        try started.exchange()
+        #expect(started.document.onSiteGoal?.percent == 60)
+        #expect(SettingsDocument(in: other) == started.document)
+    }
+}

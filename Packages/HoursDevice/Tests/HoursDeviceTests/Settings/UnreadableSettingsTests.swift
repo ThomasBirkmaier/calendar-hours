@@ -1,0 +1,61 @@
+import Foundation
+import HoursCore
+import HoursDevice
+import Testing
+
+@MainActor
+@Suite("Settings that are not readable")
+struct UnreadableSettingsTests {
+    private static let name = "settings"
+    private static let secondName = "settings-unreadable"
+    private static let damaged = Data("{".utf8)
+
+    private let device = FakeStorage()
+    private let account = FakeStorage()
+
+    @Test
+    func `damaged settings are kept under a second name`() throws {
+        device.set(Self.damaged, forKey: Self.name)
+        let store = SettingsStore(device: device, account: account)
+        #expect(store.document == SettingsDocument())
+        try store.change { try $0.setGoal() }
+        #expect(SettingsDocument(in: device).onSiteGoal?.percent == 60)
+        #expect(device.object(forKey: Self.secondName) as? Data == Self.damaged)
+    }
+
+    @Test
+    func `a value of another kind is kept under a second name`() throws {
+        account.set("text", forKey: Self.name)
+        let store = SettingsStore(device: device, account: account)
+        try store.change { try $0.setGoal() }
+        #expect(SettingsDocument(in: account).onSiteGoal?.percent == 60)
+        #expect(account.object(forKey: Self.secondName) as? String == "text")
+    }
+
+    @Test
+    func `an exchange without a choice leaves damaged settings where they are`() throws {
+        account.set(Self.damaged, forKey: Self.name)
+        try SettingsStore(device: device, account: account).exchange()
+        #expect(account.object(forKey: Self.name) as? Data == Self.damaged)
+        #expect(account.writes == 1)
+    }
+
+    @Test
+    func `the account repairs a device whose settings are damaged`() throws {
+        let store = SettingsStore(device: FakeStorage(), account: account)
+        try store.change { try $0.setGoal() }
+        device.set(Self.damaged, forKey: Self.name)
+        let repaired = SettingsStore(device: device, account: account)
+        try repaired.exchange()
+        #expect(repaired.document == store.document)
+    }
+
+    @Test
+    func `the widget reads without a change to the place`() {
+        device.set(Self.damaged, forKey: Self.name)
+        let writes = device.writes
+        #expect(SettingsDocument(in: device) == SettingsDocument())
+        #expect(SettingsDocument(in: FakeStorage()) == SettingsDocument())
+        #expect(device.writes == writes)
+    }
+}

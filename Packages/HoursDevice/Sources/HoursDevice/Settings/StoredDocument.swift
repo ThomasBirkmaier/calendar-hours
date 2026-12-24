@@ -1,0 +1,60 @@
+import Foundation
+public import HoursCore
+import os
+
+/// What a place holds under the name of the settings.
+enum StoredDocument {
+    /// Nothing yet.
+    case missing
+    /// The settings.
+    case settings(SettingsDocument)
+    /// Something else, or settings that are damaged.
+    case unreadable(Any)
+}
+
+extension KeyValueStorage {
+    /// The name of the settings.
+    ///
+    /// Every version of the app reads the form that stands under it. Another form needs another
+    /// name, or two versions of the app would replace the settings of each other without end.
+    private static var settingsName: String { "settings" }
+    /// The name of what stood in the place of the settings and was not readable.
+    private static var unreadableName: String { "settings-unreadable" }
+
+    /// What stands under the name of the settings.
+    var storedDocument: StoredDocument {
+        guard let value = object(forKey: Self.settingsName) else { return .missing }
+        guard let data = value as? Data, let settings = try? SettingsDocument(stored: data) else {
+            return .unreadable(value)
+        }
+        return .settings(settings)
+    }
+
+    /// Replaces the settings.
+    ///
+    /// What stands in their place and is not readable is kept under a second name.
+    ///
+    /// - Throws: `EncodingError` when the settings cannot be written.
+    func keep(_ settings: SettingsDocument) throws {
+        let data = try settings.stored()
+        if case .unreadable(let value) = storedDocument {
+            Logger(subsystem: "HoursDevice", category: "settings")
+                .error("The stored settings are not readable. They are kept under a second name.")
+            set(value, forKey: Self.unreadableName)
+        }
+        set(data, forKey: Self.settingsName)
+    }
+}
+
+extension SettingsDocument {
+    /// Reads the settings that a place holds, without a change to the place.
+    ///
+    /// Without readable settings the document holds no choice.
+    public init(in storage: some KeyValueStorage) {
+        if case .settings(let settings) = storage.storedDocument {
+            self = settings
+        } else {
+            self.init()
+        }
+    }
+}
