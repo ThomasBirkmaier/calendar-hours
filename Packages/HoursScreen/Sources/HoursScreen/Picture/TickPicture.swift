@@ -10,10 +10,11 @@ struct TickPicture {
         weeks.flatMap { [week($0)] + days($0) + month($0) }
     }
 
-    /// Returns the mark of the present week while another one is read and the hours of the weeks
-    /// stand where their dates would.
+    /// Returns the mark of the present week while another one is read and a month is on show, whose
+    /// hours stand where the dates would.
     ///
-    /// It has the colour of now, which never fades in: it comes out from under the glass.
+    /// It has the colour of now, so it is there or not and never pale. It takes over at once from
+    /// the cursor that leaves the week, and from the red date of the week.
     func now(_ present: Int) -> Mark {
         line(
             at: scale.middle(of: present),
@@ -21,7 +22,7 @@ struct TickPicture {
             width: Design.Line.now,
             tone: .now,
         )
-        .faded(to: scale.pose.nearestWeek == present ? 0 : scale.pose.oneMonth)
+        .faded(to: scale.pose.nearestWeek != present && scale.pose.unit == .month ? 1 : 0)
     }
 
     /// Returns the line at the left edge of a week.

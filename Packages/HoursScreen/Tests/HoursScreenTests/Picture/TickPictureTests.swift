@@ -76,4 +76,15 @@ struct TickPictureTests {
         #expect(now(month.with(.week, month.week - 0.49)).opacity == 0)
         #expect(now(month.with(.week, month.week - 0.51)).opacity == 1)
     }
+
+    @Test
+    func `the mark of the present week is there or not and never pale`() {
+        let away = Pose.resting().with(.week, Double(Self.present) - 2)
+        for step in 0...500 {
+            let pose = away.with(.zoom, Double(step) / 100)
+            let mark = TickPicture(scale: StripScale(pose)).now(Self.present)
+            // As soon as the date of this week is no longer red, and until a year is read.
+            #expect(mark.opacity == (pose.unit == .month ? 1 : 0))
+        }
+    }
 }
