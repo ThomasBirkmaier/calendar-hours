@@ -34,6 +34,26 @@ struct TapTests {
         #expect(points.map { screen.tappedWeek(at: $0, start) } == ends)
     }
 
+    /// A wheel or a trackpad takes hold of the strip while it rests, so this touch could be a tap.
+    @Test
+    func `a click on a strip that a wheel moves is no tap, nor is one right after it`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(0), at: start)
+        screen.scroll(.moved(60), at: start)
+        #expect(screen.tappedWeek(at: 220, start) == nil)
+        screen.scroll(.rested, at: start)
+        #expect(screen.tappedWeek(at: 220, start + 0.1) == nil)
+        #expect(screen.tappedWeek(at: 220, start + 0.5) == Weeks.number(of: screen.place.day))
+    }
+
+    @Test
+    func `an offset that is reported again takes no tap away`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(60), at: start)
+        screen.scroll(.moved(60), at: start)
+        #expect(screen.tappedWeek(at: 220, start) == Weeks.number(of: screen.today))
+    }
+
     /// A mouse sends no touch before its click, so nothing but the time tells the two apart.
     @Test
     func `a click counts again soon after a strip that was stopped has come to rest`() {

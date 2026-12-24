@@ -24,8 +24,10 @@ extension Screen {
             offset = start
             stop(at: moment)
         case .moved(let next):
-            guard let last = offset else { return }
+            guard let last = offset, next != last else { return }
             offset = next
+            // Whatever has taken hold of a strip at rest is no tap once it has moved it.
+            tapsFrom = .distantFuture
             let way = direction(at: moment) * (next - last) / scale(at: moment).width
             let week = pose(at: moment).week
             motion.hold(.week, at: withinYear(week + way, from: week, at: moment))
