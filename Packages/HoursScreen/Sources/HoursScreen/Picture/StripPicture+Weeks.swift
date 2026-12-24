@@ -47,11 +47,15 @@ extension StripPicture {
     /// months.
     func dates(in box: Box, on scale: StripScale) -> [Mark] {
         scale.labels(dates, today: today)
-            .filter { mark in
-                guard case .label(let label) = mark.form else { return false }
-                return label.room.top < scale.base + Design.Label.height
-                    && label.room.left < box.right && label.room.right > box.left
+            .compactMap { mark in
+                if case .label(let label) = mark.form,
+                    label.room.top < scale.base + Design.Label.height,
+                    label.room.left < box.right, label.room.right > box.left
+                {
+                    mark.turned(to: .ink, 1)
+                } else {
+                    nil
+                }
             }
-            .map { $0.turned(to: .ink, 1) }
     }
 }

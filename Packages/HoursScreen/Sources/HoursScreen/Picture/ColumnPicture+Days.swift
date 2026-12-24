@@ -69,7 +69,7 @@ extension ColumnPicture {
             near: nearness.day(entry.weekday, in: number),
         )
         return mark.faded(
-            to: (passes ? pow(abs(share + share - 1), Design.Column.passing) : 1)
+            to: (passes ? Foundation.pow(abs(share + share - 1), Design.Column.passing) : 1)
                 * (entry.isWorked ? 1 : 1 - share)
         )
     }

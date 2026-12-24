@@ -21,6 +21,11 @@ extension Pose {
 extension StripScale {
     /// Creates the scale on a strip 220 high, whose columns stand at 570.
     init(_ pose: Pose, width: Double = 440) {
-        self.init(pose, in: Box(left: 0, top: 350, width: width, height: 220))
+        self.init(pose, in: Box(left: 0, top: 350, width: width, height: 220), on: .sharpest)
     }
+}
+
+extension Pixels {
+    /// The pixels of a screen with three of them in a point.
+    static let sharpest = Self(density: 3)
 }

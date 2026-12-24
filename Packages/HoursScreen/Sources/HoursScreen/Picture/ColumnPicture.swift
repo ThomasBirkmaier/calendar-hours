@@ -1,5 +1,3 @@
-import HoursCore
-
 /// Draws one week of the strip: days as a column of hours, as a grid of days, or between both.
 ///
 /// In a year of hours, all days of a week melt into one bar.

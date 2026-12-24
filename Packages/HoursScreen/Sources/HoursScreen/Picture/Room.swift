@@ -6,6 +6,8 @@ public struct Room: Hashable, Sendable {
     let size: Size
     /// How much larger than by default the device shows text.
     let text: Double
+    /// The pixels of the screen.
+    let pixels: Pixels
     /// How far the screen has grown from a small to a large one, from 0 to 1.
     let growth: Double
     /// The line on which the columns of the strip stand.
@@ -30,15 +32,17 @@ public struct Room: Hashable, Sendable {
     /// - Parameters:
     ///   - size: The size of the screen or of the window.
     ///   - text: How much larger than by default the device shows text.
-    public init(size: Size, text: Double = 1) {
+    ///   - density: How many pixels lie side by side in one point of the screen.
+    public init(size: Size, text: Double = 1, density: Double = 3) {
         self.size = size
         self.text = text
+        pixels = Pixels(density: density)
         growth = size.height.part(of: Design.Rest.screens)
         let foot = Design.Rest.bottom.value(at: growth) + Design.Rest.foot
         // On a whole point, so that the columns stand sharp on every screen.
         base = (size.height - foot).rounded()
         let strip = base - Design.Rest.strip.value(at: growth)
-        let figure = Design.Rest.figure.value(at: growth) * text
+        let figure = Self.figure(size, text: text)
         spare = strip - Design.Rest.texts * text - figure * Design.Rest.digit
         // In a very tall window the strip takes the rest.
         let most = Design.Rest.mostAir
@@ -47,33 +51,36 @@ public struct Room: Hashable, Sendable {
         rest = Heights(above: strip - max(spare - most, 0), figure: figure, text: text, air: air)
     }
 
+    /// Returns the size of the text of the hours: as large as the height allows, but so that they
+    /// and their target stay clear of the days on site.
+    private static func figure(_ size: Size, text: Double) -> Double {
+        typealias Figure = Design.Figure
+        let most = Design.Rest.figure.value(at: size.height.part(of: Design.Rest.screens))
+        let columns = Columns(width: size.width, open: 0)
+        let target = Figure.target.value(at: size.width.part(of: Design.Strip.screens))
+        let space = columns.hours + Figure.over - columns.left - target * text
+        return min(most * text, max(space, 0) / Figure.hours)
+    }
+
     /// Returns everything as it stands at one moment.
     ///
     /// The rows go evenly, because one of them lies under the finger that opens the week.
     public func heights(_ pose: Pose) -> Heights {
         let part = pose.opening.part(of: 0...Design.Opening.falling)
+        let share = pose.share.clamped(to: 0...1)
         return rest.mixed(with: open, part, figure: part.eased)
+            .mixed(with: days, share, figure: share)
+            .mixed(withSettings: settings, pose.settings.clamped(to: 0...1))
+    }
+
+    /// Returns the columns above the strip at one moment.
+    public func columns(_ pose: Pose) -> Columns {
+        Columns(width: size.width, open: pose.share.clamped(to: 0...1))
     }
 
     /// Returns where the strip lies at one moment.
     public func strip(_ pose: Pose) -> Box {
         let top = heights(pose).strip
         return Box(left: 0, top: top, width: size.width, height: base - top)
-    }
-}
-
-extension Heights {
-    /// Creates the heights with nothing open, with a part of the space left over above each.
-    init(above strip: Double, figure size: Double, text: Double, air: Double) {
-        typealias Rest = Design.Rest
-        let headline = Rest.headline * text + air * Rest.air.headline
-        let head = headline + Rest.figureHead * text + air * Rest.air.figure
-        figureSize = size
-        figure = head + size * Rest.digit
-        line = figure + Rest.lineHead * text + air * Rest.air.line
-        month = line + Rest.monthHead * text + air * Rest.air.month
-        row = Rest.row * text + air * Rest.air.row
-        others = month + row + row
-        self.strip = strip
     }
 }

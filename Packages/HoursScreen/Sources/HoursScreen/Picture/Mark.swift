@@ -14,6 +14,16 @@ public struct Mark: Hashable, Sendable {
         case outline(Outline)
         /// A text that moves with the picture.
         case label(Label)
+
+        /// The same form in straight pieces, or nil for one that the glass never bends.
+        var inPieces: Outline? {
+            switch self {
+            case .block(let block): block.inPieces
+            case .line(let line): line.inPieces
+            case .dot(let dot): dot.inPieces
+            case .frame, .fade, .outline, .label: nil
+            }
+        }
     }
 
     /// The tone that a colour has gone towards.
@@ -26,7 +36,7 @@ public struct Mark: Hashable, Sendable {
     }
 
     /// The form.
-    public let form: Form
+    public private(set) var form: Form
     /// What the colour stands for.
     public private(set) var tone: Tone
     /// How much of it is seen, from 0 to 1.
@@ -36,6 +46,27 @@ public struct Mark: Hashable, Sendable {
 
     /// Whether anything of it is seen.
     var isSeen: Bool { opacity > 0 }
+
+    /// Returns the mark with another form.
+    func formed(_ form: Form) -> Self {
+        var mark = self
+        mark.form = form
+        return mark
+    }
+
+    /// Returns the mark with its straight edges between the pixels of a screen.
+    ///
+    /// A text stays where it is, and so does a form of many pieces.
+    func sharp(on pixels: Pixels) -> Self {
+        switch form {
+        case .block(let block): formed(.block(block.sharp(on: pixels)))
+        case .line(let line): formed(.line(line.sharp(on: pixels)))
+        case .dot(let dot): formed(.dot(dot.sharp(on: pixels)))
+        case .frame(let frame): formed(.frame(frame.sharp(on: pixels)))
+        case .fade(let fade): formed(.fade(fade.sharp(on: pixels)))
+        case .outline, .label: self
+        }
+    }
 
     /// Returns the mark with only a part of it seen.
     func faded(to part: Double) -> Self {

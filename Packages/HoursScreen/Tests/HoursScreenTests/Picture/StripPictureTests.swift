@@ -6,11 +6,13 @@ import Testing
 
 struct StripPictureTests {
     private static let zooms = [0.0, 0.4, 1, 2.2, 3.8, 5]
+    /// The most by which two edges on whole pixels miss a height.
+    private static let nearly = 0.34
 
     private let today = Day(14, 10, 2_026)
 
     private func scale(_ pose: Pose, width: Double = 440) -> StripScale {
-        StripScale(pose, in: Box(left: 0, top: 350, width: width, height: 220))
+        StripScale(pose, width: width)
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
@@ -31,7 +33,7 @@ struct StripPictureTests {
         let unread = picture.marks(on: scale(far))
         #expect(!unread.isEmpty)
         #expect(unread.compactMap(\.block) == [picture.runner(on: scale(far)).box])
-        #expect(unread.allSatisfy { $0.weight != Design.Line.target })
+        #expect(unread.allSatisfy { $0.weight != Pixels.sharpest.width(Design.Line.target) })
     }
 
     @Test
@@ -39,7 +41,7 @@ struct StripPictureTests {
         let picture = picture([80: .of([(8, .home)], target: 0)])
         let marks = picture.marks(on: scale(Pose(week: 80)))
         let lines = marks.filter { $0.tone == .line }
-        #expect(lines.map { $0.line.map(\.top) } == [[350, 350], [570, 570]])
+        #expect(lines.map { $0.line.map { $0.top.rounded() } } == [[350, 350], [570, 570]])
         #expect(lines.map { $0.line.map(\.left) } == [[0, 440], [0, 440]])
         // The target of no hours opens what lies behind it, but not the line of the columns.
         let gap = marks.lastIndex { $0.tone == .open && $0.weight != nil }
@@ -74,7 +76,7 @@ struct StripPictureTests {
             let pose = Pose(week: 80, hours: picture.mostHours)
             let marks = picture.marks(on: scale(pose))
             let block = marks.compactMap(\.block).first
-            #expect(abs((block?.height ?? 0) - 8 * (220 - 18) / (most + 2.4)) < 1e-6)
+            #expect(abs((block?.height ?? 0) - 8 * (220 - 18) / (most + 2.4)) < Self.nearly)
         }
     }
 
@@ -95,7 +97,7 @@ struct StripPictureTests {
         let heights = stride(from: 0.0, through: 1.5, by: 0.05)
             .map { height(next, at: start + $0) }
         #expect(zip(heights, heights.dropFirst()).allSatisfy { $0 >= $1 })
-        #expect(abs((heights.last ?? 0) - before * 42.4 / 62.4) < 1e-6)
+        #expect(abs((heights.last ?? 0) - before * 42.4 / 62.4) < Self.nearly)
         // Neither a step nor another day changes what fills the height.
         screen.take(.tap(.settings(nil)), at: start + 2)
         screen.comeBack(on: today.advanced(by: 1), at: start + 9)
@@ -129,7 +131,8 @@ struct StripPictureTests {
         )
         let picture = picture(columns)
         let scale = scale(.resting(open, on: today))
-        let (marks, runner) = (picture.marks(on: scale), picture.runner(on: scale))
+        let marks = picture.marks(on: scale)
+        let runner = picture.runner(on: scale, isBent: false)
         #expect(marks.last?.tone == .pane && marks.last?.block == runner.box)
         #expect(marks.last?.corners?.upper == runner.radius)
         let blocks = runner.marks.compactMap(\.block)
@@ -140,6 +143,21 @@ struct StripPictureTests {
         #expect(runner.marks.contains { $0.tone == .site && $0.blend == nil })
         #expect(marks.allSatisfy { ![.site, .home].contains($0.tone) })
         #expect(!runner.cursor.isEmpty && runner.cursor.allSatisfy { $0.tone == .now })
+    }
+
+    @Test
+    func `the rims bend the weeks and leave no text, or do neither of both`() {
+        let present = Weeks.number(of: today)
+        let picture = picture([present: .of([(8, .onSite), (8, .onSite)], target: 36)])
+        let scale = scale(.resting(.hours(.month), on: today))
+        let bent = picture.runner(on: scale)
+        let plain = picture.runner(on: scale, isBent: false)
+        // Both days, and the line of the target with the space around it.
+        #expect(bent.marks.count { !$0.points.isEmpty } == 4)
+        #expect(plain.marks.allSatisfy(\.points.isEmpty) && plain.marks.count == bent.marks.count)
+        #expect(plain.labelBox == RunnerShape(on: scale).box && plain.box == bent.box)
+        #expect(bent.labelBox == plain.labelBox.grown(by: -0.6 * 7, atEnds: 0))
+        #expect(bent.cursor == plain.cursor)
     }
 
     @Test

@@ -17,6 +17,11 @@ extension Design {
         static let monthHead = 45.0
         /// The rows of the month and of the year.
         static let row = 62.0
+        /// From the middle of such a row to the foot of its text.
+        static let rowText = -11.5
+        /// The sizes of the text of the target and of the days on site.
+        static let target = 28.0
+        static let share = 26.0
         static let others = 44.0
         static let strip = 164.0...226
         /// The dates and months below the strip.
@@ -32,7 +37,7 @@ extension Design {
         ///
         /// With more, the row of the month would lie so low at rest that it had to go up when the
         /// week opens.
-        static let mostAir = 250.0
+        static let mostAir = 265.0
     }
 
     /// The heights while the week is open.
@@ -46,6 +51,8 @@ extension Design {
         static let daysFoot = 5.0
         /// The rows of the month and of the year.
         static let row = 46.0...60
+        static let rowText = -0.5
+        static let target = 21.0
         static let strip = 78.0...110
         /// The height of a day in a week of five; more days share the height of these.
         static let day = 44.0...54
@@ -55,6 +62,41 @@ extension Design {
         static let blockSides = 14.0
         static let workingDays = 5
         static let days = 7
+    }
+
+    /// The heights while the days on site are open.
+    enum Days {
+        /// From the foot of the row of the year to the strip, which takes the space of the other
+        /// calendars.
+        static let stripHead = 6.0
+        /// The hours are a small figure then.
+        static let figure = 27.0
+        static let target = 15.0
+    }
+
+    /// The heights while the settings are open.
+    ///
+    /// Week, month and year are three plain lines that stand on the strip.
+    enum Settings {
+        static let row = 27.0...31
+        /// The size of the text in these lines, and how far its foot lies below their middle.
+        static let text = 17.0
+        static let rowText = 6.0
+        /// From the line of the week to the foot of its row.
+        static let weekFoot = 3.0
+        /// Where there is space, the strip has this height, and where it gets tight at least that.
+        static let strip = 110.0...136
+        static let leastStrip = 80.0
+        /// What stands above the three lines: the sentences, the links below them and the space
+        /// between all this and the first line.
+        static let sentences = 7.0
+        static let sentence = 42.0
+        static let links = 80.0
+        static let rowsHead = 8.0
+        /// The figure of the week first gets small below its label and only then comes up into the
+        /// same line, each in this part of the way.
+        static let shrinks = 0.12...0.72
+        static let rises = 0.45...0.95
     }
 
     /// How the days come loose while the week opens, in parts of the way.

@@ -5,6 +5,8 @@ import Testing
 
 struct CursorPictureTests {
     private static let present = Weeks.number(of: Day(14, 10, 2_026))
+    /// Where a line of one point has its middle when it lies on whole pixels next to the cursor.
+    private static let middle = 220 + 1.0 / 6
     /// From the present week on: 36 hours to work, 18, none and no target at all.
     private static let columns = [36.0, 18, 0, nil].enumerated()
         .reduce(into: [Int: WeekColumn]()) { columns, target in
@@ -30,13 +32,13 @@ struct CursorPictureTests {
     func `a hairline leads from its head down to a ring on the target`() {
         let marks = seen(cursor())
         #expect(marks.count == 3 && marks.allSatisfy { $0.opacity == 1 })
-        #expect(marks[0].line.map(\.left) == [220, 220] && marks[0].weight == 1)
+        #expect(marks[0].line.map(\.left) == [Self.middle, Self.middle] && marks[0].weight == 1)
         #expect(marks[0].line.first?.top == 350)
         #expect(marks[1].radius == 4 && marks[1].outline == 1.333)
-        #expect(marks[1].dot?.left == 220 && hours(marks[1].dot?.top) == 36)
+        #expect(marks[1].dot?.left == Self.middle && hours(marks[1].dot?.top) == 36)
         // It ends at the ring and not in it.
         #expect((marks[1].dot?.top ?? 0) - (marks[0].line.last?.top ?? 0) == 4)
-        #expect(marks[2].points.map(\.left) == [215.5, 224.5, 220])
+        #expect(marks[2].points.map(\.left) == [-4.5, 4.5, 0].map { Self.middle + $0 })
         #expect(marks[2].points.map(\.top) == [350, 350, 355.5])
     }
 
@@ -82,7 +84,7 @@ struct CursorPictureTests {
     func `the weeks in the glass stay clear of the hairline and the ring`() {
         let gaps = cursor().gaps
         #expect(gaps.allSatisfy { $0.tone == .open && $0.opacity == 1 })
-        #expect(gaps[0].weight == 4 && gaps[0].line.map(\.left) == [220, 220])
+        #expect(gaps[0].weight == 4 && gaps[0].line.map(\.left) == [Self.middle, Self.middle])
         #expect(gaps[1].radius == 6.2 && gaps[1].dot == ring(cursor())?.dot)
         #expect(gaps[0].line.last == gaps[1].dot)
     }

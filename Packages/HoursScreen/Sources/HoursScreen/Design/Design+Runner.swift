@@ -26,6 +26,24 @@ extension Design {
         static let clear = 0.6
     }
 
+    /// How the rims of the glass bend what lies below them.
+    enum Bend {
+        /// From how far inside a rim the light comes at the very edge, as a part of its width.
+        ///
+        /// From one half on, the picture would fold over and show a line twice.
+        static let across = 0.48
+        /// The part of this that is left on the days on site, whose dates have to be read.
+        static let acrossOfDays = 0.5
+        /// How much of its height over the line of the columns a thing gains at the very edge, for
+        /// each point of the width of the rim.
+        static let raised = 0.0032
+        /// The longest straight piece in a rim, and in a round corner.
+        static let piece = 1.5
+        static let pieceOfCorner = 1.0
+        /// Even the smallest corner has so many pieces.
+        static let leastPieces = 3
+    }
+
     /// The hairline in the glass, with a head at the top of the strip and a ring on the target.
     enum Cursor {
         static let ring = 4.0

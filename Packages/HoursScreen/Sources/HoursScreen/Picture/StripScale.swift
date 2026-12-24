@@ -10,6 +10,8 @@ public struct StripScale: Hashable, Sendable {
     public let cursor: Double
     /// The state of the picture that the scale belongs to.
     let pose: Pose
+    /// The pixels of the screen.
+    let pixels: Pixels
     /// The width of a week for each zoom, as a power, so that a pinch feels the same everywhere.
     private let widths: Steps
     /// The widths that two fingers can give a week.
@@ -31,10 +33,11 @@ public struct StripScale: Hashable, Sendable {
     /// Creates the scale.
     ///
     /// The weeks of a whole year lie between the margins of the strip.
-    init(_ pose: Pose, in frame: Box) {
+    init(_ pose: Pose, in frame: Box, on pixels: Pixels) {
         typealias Strip = Design.Strip
         self.pose = pose
         self.frame = frame
+        self.pixels = pixels
         let growth = frame.width.part(of: Strip.screens)
         let left = Strip.yearLeft.value(at: growth)
             .mixed(with: Strip.daysLeft.value(at: growth), pose.share)
@@ -45,14 +48,14 @@ public struct StripScale: Hashable, Sendable {
         let most = Strip.week.value(at: growth)
         reach = least...most * Strip.widest
         widths = Steps([
-            Steps.Point(place: Pose.zooms.lowerBound, value: log(most)),
+            Steps.Point(place: Pose.zooms.lowerBound, value: Foundation.log(most)),
             Steps.Point(
                 place: Pose.quarter,
-                value: log(Strip.weekInQuarter.value(at: growth)),
+                value: Foundation.log(Strip.weekInQuarter.value(at: growth)),
             ),
-            Steps.Point(place: Pose.zooms.upperBound, value: log(least)),
+            Steps.Point(place: Pose.zooms.upperBound, value: Foundation.log(least)),
         ])
-        width = exp(widths.value(at: pose.zoom))
+        width = Foundation.exp(widths.value(at: pose.zoom))
         // In weeks and months the strip runs under a cursor at rest; in a year the cursor runs. On
         // the way it goes straight to its place there, so it never leaves the screen.
         let middle = frame.middle + (left - right).half
@@ -89,6 +92,6 @@ public struct StripScale: Hashable, Sendable {
 
     /// Returns the zoom at which a week has a width, or the nearest one that two fingers can reach.
     func zoom(forWidth width: Double) -> Double {
-        widths.place(of: log(width.clamped(to: reach)))
+        widths.place(of: Foundation.log(width.clamped(to: reach)))
     }
 }

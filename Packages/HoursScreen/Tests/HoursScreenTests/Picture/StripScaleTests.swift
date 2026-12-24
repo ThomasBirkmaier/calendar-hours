@@ -20,7 +20,7 @@ struct StripScaleTests {
         var pose = Pose(week: week, zoom: zoom, share: share)
         pose.firstWeek = Double(year.lowerBound)
         pose.lastWeek = Double(year.upperBound)
-        return StripScale(pose, in: Box(left: 0, top: 350, width: width, height: 220))
+        return StripScale(pose, width: width)
     }
 
     private func labels(_ scale: StripScale) -> [Mark] {
@@ -96,7 +96,7 @@ struct StripScaleTests {
     func `a window that has no size yet does not stop the app`(zoom: Double) {
         let pose = Pose(zoom: zoom, firstWeek: 0, lastWeek: 52)
         let strip = Room(size: Size(width: 0, height: 0)).strip(pose)
-        let scale = StripScale(pose, in: strip)
+        let scale = StripScale(pose, in: strip, on: .sharpest)
         #expect(scale.width >= 1 && scale.zoom(forWidth: 1).isFinite)
         let week = WeekColumn.of([(8, .home)])
         let weeks = Dictionary(uniqueKeysWithValues: (0...52).map { ($0, week) })
