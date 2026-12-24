@@ -16,8 +16,8 @@ public struct Screen: Hashable, Sendable {
     public var reducesMotion = false
 
     var motion: Motion
-    /// The offset that the scroll view of the strip reported last, while it moves the strip.
-    var offset: Double?
+    /// The touch that moves the strip or can still do so.
+    var touch: StripTouch?
     /// When a touch or a click on the strip is no tap, or nil when each of them can be one.
     var noTaps: Range<Date>?
     /// What a finger above the strip holds.
@@ -28,7 +28,7 @@ public struct Screen: Hashable, Sendable {
     /// The numbers that fingers hold.
     var held: [Pose.Part] {
         let parts = [
-            offset == nil ? nil : .week, grip?.part, pinchedWidth == nil ? nil : .zoom,
+            touch == nil ? nil : .week, grip?.part, pinchedWidth == nil ? nil : .zoom,
         ]
         return parts.compactMap(\.self)
     }
@@ -72,7 +72,6 @@ public struct Screen: Hashable, Sendable {
 
     /// Does what the person asks for and takes everything out of the hands that hold it.
     public mutating func take(_ step: Step, at moment: Date) {
-        spoilTap()
         letGoOfAll()
         switch step {
         case .tap(let target): place.tap(target)
@@ -114,7 +113,8 @@ public struct Screen: Hashable, Sendable {
 
     /// Takes everything out of the hands that hold it.
     private mutating func letGoOfAll() {
-        (offset, grip, pinchedWidth) = (nil, nil, nil)
+        letGoOfStrip()
+        (grip, pinchedWidth) = (nil, nil)
     }
 }
 

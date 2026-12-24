@@ -102,7 +102,7 @@ struct RandomTouchesTests {
             screen.scroll(.moved(hand.offset), at: moment)
             return Leap(week: abs(way) / width + Leap.trace)
         case 5: screen.scroll(.rested, at: moment)
-        case 6 where screen.offset == nil:
+        case 6 where screen.touch == nil:
             hand.offset = 0
             screen.scroll(.moved(0), at: moment)
         case 7...10: return drag(&screen, &hand, at: moment, &dice)

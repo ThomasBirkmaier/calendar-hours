@@ -31,6 +31,21 @@ struct ClickTests {
         }
     }
 
+    /// The scroll view knows nothing of the step, so its momentum runs on unseen for seconds.
+    @Test(arguments: [OtherHand.swipe, .key, .today])
+    func `a click counts as soon as a step or a swipe during the momentum seems to rest`(
+        other: OtherHand
+    ) {
+        var screen = Screen.on()
+        var view = FakeScrollView()
+        _ = view.flick(&screen, by: 100, speed: 1_500, until: 0.1)
+        other.act(on: &screen, at: view.moment)
+        screen.scroll(.moved(view.offset + 90), at: view.moment + 0.1)
+        #expect(
+            screen.tappedWeek(at: 220, view.moment + 0.6) == Weeks.number(of: screen.place.day)
+        )
+    }
+
     /// A mouse sends no touch before its click, so nothing but the time tells the two apart.
     @Test
     func `a click counts again soon after a strip that was stopped has come to rest`() {
