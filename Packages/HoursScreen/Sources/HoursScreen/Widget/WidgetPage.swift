@@ -15,6 +15,9 @@ public struct WidgetPage: Hashable, Sendable {
     ///
     /// The Lock Screen has no room for it.
     public let age: SpokenText?
+    /// The most important in one short text, such as “This week 37.5 / 36”, for the line above the
+    /// time on the Lock Screen.
+    public let text: String
     /// What VoiceOver speaks for the whole widget.
     public let spoken: String
 
@@ -34,8 +37,14 @@ public struct WidgetPage: Hashable, Sendable {
         let later = facts.at(entry)
         let day = later.cause?.ofActualHours == nil ? entry.day : nil
         let periods = day.map(form.periods) ?? []
-        rows = periods.map { Row(of: $0, in: form, later, formats) }
+        let shown = periods.map { period in
+            period.unit == .week
+                ? Row(ofWeek: period, in: form, later, formats)
+                : Row(PeriodRow(of: period, .nothing, later, formats))
+        }
+        rows = shown
         note = entry.day == nil ? .outdated : later.cause.map(Note.init)
+        text = shown.first?.text ?? (note ?? .outdated).short
         let reading = entry.isOld && form.showsAge && day != nil ? later.reading.content : nil
         age = reading.map { Self.age(of: $0.snapshot, later, formats) }
         spoken = Wording.Voice.sentences(

@@ -22,14 +22,41 @@ struct WidgetPageTests {
     }
 
     @Test
+    mutating func `month and year have their lines and marks as in the app`() throws {
+        scenario.setGoal(60)
+        let rows = try scenario.widget(.medium).rows
+        #expect(rows.map(\.id) == [.week, .month, .year])
+        #expect(rows[0].week != nil && rows[0].line == nil && rows[0].upToToday == nil)
+        for row in rows.dropFirst() {
+            let inApp = scenario.row(row.id)
+            #expect(row.line == inApp.line && row.upToToday == inApp.upToToday?.place)
+            #expect(row.week == nil && row.line?.target != nil && row.upToToday != nil)
+        }
+        #expect(rows.map(\.goal) == [nil, 0.6, nil])
+    }
+
+    @Test
+    mutating func `one short text says the most important`() throws {
+        #expect(try scenario.widget(.lockScreen).text == "This week 37.5 / 36")
+        scenario.removeCalendar(Scenario.vacation)
+        #expect(try scenario.widget(.lockScreen).text == "This week 37.5 h")
+        scenario.removeCalendar(Scenario.work)
+        #expect(try scenario.widget(.lockScreen).text == "Calendars missing")
+        let later = scenario.time(on: Day(1, 12, 2_026), 0)
+        #expect(try scenario.widget(.lockScreen, seen: later).text == "Open app")
+    }
+
+    @Test
     func `the medium widget speaks each period and at last its age`() throws {
         let seen = scenario.time(on: scenario.today, at(17))
         #expect(
             try scenario.widget(.medium, seen: seen).spoken == """
                 This week, 12 to 18 October: actual 37.5 hours, target 36 hours. \
                 This week, 12 to 18 October: 60 percent on site. \
-                October: actual 37.5 hours, target 158.4 hours. October: 60 percent on site. \
-                2026: actual 37.5 hours, target 1,879.2 hours. 2026: 60 percent on site. \
+                October: actual 37.5 hours, target 158.4 hours, target up to today 72 hours. \
+                October: 60 percent on site. \
+                2026: actual 37.5 hours, target 1,879.2 hours, target up to today 1,476 hours. \
+                2026: 60 percent on site. \
                 As of 12:00
                 """
         )
@@ -84,7 +111,8 @@ struct WidgetPageTests {
         let entry = try #require(schedule.entries.first)
         let widget = WidgetPage(.medium, at: entry, Facts(nil, at: scenario.moment), .british)
         #expect(widget.rows.map(\.name.title) == ["This week", "October", "2026"])
-        #expect(widget.rows.allSatisfy { $0.hours.actual == .waiting })
+        #expect(widget.rows.allSatisfy { $0.hours.actual == .waiting && $0.week == nil })
+        #expect(widget.text == "This week")
         #expect(widget.note == nil && widget.age == nil)
         #expect(widget.spoken == "This week, 12 to 18 October. October. 2026")
     }

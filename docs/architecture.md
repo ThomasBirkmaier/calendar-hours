@@ -173,7 +173,8 @@ view and ends with it. After an `await`, a cancelled task changes nothing.
 ## Widgets
 
 The provider in `HoursUI` reads EventKit itself and the settings from the app group, because the app
-may not have run for days. `WidgetPage` is a value like `HomePage`. `WidgetSchedule` plans an entry for
+may not have run for days. `WidgetPage` is a value like `HomePage`: its rows bring the same lines and
+marks, for the week the `WeekLine` of its days. `WidgetSchedule` plans an entry for
 now, for the time from which the figures are old, and for each new day, week and month until the end
 of the next month, so a widget moves on even when the system does not let it read again.
 
