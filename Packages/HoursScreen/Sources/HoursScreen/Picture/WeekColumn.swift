@@ -50,17 +50,16 @@ public struct WeekColumn: Hashable, Sendable {
 }
 
 extension WeekColumn {
-    /// Creates the column of a week, or nil when the evaluation does not know all of its days.
-    public init?(_ week: Period, in evaluation: Evaluation, today: Day) {
-        let records = week.days.compactMap(evaluation.record)
-        guard records.count == Weekday.allCases.count else { return nil }
+    /// Creates the column of a week, or nil as long as its days are not known.
+    public init?(_ week: Period, _ facts: Facts) {
+        guard let records = facts.records(of: week.days).content else { return nil }
         let targets = records.compactMap(\.target)
         target = targets.isEmpty ? nil : targets.reduce(.zero, +) / .hours(1)
         days = records.map { record in
             Entry(
                 weekday: record.day.weekday,
                 hours: record.actual / .hours(1),
-                kind: Kind(record, today: today),
+                kind: Kind(record, today: facts.moment.today),
             )
         }
     }
