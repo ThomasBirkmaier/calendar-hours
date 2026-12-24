@@ -8,7 +8,8 @@ extension Session {
     var hasColumns: Bool {
         picture.marks(on: screen.scale(at: .distantFuture))
             .contains { mark in
-                if case .block = mark.form { true } else { false }
+                // The sheet below the glass is a block as well.
+                if case .block = mark.form { mark.tone != .pane } else { false }
             }
     }
 }

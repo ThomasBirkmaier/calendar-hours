@@ -9,6 +9,10 @@ public enum Scroll: Hashable, Sendable {
     case touched(Double)
     /// Its offset has changed, by hand or by momentum.
     case moved(Double)
+    /// The finger has left it, and its momentum may move it on.
+    ///
+    /// It also follows a trackpad or a wheel that takes hold of it, because no finger lies there.
+    case lifted
     /// It has come to rest, and no finger is on it any more.
     ///
     /// This follows every touch, even when a step or another finger has taken the strip meanwhile,

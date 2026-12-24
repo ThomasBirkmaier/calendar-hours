@@ -1,4 +1,4 @@
-/// The size of the screen or of the window, in points.
+/// The size of the safe area of the screen or of the window, in points.
 public struct Size: Hashable, Sendable {
     let width: Double
     let height: Double

@@ -41,9 +41,13 @@ struct Motion: Hashable {
     }
 
     /// Lets one of the numbers go with the speed of the finger, or with its own.
+    ///
+    /// The way of the week decides how long all numbers take that say where in time the strip is.
+    /// So the week sets out first, as it does in the order of the parts.
     mutating func release(_ part: Pose.Part, to goal: Double, speed: Double?, at start: Date) {
-        let way = abs(goal - self[part].state(at: start).value)
-        self[part].go(to: goal, by: .moving(part, over: way), at: start, speed: speed)
+        let week = part == .week ? goal : self[.week].goal
+        let weeks = abs(week - self[.week].state(at: start).value)
+        self[part].go(to: goal, by: .moving(part, over: weeks), at: start, speed: speed)
     }
 
     /// Holds one of the numbers under the finger.

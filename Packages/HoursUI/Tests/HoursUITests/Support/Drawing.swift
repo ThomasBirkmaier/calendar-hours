@@ -4,34 +4,24 @@ import SwiftUI
 
 @testable import HoursUI
 
-/// Something that was painted, and what can be seen of it.
+/// Marks that were painted on white, and what can be seen of them.
 @MainActor
 struct Drawing {
     private static let side = 100
 
     private let pixels: [UInt8]
 
-    /// The first column of points, from the left, in which anything is painted, or nil.
-    var firstPainted: Int? { (0..<Self.side).first { isPainted(from: $0, to: $0 + 1) } }
-
-    /// Paints marks on an area of 100 by 100 points in the colours for a light background.
-    init(_ marks: [Mark]) {
-        self.init { context in
-            MarkPainter(palette: TonePalette(.light), bend: nil).paint(marks, in: context)
+    /// Paints marks, and the glass in front of them, on an area of 100 by 100 points in the colours
+    /// for a light background.
+    init(_ marks: [Mark], _ runner: Runner? = nil) {
+        let palette = TonePalette(.light, .standard)
+        let canvas = Canvas { context, _ in
+            MarkPainter(palette: palette).paint(marks, in: context)
+            if let runner { RunnerPainter(palette: palette).paint(runner, in: context) }
         }
-    }
-
-    /// Paints on an area of 100 by 100 points.
-    init(_ draw: @escaping (GraphicsContext) -> Void) {
-        self.init(of: Canvas { context, _ in draw(context) }, on: .white)
-    }
-
-    /// Paints a view on an area of 100 by 100 points.
-    init(of content: some View, on ground: Color) {
-        let edge = Double(Self.side)
-        let view = content.frame(width: edge, height: edge, alignment: .topLeading)
+        let view = canvas.frame(width: Double(Self.side), height: Double(Self.side))
         var bytes = [UInt8](repeating: 255, count: Self.side * Self.side)
-        ImageRenderer(content: view.background(ground))
+        ImageRenderer(content: view.background(.white))
             .render { size, paint in
                 bytes.withUnsafeMutableBytes { buffer in
                     let context = unsafe CGContext(

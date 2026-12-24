@@ -48,6 +48,7 @@ struct RandomTouchesTests {
             let after = screen.pose(at: moment)
             if !replacesYear(old, by: screen, at: moment) {
                 #expect(abs(after.week - before.week) <= leap.week)
+                #expect(abs(after.month - before.month) <= Leap.trace)
                 #expect(
                     points(from: old, to: screen, at: moment) <= leap.points(old.scale(at: moment))
                 )
@@ -57,6 +58,7 @@ struct RandomTouchesTests {
             let openings = [before, after].map { $0.opening.part(of: 0...1) }
             #expect(abs(openings[1] - openings[0]) <= leap.opening)
             #expect(abs(after.share - before.share) <= Leap.trace)
+            #expect(abs(after.grasp - before.grasp) <= Leap.trace)
             #expect(abs(after.settings - before.settings) <= Leap.trace)
             #expect(screen.tellsOfWeekUnderCursor(at: moment))
         }
@@ -101,7 +103,7 @@ struct RandomTouchesTests {
             hand.offset += way
             screen.scroll(.moved(hand.offset), at: moment)
             return Leap(week: abs(way) / width + Leap.trace)
-        case 5: screen.scroll(.rested, at: moment)
+        case 5: screen.scroll(Bool.random(using: &dice) ? .lifted : .rested, at: moment)
         case 6 where screen.touch == nil:
             hand.offset = 0
             screen.scroll(.moved(0), at: moment)

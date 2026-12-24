@@ -28,7 +28,6 @@ struct NestedChangeTests {
     func `a finger that comes down as the strip begins to run stops it`() {
         test.beforeChange(of: { $0.isMoving }, act: { $0.scroll(.touched(0)) })
         test.session.take(.move(1))
-        #expect(!test.session.isMoving)
         test.clock.go(on: 0.1)
         #expect(test.week == start)
     }

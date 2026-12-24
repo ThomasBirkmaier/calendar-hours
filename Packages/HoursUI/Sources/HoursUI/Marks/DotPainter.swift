@@ -1,26 +1,20 @@
 import HoursScreen
 import SwiftUI
 
-/// Draws a dot.
+/// Draws a dot or a ring.
 struct DotPainter {
-    private let middle: Spot
-    private let radius: Double
-
-    /// The square around it.
-    var frame: CGRect {
-        CGRect(origin: CGPoint(middle), size: .zero).insetBy(dx: -radius, dy: -radius)
-    }
-
-    /// Creates the painter of a dot, or nil for another form.
-    init?(_ form: Mark.Form) {
-        guard case .dot(let middle, _) = form, case .dot(_, let radius) = form else { return nil }
-        self.middle = middle
-        self.radius = radius
-    }
+    /// The dot.
+    let dot: Mark.Dot
 
     /// Draws the dot.
-    func paint(_ color: Color, in context: GraphicsContext, through bend: RunnerBend?) {
-        let dot = Path(ellipseIn: frame)
-        context.fill(bend?.outline(of: dot) ?? dot, with: .color(color))
+    func paint(_ color: Color, in context: GraphicsContext) {
+        let space = CGRect(origin: CGPoint(dot.middle), size: .zero)
+            .insetBy(dx: -dot.radius, dy: -dot.radius)
+        let circle = Path(ellipseIn: space)
+        if let outline = dot.outline {
+            context.stroke(circle, with: .color(color), lineWidth: outline)
+        } else {
+            context.fill(circle, with: .color(color))
+        }
     }
 }
