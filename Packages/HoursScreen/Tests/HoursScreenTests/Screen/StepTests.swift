@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -9,8 +10,8 @@ struct StepTests {
     @Test
     func `the month and the year beside the week of today are those of today`() {
         for today in Day.weekdays {
-            let screen = Screen(today: today)
-            let periods = Self.units.map { screen.place.period($0) }
+            let screen = Screen.on(today)
+            let periods = Self.units.map { screen.period($0, at: start) }
             #expect(periods == Self.units.map { Period($0, containing: today) })
         }
     }
@@ -18,44 +19,60 @@ struct StepTests {
     @Test(arguments: units)
     func `a day that is opened keeps its month and its year`(unit: Period.Unit) {
         for day in Day.weekdays {
-            var screen = Screen(today: Day(14, 10, 2_026))
-            screen.take(.tap(.attendance(unit)))
-            screen.take(.day(day))
-            #expect(screen.place.showsDay && screen.place.day == day)
+            var screen = Screen.on()
+            screen.take(.tap(.attendance(unit)), at: start)
+            screen.take(.day(day), at: start)
+            #expect(screen.place.showsDay && screen.day(at: screen.restsFrom) == day)
         }
     }
 
     @Test
     func `the events of a day go with a second tap and with the day`() {
-        var screen = Screen(today: Day(14, 10, 2_026))
-        screen.take(.day(screen.today))
-        screen.take(.day(screen.today))
+        var screen = Screen.on()
+        screen.take(.day(screen.today), at: start)
+        screen.take(.day(screen.today), at: start)
         #expect(!screen.place.showsDay)
         for step in [Step.visit(week: 1_300), .today, .move(1)] {
-            screen.take(.day(Day(12, 10, 2_026)))
-            screen.take(step)
+            screen.take(.day(Day(12, 10, 2_026)), at: start)
+            screen.take(step, at: start)
             #expect(!screen.place.showsDay)
         }
         // The week of the day itself is no other place.
-        screen.take(.day(screen.today))
-        screen.take(.visit(week: Weeks.number(of: screen.today)))
+        screen.take(.day(screen.today), at: start)
+        screen.take(.visit(week: Weeks.number(of: screen.today)), at: start)
         #expect(screen.place.showsDay)
     }
 
     @Test
-    func `a step back closes what a tap has opened`() {
-        var screen = Screen(today: Day(14, 10, 2_026))
-        screen.take(.tap(.settings(.goal)))
-        screen.take(.back)
-        #expect(screen.place.open == .settings(nil))
+    func `the way to today ends in the month of today, even from the same week`() {
+        var screen = Screen.on(Day(1, 1, 2_027))
+        screen.take(.day(Day(28, 12, 2_026)), at: start)
+        screen.take(.today, at: start)
+        #expect(screen.place == Place(today: screen.today))
     }
 
     @Test
-    func `the way to today ends in the month of today, even from the same week`() {
-        var screen = Screen(today: Day(1, 1, 2_027))
-        screen.take(.day(Day(28, 12, 2_026)))
-        screen.take(.today)
-        #expect(screen.place == Place(today: screen.today))
+    func `everything opens and closes on its way to where the place wants it`() {
+        var screen = Screen.on()
+        for open in [Place.Open.hours(.week), .attendance(.month), .settings(nil), .rules] {
+            screen.take(.tap(open), at: start)
+            #expect(screen.place.open == open && screen.rests(soonAfter: start))
+            #expect(
+                screen.pose(at: start + 0.02) != screen.pose(at: start + 0.04) || open == .rules
+            )
+        }
+        screen.take(.back, at: start)
+        #expect(screen.place.open == nil && screen.rests(soonAfter: start))
+    }
+
+    @Test
+    func `the strip shows days while the attendance is read, otherwise hours`() {
+        for open in [Place.Open.attendance(.week), .remaining, .hours(.month), .target(.month)] {
+            var screen = Screen.on()
+            screen.take(.tap(open), at: start)
+            let isShare = [.attendance(.week), .remaining].contains(open)
+            #expect(screen.pose(at: screen.restsFrom).share == (isShare ? 1 : 0))
+        }
     }
 
     @Test(arguments: [2_026, 2_027, 2_028])
@@ -63,25 +80,63 @@ struct StepTests {
         // The Thursday of the first week of 2027 lies in 2026.
         let year = Period(.year, containing: Day(1, 6, number))
         let weeks = Weeks.touching(year)
-        var screen = Screen(today: Day(1, 6, number))
-        screen.take(.tap(.hours(.year)))
+        var screen = Screen.on(Day(1, 6, number))
+        screen.take(.tap(.hours(.year)), at: start - 9)
         for week in [weeks.lowerBound, weeks.upperBound] {
-            screen.take(.visit(week: week))
+            screen.take(.visit(week: week), at: start)
             #expect(screen.place.period(.year) == year)
             #expect(Weeks.number(of: screen.place.day) == week)
         }
     }
 
     @Test
+    func `another year replaces the one that is seen, but not a strip that still runs`() {
+        var screen = Screen.on()
+        screen.take(.tap(.hours(.year)), at: start - 9)
+        screen.take(.move(1), at: start)
+        #expect(screen.pose(at: start) == Pose(at: screen.place))
+        screen.take(.tap(.hours(.year)), at: start + 9)
+        screen.take(.visit(week: Weeks.number(of: screen.today)), at: start + 18)
+        let seen = screen.pose(at: start + 18.1).week
+        screen.take(.tap(.hours(.year)), at: start + 18.1)
+        #expect(screen.pose(at: start + 18.1).week == seen)
+        #expect(screen.tellsOfWeekUnderCursor(at: start + 18.1))
+        #expect(screen.rests(soonAfter: start + 18.1))
+    }
+
+    @Test
+    func `a strip on its way into a year stays on its way whatever else is touched`() {
+        var screen = Screen.on()
+        screen.take(.visit(week: 700), at: start)
+        screen.take(.tap(.hours(.year)), at: start)
+        let moment = start + 0.4
+        let seen = screen.pose(at: moment)
+        #expect(seen.unit == .year && seen.week > 750)
+        screen.take(.tap(.settings(nil)), at: moment)
+        #expect(screen.pose(at: moment).week == seen.week)
+        #expect(screen.rests(soonAfter: moment))
+    }
+
+    @Test
     func `midnight changes today and not the place, a return on another day changes both`() {
-        var screen = Screen(today: Day(14, 10, 2_026))
-        screen.take(.tap(.hours(.month)))
-        screen.comeBack(on: screen.today)
+        var screen = Screen.on()
+        screen.take(.tap(.hours(.month)), at: start)
         let place = screen.place
         screen.today = screen.today.advanced(by: 1)
         #expect(screen.place == place)
         let later = screen.today.advanced(by: 5)
         screen.comeBack(on: later)
         #expect(screen.place == Place(today: later))
+        // Nothing runs any more.
+        #expect(screen == Screen.on(later))
+    }
+
+    @Test
+    func `with less motion everything is there at once`() {
+        var screen = Screen.on()
+        screen.reducesMotion = true
+        screen.take(.tap(.attendance(.year)), at: start)
+        #expect(screen.pose(at: start) == Pose(at: screen.place))
+        #expect(screen.restsFrom == .distantPast)
     }
 }

@@ -1,13 +1,22 @@
+public import Foundation
 public import HoursCore
 
-/// The whole state of the screen: where the person is.
+/// The whole state of the screen: where the person is and what is on its way there.
 ///
-/// It changes only through steps.
+/// It changes only through steps. What is seen at a moment is `pose(at:)`, and which
+/// day the figures tell of is `day(at:)`.
 public struct Screen: Hashable, Sendable {
-    /// Where the person is.
+    /// Where the person is, or where the picture goes to.
     public internal(set) var place: Place
     /// The day of today, which changes at midnight.
     public var today: Day
+    /// Whether the person wants less motion, so that everything is where it belongs at once.
+    public var reducesMotion = false
+
+    var motion: Motion
+
+    /// When everything has come to rest.
+    public var restsFrom: Date { motion.restsFrom }
 
     /// The weeks that the strip shows while it frames a year.
     var weeksOfYear: ClosedRange<Int> { Weeks.touching(place.period(.year)) }
@@ -16,10 +25,25 @@ public struct Screen: Hashable, Sendable {
     public init(today: Day) {
         place = Place(today: today)
         self.today = today
+        motion = Motion(at: Pose(at: place))
+    }
+
+    /// Returns what is seen at a moment.
+    public func pose(at moment: Date) -> Pose { motion.pose(at: moment) }
+
+    /// Returns the day in the week under the cursor that says which week, month and year the
+    /// figures tell of.
+    ///
+    /// While the strip runs, this is not yet the day that it runs to.
+    public func day(at moment: Date) -> Day { day(in: pose(at: moment).nearestWeek) }
+
+    /// Returns the week, the month or the year that the figures tell of at a moment.
+    public func period(_ unit: Period.Unit, at moment: Date) -> Period {
+        Period(unit, containing: day(at: moment))
     }
 
     /// Does what the person asks for.
-    public mutating func take(_ step: Step) {
+    public mutating func take(_ step: Step, at moment: Date) {
         switch step {
         case .tap(let target): place.tap(target)
         case .visit(let week): read(day(in: week))
@@ -31,6 +55,7 @@ public struct Screen: Hashable, Sendable {
         case .today: read(today)
         case .back: place.goBack()
         }
+        settle(at: moment)
     }
 
     /// Comes back to the front on a day.
@@ -40,10 +65,24 @@ public struct Screen: Hashable, Sendable {
         guard today != self.today else { return }
         self.today = today
         place = Place(today: today)
+        motion = Motion(at: Pose(at: place))
     }
 }
 
 extension Screen {
+    /// Sends everything to where the place wants it.
+    mutating func settle(at moment: Date) {
+        let goal = Pose(at: place)
+        let seen = pose(at: moment)
+        // A year rests on the screen, so another one replaces it and does not run past.
+        let isReplaced =
+            [seen.unit, place.unit] == [.year, .year] && !weeksOfYear.contains(seen.nearestWeek)
+        for part in Pose.Part.allCases {
+            let isAtOnce = reducesMotion || (part == .week && isReplaced)
+            motion.go(part, to: goal[part], at: moment, atOnce: isAtOnce)
+        }
+    }
+
     /// Makes a day the one that the person reads.
     ///
     /// The events of another day do not stay on show.
