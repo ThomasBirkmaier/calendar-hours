@@ -9,14 +9,11 @@ public actor EventKitSource: CalendarSource {
     public static let shared = EventKitSource()
 
     private let store = EKEventStore()
-    /// Whether the system came back from its question without full access.
-    ///
-    /// The system still calls the access write-only then, although it does not ask a second time.
-    private var isRefused = false
+    private let question = AccessQuestion { EKEventStore.authorizationStatus(for: .event) }
 
     /// Whether the app may read the events at the moment.
     public var access: CalendarAccess {
-        CalendarAccess(EKEventStore.authorizationStatus(for: .event), isRefused: isRefused)
+        question.access
     }
 
     /// The calendars that hold events, none without access.
@@ -34,9 +31,7 @@ public actor EventKitSource: CalendarSource {
     /// - Returns: The access after the answer of the user.
     /// - Throws: The error of the system when it could not ask.
     public func requestAccess() async throws -> CalendarAccess {
-        if access == .undecided {
-            isRefused = try await !store.requestFullAccessToEvents()
-        }
+        try await question.ask { try await store.requestFullAccessToEvents() }
         return access
     }
 

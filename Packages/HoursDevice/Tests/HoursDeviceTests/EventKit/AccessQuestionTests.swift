@@ -1,0 +1,55 @@
+import EventKit
+import Testing
+
+@testable import HoursDevice
+
+@Suite("Ask for the calendar access")
+struct AccessQuestionTests {
+    private enum Failure: Error { case interrupted }
+
+    @Test(arguments: [EKAuthorizationStatus.notDetermined, .writeOnly])
+    func `an undecided access is granted after a yes`(before: EKAuthorizationStatus) async throws {
+        var status = before
+        let question = AccessQuestion { status }
+        #expect(question.access == .undecided)
+        try await question.ask {
+            status = .fullAccess
+            return true
+        }
+        #expect(question.access == .granted)
+    }
+
+    @Test
+    func `write-only access is denied after a no, and nobody is asked again`() async throws {
+        let question = AccessQuestion { .writeOnly }
+        var asked = 0
+        for _ in 1...2 {
+            try await question.ask {
+                asked += 1
+                return false
+            }
+            #expect(question.access == .denied)
+        }
+        #expect(asked == 1)
+    }
+
+    @Test
+    func `a question that fails leaves the access undecided`() async {
+        let question = AccessQuestion { .writeOnly }
+        await #expect(throws: Failure.self) {
+            try await question.ask { throw Failure.interrupted }
+        }
+        #expect(question.access == .undecided)
+    }
+
+    @Test(arguments: [EKAuthorizationStatus.fullAccess, .denied, .restricted])
+    func `a decided access asks nothing`(status: EKAuthorizationStatus) async throws {
+        var asked = 0
+        try await AccessQuestion { status }
+            .ask {
+                asked += 1
+                return true
+            }
+        #expect(asked == 0)
+    }
+}
