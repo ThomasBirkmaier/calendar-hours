@@ -51,13 +51,8 @@ struct WidgetScheduleTests {
     ) async {
         let time = clock.time(on: today, 18)
         let schedule = WidgetSchedule(readingAt: time, clock: clock)
-        let reading = await HoursReader(FakeSource())
-            .read(
-                [schedule.days],
-                settings: FakeSource.settings(),
-                timeZone: .berlin,
-                at: time,
-            )
+        let snapshot = await FakeSource().snapshot(of: [schedule.days], clock: clock)
+        let reading = Reading(snapshot, settings: FakeSource.settings())
         let shown = schedule.entries.map(clock.day)
         for day in today...Period(.month, containing: today).advanced(by: 1).days.upperBound {
             for unit in [Period.Unit.week, .month] {

@@ -73,6 +73,15 @@ public final class HoursModel {
         self.pause = pause
     }
 
+    /// Evaluates a snapshot away from the main actor.
+    @concurrent
+    private static func reading(
+        _ snapshot: Snapshot,
+        settings: SettingsDocument,
+    ) async -> Reading {
+        Reading(snapshot, settings: settings)
+    }
+
     /// Reads the calendars now and after each change, until the task is cancelled.
     public func follow() async {
         let signals = [
@@ -107,18 +116,14 @@ public final class HoursModel {
     }
 
     private func answerDemands() async {
-        let reader = HoursReader(source)
         var answered: Demand?
         for await _ in Observations({ self.demand }) where demand != answered {
             guard (try? await Task.sleep(for: pause)) != nil else { return }
             let current = demand
             answered = current
-            let newest = await reader.read(
-                current.days,
-                settings: current.settings,
-                timeZone: timeZone(),
-                at: now(),
-            )
+            let clock = DayClock(timeZone: timeZone())
+            let snapshot = await source.snapshot(of: current.days, clock: clock)
+            let newest = await Self.reading(snapshot, settings: current.settings)
             // Another call may have read in the meantime, and its reading is the newer one.
             guard !Task.isCancelled else { return }
             reading = newest

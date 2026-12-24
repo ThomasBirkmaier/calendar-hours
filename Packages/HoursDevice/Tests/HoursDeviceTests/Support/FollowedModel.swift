@@ -5,11 +5,9 @@ import Observation
 
 /// A model that follows its calendars, and what a test needs to wait for it.
 ///
-/// Its clock runs from 08:00 on Wednesday, 13 January 2027.
+/// Its clock stands still at 08:00 on Wednesday, 13 January 2027.
 @MainActor
 final class FollowedModel {
-    nonisolated private static let start = Date.now
-
     let source = FakeSource()
     let settings: SettingsStore
     let center = NotificationCenter()
@@ -26,9 +24,7 @@ final class FollowedModel {
     init(
         pause: Duration = .milliseconds(20),
         timeZone: @escaping @Sendable () -> TimeZone = { .current },
-        now: @escaping @Sendable () -> Date = {
-            DayClock.current.time(on: .wednesday, 8) + Date.now.timeIntervalSince(start)
-        },
+        now: @escaping @Sendable () -> Date = { DayClock.current.time(on: .wednesday, 8) },
     ) throws {
         self.pause = pause
         let store = SettingsStore(
@@ -51,7 +47,7 @@ final class FollowedModel {
 
     /// Waits for a reading that fulfils a condition.
     func untilReading(_ condition: @MainActor (Reading) -> Bool = { _ in true }) async {
-        for await reading in Observations({ [model] in model.reading?.time })
+        for await reading in Observations({ [model] in model.reading?.snapshot.time })
         where reading != nil && model.reading.map(condition) == true {
             return
         }

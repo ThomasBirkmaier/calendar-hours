@@ -52,13 +52,8 @@ struct InventedSourceTests {
     @Test
     func `the settings that fit lead to every number of the week`() async throws {
         let settings = try InventedSource.settings(today: .wednesday)
-        let reading = await HoursReader(source)
-            .read(
-                [Period.week.days],
-                settings: settings,
-                timeZone: .current,
-                at: DayClock.current.time(on: .wednesday, 12),
-            )
+        let snapshot = await source.snapshot(of: [Period.week.days], clock: .current)
+        let reading = Reading(snapshot, settings: settings)
         let summary = try #require(reading.evaluation?.summary(of: .week))
         #expect(reading.cause == nil)
         #expect(summary.actual == .seconds(148_500))
@@ -71,13 +66,8 @@ struct InventedSourceTests {
     func `the month of today has open days for the on-site goal`() async throws {
         let settings = try InventedSource.settings(today: .wednesday)
         let month = Month.january2027
-        let reading = await HoursReader(source)
-            .read(
-                [Period(.month, containing: .wednesday).days],
-                settings: settings,
-                timeZone: .current,
-                at: DayClock.current.time(on: .wednesday, 12),
-            )
+        let snapshot = await source.snapshot(of: [month.days], clock: .current)
+        let reading = Reading(snapshot, settings: settings)
         let goal = try #require(settings.onSiteGoal)
         let outlook = reading.evaluation?.outlook(of: month, goal: goal, today: .wednesday)
         #expect(try #require(outlook).remainingDays > 0)

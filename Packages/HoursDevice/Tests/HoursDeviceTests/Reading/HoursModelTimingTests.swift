@@ -21,14 +21,14 @@ struct HoursModelTimingTests {
     func `the last reading stays until the next one is there`() async throws {
         let followed = try FollowedModel()
         let reads = try await followed.untilSilence()
-        let time = try #require(followed.model.reading?.time)
+        let time = try #require(followed.model.reading?.snapshot.time)
         await followed.source.hold()
         followed.model.refresh()
         try await followed.source.untilRead(after: reads)
-        #expect(followed.model.reading?.time == time)
+        #expect(followed.model.reading?.snapshot.time == time)
         await followed.source.release()
-        await followed.untilReading { $0.time != time }
-        #expect(followed.model.reading?.time != time)
+        await followed.untilReading { $0.snapshot.time != time }
+        #expect(followed.model.reading?.snapshot.time != time)
     }
 
     @Test
@@ -49,13 +49,13 @@ struct HoursModelTimingTests {
     func `the way back to today has its figures with the reading of the other year`() async throws {
         let followed = try FollowedModel()
         let reads = try await followed.untilSilence()
-        let time = try #require(followed.model.reading?.time)
+        let time = try #require(followed.model.reading?.snapshot.time)
         await followed.source.hold()
         followed.model.period = Period(.year, containing: Day(1, in: Month(1, of: 2_030)))
         try await followed.source.untilRead(after: reads)
         followed.model.period = .week
         await followed.source.release()
-        await followed.untilReading { $0.time != time }
+        await followed.untilReading { $0.snapshot.time != time }
         #expect(followed.hours == .zero)
     }
 
@@ -74,22 +74,30 @@ struct HoursModelTimingTests {
     func `a model that is cancelled during a reading keeps the last one`() async throws {
         let followed = try FollowedModel()
         let reads = try await followed.untilSilence()
-        let time = try #require(followed.model.reading?.time)
+        let time = try #require(followed.model.reading?.snapshot.time)
         await followed.source.hold()
         followed.model.refresh()
         try await followed.source.untilRead(after: reads)
         followed.cancel()
         await followed.source.release()
         await followed.untilEnd()
-        #expect(followed.model.reading?.time == time)
+        #expect(followed.model.reading?.snapshot.time == time)
     }
 
     @Test
-    func `a model can stand still at a time`() async throws {
-        let time = DayClock.berlin.time(on: .wednesday, 8)
+    func `the days to read lie around the time that the model is given`() async throws {
+        let day = Day(1, in: Month(6, of: 2_030))
+        let time = DayClock.berlin.time(on: day, 8)
         let still = try FollowedModel(timeZone: { .berlin }, now: { time })
         await still.untilReading()
-        #expect(still.model.reading?.time == time)
-        #expect(still.model.reading?.today == .wednesday)
+        #expect(still.model.reading?.snapshot.days == Period.week.daysToRead(today: day))
+    }
+
+    @Test
+    func `a look at the calendars leaves the main actor`() async {
+        let threads = ThreadSource()
+        let source: any CalendarSource = threads
+        _ = await source.snapshot(of: [Period.week.days], clock: .current)
+        #expect(threads.wereOnMainThread == [false])
     }
 }

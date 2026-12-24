@@ -64,7 +64,11 @@ struct HoursModelTests {
         followed.model.period = period
         await followed.untilReading { $0.evaluation?.summary(of: period) != nil }
         let reading = try #require(followed.model.reading)
-        let options = TitleOption.options(for: .commute, in: reading.events, rules: reading.rules)
+        let options = TitleOption.options(
+            for: .commute,
+            in: reading.snapshot.events,
+            rules: reading.rules,
+        )
         #expect(options.map(\.title) == [EventTitle("Review")])
     }
 
@@ -80,10 +84,10 @@ struct HoursModelTests {
         let zone = TravellingZone(.berlin)
         let travelling = try FollowedModel { zone.current }
         await travelling.untilReading()
-        #expect(travelling.model.reading?.clock == .berlin)
+        #expect(travelling.model.reading?.snapshot.clock == .berlin)
         zone.move(to: .gmt)
         travelling.center.post(name: .NSSystemTimeZoneDidChange, object: nil)
-        await travelling.untilReading { $0.clock != .berlin }
-        #expect(travelling.model.reading?.clock == DayClock(timeZone: .gmt))
+        await travelling.untilReading { $0.snapshot.clock != .berlin }
+        #expect(travelling.model.reading?.snapshot.clock == DayClock(timeZone: .gmt))
     }
 }
