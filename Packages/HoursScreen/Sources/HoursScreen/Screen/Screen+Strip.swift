@@ -17,7 +17,8 @@ extension Screen {
         switch scroll {
         case .touched(let start):
             let speed = abs(motion.speed(of: .week, at: moment))
-            isCaught = offset != nil || speed > Design.Touch.restingStrip
+            let isStopped = offset != nil || speed > Design.Touch.restingStrip
+            tapsFrom = isStopped ? .distantFuture : .distantPast
             // Only one finger at a time moves the strip, the last one.
             if grip?.axis == .across { grip = nil }
             offset = start
@@ -29,6 +30,9 @@ extension Screen {
             motion.hold(.week, at: withinYear(pose(at: moment).week + way))
             read(day(at: moment))
         case .rested:
+            // The finger that has stopped the strip leaves about now. A mouse may click soon after,
+            // and it does not report that it touches the strip.
+            tapsFrom = min(tapsFrom, moment + Design.Touch.leaving)
             guard offset != nil else { return }
             offset = nil
             settle(at: moment)
@@ -49,7 +53,7 @@ extension Screen {
     /// Returns the week that a tap at a point of the strip means, or nil when the touch only
     /// stopped the strip.
     public func tappedWeek(at point: Double, _ moment: Date) -> Int? {
-        isCaught ? nil : scale(at: moment).week(at: point)
+        moment < tapsFrom ? nil : scale(at: moment).week(at: point)
     }
 
     /// Follows two fingers that spread by a factor since they are down.

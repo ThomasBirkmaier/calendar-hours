@@ -89,6 +89,33 @@ struct ScrollTests {
         #expect(screen.tappedWeek(at: 220 + 56, later) == Weeks.number(of: screen.place.day) + 1)
     }
 
+    /// A mouse sends no touch before its click, so nothing but the time tells the two apart.
+    @Test
+    func `a click counts again soon after a strip that was stopped has come to rest`() {
+        var screen = Screen.on()
+        for offset in [0.0, 60] {
+            screen.scroll(.touched(offset), at: start)
+            screen.scroll(.moved(offset + 60), at: start)
+        }
+        #expect(screen.tappedWeek(at: 220, start + 1) == nil)
+        screen.scroll(.rested, at: start + 1)
+        let week = Weeks.number(of: screen.place.day)
+        #expect(screen.tappedWeek(at: 220, start + 1.1) == nil)
+        #expect(screen.tappedWeek(at: 220, start + 1.5) == week)
+        // A second end of the same movement changes nothing.
+        screen.scroll(.rested, at: start + 9)
+        #expect(screen.tappedWeek(at: 220, start + 9) == week)
+    }
+
+    @Test
+    func `a click counts again after a step that has taken the strip out of the hand`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(0), at: start)
+        screen.scroll(.touched(0), at: start)
+        screen.take(.today, at: start + 1)
+        #expect(screen.tappedWeek(at: 220, start + 1) == Weeks.number(of: screen.today))
+    }
+
     @Test
     func `a strip that a step has sent off is stopped by a touch and rests there`() {
         var screen = Screen.on()

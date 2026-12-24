@@ -19,6 +19,9 @@ extension Design {
         static let fastestPull = 6.0
         /// Slower than this, in weeks per second, the strip seems to rest, so a touch can be a tap.
         static let restingStrip = 0.6
+        /// How long after the strip has come to rest, in seconds, a tap can still be that of the
+        /// finger that has stopped it.
+        static let leaving = 0.3
     }
 
     /// How long the numbers of the picture take to their goals, in seconds, and how far some of

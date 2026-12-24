@@ -20,8 +20,8 @@ public struct Screen: Hashable, Sendable {
     var motion: Motion
     /// The offset that the scroll view of the strip reported last, while it moves the strip.
     var offset: Double?
-    /// Whether the last touch on the strip stopped it, so that it is no tap.
-    var isCaught = false
+    /// From when on a touch on the strip can be a tap, because one that stops it is none.
+    var tapsFrom = Date.distantPast
     /// What a finger above the strip holds.
     var grip: Grip?
     /// The width that a week had when two fingers took hold of it.
@@ -78,7 +78,7 @@ public struct Screen: Hashable, Sendable {
         case .today: read(today)
         case .back: place.goBack()
         }
-        (offset, grip, pinchedWidth) = (nil, nil, nil)
+        letGoOfAll()
         settle(at: moment)
     }
 
@@ -90,7 +90,13 @@ public struct Screen: Hashable, Sendable {
         self.today = today
         place = Place(today: today)
         motion = Motion(at: Pose(at: place))
+        letGoOfAll()
+    }
+
+    /// Takes everything out of the hands that hold it.
+    private mutating func letGoOfAll() {
         (offset, grip, pinchedWidth) = (nil, nil, nil)
+        tapsFrom = .distantPast
     }
 }
 
