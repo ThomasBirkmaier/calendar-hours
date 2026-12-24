@@ -10,8 +10,8 @@ struct StripPictureTests {
 
     private let today = Day(14, 10, 2_026)
 
-    private func scale(_ pose: Pose) -> StripScale {
-        StripScale(pose, in: CGRect(x: 0, y: 350, width: 440, height: 220))
+    private func scale(_ pose: Pose, width: Double = 440) -> StripScale {
+        StripScale(pose, in: CGRect(x: 0, y: 350, width: width, height: 220))
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
@@ -48,13 +48,18 @@ struct StripPictureTests {
         }
     }
 
-    @Test
-    func `a year shows only its own weeks and no dates`() {
+    @Test(arguments: [375.0, 440, 1_280, 2_560])
+    func `a year shows only its own weeks and months, and no dates`(width: Double) {
         let week = WeekColumn.of([(8, .home)], target: nil)
         let columns = Dictionary(uniqueKeysWithValues: (0...160).map { ($0, week) })
         let pose = Pose(week: 80, zoom: 2, firstWeek: 53, lastWeek: 105)
-        let marks = picture(columns).marks(pose, on: scale(pose))
+        let scale = scale(pose, width: width)
+        let marks = picture(columns).marks(pose, on: scale)
         #expect(marks.compactMap(\.block).count == 53)
-        #expect(marks.compactMap(\.label).allSatisfy { $0.side == .leading })
+        #expect(marks.compactMap(\.label?.texts.last) == "JFMAMJJASOND".map(String.init))
+        let year =
+            (scale.middle(of: 53) - scale.width / 2)...(scale.middle(of: 105) + scale.width / 2)
+        let rooms = marks.compactMap(\.label?.room)
+        #expect(rooms.allSatisfy { year.contains($0.minX) && year.contains($0.maxX) })
     }
 }

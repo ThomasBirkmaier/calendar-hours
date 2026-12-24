@@ -10,14 +10,15 @@ enum Wording {
         "October", "November", "December",
     ]
 
+    private static let shortLength = 3
+
     static func week(_ number: String) -> String { "Week \(number)" }
+    static func short(_ month: String) -> String { String(month.prefix(shortLength)) }
 }
 
 extension Month {
-    private static let shortLength = 3
-
     /// The name, such as “October”.
     var name: String { Wording.months[numberInYear - 1] }
     /// The name in three letters, such as “Oct”.
-    var shortName: String { String(name.prefix(Self.shortLength)) }
+    var shortName: String { Wording.short(name) }
 }

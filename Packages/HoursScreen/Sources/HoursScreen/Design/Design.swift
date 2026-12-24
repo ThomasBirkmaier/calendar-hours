@@ -54,6 +54,8 @@ enum Design {
         static let side = 3.0
         /// The space between the edge of the screen and the name of a month.
         static let edge = 12.0
+        /// The room in which every month fits with three letters.
+        static let shortMonth = 28.0
     }
 }
 

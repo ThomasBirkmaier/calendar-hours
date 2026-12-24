@@ -8,9 +8,10 @@ public struct StripScale: Hashable, Sendable {
     let width: Double
     /// The place of the cursor.
     public let cursor: Double
+    /// What the scale belongs to.
+    let pose: Pose
     /// The width of a week in a whole year.
     private let least: Double
-    private let pose: Pose
 
     /// How far a whole year has the strip for itself, from 0 to 1.
     var year: Double { pose.year }

@@ -105,6 +105,36 @@ struct StripScaleTests {
         #expect(first?.room.minX == months[1].room.minX)
     }
 
+    /// Three letters take up to 26 points.
+    @Test(arguments: [375.0, 390, 393, 402, 420, 430, 440])
+    func `in a year every month has a name, all of them in the same form`(width: Double) {
+        for number in 2_026...2_036 {
+            let year = Weeks.touching(Period(.year, containing: Day(1, 6, number)))
+            let scale = scale(week: Double(year.lowerBound), zoom: 2, width: width, year: year)
+            let names = labels(scale).filter { $0.opacity > 0 }.compactMap(\.label)
+            let forms = width > 410 ? [["Jan", "J"], ["Feb", "F"]] : [["J"], ["F"]]
+            #expect(names.count == 12 && names.map(\.texts).prefix(2) == forms[...])
+            #expect(names.allSatisfy { $0.room.width > (width > 410 ? 28 : 24) })
+            for (index, name) in names.enumerated() {
+                // The name stands below the columns of its month.
+                let first = Weeks.first(of: Month(index + 1, of: number))
+                let next = Weeks.first(of: Month(index + 1, of: number).advanced(by: 1))
+                let middle = (scale.middle(of: first) + scale.middle(of: next - 1)) / 2
+                #expect(abs(name.room.midX - middle) < scale.width)
+            }
+        }
+    }
+
+    @Test
+    func `the names of the months never stand twice while a year comes on show`() {
+        for step in 0...100 {
+            let seen = labels(scale(week: 26, zoom: 1 + Double(step) / 100))
+                .filter { $0.opacity > 0 && $0.label?.room.minY == 589 }
+            #expect(Set(seen.compactMap(\.label?.side)).count <= 1)
+            #expect(seen.allSatisfy { $0.opacity == seen[0].opacity })
+        }
+    }
+
     @Test
     func `the name of a month stays on the screen while a part of the month does`() {
         let number = Weeks.first(of: today.month)
