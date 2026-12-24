@@ -29,7 +29,7 @@ final class FollowedModel {
         self.pause = pause
         let store = SettingsStore(
             device: try InventedStorage(FakeSource.settings()),
-            account: try InventedStorage(),
+            account: InventedStorage(),
         )
         let followed = HoursModel(
             source: source,

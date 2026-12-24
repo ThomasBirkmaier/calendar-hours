@@ -78,10 +78,10 @@ struct OpenStateTests {
         }
         screen.take(.tap(.attendance(.month)), at: start)
         #expect(state(screen, start).showsRates && !state(screen, start).showsDays)
-        let open = screen.restsFrom
+        let open = screen.restsFrom(at: start)
         screen.take(.tap(.hours(.week)), at: open)
         #expect(state(screen, open).showsRates && state(screen, open).showsDays)
-        #expect(!state(screen, screen.restsFrom).showsRates)
-        #expect(state(screen, screen.restsFrom).showsDays)
+        #expect(!state(screen, screen.restsFrom(at: start)).showsRates)
+        #expect(state(screen, screen.restsFrom(at: start)).showsDays)
     }
 }

@@ -1,13 +1,13 @@
-import HoursDevice
 import HoursUI
 import SwiftUI
 
-/// The app, which hands the calendars of the device to its views.
+/// The app, which shows one session from its start to its end.
 @main
 struct CalendarHoursApp: App {
+    @State
+    private var session = Session.start()
+
     var body: some Scene {
-        MainScene {
-            RootView(source: EventKitSource.shared)
-        }
+        MainScene(session: session)
     }
 }

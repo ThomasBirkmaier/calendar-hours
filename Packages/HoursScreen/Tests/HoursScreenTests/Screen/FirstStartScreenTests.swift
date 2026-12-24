@@ -27,7 +27,7 @@ struct FirstStartScreenTests {
         #expect(screen.place.open == nil)
         scenario.access = .granted
         tell(&screen)
-        let page = scenario.home(on: screen, at: screen.restsFrom).settings
+        let page = scenario.home(on: screen, at: screen.restsFrom(at: start)).settings
         #expect(page?.sentences.first?.written == "Work is in [Work]")
     }
 

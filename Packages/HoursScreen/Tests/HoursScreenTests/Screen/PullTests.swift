@@ -107,6 +107,6 @@ struct PullTests {
         screen.reducesMotion = true
         screen.drag(along: .down, by: 150, speed: 0)
         #expect(screen.pose(at: start).opening == 1)
-        #expect(screen.restsFrom == .distantPast)
+        #expect(screen.restsFrom(at: start + 0.1) == .distantPast)
     }
 }

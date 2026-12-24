@@ -42,7 +42,7 @@ struct WeekPageTests {
         #expect(difference(screen, start) == "+1.5" && screen.place.open == nil)
         screen.drag(.ends(speed: 0), at: start)
         #expect(difference(screen, start) == "+1.5")
-        #expect(difference(screen, screen.restsFrom) == nil)
+        #expect(difference(screen, screen.restsFrom(at: start)) == nil)
     }
 
     @Test

@@ -19,7 +19,7 @@ struct StripVoiceTests {
         #expect(screen.strip.value == "This week, 11 to 17 January")
         screen.take(screen.strip.next, at: start)
         #expect(screen.strip.value == "Week 3, 18 to 24 January")
-        let days = screen.period(.week, at: screen.restsFrom).days
+        let days = screen.period(.week, at: screen.restsFrom(at: start)).days
         #expect(days == Day(18, 1, 2_027)...Day(24, 1, 2_027))
     }
 
@@ -28,7 +28,7 @@ struct StripVoiceTests {
         var screen = screen(.month, around: Day(13, 1, 2_027))
         screen.take(screen.strip.previous, at: start)
         #expect(screen.strip.value == "December")
-        let days = screen.period(.month, at: screen.restsFrom).days
+        let days = screen.period(.month, at: screen.restsFrom(at: start)).days
         #expect(days == Day(1, 12, 2_026)...Day(31, 12, 2_026))
     }
 
@@ -37,7 +37,7 @@ struct StripVoiceTests {
         var screen = screen(.year, around: Day(13, 1, 2_027))
         screen.take(screen.strip.next, at: start)
         #expect(screen.strip.value == "2028")
-        let days = screen.period(.year, at: screen.restsFrom).days
+        let days = screen.period(.year, at: screen.restsFrom(at: start)).days
         #expect(days == Day(1, 1, 2_028)...Day(31, 12, 2_028))
     }
 }

@@ -1,6 +1,14 @@
 public import Foundation
 import HoursCore
 
+/// What has hold of the strip: a finger, a trackpad or a wheel.
+struct StripTouch: Hashable {
+    /// The offset that the scroll view of the strip reported last.
+    var offset: Double
+    /// Whether it has moved the strip, so that it cannot leave as a tap any more.
+    var hasScrolled = false
+}
+
 extension Screen {
     /// Returns where the weeks lie on the strip at a moment.
     public func scale(at moment: Date) -> StripScale {
@@ -16,26 +24,30 @@ extension Screen {
     public mutating func scroll(_ scroll: Scroll, at moment: Date) {
         switch scroll {
         case .touched(let start):
-            let speed = abs(motion.speed(of: .week, at: moment))
-            let isStopped = offset != nil || speed > Design.Touch.restingStrip
-            tapsFrom = isStopped ? .distantFuture : .distantPast
+            // A touch that stops the strip, takes it over or comes beside another finger is no tap.
+            let canBeTap = held.isEmpty && !runs(at: moment)
             // Only one finger at a time moves the strip, the last one.
             if grip?.axis == .across { grip = nil }
-            offset = start
+            touch = StripTouch(offset: start)
+            noTaps = nil
+            if !canBeTap { spoilTap() }
             stop(at: moment)
         case .moved(let next):
-            guard let last = offset else { return }
-            offset = next
+            guard let last = touch?.offset, next != last else { return }
+            touch = StripTouch(offset: next, hasScrolled: true)
+            spoilTap()
             let way = direction(at: moment) * (next - last) / scale(at: moment).width
             let week = pose(at: moment).week
             motion.hold(.week, at: withinYear(week + way, from: week, at: moment))
             read(day(at: moment))
         case .rested:
             // The finger that has stopped the strip leaves about now. A mouse may click soon after,
-            // and it does not report that it touches the strip.
-            tapsFrom = min(tapsFrom, moment + Design.Touch.leaving)
-            guard offset != nil else { return }
-            offset = nil
+            // and it does not report that it touches the strip. The wait also has a beginning, so
+            // that a clock which is set back ends it.
+            let leaving = moment - Design.Touch.leaving..<moment + Design.Touch.leaving
+            noTaps = noTaps?.clamped(to: leaving)
+            guard touch != nil else { return }
+            touch = nil
             settle(at: moment)
         }
     }
@@ -43,7 +55,7 @@ extension Screen {
     /// Returns the offset at which the strip rests on a week, near the one that the momentum of the
     /// system leads to.
     public func landing(near proposed: Double, at moment: Date) -> Double {
-        guard let offset else { return proposed }
+        guard let offset = touch?.offset else { return proposed }
         let week = pose(at: moment).week
         let width = scale(at: moment).width
         // In a year nothing runs on, because the cursor follows the finger.
@@ -51,12 +63,17 @@ extension Screen {
         return offset + direction(at: moment) * (goal.rounded() - week) * width
     }
 
-    /// Returns the week that a tap at a point of the strip means, or nil when the touch only
-    /// stopped the strip or lies beside the year that stands alone.
+    /// Returns the week that a tap at a point of the strip means, or nil when the strip runs, the
+    /// touch has only stopped it, or the point lies beside the year that stands alone.
+    ///
+    /// It is asked for a click and for a finger that leaves without having scrolled. A finger that
+    /// has scrolled is forgotten with the next step.
     func tappedWeek(at point: Double, _ moment: Date) -> Int? {
+        // A touch has stopped the strip before it is asked about, but a click has not.
+        guard noTaps?.contains(moment) != true, !runs(at: moment) else { return nil }
         let scale = scale(at: moment)
         let week = scale.week(at: point)
-        return moment < tapsFrom || scale.visibility(of: week) == 0 ? nil : week
+        return scale.visibility(of: week) == 0 ? nil : week
     }
 
     /// Follows two fingers that zoom the strip.
@@ -67,6 +84,7 @@ extension Screen {
         case .begins:
             // They take over what one finger holds above the strip.
             grip = nil
+            spoilTap()
             pinchedWidth = scale(at: moment).width
             motion.hold(.zoom, at: pose(at: moment).zoom)
             stop(at: moment)
@@ -82,6 +100,32 @@ extension Screen {
             if pinch == .ends { place.frame(pose(at: moment).unit) }
             settle(at: moment)
         }
+    }
+
+    /// Lets the touch that is on the strip leave as no tap, because more has happened meanwhile.
+    ///
+    /// A tap would undo it and go to a week that nobody aimed at. Without a touch on the strip
+    /// nothing would report its end, and a click would never count again.
+    mutating func spoilTap() {
+        if touch != nil { noTaps = Date.distantPast..<Date.distantFuture }
+    }
+
+    /// Takes the strip out of the hand, because a step or another finger moves it on.
+    ///
+    /// A finger that has only rested there may still leave as a tap. One that has scrolled does
+    /// not, so no click waits for the momentum, which runs on unseen for seconds.
+    mutating func letGoOfStrip() {
+        if touch?.hasScrolled == true { noTaps = nil } else { spoilTap() }
+        touch = nil
+    }
+
+    /// Returns whether the weeks run past or spread so fast that nobody can aim at one of them.
+    ///
+    /// In a year only the cursor runs, and the weeks stand still unless another year comes.
+    private func runs(at moment: Date) -> Bool {
+        let part = place.unit == .year ? Pose.Part.firstWeek : .week
+        return abs(motion.speed(of: part, at: moment)) > Design.Touch.restingStrip
+            || abs(motion.speed(of: .zoom, at: moment)) > Design.Touch.restingZoom
     }
 
     /// Holds the strip where it is seen, so that the person reads the week that is there.

@@ -4,74 +4,117 @@ import Testing
 
 @testable import HoursScreen
 
-/// What a tap on the strip asks for.
+/// What a touch on the strip means when it leaves.
 struct TapTests {
-    private let day = Day(13, 10, 2_026)
-
-    /// Creates a screen on which something is open and everything rests.
-    private func screen(_ open: Place.Open?) -> Screen {
+    @Test
+    func `a touch that stops the strip is no tap, the next one is`() {
         var screen = Screen.on()
-        if let open { screen.take(.tap(open), at: start - 9) }
-        return screen
-    }
-
-    /// Returns the step of a tap on the row of a day in the grid of days.
-    private func step(_ screen: Screen, on day: Day) -> Step? {
-        let scale = screen.scale(at: start)
-        let spot = Spot(
-            left: scale.middle(of: Weeks.number(of: day)),
-            top: scale.level(of: day.weekday),
-        )
-        return screen.tappedStep(at: spot, start)
-    }
-
-    @Test(arguments: [Place.Open.attendance(.week), .attendance(.month), .remaining])
-    func `in the grid of days a tap means the day under the finger`(open: Place.Open) {
-        let screen = screen(open)
-        for offset in -1...3 {
-            let tapped = day.advanced(by: offset)
-            #expect(step(screen, on: tapped) == .hours(tapped))
-        }
-        #expect(step(screen, on: day.advanced(by: 7)) == .hours(day.advanced(by: 7)))
+        var view = FakeScrollView()
+        _ = view.flick(&screen, by: 100, speed: 4_000, until: 0.3)
+        screen.scroll(.touched(view.offset), at: view.moment)
+        #expect(screen.tappedWeek(at: 300, view.moment) == nil)
+        screen.scroll(.rested, at: view.moment)
+        let later = view.moment + 3
+        screen.scroll(.touched(0), at: later)
+        #expect(screen.tappedWeek(at: 220, later) == Weeks.number(of: screen.place.day))
+        #expect(screen.tappedWeek(at: 220 + 56, later) == Weeks.number(of: screen.place.day) + 1)
     }
 
     @Test
-    func `in a year the days are too narrow and a tap means a week`() {
-        #expect(step(screen(.attendance(.year)), on: day) == .visit(week: Weeks.number(of: day)))
+    func `a tap counts right after a finger that has moved the strip`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(0), at: start)
+        screen.scroll(.moved(56), at: start)
+        screen.scroll(.rested, at: start)
+        screen.scroll(.touched(0), at: start + 0.1)
+        #expect(screen.tappedWeek(at: 220, start + 0.2) == Weeks.number(of: screen.place.day))
     }
 
-    @Test(arguments: [nil, Place.Open.hours(.month), .others(.week)])
-    func `on hours a tap means a week`(open: Place.Open?) {
-        #expect(step(screen(open), on: day) == .visit(week: Weeks.number(of: day)))
+    /// The scroll view may report its rest before the finger is known to have left.
+    @Test
+    func `a rest that is reported first takes no tap away`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(0), at: start)
+        screen.scroll(.rested, at: start + 0.1)
+        #expect(screen.tappedWeek(at: 220, start + 0.1) == Weeks.number(of: screen.today))
+    }
+
+    @Test(arguments: [440.0, 1_280, 2_560])
+    func `a tap beside a year means no week`(width: Double) {
+        var screen = Screen.on()
+        screen.room = Room(size: Size(width: width, height: 860))
+        let weeks = Weeks.touching(screen.place.period(.year))
+        #expect(screen.tappedWeek(at: 4, start) != nil)
+        screen.take(.tap(.hours(.year)), at: start - 9)
+        #expect(screen.tappedWeek(at: 4, start) == nil)
+        #expect(screen.tappedWeek(at: width - 4, start) == nil)
+        let ends = [weeks.lowerBound, weeks.upperBound]
+        let points = ends.map { screen.scale(at: start).middle(of: $0) }
+        #expect(points.map { screen.tappedWeek(at: $0, start) } == ends)
     }
 
     @Test
-    func `above and below the grid a tap means a week`() {
-        let screen = screen(.attendance(.week))
-        let scale = screen.scale(at: start)
-        for height in [scale.frame.top + 1, scale.base + 1, scale.base + scale.row + 1] {
-            let spot = Spot(left: scale.cursor, top: height)
-            #expect(
-                screen.tappedStep(at: spot, start) == .visit(week: Weeks.number(of: screen.today))
-            )
-        }
+    func `an offset that is reported again takes no tap away`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(60), at: start)
+        screen.scroll(.moved(60), at: start)
+        #expect(screen.tappedWeek(at: 220, start) == Weeks.number(of: screen.today))
     }
 
     @Test
-    func `a tap that means no week asks for nothing`() {
-        let screen = screen(.attendance(.year))
-        #expect(screen.tappedStep(at: Spot(left: 1, top: 600), start) == nil)
+    func `in a year every week can be hit while the cursor runs, because the strip stands still`() {
+        var screen = Screen.on()
+        let first = Weeks.number(of: screen.today)
+        screen.take(.tap(.hours(.year)), at: start - 9)
+        screen.take(.visit(week: first - 30), at: start)
+        let point = screen.scale(at: start).middle(of: first - 10)
+        #expect(screen.tappedWeek(at: point, start + 0.1) == first - 10)
+        screen.scroll(.touched(0), at: start + 0.1)
+        #expect(screen.tappedWeek(at: point, start + 0.2) == first - 10)
     }
 
     @Test
-    func `the hours of a day open whatever was open, and nothing closes them`() {
-        var screen = screen(.attendance(.month))
-        for _ in 0..<2 {
-            screen.take(.day(screen.today), at: start)
-            screen.take(.hours(day), at: start)
-            #expect(screen.place.open == .hours(.week) && screen.place.shownDay == nil)
-            #expect(screen.period(.week, at: start).days.contains(day))
-            #expect(screen.rests(soonAfter: start))
+    func `a year that glides in is hit only when it seems to rest`() {
+        var screen = Screen.on()
+        screen.take(.tap(.hours(.year)), at: start)
+        screen.take(.move(1), at: start + 0.3)
+        #expect(screen.tappedWeek(at: 220, start + 0.5) == nil)
+        #expect(screen.tappedWeek(at: 220, start + 2) != nil)
+    }
+
+    /// Whatever the other hand does, a tap would undo it and go to a week that nobody aimed at.
+    @Test(arguments: OtherHand.allCases)
+    func `a finger that rests on the strip while another hand does something leaves as no tap`(
+        other: OtherHand
+    ) {
+        var screen = Screen.on()
+        screen.scroll(.touched(0), at: start)
+        #expect(screen.tappedWeek(at: 300, start) != nil)
+        other.act(on: &screen, at: start + 0.1)
+        other.act(on: &screen, at: start + 0.2)
+        #expect(screen.tappedWeek(at: 300, start + 3) == nil)
+        screen.scroll(.rested, at: start + 3)
+        #expect(screen.tappedWeek(at: 300, start + 3.1) == nil)
+        #expect(screen.tappedWeek(at: 300, start + 4) != nil)
+    }
+
+    @Test(arguments: [OtherHand.pinch, .pull, .swipe])
+    func `a touch beside a finger that holds something is no tap`(other: OtherHand) {
+        var screen = Screen.on()
+        other.begin(on: &screen, at: start)
+        screen.scroll(.touched(0), at: start)
+        #expect(screen.tappedWeek(at: 300, start) == nil)
+    }
+
+    @Test
+    func `a touch is a tap as soon as the strip seems to rest`() {
+        for after in stride(from: 0.02, through: 0.8, by: 0.02) {
+            var screen = Screen.on()
+            screen.take(.visit(week: Weeks.number(of: screen.today) + 1), at: start)
+            let touch = start + after
+            let speed = screen.motion.speed(of: .week, at: touch)
+            screen.scroll(.touched(0), at: touch)
+            #expect((screen.tappedWeek(at: 220, touch) == nil) == (speed > 0.6))
         }
     }
 }

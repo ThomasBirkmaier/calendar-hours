@@ -17,7 +17,7 @@ struct FirstStartTests {
         return started
     }
     /// The home screen after the start, without any tap.
-    private var home: HomePage { scenario.home(on: screen, at: screen.restsFrom) }
+    private var home: HomePage { scenario.home(on: screen, at: screen.restsFrom(at: start)) }
     private var page: SettingsPage? { home.settings }
     /// The sentences of the settings.
     private var sentences: [String] { page?.sentences.map(\.written) ?? [] }
@@ -138,7 +138,7 @@ struct FirstStartTests {
         #expect(home.figures?.month.rate.percent == .known("100\u{202F}%"))
         var closed = screen
         closed.take(.back, at: start)
-        let left = scenario.home(on: closed, at: closed.restsFrom).figures
+        let left = scenario.home(on: closed, at: closed.restsFrom(at: start)).figures
         #expect(left?.week.note == .cause(CauseText(.noWorkCalendar)))
         #expect(scenario.settings.titles(in: .commute).isEmpty)
     }

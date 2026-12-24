@@ -118,6 +118,37 @@ final class SeedTests: XCTestCase {
     func `[SR-b2fd07b05821/AK-xfw5] seed`() {}
 }
 SWIFT
+refuses assertions "a reference in a UI test that its result does not hold" \
+  "SeedTests.swift:4: the name of the function does not end with SR<id>AK<key>" \
+  "${UI_TEST}" <<'SWIFT'
+import XCTest
+final class SeedTests: XCTestCase {
+    @objc(testSeed)
+    func `[SR-b2fd07b05821/AK-xfw5] seed`() { XCTAssertTrue(true) }
+}
+SWIFT
+refuses assertions "a UI test that names a requirement without its criterion" \
+  "SeedTests.swift:3: the name of the function does not end with SR<id>AK<key>" \
+  "${UI_TEST}" <<'SWIFT'
+import XCTest
+final class SeedTests: XCTestCase {
+    func testSeedSRb2fd07b05821xfw5() { XCTAssertTrue(true) }
+}
+SWIFT
+refuses assertions "a UI test that names a criterion with underscores" \
+  "SeedTests.swift:3: the name of the function does not end with SR<id>AK<key>" \
+  "${UI_TEST}" <<'SWIFT'
+import XCTest
+final class SeedTests: XCTestCase {
+    func testSeed_SR_b2fd07b05821_AK_xfw5() { XCTAssertTrue(true) }
+}
+SWIFT
+accepts assertions "a UI test that names two criteria" "${UI_TEST}" <<'SWIFT'
+import XCTest
+final class SeedTests: XCTestCase {
+    func testSeedSRb2fd07b05821AKxfw5SRb2fd07b05821AKwpxd() { XCTAssertTrue(true) }
+}
+SWIFT
 accepts assertions "a UI test that lets the system judge" "${UI_TEST}" <<'SWIFT'
 import XCTest
 final class SeedTests: XCTestCase {
@@ -165,6 +196,11 @@ refuses app "a target without a strict setting" "Widgets for iOS is built withou
 refuses app "a strict setting that only the build for the user lacks" \
   "for macOS is built without -strict-memory" App/Config/Release.xcconfig \
   <<<"SWIFT_STRICT_MEMORY_SAFETY = NO"
+refuses app "an app for the user that takes options at its start" "takes options at its start" \
+  App/Config/Release.xcconfig <<<"TAKES_START_OPTIONS = YES"
+refuses app "an app for the iPhone of the user that takes options at its start" \
+  "takes options at its start" \
+  App/Config/Release.xcconfig <<<"TAKES_START_OPTIONS[sdk=iphone*] = YES"
 refuses app "a declaration that nothing uses" "unused_declaration" "${APP}" <<'SWIFT'
 func seed() {}
 SWIFT

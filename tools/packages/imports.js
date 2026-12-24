@@ -9,7 +9,8 @@ import { report } from "./report.js";
 // Foundation and SwiftUI, and the check `network` looks for the calls that do.
 const LISTED = new Set([
   ...["EventKit", "Foundation", "OSLog", "ObjectiveC", "Observation", "SwiftUI"],
-  ...["Synchronization", "Testing", "WidgetKit", "XCTest", "os"],
+  ...["AppKit", "CoreGraphics", "QuartzCore", "Synchronization", "Testing", "UIKit", "WidgetKit"],
+  ...["XCTest", "XCUIAutomation", "os"],
 ]);
 
 // Attributes, the access and the kind of a single declaration can stand around the word.

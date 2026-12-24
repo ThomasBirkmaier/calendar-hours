@@ -20,11 +20,6 @@ struct Track: Hashable {
     private(set) var goal: Double
     private var way: Way?
 
-    /// When the number comes to rest.
-    var restsFrom: Date {
-        way?.end ?? .distantPast
-    }
-
     /// Creates a number that rests at a value.
     init(at value: Double) {
         goal = value
@@ -32,11 +27,14 @@ struct Track: Hashable {
 
     /// Returns where the number is at a moment and how fast it goes.
     func state(at moment: Date) -> Moving {
-        guard let way, moment < way.end else { return Moving(value: goal) }
-        let seconds = moment.timeIntervalSince(way.start)
-        // A clock that was set back would otherwise hold the number where it set out.
-        guard seconds > -Self.lateness else { return Moving(value: goal) }
-        return way.spring.state(of: way.from, to: goal, after: seconds)
+        guard let current = way(at: moment) else { return Moving(value: goal) }
+        let seconds = moment.timeIntervalSince(current.start)
+        return current.spring.state(of: current.from, to: goal, after: seconds)
+    }
+
+    /// Returns when the number comes to rest, or the distant past when it rests at a moment.
+    func restsFrom(at moment: Date) -> Date {
+        way(at: moment)?.end ?? .distantPast
     }
 
     /// Sends the number to a goal from where it is.
@@ -57,5 +55,14 @@ struct Track: Hashable {
     /// Puts the number under a finger, or where it belongs without a movement.
     mutating func hold(at value: Double) {
         self = Self(at: value)
+    }
+
+    /// Returns the way that the number is on at a moment, or nil when it rests.
+    ///
+    /// A clock that was set back would otherwise hold the number where it set out, until the clock
+    /// has come to the same time again.
+    private func way(at moment: Date) -> Way? {
+        guard let way, moment < way.end, moment > way.start - Self.lateness else { return nil }
+        return way
     }
 }

@@ -10,7 +10,7 @@ extension Scenario {
     func home(after steps: [Step?], _ formats: Formats = .british) -> HomePage {
         var screen = Screen.on(today)
         for step in steps.compactMap(\.self) { screen.take(step, at: start) }
-        return home(on: screen, at: screen.restsFrom, formats)
+        return home(on: screen, at: screen.restsFrom(at: start), formats)
     }
 
     /// Returns the settings that a screen shows at a moment.

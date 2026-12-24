@@ -8,7 +8,7 @@ extension Scenario {
     func state(_ open: Place.Open?) -> OpenState {
         var screen = Screen.on(today)
         if let open { screen.take(.tap(open), at: start) }
-        return OpenState(of: screen, at: screen.restsFrom, facts)
+        return OpenState(of: screen, at: screen.restsFrom(at: start), facts)
     }
 
     /// Returns what the person has opened for the period of a day, by default of today.
