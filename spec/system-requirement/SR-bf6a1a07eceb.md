@@ -2,28 +2,28 @@
 id: e1febbc3-74c3-4814-b4eb-bf6a1a07eceb
 type: system-requirement
 status: draft
-title: Pendeltitel auswählen
-rationale: Der Titel einer Pendelzeit kann beliebig lauten, deshalb kann die App ihn nicht vorgeben.
+title: Select commute titles
+rationale: The title of a commute can be anything, so the app cannot prescribe it.
 requirement-type: functional
 acceptance-criteria:
   - key: mzc6
-    text: Gegeben im Kalender „Arbeit“ liegen „Fahrt Büro“, „Projektarbeit“ und ein zweiter Termin „Fahrt Büro“, wenn der Nutzer die Auswahl öffnet, dann bietet sie „Fahrt Büro“ und „Projektarbeit“ je einmal an.
+    text: Given the work calendar holds “Office commute”, “Project work” and a second event “Office commute”, when the user opens the selection, then it offers “Office commute” and “Project work” once each.
   - key: xchn
-    text: Gegeben im Kalender „Arbeit“ liegt „Fahrt Büro“ und ein Termin „Laufen“ nur in einem anderen Kalender, wenn der Nutzer die Auswahl öffnet, dann bietet sie „Laufen“ nicht an.
+    text: Given the work calendar holds “Office commute” and an event “Running” exists only in another calendar, when the user opens the selection, then it does not offer “Running”.
   - key: v4nd
-    text: Gegeben „Fahrt Büro“ und „Projektarbeit“ stehen zur Auswahl, wenn der Nutzer beide wählt, dann sind beide Pendeltitel.
+    text: Given “Office commute” and “Project work” are offered, when the user selects both, then both are commute titles.
   - key: b2b1
-    text: Gegeben „Fahrt Büro“ ist ein Pendeltitel, wenn der Nutzer die Auswahl aufhebt, dann ist „Fahrt Büro“ kein Pendeltitel mehr.
+    text: Given “Office commute” is a commute title, when the user clears its selection, then “Office commute” is no longer a commute title.
   - key: k399
-    text: Gegeben der Nutzer hat noch nichts ausgewählt, wenn er die Auswahl öffnet, dann ist kein Titel ein Pendeltitel.
+    text: Given the user has not selected anything yet, when the user opens the selection, then no title is a commute title.
   - key: d9q7
-    text: Gegeben „Fahrt Büro“ ist ein Pendeltitel, wenn die App beendet und neu gestartet wird, dann ist „Fahrt Büro“ weiterhin ein Pendeltitel.
+    text: Given “Office commute” is a commute title, when the app is quit and started again, then “Office commute” is still a commute title.
 verification-method: test
 refines:
-  - { id: 86c9aca3-e3ef-4443-9f8f-80fc82bfa823, version: n2:969fc15b9438c7bc, title: Pendelzeit von Arbeitszeit trennen }
+  - { id: 86c9aca3-e3ef-4443-9f8f-80fc82bfa823, version: n2:969fc15b9438c7bc, title: Separate commute time from working time }
 based-on:
-  - { id: fc3160f4-1ed7-4e8a-afd3-743ff047f9a6, version: n2:02eb786b660f767b, title: Erkennung der Pendelzeit }
-  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: Zuordnung der Kalender }
+  - { id: fc3160f4-1ed7-4e8a-afd3-743ff047f9a6, version: n2:02eb786b660f767b, title: How commute time is recognised }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: How calendars are assigned }
 ---
 
-Das System muss den Nutzer aus den Titeln der Termine im Kalender „Arbeit“ die Pendeltitel auswählen lassen.
+The system shall let the user select the commute titles from the titles of the timed events in the work calendar.
