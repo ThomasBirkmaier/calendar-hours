@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 # Runs the checks that every change passes, at the same time, and names each one that failed.
-# Usage: tools/gate.sh [check …]   without a name, all checks run
+# Usage: tools/gate.sh [--without-build | <check> …]   without an argument, all checks run
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
 
+# These checks build the packages; all others take seconds.
+BUILDING=" packages unused-code "
+
 checks=("$@")
-if [[ ${#checks[@]} -eq 0 ]]; then
+if [[ $# -eq 0 || "$1" == --without-build ]]; then
+  checks=()
   for script in "${TOOLS_DIR}"/checks/*.sh; do
     name="${script##*/}"
-    checks+=("${name%.sh}")
+    name="${name%.sh}"
+    [[ $# -gt 0 && "${BUILDING}" == *" ${name} "* ]] || checks+=("${name}")
   done
 fi
 
@@ -24,7 +29,9 @@ failed=0
 for index in "${!checks[@]}"; do
   check="${checks[${index}]}"
   if wait "${jobs[${index}]}"; then
-    printf '✓ %s\n' "${check}"
+    # What a check left out stands beside its name.
+    note="$(sed -n 's/^note: //p' "${logs}/${check}")"
+    printf '✓ %s%s\n' "${check}" "${note:+ (${note})}"
   else
     printf '✗ %s\n' "${check}"
     sed 's/^/    /' "${logs}/${check}"
