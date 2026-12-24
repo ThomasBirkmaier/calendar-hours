@@ -12,6 +12,8 @@ enum Design {
         ///
         /// Even in a wide window a year is narrower than a quarter, so a pinch never turns back.
         static let weekInYear = 1.0...19
+        /// How wide two fingers can pull a week before it goes back.
+        static let widestWeek = 70.0
         /// The space on each side of a year.
         static let margin = 20.0
     }

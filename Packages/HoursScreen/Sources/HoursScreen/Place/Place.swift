@@ -96,6 +96,23 @@ extension Place {
         showsDay = false
         day = Weeks.anchor(of: period(unit).advanced(by: count), today: today)
     }
+
+    /// Lets the strip frame periods of a length and keeps open what is open, now for that length.
+    ///
+    /// The settings always stand above a year and the rules above the week.
+    mutating func frame(_ unit: Period.Unit) {
+        guard unit != self.unit else { return }
+        showsDay = false
+        open =
+            switch open {
+            case .hours, nil: Open.framing(unit)
+            case .target: .target(unit)
+            case .attendance, .remaining: .attendance(unit)
+            case .others: .others(unit)
+            case .other(let calendar, _): .other(calendar, unit)
+            case .settings, .rules: open
+            }
+    }
 }
 
 extension Place.Open {

@@ -14,4 +14,11 @@ struct Steps: Hashable {
         let index = min(max(Int(place), 0), values.dropFirst().count - 1)
         return values[index].mixed(with: values[index + 1], place - Double(index))
     }
+
+    /// Returns the place of a value.
+    func place(of value: Double) -> Double {
+        let index = values.dropFirst().dropLast().count { $0 > value }
+        let way = values[index + 1] - values[index]
+        return Double(index) + (value - values[index]) / way
+    }
 }

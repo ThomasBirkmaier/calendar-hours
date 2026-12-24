@@ -22,12 +22,23 @@ public struct Screen: Hashable, Sendable {
     var offset: Double?
     /// Whether the last touch on the strip stopped it, so that it is no tap.
     var isCaught = false
+    /// The width that a week had when two fingers took hold of it.
+    var pinchedWidth: Double?
 
     /// When everything has come to rest, unless a finger holds something.
     public var restsFrom: Date { motion.restsFrom }
 
     /// The weeks that the strip shows while it frames a year.
     var weeksOfYear: ClosedRange<Int> { Weeks.touching(place.period(.year)) }
+
+    /// The numbers that fingers hold.
+    private var held: [Pose.Part] {
+        let parts: [Pose.Part?] = [
+            offset == nil ? nil : .week,
+            pinchedWidth == nil ? nil : .zoom,
+        ]
+        return parts.compactMap(\.self)
+    }
 
     /// Creates the screen at rest in the week of today.
     public init(today: Day, room: Room) {
@@ -51,7 +62,7 @@ public struct Screen: Hashable, Sendable {
         Period(unit, containing: day(at: moment))
     }
 
-    /// Does what the person asks for and takes the strip out of the hand that holds it.
+    /// Does what the person asks for and takes everything out of the hands that hold it.
     public mutating func take(_ step: Step, at moment: Date) {
         switch step {
         case .tap(let target): place.tap(target)
@@ -64,7 +75,7 @@ public struct Screen: Hashable, Sendable {
         case .today: read(today)
         case .back: place.goBack()
         }
-        offset = nil
+        (offset, pinchedWidth) = (nil, nil)
         settle(at: moment)
     }
 
@@ -76,19 +87,19 @@ public struct Screen: Hashable, Sendable {
         self.today = today
         place = Place(today: today)
         motion = Motion(at: Pose(at: place))
-        offset = nil
+        (offset, pinchedWidth) = (nil, nil)
     }
 }
 
 extension Screen {
-    /// Sends everything to where the place wants it.
+    /// Sends everything that no finger holds to where the place wants it.
     mutating func settle(at moment: Date) {
         let goal = Pose(at: place)
         let seen = pose(at: moment)
         // A year rests on the screen, so another one replaces it and does not run past.
         let isReplaced =
             [seen.unit, place.unit] == [.year, .year] && !weeksOfYear.contains(seen.nearestWeek)
-        for part in Pose.Part.allCases {
+        for part in Pose.Part.allCases where !held.contains(part) {
             let isAtOnce = reducesMotion || (part == .week && isReplaced)
             motion.go(part, to: goal[part], at: moment, atOnce: isAtOnce)
         }

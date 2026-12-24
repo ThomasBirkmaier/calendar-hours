@@ -70,6 +70,34 @@ struct PlaceTests {
         #expect(place == Place(today: Self.today))
     }
 
+    @Test(
+        arguments: [
+            (nil, .hours(.month)), (.hours(.week), .hours(.month)),
+            (.hours(.year), .hours(.month)),
+            (.target(.week), .target(.month)), (.attendance(.year), .attendance(.month)),
+            (.others(.week), .others(.month)),
+            (.other(training, .year), .other(training, .month)),
+            // These already frame a month or never do.
+            (.remaining, .remaining), (.settings(.targets), .settings(.targets)), (.rules, .rules),
+        ] as [Change]
+    )
+    func `another frame keeps open what is open`(change: Change) {
+        var place = place(change.from)
+        place.frame(.month)
+        #expect(place.open == change.to)
+    }
+
+    @Test
+    func `the frame of weeks shows the hours at rest and the days on site as they are`() {
+        var hours = place(.hours(.month))
+        hours.showsDay = true
+        hours.frame(.week)
+        #expect(hours == Place(today: Self.today))
+        var days = place(.remaining)
+        days.frame(.week)
+        #expect(days.open == .attendance(.week))
+    }
+
     @Test(arguments: units, [-15, -1, 1, 7])
     func `a step moves by what the strip frames, and back again`(unit: Period.Unit, count: Int) {
         for day in Day.weekdays where day.numberInMonth < 6 {

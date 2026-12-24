@@ -50,6 +50,27 @@ extension Screen {
         isCaught ? nil : scale(at: moment).week(at: point)
     }
 
+    /// Follows two fingers that spread by a factor since they are down.
+    public mutating func pinch(by factor: Double, at moment: Date) {
+        let width = pinchedWidth ?? scale(at: moment).width / factor
+        if pinchedWidth == nil {
+            stop(at: moment)
+            settle(at: moment)
+        }
+        pinchedWidth = width
+        motion.hold(.zoom, at: scale(at: moment).zoom(forWidth: width * factor))
+    }
+
+    /// Lets go of two fingers.
+    ///
+    /// The strip frames the period that is nearest.
+    public mutating func endPinch(at moment: Date) {
+        guard pinchedWidth != nil else { return }
+        pinchedWidth = nil
+        place.frame(pose(at: moment).unit)
+        settle(at: moment)
+    }
+
     /// Holds the strip where it is seen, so that the person reads the week that is there.
     private mutating func stop(at moment: Date) {
         motion.hold(.week, at: pose(at: moment).week)

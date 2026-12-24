@@ -38,4 +38,10 @@ public struct StripScale: Hashable, Sendable {
     func week(at point: Double) -> Int {
         Int((week + (point - cursor) / width).rounded())
     }
+
+    /// Returns the zoom at which a week has a width, or the nearest one that two fingers can reach.
+    func zoom(forWidth width: Double) -> Double {
+        let reached = width.clamped(to: least...Design.Strip.widestWeek)
+        return Self.widths(least).place(of: log(reached))
+    }
 }
