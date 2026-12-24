@@ -73,6 +73,13 @@ check_options() {
   done
 }
 
+# Only a debug build may start with invented calendars, as a user would take them for their own.
+check_start_options() {
+  local app="App/.build/macOS/Build/Products/Release/Calendar Hours.app" value
+  value="$(plutil -extract TakesStartOptions raw "${app}/Contents/Info.plist")"
+  [[ -z "${value}" ]] || fail "the app that the user gets takes options at its start"
+}
+
 # The analyzer compares real paths with those in the log, where Xcode leaves /private out.
 cd -P .
 [[ "${PWD}" != /private/* ]] || fail "this check does not work in ${PWD}, but outside of /private"
@@ -89,6 +96,7 @@ for job in "${jobs[@]}"; do wait "${job}" || failed=1; done
 options="$(strict_options)"
 modules="$(modules)"
 for platform in "${PLATFORMS[@]}"; do check_options "${platform}" "${modules}" "${options}"; done
+check_start_options
 # The check `unused-code` sees only what the Mac builds of these packages.
 analyze App App/.build/iOS.log
 for package in ${APPLE_ONLY}; do analyze "Packages/${package}/Sources" App/.build/iOS.log; done

@@ -31,10 +31,12 @@ test == "" { next }
     body = 1
     ends = /} *$/
   }
-  # Only the name of the function reaches ReqSeq, not the one that an attribute gives.
-  sub(/func `(\[SR-[0-9a-f]+\/AK-[0-9a-z]+\] )+/, "", head)
+  # Swift Testing passes on the name of the function, XCTest only the one for Objective-C, which
+  # holds nothing but letters, digits and underscores.
+  if (!xctest) sub(/func `(\[SR-[0-9a-f]+\/AK-[0-9a-z]+\] )+/, "", head)
   if (head ~ /(^|[^A-Za-z0-9])(SR|AK)-/) {
-    print FILENAME ":" FNR ": the name of the function does not start with [SR-<id>/AK-<key>]"
+    form = xctest ? "end with SR<id>AK<key>" : "start with [SR-<id>/AK-<key>]"
+    print FILENAME ":" FNR ": the name of the function does not " form
   }
 }
 # A recorded issue alone is no expectation: a run that never comes by it proves nothing.
