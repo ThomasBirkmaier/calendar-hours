@@ -56,6 +56,22 @@ struct TonePaletteTests {
         #expect(colors.allSatisfy { $0 != .black } == (tone != .open))
     }
 
+    @Test(arguments: [(ColorScheme.light, 0xFF, 0xFF), (.dark, 0x12, 0x00)])
+    func `the sheet is darker below glass, which adds light in the dark`(
+        scheme: ColorScheme,
+        plain: Int,
+        glass: Int,
+    ) {
+        let palette = TonePalette(scheme, .standard)
+        let seen = [palette, palette.belowGlass()]
+            .map { palette in
+                let color = palette.color(of: .pane).resolve(in: EnvironmentValues())
+                return Int((Double(color.red) * 255).rounded())
+            }
+        #expect(seen == [plain, glass])
+        #expect(palette.belowGlass().color(of: .ink) == palette.color(of: .ink))
+    }
+
     @Test
     func `a mark on its way to another tone has a colour between both`() {
         let palette = TonePalette(.light, .standard)

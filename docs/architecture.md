@@ -192,9 +192,9 @@ other. A home day that would have to pass a day on site on its way into the grid
   months of an open period. A change of the settings does not yet move the strip to the week it changes.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
-- `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
-  overlay of the scroll view. A frame has about 500 marks at most on a phone, and up to 1,300 in a wide
-  window.
+- `TimelineView(.animation)` drives two `Canvas` and pauses when everything rests: one for the strip and
+  one for what is seen in the glass, with the glass between them. They are an overlay of the scroll
+  view. A frame has about 500 marks at most on a phone, and up to 1,300 in a wide window.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
@@ -209,7 +209,8 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
 - The glass of the system gives only the body: edge, light, shadow and the answer to a finger. It is no
   lens for the strip, because it mirrors and tears figures and fine lines below its rims.
 - So below the glass lies only its sheet, and above it, in this order, what is seen in it: the weeks
-  within its form, the dates within `labelBox`, and the cursor, which reaches beyond the glass. The
+  within its form, the dates within `labelBox`, the names of the months that the glass would cover, and
+  the cursor, which reaches beyond the glass. The
   weeks have a layer of their own, because open marks among them must not take away the sheet.
 - `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
   finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of

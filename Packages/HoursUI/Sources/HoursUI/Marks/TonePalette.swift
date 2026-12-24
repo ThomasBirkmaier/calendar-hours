@@ -45,6 +45,8 @@ struct TonePalette {
 
     private let scheme: ColorScheme
     private let contrast: ColorSchemeContrast
+    /// Whether glass lies on the sheet.
+    private var hasGlass = false
 
     private var now: Color {
         let parts = scheme == .dark ? Self.nowInDark : Self.now
@@ -62,6 +64,15 @@ struct TonePalette {
         self.contrast = contrast
     }
 
+    /// Returns the same colours for a sheet that has glass above it.
+    ///
+    /// In the dark, the glass of the system adds light of its own. So the sheet is black there.
+    func belowGlass() -> Self {
+        var palette = self
+        palette.hasGlass = true
+        return palette
+    }
+
     /// Returns the colour of a mark, which can lie on the way from one tone to another.
     func color(of mark: Mark) -> Color {
         let color = color(of: mark.tone)
@@ -73,6 +84,7 @@ struct TonePalette {
     ///
     /// Of an open one, which has no colour, only counts how much it covers.
     func color(of tone: Tone) -> Color {
+        if hasGlass, tone == .pane { return scheme == .dark ? .black : .white }
         let all = contrast == .increased ? Self.strongerGreys : Self.greys
         guard let grey = all[tone] else { return tone == .now ? now : .black }
         return Color(white: (scheme == .dark ? grey.dark : grey.light) / Self.white)
