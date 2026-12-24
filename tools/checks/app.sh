@@ -6,6 +6,8 @@
 source "$(dirname "$0")/../lib.sh"
 # shellcheck source=tools/packages/list.sh
 source "${TOOLS_DIR}/packages/list.sh"
+# shellcheck source=tools/analyze.sh
+source "${TOOLS_DIR}/analyze.sh"
 
 PROJECT=App/CalendarHours.xcodeproj
 PLATFORMS=(iOS macOS)
@@ -27,7 +29,7 @@ NO_INTENTS='warning: Metadata extraction skipped, no AppIntents.framework depend
 
 # A build from the start, as a step that does not run again does not repeat its warnings.
 build() {
-  local log="App/.build/$1.log" findings="App/.build/$1.txt" built=1
+  local log="App/.build/$1.log" findings="App/.build/$1.findings" built=1
   rm -rf "App/.build/$1"
   xcodebuild build-for-testing -project "${PROJECT}" -scheme CalendarHours \
     -destination "generic/platform=$1" -derivedDataPath "App/.build/$1" \
@@ -69,13 +71,8 @@ check_options() {
   done
 }
 
-# The files of the app use each import and each declaration, as those of the packages do.
-check_unused_code() {
-  local summary=App/.build/analyze.txt
-  swiftlint analyze --strict --config .swiftlint.yml --compiler-log-path App/.build/iOS.log App \
-    2>"${summary}" || { tail -n 1 "${summary}" >&2; fail "the analyzer refuses the app"; }
-}
-
+# The analyzer compares real paths with those in the log.
+cd -P .
 check_form
 mkdir -p App/.build
 jobs=()
@@ -90,4 +87,4 @@ for job in "${jobs[@]}"; do wait "${job}" || failed=1; done
 options="$(strict_options)"
 modules="$(modules)"
 for platform in "${PLATFORMS[@]}"; do check_options "${platform}" "${modules}" "${options}"; done
-check_unused_code
+analyze App App/.build/iOS.log

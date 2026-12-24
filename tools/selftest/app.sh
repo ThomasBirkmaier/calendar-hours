@@ -54,15 +54,13 @@ refuses imports "a package that the app does not link" "CalendarHoursApp.swift i
 add_foreign_packages() {
   local project=App/CalendarHours.xcodeproj/project.xcproj
   change_manifest 'package.dependencies = [.package(url: "https://example.org/seed", exact: "1.0.0")]'
-  change_manifest 'package.targets.append(.binaryTarget(name: "Seed", path: "Seed.xcframework"))'
   awk '{ print } /"packages": \[/ {
     print "{ \"kind\": \"remote\", \"repository\": \"https://example.org/app\" },"
   }' "${project}" >seed.xcproj
   mv seed.xcproj "${project}"
 }
 refuses_after imports "software of third parties" "https://example.org/seed
-https://example.org/app
-no folder Packages/HoursCore/Sources/Seed" add_foreign_packages
+https://example.org/app" add_foreign_packages
 
 refuses suppressions "conditions outside of their folder" $'Seed.swift:1\nSeed.swift:3' \
   "${READER}" <<'SWIFT'
@@ -121,7 +119,7 @@ leave_package_out_of_app() {
   sed 's/APPLE_ONLY="/&Extra /' tools/packages/list.sh >seed.sh
   mv seed.sh tools/packages/list.sh
 }
-refuses_after app "a package for Apple that the app does not contain" "does not contain Extra" \
+refuses_after "gate app" "a package for Apple that the app does not contain" "does not contain Extra" \
   leave_package_out_of_app
 refuses app "a project that Xcode would write in another way" "write the project in Xcode's form" \
   App/CalendarHours.xcodeproj/project.xcproj <<<""

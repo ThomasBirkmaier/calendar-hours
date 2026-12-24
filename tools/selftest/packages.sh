@@ -136,6 +136,6 @@ leave_package_out() {
   mv seed.sh "${list}"
 }
 if [[ "${SYSTEM}" != Darwin ]]; then
-  accepts_after gate "a package for the Mac, by name" "✓ packages (skipped here: HoursCore" \
+  accepts_after "gate packages" "a package for the Mac, by name" "✓ packages (skipped here: HoursCore" \
     leave_package_out
 fi
