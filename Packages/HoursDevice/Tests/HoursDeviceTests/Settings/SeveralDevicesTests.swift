@@ -48,6 +48,14 @@ struct SeveralDevicesTests {
     }
 
     @Test
+    func `what the account has lost is sent again`() throws {
+        try onPhone.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: .now) }
+        FakeStorage().replace(phone)
+        try onPhone.exchange()
+        #expect(SettingsDocument(in: phone) == onPhone.document)
+    }
+
+    @Test
     func `the exchange ends when both devices have the same`() throws {
         try onPhone.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: .now) }
         let later = Date.now + 1
@@ -76,12 +84,16 @@ struct SeveralDevicesTests {
     func `the widget uses what has arrived while the app was closed, and writes nothing`() throws {
         let device = FakeStorage()
         let closed = SettingsStore(device: device, account: FakeStorage())
-        try closed.change { try $0.setTarget(.seconds(144_000), from: .april2027, at: .now) }
+        try closed.change { settings in
+            try settings.setTarget(.seconds(144_000), from: .april2027, at: .now)
+            try settings.setGoal()
+        }
         let later = Date.now + 1
         try onPhone.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: later) }
         phone.replace(computer)
 
         let settings = SettingsDocument(device: device, account: computer)
+        #expect(settings.onSiteGoal?.percent == 60)
         #expect(settings.weeklyTargets.byStartMonth == [.april2027: .seconds(115_200)])
         #expect(device.writes == 1)
         #expect(computer.writes == 0)

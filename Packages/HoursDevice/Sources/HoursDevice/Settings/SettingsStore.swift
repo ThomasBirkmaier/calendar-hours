@@ -34,19 +34,15 @@ public final class SettingsStore {
     /// The change is made to everything that has reached this device. So it is later than all of
     /// that, even when the clock of another device is ahead.
     ///
+    /// Another change can be made inside `edit`, but not to the same setting: nothing says which of
+    /// the two then counts.
+    ///
     /// - Parameter edit: Makes the changes. When it throws, the settings stay as they are.
     /// - Throws: The error of `edit`, or `EncodingError` when the settings cannot be written.
     public func change(_ edit: (inout SettingsDocument) throws -> Void) throws {
         var settings = document.merged(with: SettingsDocument(device: device, account: account))
         try edit(&settings)
-        // Until here, `edit` can have changed the settings itself, and others can have arrived.
-        let kept = SettingsDocument(in: device)
-        let received = SettingsDocument(in: account)
-        settings = settings.merged(with: document).merged(with: kept).merged(with: received)
-        // Writing what is there already would wake the other devices without need.
-        if settings != kept { try device.keep(settings) }
-        if settings != document { document = settings }
-        if settings != received { try account.keep(settings) }
+        try keep(settings)
     }
 
     /// Exchanges the settings with the other devices now.
@@ -56,9 +52,21 @@ public final class SettingsStore {
     /// - Throws: `EncodingError` when the settings cannot be written.
     public func exchange() throws {
         account.synchronize()
-        try change { _ in
-            // Merging and writing is all that is due.
-        }
+        try keep(document)
+    }
+
+    /// Merges settings with all that is there by now, and brings the result to every place.
+    private func keep(_ changed: SettingsDocument) throws {
+        let kept = SettingsDocument(in: device)
+        let received = SettingsDocument(in: account)
+        let settings = changed.merged(with: document).merged(with: kept).merged(with: received)
+        // Writing what is there already would wake the other devices without need.
+        if settings != kept { try device.keep(settings) }
+        if settings != received { try account.keep(settings) }
+        if settings != document { document = settings }
+        // Whoever hears of these writes can answer with a change, which is on the device by now.
+        let latest = SettingsDocument(in: device)
+        if document != document.merged(with: latest) { try keep(latest) }
     }
 
     /// Takes over what the other devices send, until the task is cancelled.
