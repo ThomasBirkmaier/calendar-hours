@@ -7,12 +7,25 @@ import HoursCore
 /// open.
 struct OpenState: Hashable {
     /// The state of a widget, in which nothing opens.
-    static let nothing = Self(open: nil, shownDay: nil, showsDays: false, showsRates: false)
+    static let nothing = Self(
+        open: nil,
+        shownDay: nil,
+        showsNote: true,
+        showsReasons: true,
+        showsDays: false,
+        showsRates: false,
+    )
 
     /// What is open, or nil at rest.
     let open: Place.Open?
     /// The day whose events are on show, or nil.
     let shownDay: Day?
+    /// Whether anything of the note below the line of the week is seen, which the settings cover.
+    let showsNote: Bool
+    /// Whether anything of the reasons for days off in this note is seen.
+    ///
+    /// They go on the first part of the way into the days, which each say it themselves.
+    let showsReasons: Bool
     /// Whether anything of the days of the week is seen.
     ///
     /// A finger that pulls the week down shows them before the week counts as open.
@@ -30,6 +43,8 @@ extension OpenState {
         let (goal, seen) = (Pose(at: screen.place), screen.pose(at: time))
         open = Self.open(at: screen.place, facts)
         shownDay = screen.place.shownDay
+        showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
+        showsReasons = showsNote && seen.opening < Design.WeekChange.lineGoes.upperBound
         showsDays = max(goal.opening, seen.opening) > 0
         showsRates = max(goal.share, seen.share) > 0
     }
