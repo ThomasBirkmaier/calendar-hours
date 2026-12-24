@@ -4,7 +4,7 @@ type: need
 status: draft
 title: Urlaub und Feiertage senken das Soll
 based-on:
-  - { id: 62568332-bad7-467f-827b-f0da1184faff, version: n2:eff0c74df6b5f845, title: Erkennung freier Tage }
+  - { id: 62568332-bad7-467f-827b-f0da1184faff, version: n2:1c3e01329f010a21, title: Erkennung freier Tage }
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: Zuordnung der Kalender }
 ---
 

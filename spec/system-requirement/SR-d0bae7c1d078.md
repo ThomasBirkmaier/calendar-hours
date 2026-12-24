@@ -18,9 +18,9 @@ acceptance-criteria:
     text: Gegeben das früheste Wochensoll gilt ab Januar 2027, wenn die Woche vom 21. bis 27. Dezember 2026 angezeigt wird, dann zeigt sie kein Soll.
 verification-method: test
 refines:
-  - { id: 98e46c89-0e64-44ec-9b0a-36fa9418bfc0, version: n2:e6906768169a9892, title: Wochensoll kann sich ändern }
+  - { id: 98e46c89-0e64-44ec-9b0a-36fa9418bfc0, version: n2:3f06780df378560e, title: Wochensoll kann sich ändern }
 based-on:
-  - { id: 30dc40df-4eee-4611-b77a-1415cee6f29e, version: n2:9da2054af7a1a44d, title: Festlegen des Wochensolls }
+  - { id: 30dc40df-4eee-4611-b77a-1415cee6f29e, version: n2:1a458280b5682018, title: Festlegen des Wochensolls }
 ---
 
 Das System muss für jeden Tag das Wochensoll verwenden, dessen Startmonat von allen Startmonaten, die nicht nach dem Monat dieses Tages liegen, der späteste ist.

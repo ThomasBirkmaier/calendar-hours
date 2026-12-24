@@ -18,7 +18,7 @@ verification-method: test
 refines:
   - { id: 86c9aca3-e3ef-4443-9f8f-80fc82bfa823, version: n2:969fc15b9438c7bc, title: Pendelzeit von Arbeitszeit trennen }
 based-on:
-  - { id: fc3160f4-1ed7-4e8a-afd3-743ff047f9a6, version: n2:a193f82a3922f5a1, title: Erkennung der Pendelzeit }
+  - { id: fc3160f4-1ed7-4e8a-afd3-743ff047f9a6, version: n2:02eb786b660f767b, title: Erkennung der Pendelzeit }
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:634eaa7a8987111d, title: Zuordnung der Kalender }
 ---
 
