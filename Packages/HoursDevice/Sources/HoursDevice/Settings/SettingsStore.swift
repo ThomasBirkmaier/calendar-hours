@@ -37,10 +37,12 @@ public final class SettingsStore {
     /// - Parameter edit: Makes the changes. When it throws, the settings stay as they are.
     /// - Throws: The error of `edit`, or `EncodingError` when the settings cannot be written.
     public func change(_ edit: (inout SettingsDocument) throws -> Void) throws {
+        var settings = document.merged(with: .init(in: device)).merged(with: .init(in: account))
+        try edit(&settings)
+        // Until here, `edit` can have changed the settings itself, and others can have arrived.
         let kept = SettingsDocument(in: device)
         let received = SettingsDocument(in: account)
-        var settings = document.merged(with: kept).merged(with: received)
-        try edit(&settings)
+        settings = settings.merged(with: document).merged(with: kept).merged(with: received)
         // Writing what is there already would wake the other devices without need.
         if settings != kept { try device.keep(settings) }
         if settings != document { document = settings }

@@ -34,6 +34,19 @@ struct SeveralDevicesTests {
     }
 
     @Test
+    func `what arrives while a change is made is not replaced`() throws {
+        try onPhone.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: .now) }
+        try onComputer.change { settings in
+            phone.replace(computer)
+            try settings.setGoal()
+        }
+        #expect(SettingsDocument(in: computer) == onComputer.document)
+        #expect(
+            onComputer.document.weeklyTargets.byStartMonth == [.april2027: .seconds(115_200)]
+        )
+    }
+
+    @Test
     func `the exchange ends when both devices have the same`() throws {
         try onPhone.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: .now) }
         let later = Date.now + 1

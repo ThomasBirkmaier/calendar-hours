@@ -52,6 +52,22 @@ struct SettingsStoreTests {
     }
 
     @Test
+    func `a change that is made inside another one survives`() throws {
+        try store.change { settings in
+            try settings.setTarget(.seconds(115_200), from: .april2027, at: .now)
+            try store.change { try $0.setGoal() }
+        }
+        for settings in [
+            store.document,
+            SettingsDocument(in: device),
+            SettingsDocument(in: account),
+        ] {
+            #expect(settings.weeklyTargets.byStartMonth == [.april2027: .seconds(115_200)])
+            #expect(settings.onSiteGoal?.percent == 60)
+        }
+    }
+
+    @Test
     func `settings that the device gives later than at the start survive`() throws {
         try store.change { try $0.setGoal() }
         device.isClosed = true
