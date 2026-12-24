@@ -44,6 +44,19 @@ struct OtherCalendarsTests {
     }
 
     @Test
+    mutating func `some days have their own total, unless one of them is not evaluated`() {
+        train(on: .monday, at(18)..<at(19))
+        train(on: .tuesday, at(18)..<at(20))
+        let evaluation = scenario.evaluation(of: .monday ... .sunday)
+        let hours = { evaluation.hours(of: Scenario.training, on: $0) }
+        #expect(
+            hours(.monday ... .tuesday) == .hours(3) && hours(.tuesday ... .sunday) == .hours(2)
+        )
+        #expect(hours(.wednesday ... .sunday) == nil && hours(.newYear ... .tuesday) == nil)
+        #expect(evaluation.hours(of: Scenario.household, on: .monday ... .tuesday) == nil)
+    }
+
+    @Test
     mutating func `a calendar whose events have no duration has a total of nothing`() throws {
         train(on: .tuesday, at(18)..<at(18))
         #expect(try week == [Scenario.training: "0"])

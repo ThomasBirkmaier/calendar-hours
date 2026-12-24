@@ -61,11 +61,16 @@ public struct Evaluation: Sendable {
             actual: known == .nothing ? nil : found.map(\.actual).reduce(.zero, +),
             target: Self.target(of: found),
             attendance: AttendanceRate(of: found.compactMap(\.attendance)),
-            otherCalendars: others.compactMapValues { calendar in
-                let hours = days.compactMap { calendar.hours[$0] }
-                return hours.isEmpty ? nil : hours.reduce(.zero, +)
-            },
+            otherCalendars: others.compactMapValues { $0.sum(over: days) },
         )
+    }
+
+    /// Returns the time that the events of an other calendar cover on some days, or nil when none
+    /// of them holds a timed event or not all of them are evaluated.
+    ///
+    /// Unlike the sums of a period, it can tell of a week in a single month.
+    public func hours(of calendar: CalendarID, on days: ClosedRange<Day>) -> Duration? {
+        covers(days) ? others[calendar]?.sum(over: days) : nil
     }
 
     /// Returns the target hours of a period up to and including a day of it, or nil when the day

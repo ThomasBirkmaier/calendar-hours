@@ -5,4 +5,10 @@ struct OtherCalendar: Sendable {
     let hours: [Day: Duration]
     /// The timed events that touch each day, the earliest one first.
     let events: [Day: [CountedEvent]]
+
+    /// Returns the time that is covered on some days, or nil when none of them holds an event.
+    func sum(over days: ClosedRange<Day>) -> Duration? {
+        let covered = days.compactMap { hours[$0] }
+        return covered.isEmpty ? nil : covered.reduce(.zero, +)
+    }
 }
