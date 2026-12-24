@@ -20,14 +20,10 @@ public enum Notice: Hashable, Sendable {
         }
     }
 
-    /// The words on the button, or nil when there is nothing to do on this screen.
-    public var button: String? {
-        step == nil ? nil : Wording.Causes.choose
-    }
-
-    /// What a tap on the button does.
-    public var step: Step? {
-        self == .holidaysOpen ? .tap(.settings(.titles(.holidays))) : nil
+    /// The button, or nil when there is nothing to do on this screen.
+    public var button: TapText? {
+        self == .holidaysOpen
+            ? TapText(Wording.Causes.choose, .step(.tap(.settings(.titles(.holidays))))) : nil
     }
 
     /// Looks for all that has to be said.

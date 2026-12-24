@@ -18,12 +18,12 @@ public struct HomeFigures: Hashable, Sendable {
     /// The way back to today, or nil in the week of today and in the settings.
     public let today: WayToToday?
     /// What opens and closes the rules by which the app counts; an icon stands for the words.
-    public let rules: StepText
+    public let rules: TapText
     /// What opens and closes the settings.
     ///
     /// An icon stands for the words until the settings are open. With one of their questions open,
     /// a tap closes only this question.
-    public let settings: StepText
+    public let settings: TapText
 
     /// Creates the figures that a screen shows at a moment.
     init(_ screen: Screen, at time: Date, _ facts: Facts, _ formats: Formats) {
@@ -45,7 +45,7 @@ public struct HomeFigures: Hashable, Sendable {
     }
 
     /// Returns a button that opens and closes something and speaks its own words.
-    private static func button(_ words: String, _ target: Place.Open) -> StepText {
-        StepText(text: words, spoken: words, step: .tap(target))
+    private static func button(_ words: String, _ target: Place.Open) -> TapText {
+        TapText(words, .step(.tap(target)))
     }
 }

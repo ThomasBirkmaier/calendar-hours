@@ -10,7 +10,7 @@ struct GoalPageTests {
     @Test
     mutating func `[SR-04466dd7c5a1/AK-vf8w] the goal is switched on`() throws {
         #expect(scenario.goal.title == "Days on site" && scenario.goal.goal == nil)
-        #expect(scenario.goal.toggle.title == "Goal on site")
+        #expect(scenario.goal.toggle.text == "Goal on site")
         try scenario.apply(scenario.goal.toggle.change)
         #expect(scenario.goal.goal?.text == "60\u{202F}%")
         #expect(scenario.goal.goal?.spoken == "60 percent a month")

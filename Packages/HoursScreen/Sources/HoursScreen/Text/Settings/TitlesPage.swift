@@ -7,7 +7,7 @@ public struct TitlesPage: Hashable, Sendable {
     /// Selects all holidays, or clears them when all are selected.
     ///
     /// It is nil for the other lists and without a holiday.
-    public let all: ChangeButton?
+    public let all: TapText?
     /// Why there are no titles or not all of them, or nil when there is nothing to say.
     public let note: String?
 
@@ -53,16 +53,16 @@ public struct TitlesPage: Hashable, Sendable {
     }
 
     /// Returns the button for all holidays, or nil without one.
-    private static func all(_ holidays: [TitleOption]) -> ChangeButton? {
+    private static func all(_ holidays: [TitleOption]) -> TapText? {
         guard !holidays.isEmpty else { return nil }
         let isFull = holidays.allSatisfy(\.isSelected)
         let changes = holidays.filter { $0.isSelected == isFull }
             .map { holiday in
                 TitleChange(title: holiday.title, list: .holidays, isSelected: !isFull)
             }
-        return ChangeButton(
-            title: isFull ? Wording.Titles.clearAll : Wording.Titles.tickAll,
-            change: .all(changes.map(SettingsChange.title)),
+        return TapText(
+            isFull ? Wording.Titles.clearAll : Wording.Titles.tickAll,
+            .change(.all(changes.map(SettingsChange.title))),
         )
     }
 

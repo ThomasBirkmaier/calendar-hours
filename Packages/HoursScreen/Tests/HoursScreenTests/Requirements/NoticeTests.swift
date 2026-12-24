@@ -21,8 +21,8 @@ struct NoticeTests {
     func `[SR-156a9dad08c5/AK-j88j] it asks which holidays are days off`() {
         #expect(notices == [.holidaysOpen])
         let notice = Notice.holidaysOpen
-        #expect(notice.text == "Which holidays are days off?" && notice.button == "Choose")
-        #expect(notice.step == .tap(.settings(.titles(.holidays))))
+        #expect(notice.text == "Which holidays are days off?" && notice.button?.text == "Choose")
+        #expect(notice.button?.step == .tap(.settings(.titles(.holidays))))
     }
 
     @Test
@@ -47,7 +47,7 @@ struct NoticeTests {
         #expect(notices == [.updateNeeded])
         let notice = Notice.updateNeeded
         #expect(notice.text == "Update the app. A newer version has changed a setting.")
-        #expect(notice.button == nil && notice.step == nil)
+        #expect(notice.button == nil)
     }
 
     @Test

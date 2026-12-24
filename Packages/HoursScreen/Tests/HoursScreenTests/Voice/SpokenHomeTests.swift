@@ -30,7 +30,7 @@ struct SpokenHomeTests {
             ]
         )
         #expect(
-            elements.map(\.way) == [
+            elements.map(\.tap) == [
                 .step(.tap(.hours(.week))), .step(.tap(.attendance(.week))),
             ]
         )
@@ -42,7 +42,7 @@ struct SpokenHomeTests {
         let sentences = sentences(open: .hours(.week))
         #expect(sentences.count == 3)
         #expect(sentences[1] == "\(Self.week): 1.5 hours over the target")
-        #expect(SpokenHome(scenario.week(), open: .hours(.week)).elements[1].way == nil)
+        #expect(SpokenHome(scenario.week(), open: .hours(.week)).elements[1].tap == nil)
         #expect(self.sentences(open: .hours(.month)).count == 2)
     }
 
@@ -74,7 +74,7 @@ struct SpokenHomeTests {
                 "\(Self.week): actual 0 hours", "Vacation calendar missing", "Choose another",
             ]
         )
-        #expect(elements.last?.way == .step(.tap(.settings(.calendars(.vacation)))))
+        #expect(elements.last?.tap == .step(.tap(.settings(.calendars(.vacation)))))
     }
 
     @Test
@@ -87,7 +87,7 @@ struct SpokenHomeTests {
                 "Hours are read from your calendars. Nothing is ever changed there.", "Continue",
             ]
         )
-        #expect(elements.map(\.way) == [nil, nil, .accessQuestion])
+        #expect(elements.map(\.tap) == [nil, nil, .accessQuestion])
     }
 
     @Test

@@ -23,7 +23,7 @@ struct TargetRowTests {
             row.hours.less, row.hours.more, row.earlier, row.later, row.removal, row.undo,
         ]
         #expect(
-            buttons.map(\.title) == [
+            buttons.map(\.text) == [
                 "Less", "More", "One month earlier", "One month later",
                 "Remove the target from March 2026", "Undo",
             ]
@@ -53,7 +53,7 @@ struct TargetRowTests {
 
     @Test
     mutating func `a new target starts after today and after all others`() throws {
-        #expect(scenario.targets.addition.title == "Add a change")
+        #expect(scenario.targets.addition.text == "Add a change")
         try scenario.apply(scenario.targets.addition.change)
         try scenario.apply(scenario.targets.addition.change)
         #expect(months == ["Jan 2026", "Mar 2026", "Nov 2026", "Dec 2026"])
@@ -64,7 +64,7 @@ struct TargetRowTests {
     mutating func `the first target applies from January and asks for 40 hours`() throws {
         scenario.settings = SettingsDocument()
         #expect(scenario.targets.rows.isEmpty)
-        #expect(scenario.targets.addition.title == "Set a weekly target")
+        #expect(scenario.targets.addition.text == "Set a weekly target")
         try scenario.apply(scenario.targets.addition.change)
         #expect(months == ["Jan 2026"] && scenario.targets.rows.first?.hours.text == "40\u{202F}h")
     }

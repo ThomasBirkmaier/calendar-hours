@@ -8,7 +8,7 @@ public struct TargetsPage: Hashable, Sendable {
     /// The targets, the earliest one first.
     public let rows: [TargetRow]
     /// Adds a target after the last one.
-    public let addition: ChangeButton
+    public let addition: TapText
 
     /// Creates the page.
     ///
@@ -42,10 +42,10 @@ public struct TargetsPage: Hashable, Sendable {
     }
 
     private static func addition(
-        _ title: String,
+        _ words: String,
         _ target: Duration,
         from month: Month,
-    ) -> ChangeButton {
-        ChangeButton(title: title, change: .target(TargetChange(target: target, month: month)))
+    ) -> TapText {
+        TapText(words, .change(.target(TargetChange(target: target, month: month))))
     }
 }

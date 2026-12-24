@@ -16,7 +16,7 @@ public struct FirstRunPage: Hashable, Sendable {
     /// sees at once what an answer does.
     public let proposal: SettingsDocument
     /// Confirms everything.
-    public let start: ChangeButton
+    public let start: TapText
 
     /// Creates the page, or nil when a calendar has a role already, maybe from another device, and
     /// before the calendars are known.
@@ -42,7 +42,7 @@ public struct FirstRunPage: Hashable, Sendable {
         introduction = roles.isEmpty ? Wording.Settings.nothingFound : Wording.Settings.found
         proposal = Self.settings(settings, after: changes)
         sentences = SettingsPage(proposal, facts, formats).sentences
-        start = ChangeButton(title: Wording.Settings.start, change: .all(changes))
+        start = TapText(Wording.Settings.start, .start(.all(changes)))
     }
 
     /// Returns the roles that the names of the calendars speak for.

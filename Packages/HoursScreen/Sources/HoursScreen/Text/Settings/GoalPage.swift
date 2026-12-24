@@ -10,7 +10,7 @@ public struct GoalPage: Hashable, Sendable {
     /// The goal, or nil when it is switched off.
     public let goal: SteppedFigure?
     /// Switches the goal on or off.
-    public let toggle: ChangeButton
+    public let toggle: TapText
 
     /// Creates the page.
     ///
@@ -20,9 +20,9 @@ public struct GoalPage: Hashable, Sendable {
     public init(_ settings: SettingsDocument, _ formats: Formats) {
         title = Wording.Targets.daysOnSite
         goal = settings.onSiteGoal.map { SteppedFigure(.goal, steps: $0.percent, formats) }
-        toggle = ChangeButton(
-            title: Wording.Targets.goal,
-            change: .goal(goal == nil ? OnSiteGoal(percent: Self.usual) : nil),
+        toggle = TapText(
+            Wording.Targets.goal,
+            .change(.goal(goal == nil ? OnSiteGoal(percent: Self.usual) : nil)),
         )
     }
 }

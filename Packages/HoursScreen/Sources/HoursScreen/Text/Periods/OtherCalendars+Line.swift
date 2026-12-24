@@ -7,7 +7,7 @@ extension OtherCalendars {
         public let figures: [OtherCalendarFigure]
         /// How many calendars it leaves out, such as “+3”, which shows all of them, or nil when it
         /// names each one.
-        public let rest: StepText?
+        public let rest: TapText?
 
         /// Creates a line with a number of the calendars.
         ///
@@ -28,15 +28,14 @@ extension OtherCalendars {
         }
 
         /// Returns the number of calendars that a line leaves out.
-        private static func rest(_ count: Int, _ unit: Period.Unit, _ formats: Formats) -> StepText
-        {
+        private static func rest(_ count: Int, _ unit: Period.Unit, _ formats: Formats) -> TapText {
             let number = formats.dates.number(count)
-            return StepText(
+            return TapText(
                 text: Wording.OtherCalendars.more(number),
                 spoken: count == 1
                     ? Wording.OtherCalendars.spokenOneMore(number)
                     : Wording.OtherCalendars.spokenMore(number),
-                step: .tap(.others(unit)),
+                tap: .step(.tap(.others(unit))),
             )
         }
     }

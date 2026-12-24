@@ -7,13 +7,13 @@ public struct TargetRow: Hashable, Sendable {
     /// The hours.
     public let hours: SteppedFigure
     /// Lets the target apply one month earlier.
-    public let earlier: ChangeButton
+    public let earlier: TapText
     /// Lets the target apply one month later.
-    public let later: ChangeButton
+    public let later: TapText
     /// Removes the target, so the one before it applies longer.
-    public let removal: ChangeButton
+    public let removal: TapText
     /// Brings the target back after its removal, when this row is no longer on the page.
-    public let undo: ChangeButton
+    public let undo: TapText
 
     /// Creates the row of a target.
     ///
@@ -28,20 +28,14 @@ public struct TargetRow: Hashable, Sendable {
         let steps = SteppedFigure.Setting.steps(in: target)
         hours = SteppedFigure(.target(from: month), steps: steps, formats)
         let end = SettingsChange.target(TargetChange(target: nil, month: month))
-        let move = { (count: Int) -> SettingsChange? in
+        let move = { (count: Int) -> Tap? in
             let other = month.advanced(by: count)
             guard !months.contains(other) else { return nil }
-            return .all([end, .target(TargetChange(target: target, month: other))])
+            return .change(.all([end, .target(TargetChange(target: target, month: other))]))
         }
-        earlier = ChangeButton(title: Words.earlier, change: move(-1))
-        later = ChangeButton(title: Words.later, change: move(1))
-        removal = ChangeButton(
-            title: Words.remove(formats.dates.monthAndYear(month)),
-            change: end,
-        )
-        undo = ChangeButton(
-            title: Words.undo,
-            change: .target(TargetChange(target: target, month: month)),
-        )
+        earlier = TapText(Words.earlier, move(-1))
+        later = TapText(Words.later, move(1))
+        removal = TapText(Words.remove(formats.dates.monthAndYear(month)), .change(end))
+        undo = TapText(Words.undo, .change(.target(TargetChange(target: target, month: month))))
     }
 }

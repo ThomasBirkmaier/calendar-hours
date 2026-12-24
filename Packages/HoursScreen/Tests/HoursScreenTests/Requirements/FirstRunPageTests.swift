@@ -64,7 +64,7 @@ struct FirstRunPageTests {
     mutating func `[SR-12ff0158f242/AK-rc6q] only a tap confirms the suggestions`() throws {
         scenario.calendars = ["Work", "Vacation"]
         let start = try #require(page).start
-        #expect(start.title == "Start" && scenario.settings.assignedCalendars.isEmpty)
+        #expect(start.text == "Start" && scenario.settings.assignedCalendars.isEmpty)
         #expect(scenario.chosen(for: .work).isEmpty)
         try scenario.apply(start.change)
         #expect(scenario.chosen(for: .work) == ["Work"])

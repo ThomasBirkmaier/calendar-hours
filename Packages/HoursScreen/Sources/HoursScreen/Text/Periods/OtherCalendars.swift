@@ -11,7 +11,7 @@ public struct OtherCalendars: Hashable, Sendable {
     /// The first line that fits is shown. The width of a text is known only where it is drawn.
     public let lines: [Line]
     /// What closes the list of all calendars, or nil while only a line of them is on show.
-    public let closing: StepText?
+    public let closing: TapText?
 }
 
 extension OtherCalendars {
@@ -40,10 +40,10 @@ extension OtherCalendars {
             .map { Line(of: $0, among: figures, open: open, unit, formats) }
         closing =
             open == .others(unit)
-            ? StepText(
+            ? TapText(
                 text: periodName.title,
                 spoken: Wording.OtherCalendars.closeList,
-                step: .tap(.others(unit)),
+                tap: .step(.tap(.others(unit))),
             )
             : nil
     }

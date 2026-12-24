@@ -10,9 +10,9 @@ public struct SteppedFigure: Hashable, Sendable {
     /// Sets what the figure shows.
     public let change: SettingsChange
     /// Goes one step down.
-    public let less: ChangeButton
+    public let less: TapText
     /// Goes one step up.
-    public let more: ChangeButton
+    public let more: TapText
 
     private let setting: Setting
     private let steps: Int
@@ -26,13 +26,13 @@ public struct SteppedFigure: Hashable, Sendable {
         spoken = words.spoken
         change = setting.change(to: steps)
         let range = setting.range
-        less = ChangeButton(
-            title: Wording.Targets.less,
-            change: steps > range.lowerBound ? setting.change(to: steps - 1) : nil,
+        less = TapText(
+            Wording.Targets.less,
+            steps > range.lowerBound ? .change(setting.change(to: steps - 1)) : nil,
         )
-        more = ChangeButton(
-            title: Wording.Targets.more,
-            change: steps < range.upperBound ? setting.change(to: steps + 1) : nil,
+        more = TapText(
+            Wording.Targets.more,
+            steps < range.upperBound ? .change(setting.change(to: steps + 1)) : nil,
         )
     }
 
