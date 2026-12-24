@@ -8,8 +8,13 @@ public struct OtherCalendars: Hashable, Sendable {
     public let all: [OtherCalendarFigure]
     /// The calendars in ever shorter lines, each with at least one of them.
     ///
-    /// The first line that fits is shown. The width of a text is known only where it is drawn.
+    /// The first line that fits is shown. The width of a text is known only where it is drawn, and
+    /// narrower hours than `widestHours` count with the width of these.
     public let lines: [Line]
+    /// Hours as wide as they become in a period of this length, such as “88.8” in a month.
+    ///
+    /// With them, no calendar comes or goes while the strip runs and the figures change.
+    public let widestHours: String
     /// What closes the list of all calendars, or nil while only a line of them is on show.
     public let closing: TapText?
 
@@ -36,6 +41,7 @@ public struct OtherCalendars: Hashable, Sendable {
         all = figures
         lines = (1...figures.count).reversed()
             .map { Line(of: $0, among: figures, unit, formats) }
+        widestHours = formats.hours.hours(Design.OtherCalendars.widestHours(in: unit))
         closing =
             open == .others(unit)
             ? TapText(

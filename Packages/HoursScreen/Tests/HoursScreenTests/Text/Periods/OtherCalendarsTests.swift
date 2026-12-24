@@ -29,6 +29,13 @@ struct OtherCalendarsTests {
     }
 
     @Test
+    func `a line is measured with hours that are as wide as they become`() {
+        let units: [Place.Open] = [.others(.week), .others(.month), .others(.year)]
+        let widest = units.map { scenario.others(after: .tap($0))?.widestHours }
+        #expect(widest == ["8.8", "88.8", "888.8"])
+    }
+
+    @Test
     func `the settings take their place`() {
         #expect(scenario.others(after: .tap(.settings(nil))) == nil)
     }
