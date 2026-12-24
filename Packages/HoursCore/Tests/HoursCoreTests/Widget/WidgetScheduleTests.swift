@@ -10,9 +10,9 @@ struct WidgetScheduleTests {
         clock.start(of: day) + Double(at(hour, minute) * 60)
     }
 
-    /// Returns the schedule of a reading that covers what the widget needs.
-    private func schedule(readAt time: Date, _ content: ChangingStore.Content = .init()) throws
-        -> (schedule: WidgetSchedule, evaluation: Evaluation)
+    /// Returns a schedule and the reading that covers its days.
+    private func schedule(readAt time: Date, _ content: ChangingStore.Content = .init())
+        -> (schedule: WidgetSchedule, reading: Reading)
     {
         let store = ChangingStore()
         store.content = content
@@ -21,8 +21,7 @@ struct WidgetScheduleTests {
         var settings = SettingsDocument()
         settings.assign(.work, to: ChangingStore.Content.office.description, at: .now)
         settings.select(EventTitle("Commute"), in: .commute, isSelected: true, at: .now)
-        let reading = Reading(snapshot, settings: settings)
-        return (schedule, try #require(reading.evaluation))
+        return (schedule, Reading(snapshot, settings: settings))
     }
 
     /// Returns the entry that the system shows at a time.
@@ -38,7 +37,8 @@ struct WidgetScheduleTests {
         var content = ChangingStore.Content()
         content.add("Project", on: .friday, at(9)..<at(17))
         content.add("Project", on: Day(18, in: .january2027), at(6)..<at(7))
-        let (schedule, evaluation) = try schedule(readAt: time(on: .sunday, 20), content)
+        let (schedule, reading) = schedule(readAt: time(on: .sunday, 20), content)
+        let evaluation = try #require(reading.evaluation)
         let before = try #require(try shown(by: schedule, at: time(on: .sunday, 21)).week)
         #expect(evaluation.summary(of: before)?.actual == .hours(8))
         let monday = time(on: Day(18, in: .january2027), 8)
@@ -53,7 +53,8 @@ struct WidgetScheduleTests {
         content.add("Commute", on: .friday, at(7)..<at(8))
         content.add("Project", on: .friday, at(9)..<at(17))
         let lastOfJanuary = Day(31, in: .january2027)
-        let (schedule, evaluation) = try schedule(readAt: time(on: lastOfJanuary, 20), content)
+        let (schedule, reading) = schedule(readAt: time(on: lastOfJanuary, 20), content)
+        let evaluation = try #require(reading.evaluation)
         let before = try #require(try shown(by: schedule, at: time(on: lastOfJanuary, 21)).month)
         #expect(evaluation.summary(of: before)?.attendance != nil)
         let firstOfFebruary = Day(1, in: .february2027)
@@ -64,14 +65,17 @@ struct WidgetScheduleTests {
     }
 
     @Test
-    func `[SR-cb242e3203aa/AK-gmn7] [SR-cb242e3203aa/AK-k549] old figures show their time`() throws
-    {
-        let schedule = WidgetSchedule(readingAt: time(on: .wednesday, 14, 20), clock: clock)
+    func `[SR-cb242e3203aa/AK-gmn7] at 17:05 the figures are old and tell 14:20`() throws {
+        let (schedule, reading) = schedule(readAt: time(on: .wednesday, 14, 20))
         #expect(try shown(by: schedule, at: time(on: .wednesday, 17, 5)).isOld)
+        #expect(reading.snapshot.time == time(on: .wednesday, 14, 20))
+    }
+
+    @Test
+    func `[SR-cb242e3203aa/AK-k549] for two hours the figures are not old`() throws {
+        let schedule = WidgetSchedule(readingAt: time(on: .wednesday, 14, 20), clock: clock)
         #expect(try !shown(by: schedule, at: time(on: .wednesday, 15, 5)).isOld)
         #expect(try !shown(by: schedule, at: time(on: .wednesday, 16, 19)).isOld)
-        #expect(schedule.entries.first?.date == time(on: .wednesday, 14, 20))
-        #expect(schedule.nextReading == time(on: .wednesday, 14, 50))
     }
 
     @Test
@@ -85,6 +89,7 @@ struct WidgetScheduleTests {
         ]
         #expect(schedule.days == .newYear...Day(28, in: .february2027))
         #expect(schedule.entries.map(\.date) == [time, time + 7_200] + starts.map(clock.start))
+        #expect(schedule.nextReading == time + 1_800)
     }
 
     @Test
@@ -98,7 +103,8 @@ struct WidgetScheduleTests {
     @Test
     func `after the last day that was read there is no figure`() throws {
         let time = time(on: Day(10, in: .march2027), 14, 20)
-        let (schedule, evaluation) = try schedule(readAt: time)
+        let (schedule, reading) = schedule(readAt: time)
+        let evaluation = try #require(reading.evaluation)
         let firstOfMay = Day(1, in: .may2027)
         let saturday = try shown(by: schedule, at: clock.start(of: firstOfMay))
         #expect(saturday.week == Period(.week, containing: firstOfMay))
