@@ -1,0 +1,72 @@
+import Foundation
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+extension Scenario {
+    /// The sentences of the settings as one reads them, with the words to tap in brackets.
+    var sentences: [String] {
+        SettingsPage(settings, facts, .british).sentences.map(\.written)
+    }
+    var targets: TargetsPage { TargetsPage(settings, facts, .british) }
+    var goal: GoalPage { GoalPage(settings, .british) }
+
+    func calendars(for role: CalendarRole) -> CalendarsPage {
+        CalendarsPage(for: role, settings, facts, .british)
+    }
+
+    func titles(for list: TitleList) -> TitlesPage {
+        TitlesPage(for: list, settings, facts, .british)
+    }
+
+    /// Returns the calendars with a role on the page that asks for it, missing ones as well.
+    func chosen(for role: CalendarRole) -> [String] {
+        calendars(for: role).choices.content?.filter { $0.state == .chosen }.map(\.title) ?? []
+    }
+
+    /// Returns the titles that are offered for a list in a state.
+    func titles(for list: TitleList, _ state: ChoiceState) -> [String] {
+        titles(for: list).choices.content?.filter { $0.state == state }.map(\.title) ?? []
+    }
+
+    /// Returns the target hours that a month shows.
+    func targetHours(of month: Month) -> Slot<String> {
+        let period = Period(.month, containing: month.first)
+        let name = PeriodName(period, today: today, format: Formats.british.dates)
+        return HoursFigure(of: period, name, facts, .british).target
+    }
+
+    /// Does what a tap does.
+    mutating func apply(_ change: SettingsChange?) throws {
+        try #require(change).apply(to: &settings, at: .now)
+    }
+
+    /// Taps a calendar on the page that asks for a role.
+    mutating func tap(_ calendar: String, for role: CalendarRole) throws {
+        try apply(calendars(for: role).choices.content?.first { $0.title == calendar }?.change)
+    }
+
+    /// Taps a title on the page that asks for a list.
+    mutating func tap(_ title: String, for list: TitleList) throws {
+        try apply(titles(for: list).choices.content?.first { $0.title == title }?.change)
+    }
+}
+
+extension SettingsSentence {
+    /// The words that can be tapped.
+    var words: [Word] {
+        parts.compactMap { if case .word(let word) = $0 { word } else { nil } }
+    }
+
+    /// The sentence as one reads it, with the words to tap in brackets.
+    var written: String {
+        parts.map { part in
+            switch part {
+            case .text(let text): text
+            case .word(let word): "[\(word.text)]"
+            }
+        }
+        .joined(separator: " ")
+    }
+}
