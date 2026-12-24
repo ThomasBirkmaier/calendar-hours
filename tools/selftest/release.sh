@@ -7,10 +7,16 @@
 
 # Makes the project the newest main branch, on which GitHub reports a result, and hides the keys of
 # this Mac.
+# Usage: publish <result of the checks> [last result of the self-test]
 publish() {
   git push --quiet origin HEAD:refs/heads/main
   mkdir .git/seed
-  printf '#!/usr/bin/env bash\nprintf "Gate: %s\\n"\n' "$1" >.git/seed/gh
+  printf 'Gate: %s\n' "$1" >.git/seed/api
+  printf '%s\n' "${2-success}" >.git/seed/run
+  cat >.git/seed/gh <<'BASH'
+#!/usr/bin/env bash
+cat "$(dirname "$0")/$1"
+BASH
   chmod +x .git/seed/gh
   PATH="${PWD}/.git/seed:${PATH}"
   HOME="${PWD}/.git/seed"
@@ -43,3 +49,25 @@ hide_key() {
   publish success
 }
 refuses_after release "a Mac without a key" "set ASC_KEY_ID" hide_key
+refuses_after release "a main branch whose self-test failed" "has not passed: failure" \
+  publish success failure
+refuses_after release "a main branch without a self-test" "has not passed: it never ran" \
+  publish success ""
+
+# Makes a main branch with evidence, or without any when nothing follows.
+# Usage: publish_evidence [argument of leave_evidence] …
+publish_evidence() {
+  rm -rf spec/evidence
+  [[ "$#" -eq 0 ]] || leave_evidence "$@"
+  git add --all
+  save "test: replace the evidence"
+  publish success
+}
+refuses_after "release --upload" "a requirement that changed after its test" \
+  $'tools/evidence.sh is due\nSR-288a6a\ncore (outdated' publish_evidence old
+refuses_after "release --upload" "a requirement whose test failed" \
+  $'tools/evidence.sh is due\nSR-288a6a\ncore (failed' publish_evidence current "<failure/>"
+refuses_after "release --upload" "a Mac without a key, not the missing evidence" \
+  $'there is no evidence yet\nset ASC_KEY_ID' publish_evidence
+refuses_after "release --upload" "a Mac without a key, not the good evidence" "set ASC_KEY_ID" \
+  publish_evidence current

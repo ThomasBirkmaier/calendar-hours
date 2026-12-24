@@ -29,6 +29,30 @@ check_results() {
   if grep -v ': success$' <<<"${results}" >&2; then fail "GitHub has not passed this commit"; fi
 }
 
+# The self-test runs only on a commit that changes the gate, so its last run speaks for this one too.
+check_selftest() {
+  local result
+  result="$(gh run list --workflow selftest.yml --branch main --event push --limit 1 \
+    --json conclusion,status --jq '.[] | if .conclusion == "" then .status else .conclusion end')"
+  [[ "${result}" == success ]] ||
+    fail "the last self-test on the main branch has not passed: ${result:-it never ran}"
+}
+
+# Evidence is due with a release and not with every change. TestFlight takes a build without any, but
+# none that contradicts it.
+check_evidence() {
+  local files open
+  files="$(git ls-files -- spec/evidence)"
+  if [[ -z "${files}" ]]; then
+    printf 'there is no evidence yet, TestFlight takes the build without it\n'
+    return
+  fi
+  open="$(reqseq evidence status --workspace spec \
+    --where '{"verification": ["failed", "outdated"]}')"
+  grep -qx 'total: 0' <<<"${open}" ||
+    fail "tools/evidence.sh is due, the last evidence failed or is outdated:"$'\n'"${open}"
+}
+
 # Every commit on the main branch raises the number, and the same commit always has the same one. So
 # it needs no memory, and Apple refuses a second upload of the same state.
 build_number() {
@@ -122,6 +146,8 @@ esac
 commit="$(git rev-parse HEAD)"
 check_state
 check_results
+check_selftest
+if [[ "${uploads}" == true ]]; then check_evidence; fi
 number="$(build_number)"
 key_id="$(credential ASC_KEY_ID)"
 issuer="$(credential ASC_ISSUER_ID)"

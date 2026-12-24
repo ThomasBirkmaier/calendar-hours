@@ -2,6 +2,22 @@
 # The runs that give no evidence, or that fail although they do. Sourced by selftest.sh.
 : "${SOURCE:?selftest.sh is not loaded}" "${SYSTEM:?}"
 
+# Puts one result for a requirement into the place of all evidence.
+# Usage: leave_evidence <old or current version of the requirement> [element of JUnit for a failure]
+leave_evidence() {
+  local file=spec/evidence/seed.xml
+  rm -rf spec/evidence
+  append "${file}" "<testsuite name=\"Seed\"><testcase classname=\"Seed\"
+    name=\"[SR-52ce13288a6a/AK-sygp]\">${2:-}</testcase></testsuite>"
+  reqseq evidence enrich-junit "${file}" seed --workspace spec >/dev/null
+  if [[ "$1" == old ]]; then
+    sed 's/value="n2:[0-9a-f]*"/value="n2:0000000000000000"/' "${file}" >seed.xml
+    mv seed.xml "${file}"
+  fi
+  git add --all
+}
+accepts_after requirements "evidence of an earlier version" "" leave_evidence old
+
 # Only a Mac can run all tests.
 [[ "${SYSTEM}" == Darwin ]] || return 0
 

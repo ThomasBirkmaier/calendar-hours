@@ -101,9 +101,12 @@ tools/evidence.sh
 
 It tests a copy of the last commit, which the file names, and refuses changes that are not committed.
 A UI test that fails stands in the file as well, and then the command fails. The UI tests run on the
-iPhone 17 of the simulator, or on the one whose name follows the command. ReqSeq compares versions:
-after a change to a requirement, its earlier results no longer count, and a new run is due. Files of
-earlier runs stay as they are.
+iPhone 17 of the simulator, or on the one whose name follows the command. Files of earlier runs stay
+as they are.
+
+Evidence is recorded once before each release, not with every change. After a change to a requirement,
+its earlier results no longer count: ReqSeq warns, the gate lets that pass, and `tools/release.sh`
+uploads nothing until a new run is in the repository.
 
 ## Start with invented calendars
 
@@ -145,10 +148,14 @@ end: `tools/release.sh --upload macOS`.
 tools/release.sh --upload
 ```
 
-It refuses a state that GitHub has not passed and runs the gate again. The number of the build is
-the count of commits on the main branch: it grows with each change, needs no memory, and tells which
-state a build holds. `App/Config/ExportOptions.plist` limits a build to the testers of the own team;
-the App Store does not take such a build. The version for users stands in
+It refuses a state that GitHub has not passed and runs the gate again. The last self-test on the main
+branch must have passed, too, even if it ran on an earlier commit. An upload is refused while a
+requirement has failed or outdated evidence. Without any evidence TestFlight still takes the build,
+while the App Store will need some.
+
+The number of the build is the count of commits on the main branch: it grows with each change, needs
+no memory, and tells which state a build holds. `App/Config/ExportOptions.plist` limits a build to the
+testers of the own team; the App Store does not take such a build. The version for users stands in
 `App/Config/Project.xcconfig`.
 
 `App/Config/Mac.entitlements` holds all rights of the app on a Mac. The script gives them to the app
