@@ -5,7 +5,7 @@ import Testing
 @testable import HoursDevice
 
 @MainActor
-@Suite("Settings that are not readable")
+@Suite("Settings that are not readable", .timeLimit(.minutes(1)))
 struct UnreadableSettingsTests {
     private static let name = "settings"
     private static let secondName = "settings-unreadable"
@@ -25,10 +25,12 @@ struct UnreadableSettingsTests {
     }
 
     @Test
-    func `a value of another kind is kept under a second name`() throws {
+    func `a value of another kind is kept under a second name`() async throws {
         account.set("text", forKey: Self.name)
         let store = SettingsStore(device: device, account: account)
-        try store.change { try $0.setGoal() }
+        let reports = try await SettingsLog.reports { try store.change { try $0.setGoal() } }
+        #expect(reports.contains("What was not readable is kept under a second name."))
+        #expect(!reports.contains { $0.contains("text") })
         #expect(SettingsDocument(in: account).onSiteGoal?.percent == 60)
         #expect(account.object(forKey: Self.secondName) as? String == "text")
     }

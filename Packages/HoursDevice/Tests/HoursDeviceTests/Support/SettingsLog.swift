@@ -12,10 +12,19 @@ enum SettingsLog {
         Logger.settings.error("\(mark, privacy: .public)")
         try await operation()
         Logger.settings.error("\(mark, privacy: .public)")
+        var messages: [String] = []
+        // For a moment, the system can give each entry twice or not yet.
+        while messages.count(where: { $0 == mark }) != 2 {
+            try Task.checkCancellation()
+            messages = try allMessages()
+        }
+        return Array(messages.split(separator: mark, omittingEmptySubsequences: false)[1])
+    }
+
+    private static func allMessages() throws -> [String] {
         // Without the predicate, the system would read its whole log, which takes many seconds.
-        let messages = try OSLogStore(scope: .currentProcessIdentifier)
+        try OSLogStore(scope: .currentProcessIdentifier)
             .getEntries(matching: NSPredicate(format: "subsystem == 'HoursDevice'"))
             .compactMap { ($0 as? OSLogEntryLog)?.composedMessage }
-        return Array(messages.split(separator: mark, omittingEmptySubsequences: false)[1])
     }
 }

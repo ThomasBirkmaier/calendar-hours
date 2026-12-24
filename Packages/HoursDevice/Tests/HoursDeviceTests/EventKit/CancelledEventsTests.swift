@@ -15,6 +15,14 @@ struct CancelledEventsTests {
     }
 
     @Test
+    func `an event that its organizer has not confirmed counts`() throws {
+        let event = calendars.event("Project work")
+        event.setValue(EKEventStatus.tentative.rawValue, forKey: #keyPath(EKEvent.status))
+        #expect(event.status == .tentative)
+        #expect(try calendars.week(of: [event]).actual == "1.0")
+    }
+
+    @Test
     func `[SR-d6056e19299d/AK-h3pt] a cancelled vacation does not lower the target hours`() throws {
         let vacation = calendars.event(
             "Vacation",

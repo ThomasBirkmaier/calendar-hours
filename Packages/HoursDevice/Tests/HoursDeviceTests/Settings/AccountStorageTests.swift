@@ -5,6 +5,8 @@ import Testing
 
 @Suite("The settings in the Apple Account", .serialized, .timeLimit(.minutes(1)))
 struct AccountStorageTests {
+    private static let noRoom = "The account has no room for the settings."
+
     private let account = NSUbiquitousKeyValueStore.default
 
     /// Reports a change the way the system does.
@@ -22,10 +24,22 @@ struct AccountStorageTests {
         NSUbiquitousKeyValueStoreAccountChange,
         nil,
     ])
-    func `a report that settings may have arrived is passed on`(reason: Int?) async {
+    func `a report that settings may have arrived is passed on`(reason: Int?) async throws {
+        let reports = try await SettingsLog.reports {
+            var changes = account.changes().makeAsyncIterator()
+            #expect(await changes.next() != nil)
+            report(reason)
+            #expect(await changes.next() != nil)
+        }
+        #expect(!reports.contains(Self.noRoom))
+    }
+
+    @Test
+    func `settings still arrive after the account was full`() async {
         var changes = account.changes().makeAsyncIterator()
         #expect(await changes.next() != nil)
-        report(reason)
+        report(NSUbiquitousKeyValueStoreQuotaViolationChange)
+        report(NSUbiquitousKeyValueStoreServerChange)
         #expect(await changes.next() != nil)
     }
 
@@ -44,6 +58,6 @@ struct AccountStorageTests {
             next.cancel()
             #expect(await next.value == nil)
         }
-        #expect(reports.contains("The account has no room for the settings."))
+        #expect(reports.contains(Self.noRoom))
     }
 }
