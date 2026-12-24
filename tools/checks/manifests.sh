@@ -38,9 +38,13 @@ check_settings() {
   fi
 }
 
-# Nothing builds or tests code in another place, and nothing checks code in another language.
+# Nothing builds or tests code in another place, and nothing checks code in another language. The app
+# and its widget extension are one file each, so all that they do lies in the packages.
 check_places() {
-  local folder found places=(':(exclude)tools/strict-settings.swift')
+  local folder found places=(':(exclude)tools/strict-settings.swift'
+    ':(exclude)App/CalendarHours/CalendarHoursApp.swift'
+    ':(exclude)App/Widgets/WidgetsBundle.swift'
+    ':(exclude,glob)App/CalendarHoursUITests/*.swift')
   for folder in $1; do
     places+=(":(exclude)${folder}/Package.swift"
       ":(exclude,glob)${folder}/Sources/*/**/*.swift" ":(exclude,glob)${folder}/Tests/*/**/*.swift")
@@ -48,7 +52,7 @@ check_places() {
   found="$(own_files "${places[@]}" '*.swift' '*.[chmsCHMS]' '*.cc' '*.cpp' '*.cxx' '*.mm' '*.hpp' |
     tr '\0' '\n')"
   [[ -z "${found}" ]] ||
-    fail "only Swift in Sources/<module>/ and Tests/<module>/ of a package is checked:"$'\n'"${found}"
+    fail "nothing checks code in these places:"$'\n'"${found}"
 }
 
 folders="$(package_folders)"

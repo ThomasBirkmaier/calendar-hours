@@ -1,0 +1,8 @@
+// What the app and its widget extension have in common.
+CODE_SIGN_ENTITLEMENTS = Config/CalendarHours.entitlements
+// The sandbox of the Mac. Neither target gets the right to open a network connection.
+ENABLE_APP_SANDBOX = YES
+ENABLE_RESOURCE_ACCESS_CALENDARS = YES
+REGISTER_APP_GROUPS = YES
+INFOPLIST_KEY_CFBundleDisplayName = Calendar Hours
+INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = Calendar Hours reads the events in your calendars to add up your working hours.

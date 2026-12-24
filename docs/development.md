@@ -5,6 +5,10 @@
 Needs Xcode in the version of `.xcode-version`. On Linux, the Swift toolchain in the version of
 `.swift-version` is enough for `Packages/HoursCore`.
 
+`App/CalendarHours.xcodeproj` holds the app for iPhone and Mac, its widget extension and its UI
+tests. The two products are one Swift file each; everything they do lies in the packages. The
+settings stand in `App/Config`, none in the project.
+
 ```sh
 tools/install.sh   # the pinned tools, into .tools/, and the Git hooks
 tools/gate.sh      # all checks
@@ -22,23 +26,34 @@ commits, all checks. For such a push, the branch is checked out and holds no unc
 | `toolchain` | the compiler is the pinned one, and the installed tools are those of `tools/pins.txt` |
 | `format` | every Swift file has the layout of swift-format |
 | `lint` | every Swift file passes all SwiftLint rules except those that `.swiftlint.yml` names with a reason, and holds no debug output |
-| `suppressions` | no comment and no further configuration file switches a finding off, nothing switches a test off or hides its issues, no test drops a task, and no Swift code aborts the app |
-| `assertions` | every test holds an `#expect`, a `#require` or a `confirmation` of its own, and names a criterion in the form below |
+| `suppressions` | no comment and no further configuration file switches a finding off, nothing switches a test off or hides its issues, no test drops a task, no Swift code aborts the app, and `#if` stands only where all its code is built |
+| `assertions` | every test holds an expectation of its own – an `#expect`, a `#require` or a `confirmation`, in a UI test an `XCTAssert…` or `XCTUnwrap` – and names a criterion in the form below |
+| `calendar-writes` | no code calls a method of EventKit that saves, removes or commits, shows a view that does, or asks for the right to add events |
+| `network` | no code uses a class or function for connections or holds an address on the web, and the app has no right to connect |
+| `imports` | every target declares the packages that it imports, the frameworks of Apple that it imports are listed in `tools/packages/imports.js`, and no package comes from outside this repository |
 | `conflicts` | no file holds the marks of a conflict that nobody solved |
 | `sizes` | no text file has more than 300 lines, except those that SwiftPM, Xcode and ReqSeq write |
-| `manifests` | every package has the strict settings for all targets, and all code is Swift in `Sources/<module>/` or `Tests/<module>/` of a package |
+| `manifests` | every package has the strict settings for all targets, and all code is Swift in `Sources/<module>/` or `Tests/<module>/` of a package, except the file of the app, the file of its widget extension and the UI tests |
 | `packages` | the packages build without a warning, with the versions in `Package.resolved`, and pass their tests in three time zones; in each zone, every test runs and evaluates all its expectations, and the tests run every line of the functions of `HoursCore` |
 | `unused-code` | the sources of a package use every import and every declaration that is not public, tests not counted |
+| `app` | the app, its widget extension and its UI tests build for iPhone and Mac without a warning, with the strict settings, and with the packages that need Apple frameworks; their files use every import and every declaration |
 | `requirements` | `spec/` and `reqseq-practices/` are free of errors and warnings, except for relations to an element that changed since |
 | `scripts` | every shell script passes ShellCheck, known by `.sh` or by its first line |
 | `workflows` | every workflow is valid and safe, and no action hides steps from this check |
 | `secrets` | neither the files, staged or not, nor the history with the messages of its commits and tags hold a credential |
 
 The coverage does not measure the initial values of constants and the default values of parameters.
-`#if` is refused in tests and in `HoursCore`, because no build compiles all the code around it.
+
+A build leaves out the code of a `#if` that does not hold. So the only one allowed asks for the
+system, with `os(iOS)` or `os(macOS)`, in `Packages/HoursUI/Sources/HoursUI/Platform`, which the
+check `app` builds for both.
+
+`calendar-writes`, `network` and `imports` are the inspections that the acceptance criteria
+`SR-c8bce72a41d5/AK-k7ch`, `SR-9c601922b170/AK-krhk` and `SR-9c601922b170/AK-sfx4` ask for. They read
+the names in the code, so a person still looks at a change that adds a framework to the list.
 
 A package that needs Apple frameworks stands in `APPLE_ONLY` in `tools/packages/list.sh`. Only a Mac
-builds it; elsewhere the gate names it as skipped, and CI does not build it at all.
+builds it and the app; elsewhere the gate names them as skipped, and CI does not build them at all.
 
 `tools/selftest.sh` seeds one mistake for each kind of finding and expects the gate to refuse it.
 The gate of a pull request runs the tools of that pull request, so a person looks at every change to
@@ -60,6 +75,12 @@ the folder of the package they also run in the simulator:
 
 ```sh
 xcodebuild test -scheme HoursDevice -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+The gate builds the UI tests but does not run them, as they need a simulator. In `App/`:
+
+```sh
+xcodebuild test -scheme CalendarHours -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
 ## Raise a version

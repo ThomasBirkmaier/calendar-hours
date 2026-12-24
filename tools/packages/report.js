@@ -17,17 +17,6 @@ export function swiftFiles(report, folder) {
     });
 }
 
-/** Names each `#if` in the files: the report says nothing about code that this build leaves out. */
-export function conditions(files) {
-  return files.flatMap(({ path, text }) =>
-    text
-      .split("\n")
-      .flatMap((line, index) =>
-        /^\s*#if\b/.test(line) ? [`a build can leave out the code at ${path}:${index + 1}`] : [],
-      ),
-  );
-}
-
 /** Prints each problem and makes the script fail when there is one. */
 export function report(problems) {
   for (const problem of new Set(problems)) {

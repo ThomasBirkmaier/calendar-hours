@@ -1,7 +1,7 @@
 // Fails when a test run never evaluates an expectation, and names each one: inside an `if let` that
 // finds nothing, after an early return or in a function without `@Test`, it checks nothing.
 // Usage: node expectations.js <llvm-cov export as JSON> <test folder>
-import { conditions, report, swiftFiles } from "./report.js";
+import { report, swiftFiles } from "./report.js";
 
 const EXPECTATION = /#(?:expect|require)\b|(?<![.\w])confirmation\s*[({]/g;
 
@@ -31,4 +31,4 @@ const unevaluated = files.flatMap(({ path, text, regions = [] }) =>
     .filter((place) => countAt(regions, place) === 0)
     .map(({ line }) => `no test evaluates the expectation at ${path}:${line}`),
 );
-report([...conditions(files), ...unevaluated]);
+report(unevaluated);

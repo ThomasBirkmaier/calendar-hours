@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Every Swift Testing test holds at least one expectation of its own; without one it passes
-# whatever happens. A test that names an acceptance criterion does so in the form that ReqSeq reads.
+# Every test holds at least one expectation of its own; without one it passes whatever happens. A
+# test that names an acceptance criterion does so in the form that ReqSeq reads.
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/../lib.sh"
 

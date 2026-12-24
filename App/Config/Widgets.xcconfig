@@ -1,0 +1,7 @@
+#include "Product.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(APP_IDENTIFIER).widgets
+INFOPLIST_FILE = Config/Widgets-Info.plist
+SKIP_INSTALL = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+LD_RUNPATH_SEARCH_PATHS[sdk=macosx*] = $(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks

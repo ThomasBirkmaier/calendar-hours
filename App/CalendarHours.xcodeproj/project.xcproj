@@ -1,0 +1,129 @@
+{
+  "default-configuration": "Release",
+  "configurations": [
+    { "name": "Debug", "file": "Config/Debug.xcconfig" },
+    { "name": "Release", "file": "Config/Release.xcconfig" },
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "Base",
+    ],
+  },
+  "packages": [
+    {
+      "kind": "local",
+      "path": "../Packages/HoursDevice",
+    }, {
+      "kind": "local",
+      "path": "../Packages/HoursUI",
+    },
+  ],
+  "files": [
+    { "kind": "folder", "path": "CalendarHours", "target-membership": [ "CalendarHours" ] },
+    { "kind": "folder", "path": "Widgets", "target-membership": [ "Widgets" ] },
+    { "kind": "folder", "path": "Shared", "target-membership": [ "CalendarHours", "Widgets" ] },
+    { "kind": "folder", "path": "CalendarHoursUITests", "target-membership": [ "CalendarHoursUITests" ] },
+    {
+      "kind": "group",
+      "path": "Config",
+      "children": [
+        { "path": "App.xcconfig" },
+        { "path": "Debug.xcconfig" },
+        { "path": "Product.xcconfig" },
+        { "path": "Project.xcconfig" },
+        { "path": "Release.xcconfig" },
+        { "path": "Strict.xcconfig" },
+        { "path": "UITests.xcconfig" },
+        { "path": "Widgets.xcconfig" },
+        { "path": "App-Info.plist" },
+        { "path": "Widgets-Info.plist" },
+        { "path": "CalendarHours.entitlements" },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Products",
+      "children": [
+        { "path": "<PRODUCTS>/CalendarHours.app", "id": "CA1E0000000000000000A002", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Widgets.appex", "id": "CA1E0000000000000000B002", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "CalendarHours/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/CalendarHoursUITests.xctest", "id": "CA1E0000000000000000C002", "type": "wrapper.cfbundle", "index": false },
+      ],
+    },
+  ],
+  "targets": [
+    {
+      "name": "CalendarHours",
+      "id": "CA1E0000000000000000A001",
+      "product": "Products/CalendarHours.app",
+      "product-type": "application",
+      "specialized-configurations": [
+        { "name": "Debug", "file": "Config/App.xcconfig" },
+        { "name": "Release", "file": "Config/App.xcconfig" },
+      ],
+      "dependencies": [
+        "Widgets",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
+      ],
+      "package-product-members": [
+        {
+          "package": "HoursDevice",
+          "product-name": "HoursDevice",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "HoursUI",
+          "product-name": "HoursUI",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+    }, {
+      "name": "Widgets",
+      "id": "CA1E0000000000000000B001",
+      "product": "Products/Widgets.appex",
+      "product-type": "app-extension",
+      "specialized-configurations": [
+        { "name": "Debug", "file": "Config/Widgets.xcconfig" },
+        { "name": "Release", "file": "Config/Widgets.xcconfig" },
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "HoursUI",
+          "product-name": "HoursUI",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+    }, {
+      "name": "CalendarHoursUITests",
+      "id": "CA1E0000000000000000C001",
+      "product": "Products/CalendarHoursUITests.xctest",
+      "product-type": "bundle.ui-testing",
+      "specialized-configurations": [
+        { "name": "Debug", "file": "Config/UITests.xcconfig" },
+        { "name": "Release", "file": "Config/UITests.xcconfig" },
+      ],
+      "dependencies": [
+        "CalendarHours",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+    },
+  ],
+  "last-upgrade": "27.3",
+  "last-swift-update": "27.3",
+}

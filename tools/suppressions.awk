@@ -34,14 +34,22 @@ FNR == 1 {
   next
 }
 
-# The gate runs only Swift Testing, so a test of XCTest never runs.
-/import +([a-z]+ +)?XCTest/ {
+# A build leaves out the code of a condition that does not hold, and then nobody sees what is wrong
+# in it. In one folder a condition asks for the system, and the check `app` builds for both.
+/^ *#(if|elseif)/ &&
+!(FILENAME ~ /^Packages\/HoursUI\/Sources\/HoursUI\/Platform\// && / os[(](iOS|macOS)[)] *$/) {
   refuse()
   next
 }
-/import +([a-z]+ +)?Testing/ { testing = 1 }
+
+# The gate runs only Swift Testing, so elsewhere a test of XCTest would look as if it ran.
+/import +([a-z]+ +)?XCTest/ && FILENAME !~ /^App\/CalendarHoursUITests\// {
+  refuse()
+  next
+}
+/import +([a-z]+ +)?(Testing|XCTest)/ { testing = 1 }
 !testing { next }
-/withKnownIssue *[({]|Test[.]cancel *[(]|[.](filterIssues|compactMapIssues) *[({]/ { refuse() }
+/XCTSkip|XCTExpectFailure|withKnownIssue *[({]|Test[.]cancel *[(]|[.](filterIssues|compactMapIssues) *[({]/ { refuse() }
 # A test can end before a task whose result it drops, and then nobody sees what fails in there.
 /(^|[{;]|_ =) *Task(<.*>)?([.][A-Za-z]+)? *[({]/ {
   print FILENAME ":" FNR ": the test does not wait for this task"

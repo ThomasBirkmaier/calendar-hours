@@ -1,4 +1,4 @@
-# Prints every Swift Testing test that holds no expectation, and every one that names an acceptance
+# Prints every test that holds no expectation, and every one that names an acceptance
 # criterion in a form that ReqSeq passes over. The layout that the check `format` enforces shows where
 # a test starts, with its attribute at the start of a line, and where it ends: in the line of its
 # function or at a closing brace right below the attribute.
@@ -6,12 +6,16 @@ function report() {
   if (test != "" && !asserts) print test ": holds no expectation"
   test = ""
 }
-FNR == 1 { report() }
+FNR == 1 {
+  report()
+  xctest = 0
+}
 {
   sub(/(^|[^:])\/\/.*/, "") # an address holds two slashes as well
   match($0, /^ */)
 }
-/^ *@Test([^A-Za-z]|$)/ {
+/import +([a-z]+ +)?XCTest/ { xctest = 1 }
+/^ *@Test([^A-Za-z]|$)/ || (xctest && /^ *([@A-Za-z]+ +)*func test/) {
   report()
   test = FILENAME ":" FNR
   edge = RLENGTH
@@ -33,6 +37,6 @@ test == "" { next }
   }
 }
 # A recorded issue alone is no expectation: a run that never comes by it proves nothing.
-body && /#expect|#require|(^|[^A-Za-z.])confirmation *[({]/ { asserts = 1 }
+body && /#expect|#require|XCT(Assert|Unwrap)|(^|[^A-Za-z.])confirmation *[({]/ { asserts = 1 }
 ends { report() }
 END { report() }

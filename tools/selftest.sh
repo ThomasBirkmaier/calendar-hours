@@ -6,6 +6,7 @@ source "$(dirname "$0")/lib.sh"
 
 export SOURCE=Packages/HoursCore/Sources/HoursCore/Seed.swift
 export TEST=Packages/HoursCore/Tests/HoursCoreTests/SeedTests.swift
+export MANIFEST=Packages/HoursCore/Package.swift
 PARALLEL=4
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
@@ -73,6 +74,12 @@ start_case() {
 append() {
   mkdir -p "$(dirname "$1")"
   printf '%s\n' "$2" >>"$1"
+}
+
+# Puts a line into the manifest, in front of the strict settings.
+change_manifest() {
+  awk -v line="$1" '/^for target in/ { print line } { print }' "${MANIFEST}" >seed.swift
+  mv seed.swift "${MANIFEST}"
 }
 
 # Adds the text from standard input to a file; the check has to refuse the project for the reason.
