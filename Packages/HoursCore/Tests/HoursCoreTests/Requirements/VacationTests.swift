@@ -1,0 +1,63 @@
+import HoursCore
+import Testing
+
+@Suite("Treat vacation days as days off")
+struct VacationTests {
+    private var scenario = Scenario()
+
+    private var target: String? {
+        scenario.shows(.week, of: .monday).target
+    }
+
+    init() throws {
+        try scenario.setTarget(40, from: .january2027)
+    }
+
+    @Test
+    func `[SR-7c0d5e8a6b35/AK-zg3v] without a day off the whole target applies`() {
+        #expect(target == "40.0")
+    }
+
+    @Test
+    mutating func `[SR-7c0d5e8a6b35/AK-tnc7] [SR-e9898155b788/AK-k9zz] a day off takes a fifth`() {
+        scenario.addAllDay("Away", on: .wednesday ... .wednesday)
+        #expect(target == "32.0")
+    }
+
+    @Test
+    mutating func `[SR-7c0d5e8a6b35/AK-jh3b] five days off leave nothing`() {
+        scenario.addAllDay("Away", on: .monday ... .friday)
+        #expect(target == "0.0")
+    }
+
+    @Test
+    mutating func `[SR-e9898155b788/AK-w1nj] only the weekdays of a vacation count`() {
+        scenario.addAllDay("Away", on: .thursday ... .sunday)
+        #expect(target == "24.0")
+    }
+
+    @Test
+    mutating func `[SR-e9898155b788/AK-jvx7] two events on a day count once`() {
+        scenario.addAllDay("Away", on: .wednesday ... .wednesday)
+        scenario.addAllDay("Hiking", on: .wednesday ... .wednesday)
+        #expect(target == "32.0")
+    }
+
+    @Test
+    mutating func `[SR-e9898155b788/AK-r8rz] a Saturday does not count`() {
+        scenario.addAllDay("Away", on: .saturday ... .saturday)
+        #expect(target == "40.0")
+    }
+
+    @Test
+    mutating func `[SR-e9898155b788/AK-j3fx] a timed event is no day off`() {
+        scenario.add("Away", on: .wednesday, at(8)..<at(12), in: Scenario.vacation)
+        #expect(target == "40.0")
+    }
+
+    @Test
+    mutating func `[SR-e9898155b788/AK-y2s3] another calendar holds no vacation`() {
+        scenario.addAllDay("Away", on: .wednesday ... .wednesday, in: Scenario.training)
+        #expect(target == "40.0")
+    }
+}

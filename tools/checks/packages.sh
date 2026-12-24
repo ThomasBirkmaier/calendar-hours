@@ -27,14 +27,16 @@ check_manifest() {
     fail "$1/Package.swift does not end with tools/strict-settings.swift"
 }
 
-# The analyzer reads the compiler calls of a clean build.
+# The analyzer reads the compiler calls of a clean build. It looks at the sources without the tests,
+# so code that only a test calls counts as unused.
 check_unused_code() {
   local log
   log="$(mktemp)"
   rm -rf "$1/.build/analyze"
-  swift build --package-path "$1" --scratch-path "$1/.build/analyze" --build-tests --verbose \
-    >"${log}" 2>&1 || { grep -E '(error|warning): ' "${log}" >&2; fail "$1 does not build"; }
-  swiftlint analyze --strict --quiet --config .swiftlint.yml --compiler-log-path "${log}" "$1"
+  swift build --package-path "$1" --scratch-path "$1/.build/analyze" --verbose >"${log}" 2>&1 ||
+    { grep -E '(error|warning): ' "${log}" >&2; fail "$1 does not build"; }
+  swiftlint analyze --strict --quiet --config .swiftlint.yml --compiler-log-path "${log}" \
+    "$1/Sources"
 }
 
 check_tests() {

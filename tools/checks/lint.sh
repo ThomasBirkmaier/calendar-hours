@@ -7,4 +7,4 @@ source "${TOOLS_DIR}/swift-env.sh"
 
 files="$(count_files '*.swift')"
 [[ "${files}" -gt 0 ]] || exit 0
-swiftlint lint --strict --quiet --no-cache --config .swiftlint.yml
+swiftlint lint --strict --quiet --no-cache
