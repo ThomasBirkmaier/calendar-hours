@@ -40,6 +40,11 @@ public struct Evaluation: Sendable {
         return targets.isEmpty ? nil : targets.reduce(.zero, +)
     }
 
+    /// Returns whether all of some days are evaluated, whatever a missing calendar leaves open.
+    public func covers(_ days: ClosedRange<Day>) -> Bool {
+        days.allSatisfy { records[$0] != nil }
+    }
+
     /// Returns what the calendars say about a day, or nil when the day is not evaluated or a work
     /// calendar is missing.
     public func record(of day: Day) -> DayRecord? {
@@ -101,7 +106,6 @@ public struct Evaluation: Sendable {
 
     /// Returns the records of some days, or none when not all of them are evaluated.
     private func evaluated(_ days: ClosedRange<Day>) -> [DayRecord] {
-        let found = days.compactMap { records[$0] }
-        return found.count == days.count ? found : []
+        covers(days) ? days.compactMap { records[$0] } : []
     }
 }
