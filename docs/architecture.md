@@ -110,8 +110,12 @@ momentum, trackpad and wheel of the platform; nothing in it can be seen.
 - In a year the strip stands still, the cursor follows the finger, and nothing runs on.
 - A touch is a tap only when it finds the strip at rest and no other finger, and when nothing else
   happens before it leaves: no movement, pinch, pull, swipe or step. A tap would undo it.
-- A mouse reports a click but no touch before it. So a click does not count while the strip runs,
-  whatever has sent it off, nor within 0.3 s after the scroll view has come to rest.
+- A mouse reports a click but no touch before it. So a click does not count while the strip runs or
+  zooms, whatever has sent it off, nor within 0.3 s after the scroll view has come to rest.
+- After a step during its momentum, the scroll view runs on unseen. No click waits for its end, so
+  nothing has to stop it.
+- The view reports a finger that ends the momentum before the rest, and the rest only when no finger
+  is on the strip any more. Otherwise a finger that has only stopped the strip leaves as a tap.
 - `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.
 
 **Touches come from an own recogniser of UIKit or AppKit that lies on top**, because `DragGesture`
