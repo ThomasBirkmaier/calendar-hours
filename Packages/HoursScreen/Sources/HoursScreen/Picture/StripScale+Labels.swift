@@ -15,11 +15,11 @@ extension StripScale {
     /// narrow for some names. Where a twelfth is too narrow as well, all of them have one letter.
     private var monthsOfYear: [Mark] {
         let start = cursor + (pose.firstWeek - pose.week) * width - width.half
-        let part = (pose.lastWeek - pose.firstWeek + 1) * width / Double(Wording.months.count)
+        let part = (pose.lastWeek - pose.firstWeek + 1) * width / Double(Wording.Dates.months.count)
         let rooms = part - Design.Label.side
-        return Wording.months.enumerated()
+        return Wording.Dates.months.enumerated()
             .map { index, name in
-                let texts = [Wording.short(name), String(name.prefix(1))]
+                let texts = [Wording.Dates.short(name), String(name.prefix(1))]
                 let label = Label(
                     texts: rooms < Design.Label.shortMonth ? texts.suffix(1) : texts,
                     room: CGRect(

@@ -20,8 +20,8 @@ public struct PeriodName: Hashable, Sendable {
         case .week:
             title =
                 period.days.contains(today)
-                ? Wording.thisWeek
-                : Wording.week(format.number(Self.number(of: period)))
+                ? Wording.Dates.thisWeek
+                : Wording.Dates.week(format.number(Self.number(of: period)))
             dates = format.dates(period.days)
         case .month:
             title = first.month.name
