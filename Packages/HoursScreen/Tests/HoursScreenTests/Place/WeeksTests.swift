@@ -35,4 +35,12 @@ struct WeeksTests {
             #expect(Weeks.anchor(of: next, today: today) == thursday)
         }
     }
+
+    @Test
+    func `the first week of a month is the one with its first Thursday`() {
+        for month in Month(1, of: 2_026)...Month(12, of: 2_036) {
+            let thursday = Weeks.thursday(of: Weeks.first(of: month))
+            #expect(thursday.month == month && thursday.numberInMonth <= 7)
+        }
+    }
 }

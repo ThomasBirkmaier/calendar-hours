@@ -8,12 +8,19 @@ struct StripScaleTests {
     private static let frame = CGRect(x: 0, y: 350, width: 440, height: 220)
     private static let zooms = [0.0, 0.4, 1, 1.3, 1.7, 2]
 
+    private let today = Day(14, 10, 2_026)
+    private let format = DateFormat(locale: Locale(identifier: "en_GB"))
+
     private func scale(
         _ pose: Pose,
         width: Double = 440,
         year: ClosedRange<Int> = 0...52,
     ) -> StripScale {
         StripScale(pose, in: CGRect(x: 0, y: 350, width: width, height: 220), year: year)
+    }
+
+    private func labels(_ scale: StripScale) -> [Mark] {
+        scale.labels(format, today: today)
     }
 
     @Test(arguments: zooms, [0, 13.4, 26, 52])
@@ -57,9 +64,52 @@ struct StripScaleTests {
         #expect(scale.width >= 1 && scale.zoom(forWidth: 1).isFinite)
         let week = WeekColumn.of([(8, .home)])
         let weeks = Dictionary(uniqueKeysWithValues: (0...52).map { ($0, week) })
-        let picture = StripPicture(weeks)
+        let picture = StripPicture(weeks, today: today, dates: format)
         let blocks = picture.marks(pose, on: scale).compactMap(\.block)
         #expect(!blocks.isEmpty)
         #expect(blocks.allSatisfy { $0.minY.isFinite && $0.height >= 0 })
+    }
+
+    @Test(arguments: zooms, [1_300.0, 1_345.4, 1_352.5])
+    func `no label has a part of the room of another one`(zoom: Double, week: Double) {
+        let year = Weeks.touching(Period(.year, containing: Weeks.thursday(of: Int(week))))
+        let labels = labels(scale(Pose(week: week, zoom: zoom), year: year)).compactMap(\.label)
+        #expect(labels.count > 8)
+        for (index, one) in labels.enumerated() {
+            #expect(one.room.width > 0 && !one.texts.isEmpty)
+            for other in labels.dropFirst(index + 1) {
+                #expect(!one.room.insetBy(dx: 0.001, dy: 0.001).intersects(other.room))
+            }
+        }
+    }
+
+    @Test
+    func `a date says its month only when that is not the month below it`() {
+        let number = Weeks.number(of: today)
+        let marks = labels(scale(Pose(week: Double(number))))
+        let dates = marks.filter { $0.label?.side == .center }
+        #expect(
+            dates.compactMap(\.label?.texts) == [
+                ["14"], ["21"], ["28 Sep", "28"], ["5"], ["12"], ["19"], ["26"], ["2"], ["9"],
+            ]
+        )
+        #expect(dates.filter { $0.tone == .today }.compactMap(\.label?.texts) == [["12"]])
+        let months = marks.filter { $0.label?.side == .leading }.compactMap(\.label)
+        #expect(months.map(\.texts).prefix(2) == [["September", "Sep"], ["October", "Oct"]])
+        // The name of October starts at its first column, which is that of 28 September.
+        let first = dates.first { $0.label?.texts.first == "28 Sep" }?.label
+        #expect(first?.room.minX == months[1].room.minX)
+    }
+
+    @Test
+    func `the name of a month stays on the screen while a part of the month does`() {
+        let number = Weeks.first(of: today.month)
+        for step in 0...40 {
+            let week = Double(number) + Double(step) / 10
+            let names = labels(scale(Pose(week: week, zoom: 0))).compactMap(\.label)
+                .filter { $0.side == .leading }
+            #expect(names.allSatisfy { $0.room.minX >= 12 && $0.room.maxX <= 428 })
+            #expect(names.contains { $0.texts == ["October", "Oct"] })
+        }
     }
 }

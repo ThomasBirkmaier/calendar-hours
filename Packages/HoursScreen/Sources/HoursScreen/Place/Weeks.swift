@@ -23,6 +23,14 @@ public enum Weeks {
         number(of: period.days.lowerBound)...number(of: period.days.upperBound)
     }
 
+    /// Returns the number of the first week whose Thursday lies in a month.
+    ///
+    /// The week belongs to this month as calendars with numbers for the weeks count, and the
+    /// fourth day of a month always lies in it.
+    static func first(of month: Month) -> Int {
+        number(of: month.first.advanced(by: daysToThursday))
+    }
+
     /// Returns the Thursday of a week, which says to which month and to which year it belongs.
     static func thursday(of number: Int) -> Day {
         week(number).days.lowerBound.advanced(by: daysToThursday)

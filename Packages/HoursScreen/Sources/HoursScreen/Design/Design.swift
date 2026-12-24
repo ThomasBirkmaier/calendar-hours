@@ -44,6 +44,15 @@ enum Design {
         static let rowGap = 6.0
         static let highestCell = 34.0
     }
+
+    /// The dates and the names of the months below the strip.
+    enum Label {
+        static let height = 19.0
+        /// The space on each side of a text.
+        static let side = 3.0
+        /// The space between the edge of the screen and the name of a month.
+        static let edge = 12.0
+    }
 }
 
 extension ClosedRange<Double> {

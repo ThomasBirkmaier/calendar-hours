@@ -9,7 +9,7 @@ public struct StripScale: Hashable, Sendable {
     /// The place of the cursor.
     public let cursor: Double
     /// How far the strip has become a whole year at rest, from 0 to 1.
-    private let year: Double
+    let year: Double
     /// The week under the cursor.
     private let week: Double
     /// The weeks that lie on the strip when it shows a whole year.

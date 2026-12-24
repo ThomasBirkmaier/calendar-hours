@@ -13,6 +13,8 @@ public struct Mark: Hashable, Sendable {
         case line(CGPoint, CGPoint, width: Double)
         /// A dot, such as a day off.
         case dot(CGPoint, radius: Double)
+        /// A text that moves with the picture.
+        case label(Label)
     }
 
     /// The form.
