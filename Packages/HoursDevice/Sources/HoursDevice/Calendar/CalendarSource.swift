@@ -17,14 +17,13 @@ public protocol CalendarSource: Sendable {
 
     /// Returns the access, the calendars and the events of some days as they are at one moment.
     ///
-    /// It never runs on the main actor, because the first look after a start can take seconds.
+    /// The first look after a start can take seconds, so nobody asks for it on the main actor.
     ///
     /// - Parameters:
     ///   - days: The ranges of days whose events are needed.
     ///   - clock: The clock of the time zone that the device is in.
     /// - Returns: The snapshot. Cancelled events and events that the user has declined are not in
     ///   it.
-    @concurrent
     func snapshot(of days: [ClosedRange<Day>], clock: DayClock) async -> Snapshot
 
     /// Returns a stream that says when the events, the calendars or the access may have changed.

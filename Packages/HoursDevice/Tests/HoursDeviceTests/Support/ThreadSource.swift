@@ -5,7 +5,7 @@ import Synchronization
 
 /// Calendars that remember for each look whether it was on the main thread.
 ///
-/// Its members run where the protocol says, unlike those of an actor.
+/// Its members run where they are called, unlike those of an actor.
 final class ThreadSource: CalendarSource {
     private let looks = Mutex<[Bool]>([])
 

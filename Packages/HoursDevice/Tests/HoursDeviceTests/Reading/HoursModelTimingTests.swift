@@ -152,10 +152,13 @@ struct HoursModelTimingTests {
     }
 
     @Test
-    func `a look at the calendars leaves the main actor`() async {
+    func `a look at the calendars leaves the main actor`() async throws {
         let threads = ThreadSource()
-        let source: any CalendarSource = threads
-        _ = await source.snapshot(of: [Period.week.days], clock: .current)
-        #expect(threads.wereOnMainThread == [false])
+        let settings = SettingsStore(device: try InventedStorage(), account: try InventedStorage())
+        let model = HoursModel(source: threads, settings: settings, period: .week, pause: .zero)
+        let following = Task { await model.follow() }
+        for await time in Observations({ model.reading?.snapshot.time }) where time != nil { break }
+        following.cancel()
+        #expect(Set(threads.wereOnMainThread) == [false])
     }
 }
