@@ -36,15 +36,11 @@ struct PullTests {
         #expect(screen.rests(soonAfter: start))
     }
 
-    @Test(arguments: [(200.0, 1.0), (-200, -1), (3_000, 6), (-3_000, -6)])
-    func `the week goes on as fast as the finger that leaves it, up to a limit`(
-        speed: Double,
-        known: Double,
-    ) {
+    @Test(arguments: [200.0, -200, 3_000, -3_000])
+    func `the week goes on as fast as the finger that leaves it, up to a limit`(speed: Double) {
         var screen = Screen.on()
         screen.drag(along: .down, by: 100, speed: speed)
-        // Below the limit this is the speed in points for the whole way.
-        let ways = abs(speed) < 1_000 ? speed / screen.room.way : known
+        let ways = min(max(speed / screen.room.way, -6), 6)
         #expect(abs(screen.motion.speed(of: .opening, at: start + 0.1) - ways) < 1e-6)
         #expect(screen.place.open == (speed > -350 ? .hours(.week) : nil))
     }
