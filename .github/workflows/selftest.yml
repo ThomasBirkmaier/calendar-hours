@@ -1,0 +1,48 @@
+# Runs the self-test of the gate when something changes that the gate is made of. It is the longest
+# run by far, and a change of the app alone cannot change its result.
+name: Self-test
+
+on:
+  pull_request:
+    paths: &gate
+      - ".*"
+      - ".githooks/**"
+      - ".github/**"
+      - "tools/**"
+      - "**/.swiftlint.yml"
+      - "**/Package.swift"
+  push:
+    branches: [main]
+    paths: *gate
+
+concurrency:
+  group: selftest-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  # The tag swift:6.4.4-noble, the version in .swift-version.
+  SWIFT_IMAGE: swift@sha256:bebbd782deedca01bba833c13bc9c59fdedfe021d6ef297d257e2ea316998a64
+
+jobs:
+  selftest:
+    name: Self-test of the gate (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2]
+    permissions:
+      contents: read # to check the files out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned tools
+        run: tools/install.sh
+      - name: Seed mistakes and expect a refusal
+        env:
+          PART: ${{ matrix.part }}
+        run: tools/in-container.sh "${SWIFT_IMAGE}" tools/selftest.sh "${PART}"

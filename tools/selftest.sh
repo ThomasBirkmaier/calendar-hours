@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Proves that the checks work: each one refuses a tree with one mistake, for the right reason. That
 # they accept the project as it is, the gate itself shows.
+# Usage: tools/selftest.sh [<part>/<parts>], such as 1/2 for every second case
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
 
@@ -8,10 +9,15 @@ export SOURCE=Packages/HoursCore/Sources/HoursCore/Seed.swift
 export TEST=Packages/HoursCore/Tests/HoursCoreTests/SeedTests.swift
 export MANIFEST=Packages/HoursCore/Package.swift
 PARALLEL=4
+[[ "${1:-1/1}" =~ ^([1-9])/([1-9])$ && "${BASH_REMATCH[1]}" -le "${BASH_REMATCH[2]}" ]] ||
+  fail "\"$1\" is no part such as 1/2"
+part="${BASH_REMATCH[1]}"
+parts="${BASH_REMATCH[2]}"
 # Xcode names a file in the temporary folder of a Mac by another path than the tools that read its log.
 work="$(mktemp -d "${TOOLS_STORE}/selftest.XXXXXX")"
 trap 'rm -rf "${work}"' EXIT
 count=0
+started=0
 
 # Commits what is staged.
 # Usage: save <message> [option of git …]
@@ -66,10 +72,13 @@ run_case() {
   rm -rf "${case}"
 }
 
-# Starts a case in the background as soon as fewer than PARALLEL cases run.
+# Starts a case in the background as soon as fewer than PARALLEL cases run. A case of another part
+# only counts.
 start_case() {
   local running
   count=$((count + 1))
+  [[ $((count % parts + 1)) -eq "${part}" ]] || return 0
+  started=$((started + 1))
   running="$(jobs -rp | wc -l)"
   while [[ "${running}" -ge "${PARALLEL}" ]]; do
     sleep 0.1
@@ -141,4 +150,4 @@ wait
 find "${work}" -maxdepth 1 -name '*.good' -print0 | sort -z | xargs -0 cat
 find "${work}" -maxdepth 1 -name '*.bad' -print0 | sort -z | xargs -0 -r cat
 good="$(find "${work}" -maxdepth 1 -name '*.good' | wc -l | tr -d ' ')"
-[[ "${good}" -eq "${count}" ]] || fail "only ${good} of ${count} cases went as expected"
+[[ "${good}" -eq "${started}" ]] || fail "only ${good} of ${started} cases went as expected"
