@@ -1,18 +1,17 @@
-import Foundation
 import Testing
 
 @testable import HoursScreen
 
 struct RoomTests {
     private static let sizes = [
-        CGSize(width: 390, height: 640), CGSize(width: 440, height: 620),
-        CGSize(width: 440, height: 700), CGSize(width: 402, height: 780),
-        CGSize(width: 440, height: 860), CGSize(width: 520, height: 900),
-        CGSize(width: 900, height: 1_600),
+        Size(width: 390, height: 640), Size(width: 440, height: 620),
+        Size(width: 440, height: 700), Size(width: 402, height: 780),
+        Size(width: 440, height: 860), Size(width: 520, height: 900),
+        Size(width: 900, height: 1_600),
     ]
 
     @Test(arguments: sizes)
-    func `everything stands below one another in every state`(size: CGSize) {
+    func `everything stands below one another in every state`(size: Size) {
         let room = Room(size: size)
         #expect(room.fits)
         for step in 0...100 {
@@ -24,8 +23,8 @@ struct RoomTests {
             ]
             #expect(zip(order, order.dropFirst()).allSatisfy { $0 <= $1 })
             let strip = room.strip(pose)
-            #expect(strip.minY == heights.strip && strip.maxY == room.base)
-            #expect(strip.minX == 0 && strip.width == size.width)
+            #expect(strip.top == heights.strip && strip.bottom == room.base)
+            #expect(strip.left == 0 && strip.width == size.width)
         }
     }
 
@@ -34,7 +33,7 @@ struct RoomTests {
         height: Double,
         strip: Double,
     ) {
-        let room = Room(size: CGSize(width: 400, height: height))
+        let room = Room(size: Size(width: 400, height: height))
         #expect(abs(room.base - room.rest.strip - strip) < 0.1)
     }
 
@@ -51,7 +50,7 @@ struct RoomTests {
 
     @Test(arguments: sizes, 5...7)
     func `the rows end above the month, which stays there however many days have one`(
-        size: CGSize,
+        size: Size,
         days: Int,
     ) {
         let room = Room(size: size)
@@ -64,14 +63,14 @@ struct RoomTests {
     @Test(arguments: [1, 1.5, 1.95, 2.5])
     func `the week opens downwards in every window that the picture fits`(text: Double) {
         let rooms = stride(from: 620.0, through: 1_600, by: 20)
-            .map { Room(size: CGSize(width: 700, height: $0), text: text) }
+            .map { Room(size: Size(width: 700, height: $0), text: text) }
         #expect(rooms.last?.fits == true)
         for room in rooms where room.fits { #expect(room.way > 100) }
     }
 
     @Test
     func `the rows of the open week share its height and grow with the text`() {
-        let size = CGSize(width: 440, height: 1_000)
+        let size = Size(width: 440, height: 1_000)
         let openings = [5, 6, 7].map { Room(size: size).opening(days: $0) }
         #expect(openings.map(\.row) == [54, 45, 270 / 7])
         #expect(openings.map(\.block) == [26, 26, 270 / 7 - 14])

@@ -5,7 +5,7 @@ import Testing
 @testable import HoursScreen
 
 struct StripScaleTests {
-    private static let frame = CGRect(x: 0, y: 350, width: 440, height: 220)
+    private static let frame = Box(left: 0, top: 350, width: 440, height: 220)
     private static let zooms = [0.0, 0.4, 1, 1.3, 1.7, 2]
 
     private let today = Day(14, 10, 2_026)
@@ -20,7 +20,7 @@ struct StripScaleTests {
         var pose = Pose(week: week, zoom: zoom)
         pose.firstWeek = Double(year.lowerBound)
         pose.lastWeek = Double(year.upperBound)
-        return StripScale(pose, in: CGRect(x: 0, y: 350, width: width, height: 220))
+        return StripScale(pose, in: Box(left: 0, top: 350, width: width, height: 220))
     }
 
     private func labels(_ scale: StripScale) -> [Mark] {
@@ -72,7 +72,7 @@ struct StripScaleTests {
     @Test(arguments: zooms)
     func `a window that has no size yet does not stop the app`(zoom: Double) {
         let pose = Pose(zoom: zoom, firstWeek: 0, lastWeek: 52)
-        let strip = Room(size: .zero).strip(pose)
+        let strip = Room(size: Size(width: 0, height: 0)).strip(pose)
         let scale = StripScale(pose, in: strip)
         #expect(scale.width >= 1 && scale.zoom(forWidth: 1).isFinite)
         let week = WeekColumn.of([(8, .home)])
@@ -80,7 +80,7 @@ struct StripScaleTests {
         let picture = StripPicture(weeks, today: today, dates: format)
         let blocks = picture.marks(on: scale).compactMap(\.block)
         #expect(!blocks.isEmpty)
-        #expect(blocks.allSatisfy { $0.minY.isFinite && $0.height >= 0 })
+        #expect(blocks.allSatisfy { $0.top.isFinite && $0.height >= 0 })
     }
 
     @Test(arguments: zooms, [1_300.0, 1_345.4, 1_352.5])
@@ -91,7 +91,7 @@ struct StripScaleTests {
         for (index, one) in labels.enumerated() {
             #expect(one.room.width > 0 && !one.texts.isEmpty)
             for other in labels.dropFirst(index + 1) {
-                #expect(!one.room.insetBy(dx: 0.001, dy: 0.001).intersects(other.room))
+                #expect(one.room.overlap(with: other.room) < 0.001)
             }
         }
     }
@@ -111,7 +111,7 @@ struct StripScaleTests {
         #expect(months.map(\.texts).prefix(2) == [["September", "Sep"], ["October", "Oct"]])
         // The name of October starts at its first column, which is that of 28 September.
         let first = dates.first { $0.label?.texts.first == "28 Sep" }?.label
-        #expect(first?.room.minX == months[1].room.minX)
+        #expect(first?.room.left == months[1].room.left)
     }
 
     /// Three letters take up to 26 points.
@@ -129,7 +129,7 @@ struct StripScaleTests {
                 let first = Weeks.first(of: Month(index + 1, of: number))
                 let next = Weeks.first(of: Month(index + 1, of: number).advanced(by: 1))
                 let middle = (scale.middle(of: first) + scale.middle(of: next - 1)) / 2
-                #expect(abs(name.room.midX - middle) < scale.width)
+                #expect(abs(name.room.middle - middle) < scale.width)
             }
         }
     }
@@ -139,7 +139,7 @@ struct StripScaleTests {
         var opacities = [1.0]
         for step in 0...100 {
             let seen = labels(scale(week: 26, zoom: 1 + Double(step) / 100))
-                .filter { $0.opacity > 0 && $0.label?.room.minY == 589 }
+                .filter { $0.opacity > 0 && $0.label?.room.top == 589 }
             #expect(Set(seen.compactMap(\.label?.side)).count <= 1)
             let opacity = seen.first?.opacity ?? 0
             #expect(seen.allSatisfy { $0.opacity == opacity })
@@ -156,7 +156,7 @@ struct StripScaleTests {
             let week = Double(number) + Double(step) / 10
             let names = labels(scale(week: week, zoom: 0)).compactMap(\.label)
                 .filter { $0.side == .leading }
-            #expect(names.allSatisfy { $0.room.minX >= 12 && $0.room.maxX <= 428 })
+            #expect(names.allSatisfy { $0.room.left >= 12 && $0.room.right <= 428 })
             #expect(names.contains { $0.texts == ["October", "Oct"] })
         }
     }

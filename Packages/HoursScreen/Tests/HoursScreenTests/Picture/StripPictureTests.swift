@@ -11,7 +11,7 @@ struct StripPictureTests {
     private let today = Day(14, 10, 2_026)
 
     private func scale(_ pose: Pose, width: Double = 440) -> StripScale {
-        StripScale(pose, in: CGRect(x: 0, y: 350, width: width, height: 220))
+        StripScale(pose, in: Box(left: 0, top: 350, width: width, height: 220))
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
@@ -58,7 +58,7 @@ struct StripPictureTests {
         let next = picture([week: short, week + 100: long])
         func height(_ picture: StripPicture, at moment: Date) -> Double {
             let marks = picture.marks(on: screen.scale(at: moment))
-            return marks.compactMap(\.block?.height).first.map(Double.init) ?? 0
+            return marks.compactMap(\.block?.height).first ?? 0
         }
         let before = height(picture([week: short]), at: start)
         screen.fit(next, at: start)
@@ -88,6 +88,6 @@ struct StripPictureTests {
         let year =
             (scale.middle(of: 53) - scale.width / 2)...(scale.middle(of: 105) + scale.width / 2)
         let rooms = marks.compactMap(\.label?.room)
-        #expect(rooms.allSatisfy { year.contains($0.minX) && year.contains($0.maxX) })
+        #expect(rooms.allSatisfy { year.contains($0.left) && year.contains($0.right) })
     }
 }

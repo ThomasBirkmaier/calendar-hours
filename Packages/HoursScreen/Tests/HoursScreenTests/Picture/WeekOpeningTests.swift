@@ -1,4 +1,3 @@
-import Foundation
 import Testing
 
 @testable import HoursScreen
@@ -11,12 +10,12 @@ struct WeekOpeningTests {
         let times: ClosedRange<Double>
 
         /// Returns the space of the block after a part of the way.
-        func box(_ opening: WeekOpening, after part: Double) -> CGRect {
+        func box(_ opening: WeekOpening, after part: Double) -> Box {
             let position = opening.position(of: day, after: part)
             let left = line.lowerBound.mixed(with: times.lowerBound, position.sideways)
             let right = line.upperBound.mixed(with: times.upperBound, position.sideways)
             let top = position.level - opening.block / 2
-            return CGRect(x: left, y: top, width: right - left, height: opening.block)
+            return Box(left: left, top: top, width: right - left, height: opening.block)
         }
     }
 
@@ -47,7 +46,7 @@ struct WeekOpeningTests {
         var dice = Dice(seed + 1)
         let days = Int.random(in: 1...7, using: &dice)
         let blocks = blocks(of: days, &dice)
-        let size = CGSize(width: 440, height: Double.random(in: 640...1_000, using: &dice))
+        let size = Size(width: 440, height: Double.random(in: 640...1_000, using: &dice))
         let large = Room(size: size, text: Double.random(in: 0.8...1.5, using: &dice))
         // With text that is too large the screen is a list, in which nothing comes loose.
         let opening = (large.fits ? large : Room(size: size)).opening(days: days)
@@ -55,8 +54,7 @@ struct WeekOpeningTests {
             let boxes = blocks.map { ($0.day, $0.box(opening, after: Double(step) / 250)) }
             for (index, one) in boxes.enumerated() {
                 for other in boxes.dropFirst(index + 1) where other.0 != one.0 {
-                    let shared = one.1.intersection(other.1)
-                    #expect(shared.isNull || shared.width < 0.01 || shared.height < 0.01)
+                    #expect(one.1.overlap(with: other.1) < 0.01)
                 }
             }
         }
@@ -68,7 +66,7 @@ struct WeekOpeningTests {
         screen: (height: Double, text: Double),
         count: Int,
     ) {
-        let room = Room(size: CGSize(width: 440, height: screen.height), text: screen.text)
+        let room = Room(size: Size(width: 440, height: screen.height), text: screen.text)
         let opening = room.opening(days: count)
         for step in 0...200 {
             let days = (0..<count).map { opening.position(of: $0, after: Double(step) / 200) }
