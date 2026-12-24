@@ -47,4 +47,11 @@ extension Room {
             block: min(Design.Open.block * text, row - Design.Open.blockSides),
         )
     }
+
+    /// Returns how far a finger moves until the week is open.
+    ///
+    /// The row of the month stays under the finger on the first part of this way.
+    func way(days: Int) -> Double {
+        (open(days: days).month - rest.month) / Design.Opening.falling
+    }
 }

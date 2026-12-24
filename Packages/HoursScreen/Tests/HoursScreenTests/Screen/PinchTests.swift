@@ -94,6 +94,21 @@ struct PinchTests {
     }
 
     @Test
+    func `two fingers take over from one that holds the strip above it`() {
+        var screen = Screen.on()
+        screen.drag(.begins(.across), at: start)
+        screen.drag(.moves(-40), at: start)
+        screen.pinch(by: 1, at: start)
+        screen.drag(.moves(-80), at: start)
+        screen.drag(.ends(speed: -900), at: start)
+        screen.endPinch(at: start)
+        // The swipe has come more than half a week far, and it does not count twice.
+        let next = Period(.week, containing: screen.today).advanced(by: 1)
+        #expect(screen.place.period(.week) == next)
+        #expect(screen.rests(soonAfter: start))
+    }
+
+    @Test
     func `the end of a pinch that a step has ended changes nothing`() {
         var screen = Screen.on()
         screen.pinch(by: 1, at: start)

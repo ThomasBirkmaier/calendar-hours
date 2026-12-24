@@ -1,6 +1,20 @@
 extension Design {
     /// What a finger has to do so that something happens.
     enum Touch {
+        /// Faster than this, in points per second, the direction of a finger counts and not its
+        /// place.
+        static let quickSwipe = 160.0
+        static let quickPull = 350.0
+        /// After this way, in weeks, a swipe goes on to the next period.
+        static let swipe = 0.4
+        /// After this part of the way, a pull opens or closes the week.
+        static let pull = 0.33
+        /// How much further than one week a swipe can pull the strip, in weeks.
+        static let give = 0.25
+        /// The most speed that a swipe hands over, in weeks per second.
+        static let fastestSwipe = 8.0
+        /// The most speed that a pull hands over, in whole ways per second.
+        static let fastestPull = 6.0
         /// Slower than this, in weeks per second, the strip seems to rest, so a touch can be a tap.
         static let restingStrip = 0.6
     }

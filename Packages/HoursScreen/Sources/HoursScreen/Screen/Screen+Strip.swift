@@ -18,6 +18,8 @@ extension Screen {
         case .touched(let start):
             let speed = abs(motion.speed(of: .week, at: moment))
             isCaught = offset != nil || speed > Design.Touch.restingStrip
+            // Only one finger at a time moves the strip, the last one.
+            if grip?.axis == .across { grip = nil }
             offset = start
             stop(at: moment)
         case .moved(let next):
@@ -54,6 +56,8 @@ extension Screen {
     public mutating func pinch(by factor: Double, at moment: Date) {
         let width = pinchedWidth ?? scale(at: moment).width / factor
         if pinchedWidth == nil {
+            // Two fingers take over what one finger holds above the strip.
+            grip = nil
             stop(at: moment)
             settle(at: moment)
         }

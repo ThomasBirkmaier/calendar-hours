@@ -24,4 +24,16 @@ extension Screen {
         restsFrom < moment + 3 && pose(at: max(restsFrom, moment)) == Pose(at: place)
             && day(at: max(restsFrom, moment)) == place.day
     }
+
+    /// Drags along a direction in one go and lifts the finger with a speed.
+    mutating func drag(
+        along axis: Drag.Axis,
+        by way: Double,
+        speed: Double,
+        at moment: Date = start,
+    ) {
+        drag(.begins(axis), at: moment)
+        drag(.moves(way), at: moment + 0.1)
+        drag(.ends(speed: speed), at: moment + 0.1)
+    }
 }

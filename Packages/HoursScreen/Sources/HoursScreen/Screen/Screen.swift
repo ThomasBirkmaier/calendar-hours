@@ -22,6 +22,8 @@ public struct Screen: Hashable, Sendable {
     var offset: Double?
     /// Whether the last touch on the strip stopped it, so that it is no tap.
     var isCaught = false
+    /// What a finger above the strip holds.
+    var grip: Grip?
     /// The width that a week had when two fingers took hold of it.
     var pinchedWidth: Double?
 
@@ -35,6 +37,7 @@ public struct Screen: Hashable, Sendable {
     private var held: [Pose.Part] {
         let parts: [Pose.Part?] = [
             offset == nil ? nil : .week,
+            grip.map { $0.axis == .across ? .week : .opening },
             pinchedWidth == nil ? nil : .zoom,
         ]
         return parts.compactMap(\.self)
@@ -75,7 +78,7 @@ public struct Screen: Hashable, Sendable {
         case .today: read(today)
         case .back: place.goBack()
         }
-        (offset, pinchedWidth) = (nil, nil)
+        (offset, grip, pinchedWidth) = (nil, nil, nil)
         settle(at: moment)
     }
 
@@ -87,7 +90,7 @@ public struct Screen: Hashable, Sendable {
         self.today = today
         place = Place(today: today)
         motion = Motion(at: Pose(at: place))
-        (offset, pinchedWidth) = (nil, nil)
+        (offset, grip, pinchedWidth) = (nil, nil, nil)
     }
 }
 
