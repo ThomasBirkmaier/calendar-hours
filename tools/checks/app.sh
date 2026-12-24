@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The app, its widget extension and its UI tests build for iPhone and Mac without a warning, and the
-# compiler gets the strict settings for each of them. The packages that need Apple frameworks are
-# part of the app, so this is also their build for the iPhone. The UI tests do not run here.
+# compiler gets the strict settings for each of them. The app for the Mac is built as the user gets
+# it. The packages that need Apple frameworks are part of the app, so this is also their build for the
+# iPhone. The UI tests do not run here.
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/../lib.sh"
 # shellcheck source=tools/packages/list.sh
@@ -28,11 +29,12 @@ check_form() {
 NO_INTENTS='warning: Metadata extraction skipped, no AppIntents.framework dependency found$'
 
 # A build from the start, as a step that does not run again does not repeat its warnings.
+# Usage: build <platform> <configuration>
 build() {
   local log="App/.build/$1.log" findings="App/.build/$1.findings" built=1
   rm -rf "App/.build/$1"
   xcodebuild build-for-testing -project "${PROJECT}" -scheme CalendarHours \
-    -destination "generic/platform=$1" -derivedDataPath "App/.build/$1" \
+    -configuration "$2" -destination "generic/platform=$1" -derivedDataPath "App/.build/$1" \
     -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO >"${log}" 2>&1 || built=0
   grep -vE "${NO_INTENTS}" "${log}" | grep -E -A 1 '(error|warning): ' >"${findings}" ||
     [[ "${built}" -eq 1 ]] || cp "${log}" "${findings}"
@@ -71,15 +73,15 @@ check_options() {
   done
 }
 
-# The analyzer compares real paths with those in the log.
+# The analyzer compares real paths with those in the log, where Xcode leaves /private out.
 cd -P .
+[[ "${PWD}" != /private/* ]] || fail "this check does not work in ${PWD}, but outside of /private"
 check_form
 mkdir -p App/.build
-jobs=()
-for platform in "${PLATFORMS[@]}"; do
-  build "${platform}" &
-  jobs+=("$!")
-done
+build iOS Debug &
+jobs=("$!")
+build macOS Release &
+jobs+=("$!")
 failed=0
 for job in "${jobs[@]}"; do wait "${job}" || failed=1; done
 [[ "${failed}" -eq 0 ]] || exit 1
@@ -87,4 +89,6 @@ for job in "${jobs[@]}"; do wait "${job}" || failed=1; done
 options="$(strict_options)"
 modules="$(modules)"
 for platform in "${PLATFORMS[@]}"; do check_options "${platform}" "${modules}" "${options}"; done
+# The check `unused-code` sees only what the Mac builds of these packages.
 analyze App App/.build/iOS.log
+for package in ${APPLE_ONLY}; do analyze "Packages/${package}/Sources" App/.build/iOS.log; done

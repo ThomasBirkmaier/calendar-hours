@@ -44,7 +44,7 @@
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/CalendarHours.app", "id": "CA1E0000000000000000A002", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Calendar Hours.app", "id": "CA1E0000000000000000A002", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/Widgets.appex", "id": "CA1E0000000000000000B002", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "CalendarHours/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/CalendarHoursUITests.xctest", "id": "CA1E0000000000000000C002", "type": "wrapper.cfbundle", "index": false },
       ],
@@ -54,7 +54,7 @@
     {
       "name": "CalendarHours",
       "id": "CA1E0000000000000000A001",
-      "product": "Products/CalendarHours.app",
+      "product": "Products/Calendar Hours.app",
       "product-type": "application",
       "specialized-configurations": [
         { "name": "Debug", "file": "Config/App.xcconfig" },

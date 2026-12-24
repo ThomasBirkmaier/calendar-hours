@@ -15,7 +15,8 @@ FNR == 1 {
   match($0, /^ */)
 }
 /import +([a-z]+ +)?XCTest/ { xctest = 1 }
-/^ *@Test([^A-Za-z]|$)/ || (xctest && /^ *([@A-Za-z]+ +)*func test/) {
+# XCTest finds a test by its name for Objective-C, which an attribute can give.
+/^ *@Test([^A-Za-z]|$)/ || (xctest && /^ *([@A-Za-z]+ +)*(func |@objc[(])test/) {
   report()
   test = FILENAME ":" FNR
   edge = RLENGTH
@@ -37,6 +38,7 @@ test == "" { next }
   }
 }
 # A recorded issue alone is no expectation: a run that never comes by it proves nothing.
-body && /#expect|#require|XCT(Assert|Unwrap)|(^|[^A-Za-z.])confirmation *[({]/ { asserts = 1 }
+body && (/#expect|#require|XCT(Assert|Unwrap)|[.]performAccessibilityAudit/ ||
+/(^|[^A-Za-z.])confirmation *[({]/) { asserts = 1 }
 ends { report() }
 END { report() }

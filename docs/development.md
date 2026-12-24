@@ -26,17 +26,17 @@ commits, all checks. For such a push, the branch is checked out and holds no unc
 | `toolchain` | the compiler is the pinned one, and the installed tools are those of `tools/pins.txt` |
 | `format` | every Swift file has the layout of swift-format |
 | `lint` | every Swift file passes all SwiftLint rules except those that `.swiftlint.yml` names with a reason, and holds no debug output |
-| `suppressions` | no comment and no further configuration file switches a finding off, nothing switches a test off or hides its issues, no test drops a task, no Swift code aborts the app, and `#if` stands only where all its code is built |
-| `assertions` | every test holds an expectation of its own – an `#expect`, a `#require` or a `confirmation`, in a UI test an `XCTAssert…` or `XCTUnwrap` – and names a criterion in the form below |
+| `suppressions` | no comment and no further configuration file switches a finding off, nothing switches a test off or hides its issues, no scheme or test plan leaves a test out, no test drops a task, no Swift code aborts the app, and `#if` stands only where all its code is built |
+| `assertions` | every test holds an expectation of its own – an `#expect`, a `#require` or a `confirmation`, in a UI test an `XCTAssert…`, an `XCTUnwrap` or an accessibility audit – and names a criterion in the form below |
 | `calendar-writes` | no code calls a method of EventKit that saves, removes or commits, shows a view that does, or asks for the right to add events |
-| `network` | no code uses a class or function for connections or holds an address on the web, and the app has no right to connect |
-| `imports` | every target declares the packages that it imports, the frameworks of Apple that it imports are listed in `tools/packages/imports.js`, and no package comes from outside this repository |
+| `network` | no code uses a class or function for connections or holds an address on the web or the start of one, and the app has no right to connect |
+| `imports` | every target declares the packages that it imports, the frameworks of Apple that it imports are listed in `tools/packages/imports.js`, and every package lies in this repository |
 | `conflicts` | no file holds the marks of a conflict that nobody solved |
 | `sizes` | no text file has more than 300 lines, except those that SwiftPM, Xcode and ReqSeq write |
-| `manifests` | every package has the strict settings for all targets, and all code is Swift in `Sources/<module>/` or `Tests/<module>/` of a package, except the file of the app, the file of its widget extension and the UI tests |
+| `manifests` | every package has the strict settings for all targets, the project of the app holds no settings, and all code is Swift in `Sources/<module>/` or `Tests/<module>/` of a package, except the file of the app, the file of its widget extension and the UI tests |
 | `packages` | the packages build without a warning, with the versions in `Package.resolved`, and pass their tests in three time zones; in each zone, every test runs and evaluates all its expectations, and the tests run every line of the functions of `HoursCore` |
 | `unused-code` | the sources of a package use every import and every declaration that is not public, tests not counted |
-| `app` | the app, its widget extension and its UI tests build for iPhone and Mac without a warning, with the strict settings, and with the packages that need Apple frameworks; their files use every import and every declaration |
+| `app` | the app, its widget extension and its UI tests build for iPhone and, as the user gets it, for the Mac, without a warning and with the strict settings; their files and the packages that need Apple frameworks use every import, except that of WidgetKit, and every declaration that is not public |
 | `requirements` | `spec/` and `reqseq-practices/` are free of errors and warnings, except for relations to an element that changed since |
 | `scripts` | every shell script passes ShellCheck, known by `.sh` or by its first line |
 | `workflows` | every workflow is valid and safe, and no action hides steps from this check |
@@ -44,9 +44,9 @@ commits, all checks. For such a push, the branch is checked out and holds no unc
 
 The coverage does not measure the initial values of constants and the default values of parameters.
 
-A build leaves out the code of a `#if` that does not hold. So the only one allowed asks for the
-system, with `os(iOS)` or `os(macOS)`, in `Packages/HoursUI/Sources/HoursUI/Platform`, which the
-check `app` builds for both.
+A build leaves out the code of a `#if` that does not hold. So the only one allowed is
+`#if os(iOS)` or `#if os(macOS)`, not inside of another one, in
+`Packages/HoursUI/Sources/HoursUI/Platform`, which the check `app` builds for both.
 
 `calendar-writes`, `network` and `imports` are the inspections that the acceptance criteria
 `SR-c8bce72a41d5/AK-k7ch`, `SR-9c601922b170/AK-krhk` and `SR-9c601922b170/AK-sfx4` ask for. They read
@@ -77,7 +77,9 @@ the folder of the package they also run in the simulator:
 xcodebuild test -scheme HoursDevice -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-The gate builds the UI tests but does not run them, as they need a simulator. In `App/`:
+XCTest runs only what is called `test…`. So a UI test that names a criterion also gets such a name,
+with an attribute like `@objc(testLaunch)`. The gate builds the UI tests but does not run them, as
+they need a simulator. In `App/`:
 
 ```sh
 xcodebuild test -scheme CalendarHours -destination 'platform=iOS Simulator,name=iPhone 17'

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Every package gives all its targets the strict settings, and all code lies where the other checks
-# look. This needs no build, so it holds for every package on every system.
+# Every package gives all its targets the strict settings, the project of the app holds no settings,
+# and all code lies where the other checks look. This needs no build, so it holds for every package
+# on every system.
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/../lib.sh"
 # shellcheck source=tools/packages/list.sh
@@ -38,6 +39,14 @@ check_settings() {
   fi
 }
 
+# A setting in the project beats the one in a file, where a reader looks for it.
+check_project() {
+  local project=App/CalendarHours.xcodeproj/project.xcproj
+  if grep -nE '"[a-z-]*(settings|flags)"' "${project}" >&2; then
+    fail "${project} holds settings, which belong into App/Config"
+  fi
+}
+
 # Nothing builds or tests code in another place, and nothing checks code in another language. The app
 # and its widget extension are one file each, so all that they do lies in the packages.
 check_places() {
@@ -61,4 +70,5 @@ check_versions
 for folder in ${folders}; do
   check_settings "${folder}"
 done
+check_project
 check_places "${folders}"

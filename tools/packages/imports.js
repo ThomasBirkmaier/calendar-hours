@@ -21,6 +21,11 @@ function read(path) {
   return JSON.parse(readFileSync(path, "utf8").replace(/,(?=\s*[\]}])/g, ""));
 }
 
+/** Tells whether a path leads out of this repository, where nothing checks what it holds. */
+function isOutside(path) {
+  return relative("", path).startsWith("..");
+}
+
 /** Names the imports in the folder of a target that are neither declared nor listed. */
 function undeclared(folder, declared) {
   if (!existsSync(folder)) return [`there is no folder ${folder} for the target`];
@@ -37,9 +42,11 @@ function undeclared(folder, declared) {
 function inApp(path) {
   const { packages, targets } = read(path);
   const app = dirname(dirname(path));
-  const foreign = packages.filter(({ kind }) => kind !== "local");
+  const foreign = packages.filter(
+    ({ kind, path: folder }) => kind !== "local" || isOutside(join(app, folder)),
+  );
   return [
-    ...foreign.map(({ repository }) => `${path}: ${repository} comes from outside`),
+    ...foreign.map((dependency) => `${path}: ${JSON.stringify(dependency)} comes from outside`),
     ...targets.flatMap(({ name, "package-product-members": products = [] }) =>
       undeclared(join(app, name), products.map((product) => product["product-name"])),
     ),
@@ -49,7 +56,9 @@ function inApp(path) {
 function inPackage(path) {
   const { packageKind, dependencies, targets } = read(path);
   const folder = relative("", packageKind.root[0]);
-  const foreign = dependencies.filter((dependency) => !dependency.fileSystem);
+  const foreign = dependencies.filter(
+    ({ fileSystem }) => !fileSystem || isOutside(fileSystem[0].path),
+  );
   return [
     ...foreign.map((dependency) => `${folder}: ${JSON.stringify(dependency)} comes from outside`),
     ...targets.flatMap(({ name, type, dependencies: declared }) =>
