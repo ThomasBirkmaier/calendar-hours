@@ -4,3 +4,5 @@ ONLY_ACTIVE_ARCH = YES
 ENABLE_TESTABILITY = YES
 DEBUG_INFORMATION_FORMAT = dwarf
 SWIFT_OPTIMIZATION_LEVEL = -Onone
+// Such a build can start with invented calendars. Every other one takes no options at its start.
+TAKES_START_OPTIONS = YES
