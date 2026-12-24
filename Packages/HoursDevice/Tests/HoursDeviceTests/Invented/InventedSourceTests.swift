@@ -13,18 +13,20 @@ struct InventedSourceTests {
     /// Returns the first days of the all-day events around a day that is today.
     private static func daysOff(around today: Day) async -> [Day] {
         await InventedSource(today: today)
-            .events(on: today.advanced(by: -28)...today.advanced(by: 28), clock: .current)
+            .snapshot(of: [today.advanced(by: -28)...today.advanced(by: 28)], clock: .current)
+            .events
             .compactMap { event in
                 if case .allDay(let days) = event.time { days.lowerBound } else { nil }
             }
     }
 
     @Test
-    func `the same day gives the same events`() async {
-        let events = await source.events(on: Self.days, clock: .current)
-        let again = await InventedSource(today: .wednesday).events(on: Self.days, clock: .current)
-        #expect(!events.isEmpty)
-        #expect(events == again)
+    func `the same day gives the same snapshot`() async {
+        let snapshot = await source.snapshot(of: [Self.days], clock: .current)
+        let again = await InventedSource(today: .wednesday)
+            .snapshot(of: [Self.days], clock: .current)
+        #expect(!snapshot.events.isEmpty)
+        #expect(snapshot == again)
     }
 
     @Test
@@ -38,8 +40,8 @@ struct InventedSourceTests {
 
     @Test
     func `the titles are neutral`() async {
-        let events = await source.events(on: Self.days, clock: .current)
-        let titles = Set(events.map(\.title.text))
+        let snapshot = await source.snapshot(of: [Self.days], clock: .current)
+        let titles = Set(snapshot.events.map(\.title.text))
         #expect(
             titles == [
                 "Project work", "Review", "Office commute", "Running", "Vacation", "Public holiday",
@@ -93,15 +95,16 @@ struct InventedSourceTests {
     @Test(arguments: [CalendarAccess.granted, .denied])
     func `an undecided access takes the answer and says so`(answer: CalendarAccess) async {
         let asked = InventedSource(today: .monday, access: .undecided, answer: answer)
-        #expect(await asked.calendars.isEmpty)
-        #expect(await asked.events(on: Self.days, clock: .current).isEmpty)
+        #expect(await asked.snapshot(of: [Self.days], clock: .current).calendars.isEmpty)
 
         var changes = asked.changes().makeAsyncIterator()
         await changes.next()
         #expect(await asked.requestAccess() == answer)
         await changes.next()
         #expect(await asked.access == answer)
-        #expect(await asked.calendars.isEmpty == (answer == .denied))
+        let snapshot = await asked.snapshot(of: [Self.days], clock: .current)
+        #expect(snapshot.access == answer)
+        #expect(snapshot.calendars.isEmpty == (answer == .denied))
     }
 
     @Test

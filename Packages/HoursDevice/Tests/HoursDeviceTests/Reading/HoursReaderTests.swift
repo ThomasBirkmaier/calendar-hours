@@ -26,9 +26,9 @@ struct HoursReaderTests {
         #expect(reading.cause == nil)
         #expect(reading.evaluation?.summary(of: .week)?.actual == .seconds(3_600))
         #expect(reading.events.map(\.title) == [EventTitle("Review")])
-        #expect(reading.calendars == [FakeSource.work])
-        #expect(reading.assignment.roles == [FakeSource.work.id: .work])
-        #expect(reading.rules.roles == [FakeSource.work.id: .work])
+        #expect(reading.calendars == [FakeStore.work])
+        #expect(reading.assignment.roles == [FakeStore.work.id: .work])
+        #expect(reading.rules.roles == [FakeStore.work.id: .work])
         #expect(reading.today == .wednesday)
     }
 
@@ -56,17 +56,6 @@ struct HoursReaderTests {
         let ours = FakeSource.settings()
         #expect(await !read(ours, from: source).needsUpdate)
         #expect(await read(ours.merged(with: later), from: source).needsUpdate)
-    }
-
-    @Test
-    func `an access that ends during the reading leaves no zero hours`() async throws {
-        await source.hold()
-        async let reading = read(FakeSource.settings(), from: source)
-        try await source.untilRead()
-        await source.change(access: .denied)
-        await source.release()
-        #expect(await reading.cause == .accessDenied)
-        #expect(await reading.evaluation == nil)
     }
 
     @Test

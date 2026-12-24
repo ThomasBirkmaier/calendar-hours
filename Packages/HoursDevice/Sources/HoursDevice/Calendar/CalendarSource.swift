@@ -7,23 +7,24 @@ public protocol CalendarSource: Sendable {
     /// Whether the app may read the events at the moment.
     var access: CalendarAccess { get async }
 
-    /// The calendars that hold events, none without access.
-    var calendars: [DeviceCalendar] { get async }
-
     /// Lets the system ask the user for the access, if it is undecided.
     ///
     /// - Returns: The access after the answer of the user.
     /// - Throws: The error of the system when it could not ask.
     func requestAccess() async throws -> CalendarAccess
 
-    /// Returns the events that touch a range of days.
+    /// Returns the access, the calendars and the events of some days as they are at one moment.
+    ///
+    /// It never runs on the main actor, because the first look after a start can take seconds.
     ///
     /// - Parameters:
-    ///   - days: The days of at most four years, because EventKit leaves out what lies later.
+    ///   - days: The ranges of days, none of them longer than four years, because EventKit leaves
+    ///     out what lies later.
     ///   - clock: The clock of the time zone that the device is in.
-    /// - Returns: The events, none without access. Cancelled events and events that the user has
-    ///   declined are not among them.
-    func events(on days: ClosedRange<Day>, clock: DayClock) async -> [CalendarEvent]
+    /// - Returns: The snapshot. Cancelled events and events that the user has declined are not in
+    ///   it.
+    @concurrent
+    func snapshot(of days: [ClosedRange<Day>], clock: DayClock) async -> Snapshot
 
     /// Returns a stream that says when the events, the calendars or the access may have changed.
     ///

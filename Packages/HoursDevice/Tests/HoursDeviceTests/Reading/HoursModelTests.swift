@@ -32,7 +32,7 @@ struct HoursModelTests {
     func `a change of the settings`() async throws {
         await followed.untilReading { $0.cause == nil }
         try followed.settings.change { settings in
-            settings.assign(nil, to: FakeSource.work.description, at: .now)
+            settings.assign(nil, to: FakeStore.work.description, at: .now)
         }
         await followed.untilReading { $0.cause != nil }
         #expect(followed.model.reading?.cause == .noWorkCalendar)

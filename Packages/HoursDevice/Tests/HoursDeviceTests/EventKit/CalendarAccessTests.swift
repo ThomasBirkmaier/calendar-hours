@@ -1,4 +1,5 @@
 import EventKit
+import HoursCore
 import Testing
 
 @testable import HoursDevice

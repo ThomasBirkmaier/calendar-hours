@@ -16,13 +16,11 @@ public actor EventKitSource: CalendarSource {
 
     /// Whether the app may read the events at the moment.
     public var access: CalendarAccess {
-        CalendarAccess(EKEventStore.authorizationStatus(for: .event), isRefused: isRefused)
+        calendarStore.access
     }
 
-    /// The calendars that hold events, none without access.
-    public var calendars: [DeviceCalendar] {
-        guard access == .granted else { return [] }
-        return store.calendars(for: .event).map(DeviceCalendar.init)
+    private var calendarStore: EventKitStore {
+        EventKitStore(store: store, isRefused: isRefused)
     }
 
     private init() {
@@ -40,16 +38,9 @@ public actor EventKitSource: CalendarSource {
         return access
     }
 
-    /// Returns the events that touch a range of days, none without access.
-    public func events(on days: ClosedRange<Day>, clock: DayClock) -> [CalendarEvent] {
-        // With write-only access a look for events would already ask the user for more.
-        guard access == .granted else { return [] }
-        let predicate = store.predicateForEvents(
-            withStart: clock.start(of: days.lowerBound),
-            end: clock.start(of: days.upperBound.advanced(by: 1)),
-            calendars: nil,
-        )
-        return store.events(matching: predicate).compactMap { CalendarEvent($0, clock: clock) }
+    /// Returns the access, the calendars and the events of some days as they are at one moment.
+    public func snapshot(of days: [ClosedRange<Day>], clock: DayClock) -> Snapshot {
+        Snapshot(of: days, clock: clock, at: .now, in: calendarStore)
     }
 
     /// Returns a stream that says when the events, the calendars or the access may have changed.

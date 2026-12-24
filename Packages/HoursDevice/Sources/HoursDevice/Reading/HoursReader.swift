@@ -28,22 +28,20 @@ public struct HoursReader: Sendable {
         at time: Date,
     ) async -> Reading {
         let clock = DayClock(timeZone: timeZone)
-        let calendars = await source.calendars
-        let events = await source.events(on: days, clock: clock)
-        // Asked last, so that an access that ends in between never leaves zero hours behind.
-        let missingAccess = Reading.Cause(await source.access)
+        let snapshot = await source.snapshot(of: [days], clock: clock)
+        let missingAccess = Reading.Cause(snapshot.access)
 
-        let assignment = CalendarAssignment(settings, calendars: calendars)
+        let assignment = CalendarAssignment(settings, calendars: snapshot.calendars)
         let rules = EvaluationRules(settings, calendars: assignment)
         return Reading(
             time: time,
             clock: clock,
-            calendars: calendars,
+            calendars: snapshot.calendars,
             assignment: assignment,
             rules: rules,
-            events: missingAccess == nil ? events : [],
+            events: snapshot.events,
             evaluation: missingAccess == nil
-                ? Evaluation(of: days, events: events, rules: rules, clock: clock) : nil,
+                ? Evaluation(of: days, events: snapshot.events, rules: rules, clock: clock) : nil,
             cause: missingAccess ?? Reading.Cause(assignment),
             needsUpdate: settings.hasUnreadableChoice,
         )
