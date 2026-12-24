@@ -1,0 +1,59 @@
+import Testing
+
+@testable import HoursScreen
+@testable import HoursUI
+
+@MainActor
+@Suite("Marks on the canvas")
+struct MarkPainterTests {
+    private static let box = Box(left: 20, top: 30, width: 40, height: 20)
+
+    @Test
+    func `a filled block fills its box and nothing else`() {
+        let drawing = Drawing([Mark(.block(Self.box, radius: 4, isFilled: true), .site)])
+        #expect(drawing.isPainted(40, 40))
+        #expect(drawing.isPainted(20, 40) && drawing.isPainted(59, 40))
+        #expect(!drawing.isPainted(19, 40) && !drawing.isPainted(60, 40))
+        #expect(!drawing.isPainted(20, 30))
+    }
+
+    @Test
+    func `an outline lies inside of its box`() {
+        let drawing = Drawing([Mark(.block(Self.box, radius: 4, isFilled: false), .site)])
+        #expect(!drawing.isPainted(40, 40))
+        #expect(drawing.isPainted(20, 40) && drawing.isPainted(59, 40))
+        #expect(!drawing.isPainted(19, 40) && !drawing.isPainted(60, 40))
+    }
+
+    @Test
+    func `a dot and a line lie where the picture puts them`() {
+        let line = Mark.Form.line(
+            Spot(left: 10, top: 80),
+            Spot(left: 90, top: 80),
+            width: 2,
+        )
+        let drawing = Drawing([
+            Mark(.dot(Spot(left: 50, top: 20), radius: 3), .today), Mark(line, .ink),
+        ])
+        #expect(drawing.isPainted(50, 20) && !drawing.isPainted(50, 25))
+        #expect(drawing.isPainted(50, 80) && !drawing.isPainted(50, 83))
+        #expect(!drawing.isPainted(5, 80) && !drawing.isPainted(95, 80))
+    }
+
+    @Test
+    func `the longest text that fits its room is drawn`() {
+        let texts = ["September of the year", "Sep"]
+        let room = Box(left: 10, top: 40, width: 40, height: 19)
+        let label = HoursScreen.Label(texts: texts, room: room, .leading)
+        let drawing = Drawing([Mark(.label(label), .ink)])
+        #expect(drawing.isPainted(from: 10, to: 35))
+        #expect(!drawing.isPainted(from: 38, to: 100))
+    }
+
+    @Test
+    func `a text without room is not drawn`() {
+        let room = Box(left: 10, top: 40, width: 8, height: 19)
+        let label = HoursScreen.Label(texts: ["September", "Sep"], room: room, .leading)
+        #expect(!Drawing([Mark(.label(label), .ink)]).isPainted(from: 0, to: 100))
+    }
+}

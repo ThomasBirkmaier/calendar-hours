@@ -1,0 +1,52 @@
+import CoreGraphics
+import HoursScreen
+import SwiftUI
+
+@testable import HoursUI
+
+/// Marks that were painted on white, and what can be seen of them.
+@MainActor
+struct Drawing {
+    private static let side = 100
+
+    private let pixels: [UInt8]
+
+    /// Paints marks on an area of 100 by 100 points in the colours for a light background.
+    init(_ marks: [Mark]) {
+        let canvas = Canvas { context, _ in
+            MarkPainter(palette: TonePalette(.light)).paint(marks, in: context)
+        }
+        let view = canvas.frame(width: Double(Self.side), height: Double(Self.side))
+        var bytes = [UInt8](repeating: 255, count: Self.side * Self.side)
+        ImageRenderer(content: view.background(.white))
+            .render { size, paint in
+                bytes.withUnsafeMutableBytes { buffer in
+                    let context = unsafe CGContext(
+                        data: buffer.baseAddress,
+                        width: Self.side,
+                        height: Self.side,
+                        bitsPerComponent: 8,
+                        bytesPerRow: Self.side,
+                        space: CGColorSpaceCreateDeviceGray(),
+                        bitmapInfo: CGImageAlphaInfo.none.rawValue,
+                    )
+                    guard let context, size.width > 0 else { return }
+                    paint(context)
+                }
+            }
+        pixels = bytes
+    }
+
+    /// Returns whether anything is painted at a point.
+    func isPainted(_ left: Int, _ top: Int) -> Bool {
+        pixels[top * Self.side + left] < 200
+    }
+
+    /// Returns whether anything is painted in columns of points.
+    func isPainted(from left: Int, to right: Int) -> Bool {
+        (left..<right)
+            .contains { column in
+                (0..<Self.side).contains { isPainted(column, $0) }
+            }
+    }
+}
