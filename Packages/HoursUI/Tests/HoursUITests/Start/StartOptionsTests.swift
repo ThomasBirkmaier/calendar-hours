@@ -41,11 +41,20 @@ struct StartOptionsTests {
         #expect(options.inventedDay == Self.today)
     }
 
+    @Test(arguments: [
+        ([], CalendarAccess.granted), (["-access"], .granted), (["-access", "denied"], .denied),
+        (["-access", "undecided"], .undecided),
+    ])
+    func `the invented calendars can be out of reach`(rest: [String], access: CalendarAccess) {
+        let options = StartOptions(Self.arguments + rest, permit: "YES", today: Self.today)
+        #expect(options.access == access)
+    }
+
     @MainActor
-    @Test
-    func `an invented start stands on its day`() {
-        let session = Session.invented(on: .wednesday, meter: nil)
+    @Test(arguments: [CalendarAccess.granted, .denied])
+    func `an invented start stands on its day and has its access`(access: CalendarAccess) {
+        let session = Session.invented(on: .wednesday, access: access, meter: nil)
         #expect(session.screen.today == .wednesday)
-        #expect(session.model.moment.access == .granted)
+        #expect(session.model.moment.access == access && session.facts.access == access)
     }
 }

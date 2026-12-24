@@ -40,7 +40,7 @@ struct TappedStepTests {
         #expect(step(screen(.attendance(.year)), on: day) == .visit(week: Weeks.number(of: day)))
     }
 
-    @Test(arguments: [nil, Place.Open.hours(.month), .others(.week)])
+    @Test(arguments: [nil, Place.Open.hours(.week), .hours(.month), .others(.week)])
     func `on hours a tap means a week`(open: Place.Open?) {
         #expect(step(screen(open), on: day) == .visit(week: Weeks.number(of: day)))
     }

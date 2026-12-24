@@ -68,12 +68,6 @@ struct HomePageTests {
         #expect(scenario.home(after: steps + [.rules, .rules]).figures == below)
     }
 
-    @Test
-    func `the strip says what it frames`() {
-        #expect(scenario.home(after: []).figures?.strip.name == "Week")
-        #expect(scenario.home(after: [.tap(.hours(.year))]).figures?.strip.value == "2026")
-    }
-
     @Test(arguments: [(-1, true), (1, false)])
     func `in another week a button leads back to today`(weeks: Int, isAhead: Bool) throws {
         let start = scenario.home(after: [])
@@ -95,7 +89,6 @@ struct HomePageTests {
         scenario.today = Day(now, 10, 2_026)
         let page = try #require(scenario.home(on: screen, at: start).figures)
         #expect(page.week.name.title == title && page.today?.isAhead == isAhead)
-        #expect(page.strip.value == page.week.name.spoken)
     }
 
     @Test

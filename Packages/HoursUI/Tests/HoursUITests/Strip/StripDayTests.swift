@@ -26,12 +26,13 @@ struct StripDayTests {
     }
 
     @Test
-    func `behind the hours of a week the same tap only goes to the week`() {
-        test.session.take(.tap(.hours(.week)))
+    func `behind the hours of a month the same tap only goes to the week`() {
+        test.session.take(.tap(.hours(.month)))
         test.rest()
         hand.tap(test.spot(of: .january(21)))
         test.rest()
-        #expect(test.session.screen.place.open == .hours(.week))
+        #expect(test.session.screen.place.open == .hours(.month))
+        #expect(test.session.screen.place.shownDay == nil)
         #expect(test.days == Day.january(18)...Day.january(24))
     }
 }

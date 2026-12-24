@@ -30,14 +30,13 @@ struct RootView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color.clear.contentShape(.rect).gesture(PullGesture(report: session.drag))
-            StripView(session: session).padding(.top, session.stripTop)
-            PictureView(session: session).allowsHitTesting(false)
+        Group {
+            if session.hasAccess {
+                WeeksView(session: session)
+            } else {
+                AccessView(access: session.facts.access)
+            }
         }
-        .gesture(PinchGesture(report: session.pinch))
-        .overlay(alignment: .top) { AccessView(session: session) }
-        .overlay(alignment: .bottom) { TimeBar(session: session) }
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
         .onChange(of: surroundings, initial: true) { _, new in
             session.adapt(to: new.room, reducesMotion: new.reducesMotion)

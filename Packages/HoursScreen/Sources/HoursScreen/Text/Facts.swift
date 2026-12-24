@@ -10,6 +10,9 @@ public struct Facts: Sendable {
     /// The newest reading, as long as it counts.
     let reading: Slot<Reading>
 
+    /// Whether the app may read the calendars.
+    public var access: CalendarAccess { moment.access }
+
     /// Why figures are absent, or nil when no cause is known.
     var cause: Cause? {
         switch reading {

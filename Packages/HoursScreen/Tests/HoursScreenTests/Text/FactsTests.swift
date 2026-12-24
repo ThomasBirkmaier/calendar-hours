@@ -34,7 +34,7 @@ struct FactsTests {
         let reading = scenario.reading
         scenario.access = .denied
         let facts = Facts(reading, at: scenario.moment)
-        #expect(facts.cause == .accessDenied)
+        #expect(facts.access == .denied && facts.cause == .accessDenied)
         #expect(facts.summary(of: week) == .withheld(.accessDenied))
         #expect(facts.records(of: week.days) == .withheld(.accessDenied))
     }
