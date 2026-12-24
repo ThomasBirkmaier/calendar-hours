@@ -119,13 +119,13 @@ extension Screen {
         touch = nil
     }
 
-    /// Returns whether the weeks run past so fast that nobody can aim at one of them.
+    /// Returns whether the weeks run past or spread so fast that nobody can aim at one of them.
     ///
     /// In a year only the cursor runs, and the weeks stand still unless another year comes.
     private func runs(at moment: Date) -> Bool {
-        let week = motion.speed(of: .week, at: moment)
-        let year = motion.speed(of: .firstWeek, at: moment)
-        return abs(week.mixed(with: year, pose(at: moment).year)) > Design.Touch.restingStrip
+        let part = place.unit == .year ? Pose.Part.firstWeek : .week
+        return abs(motion.speed(of: part, at: moment)) > Design.Touch.restingStrip
+            || abs(motion.speed(of: .zoom, at: moment)) > Design.Touch.restingZoom
     }
 
     /// Holds the strip where it is seen, so that the person reads the week that is there.
