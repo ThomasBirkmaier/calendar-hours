@@ -9,9 +9,9 @@ struct CancelledEventsTests {
     @Test
     func `[SR-d6056e19299d/AK-ds34] a cancelled work event holds no hours`() throws {
         let event = calendars.event("Project work")
-        #expect(try calendars.week(of: [event]).actual == "1.0")
+        #expect(try calendars.week(of: [event]).actual == "1")
         event.cancel()
-        #expect(try calendars.week(of: [event]).actual == "0.0")
+        #expect(try calendars.week(of: [event]).actual == "0")
     }
 
     @Test
@@ -19,7 +19,7 @@ struct CancelledEventsTests {
         let event = calendars.event("Project work")
         event.setValue(EKEventStatus.tentative.rawValue, forKey: #keyPath(EKEvent.status))
         #expect(event.status == .tentative)
-        #expect(try calendars.week(of: [event]).actual == "1.0")
+        #expect(try calendars.week(of: [event]).actual == "1")
     }
 
     @Test
@@ -30,9 +30,9 @@ struct CancelledEventsTests {
             in: calendars.vacation,
             isAllDay: true,
         )
-        #expect(try calendars.week(of: [vacation]).target == "32.0")
+        #expect(try calendars.week(of: [vacation]).target == "32")
         vacation.cancel()
-        #expect(try calendars.week(of: [vacation]).target == "40.0")
+        #expect(try calendars.week(of: [vacation]).target == "40")
     }
 
     @Test
