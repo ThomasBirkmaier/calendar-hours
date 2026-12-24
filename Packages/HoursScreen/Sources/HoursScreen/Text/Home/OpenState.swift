@@ -7,10 +7,18 @@ import HoursCore
 /// open.
 struct OpenState: Hashable {
     /// The state of a widget, in which nothing opens.
-    static let nothing = Self(open: nil, shownDay: nil, showsDays: false, showsRates: false)
+    static let nothing = Self(
+        open: nil,
+        showsList: false,
+        shownDay: nil,
+        showsDays: false,
+        showsRates: false,
+    )
 
     /// What is open, or nil at rest.
     let open: Place.Open?
+    /// Whether the list of all other calendars is on show, also below one of them that is open.
+    let showsList: Bool
     /// The day whose events are on show, or nil.
     let shownDay: Day?
     /// Whether anything of the days of the week is seen.
@@ -27,22 +35,17 @@ struct OpenState: Hashable {
 extension OpenState {
     /// Creates the state of a screen at a moment.
     init(of screen: Screen, at time: Date, _ facts: Facts) {
-        let (goal, seen) = (Pose(at: screen.place), screen.pose(at: time))
-        open = Self.open(at: screen.place, facts)
-        shownDay = screen.place.shownDay
+        var place = screen.place
+        // Another device can give a calendar a role while its events are open here. It is no other
+        // calendar any more then, so what lies behind it is on show.
+        if case .other(let calendar, _) = place.open, facts.hasRole(calendar) {
+            place.closeCalendar()
+        }
+        let (goal, seen) = (Pose(at: place), screen.pose(at: time))
+        open = place.open
+        showsList = place.showsList
+        shownDay = place.shownDay
         showsDays = max(goal.opening, seen.opening) > 0
         showsRates = max(goal.share, seen.share) > 0
-    }
-
-    /// Returns what is open at a place.
-    ///
-    /// Another device can give a calendar a role while its events are open here. It is no other
-    /// calendar any more then, so what lies behind it is on show.
-    private static func open(at place: Place, _ facts: Facts) -> Place.Open? {
-        if case .other(let calendar, _) = place.open, facts.hasRole(calendar) {
-            place.open?.behind
-        } else {
-            place.open
-        }
     }
 }

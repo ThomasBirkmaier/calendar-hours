@@ -92,16 +92,16 @@ public struct Screen: Hashable, Sendable {
     /// Goes where a step leads from what lies below the rules, or from the rules back to it.
     private mutating func go(_ step: Step, at moment: Date) {
         switch step {
-        case .tap(let target): place.tap(target)
+        case .tap(let target): place.tap(target, today: today)
         case .visit(let week): read(day(in: week, at: moment))
         case .day(let day):
-            let isShown = place.shownDay == day
+            let closes = place.shownDay == day
             read(self.day(in: Weeks.number(of: day), at: moment))
-            place.shownDay = isShown ? nil : day
+            if closes { place.hideDay() } else { place.show(day) }
         case .hours(let day): place.openHours(of: day)
         case .move(let count): place.move(by: count, today: today)
         case .today: place.goToToday(today)
-        case .back, .rules: place.goBack()
+        case .back, .rules: place.goBack(today: today)
         }
     }
 
@@ -184,7 +184,7 @@ extension Screen {
     mutating func read(_ day: Day) {
         guard day != place.day else { return }
         place.day = day
-        place.shownDay = nil
+        place.hideDay()
     }
 
     /// Returns the day that stands for a week.

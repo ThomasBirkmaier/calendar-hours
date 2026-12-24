@@ -90,7 +90,9 @@ extension Screen {
         switch grip.axis {
         case .down:
             let isOpen = place.open != nil
-            if opens(after: grip, speed, at: moment) != isOpen { place.tap(.hours(.week)) }
+            if opens(after: grip, speed, at: moment) != isOpen {
+                place.tap(.hours(.week), today: today)
+            }
             let push = speed / room.way
             hand(grip.part, over: push, atMost: Design.Touch.fastestPull, at: moment)
         case .across:

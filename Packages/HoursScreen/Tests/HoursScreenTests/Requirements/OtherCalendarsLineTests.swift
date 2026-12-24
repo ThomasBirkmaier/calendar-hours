@@ -71,8 +71,10 @@ struct OtherCalendarsLineTests {
     }
 
     @Test
-    func `[SR-a12787a3bdfc/AK-x5mk] an open calendar that does not fit stands first`() {
-        let line = line(of: 2, after: .tap(.others(.week)), week("Errands"))
+    func `[SR-a12787a3bdfc/AK-x5mk] an open calendar that does not fit stands first`() throws {
+        let steps = [.tap(.others(.week)), week("Errands")]
+        let closing = try #require(scenario.home(after: steps).figures?.others?.closing?.step)
+        let line = line(of: 2, after: steps[0], steps[1], closing)
         #expect(line?.figures.map(\.name) == ["Errands", "Garden"])
         #expect(line?.figures.first?.step == week("Errands") && line?.rest?.text == "+3")
         #expect(self.line(of: 1, after: week("Errands"))?.figures.map(\.name) == ["Errands"])

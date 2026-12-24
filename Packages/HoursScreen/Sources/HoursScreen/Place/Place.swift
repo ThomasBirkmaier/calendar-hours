@@ -4,9 +4,7 @@ public import HoursCore
 ///
 /// There is nothing else to navigate.
 public struct Place: Hashable, Sendable {
-    /// What is open.
-    ///
-    /// It is one value, so two things can never be open at once.
+    /// What can be tapped so that it opens, and what is on show then.
     public enum Open: Hashable, Sendable {
         /// What the actual hours and the target hours are made of: the days of a week, the weeks of
         /// a month or the months of a year.
@@ -35,20 +33,43 @@ public struct Place: Hashable, Sendable {
         case goal
     }
 
+    /// What lies above the figures and hides what is open there.
+    private enum Cover: Hashable {
+        case settings(Question?)
+        /// The events of a day.
+        case day(Day)
+    }
+
     /// The day that says which week, which month and which year the person reads or goes to.
     ///
     /// As long as the strip frames weeks, it is today in the week of today and the Thursday of any
     /// other one, also when the person has chosen another day.
     public internal(set) var day: Day
-    /// What is open, or nil at rest.
-    public internal(set) var open: Open?
-    /// The day whose events are on show, above what is open, or nil.
-    public internal(set) var shownDay: Day?
     /// Whether the rules by which the app counts are on show, above everything else.
     public internal(set) var showsRules = false
 
+    /// What is open behind the figures, also while something lies above it, or nil at rest.
+    private var opened: Opened?
+    private var cover: Cover?
+
+    /// What is open, or nil at rest.
+    ///
+    /// The settings lie above what was open before them, and that is open again after them.
+    public var open: Open? {
+        if case .settings(let question) = cover { .settings(question) } else { opened?.onShow }
+    }
+
+    /// Whether the list of all other calendars is on show, also below one of them that is open.
+    public var showsList: Bool { !isInSettings && opened?.showsList == true }
+
+    /// The day whose events are on show, above what is open, or nil.
+    public var shownDay: Day? { if case .day(let day) = cover { day } else { nil } }
+
     /// The length of the period that the strip frames and that a step in time moves by.
     public var unit: Period.Unit { open?.unit ?? .week }
+
+    /// Whether the settings are open, with a question or without one.
+    var isInSettings: Bool { if case .settings = cover { true } else { false } }
 
     /// Creates the place in the week of today with nothing open.
     init(today: Day) {
@@ -64,47 +85,81 @@ public struct Place: Hashable, Sendable {
 extension Place {
     /// Opens something, or closes it when it is open.
     ///
-    /// The settings also close when one of their questions is open.
-    mutating func tap(_ target: Open) {
-        shownDay = nil
-        let closesSettings = target == .settings(nil) && open?.isSettings == true
-        open = closesSettings || open == target ? target.behind : target
+    /// The settings also close when one of their questions is open. The list of all other calendars
+    /// and one of them do not close one another.
+    mutating func tap(_ target: Open, today: Day) {
+        hideDay()
+        if isInSettings, !target.isSettings {
+            // No figure below the settings is marked as open, so what is tapped there opens.
+            closeSettings(today)
+            opened = nil
+        }
+        switch target {
+        case .settings(nil) where isInSettings: closeSettings(today)
+        case .settings(let question):
+            cover = .settings(cover == .settings(question) ? nil : question)
+        case .hours(let unit): toggle(.hours(unit))
+        case .attendance(let unit): toggle(.attendance(unit))
+        case .remaining: toggle(.remaining)
+        case .others(let unit):
+            opened = .others(opened?.calendar, showsList: !showsList, in: unit)
+        case .other(let calendar, _):
+            let next = opened?.calendar == calendar ? nil : calendar
+            opened = .others(next, showsList: showsList, in: target.unit)
+        }
     }
 
     /// Goes to the day of today and keeps open what is open.
     mutating func goToToday(_ today: Day) {
-        shownDay = nil
+        hideDay()
         day = today
     }
 
     /// Opens the hours of the week that holds a day.
     mutating func openHours(of day: Day) {
         self.day = day
-        open = .hours(.week)
-        shownDay = nil
+        (cover, opened) = (nil, .hours(.week))
+    }
+
+    /// Shows the events of a day.
+    mutating func show(_ day: Day) {
+        cover = .day(day)
+    }
+
+    /// Hides the events of a day.
+    mutating func hideDay() {
+        if shownDay != nil { cover = nil }
     }
 
     /// Goes back one step.
     ///
-    /// It leads from the rules to what lies below them, from a day to what is open, from one
-    /// calendar to the list of all, and at last to rest.
-    mutating func goBack() {
+    /// It leads from the rules to what lies below them, from a day to what is open, from the
+    /// settings to what was open before them, from one calendar to the list of all when that is
+    /// open, and at last to rest.
+    mutating func goBack(today: Day) {
         if showsRules {
             showsRules = false
         } else if shownDay != nil {
-            shownDay = nil
-        } else if case .other(_, let unit) = open {
-            open = .others(unit)
+            hideDay()
+        } else if cover == .settings(nil) {
+            closeSettings(today)
+        } else if isInSettings {
+            cover = .settings(nil)
         } else {
-            open = open?.behind
+            opened = opened?.behind
         }
+    }
+
+    /// Closes the other calendar whose events are open.
+    mutating func closeCalendar() {
+        opened = opened?.behind
     }
 
     /// Moves by a number of the weeks, months or years that the strip frames.
     ///
     /// It leads to the week of today or to the first week of another month or year.
     mutating func move(by count: Int, today: Day) {
-        shownDay = nil
+        hideDay()
         day = Weeks.entry(to: period(unit).advanced(by: count), today: today)
     }
 
@@ -112,16 +167,19 @@ extension Place {
     ///
     /// The settings always stand above a year.
     mutating func frame(_ unit: Period.Unit) {
-        guard unit != self.unit else { return }
-        shownDay = nil
-        open =
-            switch open {
-            case .hours, nil: Open.framing(unit)
-            case .attendance, .remaining: .attendance(unit)
-            case .others: .others(unit)
-            case .other(let calendar, _): .other(calendar, unit)
-            case .settings: open
-            }
+        guard unit != self.unit, !isInSettings else { return }
+        hideDay()
+        opened = opened == nil ? .framing(unit) : opened?.framing(unit)
+    }
+
+    private mutating func toggle(_ target: Opened) {
+        opened = opened == target ? nil : target
+    }
+
+    /// Closes the settings and goes to the present week, where every change can be read.
+    private mutating func closeSettings(_ today: Day) {
+        cover = nil
+        day = today
     }
 }
 
@@ -136,21 +194,5 @@ extension Place.Open {
         case .remaining: .month
         case .settings: .year
         }
-    }
-
-    /// What stays open when this closes, so that the strip still frames the same month or year and
-    /// a question leaves the settings open.
-    var behind: Self? {
-        switch self {
-        case .settings(.some): .settings(nil)
-        case .others(let unit), .other(_, let unit): .framing(unit)
-        default: nil
-        }
-    }
-
-    /// Returns what is open when the strip frames periods of a length and nothing more is asked
-    /// for: nothing for weeks, otherwise the hours.
-    static func framing(_ unit: Period.Unit) -> Self? {
-        unit == .week ? nil : .hours(unit)
     }
 }
