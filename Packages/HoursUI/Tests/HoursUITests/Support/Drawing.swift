@@ -4,7 +4,7 @@ import SwiftUI
 
 @testable import HoursUI
 
-/// Marks that were painted on white, and what can be seen of them.
+/// Something that was painted on white, and what can be seen of it.
 @MainActor
 struct Drawing {
     private static let side = 100
@@ -13,9 +13,14 @@ struct Drawing {
 
     /// Paints marks on an area of 100 by 100 points in the colours for a light background.
     init(_ marks: [Mark]) {
-        let canvas = Canvas { context, _ in
-            MarkPainter(palette: TonePalette(.light)).paint(marks, in: context)
+        self.init { context in
+            MarkPainter(palette: TonePalette(.light), bend: nil).paint(marks, in: context)
         }
+    }
+
+    /// Paints on an area of 100 by 100 points.
+    init(_ draw: @escaping (GraphicsContext) -> Void) {
+        let canvas = Canvas { context, _ in draw(context) }
         let view = canvas.frame(width: Double(Self.side), height: Double(Self.side))
         var bytes = [UInt8](repeating: 255, count: Self.side * Self.side)
         ImageRenderer(content: view.background(.white))

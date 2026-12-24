@@ -11,14 +11,23 @@ struct PictureView: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: nil, paused: !session.isMoving)) { frame in
             let moment = session.moment(ofFrame: frame.date)
-            let marks = session.picture.marks(on: session.screen.scale(at: moment))
+            let scale = session.screen.scale(at: moment)
+            let pose = session.screen.pose(at: moment)
+            let marks = session.picture.marks(on: scale)
+            let strip = session.screen.room.strip(pose)
             Canvas { context, _ in
-                let painter = MarkPainter(palette: TonePalette(scheme))
+                let painter = MarkPainter(palette: TonePalette(scheme), bend: nil)
                 if let meter = session.meter {
                     meter.measure { painter.paint(marks, in: context) }
                 } else {
                     painter.paint(marks, in: context)
                 }
+            }
+            .overlay(alignment: .topLeading) {
+                RunnerView(
+                    runner: Runner(at: scale.cursor, on: strip, zoom: pose.zoom),
+                    marks: marks,
+                )
             }
             .overlay(alignment: .topLeading) { NamesView(session: session, moment: moment) }
         }

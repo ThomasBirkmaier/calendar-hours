@@ -24,15 +24,16 @@ struct BlockPainter {
     ///
     /// An outline lies inside of the block, so both kinds have the same size. A block that is too
     /// small for an outline is filled, as nothing of its inside could be seen.
-    func paint(_ color: Color, in context: GraphicsContext) {
+    func paint(_ color: Color, in context: GraphicsContext, through bend: RunnerBend?) {
         guard box.width > 0, box.height > 0 else { return }
         let shape = RoundedRectangle(cornerRadius: radius)
         let width = Self.inset + Self.inset
         if isFilled || min(box.width, box.height) <= width + width {
-            context.fill(shape.path(in: CGRect(box)), with: .color(color))
+            let body = shape.path(in: CGRect(box))
+            context.fill(bend?.outline(of: body) ?? body, with: .color(color))
         } else {
             let line = shape.inset(by: Self.inset).path(in: CGRect(box))
-            context.stroke(line, with: .color(color), lineWidth: width)
+            context.stroke(bend?.outline(of: line) ?? line, with: .color(color), lineWidth: width)
         }
     }
 }
