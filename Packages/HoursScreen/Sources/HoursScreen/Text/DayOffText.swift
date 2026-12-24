@@ -9,9 +9,7 @@ public struct DayOffText: Hashable, Sendable {
     public let kind: String?
 
     /// What VoiceOver speaks behind a date.
-    var spoken: String {
-        kind.map { Wording.DaysOff.spoken($0, title) } ?? title
-    }
+    var spoken: String { Wording.joined([kind, title]) }
 
     /// Creates the text for a reason.
     ///

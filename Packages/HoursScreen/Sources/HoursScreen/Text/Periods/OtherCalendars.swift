@@ -19,7 +19,7 @@ extension OtherCalendars {
     /// stands in their place.
     init?(_ periods: ShownPeriods, open: Place.Open?, _ facts: Facts, _ formats: Formats) {
         guard let unit = Self.unit(beside: open), let evaluation = facts.evaluation.content,
-            let calendars = facts.reading.content?.snapshot.calendars
+            let calendars = facts.snapshot.content?.calendars
         else { return nil }
         let period = periods[unit]
         let periodName = PeriodName(period, today: facts.moment.today, format: formats.dates)

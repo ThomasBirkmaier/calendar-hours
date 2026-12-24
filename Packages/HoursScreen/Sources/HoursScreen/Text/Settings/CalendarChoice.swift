@@ -27,8 +27,6 @@ public struct CalendarChoice: Hashable, Sendable {
     /// The view adds whether the calendar is chosen.
     public var spoken: String {
         let suggested = state == .suggested ? Wording.Calendars.suggested : nil
-        return [title, account, suggested, evidence?.spoken]
-            .compactMap(\.self)
-            .joined(separator: ", ")
+        return Wording.joined([title, account, suggested, evidence?.spoken])
     }
 }

@@ -30,7 +30,7 @@ extension ShareFigure {
     init(_ share: Self, with remaining: RemainingDays?) {
         percent = share.percent
         part = share.part
-        spoken = [share.spoken, remaining?.statement].compactMap(\.self).joined(separator: ", ")
+        spoken = Wording.joined([share.spoken, remaining?.statement])
         step = share.step
     }
 }

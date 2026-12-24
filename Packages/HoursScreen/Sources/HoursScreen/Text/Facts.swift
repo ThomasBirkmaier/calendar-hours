@@ -19,6 +19,11 @@ public struct Facts: Sendable {
         }
     }
 
+    /// The calendars of the device and their events.
+    ///
+    /// They are known whatever a missing calendar leaves open.
+    var snapshot: Slot<Snapshot> { reading.map(\.snapshot) }
+
     /// The evaluation of the reading, for what is neither a sum nor a day.
     ///
     /// It says nothing about a period that has not been read or that a cause leaves open, but not

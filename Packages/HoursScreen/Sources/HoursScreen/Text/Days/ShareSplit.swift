@@ -18,7 +18,7 @@ public struct ShareSplit: Hashable, Sendable {
         shortText = kinds.map { Self.text($0, onSite: Wording.Days.shortOnSite, formats) }
         let name = PeriodName(period, today: facts.moment.today, format: formats.dates)
         let statement = text.spoken(\.self, nothing: nil)
-        spoken = Wording.sentence(name.spoken, [statement].compactMap(\.self))
+        spoken = Wording.sentence(name.spoken, [statement])
     }
 
     /// Returns how many days there are of each kind, without the kinds that have none.
@@ -36,6 +36,6 @@ public struct ShareSplit: Hashable, Sendable {
             let count = kinds.count { $0 == kind }
             return count == 0 ? nil : Wording.Days.count(formats.dates.number(count), name)
         }
-        return Wording.Days.split(counts)
+        return Wording.joined(counts)
     }
 }

@@ -5,3 +5,10 @@ public struct SpokenText: Hashable, Sendable {
     /// The sentence, which is clear without anything around it.
     public let spoken: String
 }
+
+extension SpokenText {
+    /// Creates a text that is spoken as it is shown.
+    init(_ words: String) {
+        self.init(text: words, spoken: words)
+    }
+}

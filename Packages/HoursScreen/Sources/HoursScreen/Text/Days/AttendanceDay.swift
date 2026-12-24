@@ -31,7 +31,7 @@ public struct AttendanceDay: Hashable, Sendable {
         dayOff = dayKind == .off ? day.dayOff : nil
         spoken = Wording.sentence(
             formats.dates.spokenWithWeekday(record.day),
-            [kind.lowercased(), dayOff?.spoken].compactMap(\.self),
+            [kind.lowercased(), dayOff?.spoken],
         )
         step = Step(to: record.day, behindRateOf: unit)
     }

@@ -5,9 +5,6 @@ import HoursCore
 /// A changed setting is on show at once, while the reading that follows it still takes its time. So
 /// these are made from the settings themselves and not taken from the reading.
 extension Facts {
-    /// The calendars of the device and their events.
-    var snapshot: Slot<Snapshot> { reading.map(\.snapshot) }
-
     /// Returns the calendars of the device that have a role in some settings.
     private func assignment(by settings: SettingsDocument) -> Slot<CalendarAssignment> {
         snapshot.map { CalendarAssignment(settings, calendars: $0.calendars) }

@@ -28,8 +28,8 @@ extension OtherCalendarFigure {
             nothing: Wording.OtherCalendars.spokenNoHours,
         )
         spoken = Wording.sentence(
-            Wording.OtherCalendars.spoken(name, in: periodName.spoken),
-            [statement].compactMap(\.self),
+            Wording.joined([name, periodName.spoken]),
+            [statement],
         )
         step = .tap(.other(calendar.id, period.unit))
     }

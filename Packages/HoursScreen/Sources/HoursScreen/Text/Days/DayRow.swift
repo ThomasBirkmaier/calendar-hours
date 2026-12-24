@@ -41,10 +41,11 @@ public struct DayRow: Hashable, Sendable {
             isEmpty ? nil : formats.spoken(hours: worked), kind?.lowercased(), dayOff?.spoken,
             noEvents?.lowercased(),
         ]
-        let events = EventText.all(on: record, facts.moment.clock, formats).map(\.spoken)
+        let events: [String?] = EventText.all(on: record, facts.moment.clock, formats)
+            .map(\.spoken)
         spoken = Wording.sentence(
             formats.dates.spokenWithWeekday(record.day),
-            statements.compactMap(\.self) + events,
+            statements + events,
         )
         step = .day(record.day)
     }

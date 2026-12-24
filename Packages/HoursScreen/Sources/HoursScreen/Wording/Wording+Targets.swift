@@ -13,7 +13,6 @@ extension Wording {
 
         /// Returns hours with a narrow space that keeps their unit beside them.
         static func hours(_ number: String) -> String { "\(number)\u{202F}\(Hours.unit)" }
-        static func month(_ name: String, _ year: String) -> String { "\(name) \(year)" }
         static func remove(_ month: String) -> String { "Remove the target from \(month)" }
         static func spokenTarget(_ hours: String, _ month: String) -> String {
             "\(hours) a week from \(month)"

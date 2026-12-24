@@ -1,7 +1,7 @@
 extension Wording {
     /// The choice of titles for commutes, sick days and holidays.
     enum Titles {
-        /// Stands for events that the calendar holds without a title.
+        /// Stands for an event that the calendar holds without a title.
         static let noTitle = "No title"
         static let once = "once"
         /// Tells that a title is selected although no event has it any more.
@@ -20,9 +20,5 @@ extension Wording {
         static func times(_ number: String) -> String { "\(number) times" }
         static func from(_ count: String, _ start: String) -> String { "\(count), from \(start)" }
         static func daysThisYear(_ number: String) -> String { "\(number) days this year" }
-        static func day(_ weekday: String, _ date: String) -> String { "\(weekday) \(date)" }
-        static func spokenDay(_ weekday: String, _ date: String) -> String {
-            "\(weekday), \(date)"
-        }
     }
 }

@@ -11,6 +11,6 @@ extension Wording {
             calendars == 1 ? "Calendar missing" : "Calendars missing"
         }
         /// Returns the time of a reading, behind its day when it was another one.
-        static func asOf(_ time: [String]) -> String { "As of \(time.joined(separator: ", "))" }
+        static func asOf(_ time: [String]) -> String { "As of \(joined(time))" }
     }
 }

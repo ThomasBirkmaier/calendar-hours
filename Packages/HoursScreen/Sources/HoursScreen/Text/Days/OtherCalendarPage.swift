@@ -14,9 +14,9 @@ public struct OtherCalendarPage: Hashable, Sendable {
         // Only a period that has been read has a summary.
         let evaluation = facts.summary(of: period).flatMap { _ in facts.evaluation }
         let events = evaluation.map { $0.events(of: calendar, in: period) }
-        name = facts.reading.flatMap { reading in
-            let device = reading.snapshot.calendars.first { $0.id == calendar }
-            return Slot(device?.description.title, withheldBy: reading.cause)
+        name = facts.snapshot.flatMap { snapshot in
+            let device = snapshot.calendars.first { $0.id == calendar }
+            return Slot(device?.description.title, withheldBy: nil)
         }
         days = events.map { CalendarDay.all(of: $0, in: period, facts.moment.clock, formats) }
         noEvents = events.content?.isEmpty == true ? Wording.Days.noEvents : nil

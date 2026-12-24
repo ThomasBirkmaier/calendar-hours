@@ -15,6 +15,9 @@ extension Wording {
         private static let shortLength = 3
 
         static func week(_ number: String) -> String { "Week \(number)" }
+        /// Returns a date behind its weekday, such as “Mon 12 Oct”.
+        static func date(_ weekday: String, _ date: String) -> String { "\(weekday) \(date)" }
+        static func month(_ name: String, _ year: String) -> String { "\(name) \(year)" }
         /// Returns the first three letters of a month or a weekday, such as “Oct” or “Mon”.
         static func short(_ name: String) -> String { String(name.prefix(shortLength)) }
         static func range(_ first: String, _ last: String) -> String { "\(first) – \(last)" }
@@ -34,4 +37,6 @@ extension Month {
 extension Weekday {
     /// The name, such as “Monday”.
     var name: String { Wording.Dates.weekdays[rawValue] }
+    /// The name in three letters, such as “Mon”.
+    var shortName: String { Wording.Dates.short(name) }
 }

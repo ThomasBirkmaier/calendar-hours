@@ -29,7 +29,7 @@ extension HoursFigure {
     init(_ hours: Self, with mark: UpToToday?) {
         actual = hours.actual
         target = hours.target
-        spoken = [hours.spoken, mark?.statement].compactMap(\.self).joined(separator: ", ")
+        spoken = Wording.joined([hours.spoken, mark?.statement])
         step = hours.step
     }
 }

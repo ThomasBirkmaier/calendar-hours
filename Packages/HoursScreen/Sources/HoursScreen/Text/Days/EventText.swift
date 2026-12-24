@@ -3,7 +3,7 @@ import HoursCore
 
 /// An event with its times, such as “Project work, 8:00 – 12:00”.
 public struct EventText: Hashable, Sendable {
-    /// The title as the calendar holds it.
+    /// The title as the calendar holds it, or what stands for an event without one.
     public let title: String
     /// The start and the end, such as “8:00 – 12:00” or “Mon 22:00 – 2:00”.
     public let times: String
@@ -19,8 +19,7 @@ public struct EventText: Hashable, Sendable {
         let isLong = first.distance(to: last) >= Weekday.allCases.count
         let start = Self.time(event.time.start, on: day, clock, formats, isLong: isLong)
         let end = Self.time(event.time.end, on: day, clock, formats, isLong: isLong)
-        let isUntitled = event.title.text.allSatisfy(\.isWhitespace)
-        title = isUntitled ? Wording.Days.noTitle : event.title.text
+        title = event.title.name
         times = Wording.Dates.range(start.text, end.text)
         let saysKind = title.caseInsensitiveCompare(Wording.Days.commute) == .orderedSame
         kind = event.isCommute && !saysKind ? Wording.Days.commute : nil
@@ -45,7 +44,7 @@ public struct EventText: Hashable, Sendable {
     ) -> SpokenText {
         let time = formats.times.time(moment, clock: clock)
         guard !clock.interval(of: day).contains(moment) else {
-            return SpokenText(text: time, spoken: time)
+            return SpokenText(time)
         }
         let other = clock.day(of: moment)
         let name = isLong ? formats.dates.date(other) : other.weekday.shortName

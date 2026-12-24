@@ -11,13 +11,12 @@ extension WidgetPage {
         let time = formats.times.time(snapshot.time, clock: moment.clock)
         let words = Wording.Widgets.asOf
         if day == moment.today {
-            return SpokenText(text: words([time]), spoken: words([time]))
+            return SpokenText(words([time]))
         }
         if Period(.week, containing: day).days.contains(moment.today) {
-            let name = day.weekday.name
             return SpokenText(
-                text: words([Wording.Dates.short(name), time]),
-                spoken: words([name, time]),
+                text: words([day.weekday.shortName, time]),
+                spoken: words([day.weekday.name, time]),
             )
         }
         return SpokenText(

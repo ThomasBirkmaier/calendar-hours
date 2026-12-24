@@ -19,7 +19,7 @@ public struct ShareFigure: Hashable, Sendable {
         percent = number.map(Wording.Share.percent)
         part = summary.content?.attendance.map(Self.part) ?? 0
         let statement = number.spoken(Wording.Share.spoken, nothing: Wording.Share.spokenNothing)
-        spoken = Wording.sentence(name.spoken, [statement].compactMap(\.self))
+        spoken = Wording.sentence(name.spoken, [statement])
         step = .tap(.attendance(period.unit))
     }
 

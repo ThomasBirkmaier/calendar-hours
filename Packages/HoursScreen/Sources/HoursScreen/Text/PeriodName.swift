@@ -25,7 +25,7 @@ public struct PeriodName: Hashable, Sendable {
                 ? Wording.Dates.thisWeek
                 : Wording.Dates.week(format.number(Self.number(of: period)))
             dates = format.dates(period.days)
-            spoken = "\(title), \(format.spoken(period.days))"
+            spoken = Wording.joined([title, format.spoken(period.days)])
         case .month:
             title = first.month.name
             dates = nil

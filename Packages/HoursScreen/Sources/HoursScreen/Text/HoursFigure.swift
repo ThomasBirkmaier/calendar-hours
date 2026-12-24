@@ -29,7 +29,7 @@ public struct HoursFigure: Hashable, Sendable {
             actual.spoken({ Wording.Hours.spokenActual(formats.spoken(hours: $0)) }, nothing: nil),
             target.content.map { Wording.Hours.spokenTarget(formats.spoken(hours: $0)) },
         ]
-        spoken = Wording.sentence(name.spoken, statements.compactMap(\.self))
+        spoken = Wording.sentence(name.spoken, statements)
         step = .tap(.hours(period.unit))
     }
 }

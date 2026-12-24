@@ -16,8 +16,6 @@ extension Wording {
         static let noFigure = "–"
         static let noWork = "No work, no commute"
         static let noEvents = "No events"
-        /// Stands for an event that the calendar holds without a title.
-        static let noTitle = "No title"
         /// Stands for a period without a recorded day.
         static let noDays = "No days yet"
 
@@ -25,12 +23,7 @@ extension Wording {
         static func count(_ number: String, _ kind: String) -> String {
             "\(number) \(kind.lowercased())"
         }
-        static func split(_ parts: [String]) -> String { parts.joined(separator: ", ") }
 
-        static func date(_ weekday: String, _ date: String) -> String { "\(weekday) \(date)" }
-        static func spokenDate(_ weekday: String, _ date: String) -> String {
-            "\(weekday), \(date)"
-        }
         /// Returns a time on another day than the one that is on show, such as “Mon 22:00”.
         static func time(_ time: String, on day: String) -> String { "\(day) \(time)" }
         static func spokenEvent(_ title: String, _ start: String, _ end: String) -> String {
@@ -38,11 +31,6 @@ extension Wording {
         }
         static func spokenCommute(_ event: String) -> String { "\(event) as a commute" }
     }
-}
-
-extension Weekday {
-    /// The name in three letters, such as “Mon”.
-    var shortName: String { Wording.Dates.short(name) }
 }
 
 extension WeekColumn.Kind {
@@ -54,6 +42,17 @@ extension WeekColumn.Kind {
         case .off: Wording.Days.off
         case .open: Wording.Days.open
         case .notRecorded: Wording.Days.notRecorded
+        }
+    }
+}
+
+extension DayOff.Reason {
+    /// The name, such as “Holiday”.
+    var name: String {
+        switch self {
+        case .holiday: "Holiday"
+        case .sickness: "Sick"
+        case .vacation: "Vacation"
         }
     }
 }

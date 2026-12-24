@@ -12,14 +12,8 @@ extension TitleEvidence {
         case .holidays:
             if let day = days.first, days.count == 1 {
                 SpokenText(
-                    text: Wording.Titles.day(
-                        Wording.Dates.short(day.weekday.name),
-                        formats.dates.date(day),
-                    ),
-                    spoken: Wording.Titles.spokenDay(
-                        day.weekday.name,
-                        formats.dates.spoken(day),
-                    ),
+                    text: formats.dates.dateWithWeekday(day),
+                    spoken: formats.dates.spokenWithWeekday(day),
                 )
             } else {
                 SpokenText(count(days.count, formats))

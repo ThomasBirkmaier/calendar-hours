@@ -5,8 +5,15 @@
 enum Wording {
     /// Returns a sentence for VoiceOver, such as “October: actual 152.8 hours, target 151.2 hours”,
     /// or only its subject when there is nothing to say about it.
-    static func sentence(_ subject: String, _ statements: [String]) -> String {
-        statements.isEmpty ? subject : "\(subject): \(statements.joined(separator: ", "))"
+    static func sentence(_ subject: String, _ statements: [String?]) -> String {
+        let said = joined(statements)
+        return said.isEmpty ? subject : "\(subject): \(said)"
+    }
+
+    /// Returns words one after the other, such as “3 on site, 2 home”, without those that are
+    /// absent.
+    static func joined(_ words: [String?]) -> String {
+        words.compactMap(\.self).joined(separator: ", ")
     }
 
     /// Returns names as a list, such as “Office”, “Office and Vacation” or
