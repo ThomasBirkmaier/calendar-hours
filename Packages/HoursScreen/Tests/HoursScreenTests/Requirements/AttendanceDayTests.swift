@@ -85,9 +85,11 @@ struct AttendanceDayTests {
     mutating func `[SR-6344ecbbbdb3/AK-n398] an all-day event at work makes no recorded day`()
         throws
     {
+        _ = fill(scenario.today.month, onSite: 5, off: 0, home: 0)
         let monday = Day(18, 1, 2_027)
         scenario.addAllDay("Trade fair", on: monday...monday, in: Scenario.work)
         scenario.setGoal(60)
+        #expect(scenario.row(.month).onSite?.remaining?.text == "3 more days")
         let day = try #require(
             scenario.attendance(of: .remaining).first { $0.name == "Mon 18 Jan" }
         )

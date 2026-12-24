@@ -53,7 +53,7 @@ public struct HomeFigures: Hashable, Sendable {
         others = OtherCalendars(beside: state.open, at: day, facts, formats)
         opened = OpenedPage(state.open, at: day, settings, facts, formats)
         shownDay = state.shownDay.map { DayPage(of: $0, facts, formats) }
-        shownRules = screen.place.showsRules ? RulesPage() : nil
+        shownRules = screen.place.showsRules ? RulesPage(facts) : nil
         today =
             state.isInSettings
             ? nil : WayToToday(from: Period(.week, containing: day), today: facts.moment.today)

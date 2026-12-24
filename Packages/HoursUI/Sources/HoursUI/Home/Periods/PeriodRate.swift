@@ -11,8 +11,8 @@ struct PeriodRate: View {
     /// Half of the width of the chevron.
     private static let half = 4.6
 
-    /// What the row says.
-    let row: PeriodRow
+    /// The days on site.
+    let onSite: OnSiteFigures
     /// The upper edge of the row.
     let top: Double
     /// Where everything stands.
@@ -25,18 +25,18 @@ struct PeriodRate: View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             split
             Spacer(minLength: HomeDesign.Row.split)
-            if let rate = row.rate.percent.text {
+            if let rate = onSite.rate.percent.text {
                 FigureText(text: rate)
                     .lettering(
                         HomeDesign.Size.row,
                         .semibold,
-                        row.rate.percent.content == nil ? .soft : .ink,
+                        onSite.rate.percent.content == nil ? .soft : .ink,
                     )
                     .fixedSize()
             }
         }
         .stands(place(top + heights.rowText))
-        if let remaining = row.remaining {
+        if let remaining = onSite.remaining {
             Text(verbatim: remaining.text)
                 .lettering(HomeDesign.Size.note, .regular, .soft)
                 .opacity(measures.narrowing.rest(of: HomeDesign.Row.remainingGo))
@@ -46,13 +46,13 @@ struct PeriodRate: View {
 
     @ViewBuilder
     private var split: some View {
-        if let days = row.split {
+        if let days = onSite.split {
             let isWide = measures.width >= HomeDesign.Row.wide
             HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Self.half) {
                 Text(verbatim: (isWide ? days.text : days.shortText).text ?? "")
                     .lettering(HomeDesign.Size.small, .regular, .soft)
                     .minimumScaleFactor(HomeDesign.Row.leastSplit)
-                if row.rate.isOpen {
+                if onSite.rate.isOpen {
                     Chevron(isOpen: true, rise: Self.rise * measures.text)
                 }
             }

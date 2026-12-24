@@ -6,7 +6,8 @@ extension Wording {
         /// Stands for “On site” in a narrow row.
         static let shortOnSite = "Site"
         static let commute = "Commute"
-        static let noWork = "No work, no commute"
+        static let noWork = "No work"
+        static let noWorkAndNoCommute = "No work, no commute"
         static let noEvents = "No events"
         static let noDaysYet = "No days yet"
         static let noRecordedDays = "No recorded days"

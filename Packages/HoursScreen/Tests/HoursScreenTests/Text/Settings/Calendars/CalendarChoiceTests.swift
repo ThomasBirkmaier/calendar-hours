@@ -118,7 +118,8 @@ struct CalendarChoiceTests {
             in: InventedStore(access: .granted, calendars: calendars, events: []),
         )
         let settings = SettingsDocument()
-        let facts = Facts(Reading(snapshot, settings: settings), at: scenario.moment)
+        let reading = Reading(snapshot, settings: settings)
+        let facts = Facts(reading, by: settings, at: scenario.moment)
         let choices = CalendarsPage(for: .work, settings, facts, .british).choices.content
         #expect(choices?.map(\.account) == ["Cloud", "Mail", nil])
         #expect(choices?.map(\.spoken) == ["Private, Cloud", "Private, Mail", "Projects"])
@@ -134,7 +135,7 @@ struct CalendarChoiceTests {
 
     @Test
     mutating func `nothing is offered before the calendars are known`() {
-        let waiting = Facts(nil, at: scenario.moment)
+        let waiting = scenario.unread
         let page = CalendarsPage(for: .work, scenario.settings, waiting, .british)
         #expect(page.choices == .waiting && page.note == nil)
         scenario.access = .denied

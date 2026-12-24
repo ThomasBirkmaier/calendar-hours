@@ -7,7 +7,7 @@ extension DayRecord {
             actual: index.actual(on: day),
             target: Self.target(on: day, isOff: dayOff != nil, rules: rules),
             dayOff: dayOff,
-            attendance: rules.known == .everything ? index.attendance(on: day) : nil,
+            attendance: rules.countsAttendance ? index.attendance(on: day) : nil,
             events: index.events(on: day),
         )
     }

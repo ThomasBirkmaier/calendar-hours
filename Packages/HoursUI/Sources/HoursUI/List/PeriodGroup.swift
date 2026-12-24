@@ -37,15 +37,12 @@ struct PeriodGroup: View {
         if row.hours.isOpen { PartRows(parts: parts, take: take) }
         RateLines(
             title: rateTitle,
-            rate: row.rate,
-            split: row.split,
-            goal: row.goal,
-            remaining: row.remaining,
+            onSite: row.onSite,
             style: .title3,
             weight: .semibold,
             take: take,
         )
-        if row.rate.isOpen || row.remaining?.isOpen == true {
+        if row.onSite?.rate.isOpen == true || row.onSite?.remaining?.isOpen == true {
             AttendanceRows(days: attendance, take: take)
         }
     }

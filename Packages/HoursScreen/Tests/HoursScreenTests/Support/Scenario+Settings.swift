@@ -12,7 +12,10 @@ extension Scenario {
     /// The sentences of the settings as one reads them, with the words to tap in brackets.
     var sentences: [String] { settingsPage.sentences.map(\.written) }
     var targets: TargetsPage { TargetsPage(shown, facts, .british) }
-    var goal: GoalPage { GoalPage(shown, .british) }
+    var goal: GoalPage {
+        let daysOnSite = DaysOnSite(goal: settings.onSiteGoal)
+        return GoalPage(daysOnSite, lastGoal: shown.lastGoal, .british)
+    }
 
     func calendars(for role: CalendarRole) -> CalendarsPage {
         CalendarsPage(for: role, settings, facts, .british)

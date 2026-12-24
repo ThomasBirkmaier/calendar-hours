@@ -5,6 +5,6 @@ extension Facts {
     /// calendars.
     func at(_ entry: WidgetSchedule.Entry) -> Self {
         let later = Moment(at: entry.date, clock: moment.clock, access: moment.access)
-        return Self(reading.content, at: later)
+        return Self(reading.content, daysOnSite, at: later)
     }
 }

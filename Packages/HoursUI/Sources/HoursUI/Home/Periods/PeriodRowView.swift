@@ -5,8 +5,8 @@ import SwiftUI
 struct PeriodRowView: View {
     /// What the row says.
     let row: PeriodRow
-    /// Whether there is a column of days on site.
-    let hasRate: Bool
+    /// Its days on site, or nil when there is no column for them.
+    let onSite: OnSiteFigures?
     /// The upper edge of the row.
     let top: Double
     /// Where everything stands.
@@ -15,13 +15,13 @@ struct PeriodRowView: View {
     var body: some View {
         PeriodTitle(row: row, top: top, measures: measures)
         PeriodHours(row: row, top: top, measures: measures)
-        if hasRate {
-            PeriodRate(row: row, top: top, measures: measures)
+        if let onSite {
+            PeriodRate(onSite: onSite, top: top, measures: measures)
         }
-        Fading(value: hasRate ? row.rate.part : nil) { part in
+        Fading(value: onSite) { onSite in
             RateBar(
-                part: part,
-                goal: row.goal,
+                part: onSite.rate.part,
+                goal: onSite.goal,
                 thickness: RateBar.thickness,
                 grid: measures.grid,
             )

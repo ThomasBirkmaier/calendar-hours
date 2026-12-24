@@ -3,16 +3,10 @@ import SwiftUI
 
 /// The days on site of a period in the list, or nothing when there is no such column.
 struct RateLines: View {
-    /// The words “On site”, or nil when nothing can be said about it.
+    /// The words “On site”, or nil when there is nothing below them.
     let title: String?
-    /// The rate.
-    let rate: RateFigure
-    /// The days that it is made of, or nil.
-    let split: RateSplit?
-    /// The goal of a month, as a part of the bar, or nil.
-    let goal: Double?
-    /// The days that the goal still needs, or nil.
-    let remaining: RemainingDays?
+    /// The days on site, or nil when the person does not use them.
+    let onSite: OnSiteFigures?
     /// The style and the weight of the rate.
     let style: Font.TextStyle
     let weight: Font.Weight
@@ -22,7 +16,8 @@ struct RateLines: View {
     private var density
 
     var body: some View {
-        if let title {
+        if let title, let onSite {
+            let rate = onSite.rate
             ListButton(spoken: rate.spoken, step: rate.step, take: take) {
                 VStack(alignment: .leading, spacing: ListDesign.gap) {
                     Text(verbatim: title).listText(.subheadline, .regular, .soft)
@@ -31,15 +26,15 @@ struct RateLines: View {
                     }
                     RateBar(
                         part: rate.part,
-                        goal: goal,
+                        goal: onSite.goal,
                         thickness: RateBar.thickness,
                         grid: PixelGrid(density: density),
                     )
                     .frame(height: ListDesign.bar)
-                    if let remaining {
+                    if let remaining = onSite.remaining {
                         Text(verbatim: remaining.text).listText(.footnote, .regular, .soft)
                     }
-                    if let text = split?.text.text {
+                    if let text = onSite.split?.text.text {
                         Text(verbatim: text).listText(.subheadline, .regular, .soft)
                     }
                 }

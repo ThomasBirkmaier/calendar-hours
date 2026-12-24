@@ -1,6 +1,11 @@
 import HoursCore
 
 extension Facts {
+    /// What stands for a day without an event, which names a commute only when there can be one.
+    var noWork: String {
+        countsDaysOnSite ? Wording.Days.noWorkAndNoCommute : Wording.Days.noWork
+    }
+
     /// Returns how a period is named today.
     func name(of period: Period, _ formats: Formats) -> PeriodName {
         PeriodName(period, today: moment.today, format: formats.dates)

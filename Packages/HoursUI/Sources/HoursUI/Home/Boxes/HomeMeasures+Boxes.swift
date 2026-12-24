@@ -14,12 +14,12 @@ extension HomeMeasures {
     /// The boxes of a column touch one another, so no tap falls between two. Without days on site,
     /// each box has the whole width.
     func boxes(of figures: HomeFigures) -> [FigureBox] {
-        let hasRate = figures.hasDaysOnSite
         let (week, month, year) = (figures.week, figures.month, figures.year)
+        let rate = figures.hasDaysOnSite ? week.onSite?.rate : nil
         let second = heights.month + heights.row
-        return row(week.hours, hasRate ? week.rate : nil, Self.head, foot(of: week))
-            + row(month.hours, hasRate ? month.rate : nil, heights.month, second)
-            + row(year.hours, hasRate ? year.rate : nil, second, second + heights.row)
+        return row(week.hours, rate, Self.head, foot(of: week))
+            + row(month.hours, figures.onSite(beside: month)?.rate, heights.month, second)
+            + row(year.hours, figures.onSite(beside: year)?.rate, second, second + heights.row)
     }
 
     /// Returns the lower edge of the boxes of the week.

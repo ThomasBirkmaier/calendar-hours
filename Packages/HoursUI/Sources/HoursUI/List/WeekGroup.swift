@@ -31,15 +31,12 @@ struct WeekGroup: View {
         NoteLines(note: week.note, take: take)
         RateLines(
             title: week.rateTitle,
-            rate: week.rate,
-            split: week.split,
-            goal: nil,
-            remaining: nil,
+            onSite: week.onSite,
             style: .largeTitle,
             weight: .medium,
             take: take,
         )
-        if week.rate.isOpen {
+        if week.onSite?.rate.isOpen == true {
             AttendanceRows(days: attendance, take: take)
         }
     }

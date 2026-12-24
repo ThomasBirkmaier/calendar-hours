@@ -1,3 +1,4 @@
+import HoursCore
 import HoursScreen
 import SwiftUI
 
@@ -12,7 +13,7 @@ struct HomePicture: View {
 
     private var hasRate: Bool { figures.hasDaysOnSite }
     /// Whether the days on site of the week are open or still close.
-    private var showsRateOfWeek: Bool { trail.figure == figures.week.rate.step }
+    private var showsRateOfWeek: Bool { trail.figure == .tap(.attendance(.week)) }
 
     var body: some View {
         Board {
@@ -24,19 +25,19 @@ struct HomePicture: View {
                 measures: measures,
             )
             WeekNoteText(note: figures.week.note, measures: measures)
-            if hasRate {
-                WeekRate(week: figures.week, measures: measures)
+            if let title = figures.week.rateTitle, let onSite = figures.week.onSite {
+                WeekRate(title: title, onSite: onSite, measures: measures)
             }
-            WeekRateBar(part: hasRate ? figures.week.rate.part : nil, measures: measures)
+            WeekRateBar(part: hasRate ? figures.week.onSite?.rate.part : nil, measures: measures)
             PeriodRowView(
                 row: figures.month,
-                hasRate: hasRate,
+                onSite: figures.onSite(beside: figures.month),
                 top: measures.heights.month,
                 measures: measures,
             )
             PeriodRowView(
                 row: figures.year,
-                hasRate: hasRate,
+                onSite: figures.onSite(beside: figures.year),
                 top: measures.heights.month + measures.heights.row,
                 measures: measures,
             )
