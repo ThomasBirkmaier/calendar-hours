@@ -23,6 +23,8 @@ public struct Pose: Hashable, Sendable {
     public internal(set) var share = 0.0
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
+    /// How far the events of an other calendar are open, from 0 to 1.
+    public internal(set) var events = 0.0
 
     /// The hours that fill the height of the strip.
     var hours = Design.Strip.leastHours
@@ -76,6 +78,7 @@ extension Pose {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
         case .settings: settings = 1
+        case .other: events = 1
         default: break
         }
         show(place.period(.year))
@@ -97,6 +100,7 @@ extension Pose {
         case opening
         case share
         case settings
+        case events
         case hours
         case firstWeek
         case lastWeek
@@ -116,6 +120,7 @@ extension Pose {
             case .opening: \.opening
             case .share: \.share
             case .settings: \.settings
+            case .events: \.events
             case .hours: \.hours
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek

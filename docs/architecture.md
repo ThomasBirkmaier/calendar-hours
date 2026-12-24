@@ -127,10 +127,10 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 
 ## Movement
 
-`Motion` holds ten numbers: the week under the cursor, the zoom from week to year, the opening of
-the week, the share, the settings, the hours that fill the height of the strip, the first and the last
-week of the year, the month that is framed, and how far a finger has hold of the strip. Each is a
-`Track`: at rest, held by a finger, or on its way.
+`Motion` holds eleven numbers: the week under the cursor, the zoom from week to year, the opening of
+the week, the share, the settings, the events of a calendar, the hours that fill the height of the strip,
+the first and the last week of the year, the month that is framed, and how far a finger has hold of the
+strip. Each is a `Track`: at rest, held by a finger, or on its way.
 A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
 takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
 clock is set back.
@@ -198,8 +198,9 @@ other. A home day that would have to pass a day on site on its way into the grid
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
-- `Room` gives every height, the two columns and the sizes of the figures for a size of the window and
-  of the text. When the text is too large for the picture, the screen is a list of the same `HomePage`.
+- `Room` gives every height, the two columns, the sizes of the figures and the boxes for lists and notices,
+  for a size of the window and of the text. When the text is too large for the picture, the screen is a list
+  of the same `HomePage`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 
