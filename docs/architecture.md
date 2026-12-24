@@ -97,7 +97,8 @@ the day are on show. Week, month and year are the periods around the anchor day,
 the week, the share, the settings, the hours that fill the height of the strip, and the first and the
 last week of the year. Each is a `Track`: at rest, held by a finger, or on its way.
 A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
-takes over place and speed. With Reduce Motion everything is there at once.
+takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
+clock is set back.
 
 **The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
 momentum, trackpad and wheel of the platform; nothing in it can be seen.
@@ -107,7 +108,10 @@ momentum, trackpad and wheel of the platform; nothing in it can be seen.
 - A change is divided by the width of a week at that moment, so the zoom may run meanwhile.
 - `ScrollTargetBehavior` asks the screen for the landing: always a whole week.
 - In a year the strip stands still, the cursor follows the finger, and nothing runs on.
-- A touch that stops the strip is not a tap, nor is a click within 0.3 s after it has come to rest.
+- A touch is a tap only when it finds the strip at rest and no other finger, and when nothing else
+  happens before it leaves: no movement, pinch, pull, swipe or step. A tap would undo it.
+- A mouse reports a click but no touch before it. So a click does not count while the strip runs,
+  whatever has sent it off, nor within 0.3 s after the scroll view has come to rest.
 - `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.
 
 **Touches come from an own recogniser of UIKit or AppKit that lies on top**, because `DragGesture`
