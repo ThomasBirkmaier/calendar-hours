@@ -19,4 +19,4 @@ Open:
 4. Does the app also show the total commute time? Assumed: No.
 5. Does the widget show these totals? Assumed: No.
 6. In which order stand calendars with the same calendar hours in the year? Assumed: In the alphabetical order of their names, so that none changes its place without a reason.
-7. What do the calendar hours of an other calendar open? Assumed: Its events with title and times, because the user wants to see the events behind every number. The accepted draft shows its calendar hours of each week on the strip instead.
+7. What do the calendar hours of an other calendar open? Assumed: Its events with title and times, because the user wants to see the events behind every number, and at the same time its calendar hours of each week on the strip, as in the accepted draft. The events and the strip stand in different places, so nobody has to choose between them.
