@@ -46,17 +46,36 @@ struct ReadingTests {
         #expect(evaluation?.summary(of: Self.week.advanced(by: 8)) == nil)
     }
 
-    @Test(arguments: [
-        (CalendarAccess.undecided, Cause.accessUndecided),
-        (.denied, .accessDenied),
-    ])
-    func `without access there is a cause and no evaluation`(
-        access: CalendarAccess,
-        cause: Cause,
-    ) {
-        store.content.access = access
-        #expect(read().cause == cause)
-        #expect(read().evaluation == nil)
+    @Test
+    func `[SR-fa15447615b1/AK-qq40] an undecided access leaves no hours`() {
+        store.content.access = .undecided
+        let reading = read()
+        #expect(reading.cause == .accessUndecided)
+        #expect(reading.evaluation == nil)
+        #expect(reading.snapshot.events.isEmpty)
+    }
+
+    @Test
+    func `[SR-fa15447615b1/AK-zn17] [SR-fa15447615b1/AK-bt04] a denied access is told`() {
+        store.content.access = .denied
+        let reading = read()
+        #expect(reading.cause == .accessDenied)
+        #expect(reading.evaluation == nil)
+        #expect(reading.snapshot.events.isEmpty)
+    }
+
+    @Test
+    func `[SR-fa15447615b1/AK-s0xb] a missing work calendar is named, without a number`() throws {
+        store.content.calendars = []
+        store.content.events = []
+        let reading = read()
+        let office = ChangingStore.Content.office.description
+        #expect(reading.cause == .missingCalendars([office: .work]))
+        let summary = try #require(reading.evaluation?.summary(of: Self.week))
+        #expect(summary.actual == nil)
+        #expect(summary.target == nil)
+        #expect(summary.attendance == nil)
+        #expect(summary.otherCalendars.isEmpty)
     }
 
     @Test
