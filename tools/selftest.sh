@@ -41,7 +41,7 @@ judge() {
 # Changes a copy of the project with the command that follows the reason, then runs a check on it.
 # The hooks and the gate itself are those of the copy, and a commit, a merge or a push calls its hook.
 run_case() {
-  local case="$1" expected="$2" check="$3" label="$4" reason="$5" result=accepts
+  local case="$1" expected="$2" check="$3" label="$4" reason="$5" result=accepts words
   shift 5
   printf '✗ %s: the case "%s" did not finish\n' "${check}" "${label}" >"${case}.bad"
   cp -R "${work}/project" "${case}"
@@ -52,7 +52,11 @@ run_case() {
     merge) set -- git -c core.hooksPath=.githooks merge --no-edit seed ;;
     pre-commit) set -- save "test: seed" -c core.hooksPath=.githooks ;;
     pre-push) set -- git -c core.hooksPath=.githooks push origin ;;
-    release) set -- "${TOOLS_DIR}/release.sh" ;;
+    release*)
+      read -ra words <<<"${check}"
+      words[0]="${TOOLS_DIR}/release.sh"
+      set -- "${words[@]}"
+      ;;
     gate\ *) set -- tools/gate.sh "${check#gate }" ;;
     *) set -- "${TOOLS_DIR}/checks/${check}.sh" ;;
   esac

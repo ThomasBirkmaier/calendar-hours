@@ -38,7 +38,8 @@ extension Session {
             today: DayClock(timeZone: .current).day(of: .now),
         )
         let meter = options.measures ? StripMeter() : nil
-        return options.inventedDay.map { invented(on: $0, meter: meter) } ?? onDevice(meter: meter)
+        guard let day = options.inventedDay else { return onDevice(meter: meter) }
+        return invented(on: day, access: options.access, meter: meter)
     }
 
     /// Creates the session with the calendars and the settings of the device.
@@ -51,13 +52,13 @@ extension Session {
     }
 
     /// Creates a session with invented calendars in which it stays noon of a day.
-    static func invented(on today: Day, meter: StripMeter?) -> Session {
+    static func invented(on today: Day, access: CalendarAccess, meter: StripMeter?) -> Session {
         let settings = SettingsStore(
             device: inventedStorage(today: today),
             account: InventedStorage(),
         )
         let time = DayClock(timeZone: .current).start(of: today) + noon
-        let source = InventedSource(today: today)
+        let source = InventedSource(today: today, access: access)
         return Session(source: source, settings: settings, meter: meter) { time }
     }
 

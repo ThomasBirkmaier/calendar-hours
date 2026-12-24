@@ -1,4 +1,7 @@
 /// The strip as VoiceOver offers it: one element whose value goes to another week, month or year.
+///
+/// It is no part of `HomePage`, which tells of a moment: while the strip runs, that changes with
+/// each frame and this does not.
 public struct StripValue: Hashable, Sendable {
     /// What the value is, such as “Week”.
     public let name: String
@@ -14,7 +17,7 @@ public struct StripValue: Hashable, Sendable {
     public var previous: Step { .move(-1) }
 
     /// Creates the value for the place where the person is or goes to.
-    init(_ place: Place, _ facts: Facts, _ formats: Formats) {
+    public init(_ place: Place, _ facts: Facts, _ formats: Formats) {
         name = Wording.Voice.strip(place.unit)
         value = facts.name(of: place.period(place.unit), formats).spoken
     }

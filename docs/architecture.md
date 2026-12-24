@@ -40,6 +40,7 @@ the compiler lets the dependency of a dependency through.
 flowchart LR
     EK[(EventKit)] -->|"Snapshot: access,<br/>calendars, events"| Model[HoursModel]
     Store[SettingsStore] -->|SettingsDocument| Model
+    Store -->|SettingsDocument| Page
     Store <--> Cloud[(UserDefaults, iCloud)]
     Model -->|Reading| Page[HomePage and marks]
     Clock["day, time zone, access"] -->|Moment| Page
@@ -58,8 +59,9 @@ flowchart LR
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
 4. `Screen` is a value with the whole state of the screen. Only steps and touches change it.
-5. `HomePage` holds every text of the screen, `StripPicture` every mark. Both are made from the
-   reading, the screen and the moment, and nothing else is kept.
+5. `HomePage` holds every text of the screen, `StripPicture` every mark. The page is made from the
+   reading, the settings with what `SettingsMemory` remembers, the screen and the moment, the marks
+   from the reading, the screen and the moment. No text and no sum is kept.
 
 `Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
 less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
@@ -192,7 +194,7 @@ other. A home day that would have to pass a day on site on its way into the grid
 
 | Where | What | Why |
 | --- | --- | --- |
-| main actor | `Session`, `HoursModel`, `SettingsStore`, pose, page, marks | views read them, a frame costs well below 1 ms |
+| main actor | `Session`, `HoursModel`, `SettingsStore`, pose, page, marks | views read them, and a frame costs 0.7 ms, or 1.6 ms with the rate of a year open (M1 Pro) |
 | actor `EventKitSource` | the event store and its queries | the first query after a restart takes seconds |
 | `@concurrent` function | the evaluation | it takes longer than a frame |
 
@@ -209,10 +211,12 @@ marks, for the week the `WeekLine` of its days. `WidgetSchedule` plans an entry 
 now, for the time from which the figures are old, and for each new day, week and month until the end
 of the next month, so a widget moves on even when the system does not let it read again.
 
-No change of a calendar wakes a widget. It reads every 30 minutes at best, and figures older than two
-hours show their time, with the weekday when it was another day. The app asks for a reload after each
-change that it takes over and when it leaves the foreground. A setting from another device reaches the
-widget once the app has run. Filled and outlined carry the meaning, because the system tints widgets.
+No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on
+the desktop, figures older than two hours show their time, with the weekday when it was another day
+of this week and with the date from the next week on. The Lock Screen has no room for it. The app asks
+for a reload after each change that it takes over and when it leaves the foreground. A setting from
+another device reaches the widget once the app has run. Filled and outlined carry the meaning, because
+the system tints widgets.
 
 ## Accessibility
 

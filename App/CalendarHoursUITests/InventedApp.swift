@@ -35,6 +35,14 @@ struct InventedApp {
         app.launch()
     }
 
+    /// Starts the app in the United Kingdom without the calendar access.
+    init(access: String) {
+        app.launchArguments = [
+            "-invented", "2027-01-13", "-access", access, "-AppleLocale", "en_GB",
+        ]
+        app.launch()
+    }
+
     /// Returns whether the screen comes to name the week with these days.
     func shows(dates: String) -> Bool { text("dates", comesTo: dates) }
 
