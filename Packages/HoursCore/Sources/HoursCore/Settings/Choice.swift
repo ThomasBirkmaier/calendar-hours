@@ -9,6 +9,11 @@ struct Choice: Codable, Hashable, Sendable {
     /// When the user made the choice, in milliseconds since 1970.
     private let changed: Int
 
+    /// Orders choices by their time and puts a removal before every text, even an empty one.
+    private var order: (Int, String) {
+        (changed, value.map { "=\($0)" } ?? "")
+    }
+
     /// Creates a choice that the user made at a time.
     ///
     /// A choice is always later than the one it replaces, even when the clock of this device is
@@ -24,6 +29,6 @@ struct Choice: Codable, Hashable, Sendable {
     /// Of two choices from the same moment, it does not matter which one wins, only that every
     /// device lets the same one win. The text decides then.
     func merged(with other: Self) -> Self {
-        (changed, value ?? "") < (other.changed, other.value ?? "") ? other : self
+        order < other.order ? other : self
     }
 }
