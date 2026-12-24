@@ -64,6 +64,8 @@ struct SettingsDocumentTests {
         try mac.setTarget(.hours(30), from: .april2027, at: Self.earlier)
         phone.assign(.work, to: Self.calendar, at: Self.earlier)
         mac.assign(nil, to: Self.calendar, at: Self.earlier)
+        phone.select(EventTitle(""), in: .commute, isSelected: true, at: Self.earlier)
+        mac.select(EventTitle(""), in: .commute, isSelected: false, at: Self.earlier)
         #expect(phone.merged(with: mac) == mac.merged(with: phone))
     }
 
