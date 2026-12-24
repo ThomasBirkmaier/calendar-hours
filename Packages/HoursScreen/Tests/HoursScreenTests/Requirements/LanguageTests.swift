@@ -29,11 +29,8 @@ struct LanguageTests {
     }
 
     /// Returns all texts in a value, with a sign in the place of each number.
-    private func texts(in value: Any) -> [String] {
-        if let text = value as? String {
-            return [text.replacing(/[0-9][0-9.,]*/, with: "#")]
-        }
-        return Mirror(reflecting: value).children.flatMap { texts(in: $0.value) }
+    private func words(in value: Any) -> [String] {
+        texts(in: value).map { $0.replacing(/[0-9][0-9.,]*/, with: "#") }
     }
 
     @Test(arguments: opened)
@@ -45,8 +42,8 @@ struct LanguageTests {
         for steps in [way, [way[0], .move(-1)]] {
             let german = scenario.home(after: steps, .german)
             let british = scenario.home(after: steps, .british)
-            #expect(texts(in: german) == texts(in: british))
-            #expect(texts(in: SpokenHome(german)) == texts(in: SpokenHome(british)))
+            #expect(words(in: german) == words(in: british))
+            #expect(words(in: SpokenHome(german)) == words(in: SpokenHome(british)))
         }
     }
 }

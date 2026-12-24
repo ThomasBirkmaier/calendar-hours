@@ -17,11 +17,9 @@ extension WidgetPage {
         public let line: HoursLine?
         /// Where the target hours up to today end on this line, or nil without any.
         public let upToToday: Double?
-        /// The attendance rate, or nil where the widget has no room for it.
-        public let rate: RateFigure?
-        /// Where the goal stands on the line of the attendance rate of a month, from 0 to 1, or nil
-        /// without a goal.
-        public let goal: Double?
+        /// The attendance rate with the goal of a month, or nil where the widget has no room for it
+        /// and for somebody who does not use days on site.
+        public let onSite: OnSiteFigures?
 
         /// The name with the hours, such as “This week 37.5 / 36”.
         var text: String {
@@ -31,7 +29,7 @@ extension WidgetPage {
 
         /// The sentences that VoiceOver speaks.
         var sentences: [String] {
-            let rates = [rate].compactMap(\.self).filter(\.percent.hasAnswer)
+            let rates = [onSite?.rate].compactMap(\.self).filter(\.percent.hasAnswer)
             return [hours.spoken] + rates.map(\.spoken)
         }
     }
@@ -46,9 +44,7 @@ extension WidgetPage.Row {
         week = WeekLine(of: period, facts)
         line = nil
         upToToday = nil
-        rate =
-            form.showsRate ? RateFigure(of: name, .nothing, facts, formats, saying: nil) : nil
-        goal = nil
+        onSite = form.showsRate ? OnSiteFigures(of: name, .nothing, facts, formats) : nil
     }
 
     /// Creates the row of a month or a year, which shows the same as in the app.
@@ -59,7 +55,6 @@ extension WidgetPage.Row {
         week = nil
         line = row.line
         upToToday = row.upToToday?.place
-        rate = row.rate
-        goal = row.goal
+        onSite = row.onSite
     }
 }

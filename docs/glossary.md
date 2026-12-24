@@ -6,7 +6,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | --- | --- |
 | Actual hours | The time within a period that is covered by at least one work event, whether past or future. |
 | Attendance day | A recorded day that counts as on site for the attendance rate. The requirements state which days these are. |
-| Attendance rate | The share of attendance days in the recorded days of a period, in percent. |
+| Attendance rate | The share of attendance days in the recorded days of a period, in percent. There is none as long as no title is a commute title. |
 | Calendar access | The permission of the operating system for the app to read the device calendar. |
 | Calendar hours | The time within a period that is covered by at least one event of a calendar. All-day events do not count. |
 | Calendar role | What a calendar holds for the evaluation: work, vacation or holidays. A calendar has at most one calendar role. |
@@ -21,7 +21,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Hours summary | The actual hours and the target hours of a period side by side. |
 | Medium widget | The widget in the medium of the sizes that the operating system offers. |
 | Non-working holiday | A holiday whose title the user has selected as non-working. |
-| On-site goal | The attendance rate that the user wants to reach in every month, in whole percent. |
+| On-site goal | The attendance rate that the user wants to reach in every month, in whole percent. It counts as long as at least one title is a commute title. |
 | Open a number | Let the app show in place what the number is made of: the actual hours and the target hours of a week open its days, those of a month its weeks, those of a year its months, an attendance rate its days, and the remaining on-site days the weekdays of the month. The requirements state what the calendar hours of an other calendar open. |
 | Open day | A weekday from today on that is not a recorded day. |
 | Other calendar | A calendar in the device calendar without a calendar role. |

@@ -9,18 +9,20 @@ struct OnSiteGoalTests {
     init() throws {
         let goal = OnSiteGoal(percent: 60)
         settings.setOnSiteGoal(try #require(goal), at: .now)
+        settings.select(EventTitle("Office commute"), in: .commute, isSelected: true, at: .now)
     }
 
     @Test
     func `[SR-04466dd7c5a1/AK-vf8w] [SR-04466dd7c5a1/AK-sbgb] a goal is kept`() throws {
-        #expect(settings.onSiteGoal?.percent == 60)
-        #expect(try SettingsDocument(stored: settings.stored()).onSiteGoal?.percent == 60)
+        #expect(settings.daysOnSite?.goal?.percent == 60)
+        #expect(try SettingsDocument(stored: settings.stored()).daysOnSite?.goal?.percent == 60)
     }
 
     @Test
     mutating func `[SR-04466dd7c5a1/AK-p1nj] a goal can be removed`() {
         settings.removeOnSiteGoal(at: .now)
         #expect(settings.onSiteGoal == nil)
+        #expect(settings.daysOnSite == DaysOnSite(goal: nil))
     }
 
     @Test(arguments: [1, 100])

@@ -37,9 +37,11 @@ extension SettingsSentence {
     }
 
     /// Creates the sentence about the on-site goal, such as “Goal on site is 60 % a month”.
-    static func goal(_ context: SettingsContext) -> Self {
+    ///
+    /// Somebody who does not use days on site has no such sentence.
+    static func goal(_ daysOnSite: DaysOnSite, _ context: SettingsContext) -> Self {
         typealias Words = Wording.Settings
-        guard let goal = context.settings.onSiteGoal else {
+        guard let goal = daysOnSite.goal else {
             let spoken = Words.spoken(Words.goal, Words.noGoal)
             let word = Word(Words.noGoal, .goal, spoken: spoken, context)
             return Self(id: .goal, parts: [.text(Words.goal), .word(word)])

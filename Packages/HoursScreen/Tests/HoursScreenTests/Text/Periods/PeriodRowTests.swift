@@ -18,7 +18,7 @@ struct PeriodRowTests {
         #expect(month.name.title == "October" && month.name.dates == nil)
         #expect(month.hours.behindActual == "/ 158.4")
         #expect(month.line?.target != nil && month.upToToday != nil)
-        #expect(month.goal == 0.6 && month.remaining != nil)
+        #expect(month.onSite?.goal == 0.6 && month.onSite?.remaining != nil)
         #expect(month.hours.step == .tap(.hours(.month)))
     }
 
@@ -27,17 +27,20 @@ struct PeriodRowTests {
         scenario.today = today
         let year = scenario.row(.year)
         #expect(year.name.title == "2026" && year.hours.step == .tap(.hours(.year)))
-        #expect(year.upToToday != nil && year.goal == nil && year.remaining == nil)
-        #expect(scenario.row(.month).remaining != nil)
+        #expect(year.upToToday != nil && year.onSite?.goal == nil && year.onSite?.remaining == nil)
+        #expect(scenario.row(.month).onSite?.remaining != nil)
     }
 
     @Test(arguments: [Period.Unit.month, .year])
     func `before the first reading a row has only its name and an empty line`(unit: Period.Unit) {
         let period = Period(unit, containing: scenario.today)
-        let row = PeriodRow(of: period, .nothing, Facts(nil, at: scenario.moment), .british)
+        let row = PeriodRow(of: period, .nothing, scenario.unread, .british)
         #expect(row.hours.actual == .waiting && row.hours.target == .waiting)
-        #expect(row.rate.percent == .waiting && row.line == HoursLine(filled: 0, target: nil))
-        #expect(row.upToToday == nil && row.goal == nil && row.remaining == nil)
-        #expect(row.hours.spoken == row.name.title && row.rate.spoken == row.name.title)
+        #expect(
+            row.onSite?.rate.percent == .waiting && row.line == HoursLine(filled: 0, target: nil)
+        )
+        #expect(row.upToToday == nil)
+        #expect(row.onSite?.goal == nil && row.onSite?.remaining == nil)
+        #expect(row.hours.spoken == row.name.title && row.onSite?.rate.spoken == row.name.title)
     }
 }

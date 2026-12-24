@@ -45,6 +45,7 @@ struct WidgetCauseTests {
         #expect(widget.note?.text == "Calendar missing: Vacation")
         #expect(widget.rows.map(\.hours.actual) == Array(repeating: .known("37.5"), count: 3))
         #expect(widget.rows.map(\.hours.behindActual) == ["h", "h", "h"])
-        #expect(widget.rows.allSatisfy { $0.rate?.percent.content == nil })
+        let rates = widget.rows.compactMap(\.onSite?.rate.percent)
+        #expect(rates.count == 3 && rates.allSatisfy { $0.content == nil })
     }
 }

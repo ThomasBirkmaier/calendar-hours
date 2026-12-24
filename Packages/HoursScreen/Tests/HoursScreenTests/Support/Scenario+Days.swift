@@ -4,10 +4,16 @@ import HoursCore
 @testable import HoursScreen
 
 extension Scenario {
+    /// Returns the screen once something has been opened.
+    func screen(_ open: Place.Open?) -> Screen {
+        var screen = Screen.on(today, settings)
+        if let open { screen.take(.tap(open), at: start) }
+        return screen
+    }
+
     /// Returns the state of the screen once something has been opened and everything rests.
     func state(_ open: Place.Open?) -> OpenState {
-        var screen = Screen.on(today)
-        if let open { screen.take(.tap(open), at: start) }
+        let screen = screen(open)
         return OpenState(of: screen, at: screen.restsFrom(at: start), facts)
     }
 

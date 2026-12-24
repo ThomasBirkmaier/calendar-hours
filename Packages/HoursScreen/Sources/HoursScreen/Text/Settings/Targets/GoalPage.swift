@@ -17,12 +17,13 @@ public struct GoalPage: Hashable, Sendable {
     /// Creates the page.
     ///
     /// - Parameters:
-    ///   - shown: What is set.
+    ///   - daysOnSite: What is set.
+    ///   - lastGoal: The goal that has been switched off last, or nil.
     ///   - formats: How the device writes numbers.
-    init(_ shown: ShownSettings, _ formats: Formats) {
+    init(_ daysOnSite: DaysOnSite, lastGoal: OnSiteGoal?, _ formats: Formats) {
         title = Wording.Targets.daysOnSite
-        goal = shown.document.onSiteGoal.map { SteppedFigure(.goal, steps: $0.percent, formats) }
-        let next = shown.lastGoal ?? OnSiteGoal(percent: Self.usual)
+        goal = daysOnSite.goal.map { SteppedFigure(.goal, steps: $0.percent, formats) }
+        let next = lastGoal ?? OnSiteGoal(percent: Self.usual)
         toggle = TapText(Wording.Targets.goal, .change(.goal(goal == nil ? next : nil)))
     }
 }
