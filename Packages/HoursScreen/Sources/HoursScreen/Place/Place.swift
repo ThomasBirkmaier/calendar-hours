@@ -1,0 +1,134 @@
+public import HoursCore
+
+/// Where the person is in the app.
+///
+/// There is nothing else to navigate.
+public struct Place: Hashable, Sendable {
+    /// What is open.
+    ///
+    /// It is one value, so two things can never be open at once.
+    public enum Open: Hashable, Sendable {
+        /// The days behind the actual hours.
+        case hours(Period.Unit)
+        /// The days off behind the target hours.
+        case target(Period.Unit)
+        /// The days behind the attendance rate.
+        case attendance(Period.Unit)
+        /// The weekdays of the month and what they mean for the on-site goal.
+        case remaining
+        /// The totals of all other calendars.
+        case others(Period.Unit)
+        /// The events of one other calendar.
+        case other(CalendarID, Period.Unit)
+        /// The settings, with one of their questions open or none.
+        case settings(Question?)
+        /// The rules by which the app counts.
+        case rules
+    }
+
+    /// The questions that the settings ask.
+    public enum Question: Hashable, Sendable {
+        /// Which calendars hold this.
+        case calendars(CalendarRole)
+        /// Which titles belong to the list.
+        case titles(TitleList)
+        /// The weekly targets and their months.
+        case targets
+        /// The on-site goal.
+        case goal
+    }
+
+    /// The day that the person reads or goes to.
+    ///
+    /// Week, month and year are the periods around it.
+    public internal(set) var day: Day
+    /// What is open, or nil at rest.
+    public internal(set) var open: Open?
+    /// Whether the events of the day itself are on show, above what is open.
+    public internal(set) var showsDay = false
+
+    /// The length of the period that the strip frames and that a step in time moves by.
+    public var unit: Period.Unit {
+        switch open {
+        case .hours(let unit), .target(let unit), .attendance(let unit), .others(let unit),
+            .other(_, let unit):
+            unit
+        case .remaining: .month
+        case .settings: .year
+        case .rules, nil: .week
+        }
+    }
+
+    /// Creates the place in the week of today with nothing open.
+    init(today: Day) {
+        day = today
+    }
+
+    /// Returns the period of a length that the person reads.
+    func period(_ unit: Period.Unit) -> Period {
+        Period(unit, containing: day)
+    }
+}
+
+extension Place {
+    /// Opens something, or closes it when it is open.
+    mutating func tap(_ target: Open) {
+        showsDay = false
+        open = open == target ? target.behind : target
+    }
+
+    /// Goes back one step.
+    ///
+    /// It leads from a day to what is open, from one calendar to the list of all, and at last to
+    /// rest.
+    mutating func goBack() {
+        if showsDay {
+            showsDay = false
+        } else if case .other(_, let unit) = open {
+            open = .others(unit)
+        } else {
+            open = open?.behind
+        }
+    }
+
+    /// Moves by a number of the weeks, months or years that the strip frames.
+    mutating func move(by count: Int, today: Day) {
+        showsDay = false
+        day = Weeks.anchor(of: period(unit).advanced(by: count), today: today)
+    }
+
+    /// Lets the strip frame periods of a length and keeps open what is open, now for that length.
+    ///
+    /// The settings always stand above a year and the rules above the week.
+    mutating func frame(_ unit: Period.Unit) {
+        guard unit != self.unit else { return }
+        showsDay = false
+        open =
+            switch open {
+            case .hours, nil: Open.framing(unit)
+            case .target: .target(unit)
+            case .attendance, .remaining: .attendance(unit)
+            case .others: .others(unit)
+            case .other(let calendar, _): .other(calendar, unit)
+            case .settings, .rules: open
+            }
+    }
+}
+
+extension Place.Open {
+    /// What stays open when this closes, so that the strip still frames the same month or year and
+    /// a question leaves the settings open.
+    var behind: Self? {
+        switch self {
+        case .settings(.some): .settings(nil)
+        case .others(let unit), .other(_, let unit): .framing(unit)
+        default: nil
+        }
+    }
+
+    /// Returns what is open when the strip frames periods of a length and nothing more is asked
+    /// for: nothing for weeks, otherwise the hours.
+    static func framing(_ unit: Period.Unit) -> Self? {
+        unit == .week ? nil : .hours(unit)
+    }
+}

@@ -1,0 +1,39 @@
+import Foundation
+import HoursCore
+
+@testable import HoursScreen
+
+/// The moment at which the tests start.
+let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+/// The time of a frame at 120 frames per second.
+let frame = 1.0 / 120
+
+extension Screen {
+    /// Creates a screen of a large iPhone on a day, by default Wednesday, 14 October 2026.
+    static func on(_ today: Day = Day(14, 10, 2_026)) -> Self {
+        Self(today: today, room: Room(size: CGSize(width: 440, height: 860)))
+    }
+
+    /// Whether the figures tell of the week under the cursor.
+    func tellsOfWeekUnderCursor(at moment: Date) -> Bool {
+        Weeks.number(of: day(at: moment)) == Int(pose(at: moment).week.rounded())
+    }
+
+    /// Whether everything comes to rest where the place wants it, soon after a moment.
+    func rests(soonAfter moment: Date) -> Bool {
+        restsFrom < moment + 3 && pose(at: max(restsFrom, moment)) == Pose(at: place)
+            && day(at: max(restsFrom, moment)) == place.day
+    }
+
+    /// Drags along a direction in one go and lifts the finger with a speed.
+    mutating func drag(
+        along axis: Drag.Axis,
+        by way: Double,
+        speed: Double,
+        at moment: Date = start,
+    ) {
+        drag(.begins(axis), at: moment)
+        drag(.moves(way), at: moment + 0.1)
+        drag(.ends(speed: speed), at: moment + 0.1)
+    }
+}

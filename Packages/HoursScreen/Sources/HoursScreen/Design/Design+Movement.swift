@@ -1,0 +1,62 @@
+extension Design {
+    /// What a finger has to do so that something happens.
+    enum Touch {
+        /// Faster than this, in points per second, the direction of a finger counts and not its
+        /// place.
+        static let quickSwipe = 160.0
+        static let quickPull = 350.0
+        /// After this way, in weeks, a swipe goes on to the next period.
+        static let swipe = 0.4
+        /// After this part of the way, a pull opens or closes the week.
+        static let pull = 0.33
+        /// So many periods away from its goal, a strip that runs has only a short way left.
+        static let near = 2
+        /// How much further than one week a swipe can pull the strip, in weeks.
+        static let give = 0.25
+        /// The most speed that a swipe hands over, in weeks per second.
+        static let fastestSwipe = 8.0
+        /// The most speed that a pull hands over, in whole ways per second.
+        static let fastestPull = 6.0
+        /// Slower than this, in weeks per second, the strip seems to rest, so a touch can be a tap.
+        static let restingStrip = 0.6
+        /// How long after the strip has come to rest, in seconds, a tap can still be that of the
+        /// finger that has stopped it.
+        static let leaving = 0.3
+    }
+
+    /// How long the numbers of the picture take to their goals, in seconds, and how far some of
+    /// them swing.
+    enum Movement {
+        static let week = 0.48
+        /// A way of more weeks than this takes longer, so that the eye can follow it.
+        static let farWeek = 6.0
+        static let weekFromAfar = 0.78
+        static let zoom = 0.48
+        static let zoomBounce = 0.05
+        static let opening = 0.61
+        static let share = 0.48
+        static let shareBounce = 0.1
+        static let settings = 0.51
+        static let hours = 0.5
+    }
+}
+
+extension Spring {
+    /// Returns the spring for one of the numbers of a pose on a way of some length.
+    static func moving(_ part: Pose.Part, over way: Double) -> Self {
+        typealias Movement = Design.Movement
+        return switch part {
+        case .week, .firstWeek, .lastWeek:
+            // All of them go alike, so on a far way the cursor stays inside the year.
+            Self(
+                duration: way > Movement.farWeek ? Movement.weekFromAfar : Movement.week,
+                bounce: 0,
+            )
+        case .zoom: Self(duration: Movement.zoom, bounce: Movement.zoomBounce)
+        case .opening: Self(duration: Movement.opening, bounce: 0)
+        case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
+        case .settings: Self(duration: Movement.settings, bounce: 0)
+        case .hours: Self(duration: Movement.hours, bounce: 0)
+        }
+    }
+}

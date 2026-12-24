@@ -1,0 +1,168 @@
+public import Foundation
+public import HoursCore
+
+/// The whole state of the screen: where the person is and what is on its way there.
+///
+/// It changes only through steps and touches. What is seen at a moment is `pose(at:)`, and which
+/// day the figures tell of is `day(at:)`.
+public struct Screen: Hashable, Sendable {
+    /// Where the person is, or where the picture goes to.
+    public internal(set) var place: Place
+    /// The day of today, which changes at midnight.
+    public var today: Day
+    /// The space, which changes with the window and with the size of the text.
+    public var room: Room
+    /// Whether the person wants less motion, so that everything is where it belongs at once.
+    public var reducesMotion = false
+
+    var motion: Motion
+    /// The offset that the scroll view of the strip reported last, while it moves the strip.
+    var offset: Double?
+    /// From when on a touch on the strip can be a tap, because one that stops it is none.
+    var tapsFrom = Date.distantPast
+    /// What a finger above the strip holds.
+    var grip: Grip?
+    /// The width that a week had when two fingers took hold of it.
+    var pinchedWidth: Double?
+
+    /// When everything has come to rest, unless a finger holds something.
+    public var restsFrom: Date { motion.restsFrom }
+
+    /// The numbers that fingers hold.
+    private var held: [Pose.Part] {
+        let parts = [
+            offset == nil ? nil : .week, grip?.part, pinchedWidth == nil ? nil : .zoom,
+        ]
+        return parts.compactMap(\.self)
+    }
+
+    /// Where the picture comes to rest.
+    private var goal: Pose {
+        var pose = Pose(at: place)
+        pose.hours = motion.goal(of: .hours)
+        return pose
+    }
+
+    /// Creates the screen at rest in the week of today.
+    public init(today: Day, room: Room) {
+        place = Place(today: today)
+        self.today = today
+        self.room = room
+        motion = Motion(at: Pose(at: place))
+    }
+
+    /// Returns what is seen at a moment.
+    public func pose(at moment: Date) -> Pose { motion.pose(at: moment) }
+
+    /// Returns the day in the week under the cursor that says which week, month and year the
+    /// figures tell of.
+    ///
+    /// While the strip runs, this is not yet the day that it runs to.
+    public func day(at moment: Date) -> Day {
+        day(in: pose(at: moment).nearestWeek, at: moment)
+    }
+
+    /// Returns the week, the month or the year that the figures tell of at a moment.
+    public func period(_ unit: Period.Unit, at moment: Date) -> Period {
+        Period(unit, containing: day(at: moment))
+    }
+
+    /// Does what the person asks for and takes everything out of the hands that hold it.
+    public mutating func take(_ step: Step, at moment: Date) {
+        letGoOfAll()
+        switch step {
+        case .tap(let target): place.tap(target)
+        case .visit(let week): read(day(in: week, at: moment))
+        case .day(let day):
+            let isShown = place.showsDay && place.day == day
+            read(day)
+            place.showsDay = !isShown
+        case .move(let count): place.move(by: count, today: today)
+        case .today: read(today)
+        case .back: place.goBack()
+        }
+        settle(at: moment)
+    }
+
+    /// Lets the longest of all weeks of a picture fill the height of the strip.
+    ///
+    /// A reading knows only the years around the period on show, so another one can bring a longer
+    /// week or miss the longest one. All columns then go to their new heights evenly.
+    public mutating func fit(_ picture: StripPicture, at moment: Date) {
+        motion.go(.hours, to: picture.mostHours, at: moment, atOnce: reducesMotion)
+    }
+
+    /// Comes back to the front on a day.
+    ///
+    /// On another day than that of the last use, everything starts anew in the current week. On
+    /// the same day, the person goes on at the same place. No finger holds anything any more,
+    /// because the system may not have reported that it has left.
+    public mutating func comeBack(on today: Day, at moment: Date) {
+        letGoOfAll()
+        if today != self.today {
+            self.today = today
+            place = Place(today: today)
+            motion = Motion(at: goal)
+        }
+        settle(at: moment)
+    }
+
+    /// Takes everything out of the hands that hold it.
+    private mutating func letGoOfAll() {
+        (offset, grip, pinchedWidth) = (nil, nil, nil)
+        tapsFrom = .distantPast
+    }
+}
+
+extension Screen {
+    /// Sends everything that no finger holds to where the place wants it.
+    mutating func settle(at moment: Date) {
+        let goal = goal
+        var atOnce = reducesMotion ? Pose.Part.allCases : []
+        let year = motion.goal(of: .firstWeek)
+        if goal.firstWeek != year {
+            var seen = pose(at: moment)
+            // A year that rests alone on the strip is replaced by another one, which does not run
+            // past.
+            if place.unit == .year, seen.year > Design.Strip.wholeYear, seen.firstWeek == year {
+                atOnce += Pose.Part.time
+            }
+            // As long as nobody sees a year, the way begins in that of the week under the cursor.
+            if seen.year == 0 {
+                seen.show(period(.year, at: moment))
+                for part in Pose.Part.year { motion.hold(part, at: seen[part]) }
+            }
+        }
+        for part in Pose.Part.allCases where !held.contains(part) {
+            motion.go(part, to: goal[part], at: moment, atOnce: atOnce.contains(part))
+        }
+    }
+
+    /// Returns whether a finger cannot lead the strip out of the year.
+    ///
+    /// Two fingers decide themselves how much time is seen, whatever is open.
+    func staysInYear(at moment: Date) -> Bool {
+        pinchedWidth == nil ? place.unit == .year : pose(at: moment).year > 0
+    }
+
+    /// Makes a day the one that the person reads.
+    ///
+    /// The events of another day do not stay on show.
+    mutating func read(_ day: Day) {
+        guard day != place.day else { return }
+        place.day = day
+        place.showsDay = false
+    }
+
+    /// Returns the day that stands for a week.
+    ///
+    /// A day that was chosen in this week stays.
+    func day(in week: Int, at moment: Date) -> Day {
+        guard week != Weeks.number(of: place.day) else { return place.day }
+        let anchor = Weeks.anchor(of: Weeks.week(week), today: today)
+        let year = place.period(.year)
+        guard staysInYear(at: moment), Weeks.touching(year).contains(week) else { return anchor }
+        // The first and the last week of a year reach into its neighbours, but the year stays.
+        return min(max(anchor, year.days.lowerBound), year.days.upperBound)
+    }
+}
