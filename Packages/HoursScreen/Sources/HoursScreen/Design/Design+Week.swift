@@ -121,8 +121,10 @@ extension Design {
         static let letterGoes = 0.0...0.25
         /// The same for a day of several events, between which a break opens.
         static let letterBreaks = 0.0...0.05
-        /// An event that only one of two weeks has is no longer seen by its width alone.
-        static let eventComes = 0.0...0.1
+        /// Where an event that is half there, because only one of two weeks has it, is half seen.
+        ///
+        /// Before, more of it is told by its width.
+        static let eventComes = 0.1
         static let titleComes = 0.5...0.8
         static let commuteComes = 0.7...1
         /// The name of a day comes at the latest on the last tenth.

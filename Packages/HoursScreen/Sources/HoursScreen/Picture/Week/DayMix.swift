@@ -70,6 +70,8 @@ struct DayMix {
                 case .next(let event): Self.event(event, change.part, seen: change.next)
                 }
             }
+            // Just before the next week, nothing at all may be left of one.
+            .filter { $0.presence > 0 }
     }
 
     /// Returns an event that only one of the weeks has, whose name comes and goes with it.

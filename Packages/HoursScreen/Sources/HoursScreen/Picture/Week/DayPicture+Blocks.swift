@@ -74,9 +74,11 @@ extension DayPicture {
 
     /// Returns how much an event counts, which only one of two weeks may have.
     ///
-    /// In the line it has the width for its part, and that is all.
+    /// In the line it has the width for its part, and that is all. In its row it soon has a width
+    /// of its own, so it must be gone when its part is.
     private func presence(of event: DayMix.Event) -> Double {
-        1.0.mixed(with: event.presence, side.part(of: Design.Spread.eventComes))
+        let absence = (1 - event.presence) * side / Design.Spread.eventComes
+        return event.presence / (event.presence + absence)
     }
 
     /// Returns how a block ends towards the others on one side.
