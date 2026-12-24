@@ -24,10 +24,22 @@ struct SessionTests {
     @Test
     func `without access there are no figures, and an answer brings them`() async throws {
         let test = try TestSession(access: .undecided)
+        await test.follow { $0.model.reading != nil }
         #expect(!test.session.hasColumns)
         try await test.session.model.requestAccess()
-        await test.follow()
+        await test.until { $0.hasColumns }
         #expect(test.session.model.moment.access == .granted)
+    }
+
+    @Test
+    func `the figures of another time zone go before the next reading is there`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        #expect(!News(of: test.session.model).columns.isEmpty)
+        test.clock.travel(to: .gmt)
+        test.session.model.refresh()
+        #expect(test.session.model.reading != nil)
+        #expect(News(of: test.session.model).columns.isEmpty)
     }
 
     @Test

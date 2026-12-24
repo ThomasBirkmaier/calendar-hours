@@ -26,6 +26,26 @@ struct MarkPainterTests {
     }
 
     @Test
+    func `a mark is as strong as its opacity`() {
+        let block = Mark.Form.block(Self.box, radius: 4, isFilled: true)
+        let shades = [1, 0.5, 0]
+            .map { opacity in
+                Drawing([Mark(form: block, tone: .ink, opacity: opacity)]).brightness(40, 40)
+            }
+        #expect(shades[0] < shades[1] && shades[1] < shades[2])
+        #expect(shades[2] == 255)
+    }
+
+    @Test
+    func `the last mark lies in front`() {
+        let ink = Mark(.block(Self.box, radius: 4, isFilled: true), .ink)
+        let soft = Mark(.block(Self.box, radius: 4, isFilled: true), .soft)
+        #expect(Drawing([ink]).brightness(40, 40) < Drawing([soft]).brightness(40, 40))
+        #expect(Drawing([ink, soft]).brightness(40, 40) == Drawing([soft]).brightness(40, 40))
+        #expect(Drawing([soft, ink]).brightness(40, 40) == Drawing([ink]).brightness(40, 40))
+    }
+
+    @Test
     func `a dot and a line lie where the picture puts them`() {
         let line = Mark.Form.line(
             Spot(left: 10, top: 80),
@@ -42,12 +62,22 @@ struct MarkPainterTests {
 
     @Test
     func `the longest text that fits its room is drawn`() {
-        let texts = ["September of the year", "Sep"]
-        let room = Box(left: 10, top: 40, width: 40, height: 19)
+        let texts = ["September of the year", "September", "Sep"]
+        let room = Box(left: 10, top: 40, width: 80, height: 19)
         let label = HoursScreen.Label(texts: texts, room: room, .leading)
         let drawing = Drawing([Mark(.label(label), .ink)])
         #expect(drawing.isPainted(from: 10, to: 35))
-        #expect(!drawing.isPainted(from: 38, to: 100))
+        #expect(drawing.isPainted(from: 45, to: 75))
+        #expect(!drawing.isPainted(from: 85, to: 100))
+    }
+
+    @Test
+    func `a text in the middle has as much space on its left as on its right`() {
+        let room = Box(left: 10, top: 40, width: 80, height: 19)
+        let label = HoursScreen.Label(texts: ["Sep"], room: room, .center)
+        let drawing = Drawing([Mark(.label(label), .ink)])
+        #expect(drawing.isPainted(from: 40, to: 60))
+        #expect(!drawing.isPainted(from: 0, to: 35) && !drawing.isPainted(from: 65, to: 100))
     }
 
     @Test
