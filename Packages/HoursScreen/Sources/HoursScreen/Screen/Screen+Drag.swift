@@ -25,9 +25,10 @@ extension Screen {
     public mutating func drag(_ drag: Drag, at moment: Date) {
         switch drag {
         case .begins(let axis):
-            // It takes over from another finger above the strip and from two that zoom it, because
-            // the period that they frame says how far a swipe leads.
-            (grip, pinchedWidth) = (nil, nil)
+            // One of two fingers that zoom the strip may lie above it, so it holds nothing itself.
+            guard pinchedWidth == nil else { return }
+            // It takes over from another finger above the strip.
+            grip = nil
             spoilTap()
             settle(at: moment)
             grasp(axis, at: moment)
