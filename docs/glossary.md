@@ -38,7 +38,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Timed event | An event with a start time and an end time, so not an all-day event. |
 | Title | The title of an event in the device calendar. Titles that differ only in upper and lower case or in spaces at either end are the same title. |
 | Vacation calendar | A calendar with the calendar role vacation. “The vacation calendar” means all of them, if there are several. |
-| View | Week view, month view or year view: what the app shows for the selected week, month or year. Several views may be visible at the same time. |
+| View | Week view, month view or year view: the part of the screen with the numbers of the selected week, month or year. All three stand together on one screen. |
 | VoiceOver | The screen reader of the operating system: it speaks what stands on the screen and lets the user operate it without seeing it. |
 | Week | Monday 00:00 to Sunday 24:00. |
 | Weekday | A day from Monday to Friday. |
