@@ -1,3 +1,5 @@
+import HoursCore
+
 /// What the settings say: one text, whose words open the questions behind them.
 ///
 /// It tells of the settings and not of the reading, because a changed setting is on show at once.
@@ -34,10 +36,11 @@ public struct SettingsPage: Hashable, Sendable {
             facts: facts,
             formats: formats,
         )
-        sentences = [
-            .work(context), .vacation(context), .holidays(context), .sickness(context),
-            .commute(context), .target(context), .goal(context),
-        ]
-        self.question = question.map { QuestionPage($0, settings, facts, formats) }
+        sentences =
+            [
+                .work(context), .vacation(context), .holidays(context), .sickness(context),
+                .commute(context), .target(context),
+            ] + [document.daysOnSite.map { .goal($0, context) }].compactMap(\.self)
+        self.question = question.flatMap { QuestionPage($0, settings, facts, formats) }
     }
 }

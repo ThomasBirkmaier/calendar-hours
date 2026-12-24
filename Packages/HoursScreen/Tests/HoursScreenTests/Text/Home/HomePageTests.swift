@@ -63,7 +63,7 @@ struct HomePageTests {
         let steps = [Step.tap(.settings(.goal))]
         let below = scenario.home(after: steps).figures
         let page = scenario.home(after: steps + [.rules]).figures
-        #expect(below?.shownRules == nil && page?.shownRules == RulesPage())
+        #expect(below?.shownRules == nil && page?.shownRules == RulesPage(scenario.facts))
         #expect(page?.opened == below?.opened && page?.opened != nil)
         #expect(scenario.home(after: steps + [.rules, .rules]).figures == below)
     }

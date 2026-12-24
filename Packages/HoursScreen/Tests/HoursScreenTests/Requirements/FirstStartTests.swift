@@ -150,7 +150,7 @@ struct FirstStartTests {
         #expect(sentences.contains("On site when I see [Train]"))
         guard case .titles(let page) = choices(for: .titles(.commute)) else { return }
         keep(try #require(page.choices.content?.first).change)
-        #expect(sentences.contains("On site when I see [choose a title]"))
+        #expect(sentences.contains("Days on site are [not counted]"))
         try confirm()
         #expect(scenario.settings.titles(in: .commute).isEmpty)
     }

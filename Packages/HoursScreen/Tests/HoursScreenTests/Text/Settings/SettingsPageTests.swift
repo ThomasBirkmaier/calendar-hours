@@ -40,8 +40,7 @@ struct SettingsPageTests {
             scenario.sentences == [
                 "Work is in [no calendar]", "Days off are in [no calendar]",
                 "plus holidays from [no calendar]", "and days called [choose a title]",
-                "On site when I see [choose a title]", "[No weekly target]",
-                "Goal on site is [off]",
+                "Days on site are [not counted]", "[No weekly target]",
             ]
         )
     }
@@ -116,11 +115,11 @@ struct SettingsPageTests {
     }
 
     @Test
-    func `without a title a word asks for one, also when it is spoken`() {
+    func `a list without a title is a whole sentence when it is spoken`() {
         var scenario = scenario
         scenario.settings = SettingsDocument()
         let spoken = scenario.settingsPage.sentences[3...4].flatMap(\.words).map(\.spoken)
-        #expect(spoken == ["Choose a title for sick days", "Choose a title for days on site"])
+        #expect(spoken == ["Choose a title for sick days", "Days on site are not counted"])
     }
 
     @Test

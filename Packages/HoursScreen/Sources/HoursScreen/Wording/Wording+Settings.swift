@@ -9,6 +9,8 @@ extension Wording {
         static let holidays = "plus holidays from"
         static let sickness = "and days called"
         static let commute = "On site when I see"
+        /// Stands where no title says that a day is on site.
+        static let daysOnSite = "Days on site are"
         static let aWeek = "a week"
         static let goal = "Goal on site is"
         static let aMonth = "a month"
@@ -17,6 +19,7 @@ extension Wording {
         static let suggested = "suggested"
         static let noCalendar = "no calendar"
         static let noTitle = "choose a title"
+        static let notCounted = "not counted"
         static let noDays = "no days"
         static let days = Counted(one: "day", many: "days")
         /// Stands as long as nobody knows how many days they are.
@@ -28,7 +31,6 @@ extension Wording {
         static let spokenSomeDays = "Days"
         static let spokenSickness = "Days off are days called"
         static let spokenNoSickness = "Choose a title for sick days"
-        static let spokenNoCommute = "Choose a title for days on site"
 
         static let found = "Found in your calendars. Choose a word to change it."
         static let nothingFound = "Choose your calendars."
