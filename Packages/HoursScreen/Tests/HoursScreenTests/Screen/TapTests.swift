@@ -106,13 +106,47 @@ struct TapTests {
         #expect(screen.tappedWeek(at: 220, start + 9) == week)
     }
 
-    @Test
-    func `a click counts again after a step that has taken the strip out of the hand`() {
+    /// Whatever the other hand does, a tap would undo it and go to a week that nobody aimed at.
+    @Test(arguments: OtherHand.allCases)
+    func `a finger that rests on the strip while another hand does something leaves as no tap`(
+        other: OtherHand
+    ) {
         var screen = Screen.on()
         screen.scroll(.touched(0), at: start)
+        #expect(screen.tappedWeek(at: 300, start) != nil)
+        other.act(on: &screen, at: start + 0.1)
+        other.act(on: &screen, at: start + 0.2)
+        #expect(screen.tappedWeek(at: 300, start + 3) == nil)
+        screen.scroll(.rested, at: start + 3)
+        #expect(screen.tappedWeek(at: 300, start + 3.1) == nil)
+        #expect(screen.tappedWeek(at: 300, start + 4) != nil)
+    }
+
+    @Test(arguments: OtherHand.allCases)
+    func `without a finger on the strip a click counts whatever has happened before`(
+        other: OtherHand
+    ) {
+        var screen = Screen.on()
+        other.act(on: &screen, at: start)
+        #expect(screen.tappedWeek(at: 300, start + 3) != nil)
+    }
+
+    @Test(arguments: [OtherHand.pinch, .pull, .swipe])
+    func `a touch beside a finger that holds something is no tap`(other: OtherHand) {
+        var screen = Screen.on()
+        other.begin(on: &screen, at: start)
         screen.scroll(.touched(0), at: start)
-        screen.take(.today, at: start + 1)
-        #expect(screen.tappedWeek(at: 220, start + 1) == Weeks.number(of: screen.today))
+        #expect(screen.tappedWeek(at: 300, start) == nil)
+    }
+
+    /// The system may not have reported that the finger has left, and a mouse sends no touch.
+    @Test
+    func `a click counts again when the app comes back`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(0), at: start)
+        screen.scroll(.moved(20), at: start)
+        screen.comeBack(on: screen.today, at: start + 1)
+        #expect(screen.tappedWeek(at: 220, start + 2) == Weeks.number(of: screen.place.day))
     }
 
     @Test

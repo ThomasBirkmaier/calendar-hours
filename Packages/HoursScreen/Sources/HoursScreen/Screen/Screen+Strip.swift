@@ -16,8 +16,9 @@ extension Screen {
     public mutating func scroll(_ scroll: Scroll, at moment: Date) {
         switch scroll {
         case .touched(let start):
-            let isStopped = offset != nil || runs(at: moment)
-            tapsFrom = isStopped ? .distantFuture : .distantPast
+            // A touch that stops the strip, takes it over or comes beside another finger is no tap.
+            let canBeTap = held.isEmpty && !runs(at: moment)
+            tapsFrom = canBeTap ? .distantPast : .distantFuture
             // Only one finger at a time moves the strip, the last one.
             if grip?.axis == .across { grip = nil }
             offset = start
@@ -25,8 +26,7 @@ extension Screen {
         case .moved(let next):
             guard let last = offset, next != last else { return }
             offset = next
-            // Whatever has taken hold of a strip at rest is no tap once it has moved it.
-            tapsFrom = .distantFuture
+            spoilTap()
             let way = direction(at: moment) * (next - last) / scale(at: moment).width
             let week = pose(at: moment).week
             motion.hold(.week, at: withinYear(week + way, from: week, at: moment))
@@ -70,6 +70,7 @@ extension Screen {
         case .begins:
             // They take over what one finger holds above the strip.
             grip = nil
+            spoilTap()
             pinchedWidth = scale(at: moment).width
             motion.hold(.zoom, at: pose(at: moment).zoom)
             stop(at: moment)
@@ -85,6 +86,14 @@ extension Screen {
             if pinch == .ends { place.frame(pose(at: moment).unit) }
             settle(at: moment)
         }
+    }
+
+    /// Lets the touch that is on the strip leave as no tap, because more has happened meanwhile.
+    ///
+    /// A tap would undo it and go to a week that nobody aimed at. Without a touch on the strip
+    /// nothing would report its end, and a click would never count again.
+    mutating func spoilTap() {
+        if offset != nil { tapsFrom = .distantFuture }
     }
 
     /// Returns whether the weeks run past so fast that nobody can aim at one of them.

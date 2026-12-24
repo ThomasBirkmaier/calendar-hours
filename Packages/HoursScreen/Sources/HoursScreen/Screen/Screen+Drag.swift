@@ -28,6 +28,7 @@ extension Screen {
             // It takes over from another finger above the strip and from two that zoom it, because
             // the period that they frame says how far a swipe leads.
             (grip, pinchedWidth) = (nil, nil)
+            spoilTap()
             settle(at: moment)
             grasp(axis, at: moment)
         case .moves(let way): follow(way)

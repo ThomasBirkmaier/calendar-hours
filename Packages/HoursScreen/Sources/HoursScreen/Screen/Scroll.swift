@@ -8,5 +8,8 @@ public enum Scroll: Hashable, Sendable {
     /// Its offset has changed, by hand or by momentum.
     case moved(Double)
     /// It has come to rest.
+    ///
+    /// This follows every touch, even when a step or another finger has taken the strip meanwhile,
+    /// because a click counts again only from then on.
     case rested
 }

@@ -29,7 +29,7 @@ public struct Screen: Hashable, Sendable {
     public var restsFrom: Date { motion.restsFrom }
 
     /// The numbers that fingers hold.
-    private var held: [Pose.Part] {
+    var held: [Pose.Part] {
         let parts = [
             offset == nil ? nil : .week, grip?.part, pinchedWidth == nil ? nil : .zoom,
         ]
@@ -69,6 +69,7 @@ public struct Screen: Hashable, Sendable {
 
     /// Does what the person asks for and takes everything out of the hands that hold it.
     public mutating func take(_ step: Step, at moment: Date) {
+        spoilTap()
         letGoOfAll()
         switch step {
         case .tap(let target): place.tap(target)
@@ -99,6 +100,7 @@ public struct Screen: Hashable, Sendable {
     /// because the system may not have reported that it has left.
     public mutating func comeBack(on today: Day, at moment: Date) {
         letGoOfAll()
+        tapsFrom = .distantPast
         if today != self.today {
             self.today = today
             place = Place(today: today)
@@ -110,7 +112,6 @@ public struct Screen: Hashable, Sendable {
     /// Takes everything out of the hands that hold it.
     private mutating func letGoOfAll() {
         (offset, grip, pinchedWidth) = (nil, nil, nil)
-        tapsFrom = .distantPast
     }
 }
 
