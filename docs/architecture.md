@@ -83,9 +83,10 @@ the periods around the anchor day, so they always agree.
 - An open year stays on show in all weeks that touch it. From an open month, a tap on a week that it
   shares with another one can lead into that one.
 - A month or a year is framed as all weeks that touch it, so none of its days is missing.
-- Without days on site, neither a rate nor the remaining days nor the goal can be open. When they end
-  while a rate is open, the hours of the same month or year are, and in a week nothing. So the strip
-  frames the same period, and the hours take the room with the movement that every other change has.
+- Without days on site, neither a rate nor the remaining days can be open. When they end while a rate
+  is open, the hours of the same month or year are, and in a week nothing. So the strip frames the same
+  period, and the hours take the room with the movement that every other change has. The question for
+  the goal closes as well.
 - Midnight changes only `today`. On another day than that of the last use, the app starts anew in the
   current week.
 
@@ -108,6 +109,8 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 - `ShownSettings` are what is set or, at the first start, what the app has found in the calendars. The
   reading follows them, so the person sees at once what an answer does. Until “Start” a change is only
   an answer that `SettingsMemory` keeps. Who leaves the settings without it has set nothing.
+- The sentences and their questions follow the settings on show, also while the reading is still behind
+  them. So the goal opens as soon as its sentence is there.
 - The same memory brings back what has just been removed: a weekly target for five seconds, and the
   on-site goal until the app is quit. Nothing of it is stored.
 - The settings open on their own once after the start, as soon as the calendars are known and none of

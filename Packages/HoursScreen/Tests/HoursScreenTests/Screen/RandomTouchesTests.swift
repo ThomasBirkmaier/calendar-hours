@@ -67,7 +67,7 @@ struct RandomTouchesTests {
             #expect(abs(after.share - before.share) <= Leap.trace)
             #expect(abs(after.settings - before.settings) <= Leap.trace)
             #expect(abs(after.onSite - before.onSite) <= Leap.trace)
-            #expect(screen.place.countsDaysOnSite || !isAboutDaysOnSite(screen.place.open))
+            #expect(screen.place.countsDaysOnSite || !isAboutRates(screen.place.open))
             #expect(screen.tellsOfWeekUnderCursor(at: moment))
         }
         screen.drag(.lost, at: moment)
@@ -81,9 +81,9 @@ struct RandomTouchesTests {
     }
 
     /// Returns whether something is open that nobody without a commute title can open.
-    private func isAboutDaysOnSite(_ open: Place.Open?) -> Bool {
+    private func isAboutRates(_ open: Place.Open?) -> Bool {
         switch open {
-        case .attendance, .remaining, .settings(.goal): true
+        case .attendance, .remaining: true
         default: false
         }
     }

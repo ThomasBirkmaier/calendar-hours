@@ -43,7 +43,7 @@ extension OpenState {
         if case .other(let calendar, _) = place.open, facts.hasRole(calendar) {
             place.open?.behind
         } else {
-            place.open.flatMap { facts.countsDaysOnSite ? $0 : $0.withoutDaysOnSite }
+            place.open.flatMap { facts.countsDaysOnSite ? $0 : $0.withoutRates }
         }
     }
 }

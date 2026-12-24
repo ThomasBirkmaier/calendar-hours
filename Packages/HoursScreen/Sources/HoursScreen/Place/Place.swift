@@ -42,8 +42,9 @@ public struct Place: Hashable, Sendable {
     public internal(set) var day: Day
     /// What is open, or nil at rest.
     ///
-    /// Only `show` sets it, so nothing about days on site can be open for somebody who does not use
-    /// them.
+    /// Only `show` sets it, so no rate can be open for somebody who does not use days on site. The
+    /// question for the goal can: it belongs to the settings on show, which can be ahead of the
+    /// figures, and `SettingsPage` leaves it out without a commute title.
     public private(set) var open: Open?
     /// The day whose events are on show, above what is open, or nil.
     public internal(set) var shownDay: Day?
@@ -68,16 +69,16 @@ public struct Place: Hashable, Sendable {
 
     /// Notes whether days on site are counted.
     ///
-    /// When they no longer are, what is open about them closes, and the person stays in the same
-    /// week, month or year.
+    /// When they no longer are, what is open about them closes, also the question for the goal, and
+    /// the person stays in the same week, month or year.
     mutating func count(daysOnSite isCounted: Bool) {
         countsDaysOnSite = isCounted
-        show(open)
+        show(!isCounted && open == .settings(.goal) ? .settings(nil) : open)
     }
 
     /// Opens something, or what is left of it without days on site.
     private mutating func show(_ target: Open?) {
-        open = countsDaysOnSite ? target : target?.withoutDaysOnSite
+        open = countsDaysOnSite ? target : target?.withoutRates
     }
 }
 
@@ -172,11 +173,10 @@ extension Place.Open {
     /// What is left of this for somebody who does not use days on site.
     ///
     /// Behind a rate it is the hours of the same month or year, and in a week nothing, so the strip
-    /// keeps framing the same period. Behind the goal it is the settings.
-    var withoutDaysOnSite: Self? {
+    /// keeps framing the same period.
+    var withoutRates: Self? {
         switch self {
         case .attendance, .remaining: .framing(unit)
-        case .settings(.goal): .settings(nil)
         default: self
         }
     }
