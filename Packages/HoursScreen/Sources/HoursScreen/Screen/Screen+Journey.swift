@@ -1,0 +1,109 @@
+public import Foundation
+public import HoursCore
+
+extension Screen {
+    private typealias Ways = Design.Journey
+
+    /// Shows on the strip what a change of the settings changes, when that is a week.
+    ///
+    /// The strip goes to the first week that the change counts for, stays there for a moment and
+    /// goes home to the present week. Every other change is seen in place, and so is each one while
+    /// a hand holds the strip.
+    ///
+    /// - Parameters:
+    ///   - change: The change, for which the app calls it once.
+    ///   - settings: What was on show before the change.
+    ///   - facts: What was known before the change.
+    ///   - moment: When the person has made the change.
+    public mutating func show(
+        _ change: SettingsChange,
+        in settings: SettingsDocument,
+        _ facts: Facts,
+        at moment: Date,
+    ) {
+        guard place.isInSettings, held.isEmpty, !reducesMotion,
+            let day = change.firstDay(in: settings, facts, at: moment)
+        else { return }
+        let last = self.day(at: moment)
+        if place.day != today {
+            place.goToToday(today)
+            settle(at: moment)
+        }
+        let there = Spring(duration: Ways.visit, bounce: 0)
+        motion.send(.week, to: Double(Weeks.number(of: day)), by: there, at: moment)
+        motion.release(.zoom, to: Pose.zooms.lowerBound, speed: nil, at: moment)
+        let arrives = max(
+            motion.arrival(of: .week, within: Ways.arrivalWeeks, at: moment),
+            motion.arrival(of: .zoom, within: Ways.arrivalZoom, at: moment),
+        )
+        let time = planHome(at: arrives + Ways.look, after: moment)
+        journey = .visit(
+            Journey.Visit(
+                last: last,
+                day: day,
+                nears: motion.arrival(of: .week, within: Ways.near, at: moment),
+                arrives: arrives,
+                time: time,
+            )
+        )
+        renew(at: arrives, after: moment)
+    }
+
+    /// Returns whether the figures still say what was known before the newest change of a setting,
+    /// because the strip is on its way to the week that it changes.
+    ///
+    /// The marks of the strip wait on their own.
+    public func tellsOfLastFacts(at moment: Date) -> Bool { arrival(after: moment) != nil }
+
+    /// Returns when the strip arrives at the week that a setting changes, or nil when it is on no
+    /// such way.
+    func arrival(after moment: Date) -> Date? {
+        guard case .visit(let visit) = journey, visit.time.contains(moment), moment < visit.arrives
+        else { return nil }
+        return visit.arrives
+    }
+
+    /// Returns whether a changed setting has led the strip to some weeks, whatever is open.
+    func isAway(at moment: Date) -> Bool { journey?.isAway(at: moment) == true }
+
+    /// Gives the strip to a hand, which ends a journey at once.
+    ///
+    /// The strip stays among the weeks to which a changed setting has led it.
+    mutating func handOver(at moment: Date) {
+        let isAway = isAway(at: moment)
+        endJourney(at: moment)
+        if isAway { journey = .stay(nil) }
+    }
+
+    /// Ends a journey, so that the figures follow the cursor and all that is known is seen at once.
+    mutating func endJourney(at moment: Date) {
+        motion.forgetPlans(at: moment)
+        journey = nil
+    }
+
+    /// Leads the strip home some time after a hand that has ended a visit has left it.
+    mutating func leaveStay(at moment: Date) {
+        motion.release(.week, to: motion.goal(of: .week).rounded(), speed: nil, at: moment)
+        journey = .stay(planHome(at: moment + Ways.look, after: moment))
+    }
+
+    /// Lets the columns and their scale go to what is known now, later than all else.
+    mutating func renew(at start: Date, after now: Date) {
+        for part in [Pose.Part.renewal, .hours] {
+            let spring = Spring.moving(part, over: 0)
+            motion.plan(part, to: goal[part], by: spring, at: start, after: now)
+        }
+    }
+
+    /// Plans the way home from the weeks to which a changed setting has led the strip.
+    ///
+    /// - Returns: The time until then.
+    private mutating func planHome(at start: Date, after now: Date) -> Range<Date> {
+        let home = Pose(at: place)
+        let way = Spring(duration: Ways.home, bounce: 0)
+        motion.plan(.week, to: home.week, by: way, at: start, after: now)
+        motion.plan(.zoom, to: home.zoom, by: .moving(.zoom, over: 0), at: start, after: now)
+        // The time also has a beginning, so that a clock which is set back ends the visit.
+        return now - Track.lateness..<start
+    }
+}

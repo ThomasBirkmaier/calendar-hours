@@ -30,6 +30,7 @@ extension Screen {
             // It takes over from another finger above the strip.
             grip = nil
             spoilTap()
+            if axis == .across { endJourney(at: moment) }
             settle(at: moment)
             grasp(axis, at: moment)
         case .moves(let way): follow(way)

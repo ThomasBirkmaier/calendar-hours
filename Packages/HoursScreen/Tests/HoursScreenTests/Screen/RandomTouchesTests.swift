@@ -32,8 +32,16 @@ struct RandomTouchesTests {
 
     private static let opens: [Place.Open] = [
         .hours(.week), .hours(.month), .hours(.year), .attendance(.week), .attendance(.month),
-        .attendance(.year), .settings(nil), .others(.week), .remaining,
+        .attendance(.year), .settings(nil), .settings(.targets), .others(.week), .remaining,
     ]
+
+    private let settings: SettingsDocument
+    private let facts: Facts
+
+    init() throws {
+        let scenario = try Journeys().scenario
+        (settings, facts) = (scenario.settings, scenario.facts)
+    }
 
     @Test(arguments: 0..<100)
     func `nothing jumps, and in the end everything rests where the place wants it`(seed: Int) {
@@ -60,14 +68,17 @@ struct RandomTouchesTests {
             #expect(abs(after.share - before.share) <= Leap.trace)
             #expect(abs(after.grasp - before.grasp) <= Leap.trace)
             #expect(abs(after.settings - before.settings) <= Leap.trace)
-            #expect(screen.tellsOfWeekUnderCursor(at: moment))
+            if [nil, .stay(nil)].contains(screen.journey) {
+                #expect(screen.tellsOfWeekUnderCursor(at: moment))
+            }
         }
         screen.drag(.lost, at: moment)
         screen.pinch(.lost, at: moment)
         screen.scroll(.rested, at: moment)
-        #expect(screen.rests(soonAfter: moment))
+        // A strip that shows a changed setting takes longer.
+        #expect(screen.rests(soonAfter: moment, within: 4))
         // No touch before it keeps a click from counting for good.
-        let click = moment + 3
+        let click = moment + 5
         let cursor = screen.scale(at: click).cursor
         #expect(screen.tappedWeek(at: cursor, click) == Weeks.number(of: screen.place.day))
     }
@@ -95,7 +106,7 @@ struct RandomTouchesTests {
         at moment: Date,
         _ dice: inout Dice,
     ) -> Leap {
-        switch Int.random(in: 0..<16, using: &dice) {
+        switch Int.random(in: 0..<17, using: &dice) {
         case 0: screen.scroll(.touched(hand.offset), at: moment)
         case 1...4:
             let way = Double.random(in: -120...120, using: &dice)
@@ -109,6 +120,7 @@ struct RandomTouchesTests {
             screen.scroll(.moved(0), at: moment)
         case 7...10: return drag(&screen, &hand, at: moment, &dice)
         case 11...13: return pinch(&screen, &hand, at: moment, &dice)
+        case 14: change(&screen, at: moment, &dice)
         default: step(&screen, at: moment, &dice)
         }
         return Leap()
@@ -158,6 +170,12 @@ struct RandomTouchesTests {
         let zoom = abs(log(factor)) / log(56.0 / 38)
         // Wider weeks hold the cursor more.
         return Leap(week: 0.07 * zoom + Leap.trace, zoom: zoom + Leap.trace)
+    }
+
+    private func change(_ screen: inout Screen, at moment: Date, _ dice: inout Dice) {
+        let month = screen.today.month.advanced(by: Int.random(in: -12...12, using: &dice))
+        let target = Journeys.target(Int.random(in: 20...35, using: &dice), from: month)
+        screen.show(target, in: settings, facts, at: moment)
     }
 
     private func step(_ screen: inout Screen, at moment: Date, _ dice: inout Dice) {

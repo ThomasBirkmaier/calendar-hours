@@ -60,6 +60,31 @@ extension Design {
     }
 }
 
+extension Design {
+    /// The ways of the strip that no hand has begun.
+    enum Journey {
+        /// At the start the strip comes from so many weeks before the present one.
+        static let startWeeks = 1.0
+        static let start = 0.37
+        /// How long the line of the week takes to fill at the start, and the speed at which it
+        /// begins, in whole lines per second.
+        static let filling = 0.42
+        static let fillingSpeed = 7.1
+        /// To a week that a changed setting changes.
+        static let visit = 0.48
+        /// So many weeks before it, the figures take its name.
+        static let near = 1.5
+        /// So near to the week, and to the width of a week in the zoom, the strip has arrived.
+        static let arrivalWeeks = 0.12
+        static let arrivalZoom = 0.15
+        /// How long the strip stays there.
+        static let look = 1.05
+        static let home = 0.7
+        /// How long the columns take to their new heights.
+        static let renewal = 0.573
+    }
+}
+
 extension Spring {
     /// Returns the spring for one of the numbers of a pose while the strip goes over some weeks.
     static func moving(_ part: Pose.Part, over weeks: Double) -> Self {
@@ -75,9 +100,20 @@ extension Spring {
         case .opening: Self(duration: Movement.opening, bounce: 0)
         case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
-        case .hours: Self(duration: Movement.hours, bounce: 0)
+        case .hours, .renewal, .filling: columns(part)
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
         case .pace: Self(memory: Design.Hold.memory)
         }
+    }
+
+    /// Returns the spring for what changes with the figures and not with the place.
+    private static func columns(_ part: Pose.Part) -> Self {
+        let duration =
+            switch part {
+            case .filling: Design.Journey.filling
+            case .renewal: Design.Journey.renewal
+            default: Design.Movement.hours
+            }
+        return Self(duration: duration, bounce: 0)
     }
 }

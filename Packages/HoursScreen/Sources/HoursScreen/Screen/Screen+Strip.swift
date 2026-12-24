@@ -33,6 +33,7 @@ extension Screen {
             touch = StripTouch(offset: start)
             noTaps = nil
             if !canBeTap { spoilTap() }
+            handOver(at: moment)
             stop(at: moment)
         case .moved(let next):
             guard let last = touch, next != last.offset else { return }
@@ -41,7 +42,7 @@ extension Screen {
             let way = direction(at: moment) * (next - last.offset) / scale(at: moment).width
             let week = motion.pose(at: moment).week
             bring(to: withinYear(week + way, from: week, at: moment), at: moment)
-            read(day(at: moment))
+            readWeek(at: moment)
             // The frame goes to another month as soon as the cursor stands in it.
             settle(at: moment)
         case .lifted:
@@ -66,7 +67,7 @@ extension Screen {
         let week = motion.pose(at: moment).week
         let width = scale(at: moment).width
         // In a year nothing runs on, because the cursor follows the finger.
-        let goal = place.unit == .year ? week : week + (proposed - offset) / width
+        let goal = unit(at: moment) == .year ? week : week + (proposed - offset) / width
         return offset + direction(at: moment) * (goal.rounded() - week) * width
     }
 
@@ -94,6 +95,7 @@ extension Screen {
             spoilTap()
             pinchedWidth = scale(at: moment).width
             motion.hold(.zoom, at: pose(at: moment).zoom)
+            endJourney(at: moment)
             stop(at: moment)
         case .moves(let factor):
             // Two fingers are never at the same place, so a factor of 0 is a mistake.
@@ -130,7 +132,7 @@ extension Screen {
     ///
     /// In a year only the cursor runs, and the weeks stand still unless another year comes.
     private func runs(at moment: Date) -> Bool {
-        let part = place.unit == .year ? Pose.Part.firstWeek : .week
+        let part = unit(at: moment) == .year ? Pose.Part.firstWeek : .week
         return abs(motion.speed(of: part, at: moment)) > Design.Touch.restingStrip
             || abs(motion.speed(of: .zoom, at: moment)) > Design.Touch.restingZoom
     }
@@ -138,7 +140,7 @@ extension Screen {
     /// Holds the strip where it is seen, so that the person reads the week that is there.
     private mutating func stop(at moment: Date) {
         motion.hold(.week, at: place(underFingerAt: moment, speed: 0))
-        read(day(at: moment))
+        readWeek(at: moment)
         settle(at: moment)
     }
 
