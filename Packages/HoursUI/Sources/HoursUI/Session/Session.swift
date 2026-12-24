@@ -39,6 +39,15 @@ public final class Session {
     private var isInFront = false
     private var hasFigures = false
 
+    /// When everything comes to rest after the newest change, or the distant past at rest.
+    var restsFrom: Date { screen.restsFrom(at: changed) }
+
+    /// How long something still moves from now on, which is not positive at rest.
+    private var secondsToRest: TimeInterval {
+        let moment = now()
+        return screen.restsFrom(at: moment).timeIntervalSince(moment)
+    }
+
     /// Creates the session at rest in the week of today.
     ///
     /// - Parameters:
@@ -70,7 +79,7 @@ public final class Session {
     /// Returns the moment that a frame shows.
     func moment(ofFrame time: Date) -> Date {
         // At rest, the time of the last frame stands still, and it can lie before the end.
-        max(changed, isMoving ? time : screen.restsFrom)
+        max(changed, isMoving ? time : restsFrom)
     }
 
     /// Changes the screen now, or right after a change that is not yet complete.
@@ -85,9 +94,10 @@ public final class Session {
         guard next != screen else { return }
         changed = moment
         screen = next
-        isMoving = next.restsFrom > moment
+        let end = next.restsFrom(at: moment)
+        isMoving = end > moment
         landing.follow(next)
-        let heights = next.room.heights(next.pose(at: max(next.restsFrom, moment)))
+        let heights = next.room.heights(next.pose(at: max(end, moment)))
         if stripTop != heights.strip { stripTop = heights.strip }
         let period = Period(next.place.unit, containing: next.place.day)
         if model.period != period { model.period = period }
@@ -96,9 +106,9 @@ public final class Session {
     /// Waits until everything has come to rest and lets the frames stop.
     func waitForRest() async {
         while isMoving {
-            let seconds = screen.restsFrom.timeIntervalSince(now())
+            let seconds = secondsToRest
             if seconds <= 0 {
-                turns.take { self.isMoving = self.screen.restsFrom > self.now() }
+                turns.take { self.isMoving = self.secondsToRest > 0 }
             } else if (try? await Task.sleep(for: .seconds(seconds))) == nil {
                 return
             }

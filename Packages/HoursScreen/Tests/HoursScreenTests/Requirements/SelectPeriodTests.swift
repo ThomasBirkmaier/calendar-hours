@@ -16,12 +16,12 @@ struct SelectPeriodTests {
 
     /// Returns the names of the period on show and of its year, once everything rests.
     private func names(_ screen: Screen) -> [String] {
-        screen.names([screen.place.unit, .year], at: screen.restsFrom)
+        screen.names([screen.place.unit, .year], at: screen.restsFrom(at: start))
     }
 
     /// Returns the days of the period on show, once everything rests.
     private func days(_ screen: Screen) -> ClosedRange<Day> {
-        screen.period(screen.place.unit, at: screen.restsFrom).days
+        screen.period(screen.place.unit, at: screen.restsFrom(at: start)).days
     }
 
     @Test

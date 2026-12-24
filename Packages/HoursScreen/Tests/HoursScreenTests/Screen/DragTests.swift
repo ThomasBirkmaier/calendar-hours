@@ -11,7 +11,7 @@ struct DragTests {
         screen.drag(along: .across, by: -60, speed: -9_000)
         screen.drag(along: .down, by: 90, speed: 9_000)
         let goal = Pose(at: screen.place)
-        for moment in stride(from: start + 0.1, to: screen.restsFrom, by: frame) {
+        for moment in stride(from: start + 0.1, to: screen.restsFrom(at: start + 0.1), by: frame) {
             let seen = screen.pose(at: moment)
             #expect(seen.week < goal.week + 0.25 && seen.opening < goal.opening + 0.25)
         }
@@ -28,7 +28,7 @@ struct DragTests {
         }
         #expect(screen.place == place && screen.rests(soonAfter: start))
         screen.drag(.lost, at: start + 9)
-        #expect(screen.restsFrom < start + 9)
+        #expect(screen.restsFrom(at: start + 9) < start + 9)
     }
 
     @Test

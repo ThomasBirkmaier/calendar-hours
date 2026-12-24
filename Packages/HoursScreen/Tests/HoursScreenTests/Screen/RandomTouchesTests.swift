@@ -64,6 +64,10 @@ struct RandomTouchesTests {
         screen.pinch(.lost, at: moment)
         screen.scroll(.rested, at: moment)
         #expect(screen.rests(soonAfter: moment))
+        // No touch before it keeps a click from counting for good.
+        let click = moment + 3
+        let cursor = screen.scale(at: click).cursor
+        #expect(screen.tappedWeek(at: cursor, click) == Weeks.number(of: screen.place.day))
     }
 
     /// Returns whether a whole year that rests on the strip has given way to another one.
@@ -98,7 +102,7 @@ struct RandomTouchesTests {
             screen.scroll(.moved(hand.offset), at: moment)
             return Leap(week: abs(way) / width + Leap.trace)
         case 5: screen.scroll(.rested, at: moment)
-        case 6 where screen.offset == nil:
+        case 6 where screen.touch == nil:
             hand.offset = 0
             screen.scroll(.moved(0), at: moment)
         case 7...10: return drag(&screen, &hand, at: moment, &dice)

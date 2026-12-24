@@ -22,6 +22,6 @@ struct PictureView: View {
             }
             .overlay(alignment: .topLeading) { NamesView(session: session, moment: moment) }
         }
-        .task(id: session.screen.restsFrom) { await session.waitForRest() }
+        .task(id: session.restsFrom) { await session.waitForRest() }
     }
 }

@@ -115,6 +115,17 @@ struct SessionTests {
         test.rest()
         await test.session.waitForRest()
         #expect(!test.session.isMoving)
-        #expect(test.session.moment(ofFrame: early) == test.session.screen.restsFrom)
+        #expect(test.session.moment(ofFrame: early) == test.session.restsFrom)
+    }
+
+    @Test
+    func `a clock that is set back stops the frames`() async throws {
+        let test = try TestSession()
+        let start = test.week
+        test.session.take(.move(1))
+        test.clock.go(on: -600)
+        await test.session.waitForRest()
+        #expect(!test.session.isMoving)
+        #expect(test.week == start + 1)
     }
 }

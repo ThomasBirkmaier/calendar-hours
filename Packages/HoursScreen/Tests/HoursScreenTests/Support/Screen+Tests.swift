@@ -21,8 +21,10 @@ extension Screen {
 
     /// Whether everything comes to rest where the place wants it, soon after a moment.
     func rests(soonAfter moment: Date) -> Bool {
-        restsFrom < moment + 3 && pose(at: max(restsFrom, moment)) == Pose(at: place)
-            && day(at: max(restsFrom, moment)) == place.day
+        // The fingers of the tests leave up to 0.1 s after the moment, which begins the last way.
+        let last = moment + 0.1
+        let rest = max(restsFrom(at: last), last)
+        return rest < moment + 3 && pose(at: rest) == Pose(at: place) && day(at: rest) == place.day
     }
 
     /// Drags along a direction in one go and lifts the finger with a speed.
