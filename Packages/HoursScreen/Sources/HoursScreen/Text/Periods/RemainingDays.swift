@@ -24,13 +24,3 @@ public struct RemainingDays: Hashable, Sendable {
         step = .tap(.remaining)
     }
 }
-
-extension ShareFigure {
-    /// Creates the attendance rate whose sentence also tells of the days, if there are any.
-    init(_ share: Self, with remaining: RemainingDays?) {
-        percent = share.percent
-        part = share.part
-        spoken = Wording.joined([share.spoken, remaining?.statement])
-        step = share.step
-    }
-}

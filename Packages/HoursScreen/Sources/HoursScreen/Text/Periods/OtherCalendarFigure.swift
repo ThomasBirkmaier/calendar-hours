@@ -10,9 +10,7 @@ public struct OtherCalendarFigure: Hashable, Sendable {
     public let spoken: String
     /// What a tap does.
     public let step: Step
-}
 
-extension OtherCalendarFigure {
     /// Creates the hours of a calendar in a period with a name.
     init(
         _ calendar: DeviceCalendar,

@@ -23,13 +23,3 @@ public struct UpToToday: Hashable, Sendable {
         statement = Wording.Periods.spokenTargetToday(formats.spoken(hours: shown))
     }
 }
-
-extension HoursFigure {
-    /// Creates the hours whose sentence also tells of the mark, if there is one.
-    init(_ hours: Self, with mark: UpToToday?) {
-        actual = hours.actual
-        target = hours.target
-        spoken = Wording.joined([hours.spoken, mark?.statement])
-        step = hours.step
-    }
-}

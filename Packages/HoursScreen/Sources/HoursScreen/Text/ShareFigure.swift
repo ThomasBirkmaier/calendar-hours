@@ -7,7 +7,7 @@ public struct ShareFigure: Hashable, Sendable {
     /// How far the line of the rate is filled, from 0 to 1.
     public let part: Double
     /// The sentence that VoiceOver speaks.
-    public let spoken: String
+    public private(set) var spoken: String
     /// What a tap does.
     public let step: Step
 
@@ -26,5 +26,12 @@ public struct ShareFigure: Hashable, Sendable {
     /// Returns a rate as a part of 1.
     private static func part(_ rate: AttendanceRate) -> Double {
         Double(rate.attendanceDays) / Double(rate.recordedDays)
+    }
+
+    /// Returns the figure whose sentence goes on with a statement, if there is one.
+    func saying(_ statement: String?) -> Self {
+        var figure = self
+        figure.spoken = Wording.joined([spoken, statement])
+        return figure
     }
 }

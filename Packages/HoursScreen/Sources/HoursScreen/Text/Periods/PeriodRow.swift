@@ -27,12 +27,12 @@ public struct PeriodRow: Hashable, Sendable {
         name = PeriodName(period, today: facts.moment.today, format: formats.dates)
         line = HoursLine(of: period, facts)
         upToToday = UpToToday(in: period, facts, formats)
-        hours = HoursFigure(HoursFigure(of: period, name, facts, formats), with: upToToday)
+        hours = HoursFigure(of: period, name, facts, formats).saying(upToToday?.statement)
         let isMonth = period.unit == .month
         goal = isMonth ? Self.goal(facts) : nil
         remaining =
             isMonth ? RemainingDays(in: period.days.lowerBound.month, name, facts, formats) : nil
-        share = ShareFigure(ShareFigure(of: period, name, facts, formats), with: remaining)
+        share = ShareFigure(of: period, name, facts, formats).saying(remaining?.statement)
     }
 
     /// Returns the goal as a part of 1, or nil without one or while a cause withholds the rates.

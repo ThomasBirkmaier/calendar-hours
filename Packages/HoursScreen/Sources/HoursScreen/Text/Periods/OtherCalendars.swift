@@ -12,9 +12,7 @@ public struct OtherCalendars: Hashable, Sendable {
     public let lines: [Line]
     /// What closes the list of all calendars, or nil while only a line of them is on show.
     public let closing: TapText?
-}
 
-extension OtherCalendars {
     /// Creates the calendars beside what is open, or nil when there are none or something else
     /// stands in their place.
     init?(beside open: Place.Open?, at day: Day, _ facts: Facts, _ formats: Formats) {

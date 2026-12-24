@@ -9,7 +9,7 @@ public struct HoursFigure: Hashable, Sendable {
     /// The target hours, such as “36”.
     public let target: Slot<String>
     /// The sentence that VoiceOver speaks.
-    public let spoken: String
+    public private(set) var spoken: String
     /// What a tap does.
     public let step: Step
 
@@ -31,5 +31,12 @@ public struct HoursFigure: Hashable, Sendable {
         ]
         spoken = Wording.sentence(name.spoken, statements)
         step = .tap(.hours(period.unit))
+    }
+
+    /// Returns the figure whose sentence goes on with a statement, if there is one.
+    func saying(_ statement: String?) -> Self {
+        var figure = self
+        figure.spoken = Wording.joined([spoken, statement])
+        return figure
     }
 }
