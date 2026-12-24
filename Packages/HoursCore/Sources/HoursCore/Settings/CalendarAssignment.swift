@@ -15,7 +15,7 @@ public struct CalendarAssignment: Hashable, Sendable {
     /// The calendars that have a role but cannot be found, or not without doubt, on the device.
     public let missing: [CalendarDescription: CalendarRole]
 
-    private let names: [CalendarID: CalendarDescription]
+    private let names: [CalendarID: Set<CalendarDescription>]
 
     /// Whether the user has given at least one calendar the role work, on whichever device.
     public var hasChosenWork: Bool {
@@ -30,25 +30,30 @@ public struct CalendarAssignment: Hashable, Sendable {
 
     /// Finds the calendars of the settings among the calendars of the device.
     ///
-    /// A calendar matches by its title and account. When this device has no account with that
-    /// title, the title of the calendar decides, if it is unique among the calendars and settings
-    /// that are left.
+    /// A role belongs to the calendar with its title and account. When this device has no account
+    /// with that title, the role belongs to the only calendar with the title. So several devices
+    /// can have set the role of the same calendar: the one under its own account counts, and
+    /// without one, the role in which the others agree.
     public init(_ settings: SettingsDocument, calendars: [DeviceCalendar]) {
         let assigned = settings.assignedCalendars
-        let decided = settings.decidedCalendars
-        let own = calendars.filter { decided.contains($0.description) }
-        let others = calendars.filter { !decided.contains($0.description) }
         let accounts = Set(calendars.map(\.description.account))
-        let absent = decided.filter { !accounts.contains($0.account) }
-
-        var found = Self.unique(own, by: \.description).mapValues(\.id)
-        let byTitle = Self.unique(others, by: \.description.title)
-        for (title, name) in Self.unique(absent, by: \.title) {
-            found[name] = byTitle[title]?.id
+        let byDescription = Self.unique(calendars, by: \.description)
+        let byTitle = Self.unique(calendars, by: \.description.title)
+        var found: [CalendarDescription: DeviceCalendar] = [:]
+        for name in settings.decidedCalendars {
+            found[name] =
+                accounts.contains(name.account) ? byDescription[name] : byTitle[name.title]
         }
-        names = found.reduce(into: [:]) { $0[$1.value] = $1.key }
-        roles = found.reduce(into: [:]) { $0[$1.value] = assigned[$1.key] }
-        missing = assigned.filter { found[$0.key] == nil }
+        let reached = Dictionary(grouping: found, by: \.value)
+        let chosen: [CalendarID: CalendarRole] = reached.reduce(into: [:]) { chosen, entry in
+            let calendar = entry.key
+            let others = Set(entry.value.compactMap { assigned[$0.key] })
+            chosen[calendar.id] =
+                assigned[calendar.description] ?? (others.count == 1 ? others.first : nil)
+        }
+        names = reached.reduce(into: [:]) { $0[$1.key.id] = Set($1.value.map(\.key)) }
+        roles = chosen
+        missing = assigned.filter { name, role in found[name].flatMap { chosen[$0.id] } != role }
     }
 
     /// Returns the elements that share their key with no other one.
@@ -59,11 +64,8 @@ public struct CalendarAssignment: Hashable, Sendable {
         Dictionary(grouping: elements, by: key).compactMapValues { $0.count == 1 ? $0.first : nil }
     }
 
-    /// Returns the name under which the settings know a calendar of the device.
-    ///
-    /// A change of its role belongs under this name, so that it replaces the earlier choice also
-    /// when another device made it.
-    public func name(of calendar: DeviceCalendar) -> CalendarDescription {
-        names[calendar.id] ?? calendar.description
+    /// Returns the names under which the settings know a calendar of the device, at least its own.
+    func names(of calendar: DeviceCalendar) -> Set<CalendarDescription> {
+        names[calendar.id, default: [calendar.description]]
     }
 }

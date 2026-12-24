@@ -10,6 +10,7 @@ public struct HoursSummary: Hashable, Sendable {
     /// The share of the attendance days, or nil when no day is recorded or a missing calendar could
     /// make days off.
     public let attendance: AttendanceRate?
-    /// The time that the events of each other calendar cover, without calendars that cover none.
+    /// The time that the events of each other calendar cover, without the calendars that have no
+    /// timed event in the period.
     public let otherCalendars: [CalendarID: Duration]
 }

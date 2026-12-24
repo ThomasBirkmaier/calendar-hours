@@ -31,6 +31,17 @@ struct TodayMarkTests {
         #expect(mark(in: .month, on: Self.today) == .hours(56))
     }
 
+    @Test
+    mutating func `[SR-f2759121d101/AK-cyxy] before the first target hours the mark is at 0`()
+        throws
+    {
+        #expect(mark(in: .month, on: Month.may2027.first) == .zero)
+        #expect(mark(in: .month, on: Month.may2027.first.advanced(by: 2)) == .hours(8))
+        scenario = Scenario()
+        try scenario.setTarget(40, from: .march2027)
+        #expect(mark(in: .year, on: Self.today) == .zero)
+    }
+
     @Test(arguments: [Month.january2027, .march2027])
     func `[SR-f2759121d101/AK-crft] a month without today has no mark`(month: Month) {
         #expect(mark(in: .month, of: month.first, on: Self.today) == nil)

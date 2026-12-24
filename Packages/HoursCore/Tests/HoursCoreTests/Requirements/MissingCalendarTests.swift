@@ -58,6 +58,11 @@ struct MissingCalendarTests {
         scenario.removeCalendar(missing)
         #expect(scenario.assignment.known == .eventsOnly)
         #expect(scenario.assignment.missing.map(\.key.title) == [missing.rawValue])
+        let january = Month.january2027
+        let goal = OnSiteGoal(percent: 60)
+        let outlook = scenario.evaluation(of: january.days)
+            .outlook(of: january, goal: try #require(goal), today: .monday)
+        #expect(outlook == nil)
         #expect(try week.actual == "8.0")
         #expect(try week.target == nil)
         #expect(try week.difference == nil)

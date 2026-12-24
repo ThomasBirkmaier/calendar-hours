@@ -12,7 +12,7 @@ struct Scenario {
 
     private static let secondsInMinute = 60.0
 
-    let clock = DayClock(timeZone: .current)
+    var clock = DayClock(timeZone: .current)
     /// The calendars with a role that the device has.
     var calendars = [work, vacation, holidays]
     var events: [CalendarEvent] = []

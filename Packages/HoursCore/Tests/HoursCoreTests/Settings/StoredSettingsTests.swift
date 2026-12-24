@@ -61,6 +61,7 @@ struct StoredSettingsTests {
         #expect(settings.assignedCalendars == [calendar: .work])
         #expect(settings.weeklyTargets.byStartMonth == [.april2027: .seconds(135_000)])
         #expect(settings.onSiteGoal == OnSiteGoal(percent: 60))
+        #expect(!settings.hasUnreadableChoice)
     }
 
     @Test
@@ -70,11 +71,12 @@ struct StoredSettingsTests {
     }
 
     @Test
-    func `unknown settings do no harm and are kept`() throws {
+    func `unknown settings do no harm, are kept and can be told`() throws {
         let settings = try SettingsDocument(stored: Self.foreign)
         #expect(settings.weeklyTargets.byStartMonth == [.april2027: .hours(40)])
         #expect(settings.assignedCalendars.isEmpty)
         #expect(settings.onSiteGoal == nil)
+        #expect(settings.hasUnreadableChoice)
         let handedOn = SettingsDocument().merged(with: settings)
         #expect(try SettingsDocument(stored: handedOn.stored()) == settings)
     }

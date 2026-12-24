@@ -79,4 +79,18 @@ struct SetTargetTests {
             try scenario.settings.setTarget(.seconds(100), from: .january2027, at: .now)
         }
     }
+
+    @Test
+    mutating func `every tenth of an hour can come from a decimal number`() throws {
+        for tenths in 0...1_680 {
+            let hours = Double(tenths) / 10
+            try scenario.settings.setTarget(
+                .seconds(hours * 3_600),
+                from: .january2027,
+                at: .now,
+            )
+            let target = scenario.settings.weeklyTargets.byStartMonth[.january2027]
+            #expect(target == .hours(tenths) / 10)
+        }
+    }
 }

@@ -89,8 +89,8 @@ struct SettingsDocumentTests {
     @Test
     mutating func `a selected title is found however it is written`() {
         phone.select(EventTitle("Hauptstraße"), in: .commute, isSelected: true, at: Self.earlier)
-        #expect(phone.isSelected(EventTitle("HAUPTSTRASSE "), in: .commute))
-        #expect(!phone.isSelected(EventTitle("HAUPTSTRASSE "), in: .sickness))
+        #expect(phone.titles(in: .commute) == [EventTitle("Hauptstraße")])
+        #expect(phone.titles(in: .sickness).isEmpty)
         phone.select(EventTitle(" HAUPTSTRASSE"), in: .commute, isSelected: false, at: Self.later)
         #expect(phone.titles(in: .commute).isEmpty)
     }

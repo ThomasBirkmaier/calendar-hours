@@ -13,13 +13,16 @@ public struct WeeklyTargets: Hashable, Sendable {
 
     /// Creates the list from targets by their start month and leaves out those not allowed.
     init(byStartMonth targets: [Month: Duration]) {
-        byStartMonth = targets.filter { Self.isAllowed($0.value) }
+        byStartMonth = targets.filter { Self.seconds(of: $0.value) != nil }
     }
 
-    /// Returns whether a weekly target can be set.
-    static func isAllowed(_ target: Duration) -> Bool {
-        range.contains(target)
-            && target.components.seconds.isMultiple(of: step.components.seconds)
+    /// Returns a weekly target in whole seconds, or nil when it cannot be set.
+    ///
+    /// Tenths of an hour that come from a decimal number miss the whole second by a trace.
+    static func seconds(of target: Duration) -> Int? {
+        guard range.contains(target) else { return nil }
+        let seconds = Int((target / .seconds(1)).rounded())
+        return seconds.isMultiple(of: Int(step.components.seconds)) ? seconds : nil
     }
 
     /// Returns the weekly target that applies on a day, or nil before the first start month.

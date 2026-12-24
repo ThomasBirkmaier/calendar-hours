@@ -66,11 +66,20 @@ struct DayRecordTests {
     }
 
     @Test
-    mutating func `days that are not evaluated have no figures`() {
+    mutating func `days that are not evaluated have no figures`() throws {
+        try scenario.setTarget(40, from: .january2027)
         scenario.addWork(on: .monday ... .sunday)
+        scenario.add("Running", on: .monday, at(18)..<at(19), in: Scenario.training)
         let evaluation = scenario.evaluation(of: .monday ... .sunday)
+        let january = Period(.month, containing: .monday)
+        let goal = OnSiteGoal(percent: 60)
         #expect(evaluation.record(of: .sunday.advanced(by: 1)) == nil)
-        #expect(evaluation.summary(of: Period(.month, containing: .monday)) == nil)
+        #expect(evaluation.summary(of: january) == nil)
+        #expect(evaluation.target(of: january, upTo: .monday) == nil)
+        #expect(evaluation.events(of: Scenario.training, in: january).isEmpty)
+        #expect(
+            evaluation.outlook(of: .january2027, goal: try #require(goal), today: .monday) == nil
+        )
         #expect(evaluation.summary(of: Period(.week, containing: .monday))?.actual == .hours(56))
     }
 }

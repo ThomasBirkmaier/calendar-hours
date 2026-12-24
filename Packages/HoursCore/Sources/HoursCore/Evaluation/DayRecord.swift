@@ -14,12 +14,13 @@ public struct DayRecord: Hashable, Sendable {
     public let day: Day
     /// The time on the day that at least one work event covers.
     public let actual: Duration
-    /// The part of the weekly target that falls on the day, or nil at a weekend or when no weekly
-    /// target applies.
+    /// The part of the weekly target that falls on the day, or nil at a weekend, when no weekly
+    /// target applies or when a missing calendar could make it a day off.
     public let target: Duration?
-    /// Why no work has to be done on the day, or nil when it is an ordinary day.
+    /// Why no work has to be done on the day, or nil when no calendar that was found says so.
     public let dayOff: DayOff?
-    /// What the day is for the attendance rate, or nil when it is no recorded day.
+    /// What the day is for the attendance rate, or nil when it is no recorded day or a missing
+    /// calendar could make it a day off.
     public let attendance: Attendance?
     /// The work events and commute events that touch the day, the earliest one first.
     public let events: [CountedEvent]

@@ -37,9 +37,10 @@ struct OtherCalendarsTests {
     }
 
     @Test
-    mutating func `a calendar whose events have no duration has no total`() throws {
+    mutating func `a calendar whose events have no duration has a total of nothing`() throws {
         train(on: .tuesday, at(18)..<at(18))
-        #expect(try week.isEmpty)
+        #expect(try week == [Scenario.training: "0.0"])
+        #expect(events(of: Scenario.training) == ["Running"])
     }
 
     @Test
@@ -48,6 +49,14 @@ struct OtherCalendarsTests {
             scenario.add("Event", on: .tuesday, at(18)..<at(19), in: calendar)
         }
         #expect(try week.isEmpty)
+    }
+
+    @Test
+    mutating func `[SR-73bb906900a3/AK-yhsf] without its role a calendar is an other one`() throws {
+        scenario.addWork(on: [.monday])
+        #expect(try week.isEmpty)
+        scenario.assign(nil, to: Scenario.work)
+        #expect(try week == [Scenario.work: "8.0"])
     }
 
     @Test

@@ -6,8 +6,9 @@ import Testing
 struct OnSiteGoalTests {
     private var settings = SettingsDocument()
 
-    init() {
-        settings.setOnSiteGoal(OnSiteGoal(percent: 60), at: .now)
+    init() throws {
+        let goal = OnSiteGoal(percent: 60)
+        settings.setOnSiteGoal(try #require(goal), at: .now)
     }
 
     @Test
@@ -18,7 +19,7 @@ struct OnSiteGoalTests {
 
     @Test
     mutating func `[SR-04466dd7c5a1/AK-p1nj] a goal can be removed`() {
-        settings.setOnSiteGoal(nil, at: .now)
+        settings.removeOnSiteGoal(at: .now)
         #expect(settings.onSiteGoal == nil)
     }
 
@@ -28,8 +29,13 @@ struct OnSiteGoalTests {
     }
 
     @Test(arguments: [0, 101])
-    func `[SR-04466dd7c5a1/AK-v412] there is no goal beyond the limits`(percent: Int) {
-        #expect(OnSiteGoal(percent: percent) == nil)
+    mutating func `[SR-04466dd7c5a1/AK-v412] a goal beyond the limits changes nothing`(
+        percent: Int
+    ) {
+        if let goal = OnSiteGoal(percent: percent) {
+            settings.setOnSiteGoal(goal, at: .now)
+        }
+        #expect(settings.onSiteGoal?.percent == 60)
     }
 
     @Test

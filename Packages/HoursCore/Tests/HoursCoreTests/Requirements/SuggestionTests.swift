@@ -38,6 +38,13 @@ struct SuggestionTests {
         #expect(suggested(among: "Office commute", "Project work") == ["Office commute"])
     }
 
+    @Test(arguments: [
+        "Commute", "train", "PENDELN", "Fahrt", "Anfahrt", "Heimfahrt", "Zug", "Arbeitsweg",
+    ])
+    func `each commute word is enough for a suggestion`(title: String) {
+        #expect(suggested(among: title, "Project work") == [title])
+    }
+
     @Test
     func `[SR-295d8f228e62/AK-xf7z] a commute word can stand beside signs`() {
         #expect(suggested(among: "Zug: Fahrt ins Büro") == ["Zug: Fahrt ins Büro"])

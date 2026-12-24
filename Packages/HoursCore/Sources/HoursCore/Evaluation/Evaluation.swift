@@ -61,15 +61,18 @@ public struct Evaluation: Sendable {
     }
 
     /// Returns the target hours of a period up to and including a day of it, or nil when the day
-    /// lies outside the period or there are no target hours.
+    /// lies outside the period or the period has no target hours.
     public func target(of period: Period, upTo day: Day) -> Duration? {
         guard isEvaluated(period.days), period.days.contains(day) else { return nil }
-        return Self.target(of: (period.days.lowerBound...day).compactMap(record))
+        let records = period.days.compactMap(record)
+        guard Self.target(of: records) != nil else { return nil }
+        return Self.target(of: records.filter { $0.day <= day }) ?? .zero
     }
 
-    /// Returns the timed events of an other calendar that touch a period, each one once.
+    /// Returns the timed events of an other calendar that touch a period, each one once, or none
+    /// when not all days of the period are evaluated.
     public func events(of calendar: CalendarID, in period: Period) -> [CountedEvent] {
-        index.events(of: calendar, in: period.days)
+        isEvaluated(period.days) ? index.events(of: calendar, in: period.days) : []
     }
 
     /// Returns how a month can still reach the on-site goal, or nil when the month is over or has
@@ -81,7 +84,7 @@ public struct Evaluation: Sendable {
         let kinds = weekdays.compactMap(record)
             .reduce(into: [Day: GoalOutlook.Kind]()) { kinds, record in
                 let recorded = record.attendance.map(GoalOutlook.Kind.recorded)
-                kinds[record.day] = recorded ?? (record.day < today ? .empty : .open)
+                kinds[record.day] = recorded ?? (record.day < today ? .notRecorded : .open)
             }
         return GoalOutlook(kinds, goal: goal)
     }

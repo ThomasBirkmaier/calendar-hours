@@ -27,6 +27,16 @@ struct EventIndex {
         }
     }
 
+    private static func sort(
+        _ event: CountedEvent,
+        on touched: ClosedRange<Day>,
+        into days: inout [Day: [CountedEvent]],
+    ) {
+        for day in touched {
+            days[day, default: []].append(event)
+        }
+    }
+
     /// Returns the time on a day that at least one work event covers.
     func actual(on day: Day) -> Duration {
         covered(by: events(on: day).filter { !$0.isCommute }, on: day)
@@ -37,15 +47,14 @@ struct EventIndex {
         work[day, default: []].sorted()
     }
 
-    /// Returns the time in a range of days that the events of each other calendar cover.
-    ///
-    /// A calendar whose events cover no time is left out.
+    /// Returns the time in a range of days that the events of each other calendar cover, without
+    /// the calendars that have no timed event there.
     func otherCalendars(in days: ClosedRange<Day>) -> [CalendarID: Duration] {
         other
+            .filter { calendar in days.contains { calendar.value[$0] != nil } }
             .mapValues { events in
                 days.map { covered(by: events[$0, default: []], on: $0) }.reduce(.zero, +)
             }
-            .filter { $0.value > .zero }
     }
 
     /// Returns the timed events of an other calendar that touch a range of days, each one once.
@@ -74,10 +83,14 @@ struct EventIndex {
             )
             let start = clock.day(of: interval.start)
             if counted.isCommute { commuteStarts.insert(start) } else { workStarts.insert(start) }
-            sort(counted, into: &work)
+            Self.sort(counted, on: clock.days(in: interval), into: &work)
         case nil:
             let counted = CountedEvent(title: event.title, time: interval, isCommute: false)
-            sort(counted, into: &other[event.calendar, default: [:]])
+            Self.sort(
+                counted,
+                on: clock.days(in: interval),
+                into: &other[event.calendar, default: [:]],
+            )
         case .vacation, .holidays:
             break
         }
@@ -88,12 +101,6 @@ struct EventIndex {
         for day in days where day.weekday.isWorkingDay {
             if let known = daysOff[day], known.reason <= dayOff.reason { continue }
             daysOff[day] = dayOff
-        }
-    }
-
-    private func sort(_ event: CountedEvent, into days: inout [Day: [CountedEvent]]) {
-        for day in clock.days(in: event.time) {
-            days[day, default: []].append(event)
         }
     }
 }

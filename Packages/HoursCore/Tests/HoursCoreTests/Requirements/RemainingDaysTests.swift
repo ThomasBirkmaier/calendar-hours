@@ -89,7 +89,7 @@ struct RemainingDaysTests {
         let kinds = outlook.weekdays.sorted { $0.key < $1.key }.map(\.value)
         #expect(kinds.prefix(4).allSatisfy { $0 == .recorded(.onSite) })
         #expect(kinds.dropFirst(4).prefix(4).allSatisfy { $0 == .recorded(.atHome) })
-        #expect(kinds.dropFirst(8).prefix(2).allSatisfy { $0 == .empty })
+        #expect(kinds.dropFirst(8).prefix(2).allSatisfy { $0 == .notRecorded })
         #expect(kinds.dropFirst(10).allSatisfy { $0 == .open })
         #expect(kinds.count == 20)
     }
@@ -101,7 +101,7 @@ struct RemainingDaysTests {
         scenario.addAllDay("Trade fair", on: .monday ... .monday, in: Scenario.work)
         scenario.addWork(on: [.tuesday])
         let outlook = try #require(try outlook(of: .january2027, today: .wednesday))
-        #expect(outlook.weekdays[.monday] == .empty)
+        #expect(outlook.weekdays[.monday] == .notRecorded)
         #expect(outlook.weekdays[.tuesday] == .recorded(.atHome))
     }
 

@@ -22,6 +22,16 @@ public struct SettingsDocument: Hashable, Sendable {
         choices[.onSiteGoal]?.value.flatMap { Int($0) }.flatMap(OnSiteGoal.init)
     }
 
+    /// Whether a later version of the app stored a choice that this version cannot read.
+    ///
+    /// Such a choice is kept, but has no effect here.
+    public var hasUnreadableChoice: Bool {
+        let titles = TitleList.allCases.map { titles(in: $0).count }.reduce(0, +)
+        let read = assignedCalendars.count + weeklyTargets.byStartMonth.count + titles
+        let chosen = choices.values.count { $0.value != nil }
+        return chosen > read + (onSiteGoal == nil ? 0 : 1)
+    }
+
     /// The calendars that the user gave a role or took one from.
     var decidedCalendars: Set<CalendarDescription> {
         Set(choices.keys.compactMap(\.calendar))
@@ -38,7 +48,9 @@ public struct SettingsDocument: Hashable, Sendable {
         choices = Dictionary(document.choices.map { ($0.key, $0.choice) }) { $0.merged(with: $1) }
     }
 
-    /// Returns the form in which the document is stored and sent, the same for equal documents.
+    /// Returns the form in which the document is stored and sent.
+    ///
+    /// Equal documents can differ in it, because a text can be written in more than one way.
     ///
     /// - Throws: `EncodingError` when the document cannot be written.
     public func stored() throws -> Data {
@@ -54,12 +66,24 @@ public struct SettingsDocument: Hashable, Sendable {
         return Set(selected.map(EventTitle.init))
     }
 
-    /// Returns whether the user has selected a title for a list, no matter how it is written.
-    public func isSelected(_ title: EventTitle, in list: TitleList) -> Bool {
-        choices[SettingKey(title, in: list)]?.value != nil
+    /// Gives a calendar of the device a role, or takes its role away with nil.
+    ///
+    /// The choice replaces those that other devices made for the same calendar.
+    public mutating func assign(
+        _ role: CalendarRole?,
+        to calendar: DeviceCalendar,
+        in assignment: CalendarAssignment,
+        at time: Date,
+    ) {
+        for name in assignment.names(of: calendar) {
+            assign(role, to: name, at: time)
+        }
     }
 
-    /// Gives a calendar a role, or takes its role away with nil.
+    /// Gives a calendar a role, or takes its role away with nil, whether the device has it or not.
+    ///
+    /// This is the way to release a missing calendar. For a calendar of the device, other devices
+    /// may have set the role under another name, which only its assignment knows.
     public mutating func assign(
         _ role: CalendarRole?,
         to calendar: CalendarDescription,
@@ -78,7 +102,7 @@ public struct SettingsDocument: Hashable, Sendable {
         choose(isSelected ? title.text : nil, for: SettingKey(title, in: list), at: time)
     }
 
-    /// Sets the weekly target that applies from the first day of a month.
+    /// Sets the weekly target that applies from the first day of a month, to the second.
     ///
     /// - Throws: `WeeklyTargetError` when the target lies outside `WeeklyTargets.range` or is no
     ///   multiple of `WeeklyTargets.step`.
@@ -87,8 +111,8 @@ public struct SettingsDocument: Hashable, Sendable {
         from month: Month,
         at time: Date,
     ) throws(WeeklyTargetError) {
-        guard WeeklyTargets.isAllowed(target) else { throw .notAllowed }
-        choose(String(target.components.seconds), for: SettingKey(targetFrom: month), at: time)
+        guard let seconds = WeeklyTargets.seconds(of: target) else { throw .notAllowed }
+        choose(String(seconds), for: SettingKey(targetFrom: month), at: time)
     }
 
     /// Removes the weekly target that starts with a month, so the one before it applies longer.
@@ -96,9 +120,14 @@ public struct SettingsDocument: Hashable, Sendable {
         choose(nil, for: SettingKey(targetFrom: month), at: time)
     }
 
-    /// Sets the on-site goal, or removes it with nil.
-    public mutating func setOnSiteGoal(_ goal: OnSiteGoal?, at time: Date) {
-        choose(goal.map { String($0.percent) }, for: .onSiteGoal, at: time)
+    /// Sets the on-site goal.
+    public mutating func setOnSiteGoal(_ goal: OnSiteGoal, at time: Date) {
+        choose(String(goal.percent), for: .onSiteGoal, at: time)
+    }
+
+    /// Removes the on-site goal.
+    public mutating func removeOnSiteGoal(at time: Date) {
+        choose(nil, for: .onSiteGoal, at: time)
     }
 
     /// Returns this document with the later choice of both documents for each single setting.

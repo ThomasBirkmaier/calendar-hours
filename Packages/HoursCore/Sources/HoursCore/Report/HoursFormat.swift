@@ -37,7 +37,8 @@ public struct HoursFormat: Sendable {
     public func hoursAndMinutes(_ duration: Duration) -> String {
         let minutes = (duration.components.seconds + Self.halfMinute) / Self.secondsInMinute
         let (hours, rest) = minutes.quotientAndRemainder(dividingBy: Self.minutesInHour)
-        return "\(hours) h \(rest) min"
+        let numbers = IntegerFormatStyle<Int64>.number.locale(locale)
+        return "\(hours.formatted(numbers)) h \(rest.formatted(numbers)) min"
     }
 
     /// Returns a rate in whole percent, without the unit.

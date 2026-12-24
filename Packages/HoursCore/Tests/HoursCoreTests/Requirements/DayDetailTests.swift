@@ -32,6 +32,12 @@ struct DayDetailTests {
     }
 
     @Test
+    func `the hours of a day have the digits of the region`() {
+        let format = HoursFormat(locale: Locale(identifier: "ar_EG"))
+        #expect(format.hoursAndMinutes(.seconds(8_100)) == "٢ h ١٥ min")
+    }
+
+    @Test
     func `half a minute rounds up`() {
         #expect(HoursFormat.english.hoursAndMinutes(.seconds(3_569)) == "0 h 59 min")
         #expect(HoursFormat.english.hoursAndMinutes(.seconds(3_570)) == "1 h 0 min")
