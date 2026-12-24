@@ -11,6 +11,11 @@ extension Scenario {
         return HomePage(screen, at: screen.restsFrom, facts, .british)
     }
 
+    /// Returns the other calendars on the home screen, once the person has done some steps.
+    func others(after steps: Step...) -> OtherCalendars? {
+        home(after: steps).figures?.others
+    }
+
     /// Adds an event of whole hours to a calendar without a role, which the device then holds.
     mutating func addOther(_ calendar: String, _ hours: Range<Int>, on day: Day) {
         if !calendars.contains(calendar) { calendars.append(calendar) }

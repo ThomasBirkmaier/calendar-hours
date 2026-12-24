@@ -13,6 +13,8 @@ public struct HomeFigures: Hashable, Sendable {
     public let month: PeriodRow
     /// The year of the week.
     public let year: PeriodRow
+    /// The other calendars, or nil when there are none or something else stands in their place.
+    public let others: OtherCalendars?
     /// The way back to today, or nil in the week of today and in the settings.
     public let today: WayToToday?
     /// What opens and closes the rules by which the app counts; an icon stands for the words.
@@ -31,6 +33,7 @@ public struct HomeFigures: Hashable, Sendable {
         week = WeekPage(of: screen.day(at: time), facts, formats)
         month = PeriodRow(of: periods[.month], facts, formats)
         year = PeriodRow(of: periods[.year], facts, formats)
+        others = OtherCalendars(periods, open: open, facts, formats)
         today =
             isInSettings ? nil : WayToToday(from: periods[.week], today: facts.moment.today)
         rules = Self.button(Wording.Home.rules, .rules)
