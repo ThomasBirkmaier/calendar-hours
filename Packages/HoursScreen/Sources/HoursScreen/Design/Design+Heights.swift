@@ -93,6 +93,8 @@ extension Design {
         static let sentence = 42.0
         static let links = 80.0
         static let rowsHead = 8.0
+        /// The space above the text.
+        static let textHead = 6.0
         /// The figure of the week first gets small below its label and only then comes up into the
         /// same line, each in this part of the way.
         static let shrinks = 0.12...0.72
