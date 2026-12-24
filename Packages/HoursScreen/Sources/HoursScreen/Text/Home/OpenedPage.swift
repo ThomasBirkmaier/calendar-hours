@@ -22,8 +22,7 @@ public enum OpenedPage: Hashable, Sendable {
         case .settings(let question):
             self = .settings(SettingsPage(settings, question, facts, formats))
         case .rules: self = .rules(RulesPage())
-        case .others: return nil
-        case .hours, .attendance, .remaining, .other:
+        case .hours, .attendance, .remaining, .others, .other:
             guard let breakdown = Breakdown(of: open, at: day, facts, formats) else { return nil }
             self = .breakdown(breakdown)
         }

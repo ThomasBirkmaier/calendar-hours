@@ -159,11 +159,20 @@ struct SpokenHomeTests {
         #expect(elements().map(\.tap) == [nil, nil, .accessQuestion])
     }
 
-    @Test
-    func `before the first reading only the buttons speak`() {
+    @Test(
+        arguments: [
+            .hours(.week), .hours(.year), .attendance(.year),
+            .other(CalendarID("Training"), .week),
+        ] as [Place.Open]
+    )
+    func `before the first reading only the buttons speak`(open: Place.Open) {
         let unread = Facts(nil, at: scenario.moment)
-        let screen = Screen.on(scenario.today)
+        var screen = Screen.on(scenario.today)
+        screen.take(.tap(open), at: start)
         let page = HomePage(screen, at: start, scenario.shown, unread, .british)
         #expect(SpokenHome(page).elements.map(\.spoken) == Self.buttons)
+        screen.take(.day(scenario.today), at: start)
+        let day = HomePage(screen, at: start, scenario.shown, unread, .british)
+        #expect(SpokenHome(day).elements.first?.spoken == "Wednesday, 14 October")
     }
 }
