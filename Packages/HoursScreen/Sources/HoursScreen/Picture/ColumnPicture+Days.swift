@@ -23,8 +23,17 @@ extension ColumnPicture {
         return days.map(\.mark) + column.days.compactMap(dot)
     }
 
-    /// Returns the blocks of the days with hours from the foot of the column to its top.
+    /// Returns the blocks of all days that have one in the column or in the grid.
     func blocks() -> [DayBlock] {
+        // A day without hours is seen only once it is in its place in the grid.
+        let foot = Box(left: middle - width.half, top: scale.base, width: width, height: 0)
+        return stackedBlocks()
+            + (share.rounded() > 0 ? column.idle : [])
+            .map { block(of: $0, from: foot, isLowest: true) }
+    }
+
+    /// Returns the blocks of the days with hours from the foot of the column to its top.
+    private func stackedBlocks() -> [DayBlock] {
         let stack = column.stack
         let gap = scale.grown(Design.Column.gap, over: Design.Column.gapGrows)
         var foot = scale.base

@@ -72,6 +72,21 @@ struct ColumnPictureTests {
     }
 
     @Test
+    func `a day on site without hours is seen only in the grid and comes there without a jump`() {
+        let column = WeekColumn.of([(8, .home), (0, .onSite), (8, .home)])
+        func opacity(_ share: Double) -> Double {
+            let row = Self.frame.bottom - 3.5 * 42
+            let commute = marks(column, share: share)
+                .first { abs(($0.block?.level ?? 0) - row) < 1 && $0.tone == .site }
+            return commute?.opacity ?? 0
+        }
+        #expect(marks(column, share: 0).filter { $0.opacity > 0 }.count == 2)
+        #expect(opacity(1) == 1 && opacity(0.45) == 0 && opacity(0.5) == 0)
+        let steps = (0...100).map { opacity(Double($0) / 100) }
+        #expect(zip(steps, steps.dropFirst()).allSatisfy { abs($0 - $1) < 0.04 })
+    }
+
+    @Test
     func `in the grid each weekday has its row, a day off is a dot and the weekend is gone`() {
         let column = WeekColumn.of([
             (8, .home), (9, .onSite), (3, .off), (0, .notRecorded), (0, .open), (2, nil), (0, nil),
