@@ -1,5 +1,5 @@
 /// A month of a certain year in the Gregorian calendar.
-public struct Month: Codable, Hashable, Sendable {
+public struct Month: Hashable, Sendable {
     /// The number of months in a year.
     static let countInYear = 12
     /// The months and the days in 400 years, after which the calendar repeats itself.

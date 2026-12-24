@@ -46,16 +46,16 @@ struct EventIndex {
     }
 
     private mutating func addTimed(_ event: CalendarEvent, _ interval: DateInterval) {
-        if rules.workCalendars.contains(event.calendar) {
-            let day = clock.day(of: interval.start)
-            if rules.commuteTitles.contains(event.title) {
-                commuteStarts.insert(day)
-            } else {
-                workStarts.insert(day)
-                split(interval, into: &work)
-            }
-        } else if rules.isOther(event.calendar) {
+        switch rules.roles[event.calendar] {
+        case .work where rules.isCommute(event):
+            commuteStarts.insert(clock.day(of: interval.start))
+        case .work:
+            workStarts.insert(clock.day(of: interval.start))
+            split(interval, into: &work)
+        case nil:
             split(interval, into: &other[event.calendar, default: [:]])
+        case .vacation, .holidays:
+            break
         }
     }
 

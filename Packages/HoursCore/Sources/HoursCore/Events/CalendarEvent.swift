@@ -8,6 +8,17 @@ public struct CalendarEvent: Hashable, Sendable {
         case timed(DateInterval)
         /// On whole days.
         case allDay(ClosedRange<Day>)
+
+        /// Creates the time from a start to an end; an end before the start counts as the start.
+        public init(from start: Date, to end: Date) {
+            self = .timed(DateInterval(start: start, end: max(start, end)))
+        }
+
+        /// Creates the time from a first to a last day; a last day before the first one counts as
+        /// the first one.
+        public init(from first: Day, to last: Day) {
+            self = .allDay(first...max(first, last))
+        }
     }
 
     /// The calendar that holds the event.

@@ -6,33 +6,11 @@ public struct WeeklyTargets: Hashable, Sendable {
     public static let allowed: ClosedRange<Duration> = .zero ... .hours(hoursInWeek)
 
     /// The weekly target that applies from each start month.
-    public private(set) var byStartMonth: [Month: Duration] = [:]
+    public let byStartMonth: [Month: Duration]
 
-    /// Creates a list without a weekly target.
-    public init() {}
-
+    /// Creates the list from targets by their start month and leaves out those not allowed.
     init(byStartMonth targets: [Month: Duration]) {
-        byStartMonth = targets
-    }
-
-    /// Sets the weekly target that applies from the first day of a month.
-    ///
-    /// - Parameters:
-    ///   - target: The new weekly target.
-    ///   - month: The month from whose first day the target applies. A target that already starts
-    ///     with this month is replaced.
-    /// - Throws: `WeeklyTargetError` when the target lies outside `allowed`.
-    public mutating func set(
-        _ target: Duration,
-        from month: Month,
-    ) throws(WeeklyTargetError) {
-        guard Self.allowed.contains(target) else { throw .outsideAllowedRange }
-        byStartMonth[month] = target
-    }
-
-    /// Removes the weekly target that starts with a month, so the one before it applies longer.
-    public mutating func remove(from month: Month) {
-        byStartMonth[month] = nil
+        byStartMonth = targets.filter { Self.allowed.contains($0.value) }
     }
 
     /// Returns the weekly target that applies on a day, or nil before the first start month.

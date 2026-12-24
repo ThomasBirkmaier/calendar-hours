@@ -4,70 +4,72 @@ import Testing
 
 @Suite("Calendars of the settings on this device")
 struct CalendarAssignmentTests {
+    private static let phone = CalendarDescription(title: "Project", account: "Cloud")
+
+    /// The same calendar as on the phone, in an account that has another title on this device.
+    private let own = DeviceCalendar(
+        id: .init("own"),
+        description: .init(title: "Project", account: "Private"),
+    )
     private var settings = SettingsDocument()
 
     init() {
-        settings.assign(.work, to: .init(title: "Project", account: "Cloud"), at: .distantPast)
+        settings.assign(.work, to: Self.phone, at: .now)
     }
 
     @Test
     func `a calendar is found by title and account`() {
-        let calendars = [
-            device("1", title: "Project", account: "Company"),
-            device("2", title: "Project", account: "Cloud"),
-        ]
-        let assignment = CalendarAssignment(settings, calendars: calendars)
-        #expect(assignment.roles == [CalendarID("2"): .work])
+        let cloud = device("cloud", "Project", in: "Cloud")
+        let assignment = CalendarAssignment(settings, calendars: [own, cloud])
+        #expect(assignment.roles == [cloud.id: .work])
         #expect(assignment.missing.isEmpty)
+        #expect(assignment.name(of: own) == own.description)
     }
 
     @Test
     func `an account with another title does not matter for a unique calendar`() {
-        let calendars = [device("1", title: "Project", account: "Private")]
+        let assignment = CalendarAssignment(settings, calendars: [own])
+        #expect(assignment.roles == [own.id: .work])
+        #expect(assignment.name(of: own) == Self.phone)
+    }
+
+    @Test(arguments: [[], ["Private", "Company"], ["Cloud", "Cloud"]])
+    func `a calendar that is missing or not unique is reported`(accounts: [String]) {
+        let calendars = accounts.enumerated().map { device("\($0)", "Project", in: $1) }
         let assignment = CalendarAssignment(settings, calendars: calendars)
-        #expect(assignment.calendars(for: .work) == [CalendarID("1")])
+        #expect(assignment.roles.isEmpty)
+        #expect(assignment.missing == [Self.phone: .work])
     }
 
     @Test
-    func `a calendar that is missing or not unique is reported`() {
-        let twins = ["1", "2"].map { device($0, title: "Project", account: "Private") }
-        for calendars in [[], twins] {
-            let assignment = CalendarAssignment(settings, calendars: calendars)
-            #expect(assignment.roles.isEmpty)
-            #expect(assignment.missing == [.init(title: "Project", account: "Cloud")])
+    mutating func `a calendar that is known itself does not stand in for a missing one`() {
+        settings.assign(.vacation, to: own.description, at: .now)
+        let assignment = CalendarAssignment(settings, calendars: [own])
+        #expect(assignment.roles == [own.id: .vacation])
+        #expect(assignment.missing == [Self.phone: .work])
+    }
+
+    @Test
+    mutating func `two missing calendars with the same title find none`() {
+        settings.assign(.vacation, to: .init(title: "Project", account: "Web"), at: .now)
+        let assignment = CalendarAssignment(settings, calendars: [own])
+        #expect(assignment.roles.isEmpty)
+        #expect(assignment.missing.count == 2)
+    }
+
+    @Test(arguments: [nil, .vacation, .work] as [CalendarRole?])
+    mutating func `a role changed on this device replaces the one of the other device`(
+        role: CalendarRole?
+    ) {
+        for change in [nil, role] {
+            let name = CalendarAssignment(settings, calendars: [own]).name(of: own)
+            settings.assign(change, to: name, at: .now)
         }
+        #expect(CalendarAssignment(settings, calendars: [own]).roles[own.id] == role)
+        #expect(settings.assignedCalendars == (role.map { [Self.phone: $0] } ?? [:]))
     }
 
-    @Test
-    mutating func `the settings become the rules of the evaluation`() throws {
-        settings.assign(.vacation, to: .init(title: "Away", account: "Cloud"), at: .distantPast)
-        settings.assign(.holidays, to: .init(title: "Holidays", account: "Web"), at: .distantPast)
-        settings.select(EventTitle("Commute"), in: .commute, isSelected: true, at: .distantPast)
-        settings.select(EventTitle("Sick"), in: .sickness, isSelected: true, at: .distantPast)
-        settings.select(
-            EventTitle("Good Friday"),
-            in: .holidays,
-            isSelected: true,
-            at: .distantPast,
-        )
-        try settings.setTarget(.hours(40), from: .january2027, at: .distantPast)
-        let calendars = [
-            device("w", title: "Project", account: "Cloud"),
-            device("v", title: "Away", account: "Cloud"),
-            device("h", title: "Holidays", account: "Web"),
-        ]
-
-        let rules = EvaluationRules(settings, calendars: .init(settings, calendars: calendars))
-        #expect(rules.workCalendars == [CalendarID("w")])
-        #expect(rules.vacationCalendars == [CalendarID("v")])
-        #expect(rules.holidayCalendars == [CalendarID("h")])
-        #expect(rules.commuteTitles == [EventTitle("Commute")])
-        #expect(rules.sickTitles == [EventTitle("Sick")])
-        #expect(rules.nonWorkingHolidays == [EventTitle("Good Friday")])
-        #expect(rules.targets.target(on: .monday) == .hours(40))
-    }
-
-    private func device(_ id: String, title: String, account: String) -> DeviceCalendar {
+    private func device(_ id: String, _ title: String, in account: String) -> DeviceCalendar {
         DeviceCalendar(id: .init(id), description: .init(title: title, account: account))
     }
 }

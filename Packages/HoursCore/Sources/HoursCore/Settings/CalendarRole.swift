@@ -1,5 +1,5 @@
 /// What a calendar is used for in the evaluation.
-public enum CalendarRole: String, CaseIterable, Codable, Sendable {
+public enum CalendarRole: String, CaseIterable, Sendable {
     /// Holds the working time, the commutes and the sick days.
     case work
     /// Holds the vacation as all-day events.

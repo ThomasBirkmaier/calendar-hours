@@ -11,7 +11,7 @@ struct DayClockTests {
     @Test(arguments: zones)
     func `each day starts where the day before ends`(zone: String) throws {
         let clock = DayClock(timeZone: try #require(TimeZone(identifier: zone)))
-        for day in Period.year(2_027).days {
+        for day in Period(.year, containing: .monday).days {
             let interval = clock.interval(of: day)
             #expect(clock.day(of: interval.start) == day)
             #expect(clock.day(of: interval.end - 1) == day)

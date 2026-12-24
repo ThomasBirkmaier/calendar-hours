@@ -1,11 +1,13 @@
 /// What the calendars say about one day.
 public struct DayRecord: Hashable, Sendable {
-    /// Where a day counts for the attendance rate.
+    /// What a recorded day is for the attendance rate.
     public enum Attendance: Sendable {
-        /// The user commuted, or the day is off.
+        /// A commute event starts on the day.
         case onSite
-        /// The user worked without a commute.
-        case elsewhere
+        /// The day is off, which counts as attendance.
+        case dayOff
+        /// A work event starts on the day, but no commute event does.
+        case atHome
     }
 
     /// The day.
@@ -17,6 +19,6 @@ public struct DayRecord: Hashable, Sendable {
     public let target: Duration?
     /// Why no work has to be done on the day, or nil when it is an ordinary day.
     public let dayOff: DayOff?
-    /// How the day counts for the attendance rate, or nil when it does not count.
+    /// What the day is for the attendance rate, or nil when it is no recorded day.
     public let attendance: Attendance?
 }

@@ -6,42 +6,42 @@ struct SickDayTests {
     private var scenario = Scenario()
 
     private var target: String? {
-        scenario.shows(.week, of: .monday).target
+        get throws { try scenario.shows(.week, of: .monday).target }
     }
 
     init() throws {
         try scenario.setTarget(40, from: .january2027)
-        scenario.rules.sickTitles = [EventTitle("Sick")]
+        scenario.select("Sick", in: .sickness)
     }
 
     @Test
-    mutating func `[SR-42e691be245c/AK-nth7] a sick day is off`() {
+    mutating func `[SR-42e691be245c/AK-nth7] a sick day is off`() throws {
         scenario.addAllDay("Sick", on: .wednesday ... .wednesday, in: Scenario.work)
-        #expect(target == "32.0")
+        #expect(try target == "32.0")
     }
 
     @Test
-    mutating func `[SR-42e691be245c/AK-k0td] only the weekdays of a sickness count`() {
+    mutating func `[SR-42e691be245c/AK-k0td] only the weekdays of a sickness count`() throws {
         scenario.addAllDay("Sick", on: .thursday ... .sunday, in: Scenario.work)
-        #expect(target == "24.0")
+        #expect(try target == "24.0")
     }
 
     @Test
-    mutating func `[SR-42e691be245c/AK-yp1b] another title is no sickness`() {
+    mutating func `[SR-42e691be245c/AK-yp1b] another title is no sickness`() throws {
         scenario.addAllDay("Trade fair", on: .wednesday ... .wednesday, in: Scenario.work)
-        #expect(target == "40.0")
+        #expect(try target == "40.0")
     }
 
     @Test
-    mutating func `[SR-42e691be245c/AK-wnys] a timed event is no sick day`() {
+    mutating func `[SR-42e691be245c/AK-wnys] a timed event is no sick day`() throws {
         scenario.add("Sick", on: .wednesday, at(8)..<at(12))
-        #expect(target == "40.0")
+        #expect(try target == "40.0")
     }
 
     @Test
-    mutating func `[SR-42e691be245c/AK-xjth] a sick day in the vacation counts once`() {
+    mutating func `[SR-42e691be245c/AK-xjth] a sick day in the vacation counts once`() throws {
         scenario.addAllDay("Sick", on: .wednesday ... .wednesday, in: Scenario.work)
         scenario.addAllDay("Away", on: .wednesday ... .wednesday)
-        #expect(target == "32.0")
+        #expect(try target == "32.0")
     }
 }

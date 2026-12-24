@@ -1,0 +1,64 @@
+/// Names one single setting, so that each one is stored and merged on its own.
+///
+/// The parts are plain texts. A version of the app that does not know a kind of setting still keeps
+/// it and hands it on.
+struct SettingKey: Codable, Hashable, Sendable {
+    private enum Kind: String {
+        case role
+        case target
+    }
+
+    private static let years = 1...9_999
+    private static let monthsInYear = 1...Month.countInYear
+
+    private let kind: String
+    private let names: [String]
+
+    /// The calendar whose role the setting holds, or nil for another kind of setting.
+    var calendar: CalendarDescription? {
+        pair(of: .role).map(CalendarDescription.init)
+    }
+
+    /// The start month whose weekly target the setting holds, or nil for another kind of setting.
+    var startMonth: Month? {
+        guard let numbers = pair(of: .target),
+            let year = Int(numbers.0), let month = Int(numbers.1),
+            Self.years.contains(year), Self.monthsInYear.contains(month)
+        else { return nil }
+        return Month(month, of: year)
+    }
+
+    init(roleOf calendar: CalendarDescription) {
+        kind = Kind.role.rawValue
+        names = [calendar.title, calendar.account]
+    }
+
+    init(targetFrom month: Month) {
+        kind = Kind.target.rawValue
+        names = [String(month.year), String(month.numberInYear)]
+    }
+
+    init(_ title: EventTitle, in list: TitleList) {
+        kind = list.rawValue
+        names = [title.meaning.key]
+    }
+
+    /// Returns whether the setting selects a title for a list.
+    func isTitle(in list: TitleList) -> Bool {
+        kind == list.rawValue
+    }
+
+    /// Returns both names of a setting of a kind, or nil when it is of another kind.
+    private func pair(of kind: Kind) -> (String, String)? {
+        guard self.kind == kind.rawValue, let first = names.first, let last = names.dropFirst().last
+        else { return nil }
+        return (first, last)
+    }
+}
+
+extension SettingKey: Comparable {
+    static func < (left: Self, right: Self) -> Bool {
+        (left.kind, left.names.joined(separator: "\n"))
+            < (right.kind, right.names.joined(separator: "\n"))
+    }
+}

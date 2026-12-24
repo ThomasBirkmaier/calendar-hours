@@ -1,52 +1,37 @@
-/// What the user has set about how events are evaluated.
+/// What the user has set about how events are evaluated, for the calendars of one device.
 public struct EvaluationRules: Hashable, Sendable {
-    /// The calendars that hold the working time, the commutes and the sick days.
-    public var workCalendars: Set<CalendarID> = []
-    /// The calendars whose all-day events are vacation.
-    public var vacationCalendars: Set<CalendarID> = []
-    /// The calendars whose all-day events are holidays.
-    public var holidayCalendars: Set<CalendarID> = []
-    /// The titles in a work calendar that mean commute time.
-    public var commuteTitles: Set<EventTitle> = []
-    /// The titles of all-day events in a work calendar that mean sickness.
-    public var sickTitles: Set<EventTitle> = []
-    /// The titles of the holidays on which no work has to be done.
-    public var nonWorkingHolidays: Set<EventTitle> = []
+    /// The calendars that have a role.
+    public let roles: [CalendarID: CalendarRole]
     /// The weekly targets.
-    public var targets = WeeklyTargets()
+    public let targets: WeeklyTargets
 
-    /// Creates rules in which no calendar, title or target is set.
-    public init() {}
+    private let commuteTitles: Set<TitleMeaning>
+    private let sickTitles: Set<TitleMeaning>
+    private let nonWorkingHolidays: Set<TitleMeaning>
 
     /// Creates the rules from what the user has set and the calendars that the device has.
     public init(_ settings: SettingsDocument, calendars: CalendarAssignment) {
-        workCalendars = calendars.calendars(for: .work)
-        vacationCalendars = calendars.calendars(for: .vacation)
-        holidayCalendars = calendars.calendars(for: .holidays)
-        commuteTitles = settings.titles(in: .commute)
-        sickTitles = settings.titles(in: .sickness)
-        nonWorkingHolidays = settings.titles(in: .holidays)
+        roles = calendars.roles
         targets = settings.weeklyTargets
+        commuteTitles = Set(settings.titles(in: .commute).map(\.meaning))
+        sickTitles = Set(settings.titles(in: .sickness).map(\.meaning))
+        nonWorkingHolidays = Set(settings.titles(in: .holidays).map(\.meaning))
     }
-}
 
-extension EvaluationRules {
-    /// Returns whether a calendar has none of the roles, so that only its hours are added up.
-    func isOther(_ calendar: CalendarID) -> Bool {
-        ![workCalendars, vacationCalendars, holidayCalendars].contains { $0.contains(calendar) }
+    /// Returns whether a timed event of a work calendar is a commute.
+    func isCommute(_ event: CalendarEvent) -> Bool {
+        commuteTitles.contains(event.title.meaning)
     }
 
     /// Returns why the days of an all-day event are off, or nil when they are not.
     func dayOff(for event: CalendarEvent) -> DayOff? {
-        let isHoliday = holidayCalendars.contains(event.calendar)
-        if isHoliday, nonWorkingHolidays.contains(event.title) {
-            return DayOff(reason: .holiday, title: event.title)
-        }
-        let isWork = workCalendars.contains(event.calendar)
-        if isWork, sickTitles.contains(event.title) {
-            return DayOff(reason: .sickness, title: event.title)
-        }
-        let isVacation = vacationCalendars.contains(event.calendar)
-        return isVacation ? DayOff(reason: .vacation, title: event.title) : nil
+        let reason: DayOff.Reason? =
+            switch roles[event.calendar] {
+            case .work: sickTitles.contains(event.title.meaning) ? .sickness : nil
+            case .holidays: nonWorkingHolidays.contains(event.title.meaning) ? .holiday : nil
+            case .vacation: .vacation
+            case nil: nil
+            }
+        return reason.map { DayOff(reason: $0, title: event.title) }
     }
 }

@@ -8,7 +8,7 @@ public struct ReportText: Hashable, Sendable {
     public let target: String?
     /// The actual hours minus the target hours, or nil where the period shows none.
     public let difference: String?
-    /// The attendance rate in percent, or nil when no day counts.
+    /// The attendance rate in percent, or nil when no day is recorded.
     public let attendance: String?
     /// The hours of each other calendar that has any.
     public let otherCalendars: [CalendarID: String]
@@ -16,10 +16,10 @@ public struct ReportText: Hashable, Sendable {
     /// Creates the texts for the sums of a period.
     ///
     /// Only a week shows the difference.
-    public init(_ summary: HoursSummary, unit: Period.Unit, format: HoursFormat) {
+    public init(_ summary: HoursSummary, format: HoursFormat) {
         actual = format.hours(summary.actual)
         target = summary.target.map(format.hours)
-        difference = unit == .week ? summary.difference.map(format.signedHours) : nil
+        difference = summary.period.unit == .week ? summary.difference.map(format.signedHours) : nil
         attendance = summary.attendance.map(format.percent)
         otherCalendars = summary.otherCalendars.mapValues(format.hours)
     }

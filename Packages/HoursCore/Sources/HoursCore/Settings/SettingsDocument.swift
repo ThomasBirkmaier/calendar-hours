@@ -4,27 +4,54 @@ public import Foundation
 ///
 /// Each single choice carries its own time. When two devices changed different choices without a
 /// connection, both changes survive; of two changes to the same choice, the later one does.
-public struct SettingsDocument: Codable, Hashable, Sendable {
-    private var roles: [CalendarDescription: Stamped<CalendarRole?>] = [:]
-    private var titles: [TitleList: [EventTitle: Stamped<Bool>]] = [:]
-    private var targets: [Month: Stamped<Duration?>] = [:]
+public struct SettingsDocument: Hashable, Sendable {
+    private var choices: [SettingKey: Choice] = [:]
 
     /// The calendars that have a role, whether this device has them or not.
     public var assignedCalendars: [CalendarDescription: CalendarRole] {
-        roles.compactMapValues(\.value)
+        values(\.calendar) { CalendarRole(rawValue: $0) }
     }
 
     /// The weekly targets.
     public var weeklyTargets: WeeklyTargets {
-        WeeklyTargets(byStartMonth: targets.compactMapValues(\.value))
+        WeeklyTargets(byStartMonth: values(\.startMonth) { Int($0).map { .seconds($0) } })
+    }
+
+    /// The calendars that the user gave a role or took one from.
+    var decidedCalendars: Set<CalendarDescription> {
+        Set(choices.keys.compactMap(\.calendar))
     }
 
     /// Creates a document without any choice.
     public init() {}
 
+    /// Reads a document from its stored form.
+    ///
+    /// - Throws: `DecodingError` when the data is no stored document.
+    public init(stored: Data) throws {
+        let document = try JSONDecoder().decode(StoredSettings.self, from: stored)
+        choices = Dictionary(document.choices.map { ($0.key, $0.choice) }) { $0.merged(with: $1) }
+    }
+
+    /// Returns the form in which the document is stored and sent, the same for equal documents.
+    ///
+    /// - Throws: `EncodingError` when the document cannot be written.
+    public func stored() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        let sorted = choices.sorted { $0.key < $1.key }
+        return try encoder.encode(StoredSettings(choices: sorted.map { .init($0.key, $0.value) }))
+    }
+
     /// Returns the titles that the user has selected for a list.
     public func titles(in list: TitleList) -> Set<EventTitle> {
-        Set(titles[list, default: [:]].filter(\.value.value).keys)
+        let selected = choices.filter { $0.key.isTitle(in: list) }.compactMap(\.value.value)
+        return Set(selected.map(EventTitle.init))
+    }
+
+    /// Returns whether the user has selected a title for a list, no matter how it is written.
+    public func isSelected(_ title: EventTitle, in list: TitleList) -> Bool {
+        choices[SettingKey(title, in: list)]?.value != nil
     }
 
     /// Gives a calendar a role, or takes its role away with nil.
@@ -33,7 +60,7 @@ public struct SettingsDocument: Codable, Hashable, Sendable {
         to calendar: CalendarDescription,
         at time: Date,
     ) {
-        roles[calendar] = Stamped(role, changed: time)
+        choose(role?.rawValue, for: SettingKey(roleOf: calendar), at: time)
     }
 
     /// Selects a title for a list, or clears its selection.
@@ -43,7 +70,7 @@ public struct SettingsDocument: Codable, Hashable, Sendable {
         isSelected: Bool,
         at time: Date,
     ) {
-        titles[list, default: [:]][title] = Stamped(isSelected, changed: time)
+        choose(isSelected ? title.text : nil, for: SettingKey(title, in: list), at: time)
     }
 
     /// Sets the weekly target that applies from the first day of a month.
@@ -55,22 +82,34 @@ public struct SettingsDocument: Codable, Hashable, Sendable {
         at time: Date,
     ) throws(WeeklyTargetError) {
         guard WeeklyTargets.allowed.contains(target) else { throw .outsideAllowedRange }
-        targets[month] = Stamped(target, changed: time)
+        choose(String(target.components.seconds), for: SettingKey(targetFrom: month), at: time)
     }
 
     /// Removes the weekly target that starts with a month, so the one before it applies longer.
     public mutating func removeTarget(from month: Month, at time: Date) {
-        targets[month] = Stamped(nil, changed: time)
+        choose(nil, for: SettingKey(targetFrom: month), at: time)
     }
 
     /// Returns this document with the later choice of both documents for each single setting.
     public func merged(with other: Self) -> Self {
         var result = self
-        result.roles.merge(other.roles) { $0.merged(with: $1) }
-        result.targets.merge(other.targets) { $0.merged(with: $1) }
-        result.titles.merge(other.titles) { own, others in
-            own.merging(others) { $0.merged(with: $1) }
-        }
+        result.choices.merge(other.choices) { $0.merged(with: $1) }
         return result
+    }
+
+    private mutating func choose(_ value: String?, for key: SettingKey, at time: Date) {
+        choices[key] = Choice(value, at: time, replacing: choices[key])
+    }
+
+    /// Returns the values of one kind of setting, without those that this version cannot read.
+    private func values<Name: Hashable, Value>(
+        _ name: (SettingKey) -> Name?,
+        _ read: (String) -> Value?,
+    ) -> [Name: Value] {
+        choices.reduce(into: [:]) { result, choice in
+            if let setting = name(choice.key), let value = choice.value.value.flatMap(read) {
+                result[setting] = value
+            }
+        }
     }
 }
