@@ -1,0 +1,66 @@
+import Foundation
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+/// When the settings open on their own.
+struct FirstStartScreenTests {
+    private var scenario = Scenario()
+
+    init() {
+        scenario.settings = SettingsDocument()
+        scenario.calendars = ["Work"]
+    }
+
+    /// Tells a screen everything that is known.
+    private func tell(_ screen: inout Screen) {
+        screen.openSettingsAtFirstStart(scenario.settings, scenario.facts, at: start)
+    }
+
+    @Test
+    mutating func `[SR-8a9bc32dd819/AK-n41d] the suggestions come as soon as the access is there`()
+    {
+        var screen = Screen.on(scenario.today)
+        scenario.access = .undecided
+        tell(&screen)
+        #expect(screen.place.open == nil)
+        scenario.access = .granted
+        tell(&screen)
+        let page = scenario.home(on: screen, at: screen.restsFrom).settings
+        #expect(page?.sentences.first?.written == "Work is in [Work]")
+    }
+
+    @Test
+    func `who closes them is asked again only on another day`() {
+        var screen = Screen.on(scenario.today)
+        tell(&screen)
+        screen.take(.back, at: start)
+        tell(&screen)
+        #expect(screen.place.open == nil)
+        screen.comeBack(on: scenario.today, at: start)
+        tell(&screen)
+        #expect(screen.place.open == nil)
+        screen.comeBack(on: scenario.today.advanced(by: 1), at: start)
+        tell(&screen)
+        #expect(screen.place.open == .settings(nil))
+    }
+
+    @Test
+    mutating func `they stay closed when a calendar has a role, also when it loses it later`() {
+        var screen = Screen.on(scenario.today)
+        scenario.assign(.work, to: "Work")
+        tell(&screen)
+        scenario.assign(nil, to: "Work")
+        tell(&screen)
+        #expect(screen.place.open == nil)
+    }
+
+    @Test
+    func `they do not take the place of what is open`() {
+        var screen = Screen.on(scenario.today)
+        screen.take(.tap(.settings(.calendars(.work))), at: start)
+        tell(&screen)
+        #expect(screen.place.open == .settings(.calendars(.work)))
+    }
+}

@@ -17,6 +17,9 @@ public struct Screen: Hashable, Sendable {
     /// Whether the person wants less motion, so that everything is where it belongs at once.
     public var reducesMotion = false
 
+    /// Whether the calendars have been known since the start, so that it is decided whether the
+    /// settings open on their own.
+    var knowsWhetherFirstStart = false
     var motion: Motion
     /// The offset that the scroll view of the strip reported last, while it moves the strip.
     var offset: Double?
@@ -117,6 +120,7 @@ public struct Screen: Hashable, Sendable {
             self.today = today
             place = Place(today: today)
             motion = Motion(at: goal)
+            knowsWhetherFirstStart = false
         }
         settle(at: moment)
     }
