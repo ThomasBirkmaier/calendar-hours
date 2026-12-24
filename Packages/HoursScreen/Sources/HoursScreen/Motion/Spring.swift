@@ -53,17 +53,22 @@ struct Spring: Hashable {
     }
 
     /// Returns the time after which nobody can see the number move any more.
+    func restTime(of start: Moving, to goal: Double) -> TimeInterval {
+        time(of: start, to: goal, within: Self.nothing)
+    }
+
+    /// Returns the time after which the number stays within a distance of the goal.
     ///
     /// The formula has no solution for the time, so each round takes the time of the last one to
     /// tell how far the number can still be away.
-    func restTime(of start: Moving, to goal: Double) -> TimeInterval {
+    func time(of start: Moving, to goal: Double, within distance: Double) -> TimeInterval {
         let away = abs(start.value - goal)
         let slope = abs(start.speed + friction * pace * (start.value - goal))
         let fading = friction * pace
         return (0..<Self.rounds)
             .reduce(1 / fading) { seconds, _ in
                 let reach = away + slope * (swing > 0 ? 1 / swing : seconds)
-                return log(max(reach, Self.nothing) / Self.nothing) / fading
+                return log(max(reach, distance) / distance) / fading
             }
     }
 }

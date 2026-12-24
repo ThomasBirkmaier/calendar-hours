@@ -50,6 +50,32 @@ struct Motion: Hashable {
         self[part].go(to: goal, by: .moving(part, over: weeks), at: start, speed: speed)
     }
 
+    /// Sends one of the numbers off with a spring of its own.
+    mutating func send(_ part: Pose.Part, to goal: Double, by spring: Spring, at start: Date) {
+        self[part].go(to: goal, by: spring, at: start, speed: nil)
+    }
+
+    /// Plans a way of one of the numbers that begins later, in place of any other plan.
+    mutating func plan(
+        _ part: Pose.Part,
+        to goal: Double,
+        by spring: Spring,
+        at start: Date,
+        after now: Date,
+    ) {
+        self[part].plan(goal, by: spring, at: start, after: now)
+    }
+
+    /// Forgets all ways that have not begun yet.
+    mutating func forgetPlans(at moment: Date) {
+        for part in Pose.Part.allCases { self[part].forgetPlan(at: moment) }
+    }
+
+    /// Returns when one of the numbers has come within a distance of where it goes now.
+    func arrival(of part: Pose.Part, within distance: Double, at moment: Date) -> Date {
+        self[part].arrival(within: distance, at: moment)
+    }
+
     /// Holds one of the numbers under the finger.
     mutating func hold(_ part: Pose.Part, at value: Double) {
         self[part].hold(at: value)
