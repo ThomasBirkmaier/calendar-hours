@@ -78,6 +78,30 @@ struct MarkPainterTests {
     }
 
     @Test
+    func `a frame has two sides and a foot but no top`() {
+        let form = Mark.Form.frame(Self.box, radius: 6, width: 2)
+        let drawing = Drawing([Mark(form, .ink)])
+        #expect(drawing.isPainted(20, 32) && drawing.isPainted(59, 32))
+        #expect(drawing.isPainted(40, 49))
+        #expect(!drawing.isPainted(40, 30) && !drawing.isPainted(40, 40))
+        // Its corners are round.
+        #expect(!drawing.isPainted(20, 49) && !drawing.isPainted(59, 49))
+    }
+
+    @Test
+    func `a fade is full up to one place and gone from another one on`() {
+        let form = Mark.Form.fade(Self.box, full: 30, empty: 50)
+        let drawing = Drawing([Mark(form, .ink)])
+        let shades = [22, 28, 40, 48, 55].map { drawing.brightness($0, 40) }
+        #expect(shades[0] == shades[1] && shades[1] < shades[2] && shades[2] < shades[3])
+        #expect(shades[4] == 255)
+        // An open one takes away what lies behind it.
+        let strip = Mark(Self.filled, .ink)
+        let faded = Drawing([strip, Mark(form, .open)])
+        #expect(!faded.isPainted(25, 40) && faded.isPainted(55, 40))
+    }
+
+    @Test
     func `an open mark takes away what lies behind it and nothing in front of it`() {
         let line = Mark.Form.line(Spot(left: 0, top: 40), Spot(left: 99, top: 40), width: 8)
         let hole = Mark(line, .open)

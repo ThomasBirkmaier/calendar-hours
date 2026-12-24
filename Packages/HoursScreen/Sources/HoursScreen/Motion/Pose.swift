@@ -36,8 +36,17 @@ public struct Pose: Hashable, Sendable {
     /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
     var grasp = 0.0
 
+    /// All weeks that touch the year.
+    var weeksOfYear: Stretch { Stretch(first: firstWeek, last: lastWeek) }
+
     /// How far a whole year has the strip for itself, from 0 to 1.
     var year: Double { zoom.part(of: Self.quarter...Self.zooms.upperBound).eased }
+
+    /// How far a single week is read and no month and no year, from 0 to 1.
+    var oneWeek: Double { 1 - zoom.part(of: Self.zooms.lowerBound...Self.quarter).eased }
+
+    /// How far a month is read, from 0 to 1.
+    var oneMonth: Double { (1 - oneWeek) * (1 - year) }
 
     /// The number of the week under the cursor.
     var nearestWeek: Int { Int(week.rounded()) }

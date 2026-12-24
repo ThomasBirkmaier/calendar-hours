@@ -12,7 +12,13 @@ struct ColumnPictureTests {
         var pose = Pose(week: 26, zoom: zoom, share: share, hours: 202 / 3.7 - 2.4)
         pose.lastWeek = 52
         let scale = StripScale(pose, in: Self.frame)
-        return ColumnPicture(column: column, number: 26, scale: scale).marks()
+        return ColumnPicture(
+            column: column,
+            number: 26,
+            scale: scale,
+            nearness: Nearness(pose, isOnGlass: true),
+        )
+        .marks()
     }
 
     @Test(arguments: 0..<60)

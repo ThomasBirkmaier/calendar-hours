@@ -4,10 +4,9 @@ public import HoursCore
 public struct StripPicture: Sendable {
     /// The hours that the longest of all weeks needs, or a few more when all are short.
     let mostHours: Double
-
-    private let columns: [Int: WeekColumn]
-    private let today: Day
-    private let dates: DateFormat
+    let columns: [Int: WeekColumn]
+    let today: Day
+    let dates: DateFormat
 
     /// Creates the picture.
     ///
@@ -25,13 +24,12 @@ public struct StripPicture: Sendable {
 
     /// Returns everything that is drawn at the moment of a scale, what lies behind first.
     public func marks(on scale: StripScale) -> [Mark] {
-        let target = TargetPicture(columns: columns, scale: scale)
-        let weeks = scale.visible.flatMap { number -> [Mark] in
-            guard let column = columns[number] else { return [] }
-            let part = scale.visibility(of: number)
-            let days = ColumnPicture(column: column, number: number, scale: scale).marks()
-            return (days + target.marks(of: number)).map { $0.faded(to: part) }
-        }
-        return (weeks + scale.labels(dates, today: today)).filter { $0.opacity > 0 }
+        let picture = FramePicture(scale: scale)
+        let marks =
+            [hairline(at: scale.frame.top, on: scale)]
+            + weeks(scale.visible, on: scale)
+            + [TickPicture(scale: scale).now(Weeks.number(of: today))]
+            + labels(on: scale) + picture.fades + [picture.frame]
+        return marks.filter { $0.opacity > 0 }
     }
 }

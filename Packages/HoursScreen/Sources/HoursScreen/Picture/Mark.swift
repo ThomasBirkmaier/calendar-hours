@@ -12,6 +12,11 @@ public struct Mark: Hashable, Sendable {
         /// A dot such as a day off, or a ring with an outline of this width, whose middle has the
         /// radius.
         case dot(Spot, radius: Double, outline: Double?)
+        /// A line of this width around the box, with round corners at its foot and open at its top.
+        case frame(Box, radius: Double, width: Double)
+        /// A line of this width around a box, open at its top and round at its lower corners.
+        /// there to another place, where it is empty.
+        case fade(Box, full: Double, empty: Double)
         /// A text that moves with the picture.
         case label(Label)
     }

@@ -7,6 +7,7 @@ struct ColumnPicture {
     let column: WeekColumn
     let number: Int
     let scale: StripScale
+    let nearness: Nearness
 
     /// The middle of the week.
     var middle: Double { scale.middle(of: number) }
@@ -22,13 +23,14 @@ struct ColumnPicture {
             + (bars > 0 ? barMarks().map { $0.faded(to: bars) } : [])
     }
 
-    /// Returns a block in the form and the tone of days on site or at home.
-    func block(_ box: Box, _ corners: Corners, isOnSite: Bool) -> Mark {
+    /// Returns a block in the form of days on site or at home, in a tone that is more or less full.
+    func block(_ box: Box, _ corners: Corners, isOnSite: Bool, near: Double) -> Mark {
         let outline = scale.grown(Design.Column.outline, over: Design.Column.outlineGrows)
         return Mark(
             form: .block(box, corners, outline: isOnSite ? nil : outline),
-            tone: isOnSite ? .site : .home,
+            tone: isOnSite ? .siteAway : .homeAway,
             opacity: 1,
         )
+        .turned(to: isOnSite ? .site : .home, near)
     }
 }

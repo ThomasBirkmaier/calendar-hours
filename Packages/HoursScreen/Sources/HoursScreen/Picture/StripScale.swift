@@ -72,9 +72,10 @@ public struct StripScale: Hashable, Sendable {
     }
 
     /// Returns the middle of a week.
-    func middle(of number: Int) -> Double {
-        cursor + (Double(number) - pose.week) * width
-    }
+    func middle(of number: Int) -> Double { place(of: Double(number)) }
+
+    /// Returns where a place in time lies, at which a whole number is the middle of a week.
+    func place(of week: Double) -> Double { cursor + (week - pose.week) * width }
 
     /// Returns the week whose column lies at a point.
     func week(at point: Double) -> Int {
@@ -83,8 +84,7 @@ public struct StripScale: Hashable, Sendable {
 
     /// Returns how much of a week is seen, from 0 to 1, because a whole year stands alone.
     func visibility(of number: Int) -> Double {
-        let inside = min(Double(number) - pose.firstWeek, pose.lastWeek - Double(number)) + 1
-        return 1 - year * (1 - inside.clamped(to: 0...1))
+        1 - year * (1 - pose.weeksOfYear.share(of: Double(number)))
     }
 
     /// Returns the zoom at which a week has a width, or the nearest one that two fingers can reach.

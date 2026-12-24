@@ -67,6 +67,7 @@ extension ColumnPicture {
                 lower: (isLowest ? 0 : radius).mixed(with: round, part),
             ),
             isOnSite: isOnSite,
+            near: nearness.day(entry.weekday, in: number),
         )
         return mark.faded(
             to: (passes ? pow(abs(share + share - 1), Design.Column.passing) : 1)
@@ -77,12 +78,19 @@ extension ColumnPicture {
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.
     private func dot(of entry: WeekColumn.Entry) -> Mark? {
         guard let kind = entry.kind, !entry.isWorked else { return nil }
-        let place = Spot(left: middle, top: scale.level(of: entry.weekday))
-        let radius =
-            kind == .off
-            ? scale.grown(Design.Column.dot, over: Design.Column.outlineGrows)
-            : Design.Column.smallDot
-        return Mark(form: .dot(place, radius: radius, outline: nil), tone: .soft, opacity: share)
+        let isOff = kind == .off
+        let radius = scale.grown(Design.Column.dot, over: Design.Column.outlineGrows)
+        return Mark(
+            form: .dot(
+                Spot(left: middle, top: scale.level(of: entry.weekday)),
+                radius: isOff ? radius : Design.Column.smallDot,
+                outline: nil,
+            ),
+            tone: .siteAway,
+            opacity: share,
+        )
+        // An empty day stands back, wherever it is.
+        .turned(to: .soft, isOff ? nearness.day(entry.weekday, in: number) : 0)
     }
 }
 

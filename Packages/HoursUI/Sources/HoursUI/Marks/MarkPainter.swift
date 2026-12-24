@@ -24,6 +24,8 @@ struct MarkPainter {
         case .block: BlockPainter(form)?.paint(color, in: context)
         case .line: LinePainter(form)?.paint(color, in: context)
         case .dot: DotPainter(form)?.paint(color, in: context)
+        case .frame: FramePainter(form)?.paint(color, in: context)
+        case .fade: FadePainter(form)?.paint(color, in: context)
         case .label(let label): LabelPainter(label: label).paint(color, in: context)
         }
     }

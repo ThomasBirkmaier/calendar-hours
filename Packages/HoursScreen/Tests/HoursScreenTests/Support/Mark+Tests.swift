@@ -39,4 +39,19 @@ extension Mark {
     var radius: Double? {
         if case .dot(_, let radius, _) = form { radius } else { nil }
     }
+    /// The space of a frame, or nil for another form.
+    var frame: Box? {
+        if case .frame(let box, _, _) = form { box } else { nil }
+    }
+    /// The space of a fade, or nil for another form.
+    var fade: Box? {
+        if case .fade(let box, _, _) = form { box } else { nil }
+    }
+    /// Where a fade is full and where it is empty, or nothing for another form.
+    var ends: [Double] {
+        guard case .fade(_, let full, _) = form, case .fade(_, _, let empty) = form else {
+            return []
+        }
+        return [full, empty]
+    }
 }

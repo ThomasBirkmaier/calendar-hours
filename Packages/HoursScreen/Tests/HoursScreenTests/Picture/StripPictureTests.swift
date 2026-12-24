@@ -30,7 +30,36 @@ struct StripPictureTests {
         #expect(near.allSatisfy { $0.opacity > 0 && $0.opacity <= 1 })
         let far = Pose(week: 300, zoom: zoom, firstWeek: 280, lastWeek: 332)
         let unread = picture.marks(on: scale(far))
-        #expect(!unread.isEmpty && unread.allSatisfy { $0.label != nil })
+        #expect(!unread.isEmpty)
+        #expect(unread.allSatisfy { $0.block == nil && $0.weight != Design.Line.target })
+    }
+
+    @Test
+    func `fine lines run over the whole strip above and below the columns`() {
+        let picture = picture([80: .of([(8, .home)], target: 0)])
+        let marks = picture.marks(on: scale(Pose(week: 80)))
+        let lines = marks.filter { $0.tone == .line }
+        #expect(lines.map { $0.line.map(\.top) } == [[350, 350], [570, 570]])
+        #expect(lines.map { $0.line.map(\.left) } == [[0, 440], [0, 440]])
+        // The target of no hours opens what lies behind it, but not the line of the columns.
+        let gap = marks.lastIndex { $0.tone == .open && $0.weight != nil }
+        let line = marks.lastIndex { $0.tone == .line }
+        #expect(gap != nil && line ?? 0 > gap ?? .max)
+    }
+
+    @Test
+    func `the date of the present week is red only when it is clear of the cursor`() {
+        let week = Double(Weeks.number(of: today))
+        func tones(_ away: Double, zoom: Double) -> [Tone] {
+            let pose = Pose(week: week + away, zoom: zoom, lastWeek: 52)
+            return picture([:])
+                .marks(on: scale(pose))
+                .filter { $0.label?.texts.last == "12" }
+                .map(\.tone)
+        }
+        #expect(tones(0, zoom: 0) == [.ink] && tones(0.7, zoom: 0) == [.ink])
+        #expect(tones(0.9, zoom: 0) == [.now] && tones(2, zoom: 0) == [.now])
+        #expect(tones(2, zoom: 1) == [.ink])
     }
 
     @Test

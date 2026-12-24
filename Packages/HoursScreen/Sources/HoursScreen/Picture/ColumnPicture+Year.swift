@@ -20,6 +20,7 @@ extension ColumnPicture {
                     Box(left: middle - width.half, top: foot, width: width, height: height - gap),
                     Corners(upper: radius, lower: isLowest ? 0 : radius),
                     isOnSite: isOnSite,
+                    near: nearness.week(number),
                 )
             }
     }
