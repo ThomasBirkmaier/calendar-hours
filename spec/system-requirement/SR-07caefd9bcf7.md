@@ -28,6 +28,8 @@ acceptance-criteria:
     text: Given “Office commute” is the only commute title and the week view shows an attendance rate of 40 %, when the user clears the selection of “Office commute”, then the week view shows no attendance rate.
   - key: mngk
     text: Given no title is a commute title, when the app is started, then it shows nothing about days on site from the start on, also before it has read the calendars.
+  - key: zw25
+    text: Given no title is a commute title and a Monday is not a day off and has no work event, when the user opens the actual hours of this week, then the app shows that this Monday holds no work event, and says nothing about a commute.
 verification-method: test
 refines:
   - { id: c2d2455a-150b-43ad-9f1f-af837fe64252, version: n2:4d39739d3b5a192c, title: See days on site only when I use them }

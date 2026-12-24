@@ -18,6 +18,6 @@ struct DayText {
         let reason = isCertain ? record.dayOff : nil
         kind = isCertain ? DayKind(record, today: facts.moment.today) : nil
         dayOff = reason.map(DayOffText.init)
-        noEvents = reason == nil && record.events.isEmpty ? Wording.Days.noWork : nil
+        noEvents = reason == nil && record.events.isEmpty ? facts.noWork : nil
     }
 }
