@@ -10,7 +10,7 @@ public struct ReportText: Hashable, Sendable {
     public let difference: String?
     /// The attendance rate in percent, or nil when no day is recorded.
     public let attendance: String?
-    /// The hours of each other calendar that has a timed event in the period.
+    /// The hours of each other calendar that has a timed event in the period, in no order.
     public let otherCalendars: [CalendarID: String]
 
     /// Creates the texts for the sums of a period.
