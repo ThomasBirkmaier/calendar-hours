@@ -15,6 +15,7 @@ extension Wording {
         /// Stands where a day or a part of a period has no hours or no attendance rate.
         static let noFigure = "–"
         static let noWork = "No work, no commute"
+        static let noEvents = "No events"
         /// Stands for an event that the calendar holds without a title.
         static let noTitle = "No title"
         /// Stands for a period without a recorded day.

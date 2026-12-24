@@ -12,6 +12,8 @@ public enum Breakdown: Hashable, Sendable {
     /// The weekdays behind an attendance rate or the on-site goal and, for a year, the rates of
     /// its months.
     case attendance(days: Slot<[AttendanceDay]>, months: Slot<[PeriodPart]>)
+    /// The events of an other calendar.
+    case calendar(OtherCalendarPage)
 
     /// Creates what is behind the open figure, or nil when none is open.
     ///
@@ -38,7 +40,9 @@ public enum Breakdown: Hashable, Sendable {
                 months: period.unit == .year
                     ? PeriodPart.rates(of: period, at: day, facts, formats) : .nothing,
             )
-        case .other, .others, .settings, .rules: return nil
+        case .other(let calendar, _):
+            self = .calendar(OtherCalendarPage(calendar, in: period, facts, formats))
+        case .others, .settings, .rules: return nil
         }
     }
 }

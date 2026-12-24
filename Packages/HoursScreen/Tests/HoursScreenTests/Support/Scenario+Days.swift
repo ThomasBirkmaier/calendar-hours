@@ -58,6 +58,13 @@ extension Scenario {
         }
     }
 
+    /// Returns what is behind the hours of an other calendar in the period of a length around a
+    /// day, by default around today.
+    func other(_ calendar: String, in unit: Period.Unit, at day: Day? = nil) -> OtherCalendarPage? {
+        let open = Place.Open.other(CalendarID(calendar), unit)
+        return if case .calendar(let page) = breakdown(of: open, at: day) { page } else { nil }
+    }
+
     /// Returns the page of a day.
     func page(of day: Day, region: String = "en_GB") -> DayPage {
         DayPage(of: day, facts, Formats(locale: Locale(identifier: region)))
