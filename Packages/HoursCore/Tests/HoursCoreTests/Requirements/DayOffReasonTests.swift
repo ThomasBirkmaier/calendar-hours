@@ -24,7 +24,7 @@ struct DayOffReasonTests {
     }
 
     @Test
-    mutating func `[SR-9ff76a83f7a6/AK-cc2q] [SR-9ff76a83f7a6/AK-v0m4] a vacation has its title`()
+    mutating func `[SR-9ff76a83f7a6/AK-cc2q] [SR-9ff76a83f7a6/AK-hc5k] a vacation has its title`()
         throws
     {
         scenario.addAllDay("Hiking", on: .monday ... .wednesday)

@@ -32,6 +32,12 @@ struct DayDetailTests {
     }
 
     @Test
+    mutating func `[SR-1c33d6fc41d7/AK-bxrw] quarter hours are exact`() throws {
+        scenario.add("Project", on: .monday, at(9)..<at(15, 15))
+        #expect(try hours(on: .monday) == ["6.25"])
+    }
+
+    @Test
     mutating func `[SR-1c33d6fc41d7/AK-ry45] ten minutes have two decimal places`() throws {
         scenario.add("Project", on: .monday, at(9)..<at(9, 10))
         #expect(try hours(on: .monday) == ["0.17"])
@@ -51,18 +57,28 @@ struct DayDetailTests {
     }
 
     @Test
-    mutating func `[SR-1c33d6fc41d7/AK-d6hm] [SR-1c33d6fc41d7/AK-mxjx] a later week has its days`()
+    mutating func `[SR-1135282adb2a/AK-n4k6] [SR-1135282adb2a/AK-sd05] a later week has its days`()
         throws
     {
-        let days = [Day(10, in: .february2027), Day(11, in: .february2027)]
-        scenario.add("Project", on: days[0], at(9)..<at(17))
-        scenario.add("Project", on: days[1], at(9)..<at(15, 15))
-        let evaluation = scenario.evaluation(of: Period(.week, containing: days[0]).days)
-        let hours = try days.map { day in
-            let record = try #require(evaluation.record(of: day))
-            return HoursFormat.english.hoursOfDay(record.actual)
-        }
-        #expect(hours == ["8", "6.25"])
+        let day = Day(10, in: .february2027)
+        scenario.add("Project work", on: day, at(9)..<at(17))
+        let week = Period(.week, containing: day).days
+        let record = try #require(scenario.evaluation(of: week).record(of: day))
+        #expect(week == Day(8, in: .february2027)...Day(14, in: .february2027))
+        #expect(HoursFormat.english.hoursOfDay(record.actual) == "8")
+        #expect(record.events.map(\.title.text) == ["Project work"])
+    }
+
+    @Test
+    mutating func `[SR-1135282adb2a/AK-v5wg] [SR-1135282adb2a/AK-ngk6] a week has days of 2 years`()
+        throws
+    {
+        scenario.add("Release", on: .newYear, at(0)..<at(2))
+        let week = Period(.week, containing: .newYear).days
+        let record = try #require(scenario.evaluation(of: week).record(of: .newYear))
+        #expect(week == Day(28, in: .december2026)...Day(3, in: .january2027))
+        #expect(HoursFormat.english.hoursOfDay(record.actual) == "2")
+        #expect(record.events.map(\.title.text) == ["Release"])
     }
 
     @Test
@@ -72,7 +88,7 @@ struct DayDetailTests {
     }
 
     @Test
-    mutating func `[SR-2c058470ca47/AK-mdbf] a day has its events in the order of their times`()
+    mutating func `[SR-2c058470ca47/AK-k4bw] a day has its events in the order of their times`()
         throws
     {
         scenario.add("Review", on: .monday, at(13)..<at(14))
@@ -92,21 +108,21 @@ struct DayDetailTests {
     }
 
     @Test
-    mutating func `[SR-2c058470ca47/AK-v5fn] a commute is among the events and marked`() throws {
+    mutating func `[SR-2c058470ca47/AK-hd2j] a commute is among the events and marked`() throws {
         scenario.add("Office commute", on: .monday, at(7)..<at(8))
         scenario.add("Project work", on: .monday, at(8)..<at(12))
         #expect(try scenario.record(of: .monday).events.map(\.isCommute) == [true, false])
     }
 
     @Test
-    mutating func `[SR-2c058470ca47/AK-gr3p] an event over midnight keeps its times`() throws {
+    mutating func `[SR-2c058470ca47/AK-czc7] an event over midnight keeps its times`() throws {
         scenario.add("Release", on: .monday, at(22)..<at(26))
         let events = try scenario.record(of: .tuesday).events
         #expect(events.map(\.time) == [time(on: .monday, 22, 26)])
     }
 
     @Test
-    func `[SR-2c058470ca47/AK-f15s] an ordinary day without an event has nothing`() throws {
+    func `[SR-2c058470ca47/AK-fx1f] an ordinary day without an event has nothing`() throws {
         let monday = try scenario.record(of: .monday)
         #expect(monday.events.isEmpty)
         #expect(monday.dayOff == nil)

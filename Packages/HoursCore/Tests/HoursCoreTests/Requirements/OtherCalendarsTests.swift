@@ -67,7 +67,7 @@ struct OtherCalendarsTests {
     }
 
     @Test
-    mutating func `[SR-a12787a3bdfc/AK-sj23] [SR-a12787a3bdfc/AK-jt55] month and year have totals`()
+    mutating func `[SR-a12787a3bdfc/AK-x1cr] [SR-a12787a3bdfc/AK-v2kt] month and year have totals`()
         throws
     {
         for day in Month.february2027.days.prefix(10) {
