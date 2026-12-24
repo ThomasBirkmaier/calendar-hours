@@ -65,6 +65,22 @@ struct StepTests {
         #expect(screen.place.open == nil && screen.rests(soonAfter: start))
     }
 
+    /// The times are those of the design, measured until 2 % of the way are left.
+    @Test(
+        arguments: zip(
+            [.hours(.week), .attendance(.week), .settings(nil), .hours(.month)] as [Place.Open],
+            [(.opening, 0.57), (.share, 0.36), (.settings, 0.47), (.zoom, 0.40)]
+                as [(Pose.Part, Double)],
+        )
+    )
+    func `what opens takes its time`(open: Place.Open, way: (part: Pose.Part, seconds: Double)) {
+        var screen = Screen.on()
+        screen.take(.tap(open), at: start)
+        let seconds = stride(from: 0, through: 2, by: 0.001)
+            .first { screen.pose(at: start + $0)[way.part] > 0.98 }
+        #expect(abs((seconds ?? 0) - way.seconds) < 0.01)
+    }
+
     @Test
     func `the strip shows days while the attendance is read, otherwise hours`() {
         for open in [Place.Open.attendance(.week), .remaining, .hours(.month), .target(.month)] {

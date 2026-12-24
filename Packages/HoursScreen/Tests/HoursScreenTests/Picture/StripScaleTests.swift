@@ -52,6 +52,15 @@ struct StripScaleTests {
     }
 
     @Test
+    func `the cursor sets out gently from the middle to its place in the year`() {
+        let places = [1, 1.25, 1.5, 1.75, 2].map { scale(week: 0, zoom: $0).cursor - 220 }
+        let whole = -26 * 400.0 / 53
+        for (place, part) in zip(places, [0, 5.0 / 32, 0.5, 27.0 / 32, 1]) {
+            #expect(abs(place - whole * part) < 1e-9)
+        }
+    }
+
+    @Test
     func `a year stands alone and in the middle of a wide window, narrower than a quarter`() {
         let scale = scale(week: 26, zoom: 2, width: 2_560)
         #expect(scale.cursor == 1_280 && abs(scale.middle(of: 26) - 1_280) < 0.001)

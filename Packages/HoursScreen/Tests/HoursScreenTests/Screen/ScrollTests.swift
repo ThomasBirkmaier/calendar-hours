@@ -147,13 +147,15 @@ struct ScrollTests {
     }
 
     @Test
-    func `a touch on a strip that seems to rest already is a tap`() {
-        var screen = Screen.on()
-        screen.take(.visit(week: Weeks.number(of: screen.today) + 1), at: start)
-        let touch = start + 0.5
-        #expect(screen.restsFrom > touch)
-        screen.scroll(.touched(0), at: touch)
-        #expect(screen.tappedWeek(at: 220, touch) == Weeks.number(of: screen.place.day))
+    func `a touch is a tap as soon as the strip seems to rest`() {
+        for after in stride(from: 0.02, through: 0.8, by: 0.02) {
+            var screen = Screen.on()
+            screen.take(.visit(week: Weeks.number(of: screen.today) + 1), at: start)
+            let touch = start + after
+            let speed = screen.motion.speed(of: .week, at: touch)
+            screen.scroll(.touched(0), at: touch)
+            #expect((screen.tappedWeek(at: 220, touch) == nil) == (speed > 0.6))
+        }
     }
 
     @Test(arguments: [-900.0, -150, -30, 30, 150, 900])

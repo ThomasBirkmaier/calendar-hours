@@ -55,6 +55,23 @@ struct ColumnPictureTests {
     }
 
     @Test
+    func `a day at home is only outlined and has its own tone, and nothing else is seen`() {
+        let column = WeekColumn.of(
+            [(8, .onSite), (8, .home), (0, .off), (0, .open)],
+            target: nil,
+        )
+        for (share, radius) in [(0.0, 4.0), (1, 9)] {
+            let blocks = marks(column, share: share).prefix(2)
+            #expect(blocks.map(\.tone) == [.site, .home].reversed())
+            for mark in blocks {
+                let box = mark.block ?? .zero
+                #expect(mark.form == .block(box, radius: radius, isFilled: mark.tone == .site))
+            }
+        }
+        #expect(marks(column, share: 0).filter { $0.opacity > 0 }.count == 2)
+    }
+
+    @Test
     func `in the grid each weekday has its row, a day off is a dot and the weekend is gone`() {
         let column = WeekColumn.of([
             (8, .home), (9, .onSite), (3, .off), (0, .notRecorded), (0, .open), (2, nil), (0, nil),

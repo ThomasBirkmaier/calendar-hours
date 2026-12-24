@@ -20,7 +20,7 @@ struct SwipeTests {
         [
             Swipe(way: -90, speed: 0, count: 1), Swipe(way: 90, speed: 0, count: -1),
             Swipe(way: -21, speed: 0, count: 0), Swipe(way: -24, speed: 0, count: 1),
-            Swipe(way: -10, speed: -400, count: 1),
+            Swipe(way: -10, speed: -170, count: 1), Swipe(way: -10, speed: -150, count: 0),
             // A finger that turns back takes the swipe back.
             Swipe(way: -90, speed: 400, count: 0),
         ],
@@ -34,6 +34,17 @@ struct SwipeTests {
         let before = screen.place.period(unit)
         screen.drag(along: .across, by: swipe.way, speed: swipe.speed)
         #expect(screen.place.period(unit) == before.advanced(by: swipe.count))
+        #expect(screen.rests(soonAfter: start))
+    }
+
+    @Test(arguments: [(-280.0, 5.0), (112, -2), (-2_000, 8), (2_000, -8)])
+    func `the strip goes on as fast as the finger that leaves it, up to a limit`(
+        speed: Double,
+        weeks: Double,
+    ) {
+        var screen = Screen.on()
+        screen.drag(along: .across, by: speed / 100, speed: speed)
+        #expect(abs(screen.motion.speed(of: .week, at: start + 0.1) - weeks) < 1e-6)
         #expect(screen.rests(soonAfter: start))
     }
 
