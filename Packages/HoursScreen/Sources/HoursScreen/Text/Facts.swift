@@ -19,7 +19,11 @@ public struct Facts: Sendable {
         }
     }
 
-    private var evaluation: Slot<Evaluation> {
+    /// The evaluation of the reading, for what is neither a sum nor a day.
+    ///
+    /// It says nothing about a period that has not been read or that a cause leaves open, but not
+    /// which of the two it is.
+    var evaluation: Slot<Evaluation> {
         reading.flatMap { Slot($0.evaluation, withheldBy: $0.cause) }
     }
 
