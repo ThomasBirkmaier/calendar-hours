@@ -34,15 +34,13 @@ struct WeekScene {
     /// Draws the week.
     ///
     /// - Parameters:
-    ///   - clock: How each hour of the day is written.
     ///   - today: The weekday of today.
     ///   - distance: How far the present week is away, in weeks.
     /// - Returns: The marks, what lies behind first.
-    func marks(_ clock: [String], today: Weekday, _ distance: Double) -> [Mark] {
+    func marks(today: Weekday, _ distance: Double) -> [Mark] {
         let hours = HoursPicture(
             week: week,
             space: space,
-            clock: clock,
             days: opening.top...opening.bottom,
         )
         let line = DayLinePicture(week: week, space: space)

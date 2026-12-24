@@ -12,7 +12,7 @@ struct WeekAtRest {
     /// The scale of the times of day.
     let scale: TimeScale
     /// The hours of the day that are written above the scale, or nothing without an event.
-    let times: [Int]
+    let times: [WrittenHour]
     /// Whether any day holds an event, and whether none does and none is off.
     let hasEvents: Bool
     let isEmpty: Bool
@@ -72,12 +72,19 @@ struct WeekAtRest {
     }
 
     /// Returns the hours that are written above the scale: as many as leave space between them.
-    private static func times(on scale: TimeScale, _ clock: [String], _ ruler: Ruler) -> [Int] {
+    private static func times(
+        on scale: TimeScale,
+        _ clock: [String],
+        _ ruler: Ruler,
+    ) -> [WrittenHour] {
         for step in [Scale.step, Scale.wideStep, Scale.widestStep] {
             let hours = stride(from: 0, to: clock.count, by: step)
-                .filter { scale.hours.contains(Double($0)) }
-            let widest = hours.map { ruler.measured(clock[$0], Design.Text.time).width }
-                .reduce(0, max)
+                .map { hour in
+                    let text = ruler.measured(clock[hour], Design.Text.time)
+                    return WrittenHour(hour: Double(hour), text: text)
+                }
+                .filter { scale.hours.contains($0.hour) }
+            let widest = hours.map(\.text.width).reduce(0, max)
             if widest + Scale.air <= Double(step) * scale.hour { return hours }
         }
         return []

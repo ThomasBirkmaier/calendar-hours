@@ -83,8 +83,6 @@ extension Design {
         static let wideStep = 6
         static let widestStep = 12
         static let air = 12.0
-        /// The room of a time on each side of its place, which is more than any of them needs.
-        static let room = 60.0
         /// How far a time is seen when it comes in from the end of the scale.
         static let edge = 1.0...8
     }

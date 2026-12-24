@@ -40,10 +40,10 @@ struct WeekChange: Hashable {
             .filter { $0.part > 0 }
     }
 
-    /// Returns what is seen of a text that a week can have or not.
+    /// Returns what is seen of something that a week can have or not, such as a text.
     ///
-    /// One that both have stays.
-    func seen(_ last: MeasuredText?, _ next: MeasuredText?) -> [Seen<MeasuredText>] {
+    /// What both have stays, and anything else comes or goes.
+    func seen<Value: Equatable>(_ last: Value?, _ next: Value?) -> [Seen<Value>] {
         seen(last, next) { $0 == $1 ? $0 : nil }
     }
 }

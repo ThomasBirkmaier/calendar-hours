@@ -43,7 +43,10 @@ struct WeekWayTests {
         #expect(jump == nil)
     }
 
-    @Test(arguments: 0..<3, [0, 0.4, 1])
+    /// The days are just about to spread at the parts of the way that are neither 0 nor 1.
+    @Test(arguments: [
+        (0, 0), (1, 0), (2, 0), (14, 0.4), (22, 0.4), (23, 0.4), (5, 0.7), (0, 1), (1, 1),
+    ])
     func `nothing jumps from one week to another, whether they are open or not`(
         seed: Int,
         opening: Double,
@@ -105,6 +108,16 @@ struct WeekWayTests {
                 #expect(block.top > room.rest.headline && block.bottom < room.heights(pose).month)
                 #expect(blocks.dropFirst(index + 1).allSatisfy { block.overlap(with: $0) < 2.4 })
             }
+        }
+    }
+
+    @Test(arguments: 0..<40, [0.0, 1])
+    func `at rest every text has a room of its own`(seed: Int, opening: Double) throws {
+        var dice = Dice(seed)
+        let (scenario, room) = (try Scenario.invented(seed), room(&dice))
+        let rooms = scenario.drawing(opening: opening, in: room).marks.compactMap(\.label?.room)
+        for (index, one) in rooms.enumerated() {
+            #expect(rooms.dropFirst(index + 1).allSatisfy { one.overlap(with: $0) <= 0 })
         }
     }
 }

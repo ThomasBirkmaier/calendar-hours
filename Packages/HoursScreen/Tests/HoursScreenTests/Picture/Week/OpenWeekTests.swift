@@ -88,7 +88,10 @@ struct OpenWeekTests {
                     Ruler(text: text, width: Ruler.width(of:_:)),
                 )
             }
-        #expect(hours?.times == (step == 0 ? [] : Array(stride(from: 0, to: 24, by: step))))
+        #expect(
+            hours?.times.map { Int($0.hour) }
+                == (step == 0 ? [] : Array(stride(from: 0, to: 24, by: step)))
+        )
     }
 
     @Test

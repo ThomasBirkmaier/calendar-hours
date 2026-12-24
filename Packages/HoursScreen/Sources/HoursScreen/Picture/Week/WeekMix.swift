@@ -12,7 +12,7 @@ struct WeekMix {
     /// The scale of the times, which goes evenly from that of one week to that of the other.
     let scale: TimeScale
     /// The hours of the day that are written above the scale.
-    let times: [WeekChange.Seen<Int>]
+    let times: [WeekChange.Seen<WrittenHour>]
     /// How much is seen of the scale, which a week without an event does not have.
     let events: Double
 
@@ -38,13 +38,9 @@ struct WeekMix {
             places: start.scale.places,
         )
         let (before, after) = (last?.times ?? [], next?.times ?? [])
-        times = Set(before + after).sorted()
-            .flatMap { hour in
-                change.seen(
-                    before.contains(hour) ? hour : nil,
-                    after.contains(hour) ? hour : nil,
-                ) { hour, _ in hour }
-            }
+        times =
+            before.flatMap { hour in change.seen(hour, after.first { $0 == hour }) }
+            + after.filter { !before.contains($0) }.flatMap { change.seen(nil, $0) }
         events = change.seen(last?.hasEvents, next?.hasEvents) { $0 && $1 ? true : nil }
             .reduce(0) { $1.value ? max($0, $1.part) : $0 }
     }

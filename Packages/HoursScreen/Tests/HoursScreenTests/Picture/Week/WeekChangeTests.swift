@@ -29,7 +29,7 @@ struct WeekChangeTests {
         #expect(change.seen(same, same).map(\.part) == [1])
         #expect(change.seen(same, other).map(\.value) == [same])
         #expect(abs((change.seen(same, nil).first?.part ?? 0) - 0.5) < 1e-9)
-        #expect(change.seen(nil, same).isEmpty && change.seen(nil, nil).isEmpty)
+        #expect(change.seen(nil, same).isEmpty)
         #expect(change.seen(2.0, 4.0) { ($0 + $1) / 2 }.map(\.value) == [3])
     }
 }

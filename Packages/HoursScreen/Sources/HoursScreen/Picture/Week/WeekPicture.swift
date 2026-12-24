@@ -53,7 +53,7 @@ public struct WeekPicture: Sendable {
         }
         let scene = WeekScene(week, in: space)
         let distance = abs(pose.week - Double(Weeks.number(of: today)))
-        let marks = scene.marks(clock, today: today.weekday, distance)
+        let marks = scene.marks(today: today.weekday, distance)
         return WeekDrawing(
             marks: marks.filter(\.isSeen).map { $0.sharp(on: room.pixels) },
             rows: weeks[pose.nearestWeek].map { scene.rows($0, today: today) } ?? [],
