@@ -3,12 +3,10 @@ import HoursCore
 /// What a page says about days on site in a week, a month or a year.
 ///
 /// It is one part of its page, and only for somebody who uses days on site. So without them nothing
-/// of it is left, neither a title nor a goal without its rate, and the hours have the room.
+/// of it is left, not even a goal without its rate, and the hours have the room.
 public struct OnSiteFigures: Hashable, Sendable {
     private static let percentOfAll = 100.0
 
-    /// What stands above the attendance rate, or nil while a cause withholds the rate.
-    public let title: String?
     /// The attendance rate.
     public let rate: RateFigure
     /// The days that the rate is made of, or nil while no rate is open.
@@ -25,7 +23,6 @@ public struct OnSiteFigures: Hashable, Sendable {
         let monthly = name.period.unit == .month ? daysOnSite.goal : nil
         let needed = monthly.flatMap { RemainingDays(until: $0, in: name, state, facts, formats) }
         rate = RateFigure(of: name, state, facts, formats, saying: needed?.statement)
-        title = if case .withheld = rate.percent { nil } else { Wording.Rate.title }
         split = RateSplit(of: name, state, facts, formats)
         let isKnown = facts.reading.content != nil && facts.cause == nil
         goal = isKnown ? monthly.map { Double($0.percent) / Self.percentOfAll } : nil

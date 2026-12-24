@@ -23,7 +23,7 @@ struct WeekCauseTests {
         #expect(week.hours.target == .withheld(cause) && week.difference == .withheld(cause))
         #expect(scenario.week().difference == .nothing)
         #expect(week.onSite?.rate.percent == .withheld(cause))
-        #expect(week.onSite?.title == nil && week.onSite?.rate.part == 0)
+        #expect(week.rateTitle == nil && week.onSite?.rate.part == 0)
     }
 
     /// Checks that a cause withholds every figure.

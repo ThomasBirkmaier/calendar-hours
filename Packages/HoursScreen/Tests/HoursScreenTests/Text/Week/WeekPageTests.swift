@@ -18,9 +18,19 @@ struct WeekPageTests {
         #expect(week.name.title == "This week" && week.name.dates == "12 – 18 Oct")
         #expect(week.hours.actual == .known("37.5") && week.hours.behindActual == "/ 36")
         #expect(week.difference == .nothing)
-        #expect(week.onSite?.title == "On site")
+        #expect(week.rateTitle == "On site")
         #expect(week.onSite?.rate.percent == .known("60\u{202F}%") && week.onSite?.rate.part == 0.6)
         #expect(!week.isEmpty && week.note == nil)
+    }
+
+    @Test
+    func `the title of the rates stands once, above that of the week`() throws {
+        let page = try #require(scenario.home(after: [.tap(.attendance(.month))]).figures)
+        #expect(page.week.rateTitle == "On site")
+        let widget = try scenario.widget(.medium)
+        #expect(widget.rows.allSatisfy { $0.onSite != nil })
+        let others = texts(in: page.month) + texts(in: page.year) + texts(in: widget.rows)
+        #expect(!others.contains("On site"))
     }
 
     @Test
@@ -83,7 +93,7 @@ struct WeekPageTests {
         let week = scenario.week(of: day)
         #expect(week.isEmpty && week.hours.actual == .known("0"))
         #expect(week.note == .empty(words))
-        #expect(week.onSite?.rate.percent == .nothing && week.onSite?.title == "On site")
+        #expect(week.onSite?.rate.percent == .nothing && week.rateTitle == "On site")
         #expect(week.onSite?.rate.spoken == "\(week.name.spoken): \(rate)")
     }
 

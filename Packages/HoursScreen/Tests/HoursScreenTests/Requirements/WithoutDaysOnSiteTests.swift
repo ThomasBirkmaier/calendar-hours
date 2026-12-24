@@ -23,12 +23,6 @@ struct WithoutDaysOnSiteTests {
         scenario.select("Commute", in: .commute, isSelected: false)
     }
 
-    /// Returns all texts in a value.
-    private func texts(in value: Any) -> [String] {
-        if let text = value as? String { return [text] }
-        return Mirror(reflecting: value).children.flatMap { texts(in: $0.value) }
-    }
-
     /// Returns the texts that say something about days on site, a rate or a commute.
     ///
     /// “Commute” is also the title of an event, which is work here. One sentence of the settings
@@ -46,6 +40,7 @@ struct WithoutDaysOnSiteTests {
     mutating func `[SR-07caefd9bcf7/AK-b42d] no view shows an attendance rate`() throws {
         let page = try #require(scenario.home(after: []).figures)
         #expect([page.week.onSite, page.month.onSite, page.year.onSite] == [nil, nil, nil])
+        #expect(page.week.rateTitle == nil)
         scenario.select("Commute", in: .commute)
         let used = try #require(scenario.home(after: []).figures)
         let rates = [used.week.onSite, used.month.onSite, used.year.onSite]
