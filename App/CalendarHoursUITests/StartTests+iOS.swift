@@ -2,7 +2,7 @@ import XCTest
 
 extension StartTests {
     /// A new start does not go on in the year that was open.
-    func testNewStartSR09f5de7985f6AKbwtz() {
+    func testNewStartShowsTheWeek() {
         let app = InventedApp()
         app.pinch(.fromWeekToYear)
         XCTAssertTrue(app.frames("2027"))
@@ -11,7 +11,7 @@ extension StartTests {
     }
 
     /// Who comes back on the same day goes on in the year that was open.
-    func testComeBackSR09f5de7985f6AKz69y() {
+    func testComeBackKeepsTheYear() {
         let app = InventedApp()
         app.pinch(.fromWeekToYear)
         XCTAssertTrue(app.frames("2027"))

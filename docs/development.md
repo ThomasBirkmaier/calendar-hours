@@ -90,14 +90,16 @@ xcodebuild test -scheme CalendarHours -destination 'platform=iOS Simulator,name=
 ## Start with invented calendars
 
 A debug build takes options at its start. `-invented 2027-01-13` shows invented calendars in which it
-stays noon of that day, so no real event gets into a picture and the week is always the same:
+stays noon of that day, so no real event gets into a picture and the week is always the same. With a
+day that cannot be read it is noon of today, still with invented calendars:
 
 ```sh
 xcrun simctl launch booted com.thomasbirkmaier.calendar-hours -invented 2027-01-13
 ```
 
 `TAKES_START_OPTIONS` in `App/Config/Debug.xcconfig` allows it. In every other build the key in the
-`Info.plist` stays empty, and the check `app` looks for it in the app that the user gets.
+`Info.plist` stays empty. The check `app` looks for it in the app for the Mac that the user gets and
+in the settings of the one for the iPhone.
 
 With `-measure YES` the app writes to the log how long a touch takes to be reported and drawn, and for
 each movement the refreshes of the display, those that are missing, those without a drawing, and the

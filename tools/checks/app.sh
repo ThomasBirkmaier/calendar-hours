@@ -73,11 +73,17 @@ check_options() {
   done
 }
 
-# Only a debug build may start with invented calendars, as a user would take them for their own.
+# Only a debug build may start with invented calendars, as a user would take them for their own. The
+# app for the iPhone is built for debugging here, so its settings have to answer for the one that the
+# user gets.
 check_start_options() {
-  local app="App/.build/macOS/Build/Products/Release/Calendar Hours.app" value
+  local app="App/.build/macOS/Build/Products/Release/Calendar Hours.app" value settings
   value="$(plutil -extract TakesStartOptions raw "${app}/Contents/Info.plist")"
-  [[ -z "${value}" ]] || fail "the app that the user gets takes options at its start"
+  settings="$(xcodebuild -showBuildSettings -project "${PROJECT}" -target CalendarHours \
+    -configuration Release -sdk iphoneos 2>/dev/null)"
+  [[ "${settings}" == *" CONFIGURATION = Release"* ]] || fail "Xcode does not tell its settings"
+  [[ -z "${value}" && "${settings}" != *" TAKES_START_OPTIONS = "* ]] ||
+    fail "the app that the user gets takes options at its start"
 }
 
 # The analyzer compares real paths with those in the log, where Xcode leaves /private out.

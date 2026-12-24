@@ -33,12 +33,12 @@ extension Session {
     /// - Returns: The session, which reads nothing before `follow` runs.
     public static func start(_ bundle: Bundle = .main) -> Session {
         let options = StartOptions(
-            { UserDefaults.standard.string(forKey: $0) },
-            isAllowed: bundle.object(forInfoDictionaryKey: "TakesStartOptions") as? String == "YES",
+            ProcessInfo.processInfo.arguments,
+            permit: bundle.object(forInfoDictionaryKey: "TakesStartOptions") as? String,
+            today: DayClock(timeZone: .current).day(of: .now),
         )
         let meter = options.measures ? StripMeter() : nil
-        return options.inventedDay.flatMap { try? invented(on: $0, meter: meter) }
-            ?? onDevice(meter: meter)
+        return options.inventedDay.map { invented(on: $0, meter: meter) } ?? onDevice(meter: meter)
     }
 
     /// Creates the session with the calendars and the settings of the device.
@@ -51,15 +51,25 @@ extension Session {
     }
 
     /// Creates a session with invented calendars in which it stays noon of a day.
-    ///
-    /// - Throws: An error when the invented settings are not allowed or cannot be written.
-    static func invented(on today: Day, meter: StripMeter?) throws -> Session {
+    static func invented(on today: Day, meter: StripMeter?) -> Session {
         let settings = SettingsStore(
-            device: try InventedStorage(InventedSource.settings(today: today)),
-            account: try InventedStorage(),
+            device: inventedStorage(today: today),
+            account: InventedStorage(),
         )
         let time = DayClock(timeZone: .current).start(of: today) + noon
         let source = InventedSource(today: today)
         return Session(source: source, settings: settings, meter: meter) { time }
+    }
+
+    /// Returns the storage with the invented settings.
+    ///
+    /// Should they not be allowed, it stays empty: those of the user must never take their place.
+    private static func inventedStorage(today: Day) -> InventedStorage {
+        do {
+            return try InventedStorage(InventedSource.settings(today: today))
+        } catch {
+            report(error)
+            return InventedStorage()
+        }
     }
 }

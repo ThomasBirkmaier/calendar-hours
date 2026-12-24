@@ -141,11 +141,11 @@ public final class Session {
     }
 
     private func followSettings() async {
-        do { try await settings.follow() } catch { report(error) }
+        do { try await settings.follow() } catch { Self.report(error) }
     }
 
     private func exchangeSettings() {
-        do { try settings.exchange() } catch { report(error) }
+        do { try settings.exchange() } catch { Self.report(error) }
     }
 
     deinit {
