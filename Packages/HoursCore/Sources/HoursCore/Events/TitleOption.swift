@@ -16,13 +16,12 @@ public struct TitleOption: Hashable, Sendable {
         in events: some Sequence<CalendarEvent>,
         rules: EvaluationRules,
     ) -> [Self] {
-        let candidates = events.filter { rules.isCandidate($0, for: list) }.map(\.title)
-        let found = Dictionary(grouping: candidates, by: \.meaning)
+        let found = events.filter { rules.isCandidate($0, for: list) }.byMeaning()
         let selected = rules.titles(in: list)
         return Set(found.keys)
             .union(selected.keys)
             .compactMap { meaning in
-                let titles = found[meaning, default: []]
+                let titles = found[meaning, default: []].map(\.title)
                 return (selected[meaning] ?? titles.min { $0.text < $1.text })
                     .map { title in
                         Self(

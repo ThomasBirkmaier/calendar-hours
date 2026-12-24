@@ -53,7 +53,7 @@ public struct TitleEvidence: Hashable, Sendable {
         today: Day,
     ) -> [Self] {
         let candidates = events.filter { rules.isCandidate($0, for: list) }
-        let byMeaning = Dictionary(grouping: candidates, by: \.title.meaning)
+        let byMeaning = candidates.byMeaning()
         let year = Period(.year, containing: today).days
         let titles = TitleOption.options(for: list, in: candidates, rules: rules)
             .map { option in
