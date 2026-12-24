@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# The first line of a commit message names the kind of change and what it does, in 72 characters.
+set -euo pipefail
+
+summary="$(head -n 1 "$1")"
+KINDS='^(feat|fix|docs|refactor|perf|test|build|ci|chore)(\([a-z-]+\))?!?: [^ ].*[^.]$'
+# Git writes these lines itself, for a merge and for a change that a rebase will melt into another.
+WRITTEN_BY_GIT='^(Merge |(fixup|squash|amend)! )'
+if [[ "${summary}" =~ ${WRITTEN_BY_GIT} ]]; then exit 0; fi
+if [[ ! "${summary}" =~ ${KINDS} || "${#summary}" -gt 72 ]]; then
+  printf 'error: write the first line as "<kind>: <what it does>", at most 72 characters\n' >&2
+  exit 1
+fi

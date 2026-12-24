@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Runs the checks that need no build on what is staged, which can differ from the files on disk.
+set -euo pipefail
+
+staged="$(mktemp -d)"
+trap 'rm -rf "${staged}"' EXIT
+git checkout-index --all --prefix="${staged}/"
+
+# shellcheck source=tools/lib.sh
+source tools/lib.sh
+track_files "${staged}"
+CHECK_ROOT="${staged}" tools/gate.sh --without-build

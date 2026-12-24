@@ -1,0 +1,75 @@
+import HoursCore
+import Testing
+
+@Suite("What the calendars say about a day")
+struct DayRecordTests {
+    private var scenario = Scenario()
+
+    private var monday: DayRecord {
+        get throws { try scenario.record(of: .monday) }
+    }
+
+    init() {
+        scenario.select("Sick", in: .sickness)
+        scenario.select("Epiphany", in: .holidays)
+    }
+
+    @Test
+    mutating func `a holiday counts before sickness and sickness before vacation`() throws {
+        scenario.addAllDay("Away", on: .monday ... .friday)
+        #expect(try monday.dayOff?.reason == .vacation)
+        scenario.addAllDay("Sick", on: .monday ... .monday, in: Scenario.work)
+        #expect(try monday.dayOff?.reason == .sickness)
+        scenario.addAllDay("Epiphany", on: .monday ... .monday, in: Scenario.holidays)
+        #expect(try monday.dayOff?.reason == .holiday)
+        scenario.addAllDay("Hiking", on: .monday ... .monday)
+        #expect(try monday.dayOff?.title == EventTitle("Epiphany"))
+    }
+
+    @Test
+    mutating func `of two events for the same reason the first one names it`() throws {
+        scenario.addAllDay("Away", on: .monday ... .friday)
+        scenario.addAllDay("Hiking", on: .monday ... .monday)
+        #expect(try monday.dayOff?.title == EventTitle("Away"))
+    }
+
+    @Test
+    mutating func `a weekend has no target, no reason and no attendance`() throws {
+        try scenario.setTarget(40, from: .january2027)
+        scenario.addWork(on: [.saturday])
+        scenario.addAllDay("Away", on: .monday ... .sunday)
+        let saturday = try scenario.record(of: .saturday)
+        #expect(saturday.day == .saturday)
+        #expect(saturday.actual == .hours(8))
+        #expect(saturday.target == nil)
+        #expect(saturday.dayOff == nil)
+        #expect(saturday.attendance == nil)
+    }
+
+    @Test
+    mutating func `only the day an event starts on is recorded`() throws {
+        scenario.select("Commute", in: .commute)
+        scenario.add("Commute", on: .monday, at(23)..<at(25))
+        scenario.add("Project", on: .wednesday, at(22)..<at(26))
+        let days = try (Day.monday ... .friday).map { try scenario.record(of: $0) }
+        #expect(days.map(\.attendance) == [.onSite, nil, .atHome, nil, nil])
+        #expect(days.map(\.actual) == [.zero, .zero, .hours(2), .hours(2), .zero])
+    }
+
+    @Test
+    mutating func `a day off counts as a day off even with a commute`() throws {
+        scenario.select("Commute", in: .commute)
+        scenario.add("Commute", on: .monday, at(7)..<at(8))
+        scenario.addAllDay("Away", on: .monday ... .monday)
+        #expect(try monday.attendance == .dayOff)
+    }
+
+    @Test
+    mutating func `days that are not evaluated have no figures`() {
+        scenario.addWork(on: .monday ... .sunday)
+        let evaluation = scenario.evaluation(of: .monday ... .sunday)
+        #expect(evaluation.record(of: .sunday.advanced(by: 1)) == nil)
+        #expect(evaluation.summary(of: Period(.month, containing: .monday)) == nil)
+        #expect(evaluation.summary(of: Period(.week, containing: .monday))?.actual == .hours(56))
+    }
+}
