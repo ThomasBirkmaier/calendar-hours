@@ -53,6 +53,13 @@ final class FollowedModel {
         }
     }
 
+    /// Waits for a moment that fulfils a condition.
+    func untilMoment(_ condition: @MainActor (Moment) -> Bool) async {
+        for await moment in Observations({ [model] in model.moment }) where condition(moment) {
+            return
+        }
+    }
+
     /// Waits until the model has read more often than before and has answered all changes.
     ///
     /// - Returns: How often it has read.

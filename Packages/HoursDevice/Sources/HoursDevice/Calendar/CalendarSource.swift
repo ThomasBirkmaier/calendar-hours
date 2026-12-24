@@ -5,7 +5,9 @@ public import HoursCore
 /// A source only reads. Nothing here creates, changes or deletes an event.
 public protocol CalendarSource: Sendable {
     /// Whether the app may read the events at the moment.
-    var access: CalendarAccess { get async }
+    ///
+    /// The answer comes at once, also while the source is busy with a snapshot.
+    var access: CalendarAccess { get }
 
     /// Lets the system ask the user for the access, if it is undecided.
     ///

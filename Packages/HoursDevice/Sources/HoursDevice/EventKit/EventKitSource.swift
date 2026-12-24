@@ -1,5 +1,6 @@
 import EventKit
 public import HoursCore
+import Synchronization
 
 /// The calendars of this device.
 ///
@@ -12,15 +13,14 @@ public actor EventKitSource: CalendarSource {
     /// Whether the system came back from its question without full access.
     ///
     /// The system still calls the access write-only then, although it does not ask a second time.
-    private var isRefused = false
+    private let isRefused = Mutex(false)
 
     /// Whether the app may read the events at the moment.
-    public var access: CalendarAccess {
-        calendarStore.access
-    }
-
-    private var calendarStore: EventKitStore {
-        EventKitStore(store: store, isRefused: isRefused)
+    nonisolated public var access: CalendarAccess {
+        CalendarAccess(
+            EKEventStore.authorizationStatus(for: .event),
+            isRefused: isRefused.withLock(\.self),
+        )
     }
 
     private init() {
@@ -33,14 +33,15 @@ public actor EventKitSource: CalendarSource {
     /// - Throws: The error of the system when it could not ask.
     public func requestAccess() async throws -> CalendarAccess {
         if access == .undecided {
-            isRefused = try await !store.requestFullAccessToEvents()
+            let isGranted = try await store.requestFullAccessToEvents()
+            isRefused.withLock { $0 = !isGranted }
         }
         return access
     }
 
     /// Returns the access, the calendars and the events of some days as they are at one moment.
     public func snapshot(of days: [ClosedRange<Day>], clock: DayClock) -> Snapshot {
-        Snapshot(of: days, clock: clock, at: .now, in: calendarStore)
+        Snapshot(of: days, clock: clock, at: .now, in: EventKitStore(store: store, source: self))
     }
 
     /// Returns a stream that says when the events, the calendars or the access may have changed.

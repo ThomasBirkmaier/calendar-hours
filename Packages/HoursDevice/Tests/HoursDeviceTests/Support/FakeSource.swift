@@ -1,23 +1,24 @@
 import Foundation
 import HoursCore
 import HoursDevice
+import Synchronization
 
 /// Calendars that a test changes, with one work calendar “Office”.
 actor FakeSource: CalendarSource {
     /// The number of times that the source was asked for a snapshot.
     private(set) var reads = 0
 
-    private var store: FakeStore
+    private let store: Mutex<FakeStore>
     private var gate: CheckedContinuation<Void, Never>?
     private var isHeld = false
     private let (signals, signal) = AsyncStream.makeStream(of: Void.self)
 
-    var access: CalendarAccess {
-        store.access
+    nonisolated var access: CalendarAccess {
+        store.withLock(\.access)
     }
 
     init(access: CalendarAccess = .granted) {
-        store = FakeStore(access: access, events: [])
+        store = Mutex(FakeStore(access: access, events: []))
     }
 
     /// Returns settings in which “Office” has the role work.
@@ -28,13 +29,15 @@ actor FakeSource: CalendarSource {
     }
 
     func requestAccess() -> CalendarAccess {
-        if store.access == .undecided { store.access = .granted }
-        return store.access
+        store.withLock { store in
+            if store.access == .undecided { store.access = .granted }
+            return store.access
+        }
     }
 
     func snapshot(of days: [ClosedRange<Day>], clock: DayClock) async -> Snapshot {
         reads += 1
-        let snapshot = Snapshot(of: days, clock: clock, at: .now, in: store)
+        let snapshot = store.withLock { Snapshot(of: days, clock: clock, at: .now, in: $0) }
         if isHeld {
             isHeld = false
             await withCheckedContinuation { gate = $0 }
@@ -48,17 +51,19 @@ actor FakeSource: CalendarSource {
 
     /// Adds a work event of an hour on Monday, 11 January 2027, and reports the change.
     func addEvent() {
-        let start = DayClock.current.time(on: .monday, 9 + store.events.count)
-        let time = CalendarEvent.Time(from: start, to: start + 3_600)
-        store.events.append(
-            CalendarEvent(calendar: FakeStore.work.id, title: EventTitle("Review"), time: time)
-        )
+        store.withLock { store in
+            let start = DayClock.current.time(on: .monday, 9 + store.events.count)
+            let time = CalendarEvent.Time(from: start, to: start + 3_600)
+            store.events.append(
+                CalendarEvent(calendar: FakeStore.work.id, title: EventTitle("Review"), time: time)
+            )
+        }
         signal.yield()
     }
 
     /// Changes the access and reports the change.
     func change(access: CalendarAccess) {
-        store.access = access
+        store.withLock { $0.access = access }
         signal.yield()
     }
 

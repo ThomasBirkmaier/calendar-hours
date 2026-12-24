@@ -91,7 +91,7 @@ struct InventedSourceTests {
         await changes.next()
         #expect(await asked.requestAccess() == answer)
         await changes.next()
-        #expect(await asked.access == answer)
+        #expect(asked.access == answer)
         let snapshot = await asked.snapshot(of: [Self.days], clock: .current)
         #expect(snapshot.access == answer)
         #expect(snapshot.calendars.isEmpty == (answer == .denied))

@@ -22,6 +22,11 @@ public final class HoursModel {
         let settings: SettingsDocument
     }
 
+    /// The day, the time zone and the access as they are now.
+    ///
+    /// It changes at once, while the next reading still takes its time. So a view asks it first
+    /// whether the figures of `reading` still count.
+    public private(set) var moment: Moment
     /// The newest reading, or nil until the first one is there.
     ///
     /// It stays until the next one replaces it. After a step to a neighbour, to another length or
@@ -40,14 +45,12 @@ public final class HoursModel {
     private let readings = Newest<Reading>()
     private let source: any CalendarSource
     private let settings: SettingsStore
-    private let now: @Sendable () -> Date
-    private let timeZone: @Sendable () -> TimeZone
+    private let currentMoment: @Sendable () -> Moment
     private let center: NotificationCenter
     private let pause: Duration
 
     private var demand: Demand {
-        let today = DayClock(timeZone: timeZone()).day(of: now())
-        return Demand(days: period.daysToRead(today: today), changes: changes)
+        Demand(days: period.daysToRead(today: moment.today), changes: changes)
     }
 
     private var basis: Basis? {
@@ -76,10 +79,12 @@ public final class HoursModel {
         self.source = source
         self.settings = settings
         self.period = period
-        self.now = now
-        self.timeZone = timeZone
         self.center = center
         self.pause = pause
+        currentMoment = {
+            Moment(at: now(), clock: DayClock(timeZone: timeZone()), access: source.access)
+        }
+        moment = currentMoment()
     }
 
     /// Evaluates a snapshot away from the main actor.
@@ -108,11 +113,12 @@ public final class HoursModel {
         }
     }
 
-    /// Asks for a new reading.
+    /// Takes over the day, the time zone and the access at once, and asks for a new reading.
     ///
     /// The app calls it when it comes to the foreground, because the system may not have reported a
     /// change while the app was suspended.
     public func refresh() {
+        moment = currentMoment()
         changes += 1
     }
 
@@ -125,7 +131,7 @@ public final class HoursModel {
     }
 
     private func look(_ demand: Demand) async -> Snapshot {
-        await source.snapshot(of: demand.days, clock: DayClock(timeZone: timeZone()))
+        await source.snapshot(of: demand.days, clock: moment.clock)
     }
 
     deinit {

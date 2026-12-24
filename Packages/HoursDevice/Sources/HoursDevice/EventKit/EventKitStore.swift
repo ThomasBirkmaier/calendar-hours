@@ -5,12 +5,12 @@ import HoursCore
 struct EventKitStore: CalendarStore {
     /// The only event store of the process.
     let store: EKEventStore
-    /// Whether the system has asked for full access and did not get it.
-    let isRefused: Bool
+    /// The source that the store belongs to.
+    let source: EventKitSource
 
     /// Whether the app may read the events at the moment.
     var access: CalendarAccess {
-        CalendarAccess(EKEventStore.authorizationStatus(for: .event), isRefused: isRefused)
+        source.access
     }
 
     /// The calendars that hold events.

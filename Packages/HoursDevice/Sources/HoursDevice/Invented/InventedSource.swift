@@ -1,5 +1,6 @@
 import Foundation
 public import HoursCore
+import Synchronization
 
 /// Calendars with invented events, for previews, UI tests and screenshots.
 ///
@@ -15,13 +16,16 @@ public actor InventedSource: CalendarSource {
     private static let onSiteGoal = 60
     private static let halfDay: TimeInterval = 43_200
 
-    /// Whether the app may read the events at the moment.
-    public private(set) var access: CalendarAccess
-
+    private let decision: Mutex<CalendarAccess>
     private let today: Day
     private let answer: CalendarAccess
     private let center = NotificationCenter()
     private let accessChanged = Notification.Name("InventedAccessChanged")
+
+    /// Whether the app may read the events at the moment.
+    nonisolated public var access: CalendarAccess {
+        decision.withLock(\.self)
+    }
 
     /// Creates the source.
     ///
@@ -35,7 +39,7 @@ public actor InventedSource: CalendarSource {
         answer: CalendarAccess = .granted,
     ) {
         self.today = today
-        self.access = access
+        decision = Mutex(access)
         self.answer = answer
     }
 
@@ -64,7 +68,7 @@ public actor InventedSource: CalendarSource {
     /// - Returns: The access after the answer.
     public func requestAccess() -> CalendarAccess {
         if access == .undecided {
-            access = answer
+            decision.withLock { $0 = answer }
             center.post(name: accessChanged, object: nil)
         }
         return access
