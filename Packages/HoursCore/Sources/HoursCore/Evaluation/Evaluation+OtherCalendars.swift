@@ -19,21 +19,25 @@ extension Evaluation {
     ///   - calendars: The calendars of the device, which have the names.
     ///   - week: The week.
     ///   - year: The year that is shown beside the week.
-    /// - Returns: The calendars, or none when not all days of the year are evaluated.
+    /// - Returns: The calendars, or none when not all days of both periods are evaluated.
     public func otherCalendars(
         among calendars: [DeviceCalendar],
         in week: Period,
         _ year: Period,
     ) -> [DeviceCalendar] {
-        guard let hoursOfYear = summary(of: year)?.otherCalendars else { return [] }
-        let hours = (summary(of: week)?.otherCalendars ?? [:]).mapValues { _ in Duration.zero }
-            .merging(hoursOfYear) { $1 }
-        return calendars.filter { hours[$0.id] != nil }
-            .sorted { first, second in
-                let left = hours[first.id, default: .zero]
-                let right = hours[second.id, default: .zero]
-                guard left == right else { return left > right }
-                return Self.sortedTitle(of: first) < Self.sortedTitle(of: second)
+        guard let inWeek = summary(of: week)?.otherCalendars,
+            let inYear = summary(of: year)?.otherCalendars
+        else { return [] }
+        return
+            calendars
+            .compactMap { calendar in
+                let hours = inYear[calendar.id] ?? inWeek[calendar.id].map { _ in .zero }
+                return hours.map { (calendar: calendar, inYear: $0) }
             }
+            .sorted { first, second in
+                guard first.inYear == second.inYear else { return first.inYear > second.inYear }
+                return Self.sortedTitle(of: first.calendar) < Self.sortedTitle(of: second.calendar)
+            }
+            .map(\.calendar)
     }
 }
