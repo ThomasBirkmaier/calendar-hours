@@ -109,6 +109,9 @@ extension Design {
         /// because only then no other day is left in the line.
         static let lateFall = 0.56...0.76
         static let lateSpread = 0.74
+        /// The way in points between this and the way of the other days, so that a day goes evenly
+        /// from the one to the other while its row moves.
+        static let lateGoes = 8.0
         /// The space in points between two days that pass each other.
         static let gap = 3.0
     }

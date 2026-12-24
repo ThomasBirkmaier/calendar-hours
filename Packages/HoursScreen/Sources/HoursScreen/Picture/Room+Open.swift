@@ -44,17 +44,17 @@ extension Room {
     /// The height of seven days with the least height.
     private var leastDays: Double { Double(Design.Open.days) * Design.Open.leastDay * text }
 
-    /// Returns how so many days come loose while the week opens.
-    ///
-    /// Five days have a row, and each day with work at the weekend has one more.
-    public func opening(days: Int) -> WeekOpening {
-        let row = daysHeight / Double(days)
+    /// Returns how the days come loose while the week opens, each with a part of a row from 0 to 1.
+    func opening(_ days: [Double]) -> WeekOpening {
+        let row = daysHeight / days.reduce(0, +)
+        let block = min(Design.Open.block * text, row - Design.Open.blockSides)
         return WeekOpening(
             line: rest.line,
             top: daysTop,
             row: row,
-            count: days,
-            block: min(Design.Open.block * text, row - Design.Open.blockSides),
+            days: days,
+            block: block,
+            clear: max(Design.DayLine.block * text, block) + Design.Opening.gap,
         )
     }
 }
