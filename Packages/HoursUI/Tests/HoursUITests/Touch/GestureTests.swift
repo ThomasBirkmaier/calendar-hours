@@ -36,6 +36,13 @@ struct GestureTests {
         #expect(reader.read(.isLost, way: down, speed: .zero) == [.lost])
     }
 
+    @Test(arguments: [
+        (Drag.begins(.across), true), (.moves(3), true), (.ends(speed: 40), false), (.lost, false),
+    ])
+    func `buttons hear nothing only while a finger pulls`(drag: Drag, isHeld: Bool) {
+        #expect(drag.isHeld == isHeld)
+    }
+
     @Test
     func `two fingers zoom from the first report on`() {
         #expect(Pinch.read(.begins, factor: 1.1) == [.begins, .moves(1.1)])
