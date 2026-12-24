@@ -29,6 +29,15 @@ struct RoomTests {
         }
     }
 
+    @Test(arguments: [(667.0, 177.2), (844, 226), (874, 226), (956, 226)])
+    func `on every phone the rows take the space left over and not the strip`(
+        height: Double,
+        strip: Double,
+    ) {
+        let room = Room(size: CGSize(width: 400, height: height))
+        #expect(abs(room.base - room.rest.strip - strip) < 0.1)
+    }
+
     @Test
     func `the figure sets out gently while the rows go evenly with the finger`() {
         let room = Room(size: Self.sizes[4])

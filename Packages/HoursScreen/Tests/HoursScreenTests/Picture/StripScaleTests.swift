@@ -135,13 +135,18 @@ struct StripScaleTests {
     }
 
     @Test
-    func `the names of the months never stand twice while a year comes on show`() {
+    func `the names of the months fade and never stand twice while a year comes on show`() {
+        var opacities = [1.0]
         for step in 0...100 {
             let seen = labels(scale(week: 26, zoom: 1 + Double(step) / 100))
                 .filter { $0.opacity > 0 && $0.label?.room.minY == 589 }
             #expect(Set(seen.compactMap(\.label?.side)).count <= 1)
-            #expect(seen.allSatisfy { $0.opacity == seen[0].opacity })
+            let opacity = seen.first?.opacity ?? 0
+            #expect(seen.allSatisfy { $0.opacity == opacity })
+            #expect(abs(opacity - (opacities.last ?? 0)) < 0.04)
+            opacities.append(opacity)
         }
+        #expect(opacities.min() == 0 && opacities.last == 1)
     }
 
     @Test

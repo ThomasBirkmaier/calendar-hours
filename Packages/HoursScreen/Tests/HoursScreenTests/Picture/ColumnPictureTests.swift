@@ -104,6 +104,13 @@ struct ColumnPictureTests {
         #expect(marks(column, share: 0).count == 3)
     }
 
+    @Test(arguments: 0..<20)
+    func `a push beyond either end of the way into the grid changes nothing`(seed: Int) {
+        let column = WeekColumn.invented(seed)
+        #expect(marks(column, share: 1.01) == marks(column, share: 1))
+        #expect(marks(column, share: -0.01) == marks(column, share: 0))
+    }
+
     @Test(arguments: 0..<60)
     func `what passes a day on site lies behind it`(seed: Int) {
         let column = WeekColumn.invented(seed)

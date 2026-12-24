@@ -43,6 +43,19 @@ struct YearTests {
     }
 
     @Test
+    func `two fingers that scroll into another year before they zoom see that one`() {
+        var screen = Screen.on(Day(30, 12, 2_026))
+        screen.scroll(.touched(0), at: start)
+        screen.pinch(.begins, at: start)
+        screen.scroll(.moved(200), at: start)
+        screen.pinch(.moves(0.1), at: start)
+        let scale = screen.scale(at: start)
+        let week = screen.pose(at: start).nearestWeek
+        #expect(screen.period(.year, at: start).days.contains(Day(1, 7, 2_027)))
+        #expect(scale.visibility(of: week) == 1 && (20...420).contains(scale.cursor))
+    }
+
+    @Test
     func `two fingers lead the strip out of a year as soon as they no longer show it`() {
         var screen = Screen.on(Day(30, 12, 2_026))
         screen.take(.tap(.hours(.year)), at: start - 9)
@@ -87,5 +100,10 @@ struct YearTests {
         let cursors = stride(from: moment, to: screen.restsFrom, by: frame)
             .map { screen.scale(at: $0).cursor }
         #expect(cursors.allSatisfy((0...440).contains))
+        // The next one joins in, although it now has the strip for itself.
+        let next = start + 0.44
+        #expect(screen.pose(at: next).year > 0.99)
+        #expect(leap(&screen, at: next) { $0.take(.move(1), at: next) } < 0.01)
+        #expect(screen.rests(soonAfter: next))
     }
 }
