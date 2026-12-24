@@ -20,7 +20,12 @@ struct RunnerView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             if isGlass {
-                RunnerShade(box: runner.box, rest: runner.rest, radius: runner.radius)
+                RunnerShade(
+                    box: runner.box,
+                    rest: runner.rest,
+                    radius: runner.radius,
+                    meter: meter,
+                )
                 RunnerGlass(box: runner.rest, radius: runner.radius)
             }
             MeasuredCanvas(meter: meter) { context in

@@ -20,6 +20,8 @@ struct RunnerShade: View {
     let rest: Box
     /// How round its corners are.
     let radius: Double
+    /// What measures the drawing, or nil.
+    let meter: StripMeter?
     @Environment(\.colorScheme)
     private var scheme
     @Environment(\.displayScale)
@@ -36,9 +38,9 @@ struct RunnerShade: View {
     }
 
     var body: some View {
-        Canvas { context, size in
+        MeasuredCanvas(meter: meter) { context in
             drawShadows(in: context)
-            if lifted > 0 { drawShade(in: context, of: size) }
+            if lifted > 0 { drawShade(in: context) }
             // One pixel, just outside of the form.
             let hair = 1 / density
             let line = form(grownBy: hair * Self.half)
@@ -69,11 +71,15 @@ struct RunnerShade: View {
     }
 
     /// Draws the shade at the edge inside of the form, which is the shadow of all that is around.
-    private func drawShade(in context: GraphicsContext, of size: CGSize) {
+    ///
+    /// What is around goes on beyond the edge of the screen, so that the shade is the same on all
+    /// sides.
+    private func drawShade(in context: GraphicsContext) {
         var within = context
         within.clip(to: form)
         within.addFilter(.blur(radius: RunnerDesign.Lifted.innerBlur))
-        var around = Path(CGRect(origin: .zero, size: size).union(space))
+        let reach = -RunnerDesign.Lifted.reachOfShade
+        var around = Path(space.insetBy(dx: reach, dy: reach))
         around.addPath(form)
         within.fill(
             around,

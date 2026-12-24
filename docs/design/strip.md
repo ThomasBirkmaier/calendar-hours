@@ -95,8 +95,8 @@ glass. The layers from below:
    corners. The layer is needed because `open` marks must take away weeks only, not the glass.
 5. **Dates.** `Runner.labels`, clipped to `Runner.labelBox`. The names of the months lie above the glass
    as well: at rest they are 3.5 clear of it, but under a finger it grows over them by about as much. The
-   strip paints them everywhere, and the second `Canvas` once more within the glass, so that they still
-   fade at the edges of the screen.
+   strip paints them everywhere, but its sheet covers them within the glass. There the second `Canvas`
+   paints them once more, clipped to the box and its corners.
 6. **Cursor.** `Runner.cursor`, not clipped, because its head reaches above the glass.
 
 - Sheet, contour, shadow, glass and clip have the same `RoundedRectangle`, with `style: .circular`.

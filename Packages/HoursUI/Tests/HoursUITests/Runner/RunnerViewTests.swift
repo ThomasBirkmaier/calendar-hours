@@ -1,6 +1,7 @@
 import SwiftUI
 import Testing
 
+@testable import HoursScreen
 @testable import HoursUI
 
 @MainActor
@@ -20,5 +21,30 @@ struct RunnerViewTests {
             contrast: contrast,
         )
         #expect(seen == isGlass)
+    }
+
+    @Test
+    func `without glass there is a border, but nothing around it`() {
+        let box = Box(left: 25, top: 20, width: 50, height: 50)
+        let runner = Runner(
+            box: box,
+            rest: box,
+            radius: 8,
+            marks: [],
+            labels: [],
+            labelBox: box,
+            cursor: [],
+        )
+        let view = RunnerView(
+            runner: runner,
+            names: [],
+            palette: TonePalette(.light, .standard),
+            isGlass: false,
+            meter: nil,
+        )
+        let drawing = Drawing(of: view, on: .white)
+        #expect(drawing.isPainted(25, 45) && drawing.isPainted(50, 69))
+        #expect([19, 70, 71, 75, 80].allSatisfy { drawing.brightness(50, $0) == 255 })
+        #expect([20, 24, 75, 80].allSatisfy { drawing.brightness($0, 45) == 255 })
     }
 }

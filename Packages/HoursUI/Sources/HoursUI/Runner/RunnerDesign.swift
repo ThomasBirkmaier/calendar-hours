@@ -23,6 +23,9 @@ enum RunnerDesign {
         static let blur = 15.0
         /// The blur of the shade inside of the form, which comes with it.
         static let innerBlur = 7.0
+        /// How far around the form the blur of this shade still finds something, which is more
+        /// than three times the blur.
+        static let reachOfShade = 28.0
         /// How far the glass has grown at its top when both are there in full.
         static let growth = 7.0
     }
