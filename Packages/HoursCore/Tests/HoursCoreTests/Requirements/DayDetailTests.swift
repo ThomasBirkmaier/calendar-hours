@@ -14,7 +14,7 @@ struct DayDetailTests {
     mutating func `[SR-1c33d6fc41d7/AK-shnm] each day has its hours`() throws {
         scenario.add("Project", on: .monday, at(9)..<at(12))
         scenario.add("Project", on: .tuesday, at(13)..<at(15, 30))
-        #expect(try hours(on: .monday, .tuesday) == ["3 h 0 min", "2 h 30 min"])
+        #expect(try hours(on: .monday, .tuesday) == ["3", "2.5"])
     }
 
     @Test
@@ -22,25 +22,53 @@ struct DayDetailTests {
         throws
     {
         scenario.add("Release", on: .monday, at(22)..<at(26))
-        #expect(try hours(on: .monday, .tuesday) == ["2 h 0 min", "2 h 0 min"])
+        #expect(try hours(on: .monday, .tuesday) == ["2", "2"])
     }
 
     @Test
     mutating func `[SR-1c33d6fc41d7/AK-y1n9] a Saturday has its hours`() throws {
         scenario.add("Project", on: .saturday, at(10)..<at(11))
-        #expect(try hours(on: .saturday) == ["1 h 0 min"])
+        #expect(try hours(on: .saturday) == ["1"])
+    }
+
+    @Test
+    mutating func `[SR-1c33d6fc41d7/AK-ry45] ten minutes have two decimal places`() throws {
+        scenario.add("Project", on: .monday, at(9)..<at(9, 10))
+        #expect(try hours(on: .monday) == ["0.17"])
+    }
+
+    @Test(arguments: [(17, "0"), (18, "0.01")])
+    mutating func `[SR-1c33d6fc41d7/AK-y7t2] half a hundredth rounds up`(
+        seconds: Int,
+        text: String,
+    ) throws {
+        let start = scenario.clock.start(of: .monday).addingTimeInterval(9 * 3_600)
+        let time = CalendarEvent.Time(from: start, to: start.addingTimeInterval(Double(seconds)))
+        scenario.events = [
+            .init(calendar: Scenario.work, title: EventTitle("Project"), time: time)
+        ]
+        #expect(try hours(on: .monday) == [text])
+    }
+
+    @Test
+    mutating func `[SR-1c33d6fc41d7/AK-d6hm] [SR-1c33d6fc41d7/AK-mxjx] a later week has its days`()
+        throws
+    {
+        let days = [Day(10, in: .february2027), Day(11, in: .february2027)]
+        scenario.add("Project", on: days[0], at(9)..<at(17))
+        scenario.add("Project", on: days[1], at(9)..<at(15, 15))
+        let evaluation = scenario.evaluation(of: Period(.week, containing: days[0]).days)
+        let hours = try days.map { day in
+            let record = try #require(evaluation.record(of: day))
+            return HoursFormat.english.hoursOfDay(record.actual)
+        }
+        #expect(hours == ["8", "6.25"])
     }
 
     @Test
     func `the hours of a day have the digits of the region`() {
         let format = HoursFormat(locale: Locale(identifier: "ar_EG"))
-        #expect(format.hoursAndMinutes(.seconds(8_100)) == "٢ h ١٥ min")
-    }
-
-    @Test
-    func `half a minute rounds up`() {
-        #expect(HoursFormat.english.hoursAndMinutes(.seconds(3_569)) == "0 h 59 min")
-        #expect(HoursFormat.english.hoursAndMinutes(.seconds(3_570)) == "1 h 0 min")
+        #expect(format.hoursOfDay(.seconds(8_100)) == "٢٫٢٥")
     }
 
     @Test
@@ -85,7 +113,7 @@ struct DayDetailTests {
     }
 
     private func hours(on days: Day...) throws -> [String] {
-        try days.map { try HoursFormat.english.hoursAndMinutes(scenario.record(of: $0).actual) }
+        try days.map { try HoursFormat.english.hoursOfDay(scenario.record(of: $0).actual) }
     }
 
     private func time(on day: Day, _ start: Int, _ end: Int) -> DateInterval {
