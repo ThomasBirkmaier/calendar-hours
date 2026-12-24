@@ -6,7 +6,7 @@ import Testing
 
 /// How the days of a week leave their grid when days on site end while a rate is open.
 struct EndOfDaysOnSitePictureTests {
-    private static let rates: [Place.Open] = [.attendance(.week), .attendance(.month)]
+    private static let rates = Period.Unit.allCases.map { Place.Open.attendance($0) }
 
     private var scenario = Scenario()
 

@@ -70,7 +70,7 @@ struct WithoutDaysOnSiteTests {
         #expect(scenario.page(of: Day(16, 10, 2_026)).noEvents == "No work")
     }
 
-    @Test(arguments: [nil, .attendance(.week), .attendance(.month)] as [Place.Open?])
+    @Test(arguments: [nil] + units.map { Place.Open.attendance($0) })
     mutating func `[SR-07caefd9bcf7/AK-c402] all days of the week are drawn in the same way`(
         open: Place.Open?
     ) throws {
