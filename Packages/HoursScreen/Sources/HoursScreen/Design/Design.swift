@@ -34,6 +34,9 @@ enum Design {
 
     /// The dates and the names of the months below the strip.
     enum Label {
+        /// They have the same size for every size of the text, because the strip has as well.
+        static let size = 12.0
+        static let text = TextStyle(size: size, weight: .regular)
         static let height = 19.0
         /// The space on each side of a text.
         static let side = 3.0
@@ -41,12 +44,5 @@ enum Design {
         static let edge = 12.0
         /// The room in which every month fits with three letters.
         static let shortMonth = 28.0
-    }
-}
-
-extension ClosedRange<Double> {
-    /// Returns the value that lies a part of the way between the bounds.
-    func value(at part: Double) -> Double {
-        lowerBound.mixed(with: upperBound, part)
     }
 }

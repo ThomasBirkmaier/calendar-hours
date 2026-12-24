@@ -15,13 +15,15 @@ struct TonePalette {
     private static let line: Grey = (0xD2, 0x30)
     private static let edge: Grey = (0xA3, 0x62)
     private static let site: Grey = (0x2B, 0xDA)
+    private static let siteText: Grey = (0xFF, 0x0B)
     private static let siteAway: Grey = (0x8A, 0x68)
     private static let home: Grey = (0x44, 0xB4)
     private static let homeAway: Grey = (0x76, 0x8C)
+    private static let rail: Grey = (0x7C, 0x7A)
     private static let pane: Grey = (0xFF, 0x12)
     private static let greys = [
-        Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteAway: siteAway,
-        .home: home, .homeAway: homeAway, .pane: pane,
+        Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteText: siteText,
+        .siteAway: siteAway, .home: home, .homeAway: homeAway, .rail: rail, .pane: pane,
     ]
     /// The only colour that is no grey, on a light background.
     private static let now = (red: 0xE0, green: 0x10, blue: 0x1A)
