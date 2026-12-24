@@ -18,7 +18,7 @@ struct EventKitStore: CalendarStore {
         store.calendars(for: .event).map(DeviceCalendar.init)
     }
 
-    /// Returns the events that touch at most four years, for which EventKit answers in full.
+    /// Returns the events that touch an interval.
     func events(in interval: DateInterval, clock: DayClock) -> [CalendarEvent] {
         let predicate = store.predicateForEvents(
             withStart: interval.start,

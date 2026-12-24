@@ -20,8 +20,7 @@ public protocol CalendarSource: Sendable {
     /// It never runs on the main actor, because the first look after a start can take seconds.
     ///
     /// - Parameters:
-    ///   - days: The ranges of days, none of them longer than four years, because EventKit leaves
-    ///     out what lies later.
+    ///   - days: The ranges of days whose events are needed.
     ///   - clock: The clock of the time zone that the device is in.
     /// - Returns: The snapshot. Cancelled events and events that the user has declined are not in
     ///   it.

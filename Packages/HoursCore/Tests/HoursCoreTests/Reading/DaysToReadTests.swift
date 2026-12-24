@@ -69,7 +69,7 @@ struct DaysToReadTests {
     }
 
     @Test(arguments: Period.Unit.allCases)
-    func `there are at most two ranges, in order and each short enough for EventKit`(
+    func `there are at most two ranges, in order and each of at most three years`(
         unit: Period.Unit
     ) {
         for day in Self.years(2_022, 2_032) {

@@ -16,7 +16,7 @@ extension Period {
     /// year before today also fills them in January.
     ///
     /// - Returns: One or two ranges without a common day, the earlier one first. Each one has at
-    ///   most three years, as EventKit answers in full for no more than four.
+    ///   most three years.
     public func daysToRead(today: Day) -> [ClosedRange<Day>] {
         let current = Self(.year, containing: today).surroundingYears
         let shown = surroundingYears

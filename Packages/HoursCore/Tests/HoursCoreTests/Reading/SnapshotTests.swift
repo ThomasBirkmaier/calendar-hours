@@ -67,6 +67,20 @@ struct SnapshotTests {
     }
 
     @Test
+    func `a range of many years has the events of all of them, each one once`() {
+        let years = (2_026...2_036).map { Period(.year, containing: Month(1, of: $0).first).days }
+        let days = years[0].lowerBound...years[10].upperBound
+        store.content.events = []
+        store.content.add("Contract", at: .allDay(days))
+        for year in years {
+            store.content.add("Review", on: year.upperBound, at(9)..<at(10))
+        }
+        let snapshot = snapshot(of: days)
+        #expect(snapshot.events == store.content.events)
+        #expect(snapshot.days == [days])
+    }
+
+    @Test
     func `a calendar that comes back during the second look is left out with its events`() {
         let club = DeviceCalendar(
             id: CalendarID("club"),

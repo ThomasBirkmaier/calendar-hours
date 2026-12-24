@@ -10,7 +10,8 @@ public protocol CalendarStore {
     /// The calendars that can hold events. It is asked for only with access.
     var calendars: [DeviceCalendar] { get }
 
-    /// Returns the events that touch an interval of whole days. It is asked only with access.
+    /// Returns the events that touch an interval of whole days, at most three years of them. It is
+    /// asked only with access.
     ///
     /// An event that has only its start or its end in common with the interval may be among them.
     func events(in interval: DateInterval, clock: DayClock) -> [CalendarEvent]

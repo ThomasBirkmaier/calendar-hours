@@ -4,7 +4,8 @@ import HoursCore
 /// A store that a test can change before any of its answers.
 ///
 /// It answers for the interval that it is asked for and for no other. As a store of the system may
-/// do, it counts an event that ends when it starts, or starts when it ends, as one that touches it.
+/// do, it counts an event that ends when it starts, or starts when it ends, as one that touches it,
+/// and of an interval of more than four years it looks only at the first four.
 final class ChangingStore: CalendarStore {
     /// What the store holds at a moment.
     struct Content {
@@ -45,6 +46,8 @@ final class ChangingStore: CalendarStore {
         }
     }
 
+    private static let fourYears = 1_461.0 * 86_400
+
     var content = Content()
     /// The changes that come right before the answer to a question, by its number from 1.
     var changes: [Int: (inout Content) -> Void] = [:]
@@ -61,8 +64,10 @@ final class ChangingStore: CalendarStore {
         answer().calendars
     }
 
-    func events(in interval: DateInterval, clock: DayClock) -> [CalendarEvent] {
-        intervals.append(interval)
+    func events(in wanted: DateInterval, clock: DayClock) -> [CalendarEvent] {
+        intervals.append(wanted)
+        let seconds = min(wanted.duration, Self.fourYears)
+        let interval = DateInterval(start: wanted.start, duration: seconds)
         return answer().events
             .filter { event in
                 switch event.time {
