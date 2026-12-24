@@ -67,13 +67,14 @@ add_dependency() {
 refuses_after packages "a dependency without a fixed version" "a resolved file is required" \
   add_dependency
 
-add_failing_test() {
-  rename_package
-  append Packages/HoursText/Tests/HoursCoreTests/SeedTests.swift 'import Testing
+# The first package in the order of the names, so the check stops at it.
+add_failing_package() {
+  cp -R Packages/HoursCore Packages/Extra
+  append Packages/Extra/Tests/HoursCoreTests/SeedTests.swift 'import Testing
 @Test func seed() { #expect(Bool(false)) }'
 }
 refuses_after packages "a failing test in a package that no list names" \
-  $'Packages/HoursText\nExpectation failed' add_failing_test
+  $'Packages/Extra\nExpectation failed' add_failing_package
 refuses packages "a test that fails in one time zone" "tests in Europe/Berlin
 tests in America/Los_Angeles
 tests in Pacific/Auckland
