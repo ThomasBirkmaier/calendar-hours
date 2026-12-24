@@ -54,6 +54,40 @@ struct TapTests {
         #expect(screen.tappedWeek(at: 220, start) == Weeks.number(of: screen.today))
     }
 
+    @Test
+    func `a click on a strip that a step or a swipe has sent off is no tap until it seems to rest`()
+    {
+        let screen = Screen.on()
+        var (sent, pushed) = (screen, screen)
+        sent.take(.visit(week: Weeks.number(of: screen.today) + 3), at: start)
+        pushed.drag(along: .across, by: -90, speed: -600)
+        for other in [sent, pushed] {
+            #expect(other.tappedWeek(at: 220, start + 0.2) == nil)
+            #expect(other.tappedWeek(at: 220, start + 0.8) == Weeks.number(of: other.place.day))
+        }
+    }
+
+    @Test
+    func `in a year every week can be hit while the cursor runs, because the strip stands still`() {
+        var screen = Screen.on()
+        let first = Weeks.number(of: screen.today)
+        screen.take(.tap(.hours(.year)), at: start - 9)
+        screen.take(.visit(week: first - 30), at: start)
+        let point = screen.scale(at: start).middle(of: first - 10)
+        #expect(screen.tappedWeek(at: point, start + 0.1) == first - 10)
+        screen.scroll(.touched(0), at: start + 0.1)
+        #expect(screen.tappedWeek(at: point, start + 0.2) == first - 10)
+    }
+
+    @Test
+    func `a year that glides in is hit only when it seems to rest`() {
+        var screen = Screen.on()
+        screen.take(.tap(.hours(.year)), at: start)
+        screen.take(.move(1), at: start + 0.3)
+        #expect(screen.tappedWeek(at: 220, start + 0.5) == nil)
+        #expect(screen.tappedWeek(at: 220, start + 2) != nil)
+    }
+
     /// A mouse sends no touch before its click, so nothing but the time tells the two apart.
     @Test
     func `a click counts again soon after a strip that was stopped has come to rest`() {

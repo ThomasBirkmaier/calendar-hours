@@ -16,8 +16,7 @@ extension Screen {
     public mutating func scroll(_ scroll: Scroll, at moment: Date) {
         switch scroll {
         case .touched(let start):
-            let speed = abs(motion.speed(of: .week, at: moment))
-            let isStopped = offset != nil || speed > Design.Touch.restingStrip
+            let isStopped = offset != nil || runs(at: moment)
             tapsFrom = isStopped ? .distantFuture : .distantPast
             // Only one finger at a time moves the strip, the last one.
             if grip?.axis == .across { grip = nil }
@@ -53,12 +52,14 @@ extension Screen {
         return offset + direction(at: moment) * (goal.rounded() - week) * width
     }
 
-    /// Returns the week that a tap at a point of the strip means, or nil when the touch only
-    /// stopped the strip or lies beside the year that stands alone.
+    /// Returns the week that a tap at a point of the strip means, or nil when the strip runs, the
+    /// touch has only stopped it, or the point lies beside the year that stands alone.
     public func tappedWeek(at point: Double, _ moment: Date) -> Int? {
+        // A touch has stopped the strip before it is asked about, but a click has not.
+        guard moment >= tapsFrom, !runs(at: moment) else { return nil }
         let scale = scale(at: moment)
         let week = scale.week(at: point)
-        return moment < tapsFrom || scale.visibility(of: week) == 0 ? nil : week
+        return scale.visibility(of: week) == 0 ? nil : week
     }
 
     /// Follows two fingers that zoom the strip.
@@ -84,6 +85,15 @@ extension Screen {
             if pinch == .ends { place.frame(pose(at: moment).unit) }
             settle(at: moment)
         }
+    }
+
+    /// Returns whether the weeks run past so fast that nobody can aim at one of them.
+    ///
+    /// In a year only the cursor runs, and the weeks stand still unless another year comes.
+    private func runs(at moment: Date) -> Bool {
+        let week = motion.speed(of: .week, at: moment)
+        let year = motion.speed(of: .firstWeek, at: moment)
+        return abs(week.mixed(with: year, pose(at: moment).year)) > Design.Touch.restingStrip
     }
 
     /// Holds the strip where it is seen, so that the person reads the week that is there.
