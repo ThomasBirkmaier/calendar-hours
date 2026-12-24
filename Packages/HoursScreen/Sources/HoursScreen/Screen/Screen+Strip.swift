@@ -27,7 +27,8 @@ extension Screen {
             guard let last = offset else { return }
             offset = next
             let way = direction(at: moment) * (next - last) / scale(at: moment).width
-            motion.hold(.week, at: withinYear(pose(at: moment).week + way))
+            let week = pose(at: moment).week
+            motion.hold(.week, at: withinYear(week + way, from: week))
             read(day(at: moment))
         case .rested:
             // The finger that has stopped the strip leaves about now. A mouse may click soon after,
@@ -91,9 +92,14 @@ extension Screen {
         pose(at: moment).unit == .year ? -1 : 1
     }
 
-    /// Returns a place on the strip, held within the year when the strip frames one.
-    private func withinYear(_ week: Double) -> Double {
+    /// Returns a place on the strip that a finger leads to, held within the year when the strip
+    /// frames one.
+    ///
+    /// A strip that was stopped beyond the year goes back only as far as the finger leads it.
+    private func withinYear(_ week: Double, from seen: Double) -> Double {
         guard place.unit == .year else { return week }
-        return week.clamped(to: Double(weeksOfYear.lowerBound)...Double(weeksOfYear.upperBound))
+        let first = min(Double(weeksOfYear.lowerBound), seen)
+        let last = max(Double(weeksOfYear.upperBound), seen)
+        return week.clamped(to: first...last)
     }
 }

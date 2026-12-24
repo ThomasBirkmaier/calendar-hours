@@ -156,6 +156,25 @@ struct ScrollTests {
     }
 
     @Test
+    func `a strip that is stopped just beyond a year goes back into it only with the finger`() {
+        var screen = Screen.on()
+        let last = Weeks.touching(screen.place.period(.year)).upperBound
+        screen.take(.visit(week: last + 6), at: start - 9)
+        screen.take(.visit(week: last), at: start)
+        let touch = start + 0.34
+        let seen = screen.pose(at: touch).week
+        #expect(seen > Double(last) + 0.2 && seen < Double(last) + 0.5)
+        screen.take(.tap(.hours(.year)), at: touch)
+        screen.scroll(.touched(0), at: touch)
+        screen.scroll(.moved(1), at: touch)
+        #expect(screen.pose(at: touch).week == seen)
+        screen.scroll(.moved(-40), at: touch)
+        #expect(screen.pose(at: touch).week < Double(last))
+        screen.scroll(.moved(99), at: touch)
+        #expect(screen.pose(at: touch).week == Double(last))
+    }
+
+    @Test
     func `a day that was chosen stays until the strip reaches another week`() {
         var screen = Screen.on()
         screen.take(.day(Day(12, 10, 2_026)), at: start - 9)
