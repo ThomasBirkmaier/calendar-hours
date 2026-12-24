@@ -53,7 +53,7 @@ struct WeekNoteTests {
         scenario.addAllDay("Hiking", on: days(0...1))
         scenario.removeCalendar(Scenario.holidays)
         let cause = scenario.facts.cause.map(CauseText.init)
-        #expect(cause?.title == "Holidays calendar missing")
+        #expect(cause?.title == "Calendar missing: Holidays")
         #expect(scenario.week().note == cause.map(WeekPage.Note.cause))
     }
 }

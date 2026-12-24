@@ -10,18 +10,13 @@ extension WidgetPage {
         let day = moment.clock.day(of: snapshot.time)
         let time = formats.times.time(snapshot.time, clock: moment.clock)
         let words = Wording.Widgets.asOf
-        if day == moment.today {
-            return SpokenText(words([time]))
-        }
-        if Period(.week, containing: day).days.contains(moment.today) {
-            return SpokenText(
-                text: words([day.weekday.shortName, time]),
-                spoken: words([day.weekday.name, time]),
-            )
-        }
+        guard day != moment.today else { return SpokenText(words(time)) }
+        let isInThisWeek = Period(.week, containing: day).days.contains(moment.today)
+        let name = isInThisWeek ? day.weekday.shortName : formats.dates.date(day)
+        let spokenName = isInThisWeek ? day.weekday.name : formats.dates.spoken(day)
         return SpokenText(
-            text: words([formats.dates.date(day), time]),
-            spoken: words([formats.dates.spoken(day), time]),
+            text: words(Wording.Days.time(time, on: name)),
+            spoken: words(Wording.Days.time(time, on: spokenName)),
         )
     }
 }

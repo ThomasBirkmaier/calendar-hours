@@ -55,7 +55,7 @@ struct FirstStartTests {
                 "plus [no days] from [\(calendars[2])]",
             ]
         )
-        #expect(page?.introduction == "Found in your calendars. Tap to change.")
+        #expect(page?.introduction == "Found in your calendars. Choose a word to change it.")
     }
 
     @Test(arguments: [["Training"], ["Workouts", "Work and vacation"]])
@@ -69,7 +69,7 @@ struct FirstStartTests {
                 "plus holidays from [no calendar]",
             ]
         )
-        #expect(page?.introduction == "Tap to choose your calendars.")
+        #expect(page?.introduction == "Choose your calendars.")
     }
 
     @Test
@@ -135,7 +135,7 @@ struct FirstStartTests {
         #expect(sentences.contains("On site when I see [Train]"))
         guard case .titles(let page) = choices(for: .titles(.commute)) else { return }
         scenario.answers.append(try #require(page.choices.content?.first).change)
-        #expect(sentences.contains("On site when I see [nothing]"))
+        #expect(sentences.contains("On site when I see [choose a title]"))
         try confirm()
         #expect(scenario.settings.titles(in: .commute).isEmpty)
     }

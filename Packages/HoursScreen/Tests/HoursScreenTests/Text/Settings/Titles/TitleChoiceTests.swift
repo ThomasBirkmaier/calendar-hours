@@ -116,7 +116,7 @@ struct TitleChoiceTests {
     }
 
     @Test(arguments: [
-        (TitleList.commute, "Your work calendar has no events yet."),
+        (TitleList.commute, "Your work calendar has no events with a time yet."),
         (.sickness, "Your work calendar has no all-day events yet."),
         (.holidays, "Your holiday calendar has no all-day events yet."),
     ])
@@ -127,10 +127,19 @@ struct TitleChoiceTests {
         #expect(scenario.titles(for: list).note == note)
     }
 
+    @Test
+    mutating func `a work calendar with nothing but whole days has no events with a time`() {
+        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.addAllDay("Fair", on: monday...monday, in: Scenario.work)
+        #expect(scenario.titles(for: .commute).choices == .known([]))
+        let note = "Your work calendar has no events with a time yet."
+        #expect(scenario.titles(for: .commute).note == note)
+    }
+
     @Test(arguments: [
-        (TitleList.commute, "Choose the calendar of your work first."),
-        (.sickness, "Choose the calendar of your work first."),
-        (.holidays, "Choose the calendar of the holidays first."),
+        (TitleList.commute, "Choose your work calendar first."),
+        (.sickness, "Choose your work calendar first."),
+        (.holidays, "Choose your holiday calendar first."),
     ])
     mutating func `without a calendar there are no titles`(list: TitleList, note: String) {
         scenario.settings = SettingsDocument()
@@ -143,7 +152,7 @@ struct TitleChoiceTests {
         #expect(scenario.titles(for: .commute).note == nil)
         scenario.removeCalendar(Scenario.work)
         #expect(spoken(for: .commute) == ["Commute"])
-        #expect(scenario.titles(for: .commute).note == "Office calendar missing")
+        #expect(scenario.titles(for: .commute).note == "Calendar missing: Office")
         #expect(
             scenario.titles(for: .holidays).note == "Your holiday calendar has no all-day "
                 + "events yet."

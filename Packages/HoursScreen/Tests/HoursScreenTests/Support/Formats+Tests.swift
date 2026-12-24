@@ -9,4 +9,6 @@ extension Formats {
     static let american = Self(locale: Locale(identifier: "en_US"))
     /// The formats of Germany, with a comma in a number.
     static let german = Self(locale: Locale(identifier: "de_DE"))
+    /// The formats of Egypt, with digits of their own.
+    static let egyptian = Self(locale: Locale(identifier: "ar_EG"))
 }

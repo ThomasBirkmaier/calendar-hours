@@ -19,8 +19,8 @@ struct WidgetNoteTests {
         ]
         #expect(
             notes.map(\.text) == [
-                "No calendar access", "Work calendar not chosen", "Office calendar missing",
-                "Office and Shifts calendars missing", "Open the app to refresh",
+                "No calendar access", "Work calendar not chosen", "Calendar missing: Office",
+                "Calendars missing: Office and Shifts", "Open the app to refresh",
             ]
         )
         #expect(

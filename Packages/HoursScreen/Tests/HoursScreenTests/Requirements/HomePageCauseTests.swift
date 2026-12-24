@@ -43,13 +43,13 @@ struct HomePageCauseTests {
         scenario.removeCalendar(Scenario.work)
         let page = try #require(scenario.home(after: []).figures)
         let cause = try #require(scenario.facts.cause)
-        #expect(CauseText(cause).title == "Office calendar missing")
+        #expect(CauseText(cause).title == "Calendar missing: Office")
         #expect(page.week.note == .cause(CauseText(cause)))
         for row in [page.month, page.year] {
             onlyActualHoursStay(in: row, withheldBy: cause)
             #expect(row.hours.actual == .withheld(cause) && row.hours.behindActual == nil)
-            #expect(row.hours.spoken == "\(row.name.title): Office calendar missing")
-            #expect(row.rate.spoken == "\(row.name.title): Office calendar missing")
+            #expect(row.hours.spoken == "\(row.name.title): Calendar missing: Office")
+            #expect(row.rate.spoken == "\(row.name.title): Calendar missing: Office")
         }
     }
 

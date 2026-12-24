@@ -43,6 +43,15 @@ struct OtherCalendarsTests {
     }
 
     @Test
+    mutating func `a calendar without a name has the same words wherever it stands`() {
+        scenario.addOther("", 8..<10, on: scenario.today)
+        #expect(scenario.others()?.all.map(\.name) == ["No name", "Training"])
+        #expect(scenario.other("", in: .week)?.name == .known("No name"))
+        let offered = scenario.calendars(for: .work).choices.content?.map(\.name)
+        #expect(offered?.contains("No name") == true && offered?.contains("") == false)
+    }
+
+    @Test
     func `before the first reading no calendar is named`() {
         let unread = Facts(nil, at: scenario.moment)
         #expect(OtherCalendars(beside: nil, at: scenario.today, unread, .british) == nil)

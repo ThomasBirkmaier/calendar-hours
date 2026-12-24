@@ -26,8 +26,8 @@ struct WidgetVoiceTests {
         let widget = try scenario.widget(.medium, seen: seen, .german)
         #expect(widget.rows.map(\.name.title) == ["This week", "October", "2026"])
         #expect(widget.rows.first?.hours.actual == .known("37,5"))
-        #expect(widget.age?.text == "As of Wed, 12:00")
+        #expect(widget.age?.text == "As of Wed 12:00")
         #expect(widget.spoken.hasPrefix("This week, 12 to 18 October: actual 37,5 hours, target"))
-        #expect(widget.spoken.hasSuffix("percent on site. As of Wednesday, 12:00"))
+        #expect(widget.spoken.hasSuffix("percent on site. As of Wednesday 12:00"))
     }
 }

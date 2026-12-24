@@ -19,7 +19,7 @@ struct AttendanceListTests {
             "On site", "Home", "Off", "On site", "On site", "On site", "Home", "Not recorded",
             "Not recorded",
         ]
-        #expect(kinds == passed + Array(repeating: "Open", count: 13))
+        #expect(kinds == passed + Array(repeating: "Nothing planned", count: 13))
     }
 
     @Test

@@ -3,26 +3,28 @@ import HoursCore
 extension SettingsSentence {
     /// Creates the sentence about the weekly target of today, such as “36 h a week since July”.
     ///
-    /// Before the first target applies, it tells of that one.
+    /// Before the first target applies, it tells of that one. A target that repeats the one before
+    /// it changes nothing, so the sentence names the month with which these hours began.
     static func target(_ settings: SettingsDocument, _ today: Day, _ formats: Formats) -> Self {
         typealias Words = Wording.Settings
         let targets = settings.weeklyTargets.byStartMonth.sorted { $0.key < $1.key }
-        let applying = targets.last { $0.key <= today.month }
-        guard let first = targets.first else {
+        let begun = targets.prefix { $0.key <= today.month }
+        guard let applying = begun.last ?? targets.first else {
             return Self(parts: [.word(Word(Words.noTarget, .targets, spoken: Words.noTarget))])
         }
-        let (month, target) = applying ?? first
+        let same = begun.reversed().prefix { $0.value == applying.value }
+        let month = same.last?.key ?? applying.key
         let name =
             month.year == today.month.year ? month.name : formats.dates.monthAndYear(month)
         let span =
             if month > today.month {
                 Words.from(name)
-            } else if month > first.key {
+            } else if same.count < begun.count {
                 Words.since(name)
             } else {
                 Words.aWeek
             }
-        let hours = formats.hours.hours(target)
+        let hours = formats.hours.hours(applying.value)
         let word = Word(
             Wording.Targets.hours(hours),
             .targets,

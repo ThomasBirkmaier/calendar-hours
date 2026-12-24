@@ -1,8 +1,8 @@
-public import HoursCore
+import HoursCore
 
 /// What is said instead of figures, and the way that leads to them.
 public struct CauseText: Hashable, Sendable {
-    /// What is wrong, such as “Vacation calendar missing”.
+    /// What is wrong, such as “Calendar missing: Vacation”.
     public let title: String
     /// Why the app needs the access, or nil when it has it.
     public let detail: String?
@@ -13,7 +13,7 @@ public struct CauseText: Hashable, Sendable {
     ///
     /// Of several missing calendars it names all, and the button leads to the choice for the first
     /// one: work before vacation, vacation before holidays.
-    public init(_ cause: Cause) {
+    init(_ cause: Cause) {
         typealias Words = Wording.Causes
         switch cause {
         case .accessUndecided:
@@ -30,10 +30,8 @@ public struct CauseText: Hashable, Sendable {
             button = TapText(Words.choose, .step(.tap(.settings(.calendars(.work)))))
         case .missingCalendars(let calendars):
             let roles = CalendarRole.allCases.filter(calendars.values.contains)
-            let names = roles.flatMap { role in
-                calendars.filter { $0.value == role }.map(\.key.title).sorted()
-            }
-            title = Words.missing(names)
+            let names = roles.map { role in calendars.filter { $0.value == role }.keys.names }
+            title = Words.missing(names.flatMap(\.self))
             detail = nil
             let question = roles.first.map(Place.Question.calendars)
             button = TapText(Words.chooseAnother, .step(.tap(.settings(question))))

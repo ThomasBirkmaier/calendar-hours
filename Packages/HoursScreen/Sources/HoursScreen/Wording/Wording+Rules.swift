@@ -5,7 +5,8 @@ extension Wording {
         static let onSite = "On site: a day with a commute."
         static let atHome = "Home: any other work day."
         static let dayOff =
-            "Vacation, sick days and non-working holidays: less target, count as on site."
+            "Days off lower the target and count as on site: vacation, sick days and non-working "
+            + "holidays."
         static let today = "Where the target stands today."
     }
 }

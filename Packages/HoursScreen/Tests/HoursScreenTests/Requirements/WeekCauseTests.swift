@@ -56,9 +56,9 @@ struct WeekCauseTests {
     @Test
     mutating func `[SR-fa15447615b1/AK-pks4] a missing work calendar`() throws {
         scenario.removeCalendar(Scenario.work)
-        #expect(title == "Office calendar missing")
+        #expect(title == "Calendar missing: Office")
         noFigureStays(withheldBy: try #require(scenario.reading.cause))
-        let spoken = "This week, 12 to 18 October: Office calendar missing"
+        let spoken = "This week, 12 to 18 October: Calendar missing: Office"
         #expect(scenario.week().hours.spoken == spoken && scenario.week().rate.spoken == spoken)
     }
 
@@ -67,7 +67,7 @@ struct WeekCauseTests {
         calendar: String
     ) throws {
         scenario.removeCalendar(calendar)
-        #expect(title == "\(calendar) calendar missing")
+        #expect(title == "Calendar missing: \(calendar)")
         onlyActualHoursStay(withheldBy: try #require(scenario.reading.cause))
         #expect(scenario.week().hours.actual == .known("37.5"))
         #expect(scenario.week().hours.behindActual == "h")
@@ -77,8 +77,8 @@ struct WeekCauseTests {
     mutating func `with two missing calendars the hours name only the one that they need`() {
         scenario.removeCalendar(Scenario.work)
         scenario.removeCalendar(Scenario.vacation)
-        #expect(title == "Office and Vacation calendars missing")
-        #expect(scenario.week().hours.spoken.hasSuffix("October: Office calendar missing"))
+        #expect(title == "Calendars missing: Office and Vacation")
+        #expect(scenario.week().hours.spoken.hasSuffix("October: Calendar missing: Office"))
     }
 
     @Test

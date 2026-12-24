@@ -20,6 +20,7 @@ struct CommuteSuggestionTests {
         scenario.add("Office commute", on: monday, at(7)..<at(8))
         #expect(suggested == ["Office commute"])
         let choice = scenario.titles(for: .commute).choices.content?.first
+        #expect(choice?.state.mark == "suggested")
         #expect(choice?.spoken == "Office commute, suggested, once this year, from 07:00")
     }
 
@@ -39,7 +40,7 @@ struct CommuteSuggestionTests {
     mutating func `[SR-12ff0158f242/AK-k5qt] [SR-12ff0158f242/AK-yr9d] a tap confirms it`() throws {
         scenario.add("Office commute", on: monday, at(7)..<at(8))
         #expect(scenario.week().hours.actual == .known("5"))
-        #expect(scenario.sentences.contains("On site when I see [nothing]"))
+        #expect(scenario.sentences.contains("On site when I see [choose a title]"))
         try scenario.tap("Office commute", for: .commute)
         #expect(scenario.titles(for: .commute, .chosen) == ["Office commute"])
         #expect(scenario.week().hours.actual == .known("4") && suggested.isEmpty)

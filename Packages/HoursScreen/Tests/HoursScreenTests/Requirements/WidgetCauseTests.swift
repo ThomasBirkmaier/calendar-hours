@@ -29,7 +29,7 @@ struct WidgetCauseTests {
     mutating func `[SR-fa15447615b1/AK-s0xb] a missing work calendar`(form: WidgetPage.Form) throws
     {
         scenario.removeCalendar(Scenario.work)
-        #expect(try onlyText(form) == "Office calendar missing")
+        #expect(try onlyText(form) == "Calendar missing: Office")
     }
 
     @Test(arguments: WidgetPage.Form.allCases)
@@ -42,7 +42,7 @@ struct WidgetCauseTests {
     mutating func `without a vacation calendar the actual hours stay`() throws {
         scenario.removeCalendar(Scenario.vacation)
         let widget = try scenario.widget(.medium)
-        #expect(widget.note?.text == "Vacation calendar missing")
+        #expect(widget.note?.text == "Calendar missing: Vacation")
         #expect(widget.rows.map(\.hours.actual) == Array(repeating: .known("37.5"), count: 3))
         #expect(widget.rows.map(\.hours.behindActual) == ["h", "h", "h"])
         #expect(widget.rows.allSatisfy { $0.rate?.percent.content == nil })

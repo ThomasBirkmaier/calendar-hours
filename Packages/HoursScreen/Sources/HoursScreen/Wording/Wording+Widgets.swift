@@ -7,10 +7,6 @@ extension Wording {
         static let outdated = "Open the app to refresh"
         static let outdatedShort = "Open app"
 
-        static func missing(_ calendars: Int) -> String {
-            calendars == 1 ? "Calendar missing" : "Calendars missing"
-        }
-        /// Returns the time of a reading, behind its day when it was another one.
-        static func asOf(_ time: [String]) -> String { "As of \(joined(time))" }
+        static func asOf(_ time: String) -> String { "As of \(time)" }
     }
 }

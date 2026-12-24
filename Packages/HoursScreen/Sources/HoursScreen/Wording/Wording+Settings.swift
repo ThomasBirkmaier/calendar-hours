@@ -13,8 +13,10 @@ extension Wording {
         static let goal = "Goal on site is"
         static let aMonth = "a month"
 
+        /// Marks what the app has found and nobody has confirmed.
+        static let suggested = "suggested"
         static let noCalendar = "no calendar"
-        static let nothing = "nothing"
+        static let noTitle = "choose a title"
         static let noDays = "no days"
         static let days = Counted(one: "day", many: "days")
         /// Stands as long as nobody knows how many days they are.
@@ -22,10 +24,14 @@ extension Wording {
         static let noTarget = "No weekly target"
         static let noGoal = "off"
 
+        static let spokenNoDays = "No days"
+        static let spokenSomeDays = "Days"
         static let spokenSickness = "Days off are days called"
+        static let spokenNoSickness = "Choose a title for sick days"
+        static let spokenNoCommute = "Choose a title for days on site"
 
-        static let found = "Found in your calendars. Tap to change."
-        static let nothingFound = "Tap to choose your calendars."
+        static let found = "Found in your calendars. Choose a word to change it."
+        static let nothingFound = "Choose your calendars."
 
         static func both(_ one: String, _ other: String) -> String { "\(one) and \(other)" }
         static func either(_ one: String, _ other: String) -> String { "\(one) or \(other)" }
@@ -38,7 +44,7 @@ extension Wording {
             "Holidays are in \(calendars)"
         }
         static func spokenDaysOff(_ days: String, _ calendars: String) -> String {
-            "Days off are \(days) from \(calendars)"
+            "\(days) off from \(calendars)"
         }
         static func spokenMissing(_ sentence: String) -> String { "\(sentence), missing" }
     }

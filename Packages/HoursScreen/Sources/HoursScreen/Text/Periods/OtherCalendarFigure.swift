@@ -18,7 +18,7 @@ public struct OtherCalendarFigure: Hashable, Sendable {
         _ report: Slot<ReportText>,
         _ formats: Formats,
     ) {
-        name = calendar.description.title
+        name = calendar.description.name
         hours = report.flatMap { Slot($0.otherCalendars[calendar.id], withheldBy: nil) }
         let statement = hours.spoken(
             formats.spoken,

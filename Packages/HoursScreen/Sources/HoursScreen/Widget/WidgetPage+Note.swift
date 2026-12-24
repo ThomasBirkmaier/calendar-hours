@@ -9,7 +9,7 @@ extension WidgetPage {
             short: Wording.Widgets.outdatedShort,
         )
 
-        /// The words that are shown and spoken, such as “Office calendar missing”.
+        /// The words that are shown and spoken, such as “Calendar missing: Office”.
         public let text: String
         /// Fewer words for where the text does not fit.
         public let short: String
@@ -28,7 +28,10 @@ extension WidgetPage.Note {
         case .noWorkCalendar:
             self.init(text: Words.workNotChosen, short: Words.noWorkCalendar)
         case .missingCalendars(let calendars):
-            self.init(text: CauseText(cause).title, short: Words.missing(calendars.count))
+            self.init(
+                text: CauseText(cause).title,
+                short: Wording.Causes.missing(calendars.keys.names.count),
+            )
         }
     }
 }

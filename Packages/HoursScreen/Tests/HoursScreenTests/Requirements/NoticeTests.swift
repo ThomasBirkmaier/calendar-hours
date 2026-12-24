@@ -47,7 +47,10 @@ struct NoticeTests {
         scenario.settings = scenario.settings.merged(with: other)
         #expect(try notices() == [.updateNeeded])
         let notice = Notice.updateNeeded
-        #expect(notice.text == "Update the app. A newer version has changed a setting.")
+        #expect(
+            notice.text
+                == "Update the app. A newer version on another device has changed a setting."
+        )
         #expect(notice.button == nil)
     }
 

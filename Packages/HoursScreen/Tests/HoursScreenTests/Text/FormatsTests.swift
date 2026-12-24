@@ -1,4 +1,3 @@
-import Foundation
 import Testing
 
 @testable import HoursScreen
@@ -12,6 +11,15 @@ struct FormatsTests {
                 "0 hours", "0.1 hours", "1 hour", "1.5 hours", "37.5 hours",
             ]
         )
-        #expect(Formats(locale: Locale(identifier: "ar_EG")).spoken(hours: "١") == "١ hour")
+        #expect(Formats.egyptian.spoken(hours: "١") == "١ hour")
+    }
+
+    @Test
+    func `a number has the digits of the device and the words for one or for many`() {
+        #expect(
+            [1, 2].map { Formats.egyptian.count($0, Wording.Periods.moreDays) }
+                == ["١ more day", "٢ more days"]
+        )
+        #expect(Formats.british.count(0, Wording.Settings.days) == "0 days")
     }
 }

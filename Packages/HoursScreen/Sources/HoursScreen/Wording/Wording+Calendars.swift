@@ -4,8 +4,9 @@ extension Wording {
     /// The choice of the calendars and what speaks for each one.
     enum Calendars {
         static let noCalendars = "This device has no calendars."
+        /// Stands for a calendar that the device holds without a name.
+        static let noName = "No name"
         static let missing = "missing"
-        static let suggested = "suggested"
         static let fullDays = Counted(one: "full day this year", many: "full days this year")
 
         static func hoursAWeek(_ hours: String) -> String { "\(hours) a week" }

@@ -41,7 +41,7 @@ struct WidgetPageTests {
         #expect(
             try scenario.widget(.medium).spoken == """
                 This week, 12 to 18 October: actual 37.5 hours. October: actual 37.5 hours. \
-                2026: actual 37.5 hours. Vacation calendar missing
+                2026: actual 37.5 hours. Calendar missing: Vacation
                 """
         )
     }
@@ -54,10 +54,10 @@ struct WidgetPageTests {
 
     @Test(arguments: [
         (Day(14, 10, 2_026), "As of 12:00", "As of 12:00"),
-        (Day(15, 10, 2_026), "As of Wed, 12:00", "As of Wednesday, 12:00"),
-        (Day(18, 10, 2_026), "As of Wed, 12:00", "As of Wednesday, 12:00"),
-        (Day(19, 10, 2_026), "As of 14 Oct, 12:00", "As of 14 October, 12:00"),
-        (Day(30, 11, 2_026), "As of 14 Oct, 12:00", "As of 14 October, 12:00"),
+        (Day(15, 10, 2_026), "As of Wed 12:00", "As of Wednesday 12:00"),
+        (Day(18, 10, 2_026), "As of Wed 12:00", "As of Wednesday 12:00"),
+        (Day(19, 10, 2_026), "As of 14 Oct 12:00", "As of 14 October 12:00"),
+        (Day(30, 11, 2_026), "As of 14 Oct 12:00", "As of 14 October 12:00"),
     ])
     func `the age has the day when it was another one`(
         day: Day,

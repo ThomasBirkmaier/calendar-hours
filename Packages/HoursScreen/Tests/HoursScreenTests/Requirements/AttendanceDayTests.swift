@@ -47,14 +47,15 @@ struct AttendanceDayTests {
         let days = scenario.attendance(of: .attendance(.month), at: february.first)
         #expect(days.count == 20)
         #expect(days.prefix(5).map(\.kind) == ["On site", "On site", "Off", "Home", "Home"])
-        #expect(days.dropFirst(5).allSatisfy { $0.kind == "Open" })
+        #expect(days.dropFirst(5).allSatisfy { $0.kind == "Nothing planned" })
     }
 
     @Test
     func `[SR-bd72cb1b3771/AK-jrcz] a day without a record is neither on site, off nor at home`() {
         let days = scenario.attendance(of: .attendance(.week))
         #expect(
-            days.map(\.kind) == ["Not recorded", "Not recorded", "Open", "Open", "Open"]
+            days.map(\.kind) == ["Not recorded", "Not recorded"]
+                + Array(repeating: "Nothing planned", count: 3)
         )
     }
 
@@ -77,7 +78,7 @@ struct AttendanceDayTests {
         #expect(kinds.prefix(4).allSatisfy { $0 == "On site" })
         #expect(kinds.dropFirst(4).prefix(4).allSatisfy { $0 == "Home" })
         #expect(kinds.dropFirst(8).prefix(2).allSatisfy { $0 == "Not recorded" })
-        #expect(kinds.dropFirst(10).allSatisfy { $0 == "Open" })
+        #expect(kinds.dropFirst(10).allSatisfy { $0 == "Nothing planned" })
     }
 
     @Test

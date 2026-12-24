@@ -11,9 +11,9 @@ extension Wording {
         static let tickAll = "Tick all"
         static let clearAll = "Clear all"
 
-        static let workFirst = "Choose the calendar of your work first."
-        static let holidaysFirst = "Choose the calendar of the holidays first."
-        static let noTimedEvents = "Your work calendar has no events yet."
+        static let workFirst = "Choose your work calendar first."
+        static let holidaysFirst = "Choose your holiday calendar first."
+        static let noTimedEvents = "Your work calendar has no events with a time yet."
         static let noAllDayEvents = "Your work calendar has no all-day events yet."
         static let noHolidays = "Your holiday calendar has no all-day events yet."
 

@@ -16,7 +16,7 @@ public struct OtherCalendarPage: Hashable, Sendable {
         let events = evaluation.map { $0.events(of: calendar, in: period) }
         name = facts.snapshot.flatMap { snapshot in
             let device = snapshot.calendars.first { $0.id == calendar }
-            return Slot(device?.description.title, withheldBy: nil)
+            return Slot(device?.description.name, withheldBy: nil)
         }
         days = events.map { CalendarDay.all(of: $0, in: period, facts.moment.clock, formats) }
         noEvents = events.content?.isEmpty == true ? Wording.Days.noEvents : nil

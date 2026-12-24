@@ -28,7 +28,7 @@ struct CalendarChoices {
             clock: snapshot.clock,
             today: today,
         )
-        let names = missing.map(\.title) + calendars.map(\.description.title)
+        let names = (missing + calendars.map(\.description)).map(\.name)
         sharedNames = Set(Dictionary(grouping: names) { $0 }.filter { $0.value.count > 1 }.keys)
     }
 
@@ -46,7 +46,7 @@ struct CalendarChoices {
     private func choice(_ calendar: CalendarDescription) -> CalendarChoice {
         CalendarChoice(
             id: nil,
-            name: calendar.title,
+            name: calendar.name,
             account: account(of: calendar),
             week: [],
             evidence: SpokenText(Wording.Calendars.missing),
@@ -64,7 +64,7 @@ struct CalendarChoices {
         let hours = longestDay > .zero && role == .work ? known?.hoursOfDays : nil
         return CalendarChoice(
             id: calendar.id,
-            name: calendar.description.title,
+            name: calendar.description.name,
             account: account(of: calendar.description),
             week: hours?.map { $0 / longestDay } ?? [],
             evidence: words(for: calendar.id, formats),
@@ -74,7 +74,7 @@ struct CalendarChoices {
     }
 
     private func account(of calendar: CalendarDescription) -> String? {
-        sharedNames.contains(calendar.title) ? calendar.account : nil
+        sharedNames.contains(calendar.name) ? calendar.account : nil
     }
 
     private func state(of calendar: CalendarID) -> ChoiceState {

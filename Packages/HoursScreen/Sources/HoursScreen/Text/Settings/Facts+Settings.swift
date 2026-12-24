@@ -19,7 +19,7 @@ extension Facts {
     /// the device, or none as long as nobody knows.
     func missingCalendars(for role: CalendarRole, by settings: SettingsDocument) -> [String] {
         let missing = assignment(by: settings).map(\.missing).content ?? [:]
-        return missing.filter { $0.value == role }.map(\.key.title).sorted()
+        return missing.filter { $0.value == role }.keys.names
     }
 
     /// Returns the titles that can be selected for a list, in the order in which they are offered.

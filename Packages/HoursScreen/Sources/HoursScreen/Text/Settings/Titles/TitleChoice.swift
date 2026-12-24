@@ -14,7 +14,6 @@ public struct TitleChoice: Hashable, Sendable {
     ///
     /// The view adds whether the title is selected.
     public var spoken: String {
-        let suggested = state == .suggested ? Wording.Calendars.suggested : nil
-        return Wording.joined([title, suggested, evidence?.spoken])
+        Wording.joined([title, state.mark, evidence?.spoken])
     }
 }

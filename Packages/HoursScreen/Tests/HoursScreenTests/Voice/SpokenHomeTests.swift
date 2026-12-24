@@ -129,7 +129,7 @@ struct SpokenHomeTests {
         let spoken = elements.map(\.spoken)
         #expect(
             aboveMonth(.hours(.week)) == [
-                "\(Self.week): actual 0 hours", "Vacation calendar missing", "Choose another",
+                "\(Self.week): actual 0 hours", "Calendar missing: Vacation", "Choose another",
             ]
         )
         #expect(elements[2].tap == .step(.tap(.settings(.calendars(.vacation)))))

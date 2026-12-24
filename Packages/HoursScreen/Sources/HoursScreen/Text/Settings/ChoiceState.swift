@@ -6,4 +6,9 @@ public enum ChoiceState: Hashable, Sendable {
     case suggested
     /// It can be chosen.
     case open
+
+    /// The word that stands beside a suggestion, or nil for the others.
+    ///
+    /// A tick shows what is chosen, and VoiceOver speaks it as such.
+    public var mark: String? { self == .suggested ? Wording.Settings.suggested : nil }
 }

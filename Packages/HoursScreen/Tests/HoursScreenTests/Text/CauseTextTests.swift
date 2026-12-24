@@ -39,20 +39,30 @@ struct CauseTextTests {
     @Test
     func `a missing calendar is named and the way leads to the choice of another one`() {
         let text = missing(["Vacation": .vacation])
-        #expect(text.title == "Vacation calendar missing" && text.detail == nil)
+        #expect(text.title == "Calendar missing: Vacation" && text.detail == nil)
         #expect(text.button.text == "Choose another")
         #expect(text.button.tap == .step(.tap(.settings(.calendars(.vacation)))))
     }
 
     @Test
+    func `missing calendars with the same name are named once, and one without a name is told`() {
+        let namesakes = ["Cloud", "Mail"]
+            .map { (CalendarDescription(title: "Office", account: $0), CalendarRole.work) }
+        let same = Cause.missingCalendars(Dictionary(uniqueKeysWithValues: namesakes))
+        #expect(CauseText(same).title == "Calendar missing: Office")
+        #expect(WidgetPage.Note(same).short == "Calendar missing")
+        #expect(missing(["": .holidays]).title == "Calendar missing: No name")
+    }
+
+    @Test
     func `all missing calendars are named, those with work first`() {
         let two = missing(["Vacation": .vacation, "Holidays": .holidays])
-        #expect(two.title == "Vacation and Holidays calendars missing")
+        #expect(two.title == "Calendars missing: Vacation and Holidays")
         #expect(two.button.tap == .step(.tap(.settings(.calendars(.vacation)))))
         let four = missing([
             "Vacation": .vacation, "Shifts": .work, "Holidays": .holidays, "Office": .work,
         ])
-        #expect(four.title == "Office, Shifts, Vacation and Holidays calendars missing")
+        #expect(four.title == "Calendars missing: Office, Shifts, Vacation and Holidays")
         #expect(four.button.tap == .step(.tap(.settings(.calendars(.work)))))
     }
 }

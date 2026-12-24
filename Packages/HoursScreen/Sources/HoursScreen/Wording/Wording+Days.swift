@@ -26,11 +26,11 @@ extension Wording {
 }
 
 extension DayKind {
-    /// The name, such as “Open”.
+    /// The name, such as “Not recorded”.
     var name: String {
         switch self {
         case .recorded(let attendance): attendance.name
-        case .open: "Open"
+        case .open: "Nothing planned"
         case .notRecorded: "Not recorded"
         }
     }

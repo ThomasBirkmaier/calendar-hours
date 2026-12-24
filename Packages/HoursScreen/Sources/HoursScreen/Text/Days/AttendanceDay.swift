@@ -6,7 +6,7 @@ public struct AttendanceDay: Hashable, Sendable {
     public let name: String
     /// Whether it is today.
     public let isToday: Bool
-    /// What the day is: “On site”, “Home”, “Off”, “Open” or “Not recorded”.
+    /// What the day is: “On site”, “Home”, “Off”, “Nothing planned” or “Not recorded”.
     public let kind: String
     /// Why the day counts as off, or nil when it does not.
     public let dayOff: DayOffText?
