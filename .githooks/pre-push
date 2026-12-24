@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Runs the whole gate, the same as the pull request does, when a push sends new commits. The gate
+# reads the files on disk, so these have to be what is pushed.
+# shellcheck source=tools/lib.sh
+source tools/lib.sh
+
+head="$(git rev-parse HEAD)"
+sent=""
+# Git names each ref of the push on standard input: <local ref> <hash> <remote ref> <hash>.
+while read -r ref hash _; do
+  # The hash of a deletion consists of zeros.
+  if [[ "${hash}" =~ ^0+$ ]]; then continue; fi
+  commit="$(git rev-list --max-count=1 "${hash}" --not --remotes)"
+  [[ -z "${commit}" || "${commit}" == "${head}" ]] || fail "switch to ${ref} before you push it"
+  sent="${sent}${commit}"
+done
+if [[ -z "${sent}" ]]; then exit 0; fi
+
+changes="$(git status --porcelain --untracked-files=normal)"
+[[ -z "${changes}" ]] || fail "commit or stash these changes before the push:"$'\n'"${changes}"
+exec tools/gate.sh

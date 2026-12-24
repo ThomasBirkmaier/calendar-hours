@@ -1,0 +1,4 @@
+# Tests state invented dates and times as they are and call their helpers with few words.
+disabled_rules:
+  - discouraged_default_parameter
+  - no_magic_numbers

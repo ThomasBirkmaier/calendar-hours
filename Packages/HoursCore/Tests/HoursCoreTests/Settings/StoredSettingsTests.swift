@@ -1,0 +1,84 @@
+import Foundation
+import HoursCore
+import Testing
+
+@Suite("The stored form of the settings")
+struct StoredSettingsTests {
+    /// A document as the first version of the app stores it.
+    ///
+    /// Its form must stay readable.
+    private static let firstVersion = document([
+        entry("commute", ["office commute"], changed: 1_000, value: "Office commute"),
+        entry("holidays", ["good friday"], changed: 1_000, value: "Good Friday"),
+        entry("role", ["Private", "Cloud"], changed: 2_000),
+        entry("role", ["Project", "Cloud"], changed: 1_000, value: "work"),
+        entry("sickness", ["sick"], changed: 1_000, value: "Sick"),
+        entry("target", ["2027", "2"], changed: 2_000),
+        entry("target", ["2027", "4"], changed: 1_000, value: "135000"),
+    ])
+
+    /// Settings that only a later version of the app knows, or that no version writes.
+    private static let foreign = document([
+        entry("goal", [], changed: 1_000, value: "60"),
+        entry("role", ["Project", "Cloud"], changed: 1_000, value: "on call"),
+        entry("target", ["2027", "1"], changed: 1_000, value: "many"),
+        entry("target", ["2027", "2"], changed: 1_000, value: "-3600"),
+        entry("target", ["2027", "13"], changed: 1_000, value: "144000"),
+        entry("target", ["99999999999999", "1"], changed: 1_000, value: "144000"),
+        entry("target", ["2027"], changed: 1_000, value: "144000"),
+        entry("target", ["2027", "4"], changed: 2_000, value: "144000"),
+        entry("target", ["2027", "4"], changed: 1_000, value: "135000"),
+    ])
+
+    /// Returns the stored form of one setting.
+    private static func entry(
+        _ kind: String,
+        _ names: [String],
+        changed: Int,
+        value: String? = nil,
+    ) -> String {
+        let choice = [#""changed":\#(changed)"#, value.map { #""value":"\#($0)""# }]
+            .compactMap(\.self)
+            .joined(separator: ",")
+        let list = names.map { "\"\($0)\"" }.joined(separator: ",")
+        return #"{"choice":{\#(choice)},"key":{"kind":"\#(kind)","names":[\#(list)]}}"#
+    }
+
+    /// Returns the stored form of settings.
+    private static func document(_ entries: [String]) -> Data {
+        Data(#"{"choices":[\#(entries.joined(separator: ","))]}"#.utf8)
+    }
+
+    @Test
+    func `a document of the first version stays readable`() throws {
+        let settings = try SettingsDocument(stored: Self.firstVersion)
+        #expect(settings.titles(in: .commute) == [EventTitle("Office commute")])
+        #expect(settings.titles(in: .holidays) == [EventTitle("Good Friday")])
+        #expect(settings.titles(in: .sickness) == [EventTitle("Sick")])
+        let calendar = CalendarDescription(title: "Project", account: "Cloud")
+        #expect(settings.assignedCalendars == [calendar: .work])
+        #expect(settings.weeklyTargets.byStartMonth == [.april2027: .seconds(135_000)])
+    }
+
+    @Test
+    func `the form that is written is the form that is read`() throws {
+        let settings = try SettingsDocument(stored: Self.firstVersion)
+        #expect(try settings.stored() == Self.firstVersion)
+    }
+
+    @Test
+    func `unknown settings do no harm and are kept`() throws {
+        let settings = try SettingsDocument(stored: Self.foreign)
+        #expect(settings.weeklyTargets.byStartMonth == [.april2027: .hours(40)])
+        #expect(settings.assignedCalendars.isEmpty)
+        let handedOn = SettingsDocument().merged(with: settings)
+        #expect(try SettingsDocument(stored: handedOn.stored()) == settings)
+    }
+
+    @Test
+    func `data that is no document is refused`() {
+        #expect(throws: DecodingError.self) {
+            try SettingsDocument(stored: Data("[]".utf8))
+        }
+    }
+}
