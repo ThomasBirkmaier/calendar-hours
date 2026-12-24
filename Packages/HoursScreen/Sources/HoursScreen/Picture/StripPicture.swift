@@ -41,14 +41,13 @@ public struct StripPicture: Sendable {
     /// The last mark is the sheet below the glass, which covers the strip.
     public func marks(on scale: StripScale) -> [Mark] {
         let picture = FramePicture(scale: scale)
+        let grid = GridLabels(scale: scale, texts: texts, today: today)
         let marks =
             [hairline(at: scale.frame.top, on: scale)]
             + weeks(scale.visible, on: scale, isOnGlass: false)
             + [TickPicture(scale: scale).now(present)]
             + labels(of: scale.visible, on: scale, isOnGlass: false)
-            + picture.fades + [
-                picture.frame, RunnerShape(on: scale).sheet,
-            ]
+            + picture.fades + grid.letters + [picture.frame, RunnerShape(on: scale).sheet]
         return marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) }
     }
 

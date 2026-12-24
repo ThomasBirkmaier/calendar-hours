@@ -41,7 +41,10 @@ struct MonthLabels {
         let next = line(of: period.advanced(by: 1))
         let right = min(next - Label.besideLine, scale.frame.right - Label.right)
         guard right > left else { return nil }
-        return scale.room(on: Label.second, from: left, width: right - left)
+        // Over the days on site, a name rises to where the hours of the weeks have stood.
+        let rise = scale.share.part(of: Label.namesRise) * scale.pose.oneMonth
+        let foot = Label.second.mixed(with: Label.secondOfDays, rise)
+        return scale.room(on: foot, from: left, width: right - left)
     }
 
     /// Returns the twelve months below a whole year.

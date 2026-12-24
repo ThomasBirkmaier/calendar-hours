@@ -19,12 +19,12 @@ extension ColumnPicture {
         let blocks = blocks()
         // A day that passes others on its way into the grid does so behind them.
         let days = [true, false]
-            .flatMap { passes in blocks.filter { column.passes($0.day) == passes } }
+            .flatMap { passes in blocks.filter { column.passes($0.entry) == passes } }
         return days.map(\.mark) + column.days.compactMap(dot)
     }
 
     /// Returns the blocks of the days with hours from the foot of the column to its top.
-    private func blocks() -> [(day: WeekColumn.Entry, mark: Mark)] {
+    func blocks() -> [DayBlock] {
         let stack = column.stack
         let gap = scale.grown(Design.Column.gap, over: Design.Column.gapGrows)
         var foot = scale.base
@@ -42,25 +42,30 @@ extension ColumnPicture {
                     width: width,
                     height: height - above - below,
                 )
-                return (entry, block(of: entry, from: box, isLowest: index == 0))
+                return block(of: entry, from: box, isLowest: index == 0)
             }
     }
 
     /// Returns the block of a day that has a place in the column.
-    private func block(of entry: WeekColumn.Entry, from box: Box, isLowest: Bool) -> Mark {
+    private func block(
+        of entry: WeekColumn.Entry,
+        from box: Box,
+        isLowest: Bool,
+    ) -> DayBlock {
         // Such a day fades over instead, and changes its place while it cannot be seen.
         let passes = column.passes(entry)
         let part = passes ? share.rounded() : share
         let low = entry.isOnSite ? 1 : 1.0.mixed(with: Design.Column.homeInYear, scale.year)
         let height = cell.height * low
         let round = min(Design.Column.cellRadius, cell.width * Design.Column.roundest)
+        let place = Box(
+            left: box.left.mixed(with: middle - cell.width.half, part),
+            top: box.top.mixed(with: scale.level(of: entry.weekday) - height.half, part),
+            width: box.width.mixed(with: cell.width, part),
+            height: box.height.mixed(with: height, part),
+        )
         let mark = block(
-            Box(
-                left: box.left.mixed(with: middle - cell.width.half, part),
-                top: box.top.mixed(with: scale.level(of: entry.weekday) - height.half, part),
-                width: box.width.mixed(with: cell.width, part),
-                height: box.height.mixed(with: height, part),
-            ),
+            place,
             Corners(
                 upper: radius.mixed(with: round, part),
                 lower: (isLowest ? 0 : radius).mixed(with: round, part),
@@ -68,10 +73,10 @@ extension ColumnPicture {
             isOnSite: entry.isOnSite,
             near: nearness.day(entry.weekday, in: number),
         )
-        return mark.faded(
-            to: (passes ? Foundation.pow(abs(share + share - 1), Design.Column.passing) : 1)
-                * (entry.isWorked ? 1 : 1 - share)
-        )
+        let seen =
+            (passes ? Foundation.pow(abs(share + share - 1), Design.Column.passing) : 1)
+            * (entry.isWorked ? 1 : 1 - share)
+        return DayBlock(entry: entry, box: place, mark: mark.faded(to: seen))
     }
 
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.
@@ -79,8 +84,12 @@ extension ColumnPicture {
         guard let kind = entry.kind, !entry.isWorked else { return nil }
         let isOff = kind == .recorded(.dayOff)
         let radius = scale.grown(Design.Column.dot, over: Design.Column.outlineGrows)
+        // The date of a day off with work stands beside its dot, which makes room for it.
+        let aside =
+            entry.isOffWithWork
+            ? scale.grown(0...Design.Grid.dotAside, over: Design.Grid.datesFit) : 0
         let dot = Mark.Dot(
-            middle: Spot(left: middle, top: scale.level(of: entry.weekday)),
+            middle: Spot(left: middle - aside, top: scale.level(of: entry.weekday)),
             radius: isOff ? radius : Design.Column.smallDot,
             outline: nil,
         )
@@ -95,6 +104,9 @@ extension WeekColumn.Entry {
     ///
     /// A day off has none, whatever was done on it, because it counts as a day off.
     var isWorked: Bool { isOnSite || kind == .recorded(.atHome) }
+
+    /// Whether the day is off and has hours all the same.
+    var isOffWithWork: Bool { kind == .recorded(.dayOff) && hours > 0 }
 }
 
 extension StripScale {

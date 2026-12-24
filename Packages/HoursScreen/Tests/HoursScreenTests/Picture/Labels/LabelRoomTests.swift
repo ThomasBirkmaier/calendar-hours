@@ -23,4 +23,21 @@ struct LabelRoomTests {
             }
         }
     }
+
+    @Test
+    func `no name rises into hours that are still seen on the way to the days on site`() {
+        var scenario = Scenario()
+        scenario.addOrdinaryDays(Day(28, 9, 2_026)...Day(30, 10, 2_026))
+        for step in 0...50 {
+            let pose = Pose.resting(.hours(.month)).with(.share, Double(step) / 50)
+            let scale = StripScale(pose, telling: scenario.today)
+            let labels = scenario.picture.marks(on: scale).compactMap(\.label)
+            let hours = labels.filter { $0.room.top > scale.base }
+            let names = scenario.picture.runner(on: scale).months.compactMap(\.name.label)
+            #expect(names.count == 3 && (hours.count == 5) == (step < 20))
+            for name in names {
+                #expect(hours.allSatisfy { $0.room.overlap(with: name.room) < 0 })
+            }
+        }
+    }
 }

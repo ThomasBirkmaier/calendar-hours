@@ -17,7 +17,7 @@ public struct Label: Hashable, Sendable {
     public let style: TextStyle
     /// The room.
     ///
-    /// No other label of the same picture has a part of it.
+    /// At rest, no other label of the same picture has a part of it.
     public let room: Box
     /// Where the text stands in the room.
     public let side: Side

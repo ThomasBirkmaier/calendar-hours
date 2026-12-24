@@ -30,9 +30,11 @@ struct TonePaletteTests {
 
     /// Returns how much a colour stands out from the background, from 1 to 21.
     private static func contrast(of color: Color, on scheme: ColorScheme) -> Double {
-        let light = light(of: color)
-        let background = scheme == .dark ? 0.0 : 1
-        return (max(light, background) + 0.05) / (min(light, background) + 0.05)
+        contrast(light(of: color), scheme == .dark ? 0 : 1)
+    }
+
+    private static func contrast(_ one: Double, _ other: Double) -> Double {
+        (max(one, other) + 0.05) / (min(one, other) + 0.05)
     }
 
     @Test(arguments: [ColorScheme.light, .dark], least)
@@ -48,6 +50,18 @@ struct TonePaletteTests {
     ) {
         let color = TonePalette(scheme, .increased).color(of: more.0)
         #expect(Self.contrast(of: color, on: scheme) >= more.1)
+    }
+
+    @Test(arguments: [ColorScheme.light, .dark], [ColorSchemeContrast.standard, .increased])
+    func `a date stands out from the day on which it lies`(
+        scheme: ColorScheme,
+        contrast: ColorSchemeContrast,
+    ) {
+        let palette = TonePalette(scheme, contrast)
+        for (text, day) in [(Tone.siteText, Tone.site), (.awayText, .siteAway)] {
+            let lights = [text, day].map { Self.light(of: palette.color(of: $0)) }
+            #expect(Self.contrast(lights[0], lights[1]) >= 4.5)
+        }
     }
 
     @Test(arguments: Tone.allCases, [ColorSchemeContrast.standard, .increased])

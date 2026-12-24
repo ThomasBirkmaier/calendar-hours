@@ -14,9 +14,9 @@ public struct Runner: Hashable, Sendable {
     ///
     /// They are drawn in a layer of their own, within the box and its round corners.
     public let marks: [Mark]
-    /// The dates of these weeks.
+    /// What is written in these weeks and below them: dates or hours.
     public let labels: [Mark]
-    /// The part of the glass in which the dates are seen.
+    /// The part of the glass in which these texts are seen.
     public let labelBox: Box
     /// The names of the months, which lie in front of the glass.
     ///

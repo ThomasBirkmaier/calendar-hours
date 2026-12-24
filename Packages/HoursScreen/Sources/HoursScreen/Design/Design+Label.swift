@@ -7,6 +7,8 @@ extension Design {
         static let plain = TextStyle(size: size, weight: .medium)
         /// What is read, and the date of the present week.
         static let read = TextStyle(size: size, weight: .semibold)
+        /// The date of today in the grid of days.
+        static let today = TextStyle(size: size, weight: .bold)
         /// The height of a room, in whose middle the text stands.
         static let height = 16.0
         /// From the middle of a line of text to its foot.
@@ -17,6 +19,8 @@ extension Design {
         static let second = 39.0
         /// The foot of the names in a year.
         static let secondInYear = 38.0
+        /// The foot of the names in a month of days on site, which has no hours of its weeks.
+        static let secondOfDays = 24.0
 
         /// The space between the line of a month and its name, and between the name and the line
         /// of the next month.
@@ -37,6 +41,8 @@ extension Design {
         static let hoursCome = 0.5...1
         /// The part of the way into a year and into the days on site on which they go.
         static let hoursGo = 0.0...0.4
+        /// The part of the way into the days on site on which the names rise into this space.
+        static let namesRise = 0.4...1
         /// The part of the way into a year on which the names on the strip go, and the one on
         /// which those of the year come.
         static let namesGo = 0.0...0.5

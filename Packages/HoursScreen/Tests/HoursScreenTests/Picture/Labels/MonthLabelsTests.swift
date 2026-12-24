@@ -121,6 +121,17 @@ struct MonthLabelsTests {
     }
 
     @Test
+    func `over the days on site the names rise into the space of the hours once these are gone`() {
+        func foot(_ pose: Pose) -> Double {
+            (names(StripScale(pose)).first?.label?.room.level ?? 0) + 4.7 - 570
+        }
+        let month = Pose.resting(.hours(.month))
+        let feet = [0, 0.4, 0.7, 1].map { foot(month.with(.share, $0)) }
+        #expect(feet.map { ($0 * 10).rounded() / 10 } == [39, 39, 31.5, 24])
+        #expect(abs(foot(.resting(.attendance(.week))) - 39) < 1e-9)
+    }
+
+    @Test
     func `the names of the months fade and never stand twice while a year comes on show`() {
         var opacities = [1.0]
         for step in 0...100 {

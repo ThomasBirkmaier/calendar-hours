@@ -15,6 +15,10 @@ public enum Tone: CaseIterable, Sendable {
     case site
     /// Days on site that are not being read.
     case siteAway
+    /// Text on a day on site.
+    case siteText
+    /// Text on a day on site that is not being read.
+    case awayText
     /// Days at home.
     case home
     /// Days at home that are not being read.
