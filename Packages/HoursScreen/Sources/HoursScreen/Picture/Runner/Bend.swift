@@ -1,0 +1,93 @@
+/// How the rims of the glass bend the weeks below them.
+///
+/// A round edge sends the eye inwards. So at the very edge one sees what lies deeper below the
+/// glass, what lies there itself is not seen at all, and a little further in everything is where it
+/// is. The outlines of things are bent and not a picture of them, so they stay sharp.
+struct Bend {
+    private let box: Box
+    private let rim: Double
+    /// The line of the columns, below which nothing is bent.
+    private let base: Double
+    /// How far things move outwards at the very edge.
+    private let across: Double
+    /// How much of its height over the base a thing gains there.
+    private let raised: Double
+
+    /// The part of the glass between its rims.
+    private var middle: ClosedRange<Double> { box.left + rim...box.right - rim }
+
+    /// Creates the bend of the glass at the moment of a scale.
+    init(_ shape: RunnerShape, on scale: StripScale) {
+        box = shape.box
+        rim = shape.rim
+        base = scale.base
+        // Among the days on site stand dates, and a date that is bent cannot be read.
+        across = Design.Bend.across * rim * 1.0.mixed(with: Design.Bend.acrossOfDays, scale.share)
+        raised = Design.Bend.raised * rim * (1 - scale.share)
+    }
+
+    /// Returns a mark as it is seen in the glass, or nil when nothing of it is seen.
+    ///
+    /// A mark that touches no rim keeps its form.
+    func seen(_ mark: Mark, on pixels: Pixels) -> Mark? {
+        guard let outline = mark.form.inPieces, touches(outline) else {
+            return mark.sharp(on: pixels)
+        }
+        // In a rim an edge does not go from pixel to pixel, because the rim makes leaps of that.
+        let sharp = mark.sharp(on: Pixels(density: pixels.density, sides: middle))
+        return sharp.form.inPieces.flatMap(seen).map { sharp.formed(.outline($0)) }
+    }
+
+    /// Returns where a point of the strip is seen, which can be beside the glass.
+    func seen(_ spot: Spot) -> Spot {
+        let isLeft = spot.left < box.middle
+        let depth = isLeft ? spot.left - box.left : box.right - spot.left
+        guard depth < rim, spot.top <= base else { return spot }
+        let bend = bend(at: depth)
+        let way = across * bend * bend
+        return Spot(
+            left: isLeft ? spot.left - way : spot.left + way,
+            top: base - (base - spot.top) / (1 - raised * bend * bend),
+        )
+    }
+
+    /// Returns how strongly that is bent which lies at a depth in a rim: from 1 for what is seen at
+    /// the very edge to 0 for what is seen where it lies.
+    ///
+    /// What is seen at a place lies deeper by the way that the place is bent. So this solves a
+    /// square equation for the place.
+    private func bend(at depth: Double) -> Double {
+        guard depth > across else { return 1 }
+        let half = 1.0.half
+        let part = across / rim
+        return (half - (half * half - part * (1 - depth / rim)).squareRoot()) / part
+    }
+
+    /// Returns an outline as it is seen, or nil when nothing of it is seen.
+    private func seen(_ outline: Mark.Outline) -> Mark.Outline? {
+        let points = cut(outline).map(seen)
+        let space = box.grown(by: (outline.width ?? 0).half, atEnds: 0)
+        guard points.contains(where: { space.left < $0.left && $0.left < space.right }) else {
+            return nil
+        }
+        return Mark.Outline(points: points, isClosed: outline.isClosed, width: outline.width)
+    }
+
+    private func touches(_ outline: Mark.Outline) -> Bool {
+        outline.points.contains { $0.top < base }
+            && !outline.points.allSatisfy { middle.contains($0.left) }
+    }
+
+    /// Returns the points of an outline, and one more wherever a piece goes over one of the places
+    /// that divide the rims, so that a level edge can follow the bend.
+    private func cut(_ outline: Mark.Outline) -> [Spot] {
+        let count = (rim / Design.Bend.piece).rounded(.up)
+        let depths = stride(from: 0, through: count, by: 1)
+            .map { step in
+                let bend = 1 - step / count
+                return step / count * rim + across * bend * bend
+            }
+        let places = depths.map { box.left + $0 } + depths.reversed().map { box.right - $0 }
+        return outline.cut(at: places)
+    }
+}

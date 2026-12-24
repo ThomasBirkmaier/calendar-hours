@@ -40,24 +40,30 @@ public struct StripPicture: Sendable {
     }
 
     /// Returns the glass at the moment of a scale with everything that is seen in it.
-    public func runner(on scale: StripScale) -> Runner {
+    ///
+    /// Its rims do not bend the weeks for someone who wants less transparency or more contrast.
+    public func runner(on scale: StripScale, isBent: Bool = true) -> Runner {
         let shape = RunnerShape(on: scale)
-        let box = shape.box
-        let weeks = scale.week(at: box.left)...scale.week(at: box.right)
+        let bend = isBent ? Bend(shape, on: scale) : nil
+        let labelBox = isBent ? shape.labelBox : shape.box
+        let weeks = scale.week(at: shape.box.left)...scale.week(at: shape.box.right)
         let cursor = CursorPicture(
             target: TargetPicture(columns: columns, scale: scale),
             present: present,
         )
         let marks = self.weeks(weeks, on: scale, isOnGlass: true)
             .filter(\.isSeen)
-            .map { $0.sharp(on: scale.pixels) }
+            .compactMap { mark in
+                guard let bend else { return mark.sharp(on: scale.pixels) }
+                return bend.seen(mark, on: scale.pixels)
+            }
         return Runner(
-            box: scale.pixels.box(box),
+            box: scale.pixels.box(shape.box),
             rest: scale.pixels.box(shape.rest),
             radius: shape.radius,
             marks: marks + cursor.gaps.filter(\.isSeen),
-            labels: dates(in: shape.labelBox, on: scale).filter(\.isSeen),
-            labelBox: shape.labelBox,
+            labels: dates(in: labelBox, on: scale).filter(\.isSeen),
+            labelBox: labelBox,
             cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )
     }

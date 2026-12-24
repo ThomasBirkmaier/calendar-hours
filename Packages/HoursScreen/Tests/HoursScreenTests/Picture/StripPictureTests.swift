@@ -132,7 +132,8 @@ struct StripPictureTests {
         )
         let picture = picture(columns)
         let scale = scale(.resting(open, on: today))
-        let (marks, runner) = (picture.marks(on: scale), picture.runner(on: scale))
+        let marks = picture.marks(on: scale)
+        let runner = picture.runner(on: scale, isBent: false)
         #expect(marks.last?.tone == .pane && marks.last?.block == runner.box)
         #expect(marks.last?.corners?.upper == runner.radius)
         let blocks = runner.marks.compactMap(\.block)
@@ -143,6 +144,21 @@ struct StripPictureTests {
         #expect(runner.marks.contains { $0.tone == .site && $0.blend == nil })
         #expect(marks.allSatisfy { ![.site, .home].contains($0.tone) })
         #expect(!runner.cursor.isEmpty && runner.cursor.allSatisfy { $0.tone == .now })
+    }
+
+    @Test
+    func `the rims bend the weeks and leave no text, or do neither of both`() {
+        let present = Weeks.number(of: today)
+        let picture = picture([present: .of([(8, .onSite), (8, .onSite)], target: 36)])
+        let scale = scale(.resting(.hours(.month), on: today))
+        let bent = picture.runner(on: scale)
+        let plain = picture.runner(on: scale, isBent: false)
+        // Both days, and the line of the target with the space around it.
+        #expect(bent.marks.count { !$0.points.isEmpty } == 4)
+        #expect(plain.marks.allSatisfy(\.points.isEmpty) && plain.marks.count == bent.marks.count)
+        #expect(plain.labelBox == RunnerShape(on: scale).box && plain.box == bent.box)
+        #expect(bent.labelBox == plain.labelBox.grown(by: -0.6 * 7, atEnds: 0))
+        #expect(bent.cursor == plain.cursor)
     }
 
     @Test

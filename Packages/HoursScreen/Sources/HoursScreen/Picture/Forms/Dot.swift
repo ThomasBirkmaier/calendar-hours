@@ -8,6 +8,16 @@ extension Mark {
         /// The width of the line of a ring, or nil when it is filled.
         public let outline: Double?
 
+        /// The same dot in straight pieces.
+        var inPieces: Outline {
+            Outline(
+                around: Box(left: middle.left, top: middle.top, width: 0, height: 0)
+                    .grown(by: radius, atEnds: radius),
+                Corners(upper: radius, lower: radius),
+                width: outline,
+            )
+        }
+
         /// Returns the dot with a line in whole pixels.
         ///
         /// Its place stays, because it has no straight edge.

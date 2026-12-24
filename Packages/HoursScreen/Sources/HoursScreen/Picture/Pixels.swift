@@ -2,9 +2,18 @@
 struct Pixels: Hashable, Sendable {
     /// How many of them lie side by side in one point.
     let density: Double
+    /// The places at which upright edges lie between two of them.
+    ///
+    /// Everywhere else such an edge stays where it is.
+    var sides = -Double.infinity...Double.infinity
 
     /// Returns the edge between two pixels that lies nearest to a place.
     func edge(near place: Double) -> Double { (place * density).rounded() / density }
+
+    /// Returns the same for an upright edge.
+    func side(near place: Double) -> Double {
+        sides.contains(place) ? edge(near: place) : place
+    }
 
     /// Returns the width of a line in whole pixels, which is at least one.
     func width(_ width: Double) -> Double { max((width * density).rounded(), 1) / density }
@@ -15,15 +24,20 @@ struct Pixels: Hashable, Sendable {
         return edge(near: place - half) + half
     }
 
+    /// Returns the same for an upright line.
+    func side(near place: Double, width: Double) -> Double {
+        sides.contains(place) ? middle(near: place, width: width) : place
+    }
+
     /// Returns the box with all of its edges between two pixels.
     ///
     /// Each edge finds its place by itself, so boxes that touch still touch. None vanishes.
     func box(_ box: Box) -> Box {
-        let (left, top) = (edge(near: box.left), edge(near: box.top))
+        let (left, top) = (side(near: box.left), edge(near: box.top))
         return Box(
             left: left,
             top: top,
-            width: max(edge(near: box.right) - left, width(0)),
+            width: max(side(near: box.right) - left, width(0)),
             height: max(edge(near: box.bottom) - top, width(0)),
         )
     }
