@@ -109,6 +109,16 @@ struct WeekHoursTests {
     }
 
     @Test
+    mutating func `[SR-b572f767c010/AK-t3jj] while nothing is open there is no difference`() throws
+    {
+        try scenario.setTarget(40, from: january2027)
+        addWork(38)
+        let shown = scenario.home(after: [.visit(week: Weeks.number(of: monday))]).figures?.week
+        #expect(shown?.hours.actual == .known("38") && shown?.hours.target == .known("40"))
+        #expect(shown?.difference == .nothing)
+    }
+
+    @Test
     mutating func `[SR-b572f767c010/AK-hgcx] without a target there is no difference`() {
         addWork(38)
         #expect(openWeek?.difference == .nothing)
