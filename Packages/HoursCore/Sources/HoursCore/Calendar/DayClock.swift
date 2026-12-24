@@ -52,7 +52,8 @@ public struct DayClock: Hashable, Sendable {
     public func days(in interval: DateInterval) -> ClosedRange<Day> {
         let first = day(of: interval.start)
         let last = day(of: interval.end)
+        guard first < last else { return first...first }
         let endsAtDayStart = start(of: last) == interval.end
-        return first...max(first, endsAtDayStart ? last.advanced(by: -1) : last)
+        return first...(endsAtDayStart ? last.advanced(by: -1) : last)
     }
 }

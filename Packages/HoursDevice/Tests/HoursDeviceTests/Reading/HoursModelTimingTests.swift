@@ -41,8 +41,8 @@ struct HoursModelTimingTests {
         let period = Period(.year, containing: Day(1, in: Month(1, of: 2_030)))
         followed.model.period = period
         await followed.source.release()
-        await followed.untilReading { $0.evaluation?.days == period.daysToRead }
-        #expect(followed.model.reading?.evaluation?.days == period.daysToRead)
+        await followed.untilReading { $0.evaluation?.summary(of: period) != nil }
+        #expect(followed.model.reading?.evaluation?.summary(of: period) != nil)
     }
 
     @Test
