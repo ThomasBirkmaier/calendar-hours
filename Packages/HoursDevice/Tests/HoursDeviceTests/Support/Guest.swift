@@ -1,21 +1,34 @@
 import EventKit
+import ObjectiveC
 
-/// The invitee of an `Invitation`.
+/// An invitee of an `Invitation`.
+///
+/// EventKit has no way to create one. An object that nothing has initialised holds only zeros, and
+/// zeros are a valid reply.
 final class Guest: EKParticipant {
     /// Who the invitee is and what they have answered.
     struct Reply {
         let isUser: Bool
         let answer: EKParticipantStatus
+
+        static func user(_ answer: EKParticipantStatus) -> Self {
+            Self(isUser: true, answer: answer)
+        }
+
+        static func other(_ answer: EKParticipantStatus) -> Self {
+            Self(isUser: false, answer: answer)
+        }
     }
 
-    private static let current = TaskLocal(wrappedValue: Reply(isUser: true, answer: .unknown))
+    private var reply = Reply.other(.unknown)
 
-    override var isCurrentUser: Bool { Self.current.get().isUser }
-    override var participantStatus: EKParticipantStatus { Self.current.get().answer }
+    override var isCurrentUser: Bool { reply.isUser }
+    override var participantStatus: EKParticipantStatus { reply.answer }
 
-    /// Lets every invitee have a reply while the operation runs.
-    static func with<Result>(_ reply: Reply, _ operation: () throws -> Result) rethrows -> Result {
-        try current.withValue(reply, operation: operation)
+    static func make(_ reply: Reply) -> EKParticipant? {
+        let guest = class_createInstance(Self.self, 0) as? Self
+        guest?.reply = reply
+        return guest
     }
 
     deinit {

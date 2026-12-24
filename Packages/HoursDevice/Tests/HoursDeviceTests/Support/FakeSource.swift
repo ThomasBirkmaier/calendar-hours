@@ -10,7 +10,7 @@ actor FakeSource: CalendarSource {
     )
 
     private(set) var access: CalendarAccess
-    private(set) var calendars = [work]
+    let calendars: [DeviceCalendar]
     /// The number of times that the events were read.
     private(set) var reads = 0
 
@@ -19,8 +19,9 @@ actor FakeSource: CalendarSource {
     private var isHeld = false
     private let (signals, signal) = AsyncStream.makeStream(of: Void.self)
 
-    init(access: CalendarAccess = .granted) {
+    init(access: CalendarAccess = .granted, calendars: [DeviceCalendar] = [work]) {
         self.access = access
+        self.calendars = calendars
     }
 
     /// Returns settings in which “Office” has the role work.

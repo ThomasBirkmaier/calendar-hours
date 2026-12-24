@@ -86,6 +86,21 @@ struct HoursReaderTests {
     }
 
     @Test
+    func `[SR-fa15447615b1/AK-s0xb] a missing work calendar is named, without a number`()
+        async throws
+    {
+        var settings = FakeSource.settings()
+        try settings.setTarget(.seconds(144_000), from: .january2027, at: .now)
+        let reading = await read(settings, from: FakeSource(calendars: []))
+        #expect(reading.cause == .missingCalendars([FakeSource.work.description: .work]))
+        let week = try #require(reading.evaluation?.summary(of: .week))
+        #expect(week.actual == nil)
+        #expect(week.target == nil)
+        #expect(week.attendance == nil)
+        #expect(week.otherCalendars.isEmpty)
+    }
+
+    @Test
     func `a missing calendar is named, and hours that do not need it stay`() async {
         var settings = FakeSource.settings()
         settings.assign(.vacation, to: Self.vacation, at: .now)

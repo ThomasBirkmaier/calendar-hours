@@ -72,8 +72,10 @@ struct DeviceEventTests {
 
     @Test
     func `a calendar is named by its title and account`() {
-        let calendar = DeviceCalendar(calendars.work)
-        #expect(calendar.id == CalendarID(calendars.work.calendarIdentifier))
-        #expect(calendar.description == CalendarDescription(title: "Office", account: ""))
+        let work = DeviceCalendar(HomeCalendar.make(from: calendars.work))
+        #expect(work.id == CalendarID(calendars.work.calendarIdentifier))
+        #expect(work.description == CalendarDescription(title: "Office", account: "Home"))
+        let vacation = DeviceCalendar(calendars.vacation)
+        #expect(vacation.description == CalendarDescription(title: "Vacation", account: ""))
     }
 }
