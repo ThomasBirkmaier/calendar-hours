@@ -4,8 +4,8 @@ import HoursCore
 public struct PeriodPart: Hashable, Sendable {
     /// The name, for a week with its dates.
     public let name: PeriodName
-    /// The figure, such as “16”, or a dash when there is none.
-    public let value: String
+    /// The hours or the attendance rate, such as “16”.
+    public let value: Slot<String>
     /// Whether the person reads this part at the moment.
     public let isSelected: Bool
     /// Whether today lies in it.
@@ -17,14 +17,14 @@ public struct PeriodPart: Hashable, Sendable {
 
     private init(
         _ part: Period,
-        _ figure: SpokenText,
+        _ figure: (value: Slot<String>, spoken: String),
         at day: Day,
         _ facts: Facts,
         _ formats: Formats,
     ) {
         let today = facts.moment.today
         name = PeriodName(part, today: today, format: formats.dates)
-        value = figure.text
+        value = figure.value
         isSelected = part.days.contains(day)
         isCurrent = part.days.contains(today)
         spoken = Wording.sentence(name.spoken, [figure.spoken])
@@ -47,8 +47,8 @@ public struct PeriodPart: Hashable, Sendable {
                     let days = records.filter { part.days.contains($0.day) }
                     let hours = days.map(\.actual).reduce(.zero, +)
                     let text = write(hours)
-                    let figure = SpokenText(
-                        text: hours == .zero ? Wording.Days.noFigure : text,
+                    let figure = (
+                        value: hours == .zero ? Slot.nothing : .known(text),
                         spoken: Wording.Hours.spokenActual(formats.spoken(hours: text)),
                     )
                     return Self(part, figure, at: day, facts, formats)
@@ -68,8 +68,8 @@ public struct PeriodPart: Hashable, Sendable {
                 year.parts.map { month in
                     let rate = facts.summary(of: month).content?.attendance
                     let text = rate.map(formats.hours.percent)
-                    let figure = SpokenText(
-                        text: text ?? Wording.Days.noFigure,
+                    let figure = (
+                        value: Slot(text, withheldBy: nil),
                         spoken: text.map(Wording.Share.spoken) ?? Wording.Share.spokenNothing,
                     )
                     return Self(month, figure, at: day, facts, formats)

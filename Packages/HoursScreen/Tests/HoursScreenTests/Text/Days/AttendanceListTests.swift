@@ -51,7 +51,9 @@ struct AttendanceListTests {
     @Test
     func `a year has the rates of its months as well`() {
         let months = scenario.rates(of: .year).content ?? []
-        #expect(months.map(\.value) == Array(repeating: "–", count: 8) + ["64", "71", "–", "–"])
+        #expect(
+            months.map(\.value.text) == Array(repeating: "–", count: 8) + ["64", "71", "–", "–"]
+        )
         #expect(months[8].spoken == "September: 64 percent on site")
         #expect(months[11].spoken == "December: no recorded days")
         #expect(months[8].step == .visit(week: Weeks.number(of: Day(3, 9, 2_026))))

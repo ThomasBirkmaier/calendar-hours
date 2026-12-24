@@ -44,7 +44,7 @@ struct PeriodPartListTests {
     mutating func `hours that round to nothing are hours, and no hours are spoken as none`() {
         scenario.add("Project", on: scenario.today, at(9)..<at(9, 10))
         let months = scenario.parts(of: .hours(.year))
-        #expect(months[8...9].map(\.value) == ["–", "0"])
+        #expect(months[8...9].map(\.value.text) == ["–", "0"])
         #expect(months[8].spoken == "September: actual 0 hours")
     }
 
@@ -52,7 +52,7 @@ struct PeriodPartListTests {
     mutating func `only a missing work calendar withholds the hours of the parts`() throws {
         scenario.addOrdinaryDays(scenario.today...scenario.today)
         scenario.removeCalendar(Scenario.vacation)
-        #expect(scenario.parts(of: .hours(.year))[9].value == "8")
+        #expect(scenario.parts(of: .hours(.year))[9].value == .known("8"))
         scenario.removeCalendar(Scenario.work)
         let cause = try #require(scenario.facts.cause?.ofActualHours)
         #expect(scenario.breakdown(of: .hours(.month)) == .parts(.withheld(cause)))

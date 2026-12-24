@@ -9,9 +9,9 @@ struct PeriodPartTests {
     private let february = Month(2, of: 2_027)
 
     /// Returns the hours of the parts of a period by the dates or the name of each one.
-    private func hours(of unit: Period.Unit, at day: Day) -> [[String]] {
+    private func hours(of unit: Period.Unit, at day: Day) -> [[String?]] {
         scenario.parts(of: .hours(unit), at: day)
-            .map { [$0.name.dates ?? $0.name.title, $0.value] }
+            .map { [$0.name.dates ?? $0.name.title, $0.value.text] }
     }
 
     @Test

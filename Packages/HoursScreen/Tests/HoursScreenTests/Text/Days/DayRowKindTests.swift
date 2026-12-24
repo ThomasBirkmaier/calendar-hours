@@ -15,7 +15,7 @@ struct DayRowKindTests {
         #expect(rows.map(\.kind) == ["Home", "On site", "On site", "On site", "Home"])
         #expect(rows.map(\.letter) == ["M", "T", "W", "T", "F"])
         #expect(rows.map(\.isToday) == [false, false, true, false, false])
-        #expect(rows.allSatisfy { !$0.isEmpty && $0.noEvents == nil })
+        #expect(rows.allSatisfy { $0.hours != .nothing && $0.noEvents == nil })
     }
 
     @Test
@@ -26,7 +26,7 @@ struct DayRowKindTests {
         scenario.add("Project", on: monday.advanced(by: 1), at(8)..<at(9))
         let rows = scenario.days().prefix(2)
         #expect(rows.map(\.kind) == ["On site", nil])
-        #expect(rows.map(\.hours) == ["1", "1"])
+        #expect(rows.map(\.hours) == [.known("1"), .known("1")])
         #expect(rows.allSatisfy { $0.dayOff?.title == "Hiking" })
         #expect(
             rows.last?.spoken
@@ -40,7 +40,7 @@ struct DayRowKindTests {
         scenario.addCommute(on: saturday)
         let row = scenario.days().last
         #expect(row?.weekday == "Sat" && row?.kind == nil)
-        #expect(row?.isEmpty == true && row?.hours == "–" && row?.noEvents == nil)
+        #expect(row?.hours == .nothing && row?.noEvents == nil)
         #expect(row?.spoken == "Saturday, 17 October: Commute from 7:15 to 8:00")
     }
 
@@ -52,7 +52,7 @@ struct DayRowKindTests {
         scenario.add("Project", on: scenario.today, at(8)..<at(12))
         scenario.removeCalendar(Scenario.vacation)
         let rows = scenario.days()
-        #expect(rows.map(\.hours) == ["–", "–", "4", "–", "–"])
+        #expect(rows.map(\.hours.text) == ["–", "–", "4", "–", "–"])
         #expect(rows.allSatisfy { $0.kind == nil && $0.dayOff == nil })
         #expect(rows.first?.noEvents == "No work, no commute")
         #expect(scenario.page(of: scenario.today).events.content?.count == 2)

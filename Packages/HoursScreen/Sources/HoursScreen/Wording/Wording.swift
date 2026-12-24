@@ -3,6 +3,9 @@
 /// It speaks English whatever the language of the device. Every sentence stands here once. Each
 /// subject has a file and an enum of its own.
 enum Wording {
+    /// Stands in the place of a figure that does not exist.
+    static let noFigure = "–"
+
     /// Returns a sentence for VoiceOver, such as “October: actual 152.8 hours, target 151.2 hours”,
     /// or only its subject when there is nothing to say about it.
     static func sentence(_ subject: String, _ statements: [String?]) -> String {

@@ -37,7 +37,7 @@ struct WeekOfPeriodTests {
         let day = Day(10, 2, 2_027)
         scenario.add("Project work", on: day, at(9)..<at(17))
         let row = try row(of: day, from: unit)
-        #expect(row.number == "10" && row.hours == "8")
+        #expect(row.number == "10" && row.hours == .known("8"))
         #expect(scenario.page(of: day).events.content?.map(\.title) == ["Project work"])
     }
 
@@ -48,7 +48,7 @@ struct WeekOfPeriodTests {
         let day = Day(1, 1, 2_027)
         scenario.add("Release", on: day, 0..<at(2))
         let row = try row(of: day, from: unit)
-        #expect(row.number == "1" && row.hours == "2")
+        #expect(row.number == "1" && row.hours == .known("2"))
         #expect(scenario.page(of: day).events.content?.map(\.title) == ["Release"])
     }
 

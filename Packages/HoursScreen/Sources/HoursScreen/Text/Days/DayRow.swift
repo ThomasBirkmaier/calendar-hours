@@ -10,10 +10,8 @@ public struct DayRow: Hashable, Sendable {
     public let number: String
     /// Whether it is today.
     public let isToday: Bool
-    /// The actual hours, such as “6.75”, or a dash.
-    public let hours: String
-    /// Whether the day has no actual hours, so that their place steps back.
-    public let isEmpty: Bool
+    /// The actual hours, such as “6.75”.
+    public let hours: Slot<String>
     /// Where the work was done, “On site” or “Home”, or nil when no work or commute says so.
     public let kind: String?
     /// Why the day is off, or nil when it is not.
@@ -27,19 +25,17 @@ public struct DayRow: Hashable, Sendable {
 
     private init(_ record: DayRecord, _ facts: Facts, _ formats: Formats) {
         let day = DayText(record, facts)
-        let worked = formats.hours.hoursOfDay(record.actual)
+        let worked = record.actual == .zero ? nil : formats.hours.hoursOfDay(record.actual)
         weekday = record.day.weekday.shortName
         letter = String(weekday.prefix(1))
         number = formats.dates.number(record.day.numberInMonth)
         isToday = record.day == facts.moment.today
-        isEmpty = record.actual == .zero
-        hours = isEmpty ? Wording.Days.noFigure : worked
+        hours = Slot(worked, withheldBy: nil)
         kind = day.kind.flatMap { [.onSite, .home].contains($0) ? $0.name : nil }
         dayOff = day.dayOff
         noEvents = day.noEvents
         let statements = [
-            isEmpty ? nil : formats.spoken(hours: worked), kind?.lowercased(), dayOff?.spoken,
-            noEvents?.lowercased(),
+            worked.map(formats.spoken), kind?.lowercased(), dayOff?.spoken, noEvents?.lowercased(),
         ]
         let events: [String?] = EventText.all(on: record, facts.moment.clock, formats)
             .map(\.spoken)

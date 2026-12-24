@@ -18,7 +18,7 @@ struct OtherCalendarsHoursTests {
     /// dash for no hours.
     private func shown(after steps: Step...) -> [String] {
         let figures = scenario.home(after: steps).figures?.others?.all ?? []
-        return figures.map { "\($0.name) \($0.hours == .nothing ? "–" : $0.hours.content ?? "?")" }
+        return figures.map { "\($0.name) \($0.hours.text ?? "?")" }
     }
 
     @Test

@@ -62,6 +62,18 @@ public enum Slot<Content: Sendable>: Sendable {
     }
 }
 
+extension Slot where Content == String {
+    /// What stands in the place of the figure: the figure, a dash when there is none, or nil as
+    /// long as it is on its way or withheld.
+    public var text: String? {
+        switch self {
+        case .known(let text): text
+        case .nothing: Wording.noFigure
+        case .waiting, .withheld: nil
+        }
+    }
+}
+
 extension Slot: Equatable where Content: Equatable {}
 
 extension Slot: Hashable where Content: Hashable {}

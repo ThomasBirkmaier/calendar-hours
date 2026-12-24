@@ -12,8 +12,6 @@ extension Wording {
         /// Stands for a weekday that has passed without a record.
         static let notRecorded = "Not recorded"
         static let commute = "Commute"
-        /// Stands where a day or a part of a period has no hours or no attendance rate.
-        static let noFigure = "–"
         static let noWork = "No work, no commute"
         static let noEvents = "No events"
         /// Stands for a period without a recorded day.

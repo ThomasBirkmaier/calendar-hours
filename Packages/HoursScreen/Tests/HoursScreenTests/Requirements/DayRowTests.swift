@@ -9,7 +9,7 @@ struct DayRowTests {
     private var scenario = Scenario()
     private let monday = Day(12, 10, 2_026)
 
-    private var hours: [String] { scenario.days().map(\.hours) }
+    private var hours: [String] { scenario.days().compactMap(\.hours.text) }
 
     @Test
     mutating func `[SR-1c33d6fc41d7/AK-shnm] each day has its hours`() {
@@ -29,7 +29,7 @@ struct DayRowTests {
     mutating func `[SR-1c33d6fc41d7/AK-y1n9] a Saturday with work has a row`() {
         scenario.add("Project", on: monday.advanced(by: 5), at(10)..<at(11))
         let row = scenario.days().last
-        #expect(row?.weekday == "Sat" && row?.number == "17" && row?.hours == "1")
+        #expect(row?.weekday == "Sat" && row?.number == "17" && row?.hours == .known("1"))
     }
 
     @Test
@@ -71,6 +71,6 @@ struct DayRowTests {
         scenario.addAllDay("Hiking", on: monday...monday)
         let row = scenario.days().first
         #expect(row?.dayOff?.title == "Hiking" && row?.dayOff?.kind == "Vacation")
-        #expect(row?.hours == "–" && row?.kind == nil && row?.noEvents == nil)
+        #expect(row?.hours == .nothing && row?.kind == nil && row?.noEvents == nil)
     }
 }
