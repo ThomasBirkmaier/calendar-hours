@@ -3,7 +3,7 @@
 ## Set up
 
 Needs Xcode in the version of `.xcode-version`. On Linux, the Swift toolchain in the version of
-`.swift-version` is enough for `Packages/HoursCore`.
+`.swift-version` is enough for `Packages/HoursCore`; the gate leaves out the other packages there.
 
 ```sh
 tools/install.sh   # the pinned tools, into .tools/, and the Git hooks
@@ -40,6 +40,14 @@ A test that checks an acceptance criterion starts its name with the reference of
 ```swift
 @Test
 func `[SR-b2fd07b05821/AK-xfw5] overlapping events count once`() { … }
+```
+
+The tests of `Packages/HoursDevice` create events of EventKit only in memory. They never look for
+events, save one or ask for the calendar access, so the calendars of the computer stay untouched. In
+the folder of the package they also run in the simulator:
+
+```sh
+xcodebuild test -scheme HoursDevice -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
 ## Raise a version
