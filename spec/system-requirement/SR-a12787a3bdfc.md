@@ -11,15 +11,15 @@ acceptance-criteria:
   - key: jvz5
     text: Given the calendar “Training” holds events on Tuesday 18:00–19:00 and 18:30–19:30, when the week view of this week is shown, then it shows 1.5 h for “Training”.
   - key: x8nn
-    text: Given the calendars “Training” and “Household” each hold an event of 1 h on Tuesday, when the week view of this week is shown, then it shows 1.0 h for “Training” and 1.0 h for “Household”.
+    text: Given the calendars “Training” and “Household” each hold an event of 1 h on Tuesday, when the week view of this week is shown, then it shows 1 h for “Training” and 1 h for “Household”.
   - key: xtm2
     text: Given the calendar “Training” holds only an all-day event in the week, when the week view of this week is shown, then it shows no total for “Training”.
   - key: khbm
     text: Given events exist only in the work calendar, the vacation calendar and a holiday calendar, when the week view of this week is shown, then it shows no calendar hours of an other calendar.
   - key: sj23
-    text: Given the calendar “Training” holds events of 20 h in total in February 2027, when the month view of February 2027 is shown, then it shows 20.0 h for “Training”.
+    text: Given the calendar “Training” holds events of 20 h in total in February 2027, when the month view of February 2027 is shown, then it shows 20 h for “Training”.
   - key: jt55
-    text: Given the calendar “Training” holds events of 250 h in total in 2027, when the year view of 2027 is shown, then it shows 250.0 h for “Training”.
+    text: Given the calendar “Training” holds events of 250 h in total in 2027, when the year view of 2027 is shown, then it shows 250 h for “Training”.
 verification-method: test
 refines:
   - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:dd3bb4e66066cf3d, title: See the hours of other calendars }
