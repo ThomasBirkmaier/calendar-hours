@@ -12,9 +12,11 @@ struct Look {
     init(at days: [ClosedRange<Day>], clock: DayClock, in store: some CalendarStore) {
         access = store.access
         guard access == .granted else { return }
-        let listed = store.calendars
+        let earlier = Set(store.calendars)
         let answers = days.map { store.events(on: $0, clock: clock) }
-        // Asked last as well, so that an access that ends in between never leaves zero hours.
+        // Both are asked again, so that a calendar that goes or an access that ends in between
+        // never leaves zero hours.
+        let listed = store.calendars
         access = store.access
         guard access == .granted else {
             isOfOneState = false
@@ -22,7 +24,7 @@ struct Look {
         }
         let identifiers = Set(listed.map(\.id))
         let unlisted = Set(answers.flatMap(\.calendars)).filter { !identifiers.contains($0.id) }
-        isOfOneState = unlisted.isEmpty
+        isOfOneState = unlisted.isEmpty && Set(listed) == earlier
         calendars = listed + unlisted.sorted { $0.id.rawValue < $1.id.rawValue }
         // An event is in the answer for each range that it touches, and belongs to the first one.
         events = answers.enumerated()
