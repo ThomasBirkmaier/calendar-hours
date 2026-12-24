@@ -9,13 +9,18 @@ source "${TOOLS_DIR}/packages/list.sh"
 
 ZONES=(Europe/Berlin America/Los_Angeles Pacific/Auckland)
 
+# Tests that run at the same time would lose counts, and a line that ran could look like one that no
+# test runs. A build does not notice that this option is new, so it has a folder of its own.
+COUNT_ALL=(-Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all)
+
 # The compiler turns its own warnings into errors; those of SwiftPM stand at the start of a line.
 # Without the last option, SwiftPM would write a missing or outdated Package.resolved itself.
 build() {
   local log="$1/.build/gate.log"
   mkdir -p "$1/.build"
-  if ! swift build --package-path "$1" --build-tests --enable-code-coverage \
-    --force-resolved-versions >"${log}" 2>&1 || grep -q '^warning: ' "${log}"; then
+  if ! swift build --package-path "$1" --scratch-path "$1/.build/gate" --build-tests \
+    --enable-code-coverage "${COUNT_ALL[@]}" --force-resolved-versions >"${log}" 2>&1 ||
+    grep -q '^warning: ' "${log}"; then
     grep -E -A 1 '(error|warning): ' "${log}" >&2 || cat "${log}" >&2
     fail "$1 does not build without a warning"
   fi
@@ -26,7 +31,8 @@ build() {
 run_tests() {
   local log="$1/.build/tests.log"
   if ! TZ="$2" swift test --skip-build --quiet --disable-xctest --package-path "$1" \
-    --enable-code-coverage --xunit-output "$1/.build/tests.xml" >"${log}" 2>&1 ||
+    --scratch-path "$1/.build/gate" --enable-code-coverage \
+    --xunit-output "$1/.build/tests.xml" >"${log}" 2>&1 ||
     grep -qE ' recorded an? ' "${log}"; then
     cat "${log}" >&2
     fail "the tests of $1 fail or record an issue"
@@ -64,7 +70,7 @@ check_references() {
 check_package() {
   local zone report
   build "$1"
-  report="$(swift test --package-path "$1" --show-codecov-path)"
+  report="$(swift test --package-path "$1" --scratch-path "$1/.build/gate" --show-codecov-path)"
   for zone in "${ZONES[@]}"; do
     printf '  tests in %s\n' "${zone}"
     rm -f "$1/.build/tests.xml" "${report}"
