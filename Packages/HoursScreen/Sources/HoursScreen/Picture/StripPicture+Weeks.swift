@@ -23,15 +23,12 @@ extension StripPicture {
 
     /// Returns a fine line over the whole width of the strip.
     func hairline(at level: Double, on scale: StripScale) -> Mark {
-        Mark(
-            form: .line(
-                Spot(left: scale.frame.left, top: level),
-                Spot(left: scale.frame.right, top: level),
-                width: Design.Line.hair,
-            ),
-            tone: .line,
-            opacity: 1,
+        let line = Mark.Line(
+            start: Spot(left: scale.frame.left, top: level),
+            end: Spot(left: scale.frame.right, top: level),
+            width: Design.Line.hair,
         )
+        return Mark(form: .line(line), tone: .line, opacity: 1)
     }
 
     /// Returns the dates and the names of the months beside the glass.

@@ -26,11 +26,8 @@ struct ColumnPicture {
     /// Returns a block in the form of days on site or at home, in a tone that is more or less full.
     func block(_ box: Box, _ corners: Corners, isOnSite: Bool, near: Double) -> Mark {
         let outline = scale.grown(Design.Column.outline, over: Design.Column.outlineGrows)
-        return Mark(
-            form: .block(box, corners, outline: isOnSite ? nil : outline),
-            tone: isOnSite ? .siteAway : .homeAway,
-            opacity: 1,
-        )
-        .turned(to: isOnSite ? .site : .home, near)
+        let block = Mark.Block(box: box, corners: corners, outline: isOnSite ? nil : outline)
+        return Mark(form: .block(block), tone: isOnSite ? .siteAway : .homeAway, opacity: 1)
+            .turned(to: isOnSite ? .site : .home, near)
     }
 }

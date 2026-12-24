@@ -20,7 +20,7 @@ struct FramePicture {
             height: scale.frame.height + Frame.foot.mixed(with: Frame.footInWeek, pose.oneWeek),
         )
         return Mark(
-            form: .frame(box, radius: Frame.radius, width: Design.Line.hair),
+            form: .frame(Mark.Frame(box: box, radius: Frame.radius, width: Design.Line.hair)),
             tone: .edge,
             opacity: 1 - pose.oneWeek.part(of: Frame.goes),
         )
@@ -48,7 +48,7 @@ struct FramePicture {
             height: scale.frame.height - Design.Fade.top - Design.Fade.foot,
         )
         return Mark(
-            form: .fade(box, full: edge + full, empty: edge + empty),
+            form: .fade(Mark.Fade(box: box, full: edge + full, empty: edge + empty)),
             tone: .open,
             opacity: 1,
         )

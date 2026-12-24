@@ -43,6 +43,7 @@ struct TargetPicture {
     }
 
     private func mark(from start: Spot, to end: Spot, width: Double, _ tone: Tone) -> Mark {
-        Mark(form: .line(start, end, width: width), tone: tone, opacity: opacity)
+        let line = Mark.Line(start: start, end: end, width: width)
+        return Mark(form: .line(line), tone: tone, opacity: opacity)
     }
 }

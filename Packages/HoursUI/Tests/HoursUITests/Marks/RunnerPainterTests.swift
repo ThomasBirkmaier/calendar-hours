@@ -9,9 +9,10 @@ struct RunnerPainterTests {
     private static let box = Box(left: 20, top: 10, width: 60, height: 80)
     /// A line across the whole drawing.
     private static let line = Mark.Form.line(
-        Spot(left: 0, top: 50),
-        Spot(left: 100, top: 50),
-        width: 10,
+        Mark.Line(start: Spot(left: 0, top: 50), end: Spot(left: 100, top: 50), width: 10)
+    )
+    private static let sheet = Mark.Form.block(
+        Mark.Block(box: box, corners: Corners(upper: 0, lower: 0), outline: nil)
     )
 
     private func drawing(_ marks: [Mark], labels: [Mark] = [], cursor: [Mark] = []) -> Drawing {
@@ -25,7 +26,7 @@ struct RunnerPainterTests {
             cursor: cursor,
         )
         return Drawing(
-            [Mark(.block(Self.box, Corners(upper: 0, lower: 0), outline: nil), .pane)],
+            [Mark(Self.sheet, .pane)],
             runner,
         )
     }
@@ -35,14 +36,13 @@ struct RunnerPainterTests {
         let drawing = drawing([Mark(Self.line, .ink)])
         #expect(drawing.isPainted(21, 50) && drawing.isPainted(78, 50))
         #expect(!drawing.isPainted(18, 50) && !drawing.isPainted(81, 50))
-        let full = Mark(.block(Self.box, Corners(upper: 0, lower: 0), outline: nil), .ink)
-        #expect(!self.drawing([full]).isPainted(22, 12))
+        #expect(!self.drawing([Mark(Self.sheet, .ink)]).isPainted(22, 12))
     }
 
     @Test
     func `what the weeks leave open shows the sheet`() {
-        let hole = Mark(.dot(Spot(left: 50, top: 50), radius: 4, outline: nil), .open)
-        #expect(!drawing([Mark(Self.line, .ink), hole]).isPainted(50, 50))
+        let hole = Mark.Dot(middle: Spot(left: 50, top: 50), radius: 4, outline: nil)
+        #expect(!drawing([Mark(Self.line, .ink), Mark(.dot(hole), .open)]).isPainted(50, 50))
     }
 
     @Test

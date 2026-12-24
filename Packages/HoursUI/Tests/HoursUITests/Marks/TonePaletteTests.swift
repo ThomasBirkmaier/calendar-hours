@@ -32,7 +32,9 @@ struct TonePaletteTests {
     @Test
     func `a mark on its way to another tone has a colour between both`() {
         let palette = TonePalette(.light)
-        let dot = Mark.Form.dot(Spot(left: 0, top: 0), radius: 1, outline: nil)
+        let dot = Mark.Form.dot(
+            Mark.Dot(middle: Spot(left: 0, top: 0), radius: 1, outline: nil)
+        )
         let color = palette.color(of: Mark(dot, .site).turned(to: .soft, 0.5))
         let red = Double(color.resolve(in: EnvironmentValues()).red) * 255
         #expect(abs(red - Double(0x2B + 0x62) / 2) < 1)

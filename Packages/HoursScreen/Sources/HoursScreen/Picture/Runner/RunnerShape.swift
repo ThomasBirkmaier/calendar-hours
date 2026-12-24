@@ -12,7 +12,8 @@ struct RunnerShape {
     /// The sheet below the glass, which covers the strip.
     var sheet: Mark {
         let corners = Corners(upper: radius, lower: radius)
-        return Mark(form: .block(box, corners, outline: nil), tone: .pane, opacity: 1)
+        let block = Mark.Block(box: box, corners: corners, outline: nil)
+        return Mark(form: .block(block), tone: .pane, opacity: 1)
     }
 
     /// The part in which text is seen.

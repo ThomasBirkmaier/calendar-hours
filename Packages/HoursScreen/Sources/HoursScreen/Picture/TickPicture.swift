@@ -73,14 +73,11 @@ struct TickPicture {
         width: Double = Design.Line.hair,
         tone: Tone = .edge,
     ) -> Mark {
-        Mark(
-            form: .line(
-                Spot(left: place, top: scale.base),
-                Spot(left: place, top: scale.base + length),
-                width: width,
-            ),
-            tone: tone,
-            opacity: 1,
+        let line = Mark.Line(
+            start: Spot(left: place, top: scale.base),
+            end: Spot(left: place, top: scale.base + length),
+            width: width,
         )
+        return Mark(form: .line(line), tone: tone, opacity: 1)
     }
 }

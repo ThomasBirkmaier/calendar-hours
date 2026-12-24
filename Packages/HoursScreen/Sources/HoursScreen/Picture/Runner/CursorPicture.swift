@@ -58,31 +58,28 @@ struct CursorPicture {
     }
 
     /// The triangle that points down from the upper edge of the strip.
-    private var head: Outline {
+    private var head: Mark.Outline {
         let (width, height) = Design.Cursor.head
         let corners = [
             Spot(left: scale.cursor - width.half, top: top),
             Spot(left: scale.cursor + width.half, top: top),
             Spot(left: scale.cursor, top: top + height),
         ]
-        return Outline(points: corners, isClosed: true, width: nil)
+        return Mark.Outline(points: corners, isClosed: true, width: nil)
     }
 
     private func line(from top: Double, to end: Double, width: Double, _ tone: Tone) -> Mark {
-        let form = Mark.Form.line(
-            Spot(left: scale.cursor, top: top),
-            Spot(left: scale.cursor, top: end),
+        let line = Mark.Line(
+            start: Spot(left: scale.cursor, top: top),
+            end: Spot(left: scale.cursor, top: end),
             width: width,
         )
-        return Mark(form: form, tone: tone, opacity: 1)
+        return Mark(form: .line(line), tone: tone, opacity: 1)
     }
 
     private func dot(radius: Double, outline: Double?, _ tone: Tone) -> Mark {
         let middle = Spot(left: scale.cursor, top: goal.level)
-        return Mark(
-            form: .dot(middle, radius: radius, outline: outline),
-            tone: tone,
-            opacity: ring,
-        )
+        let dot = Mark.Dot(middle: middle, radius: radius, outline: outline)
+        return Mark(form: .dot(dot), tone: tone, opacity: ring)
     }
 }

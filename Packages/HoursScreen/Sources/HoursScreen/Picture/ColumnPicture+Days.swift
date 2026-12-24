@@ -80,17 +80,14 @@ extension ColumnPicture {
         guard let kind = entry.kind, !entry.isWorked else { return nil }
         let isOff = kind == .off
         let radius = scale.grown(Design.Column.dot, over: Design.Column.outlineGrows)
-        return Mark(
-            form: .dot(
-                Spot(left: middle, top: scale.level(of: entry.weekday)),
-                radius: isOff ? radius : Design.Column.smallDot,
-                outline: nil,
-            ),
-            tone: .siteAway,
-            opacity: share,
+        let dot = Mark.Dot(
+            middle: Spot(left: middle, top: scale.level(of: entry.weekday)),
+            radius: isOff ? radius : Design.Column.smallDot,
+            outline: nil,
         )
         // An empty day stands back, wherever it is.
-        .turned(to: .soft, isOff ? nearness.day(entry.weekday, in: number) : 0)
+        return Mark(form: .dot(dot), tone: .siteAway, opacity: share)
+            .turned(to: .soft, isOff ? nearness.day(entry.weekday, in: number) : 0)
     }
 }
 

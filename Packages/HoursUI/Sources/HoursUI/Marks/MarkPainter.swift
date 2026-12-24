@@ -21,11 +21,11 @@ struct MarkPainter {
 
     private func paint(_ form: Mark.Form, with color: Color, in context: GraphicsContext) {
         switch form {
-        case .block: BlockPainter(form)?.paint(color, in: context)
-        case .line: LinePainter(form)?.paint(color, in: context)
-        case .dot: DotPainter(form)?.paint(color, in: context)
-        case .frame: FramePainter(form)?.paint(color, in: context)
-        case .fade: FadePainter(form)?.paint(color, in: context)
+        case .block(let block): BlockPainter(block: block).paint(color, in: context)
+        case .line(let line): LinePainter(line: line).paint(color, in: context)
+        case .dot(let dot): DotPainter(dot: dot).paint(color, in: context)
+        case .frame(let frame): FramePainter(frame: frame).paint(color, in: context)
+        case .fade(let fade): FadePainter(fade: fade).paint(color, in: context)
         case .outline(let outline): OutlinePainter(outline: outline).paint(color, in: context)
         case .label(let label): LabelPainter(label: label).paint(color, in: context)
         }

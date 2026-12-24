@@ -4,7 +4,7 @@ import SwiftUI
 /// Draws a form of straight pieces, filled or as a line.
 struct OutlinePainter {
     /// The pieces.
-    let outline: Outline
+    let outline: Mark.Outline
 
     /// Draws the form.
     func paint(_ color: Color, in context: GraphicsContext) {
