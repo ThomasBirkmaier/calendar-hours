@@ -117,15 +117,28 @@ momentum, trackpad and wheel of the platform; nothing in it can be seen.
 - The view reports a finger that ends the momentum before the rest, and the rest only when no finger
   is on the strip any more. Otherwise a finger that has only stopped the strip leaves as a tap.
 - `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.
+- The scroll view is sent to its middle when it appears. On a Mac, a place that it gets with its
+  creation is lost in up to one start out of five, because the content has no width yet. A step of
+  more than 100 000 points is this way to the middle and moves no weeks.
+- A new value of `Session` can make SwiftUI update its views at once, and their actions change the
+  session again. So each change waits for the end of the one before.
 
 **Touches come from an own recogniser of UIKit or AppKit that lies on top**, because `DragGesture`
 reports a resting finger only after about 770 ms, the recogniser after 18 to 26 ms. The scroll view
 never reports its phase `tracking`, and `interacting` only about 30 ms after a movement has begun.
 Buttons of the system's bottom bar take 24 ms and need no detour. (iPhone 16 Pro Max, iOS 27.3)
 
-Above the strip, the recogniser gives a `Drag`: down opens the week, across goes on by one period. A
+Three recognisers share the screen, and none ends another one. That of the strip gives a `Touch`: the
+first finger lands, the last one leaves. `StripScroll` joins it with the scroll view: the strip rests
+when no finger holds it and the scroll view stands still. After a quick flick the scroll view reports
+only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a trackpad
+or a wheel takes hold of the strip when the scroll view begins to move.
+
+Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
+direction is that of the speed at the beginning, because the way is still zero there. A
 pinch changes the zoom and frames the nearest period. Two touches never hold the same number: the
-last one takes it over from where it is seen.
+last one takes it over from where it is seen. When the app leaves the front, no finger holds anything
+any more, because the system tells the end of a pinch only once the fingers are lifted.
 
 The days of a week come loose from the last to the first and spread only when they are clear of each
 other. A home day that would have to pass a day on site on its way into the grid fades over instead.
@@ -154,7 +167,9 @@ other. A home day that would have to pass a day on site on its way into the grid
 | actor `EventKitSource` | the event store and its queries | the first query after a restart takes seconds |
 | `@concurrent` function | the evaluation | it takes longer than a frame |
 
-`Session` owns the screen, the model and the settings. What runs for long hangs on `.task` of the root
+`Session` owns the screen, the model and the settings. Every touch, step and reading changes the
+screen in its `change`, which notes the moment, tells `StripLanding` and the model, and lets the frames
+run until everything rests. What runs for long hangs on `.task` of the root
 view and ends with it. After an `await`, a cancelled task changes nothing.
 
 ## Widgets

@@ -6,10 +6,15 @@ public import HoursCore
 public final class InventedStorage: SharedStorage {
     private var values: [String: Any] = [:]
 
+    /// Creates an empty place.
+    public init() {
+        // Everything is set later.
+    }
+
     /// Creates the place with settings, so that nothing has to be set first.
     ///
     /// - Throws: `EncodingError` when the settings cannot be written.
-    public init(_ settings: SettingsDocument = SettingsDocument()) throws {
+    public init(_ settings: SettingsDocument) throws {
         try keep(settings)
     }
 

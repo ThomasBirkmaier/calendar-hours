@@ -1,0 +1,105 @@
+import Foundation
+import HoursCore
+import HoursDevice
+import HoursScreen
+import Observation
+
+@testable import HoursUI
+
+/// A session with invented calendars on the screen of a large iPhone, whose clock a test turns.
+@MainActor
+final class TestSession {
+    let clock: TestClock
+    let session: Session
+
+    private let center = NotificationCenter()
+    private var following: Task<Void, Never>?
+    private var surprise: ((Session) -> Void)?
+
+    /// The week under the cursor, a whole number when one rests there.
+    var week: Double { session.screen.pose(at: clock.now).week }
+    /// The first and the last day of the week that the screen names.
+    var days: ClosedRange<Day> { session.screen.period(.week, at: clock.now).days }
+
+    /// Creates a session at rest that reads nothing yet.
+    init(on today: Day = .wednesday, access: CalendarAccess = .granted) throws {
+        let watch = TestClock(today, hour: 9)
+        let settings = SettingsStore(
+            device: try InventedStorage(InventedSource.settings(today: today)),
+            account: InventedStorage(),
+        )
+        let model = HoursModel(
+            source: InventedSource(today: today, access: access),
+            settings: settings,
+            period: Period(.week, containing: today),
+            now: { watch.now },
+            timeZone: { watch.zone },
+            center: center,
+            pause: .zero,
+        )
+        clock = watch
+        session = Session(
+            model: model,
+            settings: settings,
+            locale: Locale(identifier: "en_GB"),
+            now: { watch.now },
+            meter: nil,
+        )
+        adapt(reducesMotion: false)
+        session.comes(toFront: true)
+    }
+
+    /// Tells the session how large the screen is.
+    func adapt(reducesMotion: Bool) {
+        let room = Room(size: Size(width: 440, height: 860))
+        session.adapt(to: room, reducesMotion: reducesMotion)
+    }
+
+    /// Lets the session read the calendars and waits for the first figures.
+    func follow() async {
+        await follow { $0.hasColumns }
+    }
+
+    /// Lets the session read the calendars and waits until it fulfils a condition.
+    func follow(until condition: @escaping @MainActor @Sendable (Session) -> Bool) async {
+        following = Task { [session] in await session.follow() }
+        await until(condition)
+    }
+
+    /// Says that a new day has begun, as the system does.
+    func reportNewDay() {
+        center.post(name: .NSCalendarDayChanged, object: nil)
+    }
+
+    /// Waits until the session fulfils a condition.
+    func until(_ condition: @escaping @MainActor @Sendable (Session) -> Bool) async {
+        for await isFulfilled in Observations({ [session] in condition(session) })
+        where isFulfilled {
+            return
+        }
+    }
+
+    /// Does something once, right before a value of the session changes.
+    func beforeChange(of value: (Session) -> some Any, act: @escaping (Session) -> Void) {
+        surprise = act
+        withObservationTracking {
+            _ = value(session)
+        } onChange: {
+            MainActor.assumeIsolated {
+                // The action changes the value itself, which comes here again.
+                let action = self.surprise
+                self.surprise = nil
+                action?(self.session)
+            }
+        }
+    }
+
+    /// Turns the clock on until everything has come to rest.
+    func rest() {
+        clock.go(on: 9)
+    }
+
+    deinit {
+        following?.cancel()
+    }
+}

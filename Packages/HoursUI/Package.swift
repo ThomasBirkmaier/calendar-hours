@@ -13,10 +13,14 @@ let package = Package(
     dependencies: [
         .package(path: "../HoursCore"),
         .package(path: "../HoursDevice"),
+        .package(path: "../HoursScreen"),
     ],
     targets: [
-        .target(name: "HoursUI", dependencies: ["HoursCore", "HoursDevice"]),
-        .testTarget(name: "HoursUITests", dependencies: ["HoursCore", "HoursUI"]),
+        .target(name: "HoursUI", dependencies: ["HoursCore", "HoursDevice", "HoursScreen"]),
+        .testTarget(
+            name: "HoursUITests",
+            dependencies: ["HoursCore", "HoursDevice", "HoursScreen", "HoursUI"],
+        ),
     ],
 )
 
