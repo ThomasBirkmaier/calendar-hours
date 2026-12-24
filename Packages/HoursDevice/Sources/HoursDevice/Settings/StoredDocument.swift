@@ -38,7 +38,7 @@ extension KeyValueStorage {
     func keep(_ settings: SettingsDocument) throws {
         let data = try settings.stored()
         if case .unreadable(let value) = storedDocument {
-            Logger(subsystem: "HoursDevice", category: "settings")
+            Logger.settings
                 .error("The stored settings are not readable. They are kept under a second name.")
             set(value, forKey: Self.unreadableName)
         }
