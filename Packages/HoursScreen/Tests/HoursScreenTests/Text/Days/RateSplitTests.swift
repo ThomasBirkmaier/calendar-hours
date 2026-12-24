@@ -11,8 +11,7 @@ struct RateSplitTests {
 
     /// Returns the split of this week by what is known.
     private func split(_ facts: Facts) -> RateSplit {
-        let name = PeriodName(week, today: scenario.today, format: Formats.british.dates)
-        return RateSplit(of: week, name, facts, .british)
+        RateSplit(of: facts.name(of: week, .british), facts, .british)
     }
 
     @Test

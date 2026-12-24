@@ -7,11 +7,8 @@ extension CalendarEvidence {
     func words(for role: CalendarRole, _ formats: Formats) -> SpokenText? {
         typealias Words = Wording.Calendars
         guard role == .work else {
-            return switch fullDays {
-            case 0: nil
-            case 1: SpokenText(Words.oneFullDay)
-            default: SpokenText(Words.fullDays(formats.dates.number(fullDays)))
-            }
+            return fullDays == 0
+                ? nil : SpokenText(formats.count(fullDays, Words.fullDays))
         }
         guard hours > .zero else { return nil }
         let number = formats.hours.hours(hours)

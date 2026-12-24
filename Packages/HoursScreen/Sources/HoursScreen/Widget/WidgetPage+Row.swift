@@ -18,9 +18,9 @@ extension WidgetPage {
 
         /// Creates the row of a period.
         init(of period: Period, in form: Form, _ facts: Facts, _ formats: Formats) {
-            name = PeriodName(period, today: facts.moment.today, format: formats.dates)
-            hours = HoursFigure(of: period, name, facts, formats)
-            rate = form.showsRate ? RateFigure(of: period, name, facts, formats) : nil
+            name = facts.name(of: period, formats)
+            hours = HoursFigure(of: name, facts, formats, saying: nil)
+            rate = form.showsRate ? RateFigure(of: name, facts, formats, saying: nil) : nil
         }
     }
 }

@@ -16,7 +16,7 @@ extension Wording {
         static let noCalendar = "no calendar"
         static let nothing = "nothing"
         static let noDays = "no days"
-        static let oneDay = "1 day"
+        static let days = Counted(one: "day", many: "days")
         /// Stands as long as nobody knows how many days they are.
         static let someDays = "days"
         static let noTarget = "No weekly target"
@@ -30,7 +30,6 @@ extension Wording {
         static func both(_ one: String, _ other: String) -> String { "\(one) and \(other)" }
         static func either(_ one: String, _ other: String) -> String { "\(one) or \(other)" }
         static func more(_ number: String) -> String { "\(number) more" }
-        static func days(_ number: String) -> String { "\(number) days" }
         static func since(_ month: String) -> String { "\(aWeek) since \(month)" }
         static func from(_ month: String) -> String { "\(aWeek) from \(month)" }
 

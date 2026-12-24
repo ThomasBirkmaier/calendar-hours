@@ -34,14 +34,14 @@ public struct WeekPage: Hashable, Sendable {
     init(of day: Day, _ facts: Facts, _ formats: Formats) {
         let week = Period(.week, containing: day)
         let summary = facts.summary(of: week)
-        name = PeriodName(week, today: facts.moment.today, format: formats.dates)
-        hours = HoursFigure(of: week, name, facts, formats)
+        name = facts.name(of: week, formats)
+        hours = HoursFigure(of: name, facts, formats, saying: nil)
         isEmpty = summary.content?.actual == .zero
         difference = summary.flatMap { [name] summary in
             Slot(Self.difference(summary, name, formats), withheldBy: facts.cause)
         }
-        rate = RateFigure(of: week, name, facts, formats)
-        split = RateSplit(of: week, name, facts, formats)
+        rate = RateFigure(of: name, facts, formats, saying: nil)
+        split = RateSplit(of: name, facts, formats)
         rateTitle = if case .withheld = rate.percent { nil } else { Wording.Rate.title }
         note = Note(week, facts)
     }

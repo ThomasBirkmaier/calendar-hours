@@ -6,10 +6,9 @@ extension Wording {
         static let noCalendars = "This device has no calendars."
         static let missing = "missing"
         static let suggested = "suggested"
-        static let oneFullDay = "1 full day this year"
+        static let fullDays = Counted(one: "full day this year", many: "full days this year")
 
         static func hoursAWeek(_ hours: String) -> String { "\(hours) a week" }
-        static func fullDays(_ number: String) -> String { "\(number) full days this year" }
         /// Tells that a calendar has another role, which it would lose.
         static func used(for role: CalendarRole) -> String {
             switch role {

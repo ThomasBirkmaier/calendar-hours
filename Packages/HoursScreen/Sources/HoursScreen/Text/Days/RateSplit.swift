@@ -11,9 +11,9 @@ public struct RateSplit: Hashable, Sendable {
     /// The sentence that VoiceOver speaks.
     public let spoken: String
 
-    /// Creates the split of a period with a name.
-    init(of period: Period, _ name: PeriodName, _ facts: Facts, _ formats: Formats) {
-        let kinds = facts.certainRecords(of: period.days).map { $0.compactMap(\.attendance) }
+    /// Creates the split of the rate of a period with a name.
+    init(of name: PeriodName, _ facts: Facts, _ formats: Formats) {
+        let kinds = facts.certainRecords(of: name.period.days).map { $0.compactMap(\.attendance) }
         text = kinds.map { Self.text($0, onSite: DayRecord.Attendance.onSite.name, formats) }
         shortText = kinds.map { Self.text($0, onSite: Wording.Days.shortOnSite, formats) }
         let statement = text.spoken(\.self, nothing: nil)

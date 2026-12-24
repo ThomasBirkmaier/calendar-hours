@@ -4,6 +4,8 @@ import HoursCore
 public struct PeriodName: Hashable, Sendable {
     private static let daysInWeek = Weekday.allCases.count
 
+    /// The period that has the name.
+    let period: Period
     /// The name, such as “This week”, “Week 43”, “October” or “2026”.
     public let title: String
     /// The first and the last day of a week, such as “19 – 25 Oct”, or nil for a longer period,
@@ -17,6 +19,7 @@ public struct PeriodName: Hashable, Sendable {
     /// A month has no year in its name and a week none in its dates, because the year itself
     /// always stands beside them.
     init(_ period: Period, today: Day, format: DateFormat) {
+        self.period = period
         let first = period.days.lowerBound
         switch period.unit {
         case .week:

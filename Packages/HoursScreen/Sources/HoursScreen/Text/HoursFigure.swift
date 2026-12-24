@@ -9,7 +9,7 @@ public struct HoursFigure: Hashable, Sendable {
     /// The target hours, such as “36”.
     public let target: Slot<String>
     /// The sentence that VoiceOver speaks.
-    public private(set) var spoken: String
+    public let spoken: String
     /// What a tap does.
     public let step: Step
 
@@ -20,23 +20,23 @@ public struct HoursFigure: Hashable, Sendable {
         return target.content.map(Wording.Hours.behindActual) ?? Wording.Hours.unit
     }
 
-    /// Creates the hours of a period with a name.
-    init(of period: Period, _ name: PeriodName, _ facts: Facts, _ formats: Formats) {
-        let report = facts.summary(of: period).map(formats.report)
+    /// Creates the hours of a period.
+    ///
+    /// - Parameters:
+    ///   - name: The name of the period.
+    ///   - facts: What is known.
+    ///   - formats: How the device writes numbers.
+    ///   - statement: What VoiceOver says behind the hours, or nil.
+    init(of name: PeriodName, _ facts: Facts, _ formats: Formats, saying statement: String?) {
+        let report = facts.summary(of: name.period).map(formats.report)
         actual = report.flatMap { Slot($0.actual, withheldBy: facts.cause?.ofActualHours) }
         target = report.flatMap { Slot($0.target, withheldBy: facts.cause) }
         let statements = [
             actual.spoken({ Wording.Hours.spokenActual(formats.spoken(hours: $0)) }, nothing: nil),
             target.content.map { Wording.Hours.spokenTarget(formats.spoken(hours: $0)) },
+            statement,
         ]
         spoken = Wording.sentence(name.spoken, statements)
-        step = .tap(.hours(period.unit))
-    }
-
-    /// Returns the figure whose sentence goes on with a statement, if there is one.
-    func saying(_ statement: String?) -> Self {
-        var figure = self
-        figure.spoken = Wording.joined([spoken, statement])
-        return figure
+        step = .tap(.hours(name.period.unit))
     }
 }

@@ -23,7 +23,7 @@ public struct PeriodPart: Hashable, Sendable {
         _ formats: Formats,
     ) {
         let today = facts.moment.today
-        name = PeriodName(part, today: today, format: formats.dates)
+        name = facts.name(of: part, formats)
         value = figure.value
         isSelected = part.days.contains(day)
         isCurrent = part.days.contains(today)

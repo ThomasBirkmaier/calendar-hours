@@ -26,6 +26,11 @@ public struct Formats: Sendable {
     /// Returns hours that are shown as a text as VoiceOver speaks them, such as “37.5 hours” or
     /// “1 hour”.
     func spoken(hours text: String) -> String {
-        text == one ? Wording.Hours.spokenOne(text) : Wording.Hours.spokenMany(text)
+        Wording.Hours.counted.text(text, isOne: text == one)
+    }
+
+    /// Returns a number with its words, such as “1 more day” or “3 more days”.
+    func count(_ count: Int, _ words: Wording.Counted) -> String {
+        words.text(dates.number(count), isOne: count == 1)
     }
 }

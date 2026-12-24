@@ -37,8 +37,8 @@ extension Scenario {
     /// Returns the target hours that a month shows.
     func targetHours(of month: Month) -> Slot<String> {
         let period = Period(.month, containing: month.first)
-        let name = PeriodName(period, today: today, format: Formats.british.dates)
-        return HoursFigure(of: period, name, facts, .british).target
+        let name = facts.name(of: period, .british)
+        return HoursFigure(of: name, facts, .british, saying: nil).target
     }
 
     /// Does what a tap does.

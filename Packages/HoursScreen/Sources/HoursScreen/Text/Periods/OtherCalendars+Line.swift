@@ -29,12 +29,9 @@ extension OtherCalendars {
 
         /// Returns the number of calendars that a line leaves out.
         private static func rest(_ count: Int, _ unit: Period.Unit, _ formats: Formats) -> TapText {
-            let number = formats.dates.number(count)
-            return TapText(
-                text: Wording.OtherCalendars.more(number),
-                spoken: count == 1
-                    ? Wording.OtherCalendars.spokenOneMore(number)
-                    : Wording.OtherCalendars.spokenMore(number),
+            TapText(
+                text: Wording.OtherCalendars.more(formats.dates.number(count)),
+                spoken: formats.count(count, Wording.OtherCalendars.spokenMore),
                 tap: .step(.tap(.others(unit))),
             )
         }

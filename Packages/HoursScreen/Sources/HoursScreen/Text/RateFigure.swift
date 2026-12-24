@@ -7,31 +7,30 @@ public struct RateFigure: Hashable, Sendable {
     /// How far the line of the rate is filled, from 0 to 1.
     public let part: Double
     /// The sentence that VoiceOver speaks.
-    public private(set) var spoken: String
+    public let spoken: String
     /// What a tap does.
     public let step: Step
 
-    /// Creates the attendance rate of a period with a name.
-    init(of period: Period, _ name: PeriodName, _ facts: Facts, _ formats: Formats) {
-        let summary = facts.summary(of: period)
+    /// Creates the attendance rate of a period.
+    ///
+    /// - Parameters:
+    ///   - name: The name of the period.
+    ///   - facts: What is known.
+    ///   - formats: How the device writes numbers.
+    ///   - statement: What VoiceOver says behind the rate, or nil.
+    init(of name: PeriodName, _ facts: Facts, _ formats: Formats, saying statement: String?) {
+        let summary = facts.summary(of: name.period)
         let number = summary.map(formats.report)
             .flatMap { Slot($0.attendance, withheldBy: facts.cause) }
         percent = number.map(Wording.Rate.percent)
         part = summary.content?.attendance.map(Self.part) ?? 0
-        let statement = number.spoken(Wording.Rate.spoken, nothing: Wording.Rate.spokenNothing)
-        spoken = Wording.sentence(name.spoken, [statement])
-        step = .tap(.attendance(period.unit))
+        let rate = number.spoken(Wording.Rate.spoken, nothing: Wording.Rate.spokenNothing)
+        spoken = Wording.sentence(name.spoken, [rate, statement])
+        step = .tap(.attendance(name.period.unit))
     }
 
     /// Returns a rate as a part of 1.
     private static func part(_ rate: AttendanceRate) -> Double {
         Double(rate.attendanceDays) / Double(rate.recordedDays)
-    }
-
-    /// Returns the figure whose sentence goes on with a statement, if there is one.
-    func saying(_ statement: String?) -> Self {
-        var figure = self
-        figure.spoken = Wording.joined([spoken, statement])
-        return figure
     }
 }

@@ -32,8 +32,7 @@ extension SettingsSentence {
             switch titles.map(TitleEvidence.daysOff) {
             case nil: Words.someDays
             case 0: Words.noDays
-            case 1: Words.oneDay
-            case let count?: Words.days(formats.dates.number(count))
+            case let count?: formats.count(count, Words.days)
             }
         let spoken = Words.spokenDaysOff(days, calendars.text)
         let word = Word(days, .titles(.holidays), spoken: spoken)

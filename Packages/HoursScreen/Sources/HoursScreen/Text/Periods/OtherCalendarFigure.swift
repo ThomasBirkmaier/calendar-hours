@@ -14,8 +14,7 @@ public struct OtherCalendarFigure: Hashable, Sendable {
     /// Creates the hours of a calendar in a period with a name.
     init(
         _ calendar: DeviceCalendar,
-        in period: Period,
-        _ periodName: PeriodName,
+        in periodName: PeriodName,
         _ report: Slot<ReportText>,
         _ formats: Formats,
     ) {
@@ -29,6 +28,6 @@ public struct OtherCalendarFigure: Hashable, Sendable {
             Wording.joined([name, periodName.spoken]),
             [statement],
         )
-        step = .tap(.other(calendar.id, period.unit))
+        step = .tap(.other(calendar.id, periodName.period.unit))
     }
 }

@@ -26,16 +26,14 @@ public struct PeriodRow: Hashable, Sendable {
 
     /// Creates the row of a month or a year.
     init(of period: Period, _ facts: Facts, _ formats: Formats) {
-        name = PeriodName(period, today: facts.moment.today, format: formats.dates)
+        name = facts.name(of: period, formats)
         line = HoursLine(of: period, facts)
         upToToday = UpToToday(in: period, facts, formats)
-        hours = HoursFigure(of: period, name, facts, formats).saying(upToToday?.statement)
-        let isMonth = period.unit == .month
-        goal = isMonth ? Self.goal(facts) : nil
-        remaining =
-            isMonth ? RemainingDays(in: period.days.lowerBound.month, name, facts, formats) : nil
-        split = RateSplit(of: period, name, facts, formats)
-        rate = RateFigure(of: period, name, facts, formats).saying(remaining?.statement)
+        hours = HoursFigure(of: name, facts, formats, saying: upToToday?.statement)
+        goal = period.unit == .month ? Self.goal(facts) : nil
+        remaining = RemainingDays(in: name, facts, formats)
+        split = RateSplit(of: name, facts, formats)
+        rate = RateFigure(of: name, facts, formats, saying: remaining?.statement)
     }
 
     /// Returns the goal as a part of 1, or nil without one or while a cause withholds the rates.
