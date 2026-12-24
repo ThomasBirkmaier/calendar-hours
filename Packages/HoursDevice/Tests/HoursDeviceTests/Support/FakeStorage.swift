@@ -10,6 +10,10 @@ final class FakeStorage: SharedStorage {
     private(set) var synchronizations = 0
     /// Whether the place gives nothing and keeps nothing, like the account of a device without one.
     var isClosed: Bool
+    /// Runs right before a value is kept.
+    var beforeWrite: (() -> Void)?
+    /// Runs right after a value was kept.
+    var afterWrite: (() -> Void)?
 
     private var values: [String: Any] = [:]
     private let (arrivals, arrive) = AsyncStream.makeStream(of: Void.self)
@@ -24,7 +28,9 @@ final class FakeStorage: SharedStorage {
 
     func set(_ value: Any?, forKey name: String) {
         writes += 1
+        beforeWrite?()
         if !isClosed { values[name] = value }
+        afterWrite?()
     }
 
     func synchronize() -> Bool {

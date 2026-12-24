@@ -1,10 +1,11 @@
 import Foundation
 import HoursCore
-import HoursDevice
 import Testing
 
+@testable import HoursDevice
+
 @MainActor
-@Suite("Settings that are not readable")
+@Suite("Settings that are not readable", .timeLimit(.minutes(1)))
 struct UnreadableSettingsTests {
     private static let name = "settings"
     private static let secondName = "settings-unreadable"
@@ -24,10 +25,12 @@ struct UnreadableSettingsTests {
     }
 
     @Test
-    func `a value of another kind is kept under a second name`() throws {
+    func `a value of another kind is kept under a second name`() async throws {
         account.set("text", forKey: Self.name)
         let store = SettingsStore(device: device, account: account)
-        try store.change { try $0.setGoal() }
+        let reports = try await SettingsLog.reports { try store.change { try $0.setGoal() } }
+        #expect(reports.contains("What was not readable is kept under a second name."))
+        #expect(!reports.contains { $0.contains("text") })
         #expect(SettingsDocument(in: account).onSiteGoal?.percent == 60)
         #expect(account.object(forKey: Self.secondName) as? String == "text")
     }
@@ -51,11 +54,24 @@ struct UnreadableSettingsTests {
     }
 
     @Test
-    func `the widget reads without a change to the place`() {
+    func `the widget reads without a change to the places`() {
         device.set(Self.damaged, forKey: Self.name)
         let writes = device.writes
-        #expect(SettingsDocument(in: device) == SettingsDocument())
-        #expect(SettingsDocument(in: FakeStorage()) == SettingsDocument())
+        #expect(SettingsDocument(device: device, account: account) == SettingsDocument())
         #expect(device.writes == writes)
+        #expect(account.writes == 0)
+    }
+
+    @Test
+    func `only unreadable settings are reported, without what they hold`() async throws {
+        let readable = try SettingsDocument().stored()
+        let reports = try await SettingsLog.reports {
+            for value in [nil, readable, "invented text"] as [Any?] {
+                device.set(value, forKey: Self.name)
+                #expect(SettingsDocument(in: device) == SettingsDocument())
+            }
+        }
+        #expect(!reports.contains { $0.contains("text") })
+        #expect(reports.count { $0 == "The stored settings are not readable." } == 1)
     }
 }

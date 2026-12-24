@@ -1,6 +1,5 @@
 import EventKit
 public import HoursCore
-import Synchronization
 
 /// The calendars of this device.
 ///
@@ -10,17 +9,11 @@ public actor EventKitSource: CalendarSource {
     public static let shared = EventKitSource()
 
     private let store = EKEventStore()
-    /// Whether the system came back from its question without full access.
-    ///
-    /// The system still calls the access write-only then, although it does not ask a second time.
-    private let isRefused = Mutex(false)
+    private let question = AccessQuestion { EKEventStore.authorizationStatus(for: .event) }
 
     /// Whether the app may read the events at the moment.
     nonisolated public var access: CalendarAccess {
-        CalendarAccess(
-            EKEventStore.authorizationStatus(for: .event),
-            isRefused: isRefused.withLock(\.self),
-        )
+        question.access
     }
 
     private init() {
@@ -32,10 +25,7 @@ public actor EventKitSource: CalendarSource {
     /// - Returns: The access after the answer of the user.
     /// - Throws: The error of the system when it could not ask.
     public func requestAccess() async throws -> CalendarAccess {
-        if access == .undecided {
-            let isGranted = try await store.requestFullAccessToEvents()
-            isRefused.withLock { $0 = !isGranted }
-        }
+        try await question.ask { try await store.requestFullAccessToEvents() }
         return access
     }
 

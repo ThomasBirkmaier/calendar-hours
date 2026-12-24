@@ -1,11 +1,19 @@
 import Foundation
 import HoursCore
-import HoursDevice
 import Testing
+
+@testable import HoursDevice
 
 @MainActor
 @Suite("Keep the settings")
 struct SettingsStoreTests {
+    /// When somebody hears of a change that is still being made.
+    enum Moment: CaseIterable {
+        case deviceHasKept
+        case accountIsAboutToKeep
+        case documentChanges
+    }
+
     private let device = FakeStorage()
     private let account = FakeStorage()
 
@@ -49,6 +57,54 @@ struct SettingsStoreTests {
         }
         #expect(store.document == SettingsDocument())
         #expect(device.writes == 0)
+    }
+
+    @Test
+    func `a change that is made inside another one survives`() throws {
+        try store.change { settings in
+            try settings.setTarget(.seconds(115_200), from: .april2027, at: .now)
+            try store.change { try $0.setGoal() }
+        }
+        for settings in [
+            store.document,
+            SettingsDocument(in: device),
+            SettingsDocument(in: account),
+        ] {
+            #expect(settings.weeklyTargets.byStartMonth == [.april2027: .seconds(115_200)])
+            #expect(settings.onSiteGoal?.percent == 60)
+        }
+    }
+
+    @Test(arguments: Moment.allCases)
+    func `a change that somebody makes on hearing of another one survives`(moment: Moment) throws {
+        let react: @Sendable () -> Void = {
+            MainActor.assumeIsolated {
+                // Its own change must not make it react again.
+                guard SettingsDocument(in: device).weeklyTargets.byStartMonth.isEmpty else {
+                    return
+                }
+                _ = #expect(throws: Never.self) {
+                    try store.change { settings in
+                        try settings.setTarget(.seconds(115_200), from: .april2027, at: .now)
+                    }
+                }
+            }
+        }
+        switch moment {
+        case .deviceHasKept: device.afterWrite = react
+        case .accountIsAboutToKeep: account.beforeWrite = react
+        case .documentChanges:
+            withObservationTracking({ _ = store.document }, onChange: react)
+        }
+        try store.change { try $0.setGoal() }
+        for settings in [
+            store.document,
+            SettingsDocument(in: device),
+            SettingsDocument(in: account),
+        ] {
+            #expect(settings.weeklyTargets.byStartMonth == [.april2027: .seconds(115_200)])
+            #expect(settings.onSiteGoal?.percent == 60)
+        }
     }
 
     @Test

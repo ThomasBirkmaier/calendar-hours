@@ -6,10 +6,12 @@ import Testing
 struct EventKitSourceTests {
     /// It asks for no event, so the calendars of the computer that runs the test stay untouched.
     @Test
-    func `a report of the system arrives`() async {
+    func `each report of the system arrives`() async {
         var changes = EventKitSource.shared.changes().makeAsyncIterator()
         #expect(await changes.next() != nil)
-        NotificationCenter.default.post(name: .EKEventStoreChanged, object: nil)
-        #expect(await changes.next() != nil)
+        for _ in 1...2 {
+            NotificationCenter.default.post(name: .EKEventStoreChanged, object: nil)
+            #expect(await changes.next() != nil)
+        }
     }
 }
