@@ -1,0 +1,7 @@
+/// A point of the picture, in points from the upper left corner of the screen.
+public struct Spot: Hashable, Sendable {
+    /// How far it lies from the left edge.
+    public let left: Double
+    /// How far it lies from the upper edge.
+    public let top: Double
+}
