@@ -20,6 +20,7 @@ analyzer_rules:
 
 disabled_rules:
   # Layout belongs to swift-format; these rules ask for a different layout.
+  - attributes
   - conditional_returns_on_newline
   - contrasted_opening_brace
   - indentation_width
@@ -75,6 +76,9 @@ large_tuple:
   error: 2
 
 unused_import:
+  # Gives a bundle of widgets its `main`, which the analyzer does not see.
+  always_keep_imports:
+    - WidgetKit
   # On Linux, Foundation hands on the types of these modules.
   allowed_transitive_imports:
     - module: Foundation

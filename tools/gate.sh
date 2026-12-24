@@ -4,8 +4,8 @@
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
 
-# These checks build the packages; all others take seconds.
-BUILDING=" packages unused-code "
+# These checks build the packages and the app; all others take seconds.
+BUILDING=" app packages unused-code "
 
 checks=("$@")
 if [[ $# -eq 0 || "$1" == --without-build ]]; then

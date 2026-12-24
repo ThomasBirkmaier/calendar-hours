@@ -5,7 +5,7 @@ function refuse() {
 }
 FNR == 1 {
   swift = FILENAME ~ /[.]swift$/
-  testing = attribute = 0
+  testing = attribute = inside = 0
 }
 
 # Comments for gitleaks, ShellCheck and zizmor, in whatever file they stand. The first kind stands
@@ -18,6 +18,8 @@ FNR == 1 {
   refuse()
   next
 }
+# A scheme can leave tests out, too.
+FILENAME ~ /[.]xcscheme$/ && /<(Skipped|Selected)Tests>|skipped *= *"YES"/ { refuse() }
 !swift { next }
 /swiftlint:(disable|enable)|swift-format-ignore/ {
   refuse()
@@ -34,14 +36,25 @@ FNR == 1 {
   next
 }
 
-# The gate runs only Swift Testing, so a test of XCTest never runs.
-/import +([a-z]+ +)?XCTest/ {
+# A build leaves out the code of a condition that does not hold, and then nobody sees what is wrong
+# in it. In one folder a condition asks for the system and nothing else, and the check `app` builds
+# for both. Inside of another condition it would again leave code out.
+/^ *#(if|elseif)/ {
+  if (inside || !/^ *#if os[(](iOS|macOS)[)] *$/ ||
+  FILENAME !~ /^Packages\/HoursUI\/Sources\/HoursUI\/Platform\//) refuse()
+  inside = 1
+  next
+}
+/^ *#endif/ { inside = 0 }
+
+# The gate runs only Swift Testing, so elsewhere a test of XCTest would look as if it ran.
+/import +([a-z]+ +)?XCTest/ && FILENAME !~ /^App\/CalendarHoursUITests\// {
   refuse()
   next
 }
-/import +([a-z]+ +)?Testing/ { testing = 1 }
+/import +([a-z]+ +)?(Testing|XCTest)/ { testing = 1 }
 !testing { next }
-/withKnownIssue *[({]|Test[.]cancel *[(]|[.](filterIssues|compactMapIssues) *[({]/ { refuse() }
+/XCTSkip|XCTExpectFailure|withKnownIssue *[({]|Test[.]cancel *[(]|[.](filterIssues|compactMapIssues) *[({]/ { refuse() }
 # A test can end before a task whose result it drops, and then nobody sees what fails in there.
 /(^|[{;]|_ =) *Task(<.*>)?([.][A-Za-z]+)? *[({]/ {
   print FILENAME ":" FNR ": the test does not wait for this task"

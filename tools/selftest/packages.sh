@@ -1,14 +1,6 @@
 # shellcheck shell=bash
 # The mistakes in a package that the checks have to refuse. Sourced by selftest.sh.
-: "${SOURCE:?selftest.sh is not loaded}" "${TEST:?}" "${SYSTEM:?}"
-
-MANIFEST=Packages/HoursCore/Package.swift
-
-# Puts a line into the manifest, in front of the strict settings.
-change_manifest() {
-  awk -v line="$1" '/^for target in/ { print line } { print }' "${MANIFEST}" >seed.swift
-  mv seed.swift "${MANIFEST}"
-}
+: "${SOURCE:?selftest.sh is not loaded}" "${TEST:?}" "${MANIFEST:?}" "${SYSTEM:?}"
 
 refuses manifests "a manifest without the strict settings" "does not end with" \
   "${MANIFEST}" <<'SWIFT'
@@ -30,7 +22,7 @@ move_package() {
   mv Packages/HoursCore "Packages/Hours Core"
 }
 refuses_after manifests "a package with a space in its name" "Packages/Hours Core" move_package
-UNCHECKED="App/Seed.swift
+UNCHECKED="App/CalendarHours/Seed.swift
 Packages/HoursCore/Extra/Seed.swift
 Packages/HoursCore/Sources/Seed.swift
 Packages/HoursCore/Sources/HoursCore/seed.c"
@@ -100,9 +92,8 @@ SWIFT
 refuses packages "expectations that never run" "expectation at ${TEST}:4
 expectation at ${TEST}:6
 expectation at ${TEST}:7
-leave out the code at ${TEST}:8
-expectation at ${TEST}:12
-expectation at ${TEST}:14" "${TEST}" <<'SWIFT'
+expectation at ${TEST}:9
+expectation at ${TEST}:11" "${TEST}" <<'SWIFT'
 import Foundation
 import Testing
 @Test func value() async {
@@ -110,9 +101,6 @@ import Testing
     #expect(Int("x") == nil)
     if TimeZone.current.identifier == "Pacific/Auckland" { #expect(Int("x") == nil) }
     if let number = Int("x") { await confirmation { confirm in confirm(count: number) } }
-    #if os(Windows)
-        #expect(Bool(false))
-    #endif
     guard let number = Int("x") else { return }
     #expect(number == 99)
 }
@@ -121,14 +109,10 @@ SWIFT
 
 add_uncovered_code() {
   append "${SOURCE}" 'public func seed() -> Int { 1 }'
-  append Packages/HoursCore/Sources/HoursCore/Windows.swift '#if os(Windows)
-public func seed() -> Int { 1 }
-#endif'
   append Packages/HoursCore/Sources/HoursExport/Export.swift 'public enum Export {}'
   change_manifest 'package.targets.append(.target(name: "HoursExport"))'
 }
 refuses_after packages "code that no test runs" "no test runs ${SOURCE}:1
-leave out the code at Packages/HoursCore/Sources/HoursCore/Windows.swift:1
 does not name Packages/HoursCore/Sources/HoursExport/Export.swift" add_uncovered_code
 add_code_without_functions() {
   append Packages/HoursCore/Sources/HoursCore/Shape.swift 'public enum Shape { case round }'
@@ -152,6 +136,6 @@ leave_package_out() {
   mv seed.sh "${list}"
 }
 if [[ "${SYSTEM}" != Darwin ]]; then
-  accepts_after gate "a package for the Mac, by name" "✓ packages (skipped here: HoursCore" \
+  accepts_after "gate packages" "a package for the Mac, by name" "✓ packages (skipped here: HoursCore" \
     leave_package_out
 fi
