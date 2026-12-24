@@ -2,12 +2,16 @@
 strict: true
 check_for_updates: false
 
-included:
-  - App
-  - Packages
+# Everything else is read, whatever folder it lies in.
 excluded:
   - "**/.build"
+  - "**/DerivedData"
   - .tools
+  # ReqSeq writes these.
+  - .agents
+  - .claude
+  - reqseq-practices
+  - spec
 
 opt_in_rules:
   - all
@@ -21,6 +25,8 @@ disabled_rules:
   - indentation_width
   - multiline_arguments_brackets
   - multiline_parameters_brackets
+  - opening_brace
+  - switch_case_on_newline
   - trailing_comma
   - vertical_whitespace_between_cases
   # Contradict another rule that is on.
@@ -31,6 +37,8 @@ disabled_rules:
   - explicit_type_interface # contradicts redundant_type_annotation
   - extension_access_modifier # contradicts no_extension_access_modifier
   - no_grouping_extension # extensions group conformances and keep types short
+  # Would hide what the code says.
+  - sorted_enum_cases # the order of days, periods and priorities carries meaning
   # Deal with frameworks that the project does not use.
   - legacy_objc_type
   - prefer_nimble
@@ -72,3 +80,15 @@ unused_import:
       allowed_transitive_imports:
         - FoundationEssentials
         - FoundationInternationalization
+
+no_empty_block:
+  # A public type needs a written initializer to be created in another module, even an empty one.
+  disabled_block_types:
+    - initializer_bodies
+
+custom_rules:
+  debug_output:
+    name: "Debug Output"
+    message: "Debug output does not stay in the code"
+    regex: '(?<![.\w]|func )(print|debugPrint|dump)\('
+    match_kinds: identifier

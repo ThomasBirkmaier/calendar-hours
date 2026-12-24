@@ -9,6 +9,7 @@ DerivedData/
 # Machine and user state
 .DS_Store
 xcuserdata/
+.swiftpm/
 
 # Signing material never belongs in the repository
 *.p8
