@@ -52,6 +52,11 @@ struct NoticeTests {
                 == "Update the app. A newer version on another device has changed a setting."
         )
         #expect(notice.button == nil)
+        for step in [Step.tap(.settings(nil)), .tap(.settings(.goal)), .rules] {
+            #expect(scenario.home(after: [step]).figures?.notices == [.updateNeeded])
+        }
+        scenario.access = .denied
+        #expect(scenario.home(after: []).noAccess?.notices == [.updateNeeded])
     }
 
     @Test

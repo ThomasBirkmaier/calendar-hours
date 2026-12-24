@@ -47,6 +47,8 @@ struct PeriodPartTests {
                 ["January", "–"], ["February", "150"], ["March", "23"], ["April", "–"],
             ]
         )
+        let march = scenario.parts(of: .hours(.year), at: february.first)[2]
+        #expect(march.spoken == "March: actual 23 hours")
     }
 
     @Test

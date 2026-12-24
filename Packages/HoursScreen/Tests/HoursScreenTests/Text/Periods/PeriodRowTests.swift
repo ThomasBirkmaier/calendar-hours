@@ -22,11 +22,13 @@ struct PeriodRowTests {
         #expect(month.hours.step == .tap(.hours(.month)))
     }
 
-    @Test
-    func `a year has no goal`() {
+    @Test(arguments: [Day(14, 10, 2_026), Day(14, 1, 2_026)])
+    mutating func `a year has no goal, also while its first month still needs days`(today: Day) {
+        scenario.today = today
         let year = scenario.row(.year)
         #expect(year.name.title == "2026" && year.hours.step == .tap(.hours(.year)))
         #expect(year.upToToday != nil && year.goal == nil && year.remaining == nil)
+        #expect(scenario.row(.month).remaining != nil)
     }
 
     @Test(arguments: [Period.Unit.month, .year])

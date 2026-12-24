@@ -36,6 +36,7 @@ struct DayRowTests {
     mutating func `[SR-1c33d6fc41d7/AK-bxrw] a quarter of an hour is exact`() {
         scenario.add("Project", on: monday, at(9)..<at(15, 15))
         #expect(hours.first == "6.25")
+        #expect(scenario.days().first?.spoken.contains(": 6.25 hours, ") == true)
     }
 
     @Test

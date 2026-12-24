@@ -83,5 +83,6 @@ struct PeriodRowTodayTests {
         try scenario.setTarget(38, 24, from: Month(1, of: 2_027))
         let month = scenario.row(.month, beside: .hours(.month))
         #expect(words(month) == ["Target today 7.7", "153.6"] && marks(month, 0.05))
+        #expect(month.hours.spoken.hasSuffix(", target up to today 7.7 hours"))
     }
 }

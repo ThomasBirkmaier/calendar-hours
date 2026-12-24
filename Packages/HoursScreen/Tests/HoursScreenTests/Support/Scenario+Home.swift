@@ -7,10 +7,10 @@ extension Scenario {
     /// Returns the home screen once the person has done some steps and everything rests.
     ///
     /// A tap without a step changes nothing.
-    func home(after steps: [Step?]) -> HomePage {
+    func home(after steps: [Step?], _ formats: Formats = .british) -> HomePage {
         var screen = Screen.on(today)
         for step in steps.compactMap(\.self) { screen.take(step, at: start) }
-        return home(on: screen, at: screen.restsFrom)
+        return home(on: screen, at: screen.restsFrom, formats)
     }
 
     /// Returns the settings that a screen shows at a moment.
@@ -20,11 +20,11 @@ extension Scenario {
 
     /// Returns the home screen at a moment, as the app makes it: the settings on show first, then
     /// the reading by these settings.
-    func home(on screen: Screen, at time: Date) -> HomePage {
+    func home(on screen: Screen, at time: Date, _ formats: Formats = .british) -> HomePage {
         let shown = shown(on: screen, at: time)
         var scenario = self
         scenario.settings = shown.document
-        return HomePage(screen, at: time, shown, scenario.facts, .british)
+        return HomePage(screen, at: time, shown, scenario.facts, formats)
     }
 
     /// Returns the other calendars on the home screen, once the person has done some steps.
