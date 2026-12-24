@@ -8,10 +8,9 @@ public struct Place: Hashable, Sendable {
     ///
     /// It is one value, so two things can never be open at once.
     public enum Open: Hashable, Sendable {
-        /// The days behind the actual hours.
+        /// What the actual hours and the target hours are made of: the days of a week, the weeks of
+        /// a month or the months of a year.
         case hours(Period.Unit)
-        /// The days off behind the target hours.
-        case target(Period.Unit)
         /// The days behind the attendance rate.
         case attendance(Period.Unit)
         /// The weekdays of the month and what they mean for the on-site goal.
@@ -50,9 +49,7 @@ public struct Place: Hashable, Sendable {
     /// The length of the period that the strip frames and that a step in time moves by.
     public var unit: Period.Unit {
         switch open {
-        case .hours(let unit), .target(let unit), .attendance(let unit), .others(let unit),
-            .other(_, let unit):
-            unit
+        case .hours(let unit), .attendance(let unit), .others(let unit), .other(_, let unit): unit
         case .remaining: .month
         case .settings: .year
         case .rules, nil: .week
@@ -106,7 +103,6 @@ extension Place {
         open =
             switch open {
             case .hours, nil: Open.framing(unit)
-            case .target: .target(unit)
             case .attendance, .remaining: .attendance(unit)
             case .others: .others(unit)
             case .other(let calendar, _): .other(calendar, unit)

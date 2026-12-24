@@ -67,7 +67,7 @@ struct StepTests {
 
     @Test
     func `the strip shows days while the attendance is read, otherwise hours`() {
-        for open in [Place.Open.attendance(.week), .remaining, .hours(.month), .target(.month)] {
+        for open in [Place.Open.attendance(.week), .remaining, .hours(.month)] {
             var screen = Screen.on()
             screen.take(.tap(open), at: start)
             let isShare = [.attendance(.week), .remaining].contains(open)

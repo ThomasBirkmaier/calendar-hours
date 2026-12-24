@@ -20,7 +20,7 @@ struct PlaceTests {
 
     @Test(
         arguments: [
-            (.hours(.week), nil), (.hours(.month), nil), (.target(.year), nil),
+            (.hours(.week), nil), (.hours(.month), nil), (.hours(.year), nil),
             (.attendance(.month), nil), (.remaining, nil), (.rules, nil), (.settings(nil), nil),
             // A question closes and the settings stay.
             (.settings(.goal), .settings(nil)),
@@ -42,7 +42,7 @@ struct PlaceTests {
         #expect([nil, .rules].map { place($0).unit } == [.week, .week])
         #expect([.remaining, .settings(nil)].map { place($0).unit } == [.month, .year])
         for unit in Self.units {
-            let opens = [Place.Open.hours(unit), .target(unit), .attendance(unit), .others(unit)]
+            let opens = [Place.Open.hours(unit), .attendance(unit), .others(unit)]
             #expect(opens.allSatisfy { place($0).unit == unit })
         }
     }
@@ -73,8 +73,7 @@ struct PlaceTests {
     @Test(
         arguments: [
             (nil, .hours(.month)), (.hours(.week), .hours(.month)),
-            (.hours(.year), .hours(.month)),
-            (.target(.week), .target(.month)), (.attendance(.year), .attendance(.month)),
+            (.hours(.year), .hours(.month)), (.attendance(.year), .attendance(.month)),
             (.others(.week), .others(.month)),
             (.other(training, .year), .other(training, .month)),
             // These already frame a month or never do.
@@ -102,7 +101,7 @@ struct PlaceTests {
     func `a step moves by what the strip frames, and back again`(unit: Period.Unit, count: Int) {
         for day in Day.weekdays where day.numberInMonth < 6 {
             var place = Place(today: day)
-            place.tap(.target(unit))
+            place.tap(.attendance(unit))
             place.showsDay = true
             let before = place.period(unit)
             place.move(by: count, today: day)
