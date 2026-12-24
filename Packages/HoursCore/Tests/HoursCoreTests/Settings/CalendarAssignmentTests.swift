@@ -18,7 +18,7 @@ struct CalendarAssignmentTests {
     }
 
     @Test
-    func `a calendar is found by title and account`() {
+    func `[SR-daa5cb1830db/AK-hs11] a calendar is found by title and account`() {
         let cloud = device("cloud", "Project", in: "Cloud")
         let assignment = CalendarAssignment(settings, calendars: [own, cloud])
         #expect(assignment.roles == [cloud.id: .work])
@@ -27,16 +27,32 @@ struct CalendarAssignmentTests {
     }
 
     @Test
-    func `an account with another title does not matter for a unique calendar`() {
+    func `[SR-daa5cb1830db/AK-bnnd] another account does not matter for a unique calendar`() {
         let assignment = CalendarAssignment(settings, calendars: [own])
         #expect(assignment.roles == [own.id: .work])
         #expect(assignment.name(of: own) == Self.phone)
     }
 
     @Test(arguments: [[], ["Private", "Company"], ["Cloud", "Cloud"]])
-    func `a calendar that is missing or not unique is reported`(accounts: [String]) {
+    func `[SR-daa5cb1830db/AK-n490] a calendar that is not unique is missing`(accounts: [String]) {
         let calendars = accounts.enumerated().map { device("\($0)", "Project", in: $1) }
         let assignment = CalendarAssignment(settings, calendars: calendars)
+        #expect(assignment.roles.isEmpty)
+        #expect(assignment.missing == [Self.phone: .work])
+    }
+
+    @Test
+    func `[SR-daa5cb1830db/AK-fj6c] a deleted calendar is not replaced by a namesake`() {
+        let calendars = [own, device("private", "Household", in: "Cloud")]
+        let assignment = CalendarAssignment(settings, calendars: calendars)
+        #expect(assignment.roles.isEmpty)
+        #expect(assignment.missing == [Self.phone: .work])
+    }
+
+    @Test
+    func `[SR-daa5cb1830db/AK-pb5f] a calendar with a new title loses its role`() {
+        let renamed = device("project", "Project 2027", in: "Cloud")
+        let assignment = CalendarAssignment(settings, calendars: [renamed])
         #expect(assignment.roles.isEmpty)
         #expect(assignment.missing == [Self.phone: .work])
     }

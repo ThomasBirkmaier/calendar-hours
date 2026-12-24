@@ -68,6 +68,33 @@ struct OtherCalendarsTests {
         #expect(totals == ["20.0", "250.0"])
     }
 
+    @Test
+    mutating func `[SR-eb5ae3eec25f/AK-jcr4] a total has its events, each one once`() {
+        scenario.add(
+            "Night ride",
+            on: .monday.advanced(by: -1),
+            at(22)..<at(50),
+            in: Scenario.training,
+        )
+        scenario.add("Ride", on: .saturday, at(9)..<at(12), in: Scenario.training)
+        scenario.add("Run", on: .tuesday, at(18)..<at(19, 30), in: Scenario.training)
+        #expect(events(of: Scenario.training) == ["Night ride", "Run", "Ride"])
+    }
+
+    @Test
+    mutating func `[SR-eb5ae3eec25f/AK-hy0s] an all-day event is not among them`() {
+        scenario.addAllDay("Rest week", on: .monday ... .sunday, in: Scenario.training)
+        #expect(events(of: Scenario.training).isEmpty)
+        #expect(events(of: Scenario.household).isEmpty)
+    }
+
+    private func events(of calendar: CalendarID) -> [String] {
+        let period = Period(.week, containing: .monday)
+        return scenario.evaluation(of: period.days)
+            .events(of: calendar, in: period)
+            .map(\.title.text)
+    }
+
     private mutating func train(on day: Day, _ time: Range<Int>) {
         scenario.add("Running", on: day, time, in: Scenario.training)
     }

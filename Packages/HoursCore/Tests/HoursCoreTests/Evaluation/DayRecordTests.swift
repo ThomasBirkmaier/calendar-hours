@@ -57,11 +57,12 @@ struct DayRecordTests {
     }
 
     @Test
-    mutating func `a day off counts as a day off even with a commute`() throws {
+    mutating func `[SR-bd72cb1b3771/AK-bbfk] a day off with a commute is on site`() throws {
         scenario.select("Commute", in: .commute)
-        scenario.add("Commute", on: .monday, at(7)..<at(8))
+        scenario.addCommute(on: [.monday])
         scenario.addAllDay("Away", on: .monday ... .monday)
-        #expect(try monday.attendance == .dayOff)
+        #expect(try monday.attendance == .onSite)
+        #expect(try monday.dayOff?.title == EventTitle("Away"))
     }
 
     @Test

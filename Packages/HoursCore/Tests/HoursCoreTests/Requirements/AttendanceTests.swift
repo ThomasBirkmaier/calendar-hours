@@ -44,7 +44,7 @@ struct AttendanceTests {
     mutating func `[SR-34259204ccc7/AK-d59c] a month counts its days`() throws {
         let days = Month.february2027.days.filter(\.weekday.isWorkingDay)
         scenario.addWork(on: days)
-        for day in days.prefix(5) { commute(on: day) }
+        scenario.addCommute(on: days.prefix(5))
         #expect(days.count == 20)
         #expect(try scenario.shows(.month, of: .init(1, in: .february2027)).attendance == "25")
     }
@@ -54,15 +54,23 @@ struct AttendanceTests {
         let days = Period(.year, containing: .monday).days.filter(\.weekday.isWorkingDay)
             .prefix(220)
         scenario.addWork(on: days)
-        for day in days.prefix(110) { commute(on: day) }
+        scenario.addCommute(on: days.prefix(110))
         #expect(try scenario.shows(.year, of: .monday).attendance == "50")
     }
 
     @Test
-    mutating func `half a percent rounds up`() throws {
+    mutating func `[SR-3e2691f96f24/AK-zmh6] half a percent rounds up`() throws {
         scenario.addWork(on: Month.february2027.days.filter(\.weekday.isWorkingDay).prefix(8))
         commute(on: .init(1, in: .february2027))
         #expect(try scenario.shows(.month, of: .init(1, in: .february2027)).attendance == "13")
+    }
+
+    @Test
+    mutating func `[SR-3e2691f96f24/AK-pzfn] two thirds are 67 percent`() throws {
+        let days = Month.january2027.days.filter(\.weekday.isWorkingDay)
+        scenario.addWork(on: days)
+        scenario.addCommute(on: days.prefix(14))
+        #expect(try scenario.shows(.month, of: .monday).attendance == "67")
     }
 
     @Test
@@ -107,8 +115,6 @@ struct AttendanceTests {
     }
 
     private mutating func commute(on days: Day...) {
-        for day in days {
-            scenario.add("Commute", on: day, at(7)..<at(8))
-        }
+        scenario.addCommute(on: days)
     }
 }

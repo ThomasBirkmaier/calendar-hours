@@ -9,6 +9,7 @@ struct StoredSettingsTests {
     /// Its form must stay readable.
     private static let firstVersion = document([
         entry("commute", ["office commute"], changed: 1_000, value: "Office commute"),
+        entry("goal", [], changed: 1_000, value: "60"),
         entry("holidays", ["good friday"], changed: 1_000, value: "Good Friday"),
         entry("role", ["Private", "Cloud"], changed: 2_000),
         entry("role", ["Project", "Cloud"], changed: 1_000, value: "work"),
@@ -19,7 +20,8 @@ struct StoredSettingsTests {
 
     /// Settings that only a later version of the app knows, or that no version writes.
     private static let foreign = document([
-        entry("goal", [], changed: 1_000, value: "60"),
+        entry("color", [], changed: 1_000, value: "blue"),
+        entry("goal", [], changed: 1_000, value: "101"),
         entry("role", ["Project", "Cloud"], changed: 1_000, value: "on call"),
         entry("target", ["2027", "1"], changed: 1_000, value: "many"),
         entry("target", ["2027", "2"], changed: 1_000, value: "-3600"),
@@ -58,6 +60,7 @@ struct StoredSettingsTests {
         let calendar = CalendarDescription(title: "Project", account: "Cloud")
         #expect(settings.assignedCalendars == [calendar: .work])
         #expect(settings.weeklyTargets.byStartMonth == [.april2027: .seconds(135_000)])
+        #expect(settings.onSiteGoal == OnSiteGoal(percent: 60))
     }
 
     @Test
@@ -71,6 +74,7 @@ struct StoredSettingsTests {
         let settings = try SettingsDocument(stored: Self.foreign)
         #expect(settings.weeklyTargets.byStartMonth == [.april2027: .hours(40)])
         #expect(settings.assignedCalendars.isEmpty)
+        #expect(settings.onSiteGoal == nil)
         let handedOn = SettingsDocument().merged(with: settings)
         #expect(try SettingsDocument(stored: handedOn.stored()) == settings)
     }

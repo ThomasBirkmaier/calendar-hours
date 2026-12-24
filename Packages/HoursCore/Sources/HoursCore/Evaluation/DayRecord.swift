@@ -4,7 +4,7 @@ public struct DayRecord: Hashable, Sendable {
     public enum Attendance: Sendable {
         /// A commute event starts on the day.
         case onSite
-        /// The day is off, which counts as attendance.
+        /// The day is off and no commute event starts on it, which counts as attendance.
         case dayOff
         /// A work event starts on the day, but no commute event does.
         case atHome
@@ -21,4 +21,6 @@ public struct DayRecord: Hashable, Sendable {
     public let dayOff: DayOff?
     /// What the day is for the attendance rate, or nil when it is no recorded day.
     public let attendance: Attendance?
+    /// The work events and commute events that touch the day, the earliest one first.
+    public let events: [CountedEvent]
 }

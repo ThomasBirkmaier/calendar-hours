@@ -17,6 +17,11 @@ public struct SettingsDocument: Hashable, Sendable {
         WeeklyTargets(byStartMonth: values(\.startMonth) { Int($0).map { .seconds($0) } })
     }
 
+    /// The attendance rate that the user wants to reach in every month, or nil without a goal.
+    public var onSiteGoal: OnSiteGoal? {
+        choices[.onSiteGoal]?.value.flatMap { Int($0) }.flatMap(OnSiteGoal.init)
+    }
+
     /// The calendars that the user gave a role or took one from.
     var decidedCalendars: Set<CalendarDescription> {
         Set(choices.keys.compactMap(\.calendar))
@@ -75,19 +80,25 @@ public struct SettingsDocument: Hashable, Sendable {
 
     /// Sets the weekly target that applies from the first day of a month.
     ///
-    /// - Throws: `WeeklyTargetError` when the target lies outside `WeeklyTargets.allowed`.
+    /// - Throws: `WeeklyTargetError` when the target lies outside `WeeklyTargets.range` or is no
+    ///   multiple of `WeeklyTargets.step`.
     public mutating func setTarget(
         _ target: Duration,
         from month: Month,
         at time: Date,
     ) throws(WeeklyTargetError) {
-        guard WeeklyTargets.allowed.contains(target) else { throw .outsideAllowedRange }
+        guard WeeklyTargets.isAllowed(target) else { throw .notAllowed }
         choose(String(target.components.seconds), for: SettingKey(targetFrom: month), at: time)
     }
 
     /// Removes the weekly target that starts with a month, so the one before it applies longer.
     public mutating func removeTarget(from month: Month, at time: Date) {
         choose(nil, for: SettingKey(targetFrom: month), at: time)
+    }
+
+    /// Sets the on-site goal, or removes it with nil.
+    public mutating func setOnSiteGoal(_ goal: OnSiteGoal?, at time: Date) {
+        choose(goal.map { String($0.percent) }, for: .onSiteGoal, at: time)
     }
 
     /// Returns this document with the later choice of both documents for each single setting.

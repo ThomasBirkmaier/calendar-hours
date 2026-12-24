@@ -4,9 +4,13 @@
 /// it and hands it on.
 struct SettingKey: Codable, Hashable, Sendable {
     private enum Kind: String {
+        case goal
         case role
         case target
     }
+
+    /// The on-site goal.
+    static let onSiteGoal = Self(.goal)
 
     private static let years = 1...9_999
     private static let monthsInYear = 1...Month.countInYear
@@ -29,18 +33,21 @@ struct SettingKey: Codable, Hashable, Sendable {
     }
 
     init(roleOf calendar: CalendarDescription) {
-        kind = Kind.role.rawValue
-        names = [calendar.title, calendar.account]
+        self.init(.role, calendar.title, calendar.account)
     }
 
     init(targetFrom month: Month) {
-        kind = Kind.target.rawValue
-        names = [String(month.year), String(month.numberInYear)]
+        self.init(.target, String(month.year), String(month.numberInYear))
     }
 
     init(_ title: EventTitle, in list: TitleList) {
         kind = list.rawValue
         names = [title.meaning.key]
+    }
+
+    private init(_ kind: Kind, _ names: String...) {
+        self.kind = kind.rawValue
+        self.names = names
     }
 
     /// Returns whether the setting selects a title for a list.

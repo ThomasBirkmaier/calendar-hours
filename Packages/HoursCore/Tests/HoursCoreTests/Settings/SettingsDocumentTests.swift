@@ -19,7 +19,9 @@ struct SettingsDocumentTests {
     }
 
     @Test
-    mutating func `of two changes to the same target the later one applies`() throws {
+    mutating func `[SR-1f4741d87a6b/AK-f1mc] of two changes to a target the later one applies`()
+        throws
+    {
         try phone.setTarget(.hours(32), from: .april2027, at: Self.earlier)
         try mac.setTarget(.hours(30), from: .april2027, at: Self.later)
         let day = Month.april2027.first
@@ -78,7 +80,7 @@ struct SettingsDocumentTests {
 
     @Test(arguments: [-1, 169])
     mutating func `a target beyond the limits is refused`(hours: Int) {
-        #expect(throws: WeeklyTargetError.outsideAllowedRange) {
+        #expect(throws: WeeklyTargetError.notAllowed) {
             try phone.setTarget(.hours(hours), from: .april2027, at: Self.earlier)
         }
         #expect(phone == SettingsDocument())

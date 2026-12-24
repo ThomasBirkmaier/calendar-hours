@@ -44,4 +44,10 @@ struct SickDayTests {
         scenario.addAllDay("Away", on: .wednesday ... .wednesday)
         #expect(try target == "32.0")
     }
+
+    @Test
+    mutating func `[SR-42e691be245c/AK-vyn4] upper and lower case make no difference`() throws {
+        scenario.addAllDay("sick", on: .wednesday ... .wednesday, in: Scenario.work)
+        #expect(try target == "32.0")
+    }
 }

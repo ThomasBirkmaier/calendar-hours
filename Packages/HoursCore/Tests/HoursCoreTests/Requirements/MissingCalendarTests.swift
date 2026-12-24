@@ -1,0 +1,110 @@
+import HoursCore
+import Testing
+
+@Suite("Show no number that a missing calendar makes wrong")
+struct MissingCalendarTests {
+    private var scenario = Scenario()
+
+    private var week: ReportText {
+        get throws { try scenario.shows(.week, of: .monday) }
+    }
+
+    init() throws {
+        try scenario.setTarget(40, from: .january2027)
+        scenario.addWork(on: [.monday])
+        scenario.add("Bookkeeping", on: .tuesday, at(9)..<at(11), in: Scenario.household)
+    }
+
+    @Test
+    mutating func `[SR-fa15447615b1/AK-pks4] without the work calendar there is no number`() {
+        scenario.calendars = [Scenario.vacation, Scenario.holidays]
+        #expect(scenario.assignment.known == .nothing)
+        #expect(scenario.assignment.hasChosenWork)
+        #expect(scenario.assignment.missing.map(\.key.title) == ["work"])
+        hasNoNumber(in: .week)
+    }
+
+    @Test
+    mutating func `[SR-fa15447615b1/AK-cv9y] without a chosen work calendar there is no number`() {
+        scenario.assign(nil, to: Scenario.work)
+        #expect(scenario.assignment.known == .nothing)
+        #expect(!scenario.assignment.hasChosenWork)
+        hasNoNumber(in: .week)
+    }
+
+    @Test
+    mutating func `[SR-fa15447615b1/AK-x3mt] a month without the work calendar has no number`()
+        throws
+    {
+        scenario.calendars = [Scenario.vacation, Scenario.holidays]
+        hasNoNumber(in: .month)
+        let month = Month.january2027
+        let evaluation = scenario.evaluation(of: month.days)
+        #expect(evaluation.target(of: Period(.month, containing: .monday), upTo: .monday) == nil)
+        let goal = OnSiteGoal(percent: 60)
+        #expect(evaluation.outlook(of: month, goal: try #require(goal), today: .monday) == nil)
+    }
+
+    @Test
+    mutating func `[SR-fa15447615b1/AK-jcp6] other calendars keep their hours`() throws {
+        scenario.removeCalendar(Scenario.work)
+        #expect(try week.otherCalendars == [Scenario.household: "2.0"])
+    }
+
+    @Test(arguments: [Scenario.vacation, Scenario.holidays])
+    mutating func `[SR-fa15447615b1/AK-js56] [SR-fa15447615b1/AK-ztwm] only hours stay`(
+        missing: CalendarID
+    ) throws {
+        scenario.removeCalendar(missing)
+        #expect(scenario.assignment.known == .eventsOnly)
+        #expect(scenario.assignment.missing.map(\.key.title) == [missing.rawValue])
+        #expect(try week.actual == "8.0")
+        #expect(try week.target == nil)
+        #expect(try week.difference == nil)
+        #expect(try week.attendance == nil)
+    }
+
+    @Test
+    mutating func `[SR-fa15447615b1/AK-s395] calendars that nobody chose are not missing`() throws {
+        scenario.assign(nil, to: Scenario.vacation)
+        scenario.assign(nil, to: Scenario.holidays)
+        scenario.calendars = [Scenario.work]
+        #expect(scenario.assignment.known == .everything)
+        #expect(try week.target == "40.0")
+    }
+
+    @Test
+    mutating func `[SR-a8ccaacbc4eb/AK-rc7r] without its role a missing calendar blocks nothing`()
+        throws
+    {
+        scenario.assign(.work, to: Scenario.household)
+        scenario.calendars = [Scenario.household, Scenario.vacation, Scenario.holidays]
+        hasNoNumber(in: .week)
+        scenario.assign(nil, to: Scenario.work)
+        #expect(try week.actual == "2.0")
+    }
+
+    @Test
+    mutating func `[SR-156a9dad08c5/AK-j88j] [SR-156a9dad08c5/AK-hq4w] holidays are asked for`() {
+        #expect(scenario.rules.needsHolidays)
+        scenario.select("Good Friday", in: .holidays)
+        #expect(!scenario.rules.needsHolidays)
+    }
+
+    @Test
+    mutating func `without a holiday calendar no holiday has to be selected`() {
+        scenario.assign(nil, to: Scenario.holidays)
+        #expect(!scenario.rules.needsHolidays)
+    }
+
+    private func hasNoNumber(in unit: Period.Unit) {
+        let period = Period(unit, containing: .monday)
+        let evaluation = scenario.evaluation(of: period.days)
+        let summary = evaluation.summary(of: period)
+        #expect(summary != nil)
+        #expect(summary?.actual == nil)
+        #expect(summary?.target == nil)
+        #expect(summary?.attendance == nil)
+        #expect(evaluation.record(of: .monday) == nil)
+    }
+}

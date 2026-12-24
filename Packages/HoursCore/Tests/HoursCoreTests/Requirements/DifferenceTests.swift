@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -40,13 +41,36 @@ struct DifferenceTests {
     }
 
     @Test(arguments: [Period.Unit.month, .year])
-    mutating func `month and year show no difference`(unit: Period.Unit) throws {
+    mutating func `[SR-b572f767c010/AK-kxtc] month and year show no difference`(
+        unit: Period.Unit
+    ) throws {
         try scenario.setTarget(40, from: .january2027)
         #expect(try scenario.shows(unit, of: .monday).difference == nil)
     }
 
-    @Test(arguments: [(-3, "0.0"), (-9, "−0.1"), (3, "+0.1")])
+    @Test
+    mutating func `[SR-b572f767c010/AK-c6c2] the difference fits the numbers as shown`() throws {
+        try scenario.setTarget(40, from: .january2027)
+        scenario.events = []
+        scenario.add("Project", on: .monday, 0..<at(22, 15))
+        #expect(try week.actual == "22.3")
+        #expect(try week.difference == "−17.7")
+    }
+
+    @Test
+    mutating func `[SR-b572f767c010/AK-kmkg] both sides of the difference are rounded`() throws {
+        try scenario.settings.setTarget(.seconds(144_360), from: .january2027, at: .now)
+        scenario.addAllDay("Away", on: .wednesday ... .wednesday)
+        scenario.events.removeAll { $0.calendar == Scenario.work }
+        scenario.add("Project", on: .monday, 0..<at(20))
+        scenario.add("Project", on: .tuesday, 0..<at(12, 2))
+        #expect(try week.actual == "32.0")
+        #expect(try week.target == "32.1")
+        #expect(try week.difference == "−0.1")
+    }
+
+    @Test(arguments: [(2, "0.0"), (3, "+0.1"), (-3, "0.0"), (-4, "−0.1")])
     func `half a tenth rounds up`(minutes: Int, text: String) {
-        #expect(HoursFormat.english.signedHours(.seconds(minutes * 60)) == text)
+        #expect(HoursFormat.english.difference(.seconds(minutes * 60), .zero) == text)
     }
 }
