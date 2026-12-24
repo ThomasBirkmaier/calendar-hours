@@ -1,0 +1,21 @@
+/// A rule by which the app counts.
+public struct RuleLine: Hashable, Sendable {
+    /// What stands in front of a rule, as the picture of the week draws it.
+    public enum Sign: Hashable, Sendable {
+        /// Two blocks with a break between them.
+        case work
+        /// A day on site.
+        case onSite
+        /// A day at home.
+        case atHome
+        /// A day off.
+        case dayOff
+        /// The place of today on a line of hours.
+        case today
+    }
+
+    /// The sign in front of the rule.
+    public let sign: Sign
+    /// The rule.
+    public let text: String
+}
