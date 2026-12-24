@@ -40,10 +40,12 @@ struct TrackTests {
     func `a clock that is set back ends the movement`() {
         var track = Track(at: 0)
         track.go(to: 9, by: Self.spring, at: start, speed: nil)
-        #expect(track.state(at: start - 3_600) == Moving(value: 9))
-        #expect(track.restsFrom(at: start - 3_600) < start - 3_600)
+        for now in [start - 0.11, start - 3_600] {
+            #expect(track.state(at: now) == Moving(value: 9))
+            #expect(track.restsFrom(at: now) < now)
+        }
         // A frame may ask a little too early, and the movement still lies before it.
-        #expect(track.state(at: start - 0.02) == Moving(value: 0))
-        #expect(track.restsFrom(at: start - 0.02) > start)
+        #expect(track.state(at: start - 0.09) == Moving(value: 0))
+        #expect(track.restsFrom(at: start - 0.09) > start)
     }
 }

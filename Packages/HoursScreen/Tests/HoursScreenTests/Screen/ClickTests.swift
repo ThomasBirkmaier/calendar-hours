@@ -57,8 +57,8 @@ struct ClickTests {
         #expect(screen.tappedWeek(at: 220, start + 1) == nil)
         screen.scroll(.rested, at: start + 1)
         let week = Weeks.number(of: screen.place.day)
-        #expect(screen.tappedWeek(at: 220, start + 1.1) == nil)
-        #expect(screen.tappedWeek(at: 220, start + 1.5) == week)
+        #expect(screen.tappedWeek(at: 220, start + 1.29) == nil)
+        #expect(screen.tappedWeek(at: 220, start + 1.31) == week)
         // A second end of the same movement changes nothing.
         screen.scroll(.rested, at: start + 9)
         #expect(screen.tappedWeek(at: 220, start + 9) == week)
@@ -89,8 +89,10 @@ struct ClickTests {
         screen.scroll(.touched(0), at: start)
         screen.scroll(.moved(20), at: start)
         screen.scroll(.rested, at: start)
-        #expect(screen.tappedWeek(at: 220, start - 0.02) == nil)
-        #expect(screen.tappedWeek(at: 220, start - 3_600) == Weeks.number(of: screen.today))
-        #expect(screen.restsFrom(at: start - 3_600) < start - 3_600)
+        #expect(screen.tappedWeek(at: 220, start - 0.29) == nil)
+        for now in [start - 0.31, start - 3_600] {
+            #expect(screen.tappedWeek(at: 220, now) == Weeks.number(of: screen.today))
+            #expect(screen.restsFrom(at: now) < now)
+        }
     }
 }

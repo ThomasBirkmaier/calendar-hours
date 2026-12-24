@@ -20,6 +20,25 @@ struct TapTests {
         #expect(screen.tappedWeek(at: 220 + 56, later) == Weeks.number(of: screen.place.day) + 1)
     }
 
+    @Test
+    func `a tap counts right after a finger that has moved the strip`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(0), at: start)
+        screen.scroll(.moved(56), at: start)
+        screen.scroll(.rested, at: start)
+        screen.scroll(.touched(0), at: start + 0.1)
+        #expect(screen.tappedWeek(at: 220, start + 0.2) == Weeks.number(of: screen.place.day))
+    }
+
+    /// The scroll view may report its rest before the finger is known to have left.
+    @Test
+    func `a rest that is reported first takes no tap away`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(0), at: start)
+        screen.scroll(.rested, at: start + 0.1)
+        #expect(screen.tappedWeek(at: 220, start + 0.1) == Weeks.number(of: screen.today))
+    }
+
     @Test(arguments: [440.0, 1_280, 2_560])
     func `a tap beside a year means no week`(width: Double) {
         var screen = Screen.on()
