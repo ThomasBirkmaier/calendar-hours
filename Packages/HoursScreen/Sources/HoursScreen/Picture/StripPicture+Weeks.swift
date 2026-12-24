@@ -4,6 +4,7 @@ extension StripPicture {
     /// Returns some weeks with everything that hangs below them, in the glass or beside it.
     func weeks(_ numbers: ClosedRange<Int>, on scale: StripScale, isOnGlass: Bool) -> [Mark] {
         let nearness = Nearness(scale.pose, isOnGlass: isOnGlass)
+        let columns = columns(on: scale)
         let target = TargetPicture(columns: columns, scale: scale)
         let days = numbers.flatMap { number -> [Mark] in
             guard let column = columns[number] else { return [] }

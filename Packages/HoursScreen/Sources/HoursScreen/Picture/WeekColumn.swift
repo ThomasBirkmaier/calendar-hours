@@ -9,8 +9,11 @@ public struct WeekColumn: Hashable, Sendable {
         let hours: Double
         /// What the day is, or nil at a weekend.
         let kind: DayKind?
+        /// How much of the day is filled in the picture: all of it on site and nothing at home, or
+        /// a part while it turns from one to the other.
+        let onSite: Double
 
-        /// Whether the day is filled in the picture.
+        /// Whether the day is on site.
         var isOnSite: Bool { kind == .recorded(.onSite) }
     }
 
@@ -18,6 +21,11 @@ public struct WeekColumn: Hashable, Sendable {
     let target: Double?
     /// The days from Monday to Sunday.
     let days: [Entry]
+    /// How much of a target is seen, from 0 to 1, because it may come or go.
+    var targetPart = 1.0
+
+    /// How much of the target is seen, or 0 without one.
+    var seenTarget: Double { target == nil ? 0 : targetPart }
 
     /// The days with hours from the bottom of the column to its top.
     ///
@@ -35,6 +43,18 @@ public struct WeekColumn: Hashable, Sendable {
     func passes(_ entry: Entry) -> Bool {
         !entry.isOnSite
             && stack.contains { $0.isOnSite && $0.weekday.rawValue < entry.weekday.rawValue }
+    }
+}
+
+extension WeekColumn.Entry {
+    /// Creates a day at rest.
+    init(weekday: Weekday, hours: Double, kind: DayKind?) {
+        self.init(
+            weekday: weekday,
+            hours: hours,
+            kind: kind,
+            onSite: kind == .recorded(.onSite) ? 1 : 0,
+        )
     }
 }
 

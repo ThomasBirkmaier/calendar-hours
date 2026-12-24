@@ -9,8 +9,8 @@ extension ColumnPicture {
         var foot = scale.base
         return [true, false]
             .compactMap { isOnSite in
-                let days = column.stack.filter { $0.isOnSite == isOnSite }
-                let height = scale.height(of: days.reduce(0) { $0 + $1.hours })
+                let hours = column.days.reduce(0) { $0 + $1.hours * $1.part(isOnSite: isOnSite) }
+                let height = scale.height(of: hours)
                 guard height > 0 else { return nil }
                 let least = Design.Column.leastBlock
                 // Between both lies a gap, which a short block does not give.

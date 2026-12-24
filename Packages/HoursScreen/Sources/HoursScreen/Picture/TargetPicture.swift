@@ -1,7 +1,7 @@
 /// Draws the line over the weeks at the height of their target hours, with a fine step from one
 /// week to the next.
 struct TargetPicture {
-    let columns: [Int: WeekColumn]
+    let columns: WeekColumns
     let scale: StripScale
 
     /// How much of the line is seen, from 0 to 1, because days have no height that means hours.
@@ -9,20 +9,26 @@ struct TargetPicture {
 
     /// Returns the marks of a week, or none when it has no target.
     func marks(of number: Int) -> [Mark] {
-        guard opacity > 0, let target = columns[number]?.target, let level = level(of: number)
+        guard opacity > 0, let column = columns[number], let target = column.target,
+            let level = level(of: number)
         else { return [] }
         let start = Spot(left: scale.middle(of: number) - scale.width.half, top: level)
         let end = Spot(left: start.left + scale.width, top: level)
         // In a year, 53 steps would look like a fence, and free weeks have no line at all.
         let steps = 1 - scale.year
         let line = target > Design.Target.leastInYear ? 1 : steps
-        return [
-            mark(from: start, to: end, width: Design.Target.air, .open).faded(to: steps),
-            mark(from: start, to: end, width: Design.Line.target, .ink)
-                .turned(to: .soft, scale.year)
-                .faded(to: line),
-        ] + [step(to: start, from: number - 1)].compactMap { $0?.faded(to: steps) }
+        let marks =
+            [
+                mark(from: start, to: end, width: Design.Target.air, .open).faded(to: steps),
+                mark(from: start, to: end, width: Design.Line.target, .ink)
+                    .turned(to: .soft, scale.year)
+                    .faded(to: line),
+            ] + [step(to: start, from: number - 1)].compactMap { $0?.faded(to: steps) }
+        return marks.map { $0.faded(to: column.targetPart) }
     }
+
+    /// Returns how much a week has a target, from 0 to 1.
+    func part(of number: Int) -> Double { columns[number]?.seenTarget ?? 0 }
 
     /// Returns the height of the line over a week, or nil when it has no target.
     ///
@@ -40,6 +46,7 @@ struct TargetPicture {
         guard let level = level(of: last), level != start.top else { return nil }
         let corner = Spot(left: start.left, top: level)
         return mark(from: corner, to: start, width: Design.Line.hair, .ink)
+            .faded(to: part(of: last))
     }
 
     private func mark(from start: Spot, to end: Spot, width: Double, _ tone: Tone) -> Mark {

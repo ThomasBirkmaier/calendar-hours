@@ -7,17 +7,17 @@ extension Screen {
     ///
     /// The longest of all weeks fills the height. A reading knows only the years around the period
     /// on show, so another one can bring a longer week or miss the longest one. All columns then go
-    /// to their new heights evenly.
+    /// to their new heights evenly, and so does each week that has changed.
     ///
-    /// The first picture stands there at once, and the strip glides into the present week. Only the
-    /// columns that the first start shows behind its settings grow from their line.
+    /// The first picture stands there at once, and the strip glides into the present week. Only
+    /// behind the settings, which are open at the first start, the columns grow from their line.
     public mutating func fit(_ picture: StripPicture, at moment: Date) {
         let isFirst = hours == nil
         hours = picture.mostHours
-        if isFirst {
-            motion.hold(.hours, at: picture.mostHours)
-            glideIn(at: moment)
-        } else if let arrival = arrival(after: moment) {
+        if isFirst { motion.hold(.hours, at: picture.mostHours) }
+        if !picture.last.isEmpty, !isFirst || place.isInSettings { motion.hold(.renewal, at: 0) }
+        if isFirst { glideIn(at: moment) }
+        if let arrival = arrival(after: moment) {
             renew(at: arrival, after: moment)
         } else {
             settle(at: moment)

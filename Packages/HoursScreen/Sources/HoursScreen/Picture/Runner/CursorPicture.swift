@@ -20,9 +20,10 @@ struct CursorPicture {
     private var goal: (level: Double, part: Double) {
         let week = scale.pose.week.rounded(.down)
         let part = (scale.pose.week - week).part(of: Design.Cursor.steps).eased
-        let (last, next) = (target.level(of: Int(week)), target.level(of: Int(week) + 1))
+        let numbers = (Int(week), Int(week) + 1)
+        let (last, next) = (target.level(of: numbers.0), target.level(of: numbers.1))
         let start = last ?? next ?? scale.base
-        let has = (last == nil ? 0 : 1.0).mixed(with: next == nil ? 0 : 1, part)
+        let has = target.part(of: numbers.0).mixed(with: target.part(of: numbers.1), part)
         let level = start.mixed(with: next ?? start, part)
         return (scale.pixels.middle(near: level, width: Design.Line.target), has)
     }

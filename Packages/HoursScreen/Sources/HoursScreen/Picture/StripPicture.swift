@@ -7,6 +7,8 @@ public struct StripPicture: Sendable {
     let columns: [Int: WeekColumn]
     let today: Day
     let dates: DateFormat
+    /// The weeks that were otherwise before this picture, as they were.
+    private(set) var last: [Int: WeekColumn] = [:]
 
     /// The number of the present week.
     var present: Int { Weeks.number(of: today) }
@@ -23,6 +25,29 @@ public struct StripPicture: Sendable {
         dates = formats.dates
         mostHours = columns.values.flatMap { [$0.hours, $0.target ?? 0] }
             .reduce(Design.Strip.leastHours, max)
+    }
+
+    /// Lets the picture come out of another one that is on show.
+    ///
+    /// - Parameters:
+    ///   - other: The picture on show.
+    ///   - scale: The scale of this moment.
+    /// - Returns: The same picture, in which each week goes evenly from what it is on the screen to
+    ///   what it is now, and one that has not been read before grows from its line. `Screen.fit`
+    ///   says when they set out.
+    public func replacing(_ other: Self, on scale: StripScale) -> Self {
+        let seen = other.columns(on: scale)
+        var picture = self
+        picture.last = columns.reduce(into: [:]) { last, week in
+            let before = seen[week.key] ?? week.value.ungrown
+            if before != week.value { last[week.key] = before }
+        }
+        return picture
+    }
+
+    /// Returns the weeks as they are at the moment of a scale.
+    func columns(on scale: StripScale) -> WeekColumns {
+        WeekColumns(now: columns, last: last, part: scale.pose.renewal)
     }
 
     /// Returns everything that is drawn beside the glass at the moment of a scale, what lies behind
@@ -48,7 +73,7 @@ public struct StripPicture: Sendable {
         let labelBox = isBent ? shape.labelBox : shape.box
         let weeks = scale.week(at: shape.box.left)...scale.week(at: shape.box.right)
         let cursor = CursorPicture(
-            target: TargetPicture(columns: columns, scale: scale),
+            target: TargetPicture(columns: columns(on: scale), scale: scale),
             present: present,
         )
         let marks = self.weeks(weeks, on: scale, isOnGlass: true)
