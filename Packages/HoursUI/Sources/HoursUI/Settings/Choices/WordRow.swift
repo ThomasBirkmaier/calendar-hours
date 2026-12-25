@@ -18,7 +18,7 @@ struct WordRow: View {
                 .lettering(size, .semibold, .ink)
                 .frame(
                     maxWidth: .infinity,
-                    minHeight: SettingsDesign.Question.row * scale,
+                    minHeight: SettingsDesign.Question.box(SettingsDesign.Question.row, scale),
                     alignment: .leading,
                 )
                 .padding(.horizontal, SettingsDesign.Question.over)

@@ -11,31 +11,26 @@ struct TargetRowView: View {
     let take: (Tap) -> Void
     @Environment(\.textScale)
     private var scale
-    @Environment(\.isList)
-    private var isList
 
     var body: some View {
-        Group {
-            if isList {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 0) {
-                        month
-                        Spacer(minLength: 0)
-                        removal
-                    }
-                    hours.padding(.leading, -StepDesign.left)
-                }
-            } else {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                month
+                Spacer(minLength: 0)
+                hours
+                removal
+            }
+            VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 0) {
                     month
                     Spacer(minLength: 0)
-                    hours
                     removal
                 }
+                hours.padding(.leading, -StepDesign.left)
             }
         }
         .buttonStyle(StepStyle())
-        .frame(minHeight: SettingsDesign.Question.row * scale)
+        .frame(minHeight: SettingsDesign.Question.box(SettingsDesign.Question.row, scale))
         .accessibilityElement(children: .contain)
     }
 
@@ -47,6 +42,8 @@ struct TargetRowView: View {
             Text(verbatim: row.month)
                 .lettering(HomeDesign.Size.name, .regular, .ink)
                 .frame(minWidth: StepDesign.month * scale)
+                // The chevrons speak the month as their value.
+                .accessibilityHidden(true)
             step(row.later, .later)
         }
         .padding(.leading, -StepDesign.left)

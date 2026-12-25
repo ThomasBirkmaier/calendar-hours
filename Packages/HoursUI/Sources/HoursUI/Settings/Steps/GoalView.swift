@@ -39,7 +39,7 @@ struct GoalView: View {
                 stepper.padding(.leading, -StepDesign.left)
             }
         }
-        .frame(minHeight: SettingsDesign.Question.row * scale)
+        .frame(minHeight: SettingsDesign.Question.box(SettingsDesign.Question.row, scale))
         .accessibilityElement(children: .contain)
     }
 

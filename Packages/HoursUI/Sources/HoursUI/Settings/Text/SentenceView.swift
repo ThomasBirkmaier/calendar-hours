@@ -3,6 +3,8 @@ import SwiftUI
 
 /// A sentence of the settings with its framed words.
 struct SentenceView: View {
+    private typealias Design = SettingsDesign.Sentence
+
     /// The sentence.
     let sentence: SettingsSentence
     /// Whether the question of another sentence is open, so that this one steps back.
@@ -14,26 +16,32 @@ struct SentenceView: View {
     @Environment(\.isList)
     private var isList
 
-    private var tracking: Double {
-        SettingsDesign.Sentence.size * SettingsDesign.Sentence.tracking * scale
-    }
-
     var body: some View {
         if isList {
-            WrappingLayout(space: SettingsDesign.Sentence.space * scale) { parts }
+            WrappingLayout(space: Design.space * scale) { parts(of: Design.size) }
         } else {
-            HStack(
-                alignment: .firstTextBaseline,
-                spacing: SettingsDesign.Sentence.space * scale,
-            ) { parts }
+            // A long sentence gets smaller as a whole.
+            ViewThatFits(in: .horizontal) {
+                line(1)
+                line(Design.less)
+                line(Design.small)
+                line(Design.least)
+            }
         }
     }
 
-    private var parts: some View {
+    /// Returns the sentence in a line, at a part of its size.
+    private func line(_ part: Double) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Design.space * scale * part) {
+            parts(of: Design.size * part)
+        }
+    }
+
+    private func parts(of size: Double) -> some View {
         ForEach(Array(sentence.parts.enumerated()), id: \.offset) { _, part in
             switch part {
-            case .text(let words): text(words)
-            case .word(let word): button(word)
+            case .text(let words): text(words, size)
+            case .word(let word): button(word, size)
             }
         }
     }
@@ -41,36 +49,35 @@ struct SentenceView: View {
     /// Returns words that only stand around the others.
     ///
     /// In the list each of them can begin a new line.
-    private func text(_ words: String) -> some View {
+    private func text(_ words: String, _ size: Double) -> some View {
         let pieces = isList ? words.split(separator: " ").map(String.init) : [words]
         return ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
             Text(verbatim: piece)
-                .tracking(tracking)
-                .lettering(SettingsDesign.Sentence.size, .regular, .soft)
+                .tracking(size * Design.tracking * scale)
+                .lettering(size, .regular, .soft)
                 .fixedSize()
         }
+        // A tap beside the choices closes the question, on these words as well.
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
     /// Returns what is set as a button that opens its question.
-    private func button(_ word: SettingsSentence.Word) -> some View {
+    private func button(_ word: SettingsSentence.Word, _ size: Double) -> some View {
         Button {
             take(word.step)
         } label: {
-            Text(verbatim: word.text).tracking(tracking)
+            Text(verbatim: word.text).tracking(size * Design.tracking * scale)
         }
         .buttonStyle(
             FramedWordStyle(
-                size: SettingsDesign.Sentence.size,
+                size: size,
                 look: look(of: word),
-                reach: CGSize(
-                    width: SettingsDesign.Sentence.wider,
-                    height: SettingsDesign.Sentence.higher,
-                ),
+                reach: CGSize(width: Design.wider, height: Design.higher),
             )
         )
         .accessibilityLabel(Text(verbatim: word.spoken))
-        .accessibilityValue(word.isOpen ? Text("Open") : Text("Closed"))
+        .accessibilityValue(SpokenHome.Element.Disclosure.of(isOpen: word.isOpen).spoken)
     }
 
     private func look(of word: SettingsSentence.Word) -> FramedWordStyle.Look {

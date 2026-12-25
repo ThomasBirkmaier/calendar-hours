@@ -2,7 +2,7 @@
 enum SettingsDesign {
     /// The text as a whole.
     enum Text {
-        /// What stays free above the first sentence, and below the text down to the lines.
+        /// What stays free above the area of the text, and below it down to the lines.
         static let head = 6.0
         static let foot = 8.0
         /// The height of a sentence, the number of them, and what stays free below the last one.
@@ -11,7 +11,7 @@ enum SettingsDesign {
         static let rest = 80.0
         static let introduction = 34.0
         /// What an introduction can lose of its size so that it fits.
-        static let least = 0.8
+        static let least = 0.65
         /// How high the text fades out at its edges where it goes on.
         static let headFade = 18.0
         static let footFade = 22.0
@@ -47,6 +47,10 @@ enum SettingsDesign {
         static let wider = 3.0
         /// How long a word takes to be filled.
         static let fill = 0.2
+        /// How much smaller a sentence can get so that it fits into its line, as parts of its size.
+        static let less = 0.9
+        static let small = 0.8
+        static let least = 0.7
     }
 
     /// The question below a sentence.
@@ -65,5 +69,10 @@ enum SettingsDesign {
         /// How far the fill of a touched row goes over its sides, and how far anything does.
         static let over = 8.0
         static let reach = 16.0
+
+        /// Returns the height of a row, which is never too low for a finger.
+        static func box(_ height: Double, _ scale: Double) -> Double {
+            max(height * scale, choice)
+        }
     }
 }
