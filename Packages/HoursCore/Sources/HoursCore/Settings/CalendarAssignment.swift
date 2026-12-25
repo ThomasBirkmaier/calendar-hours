@@ -1,15 +1,5 @@
 /// The calendars of this device that have a role in the settings.
 public struct CalendarAssignment: Hashable, Sendable {
-    /// Which figures the calendars that were found are enough for.
-    public enum Known: Sendable {
-        /// None, because no work calendar is chosen or one is missing.
-        case nothing
-        /// Only sums of events, because a missing calendar could make days off.
-        case eventsOnly
-        /// All.
-        case everything
-    }
-
     /// The calendars of the device with their roles.
     public let roles: [CalendarID: CalendarRole]
     /// The calendars that have a role but cannot be found, or not without doubt, on the device.
@@ -20,12 +10,6 @@ public struct CalendarAssignment: Hashable, Sendable {
     /// Whether the user has given at least one calendar the role work, on whichever device.
     public var hasChosenWork: Bool {
         roles.values.contains(.work) || missing.values.contains(.work)
-    }
-
-    /// Which figures the calendars that were found are enough for.
-    public var known: Known {
-        guard hasChosenWork, !missing.values.contains(.work) else { return .nothing }
-        return missing.isEmpty ? .everything : .eventsOnly
     }
 
     /// Finds the calendars of the settings among the calendars of the device.
@@ -62,6 +46,12 @@ public struct CalendarAssignment: Hashable, Sendable {
         by key: (Element) -> Key,
     ) -> [Key: Element] {
         Dictionary(grouping: elements, by: key).compactMapValues { $0.count == 1 ? $0.first : nil }
+    }
+
+    /// Returns whether a figure is certain: a work calendar is chosen, and none that the figure
+    /// needs is missing.
+    func knows(_ figure: Figure) -> Bool {
+        hasChosenWork && figure.roles.isDisjoint(with: missing.values)
     }
 
     /// Returns the names under which the settings know a calendar of the device, at least its own.

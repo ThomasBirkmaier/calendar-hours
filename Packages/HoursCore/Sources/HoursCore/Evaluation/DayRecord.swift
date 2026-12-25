@@ -20,7 +20,7 @@ public struct DayRecord: Hashable, Sendable {
     /// Why no work has to be done on the day, or nil when no calendar that was found says so.
     public let dayOff: DayOff?
     /// What the day is for the attendance rate, or nil when it is no recorded day, the user does
-    /// not use days on site or a missing calendar could make it a day off.
+    /// not use days on site or a missing calendar could make it another one.
     ///
     /// A day on site stays one whatever is missing.
     public let attendance: Attendance?

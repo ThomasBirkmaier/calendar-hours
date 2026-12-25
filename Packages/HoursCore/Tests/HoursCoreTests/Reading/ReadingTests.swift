@@ -106,17 +106,6 @@ struct ReadingTests {
     }
 
     @Test
-    mutating func `a missing calendar without work leaves the actual hours known`() {
-        settings.assign(.vacation, to: Self.vacation, at: .now)
-        #expect(read().cause?.ofActualHours == nil)
-        store.content.calendars = []
-        let office = ChangingStore.Content.office.description
-        #expect(read().cause == .missingCalendars([office: .work, Self.vacation: .vacation]))
-        #expect(read().cause?.ofActualHours == .missingCalendars([office: .work]))
-        #expect(Cause.noWorkCalendar.ofActualHours == .noWorkCalendar)
-    }
-
-    @Test
     mutating func `a reading holds what its settings say about days on site`() throws {
         let goal = try #require(OnSiteGoal(percent: 60))
         settings.setOnSiteGoal(goal, at: .now)

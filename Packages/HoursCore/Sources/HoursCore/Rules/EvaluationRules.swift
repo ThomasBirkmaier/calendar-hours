@@ -2,20 +2,20 @@
 public struct EvaluationRules: Hashable, Sendable {
     /// The calendars that have a role.
     public let roles: [CalendarID: CalendarRole]
-    /// Which figures the calendars that were found are enough for.
-    public let known: CalendarAssignment.Known
     /// The weekly targets.
     public let targets: WeeklyTargets
 
     /// Whether the user uses days on site.
     let countsDaysOnSite: Bool
 
+    /// The figures that no missing calendar can change.
+    private let known: Set<Figure>
     private let sicknesses: [TitleMeaning: EventTitle]
     private let holidays: [TitleMeaning: EventTitle]
 
-    /// Whether there can be an attendance rate: the user uses days on site, and no missing calendar
-    /// could make days off.
-    var countsAttendance: Bool { countsDaysOnSite && known == .everything }
+    /// Whether there can be an attendance rate: the user uses days on site, and no calendar that it
+    /// needs is missing.
+    var countsAttendance: Bool { countsDaysOnSite && knows(.attendance) }
 
     /// Whether there is a holiday calendar but no holiday is selected as non-working yet, so that
     /// no holiday lowers the target hours.
@@ -26,7 +26,7 @@ public struct EvaluationRules: Hashable, Sendable {
     /// Creates the rules from what the user has set and the calendars that the device has.
     public init(_ settings: SettingsDocument, calendars: CalendarAssignment) {
         roles = calendars.roles
-        known = calendars.known
+        known = Set(Figure.allCases.filter(calendars.knows))
         targets = settings.weeklyTargets
         countsDaysOnSite = settings.daysOnSite != nil
         sicknesses = Self.byMeaning(settings.titles(in: .sickness))
@@ -35,6 +35,11 @@ public struct EvaluationRules: Hashable, Sendable {
 
     private static func byMeaning(_ titles: Set<EventTitle>) -> [TitleMeaning: EventTitle] {
         titles.reduce(into: [:]) { $0[$1.meaning] = $1 }
+    }
+
+    /// Returns whether a figure is certain, whatever calendar is missing.
+    public func knows(_ figure: Figure) -> Bool {
+        known.contains(figure)
     }
 
     /// Returns the titles that the user has selected for a list, each by what it means.

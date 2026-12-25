@@ -13,7 +13,7 @@ extension DayRecord {
     }
 
     private static func target(on day: Day, isOff: Bool, rules: EvaluationRules) -> Duration? {
-        guard rules.known == .everything, day.weekday.isWorkingDay,
+        guard rules.knows(.targetHours), day.weekday.isWorkingDay,
             let weekly = rules.targets.target(on: day)
         else { return nil }
         return isOff ? .zero : weekly / Weekday.workingDayCount

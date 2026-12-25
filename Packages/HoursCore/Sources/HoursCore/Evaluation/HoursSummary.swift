@@ -8,7 +8,7 @@ public struct HoursSummary: Hashable, Sendable {
     /// calendar could make days off.
     public let target: Duration?
     /// The share of the attendance days, or nil when no day is recorded, the user does not use days
-    /// on site or a missing calendar could make days off.
+    /// on site or a missing calendar could make days off or on site.
     public let attendance: AttendanceRate?
     /// The time that the events of each other calendar cover, without the calendars that have no
     /// timed event in the period.
