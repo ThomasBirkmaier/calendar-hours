@@ -12,7 +12,9 @@ struct WeekNoteText: View {
         if case .empty(let text) = note {
             Text(verbatim: text)
                 .lettering(HomeDesign.Size.small, .regular, .soft)
-                .opacity(measures.opening.rest(of: HomeDesign.Week.noteGoes))
+                .opacity(
+                    measures.opening.rest(of: HomeDesign.Week.noteGoes) * measures.strengthOfNotes
+                )
                 .stands(
                     TextPlace(
                         foot: measures.heights.line + HomeDesign.Week.note * measures.text,

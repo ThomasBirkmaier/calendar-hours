@@ -26,6 +26,7 @@ struct PeriodRowView: View {
                 grid: measures.grid,
             )
         }
+        .opacity(measures.strengthOfBars)
         .fills(
             measures.bar(
                 at: top + measures.heights.rowLine,

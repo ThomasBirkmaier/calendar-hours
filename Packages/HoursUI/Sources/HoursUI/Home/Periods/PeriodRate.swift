@@ -28,7 +28,7 @@ struct PeriodRate: View {
             if let rate = onSite.rate.percent.text {
                 FigureText(text: rate)
                     .lettering(
-                        HomeDesign.Size.row,
+                        measures.rowSize,
                         .semibold,
                         onSite.rate.percent.content == nil ? .soft : .ink,
                     )
@@ -39,7 +39,10 @@ struct PeriodRate: View {
         if let remaining = onSite.remaining {
             Text(verbatim: remaining.text)
                 .lettering(HomeDesign.Size.note, .regular, .soft)
-                .opacity(measures.narrowing.rest(of: HomeDesign.Row.remainingGo))
+                .opacity(
+                    measures.narrowing.rest(of: HomeDesign.Row.remainingGo)
+                        * measures.strengthOfNotes
+                )
                 .stands(place(top + heights.rowNote))
         }
     }

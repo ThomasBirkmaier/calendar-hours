@@ -33,10 +33,12 @@ struct WeekRate: View {
             .lettering(HomeDesign.Size.small, .regular, .soft)
             .offset(x: isOpen ? -HomeDesign.Week.titleMoves : 0)
             .animation(.calm(Springs.frame), value: isOpen)
+            .opacity(measures.strengthOfTitle)
             .stands(place(heights.headline, lean: 1))
         Chevron(isOpen: true, rise: HomeDesign.Week.titleChevron * measures.text)
             .opacity(isOpen ? 1 : 0)
             .animation(.calm(Springs.frame), value: isOpen)
+            .opacity(measures.strengthOfNotes)
             .stands(
                 TextPlace(
                     foot: heights.headline,
@@ -51,15 +53,16 @@ struct WeekRate: View {
     private var rate: some View {
         if let percent = onSite.rate.percent.text {
             let isDash = onSite.rate.percent.content == nil
+            let size = heights.shareSize * (1 - measures.lining)
             FigureText(text: percent)
-                .tracking(heights.shareSize * HomeDesign.Week.tracking)
+                .tracking(size * HomeDesign.Week.tracking)
                 .font(.system(size: heights.shareSize, weight: .medium))
                 .monospacedDigit()
                 .lineLimit(1)
                 .foregroundStyle(palette.color(of: isDash ? .soft : .ink))
                 // The tracking behind the last letter would draw it over the edge.
-                .padding(.trailing, -heights.shareSize * HomeDesign.Week.tracking)
-                .offset(x: heights.shareSize * HomeDesign.Week.rateOver)
+                .padding(.trailing, -size * HomeDesign.Week.tracking)
+                .offset(x: size * HomeDesign.Week.rateOver)
                 .stands(place(heights.figure, lean: 1))
         }
     }
