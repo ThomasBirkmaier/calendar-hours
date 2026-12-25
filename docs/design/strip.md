@@ -2,8 +2,8 @@
 
 The strip of weeks fills the width of the window at the foot of the screen, from `Heights.strip` down to
 the line of the columns. Its dates and months stand below this line. `StripPicture` gives its marks in the
-order in which they are drawn, and a view only paints them. Some texts are still
-[missing there](../design.md#not-in-the-package-yet).
+order in which they are drawn, and a view only paints them. A mark that is a text brings its forms, its
+size, its weight and its room.
 
 ## Three lengths of time
 
@@ -37,7 +37,8 @@ each week, see [Month, year and days on site](periods.md).
 ## Labels below the line
 
 All of them have 13 points for every size of text, because their room does not grow. The first foot is 20
-below the line of the columns and the second one 39, in a year 38.
+below the line of the columns and the second one 39, in a year 38. `Runner.months` has the names of the
+months and the figures above them in a year. All other labels are marks beside the glass or in it.
 
 | Label | Place | Weight and tone |
 | --- | --- | --- |
@@ -45,19 +46,26 @@ below the line of the columns and the second one 39, in a year 38.
 | the same for the week that is read | in the glass | semibold, `ink` |
 | the same for the present week when it is not read | first foot | semibold, `now` as soon as it is clear of the glass, before that `ink` |
 | hours of a week in the frame of an open month, each with only its days in this month | first foot, in place of the date | semibold, `ink` |
-| hours of a week with one calendar on the strip | first foot, in place of the date | medium, `soft`; semibold, `ink` for the week that is read |
+| hours of a week with one calendar on the strip | first foot, in place of the date; the week that is read keeps its date when it has none | medium, `soft`; semibold, `ink` for the week that is read |
 | hours of a month in a year, as a whole number, or "–" | first foot, centred over the name | medium, `soft`; semibold, `ink` for the month that is read |
 | days on site of a month in a year, "59" | the same place | the same |
 | name of a month | second foot, 8 behind the long line at its start; in a year centred | medium, `soft`; semibold, `ink` for the month that is read |
 
 - No figure of hours is ever red. Where hours stand in place of the date, the present week has a tick
   instead: as wide as `Design.Line.now` and 6 long, hanging from the line of the columns. It is there
-  while another week is read, from the middle of the way to a month to the middle of the way to a year. It
-  switches like all that is red and is never pale.
+  while another week is read, from the middle of the way to a month to the middle of the way to a year,
+  and below a few weeks while a calendar is on the strip. It switches like all that is red and is never
+  pale.
 - The name of a month stands in full where it fits, otherwise with three letters, otherwise not at all. It
-  changes over in 0.24 s. While its month begins beyond the left edge, it stays 12 from this edge.
+  changes over in 0.24 s, and the view finds it again by `MonthLabel.id`. While its month begins beyond
+  the left edge, it stays 12 from this edge.
 - In a year on a narrow screen a month has one letter.
-- The dates go in the first half of the way to a month, the hours of its weeks come in the second half.
+- Two kinds of text never cross in one place: the one is gone before the other comes. The dates go in the
+  first half of the way to a month, and the hours of its weeks come in the second half. So it is with the
+  names and figures of a year, and with hours that give way to attendance rates or to the hours of a
+  calendar.
+- On the way from a few weeks to a year the strip passes a month, but the hours of its weeks stay away.
+  They would only flash.
 - A date is never cut into two tones by the edge of the glass: it ends at `Runner.labelBox` or is clear of
   the glass.
 
@@ -93,9 +101,8 @@ glass. The layers from below:
    from the strip. It has no tint.
 4. **Weeks.** A second `Canvas` paints `Runner.marks` in a layer of their own, clipped to the box and its
    corners. The layer is needed because `open` marks must take away weeks only, not the glass.
-5. **Dates.** `Runner.labels`, clipped to `Runner.labelBox`. The names of the months lie above the glass
-   as well, in a layer that is not clipped: at rest they are 3.5 clear of it, but under a finger it grows
-   over them by about as much.
+5. **Texts.** `Runner.labels`, clipped to `Runner.labelBox`. Then `Runner.months`, not clipped: at rest
+   the names are 3.5 clear of the glass, but under a finger it grows over them by about as much.
 6. **Cursor.** `Runner.cursor`, not clipped, because its head reaches above the glass.
 
 - Sheet, contour, shadow, glass and clip have the same `RoundedRectangle`, with `style: .circular`.
@@ -124,6 +131,8 @@ the present week comes under it.
 - It ends in the ring, whose inside is open. The weeks in the glass keep some distance from both. This gap
   is part of `Runner.marks` and only takes away weeks; it is never painted over the glass.
 - Without a target or with a missing calendar the hairline is short and has no ring.
+- With one calendar on the strip it ends 3 above the block of the week, or above the line of the columns
+  in a week without hours, and has no ring.
 - With the days on site open, only the head is left, because dates stand below it.
 - In a year a small end of the hairline below the line of the columns shows the week.
 

@@ -150,7 +150,8 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
   second. Otherwise the figure switches at once. Between a word and a figure it fades over in 0.26 s.
 - What stands behind a figure, such as its target, moves to the right at once when the figure gets longer,
   and back to the left with spring 0.31.
-- A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`.
+- A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`,
+  whose `style` also says how large and how bold it is.
 
 ## What can be touched
 
@@ -205,7 +206,7 @@ depends on them. What only a view knows moves by these springs:
 | a day of the line of the week comes or goes; its row; its kind; its start and end | 0.31; 0.36; 0.39; 0.36 |
 | target of the line of the week | 0.39, bounce 0.2 |
 | scale of the hours of the day | 0.44 |
-| one calendar comes to the strip or leaves it | 0.42 |
+| line below the name of the calendar on the strip | 0.42 |
 | a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
 | places in the line of other calendars | 0.36 |
@@ -231,21 +232,11 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 Views need these from `HoursScreen` before they can be built. The pages say how they look.
 
-Texts of the strip:
-
-- the hours of the weeks of a month and of the months of a year, the attendance rates of the months, the
-  dates in the cells of the grid and the letters of the weekdays;
-- the weight of a label, and `soft` for the names of the months that are not read;
-- the names of the months on the second foot and 8 behind their line, in a year 1 higher, in the month of
-  the days on site 24 below the line. Now they stand so high that the glass covers the top of a name in
-  the first week of a month;
-- these names above the glass, in a layer of their own;
-- dates that go on the way to a month and to the days on site. Now they go only on the way to a year.
-
 Picture and movement:
 
-- the hours of one calendar on the strip, and the height of the strip above a list of all calendars;
 - the short hold of the cursor at each week;
+- the wait of the strip when the list of all calendars closes. It should take its room back once the rows
+  have gone, 0.2 s later, but now it sets out at once;
 - the frame around an open figure above the strip, as a box between two of them on its way;
 - the journey of the strip from the settings to a week and back, the glide at the start, and the columns
   that grow in the first run.

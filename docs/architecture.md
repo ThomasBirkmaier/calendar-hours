@@ -127,13 +127,12 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 
 ## Movement
 
-`Motion` holds ten numbers: the week under the cursor, the zoom from week to year, the opening of
-the week, the share, the settings, the hours that fill the height of the strip, the first and the last
-week of the year, the month that is framed, and how far a finger has hold of the strip. Each is a
-`Track`: at rest, held by a finger, or on its way.
-A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
-takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
-clock is set back.
+`Motion` holds the numbers of `Pose.Part`: where the strip is in time, its zoom, how far each thing is
+open, the hours that fill the height of the strip, and how far a finger has hold of it. Each is a
+`Track`: at rest, held by a finger, or on its way. One calendar on the strip has a `Track` of its own
+for its share, so it can give way to another one, and that one to a third, without a jump. A way is a
+closed formula of time, so a frame asks for its moment and stores nothing. A new goal takes over place
+and speed. With Reduce Motion everything is there at once, and so it is when the clock is set back.
 
 **The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
 momentum, trackpad and wheel of the platform; nothing in it can be seen.
@@ -185,11 +184,14 @@ other. A home day that would have to pass a day on site on its way into the grid
   colour. One list of marks serves the app, the widgets, the touches, VoiceOver and the tests. Frames,
   the scale, the fading edges and the sheet below the glass are marks like all others.
 - An open mark takes away what was drawn before it in the same layer.
-- A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
-  form that fits is drawn.
-- `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
-  titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
-  months of an open period. A change of the settings does not yet move the strip to the week it changes.
+- A `Label` carries its text in ever shorter forms, how large and how bold it is, and a room that no
+  other label shares. The first form that fits is drawn.
+- `StripPicture` is made from the `Facts` of a reading and draws the weeks with everything that stands
+  below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
+  does. So a figure of the strip never differs from that of the page. Texts are made for the frame that
+  shows them and kept nowhere.
+- `StripPicture` does not have the events of the opened week with their titles, hours and days off. A
+  change of the settings does not yet move the strip to the week it changes.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
@@ -209,8 +211,9 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
 - The glass of the system gives only the body: edge, light, shadow and the answer to a finger. It is no
   lens for the strip, because it mirrors and tears figures and fine lines below its rims.
 - So below the glass lies only its sheet, and above it, in this order, what is seen in it: the weeks
-  within its form, the dates within `labelBox`, and the cursor, which reaches beyond the glass. The
-  weeks have a layer of their own, because open marks among them must not take away the sheet.
+  within its form, the dates and hours within `labelBox`, the names of the months, over which the glass
+  grows under a finger, and the cursor, which reaches beyond the glass. The weeks have a layer of their
+  own, because open marks among them must not take away the sheet.
 - `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
   finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
   the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.

@@ -82,17 +82,20 @@ the grid of days
 **Grid on the strip.** One row for each weekday, Monday on top. The package moves each block from its
 place in the column into its cell; a day at home that would have to pass a day on site fades over instead.
 
+- The letters and the dates are marks of `StripPicture`, as the blocks are.
 - "M T W T F" stand at the left edge, on the middles of the rows: 13 medium in `soft`, foot 4.7 below the
   middle, centred at 11, in a year at 12, or at 9 when the screen is narrow. They come in 0.5…1. The strip
   fades away before it reaches them.
 - The date stands in its cell, 13 medium, foot 4.7 below the middle: `siteText` on a day on site in full
   tone, `awayText` beside the glass, `soft` to `ink` on a day at home. Today is bold. It comes in 0.7…1,
   and while a week grows from 24 to 31 wide.
+- A day on site without hours, such as one with only a commute so far, has its block here all the same. It
+  has no height in the column, so it comes in its place.
 - A day off is a dot in place of the block. If there was work on it, the date stands beside the dot in
-  `soft`: the dot 10 left and the text 6 right of the middle. Where a week is narrower than 30, there is
-  only the dot.
+  `soft`: the dot 10 left and the text 6 right of the middle. The dot moves there and the date comes while
+  a week grows from 24 to 31 wide. In a narrower one there is only the dot.
 - A day ahead without a plan and a day without a record are a very small dot in `siteAway`.
-- The hours below the line go. An open month has only its name there, 24 below the line. An open year has
-  the attendance rate of each month above its name.
+- The hours below the line go. An open month has only its name there, which rises to 24 below the line
+  once the hours are gone. An open year has the attendance rate of each month above its name.
 - In an open month, a tap on a day opens the hours of its week. In a year, where a day is too narrow to be
   meant alone, it only leads to this week.
