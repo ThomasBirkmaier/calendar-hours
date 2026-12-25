@@ -56,19 +56,16 @@ extension HomeMeasures {
     ///   - figures: What the home screen says.
     ///   - days: Where the rows of the days lie while the week is open.
     ///   - openDay: The day whose events are open, or nil.
+    ///   - line: The other calendars that have room in their line. What it leaves out leads to the
+    ///     list of all.
     /// - Returns: The stops.
     func stops(
         of figures: HomeFigures,
         _ days: [DayPlace],
         _ openDay: OpenDay?,
+        _ line: OtherCalendars.Line?,
     ) -> [VoiceStop] {
-        let atFoot =
-            figures.notices.map(\.words) + [figures.today?.button].compactMap(\.self)
-            + [figures.rules, figures.settings]
-        let elements = SpokenHome(.figures(figures)).elements
-            .filter { element in
-                !atFoot.contains { $0.tap == element.tap && $0.spoken == element.spoken }
-            }
+        let elements = SpokenHome(.figures(figures), showing: line).figures
         let boxes = boxes(of: figures, days, for: elements.compactMap(\.tap))
         var (last, numbers) = (Tap?.none, [Tap?: Int]())
         let open = elements.firstIndex { $0.tap?.isOfCalendar == true && $0.disclosure == .open }

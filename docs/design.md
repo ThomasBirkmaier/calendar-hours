@@ -250,9 +250,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
 | `EventGrid.height(ofRow:)`, `height(of:)`, `foot` and `whole`, `Box.right` and `Box.bottom` | `EventGrid+Height.swift`, and the sums of edge and length in the views of the events |
-| `Room.noticesWithoutAccess` | the box in `RootView`, which comes from `Room.notices(_:)`. It is narrower when the settings were open as the access ended |
-| `SpokenHome(_:showing:)`, which takes the line of the other calendars that has room | `HomeMeasures.stops`, which does not give `OthersLineup.line`. So VoiceOver does not come to "2 more calendars" yet, which opens the list |
-| `SpokenHome.figures`, apart from its `foot` | the search for notices and buttons by their words in `HomeMeasures.stops` |
 | `Pose.daysOnSite` | the rate in `HomeMemory` and `Place.Open.rate` |
 | `NotePlace.Word.box` of a cause, which ends where its row does | `cause` and `headOfCause` in `HomeMeasures`, as long as the week is closed |
 | `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it. `PeriodHours` and `PeriodGroup` do not ask for it yet, so the "0" of a month is `ink` there and not `soft` |

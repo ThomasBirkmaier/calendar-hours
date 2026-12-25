@@ -12,6 +12,7 @@ extension Session {
         guard let figures = figures(at: moment) else { return [] }
         let week = week(at: moment, figures.week.note)
         let openDay = openDay(of: figures, in: week, measures)
-        return measures.stops(of: figures, days(in: week), openDay)
+        let line = figures.others.flatMap { measures.lineup(of: $0, widths) }?.line
+        return measures.stops(of: figures, days(in: week), openDay, line)
     }
 }

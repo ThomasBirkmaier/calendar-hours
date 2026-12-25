@@ -14,6 +14,11 @@ extension TestSession {
         try #require(session.figures(at: clock.now))
     }
 
+    /// Returns the calendars that have room in their line now, or nil without any.
+    func line(of figures: HomeFigures) -> OtherCalendars.Line? {
+        figures.others.flatMap { measures.lineup(of: $0, session.widths) }?.line
+    }
+
     /// Returns the days of the week and the places of their texts now.
     func drawing() throws -> WeekDrawing {
         session.week(at: clock.now, try figures().week.note)
