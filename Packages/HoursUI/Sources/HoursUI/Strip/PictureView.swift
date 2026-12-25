@@ -115,11 +115,8 @@ struct PictureView: View {
     /// Returns what has to be said, between the buttons and below the panel that covers them.
     private func notices(_ notices: [Notice], at moment: Date) -> some View {
         let screen = session.screen
-        return Board {
-            NoticesView(notices: notices, take: take)
-                .accessibilitySortPriority(VoiceOrder.today)
-                .fills(CGRect(screen.room.notices(screen.pose(at: moment))))
-        }
+        let box = CGRect(screen.room.notices(screen.pose(at: moment)))
+        return FootNotices(notices: notices, box: box, take: take)
     }
 
     private func measures(at moment: Date) -> HomeMeasures {

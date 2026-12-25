@@ -7,7 +7,7 @@ import Testing
 @testable import HoursUI
 
 @MainActor
-@Suite("What the bar and the menus know of the window")
+@Suite("What the bar and the menus know of the window", .timeLimit(.minutes(1)))
 struct WindowStateTests {
     private let test: TestSession
     private let window = WindowState()
@@ -38,6 +38,35 @@ struct WindowStateTests {
         try await draw()
         #expect(window.bar.figures?.week.name.title == "Week 4")
         #expect(window.bar.figures?.today?.isAhead == false)
+    }
+
+    // Without access there are no columns to wait for: the page is there at once.
+    @Test(arguments: [CalendarAccess.granted, .denied])
+    func `the bar has the notices, with access and without it`(
+        access: CalendarAccess
+    ) async throws {
+        let later = try SettingsDocument.later()
+        let told = try TestSession(access: access) { $0 = $0.merged(with: later) }
+        let state = WindowState()
+        let view = NSHostingView(rootView: MainWindow(session: told.session, window: state))
+        view.frame = CGRect(x: 0, y: 0, width: 440, height: 860)
+        if access == .granted { await told.follow() }
+        view.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(20))
+        view.layoutSubtreeIfNeeded()
+        #expect(state.notices == [.updateNeeded])
+    }
+
+    @Test
+    func `nothing is said at the foot of a window with a bar`() {
+        let box = CGRect(x: 60, y: 800, width: 320, height: 48)
+        let foot = FootNotices(notices: [.holidaysOpen], box: box) { tap in
+            Issue.record("Nobody has asked for \(tap).")
+        }
+        let onPhone = Drawing(of: foot, on: .white, width: 440, height: 860)
+        #expect(onPhone.isPainted(in: box))
+        let onMac = foot.environment(window.bar)
+        #expect(!Drawing(of: onMac, on: .white, width: 440, height: 860).isPainted(in: box))
     }
 
     @Test

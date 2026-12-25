@@ -33,6 +33,7 @@
                 .toolbar {
                     WindowToolbar(
                         figures: window.bar.figures,
+                        notices: window.notices,
                         take: { session.take($0, opening: openURL) },
                         closeRules: session.closeRules,
                     )

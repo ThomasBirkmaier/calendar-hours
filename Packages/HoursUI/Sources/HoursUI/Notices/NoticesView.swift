@@ -40,7 +40,7 @@ struct NoticesView: View {
     private func row(_ words: TapText) -> some View {
         if let tap = words.tap {
             Button(words.text) { take(tap) }
-                .buttonStyle(NoticeWordStyle(height: touch))
+                .buttonStyle(NoticeWordStyle(height: touch, air: HairFrame.head))
         } else {
             Text(verbatim: words.text)
                 .font(.system(size: HomeDesign.Size.note))

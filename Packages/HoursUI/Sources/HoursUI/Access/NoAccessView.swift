@@ -33,7 +33,7 @@ struct NoAccessView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(.bottom, width * AccessDesign.free)
         .overlay {
-            if let foot { Board { NoticesView(notices: page.notices, take: take).fills(foot) } }
+            if let foot { FootNotices(notices: page.notices, box: foot, take: take) }
         }
     }
 

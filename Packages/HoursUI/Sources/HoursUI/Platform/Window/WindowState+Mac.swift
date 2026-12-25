@@ -13,6 +13,8 @@
         let bar = WindowBar()
         /// Where the person is, or nil before the window is there.
         var place: Place?
+        /// What the app has to say while the present week is read, also without any figures.
+        var notices: [Notice] = []
 
         deinit {
             // Nothing has to be given back.
