@@ -105,9 +105,11 @@ stands 8 behind "This week", and alone where both do not fit. The Lock Screen ha
 The figures of one reading last until the end of the next month. After that "Open the app to refresh" stands
 there alone.
 
-**Which calendar.** Where the cause stands alone, it tells the role of the calendar: "Work calendar missing".
-Beside figures and in the round widget there is no room for the role: it is always "Calendar missing" there,
-or "Calendars missing". VoiceOver speaks the role and the name of the calendar everywhere.
+**Which calendar.** Where the cause stands alone, it tells the role of the calendar: "Work calendar missing",
+or "Calendars missing" where several roles lack one. Beside figures and in the round widget there is no room
+for the role: it is always "Calendar missing" there, or "Calendars missing". VoiceOver speaks the names
+everywhere, and the role as long as it is a single one: "Vacation calendar missing: Trips", but "Calendars
+missing: Office and Trips".
 
 ## VoiceOver
 

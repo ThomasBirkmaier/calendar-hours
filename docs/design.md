@@ -36,8 +36,9 @@ The app is a measuring instrument with one screen.
 - Numbers of the package are not repeated. `Heights`, `Columns`, `EventGrid`, `StripPicture`, `Runner` and
   `WeekPicture` give them, for the `Pose` of the moment. `Room` has the boxes that stand still, such as
   that of a cause or of the sheet of a day. `Design` holds their sources.
-- The package has all that the views for an iPhone need. What those for a Mac need besides is listed at the
-  end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
+- The package has what the views for an iPhone need, but for the points in
+  [Not in the package yet](#not-in-the-package-yet). What those for a Mac need besides is listed at the end
+  of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
@@ -258,6 +259,7 @@ listed at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 | --- | --- |
 | `WidgetPage` in the forms `month` and `roundMonth` | the page of the medium widget that `OnSiteWidget` asks for, `isOfMonth` and the sentence in `WidgetView` |
 | `WidgetPage.glance` | `Glance` and `WidgetWords`. `foot` is nil while the age has its place, and the round month has whole hours |
+| `WidgetPage.note` without a row: "Only a text" in [Widgets](design/widgets.md#when-something-is-missing), its foot at 31 or 32, its lines 19 apart, above an empty rail | the text at the foot of the figure, 92, without a rail, in `SmallView` and `MediumView` |
 | `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it. `PeriodHours` and `PeriodGroup` do not ask for it yet, so the "0" of a month is `ink` there and not `soft` |
 | `actualNumber`, `targetNumber`, `RateFigure.part` and `OtherCalendarFigure.hoursNumber` | `.numericText()` without a value in `Rolling` |
 | `Disclosure.words`, `StripValue.previousName` and `nextName`, `WayToToday.name` | the words in `Disclosure.spoken` and `TimeStep` |
