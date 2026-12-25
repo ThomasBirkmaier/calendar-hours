@@ -5,7 +5,7 @@ import Testing
 
 @Suite("How far the text of the settings scrolls")
 struct SettingsGeometryTests {
-    private static let rows = QuestionRows(count: 12, height: 44, hasText: false)
+    private static let rows = QuestionRows(count: 12, height: 44, texts: 0)
 
     private let geometry = SettingsGeometry(area: 360, text: 1, line: 40)
 
@@ -54,7 +54,7 @@ struct SettingsGeometryTests {
         place: Int,
         row: (height: Double, text: Double),
     ) {
-        let choices = QuestionRows(count: 12, height: row.height, hasText: row.text > 0)
+        let choices = QuestionRows(count: 12, height: row.height, texts: row.text > 0 ? 1 : 0)
         let top = geometry.top(of: place, isIntroduced: false)
         let question = 4 + row.text + 12 * row.height + 14
         let offset = geometry.offset(top: top, question: question, rows: choices, now: 0)

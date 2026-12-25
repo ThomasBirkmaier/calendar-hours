@@ -16,7 +16,7 @@ struct TitlesView: View {
             }
             if let note = page.note { QuestionNote(text: note, isRow: true) }
             ForEach(choices) { choice in
-                if choice.id != choices.first?.id { ListLine() }
+                if choice.id != choices.first?.id || page.note != nil { ListLine() }
                 ChoiceButton(
                     spoken: choice.spoken,
                     isChosen: choice.state == .chosen,

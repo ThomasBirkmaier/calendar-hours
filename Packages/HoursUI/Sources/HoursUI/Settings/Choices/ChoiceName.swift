@@ -39,5 +39,7 @@ struct ChoiceName: View {
             }
         }
         .animation(reducesMotion ? nil : .calm(Design.moves), value: mark)
+        // Only what happens in the row takes this time, not the way that the row moves meanwhile.
+        .geometryGroup()
     }
 }

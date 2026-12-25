@@ -8,8 +8,8 @@ struct QuestionRows: Hashable {
     let count: Int
     /// How high each one is, in points.
     let height: Double
-    /// Whether a text stands above the first one.
-    let hasText: Bool
+    /// How many texts stand above the first one.
+    let texts: Int
 
     /// Returns how far the first row stands below the upper edge of the question.
     ///
@@ -17,7 +17,7 @@ struct QuestionRows: Hashable {
     /// - Returns: The way in points.
     func start(in question: Double) -> Double {
         let rest = question - Design.head - Design.foot - Double(count) * height
-        return Design.head + (hasText ? max(rest, 0) : 0)
+        return Design.head + (texts > 0 ? max(rest, 0) : 0)
     }
 }
 
@@ -31,20 +31,20 @@ extension QuestionRows {
         let (choice, row) = (Design.box(Design.choice, scale), Design.box(Design.row, scale))
         switch question {
         case .calendars(let page):
-            self.init(count: page.choices.content?.count ?? 0, height: choice, hasText: false)
+            self.init(count: page.choices.content?.count ?? 0, height: choice, texts: 0)
         case .titles(let page):
             let count = page.choices.content?.count ?? 0
-            let hasText = page.explanation != nil || page.note != nil
+            let texts = [page.explanation, page.note].compactMap(\.self).count
             if page.all == nil {
-                self.init(count: count, height: choice, hasText: hasText)
+                self.init(count: count, height: choice, texts: texts)
             } else {
                 // The word for all of them stands behind the last one.
                 let pairs = count / ChoiceDesign.pair + 1
-                self.init(count: pairs, height: row, hasText: hasText)
+                self.init(count: pairs, height: row, texts: texts)
             }
         case .targets(let page):
-            self.init(count: page.rows.count + 1, height: row, hasText: false)
-        case .goal: self.init(count: 1, height: row, hasText: false)
+            self.init(count: page.rows.count + 1, height: row, texts: 0)
+        case .goal: self.init(count: 1, height: row, texts: 0)
         }
     }
 }

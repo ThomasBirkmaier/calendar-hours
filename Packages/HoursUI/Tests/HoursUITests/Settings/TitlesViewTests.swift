@@ -63,13 +63,29 @@ struct TitlesViewTests {
         #expect(page.note == "Calendar missing: Hall")
         let chosen = page.choices.content?.firstIndex { $0.state == .chosen }
         let rows = QuestionRows(.titles(page), scale: 1)
-        #expect(rows.hasText && rows.count == page.choices.content?.count)
+        #expect(rows.texts == 1 && rows.count == page.choices.content?.count)
         // Without what speaks for them, the foot of the note is that of small text.
         let drawing = drawing(of: page)
         #expect(drawing.feet(from: 0, to: 60).first.map { 25..<33 ~= $0 } == true)
         // The rows of the titles, each with a hairline above it, stand below that of the note.
-        let top = 44 + 45 * Double(try #require(chosen))
+        let top = 45 + 45 * Double(try #require(chosen))
         #expect(!drawing.isPainted(in: CGRect(x: 342, y: 0, width: 20, height: 43)))
         #expect(drawing.isPainted(in: CGRect(x: 342, y: top + 5, width: 20, height: 34)))
+        let line = drawing.contents(of: CGRect(x: 300, y: 43, width: 20, height: 3))
+        #expect(line.contains { $0 < 250 })
+    }
+
+    @Test
+    func `the rows move for the explanation also when a note stays above them`() async throws {
+        let gone = CalendarDescription(title: "Hall", account: "Cloud")
+        let page = try await page { settings in
+            settings.assign(.work, to: gone, at: .distantFuture)
+            settings.select(Self.commute, in: .commute, isSelected: false, at: .distantFuture)
+        }
+        #expect(page.explanation != nil && page.note != nil)
+        let chosen = try await self.page { $0.assign(.work, to: gone, at: .distantFuture) }
+        #expect(chosen.explanation == nil && chosen.note != nil)
+        let rows = [page, chosen].map { QuestionRows(.titles($0), scale: 1) }
+        #expect(rows.map(\.texts) == [2, 1])
     }
 }
