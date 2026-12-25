@@ -51,7 +51,6 @@ struct SessionSettingsTests {
         #expect(try targets().addition.text == "Undo")
         test.clock.go(on: 5)
         await test.session.waitForUndo()
-        test.session.showSettings()
         #expect(try targets().addition.text == "Set a weekly target")
     }
 

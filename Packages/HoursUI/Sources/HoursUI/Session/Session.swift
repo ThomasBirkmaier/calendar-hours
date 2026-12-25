@@ -167,6 +167,7 @@ public final class Session {
         await withDiscardingTaskGroup { group in
             group.addTask { await self.model.follow() }
             group.addTask { await self.followSettings() }
+            group.addTask { await self.followStore() }
             for await news in Observations({ News(of: self.model) }) {
                 take(news)
             }

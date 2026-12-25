@@ -8,8 +8,7 @@ It changes no calendar, has no server and holds no code of third parties. Requir
 terms in `glossary.md`, the gate in `development.md`, the look and the movement of every screen in
 [`design.md`](design.md).
 
-The views and the widgets are still being built. What this document says about them is the plan that
-they follow.
+The widgets are still being built. What this document says about them is the plan that they follow.
 
 ## Packages
 
@@ -109,7 +108,8 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 - Each text has its sentence for VoiceOver beside it, and `SpokenHome` puts the figures in order.
 - `ShownSettings` are what is set or, at the first start, what the app has found in the calendars. The
   reading follows them, so the person sees at once what an answer does. Until “Start” a change is only
-  an answer that `SettingsMemory` keeps. Who leaves the settings without it has set nothing.
+  an answer that `SettingsMemory` keeps. Who leaves the settings without it has set nothing, and
+  settings that another device has made take the place of the answers at once.
 - The sentences and their questions follow the settings on show, also while the reading is still behind
   them. So the goal opens as soon as its sentence is there.
 - The same memory brings back what has just been removed: a weekly target for five seconds, and the
