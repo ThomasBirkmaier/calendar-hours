@@ -229,8 +229,8 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
   names of the months and the cursor, which all go on beyond it. The weeks have a layer of their own,
   because open marks among them must not take away the sheet.
 - `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
-  finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
-  the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
+  finished outlines. A mark that touches no rim keeps its form, and so do the small lines below the
+  columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
 - Under a finger the glass of the system grows by itself. So the glass gets the box `rest`, and
   everything that the app draws around it and in it follows `box`. Near an edge of the screen `rest`
   gets narrower by as much as the glass grows, so `box` never leaves the screen.
