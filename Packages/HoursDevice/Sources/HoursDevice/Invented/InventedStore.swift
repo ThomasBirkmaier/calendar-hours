@@ -5,12 +5,14 @@ import HoursCore
 struct InventedStore: CalendarStore {
     /// Whether the app may read the events.
     let access: CalendarAccess
-    /// The day around which the vacation and the holiday lie.
+    /// The day around which the weeks lie.
     let today: Day
+    /// The name of the calendar for work, by which the app may recognise it or not.
+    let work: String
 
     /// The calendars that hold events.
     var calendars: [DeviceCalendar] {
-        InventedCalendar.allCases.map(\.onDevice)
+        InventedCalendar.allCases.map { $0 == .office ? $0.onDevice(called: work) : $0.onDevice }
     }
 
     /// Returns the events that touch an interval.

@@ -58,7 +58,7 @@ extension TestSession {
         return test
     }
 
-    /// Creates a session with the invented calendars at rest, whose week is open.
+    /// Creates a session with the even calendars at rest, whose week is open.
     static func opened() async throws -> TestSession {
         let test = try TestSession()
         await test.follow()

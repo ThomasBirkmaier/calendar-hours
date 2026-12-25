@@ -9,7 +9,7 @@ import Testing
 @MainActor
 @Suite("Days on site in a session", .timeLimit(.minutes(1)))
 struct SessionOnSiteTests {
-    /// Takes away the only title of the invented calendars that stands for a commute.
+    /// Takes away the only title of the even calendars that stands for a commute.
     private static func dropCommute(in settings: inout SettingsDocument) {
         let title = EventTitle("Office commute")
         settings.select(title, in: .commute, isSelected: false, at: .now)

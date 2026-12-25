@@ -15,7 +15,7 @@ struct WeekLineViewTests {
 
     private let line: WeekLine
 
-    /// The week with days on site and at home in the invented calendars.
+    /// The week with days on site and at home in the even calendars.
     init() async throws {
         let reader = try WidgetReader(on: Day(14, in: Month(10, of: 2_026)))
         let page = try #require(await reader.timeline(.small).entries.first).page
