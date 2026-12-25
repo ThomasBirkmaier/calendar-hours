@@ -30,7 +30,8 @@ October                  152.8 h
 
 Figures and words that are no longer true are cut in the same frame, because someone still reads a figure
 that fades. Bars, rails, notches, hairlines, the ring and the frame around the days on site fade with spring 0.42. What
-was open stays open, but no frame stands around a place that has become empty. No figure of a missing calendar
+was open stays open, but no frame stands around a place that has become empty. The columns of a missing work
+calendar sink into their line, as those of every week that has changed go to their new height. No figure of a missing calendar
 rolls down to nothing.
 
 **Row of the cause.** It stands below the line of the week, and `NotePlace` has its places. At the left the
