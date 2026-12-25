@@ -23,11 +23,14 @@ enum HomeDesign {
         static let datesGo = 0.0...0.35
         static let barGoes = 0.0...0.4
         static let splitComes = 0.55...1.0
-        /// Between the hours and what stands behind them, at rest and as a small figure.
+        /// Between the hours and what stands behind them: at rest, in the open week and as a small
+        /// figure.
         static let target = 10.0
+        static let targetInOpen = 8.0
         static let targetInLine = 5.0
-        /// What a target can lose of its size so that it fits.
+        /// What a target and the dates can lose of their size so that they fit.
         static let leastTarget = 0.5
+        static let leastDates = 0.7
         /// The large figures stand closer than the font has them, as a part of their size.
         static let tracking = -0.045
         /// How far a large figure goes over its edge, as a part of its size.
@@ -41,10 +44,8 @@ enum HomeDesign {
         /// chevron before the right edge and above the foot.
         static let titleMoves = 17.0
         static let titleChevron = 5.0
-        /// The feet of the split and of the note below the middle of the line of the week.
+        /// The foot of the split below the middle of the bar.
         static let split = 28.0
-        static let note = 34.0
-        static let noteGoes = 0.0...0.2
     }
 
     /// The rows of month and year.

@@ -204,9 +204,9 @@ alike. Then the days glide from the grid into their columns, and only the dots o
   `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
-- `TimelineView(.animation)` drives three `Canvas` and pauses when everything rests: the strip, the
-  contour and the shadows of the glass, and above the glass what is seen in it. They are an overlay of
-  the scroll view. A frame has about 500 marks at most on a phone, and up to 1,300 in a wide window.
+- `TimelineView(.animation)` drives four `Canvas` and pauses when everything rests: the strip, the contour
+  and the shadows of the glass, above the glass what is seen in it, and the week above the strip. The strip
+  has about 500 marks at most in a frame on a phone, and up to 1,300 in a wide window.
 - Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.

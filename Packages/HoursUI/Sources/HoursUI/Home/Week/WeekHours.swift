@@ -9,10 +9,12 @@ struct WeekHours: View {
     private static let rise = 0.3
     /// Half of the width of the chevron.
     private static let half = 5.0
+    /// The part of the way into the week on which it goes, also below a finger.
+    private static let signGoes = 0.0...0.3
 
     /// What the week says.
     let week: WeekPage
-    /// Whether nothing is open, so that the sign is there.
+    /// Whether nothing is open above the strip, so that the sign is there.
     let isAtRest: Bool
     /// Where everything stands.
     let measures: HomeMeasures
@@ -27,8 +29,9 @@ struct WeekHours: View {
     /// How far the hours have turned into days on site.
     private var share: Double { measures.share.part(of: 0...1) }
     private var gap: Double {
-        let small = max(share, measures.lining)
-        return HomeDesign.Week.target.mixed(with: HomeDesign.Week.targetInLine, small)
+        HomeDesign.Week.target
+            .mixed(with: HomeDesign.Week.targetInOpen, measures.opening.part(of: 0...1))
+            .mixed(with: HomeDesign.Week.targetInLine, max(share, measures.lining))
     }
 
     var body: some View {
@@ -46,7 +49,7 @@ struct WeekHours: View {
                     .padding(.leading, -share * (Self.chevron + Self.half))
                     .opacity(isAtRest ? 1 : 0)
                     .animation(.calm(Springs.sign), value: isAtRest)
-                    .opacity(measures.strengthOfNotes)
+                    .opacity(measures.strengthOfNotes * measures.opening.rest(of: Self.signGoes))
             }
         }
         .monospacedDigit()
@@ -75,7 +78,10 @@ struct WeekHours: View {
         return TextPlace(
             foot: heights.figure,
             left: measures.columns.left - over,
-            right: measures.columns.hours + sign,
+            right: measures.endOfHours(
+                measures.columns.hours + sign,
+                before: week.difference.content?.text,
+            ),
             lean: .part(measures.lining),
         )
     }

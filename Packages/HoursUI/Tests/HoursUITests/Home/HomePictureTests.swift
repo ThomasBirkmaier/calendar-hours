@@ -19,9 +19,12 @@ struct HomePictureTests {
     private func drawing() throws -> Drawing {
         let picture = HomePicture(
             figures: try test.figures(),
-            note: nil,
-            trail: FrameTrail().followed(by: test.session.screen.place.open?.framedFigure),
+            week: try test.drawing(),
+            frames: test.session.frames(at: test.clock.now),
+            isAtRest: test.session.screen.place.open == nil,
+            openRate: test.session.screen.place.open?.rate,
             measures: test.measures,
+            meter: nil,
         )
         return Drawing(of: picture, on: .white, width: 440, height: 860)
     }

@@ -170,10 +170,11 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
   boxes of a column touch one another, so no tap falls between two.
 - A touched box is filled with `press`, corners 14. It comes in 0.05 s and goes in 0.35 s. There is none
   while the strip or the rows move.
-- What is open has a frame: a hairline in `edge` with corners of 12 around the whole figure. It is drawn
-  last. When another figure of a month, of a year or of the days on site opens, it travels there with the
-  spring of the pose. The open week has a frame of its own that comes and goes in its place, because the
-  days are in the way. The strip has the same frame around the same time. `Room.frames` gives them all.
+- What is open has a frame: a hairline in `edge` with corners of 12 around the whole figure. It lies on the
+  hairlines and on the marks of the week, below the texts. When another figure of a month, of a year or of
+  the days on site opens, it travels there with the spring of the pose. The open week has a frame of its
+  own that comes and goes in its place, because the days are in the way. The strip has the same frame around
+  the same time. `Room.frames` gives them all.
 
 | Open | Frame from left to right | Frame from top to bottom |
 | --- | --- | --- |
