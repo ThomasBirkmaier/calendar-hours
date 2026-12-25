@@ -66,6 +66,11 @@ public struct Place: Hashable, Sendable {
     /// week, or the days show the events of another calendar.
     public internal(set) var event: DayEvent?
     private var cover: Cover?
+    /// The settings while they are open in a window of their own, with one of their questions or
+    /// none, or nil.
+    ///
+    /// They cover nothing here, so what is open stays so, and the strip keeps what it frames.
+    public private(set) var beside: Open?
 
     /// What is open, or nil at rest.
     ///
@@ -92,6 +97,9 @@ public struct Place: Hashable, Sendable {
 
     /// Whether the settings are open, with a question or without one.
     var isInSettings: Bool { if case .settings = cover { true } else { false } }
+
+    /// Whether the settings are open, above the figures or beside them.
+    var hasSettings: Bool { isInSettings || beside != nil }
 
     /// Creates the place in the week of today with nothing open.
     init(today: Day, countsDaysOnSite: Bool) {
@@ -121,6 +129,25 @@ extension Place {
         guard !isCounted else { return }
         opened = opened?.withoutRates
         if cover == .settings(.goal) { cover = .settings(nil) }
+        if beside == .settings(.goal) { beside = .settings(nil) }
+    }
+
+    /// Opens one of the questions of the settings in their own window, or closes it when it is
+    /// open.
+    ///
+    /// Without a question it opens or closes the settings.
+    mutating func tapBeside(_ question: Question?) {
+        let closes = question == nil && beside != nil
+        beside = closes ? nil : .settings(beside == .settings(question) ? nil : question)
+    }
+
+    /// Starts anew in the week of another day.
+    ///
+    /// Only the settings beside it stay.
+    mutating func restart(on today: Day) {
+        let last = beside
+        self = Self(today: today, countsDaysOnSite: countsDaysOnSite)
+        beside = last
     }
 }
 

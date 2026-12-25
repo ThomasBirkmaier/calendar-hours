@@ -5,9 +5,12 @@ extension Screen {
     /// Opens something, or closes it when it is open.
     ///
     /// Where the days of the week always stand, all calendars have a place of their own, and what
-    /// opens the list in the column leads to the next of them.
+    /// opens the list in the column leads to the next of them. In a window with a title bar the
+    /// settings have a window of their own.
     mutating func tap(_ target: Place.Open) {
-        if room.arrangement.isWide, case .others = target {
+        if room.hasTitleBar, case .settings(let question) = target {
+            place.tapBeside(question)
+        } else if room.arrangement.isWide, case .others = target {
             turnList()
         } else {
             // In a list the events of a day stand below its row and cover nothing.

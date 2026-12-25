@@ -127,7 +127,7 @@ public struct Screen: Hashable, Sendable {
     public mutating func take(_ step: Step, at moment: Date) {
         letGoOfAll()
         if step.goesThroughTime { endJourney(at: moment) }
-        let (wasInSettings, hadList) = (place.isInSettings, place.hasList)
+        let (isAway, last) = (isAway(at: moment), place)
         if step == .rules, !place.showsRules {
             place.showsRules = true
         } else {
@@ -135,9 +135,10 @@ public struct Screen: Hashable, Sendable {
             place.showsRules = false
         }
         // A list that closes keeps its page as long as something is seen of it.
-        if place.hasList, !hadList { turnListBack() }
-        if wasInSettings, !place.isInSettings, !step.goesThroughTime {
-            // The present week is where every change can be read, so nobody has to wait for it.
+        if place.hasList, !last.hasList { turnListBack() }
+        let leaves = last.isInSettings || isAway && last.open != place.open
+        if leaves, !place.isInSettings, !step.goesThroughTime {
+            // The place is where every change can be read, so nobody has to wait for it.
             endJourney(at: moment)
             journey = .home
         }
@@ -189,7 +190,7 @@ public struct Screen: Hashable, Sendable {
         noTaps = nil
         if today != self.today {
             self.today = today
-            place = Place(today: today, countsDaysOnSite: place.countsDaysOnSite)
+            place.restart(on: today)
             journey = nil
             motion = Motion(at: goal)
             knowsWhetherFirstStart = false
