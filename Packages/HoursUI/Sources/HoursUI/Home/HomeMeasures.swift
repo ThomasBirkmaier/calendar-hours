@@ -22,7 +22,7 @@ struct HomeMeasures: Equatable {
     let settings: Double
     /// How much larger than by default the device shows text.
     let text: Double
-    /// Whether the list of all calendars is open, for which the rows of month and year get narrow.
+    /// Whether the list of all calendars is open.
     let isListed: Bool
     /// How many pages of this list have been turned.
     let page: Int
@@ -54,7 +54,7 @@ struct HomeMeasures: Equatable {
         settings = pose.settings
         self.page = page
         self.text = text
-        isListed = if case .others = screen.place.open { true } else { false }
+        isListed = screen.place.unitOfList != nil
         cells = screen.room.calendarCells(pose)
         grid = PixelGrid(density: density)
     }

@@ -21,13 +21,14 @@ extension TestSession {
 
     /// Returns everything above the strip as it is now, without anybody who taps it.
     func homeView() throws -> HomeView {
-        let week = try drawing()
+        let (week, figures) = (try drawing(), try figures())
         return HomeView(
-            figures: try figures(),
+            figures: figures,
+            others: session.others(of: figures, at: clock.now, measures),
             week: week,
             days: session.days(in: week),
             frames: session.frames(at: clock.now),
-            open: session.screen.place.open,
+            place: session.screen.place,
             measures: measures,
             meter: nil,
             turn: { Issue.record("Nobody has turned a page.") },

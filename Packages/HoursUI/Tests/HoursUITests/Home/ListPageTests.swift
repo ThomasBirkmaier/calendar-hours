@@ -61,6 +61,45 @@ struct ListPageTests {
     }
 
     @Test
+    func `a place keeps its cell from page to page, but never turns into the way to the next one`()
+        throws
+    {
+        let others = try #require(try test.figures().others)
+        let names = { CalendarCell.page($0, of: others, in: $1).map(\.id) }
+        #expect(names(0, 2) == names(1, 2))
+        #expect(names(0, 4).prefix(2) == names(0, 3).prefix(2))
+        #expect(!names(0, 4).contains { names(0, 3).last == $0 })
+    }
+
+    @Test
+    func `the list shows the page that a tap has asked for`() throws {
+        test.finish(.tap(.others(.week)))
+        let others = try #require(try test.figures().others)
+        var turns = 0
+        var steps: [Step] = []
+        func list() -> OthersList {
+            OthersList(others: others, measures: test.measures) {
+                turns += 1
+                test.session.turnList()
+            } take: { step in
+                steps.append(step)
+            }
+        }
+        let whole = CGRect(x: 0, y: 0, width: 440, height: 560)
+        func pixels() -> [UInt8] {
+            Drawing(of: Board { list() }, on: .white, width: 440, height: 560).contents(of: whole)
+        }
+        let first = pixels()
+        let cells = CalendarCell.page(0, of: others, in: 2)
+        list().press(try #require(cells.first))
+        #expect(steps == [others.all[0].step] && turns == 0)
+        for number in 1...4 {
+            list().press(try #require(cells.last))
+            #expect(turns == number && (pixels() == first) == (number == 4))
+        }
+    }
+
+    @Test
     func `an exploring finger finds the calendars of the page that is seen`() throws {
         test.finish(.tap(.others(.week)))
         #expect(test.measures.cells.count == 2)
@@ -86,6 +125,15 @@ struct ListPageTests {
     }
 
     @Test
+    func `the page is there again once the settings have closed above the list`() {
+        test.finish(.tap(.others(.week)))
+        test.session.turnList()
+        test.finish(.tap(.settings(nil)))
+        test.finish(.tap(.settings(nil)))
+        #expect(test.session.screen.place.unitOfList == .week && test.session.listPage == 1)
+    }
+
+    @Test
     func `the list opens with its first page`() {
         for opening in [Step.tap(.others(.week)), .tap(.others(.month))] {
             test.finish(.tap(.others(.week)))
@@ -102,12 +150,12 @@ struct ListPageTests {
         test.finish(.tap(.others(.week)))
         test.finish(.move(52))
         #expect(try test.figures().others == nil)
-        #expect(!test.stops().isEmpty)
-        let drawing = Drawing(of: try test.homeView(), on: .white, width: 440, height: 560)
+        let home = try test.homeView()
+        #expect(home.closing == .tap(.others(.week)))
+        let drawing = Drawing(of: home, on: .white, width: 440, height: 560)
         let (left, foot) = (test.measures.columns.left, test.measures.heights.calendars)
-        let name = CGRect(x: left, y: foot - 11, width: 40, height: 11)
-        #expect(drawing.isPainted(in: name))
-        // The sign ends within the length of a name.
-        #expect(drawing.isPainted(in: CGRect(x: left + 40, y: foot - 9, width: 60, height: 8)))
+        #expect(drawing.isPainted(in: CGRect(x: left, y: foot - 11, width: 40, height: 11)))
+        // The sign stands behind the name of the week, which is 51 long.
+        #expect(drawing.isPainted(in: CGRect(x: left + 58, y: foot - 9, width: 20, height: 8)))
     }
 }

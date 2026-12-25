@@ -72,6 +72,19 @@ struct OthersListTests {
     }
 
     @Test
+    func `the events of one of its calendars take its place, and the way back leads to it`() throws
+    {
+        let whole = CGRect(x: 0, y: 0, width: 440, height: 860)
+        test.finish(.tap(.others(.week)))
+        let list = try drawing()
+        test.finish(try #require(try test.figures().others).all[1].step)
+        #expect(try !test.measures.isListed && test.homeView().closing == nil)
+        test.finish(.back)
+        #expect(try drawing().contents(of: whole) == list.contents(of: whole))
+        #expect(try test.homeView().closing == .tap(.others(.week)))
+    }
+
+    @Test
     func `the days that a month still needs make room for the row below`() throws {
         let columns = test.measures.columns
         let place = { [test] in
@@ -167,7 +180,7 @@ struct OthersListTests {
     }
 
     @Test
-    func `a row falls when it comes and fades when it goes`() {
+    func `a row falls into its place`() {
         let row = CGRect(x: 0, y: 0, width: 20, height: 10)
         let drawing = { phase in
             let bar = Color.black.frame(width: 20, height: 10)
@@ -180,6 +193,5 @@ struct OthersListTests {
         }
         #expect(drawing(.identity).isPainted(in: row))
         #expect(!drawing(.willAppear).isPainted(in: row))
-        #expect(!drawing(.didDisappear).isPainted(in: row))
     }
 }

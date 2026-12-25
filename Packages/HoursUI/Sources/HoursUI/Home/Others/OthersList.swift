@@ -17,31 +17,46 @@ struct OthersList: View {
     private var isListed: Bool { measures.isListed }
 
     var body: some View {
-        ForEach(CalendarCell.page(measures.page, of: others, in: measures.cells.count)) { cell in
-            let time = ListTime.row(cell.id.place / Self.inRow)
-            Button {
-                switch cell.content {
-                case .calendar(let figure): take(figure.step)
-                case .more: turn()
-                }
-            } label: {
-                CalendarCellView(content: cell.content)
-                    .padding(.horizontal, HomeMeasures.besideCell)
-            }
-            .buttonStyle(PressStyle())
-            .modifier(ListedBy(time: time, isListed: isListed, belongsToList: true))
-            .offset(y: isListed ? 0 : -Falling.way)
-            .animation(time.animation(opens: isListed), value: isListed)
-            .opacity(measures.strengthOfCell(cell.id.place))
-            .allowsHitTesting(isListed)
-            .fills(measures.boxOfCell(cell.id.place))
-            .transition(
-                // Another page comes as the list does, once the last one has gone like the line.
-                AsymmetricTransition(
-                    insertion: Falling().animation(time.animation(opens: true)),
-                    removal: Falling().animation(ListTime.line.animation(opens: true)),
-                )
+        Board {
+            ForEach(
+                CalendarCell.page(measures.page, of: others, in: measures.cells.count),
+                content: view,
             )
         }
+        .fills(measures.whole)
+        // Each page is a view of its own. Only the tap that turns it lets the last one fade.
+        .id(measures.page)
+    }
+
+    /// Does what a tap on a cell asks for.
+    func press(_ cell: CalendarCell) {
+        switch cell.content {
+        case .calendar(let figure): take(figure.step)
+        case .more: withAnimation(ListTime.line.animation(opens: true), turn)
+        }
+    }
+
+    private func view(of cell: CalendarCell) -> some View {
+        let time = ListTime.row(cell.id.place / Self.inRow)
+        return Button {
+            press(cell)
+        } label: {
+            CalendarCellView(content: cell.content)
+                .padding(.horizontal, HomeMeasures.besideCell)
+        }
+        .buttonStyle(PressStyle())
+        .modifier(ListedBy(time: time, isListed: isListed, belongsToList: true))
+        .offset(y: isListed ? 0 : -Falling.way)
+        .animation(time.animation(opens: isListed), value: isListed)
+        .opacity(measures.strengthOfCell(cell.id.place))
+        .allowsHitTesting(isListed)
+        .fills(measures.boxOfCell(cell.id.place))
+        .transition(
+            // The hours of another week are cut when their calendar is not there any more.
+            AsymmetricTransition(
+                insertion: Falling().animation(time.animation(opens: true)),
+                removal: .identity,
+            )
+        )
     }
 }

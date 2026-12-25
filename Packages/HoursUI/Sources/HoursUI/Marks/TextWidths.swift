@@ -8,16 +8,26 @@ final class TextWidths {
     /// A text and how it is written.
     private struct Writing: Hashable {
         let text: String
-        let style: HoursScreen.TextStyle
+        let size: Double
+        let weight: HoursScreen.TextStyle.Weight
     }
 
     private var widths: [Writing: Double] = [:]
 
     /// Returns the width of a text on one line.
     func width(of text: String, in style: HoursScreen.TextStyle) -> Double {
-        let writing = Writing(text: text, style: style)
+        width(of: text, size: style.size, weight: style.weight)
+    }
+
+    /// Returns the width of a text of a size and a weight on one line.
+    func width(
+        of text: String,
+        size: Double,
+        weight: HoursScreen.TextStyle.Weight,
+    ) -> Double {
+        let writing = Writing(text: text, size: size, weight: weight)
         if let width = widths[writing] { return width }
-        let width = style.width(of: text)
+        let width = SystemFont.width(of: text, size: size, weight: weight)
         widths[writing] = width
         return width
     }

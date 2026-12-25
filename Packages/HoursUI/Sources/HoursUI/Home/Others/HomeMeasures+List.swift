@@ -43,14 +43,15 @@ extension HomeMeasures {
 
     /// Returns the boxes in which VoiceOver finds the calendars of the list and what closes it.
     ///
-    /// It finds all calendars, so those of the other pages share the last place.
+    /// It finds all calendars, so those of the other pages share the places that this one leaves.
     func boxesOfList(_ others: OtherCalendars) -> [(Tap, CGRect)] {
-        let places = CalendarCell.page(page, of: others, in: cells.count).map(\.id)
-        let known = Set(places.compactMap(\.calendar))
-        let hidden = others.all.filter { !known.contains($0.id) }
-        let rest = boxOfCell(cells.count - 1).columns(hidden.count)
-        let calendars = others.all.filter { known.contains($0.id) } + hidden
-        let boxes = places.filter { $0.calendar != nil }.map { boxOfCell($0.place) } + rest
+        let shown = CalendarCell.page(page, of: others, in: cells.count).compactMap(\.calendar)
+        let hidden = others.all.filter { !shown.contains($0.id) }
+        let free = cells.indices.dropFirst(shown.count)
+        let share = (Double(hidden.count) / Double(max(free.count, 1))).rounded(.up)
+        let rest = free.flatMap { boxOfCell($0).columns(Int(share)) }
+        let calendars = others.all.filter { shown.contains($0.id) } + hidden
+        let boxes = shown.indices.map(boxOfCell) + rest
         let closing = others.closing?.tap.map { ($0, headOfList(from: heights.others)) }
         return zip(calendars.map { .step($0.step) }, boxes) + [closing].compactMap(\.self)
     }

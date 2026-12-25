@@ -10,18 +10,26 @@ struct CalendarCell: Identifiable, Equatable {
         /// How many calendars are on other pages, such as “+3”. It leads to the next page.
         case more(String)
     }
-    /// What tells a cell from what stood in its place before.
+    /// What tells a cell of a page from the others.
     struct Name: Hashable {
         /// The place in the order in which one reads them, from 0 on.
         let place: Int
-        /// The calendar, or nil for the way to the next page.
-        let calendar: CalendarID?
+        /// Whether it leads to the next page.
+        ///
+        /// Such a cell never takes the place of a calendar at once, because there can be too few
+        /// places for a moment while the strip makes room.
+        let leadsOn: Bool
     }
 
-    /// Where it stands and whose it is.
+    /// Where it stands.
     let id: Name
     /// What stands there.
     let content: Content
+
+    /// The calendar, or nil when it leads to the next page.
+    var calendar: CalendarID? {
+        if case .calendar(let figure) = content { figure.id } else { nil }
+    }
 
     /// Returns what stands on a page of the list.
     ///
@@ -38,11 +46,11 @@ struct CalendarCell: Identifiable, Equatable {
         let pages = (others.all.count - 1) / most + 1
         let shown = others.all.dropFirst(number % pages * most).prefix(most)
         let calendars = shown.enumerated()
-            .map { Self(id: Name(place: $0, calendar: $1.id), content: .calendar($1)) }
+            .map { Self(id: Name(place: $0, leadsOn: false), content: .calendar($1)) }
         // The line with as many calendars as the page says how many it leaves out.
         let line = others.lines.first { $0.figures.count == shown.count }
         guard !isWhole, let rest = line?.rest else { return calendars }
-        let way = Self(id: Name(place: places - 1, calendar: nil), content: .more(rest.text))
+        let way = Self(id: Name(place: places - 1, leadsOn: true), content: .more(rest.text))
         return calendars + [way]
     }
 }

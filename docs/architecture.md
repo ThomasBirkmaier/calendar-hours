@@ -57,8 +57,9 @@ flowchart LR
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
-4. `Screen` is a value with the whole state of the screen. Only steps and touches change it, and new
-   facts, which close what they do not know any more.
+4. `Screen` is a value with the whole state of the screen, but for the page of the list of all
+   calendars, which `Session` counts. Only steps and touches change it, and new facts, which close what
+   they do not know any more.
 5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
    made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
    the marks from the reading, the screen and the moment. No text and no sum is kept. The texts of

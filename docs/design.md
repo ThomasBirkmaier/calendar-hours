@@ -239,3 +239,11 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
   `colorSchemeContrast`.
 - **Large text.** The picture fits as long as `Room.fits` says so. Above that the screen is a list, see
   [Everyone and every window](design/access.md).
+
+## Not in the package yet
+
+`Session` makes these as long as `HoursScreen` does not. What the views for a Mac need besides is listed
+at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
+
+- The page of the list of all calendars, which `Session` counts.
+- The calendars behind an open week. While a finger closes it, `Session` asks a closed copy of `Screen`.
