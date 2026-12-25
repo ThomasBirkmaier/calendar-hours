@@ -21,8 +21,12 @@ struct WeekOpeningTests {
     }
 
     /// Creates the way of a week whose first row lies at its line.
-    private static func opening(_ days: [Double], clear: Double = 25) -> WeekOpening {
-        WeekOpening(line: 150, top: 118, row: 44, days: days, block: clear - 3, clear: clear)
+    private static func opening(
+        _ days: [Double],
+        row: Double = 44,
+        clear: Double = 25,
+    ) -> WeekOpening {
+        WeekOpening(line: 150, top: 118, row: row, days: days, block: clear - 3, clear: clear)
     }
 
     /// Makes up the blocks of 5 to 7 days, each with 1 to 4 of them between 5:00 and 23:00.
@@ -107,6 +111,16 @@ struct WeekOpeningTests {
             let first = opening.position(of: index, after: 0)
             let last = opening.position(of: index, after: 1)
             #expect(first.level == 150 && first.sideways == 0)
+            #expect(abs(last.level - opening.middle(of: index)) < 0.001 && last.sideways == 1)
+        }
+    }
+
+    /// Seven rows can be lower than what keeps two days on the way clear of each other.
+    @Test(arguments: [[Double].rows(7), .rows(5, 0.3, 0.3)])
+    func `the days also end in rows that are low`(days: [Double]) {
+        let opening = Self.opening(days, row: 22)
+        for index in days.indices {
+            let last = opening.position(of: index, after: 1)
             #expect(abs(last.level - opening.middle(of: index)) < 0.001 && last.sideways == 1)
         }
     }
