@@ -1,6 +1,7 @@
 /// The line of the week: its days side by side, its target, and the days off behind both.
 ///
-/// All weeks have the same scale, that of the strip.
+/// Beside days on site all weeks have the same scale, that of the strip. Without them each week has
+/// its own, so that the target of a full week stands above those of the month and of the year.
 struct DayLine {
     /// How wide an hour is.
     let hour: Double
@@ -23,24 +24,29 @@ struct DayLine {
     ///   - target: The target hours, or 0 without one.
     ///   - columns: The columns, the first of which holds the line.
     ///   - most: The hours of the longest week on the strip.
+    ///   - whole: The hours for which the line has room without days on site, unless the week is
+    ///     longer.
     init(
         _ days: [(hours: Double, presence: Double)],
         target: Double,
         in columns: Columns,
         most: Double,
+        whole: Double,
     ) {
+        let sum = days.reduce(0) { $0 + $1.hours }
         // Right after a reading the strip is still on its way to the hours of a longer week.
-        let longest = max(most, target, days.reduce(0) { $0 + $1.hours })
-        let width = (columns.hours - columns.left) / (longest + Design.Strip.spareHours)
+        let onStrip = max(most, target, sum) + Design.Strip.spareHours
+        let part = (1 / max(whole, sum)).mixed(with: 1 / onStrip, columns.onSite)
+        let width = (columns.hours - columns.left) * part
         var place = columns.left
         hour = width
         start = place
         self.target = place + target * width
         self.days = days.map { day in
             let least = (Design.DayLine.least + Design.DayLine.gap) * day.presence
-            let whole = place...(place + max(day.hours * width, least))
-            place = whole.upperBound
-            return whole
+            let block = place...(place + max(day.hours * width, least))
+            place = block.upperBound
+            return block
         }
         end = place
     }

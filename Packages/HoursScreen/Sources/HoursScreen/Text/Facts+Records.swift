@@ -31,6 +31,27 @@ extension Facts {
         countsDaysOnSite && cause == nil ? DayKind(record, today: moment.today) : nil
     }
 
+    /// Returns the weekly target that counts on each working day of a week which has one, whether
+    /// the day is off or not.
+    func weeklyTargets(in week: Period) -> [Duration] {
+        week.days.filter(\.weekday.isWorkingDay)
+            .compactMap { reading.content?.rules.targets.target(on: $0) }
+            .filter { $0 > .zero }
+    }
+
+    /// Returns the hours for which the line of a week has room without days on site beside it, or
+    /// nil without a weekly target.
+    ///
+    /// The target of a week without a day off stands on it where that of a month and of a year
+    /// stands on theirs. The settings alone say so, also while a calendar is missing.
+    func wholeLine(of week: Period) -> Duration? {
+        let targets = weeklyTargets(in: week)
+        guard !targets.isEmpty else { return nil }
+        // Each of them counts for a whole week, and a new one can begin in the middle of it.
+        let hours = targets.reduce(.zero, +) / Design.Open.workingDays
+        return hours / Design.HoursLine.target
+    }
+
     /// Returns the records of some days.
     ///
     /// Days that have not been read are on their way, whatever a cause withholds then.

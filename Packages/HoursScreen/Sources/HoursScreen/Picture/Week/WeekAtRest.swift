@@ -12,6 +12,9 @@ struct WeekAtRest {
     let dots: [Double?]
     /// The target hours, or nil when there are none worth a mark.
     let target: Double?
+    /// The hours for which its line has room without days on site, or nil without a weekly target,
+    /// when it keeps the scale of the strip.
+    let whole: Double?
     /// How far this target has come with another reading, from 0 to 1.
     let targetSeen: Double
     /// How much is seen of the thin rest between the hours and the target, which at rest is a line
@@ -42,12 +45,7 @@ struct WeekAtRest {
     ) {
         let (room, columns) = (space.room, space.columnsAtRest)
         let goal = week.column.target.flatMap { $0 > Design.DayLine.leastTarget ? $0 : nil }
-        let line = DayLine(
-            week.days.map { ($0.entry.hours, $0.entry.look.inColumn) },
-            target: goal ?? 0,
-            in: columns,
-            most: most,
-        )
+        let line = Self.line(of: week, to: goal ?? 0, in: columns, most)
         let measure = TimeScale(hours: week.hours, places: room.times)
         let names = EventNames(week.days, on: measure, ruler).names
         let behind = Self.dots(of: week, behind: line, in: columns)
@@ -73,6 +71,7 @@ struct WeekAtRest {
         }
         dots = behind.map { $0.map(line.place) }
         target = goal
+        whole = week.whole
         targetSeen = goal == nil ? 0 : week.column.seenTarget
         let hasRest = line.target - line.end >= Design.DayLine.railComes.upperBound
         restSeen = (hasRest ? 1 : 0).mixed(with: targetSeen, week.settles)
@@ -84,6 +83,22 @@ struct WeekAtRest {
 }
 
 extension WeekAtRest {
+    /// Returns the line of the days and of their target.
+    private static func line(
+        of week: WeekTimes,
+        to goal: Double,
+        in columns: Columns,
+        _ most: Double,
+    ) -> DayLine {
+        DayLine(
+            week.days.map { ($0.entry.hours, $0.entry.look.inColumn) },
+            target: goal,
+            in: columns,
+            most: most,
+            whole: week.whole ?? most + Design.Strip.spareHours,
+        )
+    }
+
     /// Returns how many hours the dot of each day off stands behind everything else.
     ///
     /// They stand as far from each other as if work was done on them, or closer where a long week
