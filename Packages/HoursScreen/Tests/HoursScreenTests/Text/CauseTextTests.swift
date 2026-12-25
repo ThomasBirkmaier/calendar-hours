@@ -52,6 +52,9 @@ struct CauseTextTests {
         #expect(text.button.text == "Choose")
         #expect(text.button.tap == .step(.tap(.settings(.calendars(.vacation)))))
         #expect(missing(["": .holidays]).spoken == "Holiday calendar missing: No name")
+        let commutes = missing(["Train": .commute, "Car": .commute])
+        #expect(commutes.title == "Commute calendars missing")
+        #expect(commutes.button.tap == .step(.tap(.settings(.calendars(.commute)))))
     }
 
     @Test
@@ -70,6 +73,8 @@ struct CauseTextTests {
         #expect(two.title == "Calendars missing")
         #expect(two.spoken == "Calendars missing: Vacation and Holidays")
         #expect(two.button.tap == .step(.tap(.settings(.calendars(.vacation)))))
+        let last = missing(["Commute": .commute, "Holidays": .holidays])
+        #expect(last.button.tap == .step(.tap(.settings(.calendars(.holidays)))))
         let four = missing([
             "Vacation": .vacation, "Shifts": .work, "Holidays": .holidays, "Office": .work,
         ])

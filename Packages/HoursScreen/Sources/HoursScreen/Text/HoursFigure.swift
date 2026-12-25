@@ -63,7 +63,7 @@ public struct HoursFigure: Hashable, Sendable {
         let shown = facts.isOff(name.period) ? .nothing : summary
         let (cause, hours) = (facts.cause, formats.hours.hours)
         actual = shown.flatMap { Slot($0.actual.map(hours), withheldBy: cause?.of(.actualHours)) }
-        target = shown.flatMap { Slot($0.target.map(hours), withheldBy: cause) }
+        target = shown.flatMap { Slot($0.target.map(hours), withheldBy: cause?.of(.targetHours)) }
         actualNumber = summary.content?.actual.map { $0 / .hours(1) }
         targetNumber = shown.content?.target.map { $0 / .hours(1) }
         let statements = [

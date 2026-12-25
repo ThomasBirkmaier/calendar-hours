@@ -68,6 +68,33 @@ struct WidgetCauseTests {
     }
 
     @Test
+    mutating func `[SR-fa15447615b1/AK-hsp1] without a commute calendar the target stays`() throws {
+        let known = try scenario.widget(.medium).rows
+        scenario.removeCalendar(Scenario.commute)
+        let widget = try scenario.widget(.medium)
+        #expect(widget.note?.text == "Commute calendar missing")
+        #expect(widget.note?.short == "Calendar missing")
+        #expect(widget.rows.map(\.hours) == known.map(\.hours))
+        #expect(widget.rows.map(\.hours.behindActual) == ["/ 40", "/ 176", "/ 2,088"])
+        #expect(widget.rows.map(\.line) == known.map(\.line))
+        #expect(widget.rows.first?.week?.target == known.first?.week?.target)
+        #expect(widget.rows.allSatisfy { $0.onSite?.rate.percent.content == nil })
+        #expect(widget.rows.allSatisfy { $0.onSite?.rate.percent != .nothing })
+    }
+
+    @Test
+    mutating func `the small widget of the week then has the hours and says it at its foot`() throws
+    {
+        scenario.removeCalendar(Scenario.commute)
+        let widget = try scenario.widget(.small)
+        #expect(widget.rows.first?.hours.text == "37.5")
+        #expect(widget.rows.first?.hours.behindActual == "/ 40")
+        #expect(widget.note?.short == "Calendar missing")
+        let words = "actual 37.5 hours, target 40 hours. Commute calendar missing: Commute"
+        #expect(widget.spoken.hasSuffix(words))
+    }
+
+    @Test
     mutating func `without days on site as well, and the cause has a line for the role`() throws {
         scenario.assign(nil, to: Scenario.commute)
         scenario.removeCalendar(Scenario.vacation)

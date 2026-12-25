@@ -66,6 +66,21 @@ struct HomePageCauseTests {
         #expect(row.hours.spoken == "\(row.name.title): actual 37.5 hours")
     }
 
+    @Test(arguments: units)
+    mutating func `a missing commute calendar leaves the hours with their target`(
+        unit: Period.Unit
+    ) throws {
+        let known = scenario.row(unit)
+        #expect(known.onSite?.rate.percent.content != nil && known.upToToday != nil)
+        scenario.removeCalendar(Scenario.commute)
+        let (row, cause) = (scenario.row(unit), try #require(scenario.facts.cause))
+        #expect(row.hours == known.hours && row.hours.target.content != nil)
+        #expect(row.line == known.line && row.upToToday == known.upToToday)
+        #expect(row.onSite?.rate.percent == .withheld(cause))
+        #expect(row.onSite?.goal == nil && row.onSite?.remaining == nil)
+        #expect(row.onSite?.split?.text.content == nil)
+    }
+
     @Test
     mutating func `without a work calendar only the week says so`() {
         scenario.assign(nil, to: Scenario.work)

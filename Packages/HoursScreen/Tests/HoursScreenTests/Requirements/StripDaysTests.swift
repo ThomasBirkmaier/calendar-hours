@@ -93,4 +93,19 @@ struct StripDaysTests {
         let dates = picture.labels(on: scale).filter { $0.label?.room.top ?? 0 < scale.base }
         #expect(dates.map(\.label?.texts.first).sorted { $0 ?? "" < $1 ?? "" } == ["11", "8", "9"])
     }
+
+    @Test
+    mutating func `without a commute calendar the days off keep their dots`() {
+        let monday = Day(8, in: february)
+        let wednesday = monday.advanced(by: 2)
+        for day in [0, 1] {
+            scenario.add("Project", on: monday.advanced(by: day), at(9)..<at(12))
+        }
+        scenario.addCommute(on: monday)
+        scenario.addAllDay("Hiking", on: wednesday...wednesday)
+        scenario.assign(.commute, to: "Car")
+        #expect(
+            looks(.attendance(.week), at: monday) == [.onSite, .home, .off, .nothing, .nothing]
+        )
+    }
 }

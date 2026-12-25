@@ -80,6 +80,31 @@ struct WeekCauseTests {
     }
 
     @Test
+    mutating func `[SR-fa15447615b1/AK-cszh] without a commute calendar only the rate goes`()
+        throws
+    {
+        let friday = Day(16, 10, 2_026)
+        scenario.addAllDay("Hiking", on: friday...friday)
+        scenario.removeCalendar(Scenario.commute)
+        let cause = try #require(scenario.facts.cause)
+        #expect(title == "Commute calendar missing")
+        let week = scenario.week(beside: .hours(.week))
+        #expect(week.hours.actual == .known("37.5") && week.hours.behindActual == "/ 32")
+        #expect(week.difference.content?.text == "+5.5")
+        #expect(week.onSite?.rate.percent == .withheld(cause) && week.rateTitle == nil)
+        #expect(week.days.content?.compactMap(\.dayOff?.title) == ["Hiking"])
+        #expect(week.days.content?.allSatisfy { $0.kind == nil } == true)
+    }
+
+    @Test
+    mutating func `with one of two commute calendars a day with a commute is on site`() {
+        scenario.assign(.commute, to: "Car")
+        #expect(title == "Commute calendar missing")
+        let kinds = scenario.week(beside: .hours(.week)).days.content?.map(\.kind)
+        #expect(kinds == [nil, "On site", "On site", "On site", nil])
+    }
+
+    @Test
     mutating func `[SR-fa15447615b1/AK-p566] the hours tell only of the calendar they need`() {
         scenario.removeCalendar(Scenario.work)
         scenario.removeCalendar(Scenario.vacation)

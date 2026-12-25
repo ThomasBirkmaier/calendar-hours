@@ -1,20 +1,27 @@
 import HoursCore
 
 extension Facts {
+    /// Returns whether no cause withholds a figure.
+    func knows(_ figure: Figure) -> Bool { cause?.of(figure) == nil }
+
     /// Returns what the calendars say about each of some days.
     ///
     /// Without all work calendars they say nothing about any day.
     func records(of days: ClosedRange<Day>) -> Slot<[DayRecord]> {
-        records(of: days, withheldBy: cause?.of(.actualHours))
+        records(of: days, for: .actualHours)
     }
 
-    /// Returns what the calendars say about each of some days, as soon as it is certain which of
-    /// them are off.
+    /// Returns what the calendars say about each of some days, as soon as a figure that is made of
+    /// them is certain.
     ///
     /// The hours of a day need only the work calendars, but what a day is needs all calendars with
-    /// a role.
-    func certainRecords(of days: ClosedRange<Day>) -> Slot<[DayRecord]> {
-        records(of: days, withheldBy: cause)
+    /// a role. Days that have not been read are on their way, whatever a cause withholds then.
+    func records(of days: ClosedRange<Day>, for figure: Figure) -> Slot<[DayRecord]> {
+        evaluation.flatMap { evaluation in
+            guard evaluation.covers(days) else { return .waiting }
+            let known = Slot.known(days.compactMap(evaluation.record))
+            return cause?.of(figure).map(Slot.withheld) ?? known
+        }
     }
 
     /// Returns whether the calendars hold nothing at all for some days, as far as anybody knows.
@@ -23,14 +30,14 @@ extension Facts {
     }
 
     /// Returns what a day is for the attendance rate, or nil at a weekend, for somebody who does
-    /// not use days on site and as long as a missing calendar could make it a day off.
+    /// not use days on site and as long as a missing calendar could make it another one.
     ///
     /// In the last two cases a record says nothing about it, which must not be taken for a day
     /// without one. A day on site is certain whatever is missing.
     func kind(of record: DayRecord) -> DayKind? {
         guard countsDaysOnSite else { return nil }
         let kind = DayKind(record, today: moment.today)
-        return cause == nil || kind == .recorded(.onSite) ? kind : nil
+        return knows(.attendance) || kind == .recorded(.onSite) ? kind : nil
     }
 
     /// Returns the weekly target that counts on each working day of a week which has one, whether
@@ -52,19 +59,6 @@ extension Facts {
         // Each of them counts for a whole week, and a new one can begin in the middle of it.
         let hours = targets.reduce(.zero, +) / Design.Open.workingDays
         return hours / Design.HoursLine.target
-    }
-
-    /// Returns the records of some days.
-    ///
-    /// Days that have not been read are on their way, whatever a cause withholds then.
-    private func records(
-        of days: ClosedRange<Day>,
-        withheldBy cause: Cause?,
-    ) -> Slot<[DayRecord]> {
-        evaluation.flatMap { evaluation in
-            guard evaluation.covers(days) else { return .waiting }
-            return cause.map(Slot.withheld) ?? .known(days.compactMap(evaluation.record))
-        }
     }
 }
 
@@ -111,7 +105,7 @@ extension Facts {
     ///
     /// The strip and the pages both ask here for the rates of the months.
     func rate(of period: Period) -> Slot<AttendanceRate> {
-        certainRecords(of: period.days)
+        records(of: period.days, for: .attendance)
             .flatMap { _ in
                 Slot(summary(of: period).content?.attendance, withheldBy: nil)
             }

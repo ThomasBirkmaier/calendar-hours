@@ -17,7 +17,7 @@ public struct CauseText: Hashable, Sendable {
     /// Creates the text for a cause.
     ///
     /// With several missing calendars the button leads to the choice for the first one: work before
-    /// vacation, vacation before holidays.
+    /// vacation, vacation before holidays, holidays before commutes.
     init(_ cause: Cause) {
         typealias Words = Wording.Causes
         switch cause {

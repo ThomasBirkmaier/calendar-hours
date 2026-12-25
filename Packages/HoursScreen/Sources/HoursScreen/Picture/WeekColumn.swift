@@ -102,7 +102,7 @@ extension WeekColumn {
                 kind: facts.kind(of: record),
                 countsDaysOnSite: facts.countsDaysOnSite,
                 isOff: record.dayOff != nil,
-                isCertain: facts.cause == nil,
+                isCertain: facts.knows(.targetHours),
             )
         }
     }

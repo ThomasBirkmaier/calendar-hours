@@ -81,7 +81,7 @@ struct FactsTests {
         let later = week.advanced(by: 500)
         #expect(scenario.facts.summary(of: later) == .waiting)
         #expect(scenario.facts.records(of: later.days) == .waiting)
-        #expect(scenario.facts.certainRecords(of: later.days) == .waiting)
+        #expect(scenario.facts.records(of: later.days, for: .attendance) == .waiting)
     }
 
     @Test
@@ -91,7 +91,7 @@ struct FactsTests {
         scenario.removeCalendar(Scenario.work)
         scenario.removeCalendar(Scenario.vacation)
         let cause = try #require(scenario.facts.cause)
-        #expect(scenario.facts.certainRecords(of: week.days) == .withheld(cause))
+        #expect(scenario.facts.records(of: week.days, for: .attendance) == .withheld(cause))
         let work = try #require(cause.of(.actualHours))
         #expect(scenario.facts.records(of: week.days) == .withheld(work) && work != cause)
     }

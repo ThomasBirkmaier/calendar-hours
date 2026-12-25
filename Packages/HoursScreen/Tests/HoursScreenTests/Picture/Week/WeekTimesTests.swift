@@ -30,6 +30,8 @@ struct WeekTimesTests {
     @Test
     mutating func `a day without an event says so in every form, and names a commute if it can`() {
         #expect(scenario.times()?.days[0].noEvents == ["No work, no commute", "No events"])
+        scenario.removeCalendar(Scenario.commute)
+        #expect(scenario.times()?.days[0].noEvents == ["No work"])
         scenario.assign(nil, to: Scenario.commute)
         #expect(scenario.times()?.days[0].noEvents == ["No work"])
     }

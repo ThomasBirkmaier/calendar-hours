@@ -99,13 +99,27 @@ struct WidgetMonthTests {
     }
 
     @Test
-    mutating func `[SR-cc5ab188a503/AK-kgp1] the round widget then has only the cause`() throws {
+    mutating func `[SR-cc5ab188a503/AK-szsx] without a commute calendar the target stays`() throws {
         try addHours()
-        scenario.removeCalendar(Scenario.vacation)
+        scenario.removeCalendar(Scenario.commute)
+        let widget = try scenario.widget(.month)
+        #expect(widget.glance?.figure == "152.8" && widget.glance?.unit == "/ 151.2")
+        #expect(widget.glance?.subject == nil && widget.glance?.line != nil)
+        #expect(widget.glance?.foot == nil && widget.note?.short == "Calendar missing")
+        let words = "October: actual 152.8 hours, target 151.2 hours."
+        #expect(widget.spoken == "\(words) Commute calendar missing: Commute")
+    }
+
+    @Test(arguments: [Scenario.vacation, Scenario.commute])
+    mutating func `[SR-cc5ab188a503/AK-kgp1] the round widget then has only the cause`(
+        calendar: String
+    ) throws {
+        try addHours()
+        scenario.removeCalendar(calendar)
         let widget = try scenario.widget(.roundMonth)
         #expect(widget.glance == nil && widget.rows.isEmpty)
         #expect(widget.note?.short == "Calendar missing" && widget.text == "Calendar missing")
-        #expect(widget.spoken == "Vacation calendar missing: Vacation")
+        #expect(widget.spoken == "\(calendar) calendar missing: \(calendar)")
     }
 
     @Test(arguments: forms)

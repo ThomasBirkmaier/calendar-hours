@@ -5,7 +5,7 @@ extension Facts {
     /// worked in it.
     func isOff(_ period: Period) -> Bool {
         guard summary(of: period).content?.actual == .zero,
-            let records = certainRecords(of: period.days).content
+            let records = records(of: period.days, for: .targetHours).content
         else { return false }
         return records.allSatisfy { !$0.day.weekday.isWorkingDay || $0.dayOff != nil }
     }

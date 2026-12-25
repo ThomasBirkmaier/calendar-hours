@@ -48,7 +48,10 @@ public struct WeekPage: Hashable, Sendable {
         difference =
             state.showsDays
             ? summary.flatMap { [name] summary in
-                Slot(Self.difference(summary, name, formats), withheldBy: facts.cause)
+                Slot(
+                    Self.difference(summary, name, formats),
+                    withheldBy: facts.cause?.of(.targetHours),
+                )
             } : .nothing
         let rates = OnSiteFigures(of: name, state, facts, formats)
         onSite = rates
