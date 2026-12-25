@@ -88,7 +88,7 @@ struct WideLabelsTests {
         #expect(turn.map { $0[picture.present]?.label?.texts.first } == ["37.5", nil, "12"])
     }
 
-    @Test(arguments: [page, sheet, large])
+    @Test(arguments: [page, sheet, large, Size(width: 1_120, height: 860)])
     func `a date with its month is clear of the line of the month and of the glass`(
         window: Size
     ) throws {
@@ -106,7 +106,9 @@ struct WideLabelsTests {
                 #expect(isLong == (scale.width >= 52) && abs(text.middle - glass.middle) < 1e-6)
             } else if mark.label?.texts.first == "31 Aug" {
                 #expect(text.right < glass.left || text.left > glass.right)
-                #expect(text.middle - 23.25 >= scale.middle(of: long) - scale.width / 2 + 6 - 1e-6)
+                // It begins 6 behind the line, or stands in the middle where that is further.
+                let aside = max(23.25 + 6 - scale.width / 2, 0)
+                #expect(abs(text.middle - scale.middle(of: long) - aside) < 1e-6)
             } else {
                 // Only right before the glass it has no room.
                 #expect(way == 1 && scale.width < 56.5)

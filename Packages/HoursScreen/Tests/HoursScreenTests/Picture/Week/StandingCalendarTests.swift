@@ -77,7 +77,8 @@ struct StandingCalendarTests {
         other.calendars.append("Neighbourhood")
         let calendar = CalendarID("Neighbourhood")
         let long = other.drawing(open(calendar), in: .window(1_120)).labels.map(\.text)
-        #expect(long.contains { $0.hasPrefix("Neigh") && $0.hasSuffix("…") })
+        // Ten letters are 78 wide.
+        #expect(long.contains("Neighbour…"))
     }
 
     @Test

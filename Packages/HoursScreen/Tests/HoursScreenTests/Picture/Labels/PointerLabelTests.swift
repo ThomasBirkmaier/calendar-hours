@@ -203,6 +203,8 @@ struct PointerLabelTests {
                 on: .sharpest,
             )
             guard let mark = label(shown, scale).first, let box = mark.block else { continue }
+            // A quarter of a week behind the cursor it changes from side to side.
+            #expect((mark.opacity == 0) == (step == -25))
             if let last {
                 #expect(abs(box.left - last.left) * min(mark.opacity, last.opacity) < 8)
                 #expect(abs(mark.opacity - last.opacity) < 0.05)

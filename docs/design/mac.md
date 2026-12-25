@@ -44,6 +44,7 @@ Only the width of the window chooses the arrangement. The height only chooses si
 - The window opens with 1120 × 720 and is at least 400 × 600, both with the toolbar. No click changes this.
 - While an edge is dragged, every place inside an arrangement follows it in the same frame, without a
   spring. Another arrangement comes by the spring of the opened week, 0.61 s, also while the edge is held.
+  [From one arrangement to the next](mac-ways.md) says what happens on the way.
 - A new width changes no meaning. What is open stays open, and the strip keeps its week.
 - The rule is for windows with a title bar. `Room` gets this from outside, like the size, so `HoursScreen`
   still knows no platform. An iPhone is always a column, also when it is held sideways.
@@ -62,7 +63,7 @@ Only the width of the window chooses the arrangement. The height only chooses si
   as for a month: 12 behind it, its middle 5.5 above the foot.
 - By `W` 400…440, evenly: the days on site 74…86, their air 22…28, their room when open 120…128, a week
   52…56, a week of a month 34…38. The figure keeps 74…92 free for its target.
-- Beyond a width of 440 the days on site take 0.17 of the rest and the hours all other of it.
+- Beyond a width of 440 the days on site take 0.17 of the rest, but at most 64, and the hours all other of it.
 - The opened week has the foot of its figure at 46, that of "On site" at 19, that of the times at 77 and the
   first day at 90. The rows of month and year are 46…60 high, as on the iPhone. No dates stand here, so the
   chevron behind the target does not go: it turns round and is the way back.
@@ -124,6 +125,32 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 | 1120 × 720 | 94.1, 84.7 | 130.2 | 143.2 | 46.5 | 390.3 | 608 | 715 | 48 | 20.2 | 103.5 |
 | 1512 × 944 | 123.9, 121.1 | 179 | 192 | 64 | 539.3 | 832 | 956 | 61.3 | 27.6 | 136.2 |
 | 2560 × 1400 | 144, 225.7 | 283.7 | 296.7 | 92 | 894 | 1288 | 1480 | 64 | 47.4 | 158.4 |
+
+The same windows with their columns: from where to where the hours stand, then the days on site.
+
+| Window | Week | October | 2026 |
+| --- | --- | --- | --- |
+| 400 × 600 | 20…284, 306…380 | the same | the same |
+| 440 × 700, 440 × 944 | 20…306, 334…420 | the same | the same |
+| 860 × 600 | 28…628.6, 668.6…832 | 28…299, 327…407 | 453…724, 752…832 |
+| 756 × 944 | 25.7…546.7, 586.7…730.3 | 25.7…263.8, 287.1…357.9 | 398.1…636.2, 659.6…730.3 |
+| 1120 × 720 | 26.7…534.3, 574.3…687.8 | 741.7…979.3, 1010…1093.7 | the same |
+| 1512 × 944 | 56…716, 756…916 | 996…1300, 1344…1456 | the same |
+| 2560 × 1400 | 580…1240, 1280…1440 | 1520…1824, 1868…1980 | the same |
+
+And their rows: "20, 172.3" is a size and its foot, a number alone in the third and in the sixth place a
+size on the foot of the hours. In page and sheet the first week of a year with days begins 34 from the left.
+
+| Window | Block | Days on site | October: name | Hours, foot | Target, on site | Bar | 2026: name | Hours, foot | Target, on site | Bar |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 400 × 600 | – | 26 | 20, 172.3 | 20, 172.3 | 20, 20 | 185.3 | 20, 237.9 | 20, 237.9 | 20, 20 | 250.9 |
+| 440 × 700 | – | 26 | 20, 212.4 | 20, 212.4 | 20, 20 | 225.4 | 20, 293.7 | 20, 293.7 | 20, 20 | 306.7 |
+| 440 × 944 | – | 26 | 20, 300.5 | 20, 300.5 | 20, 20 | 313.5 | 20, 421.4 | 20, 421.4 | 20, 20 | 434.4 |
+| 860 × 600 | 18.9 | 34 | 18.5, 313.5 | 18.5, 313.5 | 18.5, 18.5 | 326.5 | as October | the same | the same | the same |
+| 756 × 944 | 34 | 34 | 17.6, 536.5 | 17.6, 536.5 | 17.6, 17.6 | 549.5 | as October | the same | the same | the same |
+| 1120 × 720 | 28.8 | 34 | 20, 27.3 | 31, 84.7 | 19.2, 24.8 | 101.7 | 18, 173.3 | 24.3, 205 | 17, 19.4 | 218 |
+| 1512 × 944 | 34 | 34 | 20, 42 | 36, 121.1 | 22.3, 28.8 | 143 | 18, 238.3 | 28, 272.7 | 17.3, 22.4 | 285.7 |
+| 2560 × 1400 | 34 | 34 | 20, 132 | 36, 225.7 | 22.3, 28.8 | 247.7 | 18, 371.1 | 28, 405.4 | 17.4, 22.4 | 418.4 |
 
 ## Week in page and sheet
 
@@ -222,34 +249,6 @@ is the width of a week there. The last column is the figure WITHOUT days on site
   Times and springs are those of the iPhone.
 - The pointer reads other events meanwhile, and the one that was clicked comes back. It stays until a click on
   it or on another one, Escape or another week. `DayPage` is not used: the rows say all of it.
-
-## From one arrangement to the next
-
-**Column to page** goes by `page` from 0 to 1 and back, like the opening of the week:
-
-- 0…0.72: figure, rows and strip go to their places. The days come loose from the line of the week, each
-  spreads to its times as in an opened week, and no two are ever in one place.
-- 0…0.5: October draws back to its half and 2026, still below it, to the other. 0.4…1: 2026 rises beside it.
-- The calendars go in 0…0.18 below 2026 and come in 0.85…1 above October. The index line comes in 0.7…1.
-- October and 2026 get as low as the rows of an open week, and never reach into the strip.
-- On the strip of a month its name goes down in the first half, and the dates come above it in the second.
-
-**Page to sheet** goes by `sheet` from 0 to 1 and back, and nothing passes over something else:
-
-- 0…1: figure, height of the days, strip and index line go to their places. 0…0.5: the days and 2026 draw
-  back to their leaves. 0.3…0.8: 2026 rises along the index line. 0.76…1: this line rises to the toolbar,
-  when no text is in its way any more; until then it begins below the days.
-- October goes in 0…0.3 and comes in 0.6…0.95 where it will stand, the calendars in 0…0.3 and 0.78…0.98.
-- "Target today" has gone in 0…0.2 and comes in 0.85…1, in both changes.
-- What has room in the week of one arrangement alone goes where it stands and comes where it will: names of
-  events, hours above the days, reasons for days off. To a page that is in 0…0.25 and 0.6…1, to a sheet in
-  0…0.2 and 0.5…0.8. So do a dot and its reason that stand on the other side of the events there. From the
-  line of a closed week they go straight to their new place.
-
-When a window gets narrow at once, what is left of a page counts only by `W` 520…660: its halves by 500…630,
-side by side by 630…650, the calendars above them by 650…656. What is left of a sheet counts by 860…1020. A
-week open in the column opens there again.
-So does the list of all calendars. Page and sheet do not show it, and there `Step.back` passes it over.
 
 ## States
 

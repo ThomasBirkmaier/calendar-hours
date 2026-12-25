@@ -72,4 +72,18 @@ struct ArrangementWayTests {
             #expect(jumps.isEmpty, "\(open.debugDescription)")
         }
     }
+
+    @Test
+    func `the month and the small texts wait until what goes has its place`() {
+        let (room, page) = (Room.window(1_120), Pose.resting(in: .page))
+        let months = [0, 0.15, 0.3, 0.6, 0.775, 0.95, 1]
+            .map { room.heights(page.with(.sheet, $0)).month.seen }
+        #expect(zip(months, [1, 0.5, 0, 0, 0.5, 1, 1]).allSatisfy { abs($0 - $1) < 1e-9 })
+        let steps = [0, 0.1, 0.2, 0.85, 0.925, 1]
+        for start in [Pose.resting().with(.page, 0), page] {
+            let way = start.page == 0 ? Pose.Part.page : .sheet
+            let notes = steps.map { room.heights(start.with(way, $0)).notes }
+            #expect(zip(notes, [1, 0.5, 0, 0, 0.5, 1]).allSatisfy { abs($0 - $1) < 1e-9 })
+        }
+    }
 }

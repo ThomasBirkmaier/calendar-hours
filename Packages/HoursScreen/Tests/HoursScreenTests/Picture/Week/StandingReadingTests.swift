@@ -56,6 +56,26 @@ struct StandingReadingTests {
         #expect(!hours.contains("08:00") && hours.contains("16:00"))
     }
 
+    @Test
+    mutating func `an hour of the scale goes as soon as a time comes closer than 8`() throws {
+        var hidden: Set<Bool> = []
+        for minute in stride(from: 0, to: 60, by: 4) {
+            scenario.events.removeAll()
+            scenario.add("Focus", on: Self.tuesday, at(9, minute)..<at(14))
+            let noon = { (drawing: WeekDrawing) in
+                drawing.labels.first { $0.text == "08:00" }?.mark.label?.drawn
+            }
+            let hour = try #require(
+                noon(scenario.drawing(.resting(in: .sheet), in: .window(1_120)))
+            )
+            let read = reading()
+            let start = try #require(line(read).first?.drawn)
+            #expect((noon(read) == nil) == (start.left - hour.right < 8), "\(minute)")
+            hidden.insert(noon(read) == nil)
+        }
+        #expect(hidden == [true, false])
+    }
+
     @Test(arguments: [(11, false), (20, true)])
     mutating func `the times of a short event move apart, and its name stands beside them`(
         hour: Int,

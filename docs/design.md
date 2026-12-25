@@ -15,7 +15,8 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Causes, notices and rules](design/states.md) | a calendar is missing, a change is not saved, no access, how the app counts |
 | [Widgets](design/widgets.md) | Home Screen and Lock Screen |
 | [Everyone and every window](design/access.md) | large text, VoiceOver, an iPhone with a keyboard or a pointer |
-| [Mac](design/mac.md) | what stands where in a narrow, a wide and a very wide window, and how one becomes the other |
+| [Mac](design/mac.md) | what stands where in a narrow, a wide and a very wide window |
+| [From one arrangement to the next](design/mac-ways.md) | how one of these windows becomes the other |
 | [Window on a Mac](design/mac-window.md) | toolbar, settings, menus, pointer, hand, keys, what only a Mac can judge |
 
 ## Idea
