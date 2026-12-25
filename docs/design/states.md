@@ -10,7 +10,7 @@ place, see [Mac](mac.md#states).
 This week  12 – 18 Oct
 37.5 h ⌄
 [ M ][ T ][ W ][ T ][ F ]
-Calendar missing: Vacation              [ Choose ]
+Vacation calendar missing               [ Choose ]
 ──────────────────────────────────────────────────
 October                  152.8 h
 
@@ -36,9 +36,10 @@ calendar rolls down to nothing.
 the form of a word in the settings, and its box is 10 higher and 4 wider at each side. It opens the settings
 with the question for this calendar.
 
-- The cause has one line that ends 14 before the word. Where `CauseText.title` has no room, `shortTitle`
-  stands there: "Missing: Vacation and Holidays". Only when the names are too long even for it, it ends with
-  "…". A text of the app is never cut. VoiceOver speaks the whole title, and the settings mark each calendar.
+- The cause has one line that ends 14 before the word. It tells the role of the calendar: "Work calendar
+  missing", "Vacation calendar missing" or "Holiday calendar missing", and "Calendars missing" where several
+  roles lack one. So it is never cut. The name of the calendar stands behind the tap, where the settings mark
+  it, and VoiceOver speaks it: "Vacation calendar missing: Trips".
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
 - It is not there with the week open and in the settings, where the word of the calendar says it.
 - The box of the hours covers the whole width, but ends 14 below the line of the week. The rows of month

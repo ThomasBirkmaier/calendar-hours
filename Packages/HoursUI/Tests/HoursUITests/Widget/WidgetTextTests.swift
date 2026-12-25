@@ -116,6 +116,6 @@ struct WidgetTextTests {
         let reader = try Self.reader(without: [.vacation])
         let page = try #require(await reader.timeline(.medium).entries.first).page
         let view = WidgetView(page: page, isOfMonth: true, shape: .small)
-        #expect(view.spoken == "October. Calendar missing: US Holidays of vacation")
+        #expect(view.spoken == "October. Vacation calendar missing: US Holidays of vacation")
     }
 }

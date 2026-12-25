@@ -47,7 +47,7 @@ struct SpokenHomeTests {
         let spoken = elements.map(\.spoken)
         #expect(
             scenario.aboveMonth(.hours(.week)).prefix(4) == [
-                "\(week): actual 0 hours", "Calendar missing: Vacation", "Choose",
+                "\(week): actual 0 hours", "Vacation calendar missing: Vacation", "Choose",
                 "Monday, 12 October: no work, no commute",
             ]
         )

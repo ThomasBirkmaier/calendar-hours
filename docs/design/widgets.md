@@ -94,8 +94,8 @@ stands 8 behind "This week", and alone where both do not fit. The Lock Screen ha
 The figures of one reading last until the end of the next month. After that "Open the app to refresh" stands
 there alone.
 
-**Names of calendars.** The cause names the calendar where the text fits: "Calendar missing: Office". Else
-it is "Calendar missing", as in the round widget, and VoiceOver names the calendar.
+**Which calendar.** The cause tells the role of the calendar: "Work calendar missing". Where this does not
+fit, and in the round widget, it is "Calendar missing". VoiceOver also speaks the name of the calendar.
 
 ## VoiceOver
 

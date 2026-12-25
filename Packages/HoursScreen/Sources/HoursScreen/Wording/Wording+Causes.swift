@@ -1,3 +1,5 @@
+import HoursCore
+
 extension Wording {
     /// What is said instead of figures.
     enum Causes {
@@ -15,8 +17,21 @@ extension Wording {
         static func missing(_ calendars: [String]) -> String {
             "\(missing(calendars.count)): \(list(calendars))"
         }
-        static func missingShort(_ calendars: [String]) -> String {
-            "Missing: \(list(calendars))"
+
+        /// Tells that calendars are missing, by the role that each of them has, and names the role
+        /// when all have the same one.
+        static func missing(_ roles: [CalendarRole]) -> String {
+            let missing = missing(roles.count)
+            guard Set(roles).count == 1, let role = roles.first else { return missing }
+            return "\(kind(of: role)) \(missing.lowercased())"
+        }
+
+        private static func kind(of role: CalendarRole) -> String {
+            switch role {
+            case .work: "Work"
+            case .vacation: "Vacation"
+            case .holidays: "Holiday"
+            }
         }
     }
 }

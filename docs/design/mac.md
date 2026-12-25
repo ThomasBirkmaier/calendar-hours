@@ -252,13 +252,13 @@ the same WITH and WITHOUT:
 
 | | A cause: a figure is missing | A notice: no figure is missing |
 | --- | --- | --- |
-| Texts | "Calendar missing: Vacation", "Calendars missing: Vacation and Holidays", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?" |
+| Texts | "Vacation calendar missing", "Calendars missing", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?" |
 | Place | page and sheet: right end of the leaf of the week, its top 14 above the foot of "On site"; column: the row below the line of the week, as on the iPhone | every arrangement: in the toolbar in the place of "Today", its right end 6 before the i |
-| Form | 15 `soft`, at most 250 wide and two lines, ends at the right; the framed word "Choose" 9 below | 13 `soft` in one line; the question is a framed word itself, 13 semibold |
+| Form | 15 `soft` in one line, ends at the right; the framed word "Choose" 9 below | 13 `soft` in one line; the question is a framed word itself, 13 semibold |
 | Gives way | days on site, bars, targets, difference, as on the iPhone | nothing |
 
-- Several missing calendars are one cause. "Choose" opens the settings at the first of these questions. In the
-  column the cause has one line, with `CauseText.shortTitle` where `title` has no room.
+- Several missing calendars are one cause. "Choose" opens the settings at the first of these questions, where
+  the calendars have their names.
 - A notice belongs to no week. It stands while the present week is read; in every other week "Today" has the
   place. Both fade in 0.25 s. It goes when its reason has gone.
 - Several notices stand one below another in the order of `HomeFigures.notices`, in the middle of the height

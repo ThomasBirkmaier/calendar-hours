@@ -35,7 +35,7 @@ struct WidgetView: View {
     /// Those of the page itself tell of the week and the year as well.
     var spoken: String {
         guard isOfMonth else { return page.spoken }
-        return [glance?.spoken, page.note?.text ?? page.age?.spoken].compactMap(\.self)
+        return [glance?.spoken, page.note?.spoken ?? page.age?.spoken].compactMap(\.self)
             .joined(separator: ". ")
     }
 

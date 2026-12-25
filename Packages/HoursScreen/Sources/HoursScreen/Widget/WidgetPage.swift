@@ -50,7 +50,7 @@ public struct WidgetPage: Hashable, Sendable {
         let reading = entry.isOld && form.showsAge && day != nil ? later.reading.content : nil
         age = reading.map { Self.age(of: $0.snapshot, later, formats) }
         spoken = Wording.Voice.sentences(
-            rows.flatMap(\.sentences) + [note?.text, age?.spoken].compactMap(\.self)
+            rows.flatMap(\.sentences) + [note?.spoken, age?.spoken].compactMap(\.self)
         )
     }
 }
