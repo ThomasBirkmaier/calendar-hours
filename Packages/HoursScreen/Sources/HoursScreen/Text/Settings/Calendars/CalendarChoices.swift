@@ -6,7 +6,6 @@ struct CalendarChoices {
     private let calendars: [DeviceCalendar]
     private let assignment: CalendarAssignment
     private let missing: [CalendarDescription]
-    private let suggested: [CalendarID: CalendarRole]
     private let evidence: [CalendarID: CalendarEvidence]
     /// The names that more than one calendar has.
     private let sharedNames: Set<String>
@@ -36,7 +35,6 @@ struct CalendarChoices {
         assignment = CalendarAssignment(settings, calendars: calendars)
         missing = assignment.missing.filter { $0.value == role }.keys
             .sorted { ($0.title, $0.account) < ($1.title, $1.account) }
-        suggested = settings.suggestedRoles(for: calendars)
         evidence = CalendarEvidence.all(
             in: snapshot.events,
             clock: snapshot.clock,
@@ -87,7 +85,7 @@ struct CalendarChoices {
             account: account(of: calendar.description),
             week: week(of: calendar.id),
             evidence: evidence[calendar.id]?.words(for: role, formats),
-            state: state(of: calendar.id),
+            state: assignment.roles[calendar.id] == role ? .chosen : .open,
             change: change(of: calendar),
         )
     }
@@ -101,11 +99,6 @@ struct CalendarChoices {
 
     private func account(of calendar: CalendarDescription) -> String? {
         sharedNames.contains(calendar.name) ? calendar.account : nil
-    }
-
-    private func state(of calendar: CalendarID) -> ChoiceState {
-        if assignment.roles[calendar] == role { return .chosen }
-        return suggested[calendar] == role ? .suggested : .open
     }
 
     /// Returns what a tap on a calendar of the device changes.

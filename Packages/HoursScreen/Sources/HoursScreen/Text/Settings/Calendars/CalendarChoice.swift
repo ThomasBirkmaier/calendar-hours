@@ -28,6 +28,9 @@ public struct CalendarChoice: Hashable, Sendable, Identifiable {
     /// nil for nothing.
     public let evidence: SpokenText?
     /// Whether the calendar has the role, or whether none has it.
+    ///
+    /// It is never a suggestion: what the app finds at the first start is chosen already, and later
+    /// on the person has decided.
     public let state: ChoiceState
     /// Gives the calendar the role or takes it away, and for “None” takes it away from all.
     public let change: SettingsChange
@@ -36,6 +39,6 @@ public struct CalendarChoice: Hashable, Sendable, Identifiable {
     ///
     /// The view adds whether the calendar is chosen.
     public var spoken: String {
-        Wording.joined([name, account, state.mark, evidence?.spoken])
+        Wording.joined([name, account, evidence?.spoken])
     }
 }

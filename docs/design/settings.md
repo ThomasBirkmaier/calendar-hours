@@ -103,13 +103,12 @@ is open at a time. 4 stay free above the choices and 14 below.
   because it has no dot. Work has no such choice, because without it there are no figures.
 - What speaks against a choice stands in the same place. A ticked title without an event says "none this
   year", and one with days only at weekends "no weekday". A calendar without anything to say has nothing there.
-- **A choice that the app suggests** says "suggested" below its name, 13 in `soft`, and has no tick. Both
+- **A commute title that the app suggests** says "suggested" below its name, 13 in `soft`, and has no tick. Both
   lines fit into the row of 44: the feet are 2 above and 14 below its middle. Once it is ticked, the word goes
   in 0.12 s while the tick is drawn, and the name goes to its usual foot, 5 below the middle, with spring 0.28.
   The row keeps its height, so nothing else moves.
 - Of two calendars with the same name each says its account in the same place, as the device has it:
-  "iCloud". When the app suggests one of them as well, both share the line: "iCloud, suggested". This line is
-  never wrapped; an account that is too long for it ends with "…".
+  "iCloud". This line is never wrapped; an account that is too long for it ends with "…".
 - **A calendar that is missing** stands first and keeps its tick, so that it can be taken away. In place of
   the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide, because its colour is not known. "missing"
   is what speaks about it.
@@ -180,7 +179,8 @@ The first start opens the same text, filled with what the app has found.
 
 - Above the first sentence: "Found in your calendars. Please check.", 17 in `soft`, 34 high.
 - What has been found is already ticked, and its name stands in the sentence. So nothing says "suggested" here.
-  The app suggests a choice only where nothing is ticked: later on, when a role or a title has been taken away.
+  Later on only a commute title can say it, as long as none is ticked. A calendar never does: whoever takes
+  the last role away has decided, so it stays without a tick, and the first run does not come back.
 - The sentences come one after another: each from 10 below in 0.5 s, the first after 0.25 s and the next
   ones 0.09 s apart. The columns of the year grow from the line in 0.57 s meanwhile.
 - "Start" stands in place of "Done". Nothing is set before it is pressed.

@@ -156,15 +156,6 @@ struct FirstStartTests {
     }
 
     @Test
-    mutating func `suggestions come back when every role is gone`() {
-        scenario.calendars = ["Work"]
-        scenario.assign(.work, to: "Work")
-        #expect(scenario.home(after: [Self.settings]).settings?.introduction == nil)
-        scenario.assign(nil, to: "Work")
-        #expect(page?.introduction != nil && sentences.first == "Work is in [Work]")
-    }
-
-    @Test
     mutating func `nothing is suggested before the calendars are known`() {
         scenario.calendars = ["Work"]
         let closed = Screen.on(scenario.today)

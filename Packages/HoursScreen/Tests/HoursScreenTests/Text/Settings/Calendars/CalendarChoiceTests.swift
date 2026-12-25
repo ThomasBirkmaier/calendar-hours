@@ -116,15 +116,6 @@ struct CalendarChoiceTests {
     }
 
     @Test
-    mutating func `a calendar whose name speaks for the role is suggested`() {
-        scenario.settings = SettingsDocument()
-        scenario.calendars = ["Training", "Work"]
-        #expect(spoken(for: .work) == ["Training", "Work, suggested"])
-        #expect(choices(for: .work).map(\.state) == [.open, .suggested])
-        #expect(spoken(for: .vacation) == ["Training", "Work", "None"])
-    }
-
-    @Test
     func `the account stands only beside calendars with the same name`() {
         let calendars = [("Private", "Cloud"), ("Private", "Mail"), ("Projects", "Mail")]
             .map { name, account in
