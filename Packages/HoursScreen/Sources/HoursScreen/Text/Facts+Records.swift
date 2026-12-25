@@ -17,12 +17,13 @@ extension Facts {
         records(of: days, withheldBy: cause)
     }
 
-    /// Returns what a day is for the attendance rate, or nil at a weekend and for somebody who does
-    /// not use days on site.
+    /// Returns what a day is for the attendance rate, or nil at a weekend, for somebody who does
+    /// not use days on site and as long as a missing calendar could make it a day off.
     ///
-    /// Without them a record says nothing about it, which must not be taken for a day without one.
+    /// In the last two cases a record says nothing about it, which must not be taken for a day
+    /// without one.
     func kind(of record: DayRecord) -> DayKind? {
-        countsDaysOnSite ? DayKind(record, today: moment.today) : nil
+        countsDaysOnSite && cause == nil ? DayKind(record, today: moment.today) : nil
     }
 
     /// Returns the records of some days.

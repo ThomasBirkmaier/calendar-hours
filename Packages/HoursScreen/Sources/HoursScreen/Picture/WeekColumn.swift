@@ -7,8 +7,8 @@ struct WeekColumn: Hashable {
         let weekday: Weekday
         /// The actual hours as a decimal number.
         let hours: Double
-        /// What the day is for the attendance rate, or nil at a weekend and for somebody who does
-        /// not use days on site.
+        /// What the day is for the attendance rate, or nil at a weekend, for somebody who does not
+        /// use days on site and as long as a missing calendar could make it a day off.
         let kind: DayKind?
         /// Whether the day is off.
         let isOff: Bool
@@ -21,6 +21,8 @@ struct WeekColumn: Hashable {
     let target: Double?
     /// The days from Monday to Sunday.
     let days: [Entry]
+    /// Whether it is certain which of them are off, because no calendar is missing.
+    let knowsDaysOff: Bool
 
     /// The days with hours from the bottom of the column to its top.
     ///
@@ -60,5 +62,6 @@ extension WeekColumn {
                 isOff: record.dayOff != nil,
             )
         }
+        knowsDaysOff = facts.cause == nil
     }
 }

@@ -161,4 +161,18 @@ struct GridLabelsTests {
         #expect((dot?.dot?.left ?? 0) + (dot?.radius ?? 0) < room.left)
         #expect((dot?.dot?.left ?? 0) - (dot?.radius ?? 0) > edge - scale.width)
     }
+
+    @Test
+    func `a day that may be off after all has its date and no dot`() {
+        let days = WeekColumn(target: nil, days: week.days, knowsDaysOff: false)
+        let scale = StripScale(.resting(.attendance(.month)))
+        let nearness = Nearness(scale.pose, isOnGlass: false)
+        let picture = ColumnPicture(
+            column: days,
+            number: present,
+            scale: scale,
+            nearness: nearness,
+        )
+        #expect(picture.marks().allSatisfy { $0.dot == nil })
+    }
 }

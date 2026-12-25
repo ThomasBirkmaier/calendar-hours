@@ -73,4 +73,25 @@ struct StripDaysTests {
         scenario.addCommute(on: wednesday)
         #expect(looks(.attendance(.week), at: wednesday)[2] == .onSite)
     }
+
+    @Test
+    mutating func `with a missing calendar each day with hours stays, and none looks empty`() {
+        let monday = Day(8, in: february)
+        for day in [0, 1, 3] {
+            scenario.add("Project", on: monday.advanced(by: day), at(9)..<at(12))
+        }
+        scenario.addCommute(on: monday)
+        let known = looks(.attendance(.week), at: monday)
+        #expect(known == [.onSite, .home, .nothing, .home, .nothing])
+        scenario.removeCalendar(Scenario.vacation)
+        // Nobody knows whether Monday counts, because it may be a day off.
+        let missing = looks(.attendance(.week), at: monday)
+        #expect(missing == [.home, .home, .nothing, .home, .nothing])
+        let scale = scenario.scale(.attendance(.week), at: monday)
+        let picture = scenario.picture
+        let marks = picture.marks(on: scale) + picture.runner(on: scale, isBent: false).marks
+        #expect(marks.allSatisfy { $0.dot == nil || $0.outline != nil || $0.tone == .open })
+        let dates = picture.labels(on: scale).filter { $0.label?.room.top ?? 0 < scale.base }
+        #expect(dates.map(\.label?.texts.first).sorted { $0 ?? "" < $1 ?? "" } == ["11", "8", "9"])
+    }
 }

@@ -88,7 +88,8 @@ extension ColumnPicture {
 
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.
     private func dot(of entry: WeekColumn.Entry) -> Mark? {
-        guard entry.weekday.isWorkingDay, !entry.isWorked else { return nil }
+        guard column.knowsDaysOff, entry.weekday.isWorkingDay, !entry.isWorked
+        else { return nil }
         let radius = scale.grown(Design.Column.dot, over: Design.Column.outlineGrows)
         // The date of a day off with work stands beside its dot, which makes room for it.
         let aside =
@@ -117,7 +118,7 @@ extension WeekColumn.Entry {
     }
 
     /// Whether the day is off and has hours all the same.
-    var isOffWithWork: Bool { isOff && hours > 0 }
+    var isOffWithWork: Bool { isOff && !isWorked && hours > 0 }
 }
 
 extension StripScale {
