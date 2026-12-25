@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The home screen as a list that scrolls, for texts for which the picture has no room.
 ///
-/// It says the same as the picture. What needs an answer stands above everything else.
+/// It says the same as the picture. What the figures need stands above them, and the
+/// notices below.
 struct HomeList: View {
     /// What the home screen says.
     let figures: HomeFigures

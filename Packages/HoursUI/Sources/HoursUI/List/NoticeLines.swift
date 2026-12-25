@@ -12,7 +12,8 @@ struct NoticeLines: View {
         VStack(alignment: .leading, spacing: ListDesign.air) {
             ForEach(notices) { notice in
                 if let tap = notice.words.tap {
-                    Button(notice.words.text) { take(tap) }.buttonStyle(ListWordStyle())
+                    Button(notice.words.text) { take(tap) }
+                        .buttonStyle(ListWordStyle(style: .footnote))
                 } else {
                     Text(verbatim: notice.words.text).listText(.footnote, .regular, .soft)
                 }
