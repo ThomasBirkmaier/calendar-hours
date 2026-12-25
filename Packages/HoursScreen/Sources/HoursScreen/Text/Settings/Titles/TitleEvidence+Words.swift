@@ -22,20 +22,23 @@ extension TitleEvidence {
         )
     }
 
-    /// Returns the only day, or how many weekdays there are.
+    /// Returns the only weekday, or how many there are.
     ///
     /// Only weekdays count, as in the sentence of the settings, because the others are never off.
+    /// So a holiday on a Sunday does not stand there with a date like one that is off.
     private func wholeDays(_ formats: Formats) -> SpokenText {
         typealias Words = Wording.Titles
-        guard let first = days.first else { return SpokenText(Words.noneThisYear) }
-        guard days.count > 1 else {
+        guard !days.isEmpty else { return SpokenText(Words.noneThisYear) }
+        guard let first = weekdays.first else {
+            return SpokenText(text: Words.noWeekday, spoken: Wording.thisYear(Words.noWeekday))
+        }
+        guard weekdays.count > 1 else {
             return SpokenText(
                 text: formats.dates.dateWithWeekday(first),
                 spoken: formats.dates.spokenWithWeekday(first),
             )
         }
-        let count =
-            weekdayCount == 0 ? Words.noWeekday : formats.count(weekdayCount, Words.weekdays)
+        let count = Words.weekdays(formats.dates.number(weekdays.count))
         return SpokenText(text: count, spoken: Wording.thisYear(count))
     }
 }

@@ -123,10 +123,11 @@ of 1. They are in `rail`, those of a chosen calendar in `site`.
 **Holidays.** The word "9 days" opens two columns with 18 between them. A cell is 48 high: a box of 22
 with corners of 6, then 9 behind it the title, 15 in `ink`, and the date with its weekday below it, 13 in
 `soft`: "Thu 1 Jan". A hairline in `line` lies above every cell but the first two. The holidays stand in
-the order of their dates. Those without a weekday this year stand there too and say "no weekday", because the
-choice holds for every year. An empty box
-has an outline of `Design.Line.plain` in `home`, and its title is `soft`. A ticked one is filled in `site`
-with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 15 semibold.
+the order of their dates. Those that take no weekday off this year stand there too, because the choice holds
+for every year. In place of the date they say why they do not count: "no weekday", or "none this year" at the
+end of the list. An empty box has an outline of `Design.Line.plain` in `home`, and its title is `soft`. A
+ticked one is filled in `site` with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all",
+15 semibold.
 
 **Weekly target.** The word "36 h" opens the history: a row for each target, 48 high, 17.
 
