@@ -1,7 +1,8 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The scroll view that gives the fingers on the strip their momentum.
+    /// The place where fingers move the weeks: a scroll view gives them their momentum, and a
+    /// recogniser tells when they come and leave.
     ///
     /// Nothing in it can be seen.
     struct StripSurface: View {
@@ -24,6 +25,8 @@
                 scroll.move(to: offset)
             }
             .onScrollPhaseChange { scroll.change(from: $0, to: $1) }
+            .contentShape(.rect)
+            .gesture(TouchGesture { scroll.follow($0) })
         }
     }
 #endif

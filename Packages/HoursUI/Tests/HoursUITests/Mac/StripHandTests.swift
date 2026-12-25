@@ -60,12 +60,13 @@ struct StripHandTests {
         #expect(abs(test.week - (start + 1)) < 0.001)
     }
 
-    @Test(arguments: [(-30.0, 1.0), (-140.0, 3.0), (20.0, 0.0), (60.0, -1.0)])
+    @Test(arguments: [(-30.0, 1.0), (-112.0, 2.0), (20.0, 0.0), (60.0, -1.0)])
     func `a pointer that has come to rest leaves the strip at the nearest week`(
         way: Double,
         weeks: Double,
     ) {
-        pull(way, rest: 0.1)
+        // The movement before lies partly in the time that counts for the speed.
+        pull(way, rest: 0.08)
         frames.run(for: 9)
         #expect(test.week == start + weeks)
         #expect(!frames.isRunning)
@@ -124,6 +125,55 @@ struct StripHandTests {
         hand.follow(drag(.isLost, way: 0, time: 2.5))
         frames.run(for: 9)
         #expect(test.week == seen.rounded())
+    }
+
+    @Test
+    func `as long as a pointer holds the strip, no swipe and no wheel moves it`() {
+        hand.follow(.begins)
+        hand.follow(.moves(-28))
+        hand.follow(drag(.begins, way: 0, time: 1))
+        let seen = test.week
+        for swipe in [Swipe.runsOn(-60), .begins, .moves(-60), .turns(weeks: 3)] {
+            hand.follow(swipe)
+        }
+        #expect(test.week == seen && !frames.isRunning)
+        hand.follow(drag(.goesOn, way: -56, time: 1.1))
+        #expect(abs(test.week - (seen + 1)) < 0.001)
+    }
+
+    @Test
+    func `fingers that go on after a pointer take hold of the strip again`() {
+        hand.follow(.begins)
+        pull(-56, rest: 0.1)
+        hand.follow(.runsOn(-280))
+        #expect(frames.isRunning, "What is left of the momentum moves nothing")
+        hand.follow(.moves(-56))
+        #expect(!frames.isRunning)
+        #expect(abs(test.week - (start + 2)) < 0.001)
+    }
+
+    @Test(arguments: [false, true])
+    func `a strip that goes away while it moves is held by nobody`(isPressed: Bool) {
+        if isPressed { hand.follow(drag(.begins, way: 0, time: 1)) } else { pull(-112) }
+        #expect(test.session.hold.isHeld)
+        hand.end()
+        #expect(!test.session.hold.isHeld && !frames.isRunning)
+    }
+
+    @Test
+    func `nothing calls for a hand that is gone`() {
+        let calls = TestFrames()
+        var guest: StripHand? = StripHand(
+            test.session,
+            moving: StripScroll(session: test.session, clock: ContinuousClock()),
+            timer: calls,
+            clock: clock,
+        )
+        guest?.follow(drag(.begins, way: 0, time: 1))
+        guest?.follow(drag(.ends, way: 0, time: 1))
+        #expect(calls.isRunning)
+        guest = nil
+        #expect(!calls.isRunning)
     }
 
     @Test

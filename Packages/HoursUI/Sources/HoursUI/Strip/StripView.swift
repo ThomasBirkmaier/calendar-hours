@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The part of the screen that fingers, trackpads and wheels move the weeks with.
 ///
-/// Nothing in it can be seen. Its surface gives the hand its momentum, and the canvas in front of
-/// it draws the weeks.
+/// Nothing in it can be seen. Its surface follows the hand and gives it its momentum, and the
+/// canvas in front of it draws the weeks.
 struct StripView: View {
     /// The session whose weeks move.
     let session: Session
@@ -15,8 +15,6 @@ struct StripView: View {
         let strip = session.strip
         StripSurface(scroll: scroll, session: session)
             .onAppear { scroll.appear() }
-            .contentShape(.rect)
-            .gesture(TouchGesture { scroll.follow($0) })
             .accessibilityElement()
             .accessibilityLabel(strip.name)
             .accessibilityValue(strip.value)

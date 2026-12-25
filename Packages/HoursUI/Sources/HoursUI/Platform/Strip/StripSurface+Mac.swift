@@ -1,7 +1,7 @@
 #if os(macOS)
     import SwiftUI
 
-    /// The place where a pressed pointer, a trackpad and a wheel move the weeks.
+    /// The place where a click, a pressed pointer, a trackpad and a wheel move the weeks.
     ///
     /// Nothing in it can be seen.
     struct StripSurface: View {
@@ -15,6 +15,7 @@
         var body: some View {
             Color.clear
                 .contentShape(.rect)
+                .gesture(ClickGesture { hand.click(at: $0, time: $1) })
                 .gesture(
                     PointerGesture { drag in
                         isHeld = drag.stage == .begins || drag.stage == .goesOn
@@ -24,6 +25,7 @@
                 .pointerStyle(isHeld ? .grabActive : .grabIdle)
                 .background { WheelReader { hand.follow($0) } }
                 .modifier(StripFocus(session: session))
+                .onDisappear { hand.end() }
         }
 
         /// Creates the place.

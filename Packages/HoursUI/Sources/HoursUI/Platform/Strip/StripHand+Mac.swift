@@ -16,6 +16,8 @@
         private var phase = ScrollPhase.idle
         private var speed = HandSpeed()
         private var wait: Task<Void, Never>?
+        /// Whether a pointer holds the strip.
+        private var isPressed = false
 
         /// Creates the hand of a strip.
         ///
@@ -40,34 +42,78 @@
         func follow(_ drag: PointerDrag) {
             switch drag.stage {
             case .begins:
-                scroll.follow(.lands(delay: 0, spot: drag.spot))
-                takeHold()
+                press(at: drag.spot, time: drag.time)
                 speed = HandSpeed()
                 pull(drag)
             case .goesOn: pull(drag)
             case .ends:
+                // The end is no movement, so a pointer that has come to rest gives no push.
+                let push = speed.push(at: drag.time)
                 pull(drag)
-                scroll.follow(.leaves(tap: nil))
-                letGo(speed.push(at: drag.time))
-            case .isLost:
-                scroll.follow(.leaves(tap: nil))
-                letGo(0)
+                release(nil, push: push)
+            case .isLost: release(nil, push: 0)
             }
         }
 
-        /// Follows a wheel or two fingers on a trackpad.
+        /// Goes to the week under a click, or only stops the strip when it runs.
+        ///
+        /// - Parameters:
+        ///   - spot: Where the pointer is, from the upper left corner of the strip.
+        ///   - time: When this was, in seconds since the start of the device.
+        func click(at spot: Spot, time: TimeInterval) {
+            press(at: spot, time: time)
+            release(spot, push: 0)
+        }
+
+        /// Follows a wheel or two fingers on a trackpad, unless a pointer holds the strip.
         func follow(_ swipe: Swipe) {
+            guard !isPressed else { return }
             switch swipe {
             case .begins: takeHold()
             case .moves(let way):
+                if phase != .interacting { takeHold() }
                 move(by: way)
                 waitForSilence()
             case .runsOn(let way):
+                // A click or a pointer ends the momentum that still comes.
+                guard phase == .interacting else { return }
                 // In a year the cursor follows the fingers, and nothing runs on.
                 if session.screen.place.unit != .year { move(by: way) }
                 waitForSilence()
             case .turns(let weeks): session.go(weeks: weeks)
             }
+        }
+
+        /// Leaves the strip where it is, because nobody sees it any more.
+        func end() {
+            if isPressed { lift(nil) }
+            guard phase != .idle else { return }
+            wait?.cancel()
+            timer.stop()
+            enter(.idle)
+        }
+
+        /// Takes hold of the strip with the pointer, as a finger does.
+        private func press(at spot: Spot, time: TimeInterval) {
+            isPressed = true
+            let delay = ProcessInfo.processInfo.systemUptime - time
+            scroll.follow(.lands(delay: delay, spot: spot))
+            takeHold()
+        }
+
+        /// Lets go of the strip with the pointer.
+        ///
+        /// - Parameters:
+        ///   - tap: Where it has clicked, or nil when it has moved the strip.
+        ///   - push: How many points in a second it has moved the offset at its end.
+        private func release(_ tap: Spot?, push: Double) {
+            lift(tap)
+            letGo(push)
+        }
+
+        private func lift(_ tap: Spot?) {
+            isPressed = false
+            scroll.follow(.leaves(tap: tap))
         }
 
         private func pull(_ drag: PointerDrag) {
@@ -118,15 +164,17 @@
         /// It does not tell whether momentum comes after the fingers.
         private func waitForSilence() {
             wait?.cancel()
-            wait = Task {
+            wait = Task { [weak self, clock] in
                 guard (try? await clock.sleep(for: .seconds(SwipeReader.silence))) != nil
                 else { return }
-                letGo(0)
+                self?.letGo(0)
             }
         }
 
-        deinit {
+        isolated deinit {
             wait?.cancel()
+            // The display would call for ever.
+            timer.stop()
         }
     }
 #endif

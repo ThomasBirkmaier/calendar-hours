@@ -73,28 +73,6 @@ final class Hand {
         obey()
     }
 
-    /// Swipes over a trackpad, which reports no touch, and clicks while the strip still runs.
-    ///
-    /// - Returns: Where the strip stood under the pointer.
-    func swipeAndClick(_ way: Double, momentum: Double, at point: Double) -> Double {
-        scroll.change(from: .idle, to: .interacting)
-        run(to: offset + way, 1)
-        let goal = test.session.landing.landing(near: offset + momentum)
-        scroll.change(from: .interacting, to: .decelerating)
-        run(to: goal, 0.4)
-        click(at: point)
-        let week = test.week
-        run(to: goal, 1)
-        scroll.change(from: .decelerating, to: .idle)
-        obey()
-        return week
-    }
-
-    /// Clicks on the strip with a mouse, which reports nothing before.
-    func click(at point: Double) {
-        scroll.follow(.leaves(tap: Self.spot(at: point)))
-    }
-
     /// Taps the strip at a distance from its left edge.
     func tap(at point: Double) {
         tap(Self.spot(at: point))
