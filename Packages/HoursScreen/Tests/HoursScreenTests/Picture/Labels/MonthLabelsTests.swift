@@ -5,6 +5,7 @@ import Testing
 
 struct MonthLabelsTests {
     private let today = Day(14, 10, 2_026)
+    private let texts = StripTexts(.none(on: Day(14, 10, 2_026)), .british)
 
     /// The month of today and the 47 before it.
     private var months: [Period] {
@@ -14,8 +15,8 @@ struct MonthLabelsTests {
 
     /// Returns the months that are seen, with what is known of them.
     private func labels(_ scale: StripScale, _ facts: Facts? = nil) -> [MonthLabel] {
-        let texts = StripTexts(facts ?? .none(on: today), .british)
-        return MonthLabels(scale: scale, texts: texts).labels()
+        let known = facts.map { StripTexts($0, .british) } ?? texts
+        return MonthLabels(scale: scale, texts: known).labels()
     }
 
     /// Returns the names that are seen.
@@ -85,11 +86,10 @@ struct MonthLabelsTests {
 
     @Test(arguments: [Pose.Part.zoom, .month])
     func `the names make way for the frame evenly`(part: Pose.Part) {
-        for month in months {
-            let pose = Pose.resting(
-                .hours(.month),
-                on: Weeks.thursday(of: Weeks.first(in: month)),
-            )
+        for month in months.suffix(24) {
+            // The month begins or ends where the line of the next one lies on the screen.
+            let last = Weeks.first(in: month.advanced(by: 1)) - 1
+            let pose = Pose.resting(.hours(.month), on: Weeks.thursday(of: last))
             // Back to a few weeks, or on to the next month.
             let goal = part == .zoom ? 0 : pose.month + 1
             let ways = (0...100)

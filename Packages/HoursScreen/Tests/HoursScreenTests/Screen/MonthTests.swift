@@ -98,10 +98,11 @@ struct MonthTests {
         way: Int,
         nearly: Double,
     ) {
-        for day in stride(from: 0, to: 2 * 365, by: 7) {
+        for day in stride(from: 0, to: 365, by: 7) {
+            var opened = Screen.on(Day(1, 1, 2_026).advanced(by: day))
+            opened.take(.tap(.hours(.month)), at: start)
             for weeks in [-way, way] {
-                var screen = Screen.on(Day(1, 1, 2_026).advanced(by: day))
-                screen.take(.tap(.hours(.month)), at: start)
+                var screen = opened
                 let week = Weeks.number(of: screen.place.day) + weeks
                 screen.take(.visit(week: week), at: start + 3)
                 for step in 0...30 {

@@ -9,8 +9,8 @@ struct SeenTests {
     /// Returns how much two pictures of some marks are apart.
     private func distance(_ last: [Mark], _ next: [Mark]) -> Double {
         Seen.distance(
-            WeekDrawing(marks: last, rows: [], note: nil),
-            WeekDrawing(marks: next, rows: [], note: nil),
+            WeekDrawing.Look(WeekDrawing(marks: last, rows: [], note: nil)),
+            WeekDrawing.Look(WeekDrawing(marks: next, rows: [], note: nil)),
         )
     }
 

@@ -46,7 +46,7 @@ extension Scenario {
     mutating func apply(_ change: SettingsChange?) throws {
         let wanted = try #require(change)
         memory.keep(wanted, in: shown, at: start)
-        try wanted.apply(to: &settings, at: .now)
+        try wanted.apply(to: &settings, at: start)
     }
 
     /// Taps a calendar on the page that asks for a role.

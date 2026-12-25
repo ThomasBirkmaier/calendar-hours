@@ -9,15 +9,18 @@ struct Journeys {
     static let spring = Day(5, 3, 2_026)
 
     var screen = Screen.on()
-    private(set) var scenario = Scenario()
+    let scenario: Scenario
+    let facts: Facts
 
     init() throws {
-        try scenario.setTarget(36)
-        scenario.addAllDay(
+        var invented = Scenario()
+        try invented.setTarget(36)
+        invented.addAllDay(
             "May Day",
             on: Day(1, 5, 2_026)...Day(1, 5, 2_026),
             in: Scenario.holidays,
         )
+        (scenario, facts) = (invented, invented.facts)
         screen.fit(picture(longest: 45), at: start - 20)
         screen.take(.tap(.settings(nil)), at: start - 9)
     }
@@ -39,7 +42,7 @@ struct Journeys {
         _ change: SettingsChange = target(30, from: Month(3, of: 2_026)),
         at moment: Date = start,
     ) {
-        screen.show(change, in: scenario.settings, scenario.facts, at: moment)
+        screen.show(change, in: scenario.settings, facts, at: moment)
     }
 
     /// Returns when the figures turn, or nil when they do not wait.

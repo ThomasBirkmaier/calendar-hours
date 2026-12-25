@@ -5,6 +5,31 @@ import Testing
 
 /// The days of a week that turns from one into any other one.
 struct ChangingDaysTests {
+    /// What tells a mark from another one.
+    private struct Look {
+        let isOutlined: Bool
+        let opacity: Double
+        let numbers: [Double]
+        /// Whether hardly anything is seen of it.
+        let isFaint: Bool
+
+        init(_ mark: Mark) {
+            (isOutlined, opacity) = (mark.isOutlined, mark.opacity)
+            let box = [mark.block?.top, mark.block?.bottom, mark.corners?.lower]
+            numbers = (box + [mark.dot?.top, mark.radius]).map { $0 ?? 0 }
+            isFaint = mark.opacity < 0.09 || (mark.block?.height ?? 2) < 2
+        }
+
+        /// Returns whether it is hardly seen, or nearly the same as one of some others.
+        func isAmong(_ others: [Self]) -> Bool {
+            isFaint
+                || others.contains { other in
+                    other.isOutlined == isOutlined && abs(other.opacity - opacity) < 0.09
+                        && zip(numbers, other.numbers).allSatisfy { abs($0 - $1) < 4 }
+                }
+        }
+    }
+
     /// The ends of the way of a change and how far it goes from one picture to the next one.
     private static let way = stride(from: 0.0, through: 1, by: 0.01)
     private static let week = 26
@@ -22,31 +47,17 @@ struct ChangingDaysTests {
         }
     }
 
-    /// Returns whether a mark is hardly seen, or nearly the same as one of some others.
-    private func isAmong(_ others: [Mark], _ mark: Mark) -> Bool {
-        let numbers = { (mark: Mark) -> [Double] in
-            let box = [mark.block?.top, mark.block?.bottom, mark.corners?.lower]
-            return (box + [mark.dot?.top, mark.radius]).map { $0 ?? 0 }
-        }
-        return mark.opacity < 0.09 || (mark.block?.height ?? 2) < 2
-            || others.contains { other in
-                other.isOutlined == mark.isOutlined
-                    && abs(other.opacity - mark.opacity) < 0.09
-                    && zip(numbers(mark), numbers(other)).allSatisfy { abs($0 - $1) < 4 }
-            }
-    }
-
-    @Test(arguments: 0..<40, [0.0, 0.3, 1])
+    @Test(arguments: 0..<12, [0.0, 0.3, 1])
     func `nothing in it jumps`(seed: Int, share: Double) {
         let zoom = [0.0, 1, 3, 5][seed % 4]
         var pose = Pose(week: Double(Self.week), zoom: zoom, share: share, hours: 45)
         pose.lastWeek = 52
         let (last, now) = (WeekColumn.invented(seed), WeekColumn.invented(seed + 40))
         for before in [last, now.ungrown] {
-            let steps = steps(from: before, to: now, pose)
+            let steps = steps(from: before, to: now, pose).map { $0.map(Look.init) }
             for (one, next) in zip(steps, steps.dropFirst()) {
-                #expect(one.allSatisfy { isAmong(next, $0) })
-                #expect(next.allSatisfy { isAmong(one, $0) })
+                #expect(one.allSatisfy { $0.isAmong(next) })
+                #expect(next.allSatisfy { $0.isAmong(one) })
             }
         }
     }

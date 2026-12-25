@@ -68,14 +68,15 @@ struct CalendarPictureTests {
 
     @Test
     func `the hairline of the cursor ends above the block and goes to the next one evenly`() {
+        let strip = scenario.picture
         func end(_ weeks: Double) -> Double {
             let scale = StripScale(scale().pose.with(.week, Double(present) + weeks))
-            return scenario.picture.runner(on: scale).cursor
+            return strip.runner(on: scale).cursor
                 .compactMap { $0.line.last?.top }
                 .max() ?? 0
         }
         let picture = CalendarPicture(
-            weeks: scenario.picture.hours(in: scale().pose),
+            weeks: strip.hours(in: scale().pose),
             scale: scale(),
         )
         #expect(abs(570 - end(0) - picture.height(of: present) - 3) < 0.2)

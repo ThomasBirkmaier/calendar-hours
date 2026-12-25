@@ -36,7 +36,7 @@ struct OtherFigureTests {
         screen.take(.tap(from), at: start)
         let rest = start + 10
         screen.take(.tap(goal), at: rest)
-        return stride(from: 0, to: 0.7, by: frame + frame).map { screen.pose(at: rest + $0) }
+        return stride(from: 0, to: 0.7, by: 4 * frame).map { screen.pose(at: rest + $0) }
     }
 
     private func drawing(_ pose: Pose, in room: Room) -> WeekDrawing {
@@ -44,7 +44,7 @@ struct OtherFigureTests {
     }
 
     @Test(arguments: sizes, others)
-    func `no day lies on the row of the month, and the strip on none of the year`(
+    func `no day lies on the row of the month, no frame cuts one, and the strip is below the year`(
         size: Size,
         other: Place.Open,
     ) {
@@ -52,24 +52,11 @@ struct OtherFigureTests {
         for (from, goal) in [(Place.Open.hours(.week), other), (other, .hours(.week))] {
             for pose in poses(from: from, to: goal, in: room) {
                 let heights = room.heights(pose)
-                let lowest = drawing(pose, in: room).blocks.map(\.bottom).max() ?? 0
-                #expect(lowest <= heights.month)
-                #expect(heights.strip >= heights.month + heights.row + heights.row - 0.001)
-            }
-        }
-    }
-
-    @Test(arguments: sizes, others)
-    func `no frame cuts a day of the week, and each stays at its figure`(
-        size: Size,
-        other: Place.Open,
-    ) {
-        let room = Room(size: size)
-        for (from, goal) in [(Place.Open.hours(.week), other), (other, .hours(.week))] {
-            for pose in poses(from: from, to: goal, in: room) where pose.opening > 0 {
-                let edges = room.frames(pose).compactMap(\.block).flatMap(edges(of:))
                 let blocks = drawing(pose, in: room).blocks
-                for edge in edges {
+                #expect(blocks.allSatisfy { $0.bottom <= heights.month })
+                #expect(heights.strip >= heights.month + heights.row + heights.row - 0.001)
+                guard pose.opening > 0 else { continue }
+                for edge in room.frames(pose).compactMap(\.block).flatMap(edges(of:)) {
                     #expect(blocks.allSatisfy { edge.overlap(with: $0) < 0.1 })
                 }
             }

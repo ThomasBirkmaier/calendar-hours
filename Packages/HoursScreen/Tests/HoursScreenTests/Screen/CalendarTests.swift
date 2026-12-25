@@ -10,17 +10,19 @@ struct CalendarTests {
     private static let study = CalendarID("Study")
 
     private var scenario = Scenario()
+    private let picture: StripPicture
 
     /// Creates 6 hours of the one and 9 of the other calendar in the present week.
     init() {
         scenario.calendars += ["Training", "Study"]
         scenario.add("Ride", on: scenario.today, at(9)..<at(15), in: "Training")
         scenario.add("Course", on: scenario.today, at(9)..<at(18), in: "Study")
+        picture = scenario.picture
     }
 
     private func screen() -> Screen {
         var screen = Screen.on(scenario.today)
-        screen.fit(scenario.picture, at: .distantPast)
+        screen.fit(picture, at: .distantPast)
         return screen
     }
 
@@ -28,7 +30,7 @@ struct CalendarTests {
     /// strip makes room for the events meanwhile.
     private func height(on screen: Screen, after seconds: Double) -> Double {
         let scale = screen.scale(at: start + seconds)
-        let block = CalendarPicture(weeks: scenario.picture.hours(in: scale.pose), scale: scale)
+        let block = CalendarPicture(weeks: picture.hours(in: scale.pose), scale: scale)
             .block(of: Weeks.number(of: scenario.today), Nearness(scale.pose, isOnGlass: true))
         return (block?.block?.height ?? 0) / (scale.frame.height - Design.Calendar.head)
     }
@@ -63,7 +65,6 @@ struct CalendarTests {
         var screen = screen()
         screen.take(.tap(.other(Self.training, .week)), at: start - 9)
         screen.take(.tap(.other(Self.study, .week)), at: start)
-        let picture = scenario.picture
         let week = Weeks.number(of: scenario.today)
         let hours = (0...120)
             .map { step in

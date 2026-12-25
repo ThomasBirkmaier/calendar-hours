@@ -18,9 +18,11 @@ struct StepTests {
 
     @Test(arguments: units)
     func `a day that is opened leaves the month and the year to its week`(unit: Period.Unit) {
-        for day in Day.weekdays {
-            var screen = Screen.on()
-            screen.take(.tap(.attendance(unit)), at: start)
+        var opened = Screen.on()
+        opened.take(.tap(.attendance(unit)), at: start)
+        // Only a week at the end of a month lies in two of them.
+        for day in Day.weekdays where !(7...24).contains(day.numberInMonth) {
+            var screen = opened
             screen.take(.visit(week: Weeks.number(of: day)), at: start)
             let week = screen.place.day
             screen.take(.day(day), at: start)

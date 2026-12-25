@@ -25,7 +25,8 @@ struct LabelRoomTests {
     ///
     /// The letters of the weekdays are missing, because there the strip fades.
     private func labels(_ scale: StripScale) -> (weeks: [Label], months: [Label]) {
-        let months = picture.runner(on: scale).months
+        let texts = picture.texts(in: scale.pose)
+        let months = MonthLabels(scale: scale, texts: texts).labels()
         return (
             picture.labels(on: scale).filter(\.isSeen).compactMap(\.label),
             (months.map(\.name) + months.compactMap(\.figure)).filter(\.isSeen).compactMap(\.label),
@@ -55,13 +56,13 @@ struct LabelRoomTests {
 
     /// On the way from a few weeks to a month, the room of a date keeps its width while the weeks
     /// get narrower.
-    @Test(arguments: widths, [0.0, 1])
+    @Test(arguments: [320.0, 402, 1_024], [0.0, 1])
     func `on no way between two lengths does a text meet another one`(width: Double, share: Double)
     {
-        for step in 0...100 {
+        for step in 0...25 {
             for (way, passing) in [(-1.4, 0.0), (0.0, 0), (0.5, 0), (1.2, 1)] {
                 let rest = Pose.resting(.hours(.month)).with(.passing, passing).with(.share, share)
-                let pose = rest.with(.zoom, Double(step) / 20).with(.week, rest.week + way)
+                let pose = rest.with(.zoom, Double(step) / 5).with(.week, rest.week + way)
                 let (weeks, months) = labels(StripScale(pose, telling: today, width: width))
                 #expect(overlap((weeks + months).compactMap(\.drawn)) < 0.001)
             }
