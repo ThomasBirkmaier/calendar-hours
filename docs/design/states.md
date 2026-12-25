@@ -36,7 +36,8 @@ It has the form of a word in the settings, and its box is 10 higher and 4 wider 
 settings with the question for this calendar.
 
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
-- It is not there with the week open and in the settings, where the word of the calendar says it.
+- It is not there with the week open and in the settings, where the word of the calendar says it. The
+  place of the cause itself comes from `WeekPicture`, and it goes in 0…0.16 of `opening`.
 - The box of the hours covers the whole width, but ends 14 below the line of the week. The rows of month
   and year are one box each.
 
