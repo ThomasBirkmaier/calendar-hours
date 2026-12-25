@@ -47,7 +47,7 @@ struct SessionSettingsTests {
         await test.follow()
         _ = try test.ask(.targets)
         try test.press(targets().addition)
-        try test.press(try #require(targets().rows.last?.buttons).removal)
+        try test.press(try #require(targets().rows.last?.removal))
         #expect(try targets().addition.text == "Undo")
         test.clock.go(on: 5)
         await test.session.waitForUndo()

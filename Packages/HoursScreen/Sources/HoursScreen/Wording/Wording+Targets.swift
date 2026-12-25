@@ -6,6 +6,8 @@ extension Wording {
         static let undo = "Undo"
         /// Stands for the month of the earliest target.
         static let first = "At first"
+        /// Takes the target away when there is no other one.
+        static let removeOnly = "Remove the weekly target"
         static let earlier = "One month earlier"
         static let later = "One month later"
         static let less = "Less"

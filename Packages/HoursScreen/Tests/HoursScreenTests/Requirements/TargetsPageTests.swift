@@ -28,7 +28,7 @@ struct TargetsPageTests {
         try scenario.apply(scenario.targets.addition.change)
         try hold(-17)
         for _ in 0..<monthsEarlier {
-            try scenario.apply(scenario.targets.rows.last?.buttons?.earlier.change)
+            try scenario.apply(scenario.targets.rows.last?.move?.earlier.change)
         }
     }
 
@@ -52,6 +52,20 @@ struct TargetsPageTests {
         try scenario.setTarget(40, from: Month(1, of: 2_027))
         #expect(scenario.targetHours(of: Month(12, of: 2_026)) == .known("184"))
         #expect(scenario.row(.year, of: Day(1, 7, 2_026)).hours.target == .known("2,088"))
+    }
+
+    @Test
+    mutating func `[SR-279b4275022b/AK-rq2r] a target can change in a past year`() throws {
+        scenario.today = Day(2, 1, 2_027)
+        try scenario.apply(scenario.targets.addition.change)
+        try scenario.apply(scenario.targets.addition.change)
+        try hold(-17)
+        for month in ["Jan 2027", "Dec 2026"] {
+            try scenario.apply(scenario.targets.rows.last?.move?.earlier.change)
+            #expect(rows == ["At first: 40\u{202F}h", "\(month): 32\u{202F}h"])
+        }
+        #expect(scenario.targetHours(of: Month(12, of: 2_026)) == .known("147.2"))
+        #expect(scenario.targetHours(of: Month(11, of: 2_026)) == .known("168"))
     }
 
     @Test

@@ -24,9 +24,7 @@ public struct TargetsPage: Hashable, Sendable {
     init(_ shown: ShownSettings, _ facts: Facts, _ formats: Formats) {
         let targets = shown.document.weeklyTargets.byStartMonth.sorted { $0.key < $1.key }
         let thisMonth = facts.moment.today.month
-        let months = targets.map(\.key)
-        rows = targets.enumerated()
-            .map { position, target in TargetRow(at: position, in: months, target.value, formats) }
+        rows = targets.indices.map { TargetRow(at: $0, among: targets, formats) }
         addition =
             if let undo = shown.undo {
                 TapText(Wording.Targets.undo, .change(.target(undo)))

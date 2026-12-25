@@ -137,12 +137,13 @@ ticked one is filled in `site` with a tick of 2.3 in `siteText`. The last cell s
 **Weekly target.** The word "36 h" opens the history: a row for each target, 48 high, 17.
 
 - At the left the month from which it applies, between two chevrons: "‹ Jul 2026 ›". The chevrons go no
-  further than the months of the targets before and after it.
+  further than the months of the changes before and after it. Those of the first change go back into any year.
 - At the right "− 36 h +", the figure semibold and 56 wide, and a cross of 14 in `soft` that takes the
   target away.
-- The earliest target says "At first" at the left edge, in place of its month, and has neither chevrons nor
-  cross. Where its cross would be, 44 wide, nothing stands, so the hours of all rows stand below each other.
-  It has always applied, also in the years before.
+- The earliest target says "At first" at the left edge, in place of its month, and has no chevrons. It has
+  always applied, also in the years before. As long as it is the only one, it has a cross, and without it
+  there is "No weekly target" again. Once there is a change, the cross goes. Where it was, 44 wide, nothing
+  stands, so the hours of all rows stand below each other.
 - A tap on "−" or "+" is 0.1 h, from 0 to 168 h.
 - Buttons are 44 × 44 with an icon of 18, a line of 1.6. One that can do nothing has 0.25 of its strength.
 - "−" and "+" that are held for 0.4 s run on, a step every 0.09 s. After ten steps they go from one whole

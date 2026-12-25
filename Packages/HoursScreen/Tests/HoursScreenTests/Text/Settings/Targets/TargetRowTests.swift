@@ -8,8 +8,8 @@ struct TargetRowTests {
     private var scenario = Scenario()
 
     private var starts: [String] { scenario.targets.rows.map(\.start) }
-    /// The buttons of the last row.
-    private var buttons: TargetRow.Buttons? { scenario.targets.rows.last?.buttons }
+    /// What moves the last target.
+    private var move: TargetRow.Move? { scenario.targets.rows.last?.move }
 
     init() throws {
         try scenario.setTarget(40)
@@ -22,33 +22,68 @@ struct TargetRowTests {
         #expect(row.start == "Mar 2026" && row.hours.text == "36\u{202F}h")
         #expect(row.hours.spoken == "36 hours a week from March 2026")
         #expect([row.hours.less, row.hours.more].map(\.text) == ["Less", "More"])
-        #expect(buttons?.earlier.text == "One month earlier")
-        #expect(buttons?.later.text == "One month later")
-        #expect(buttons?.removal.text == "Remove the target from March 2026")
+        #expect(row.move?.earlier.text == "One month earlier")
+        #expect(row.move?.later.text == "One month later")
+        #expect(row.removal?.text == "Remove the target from March 2026")
     }
 
     @Test
-    func `the earliest target has no month and nothing that moves it or takes it away`() throws {
+    func `[SR-47c34919e8f1/AK-cwbh] the earliest of several targets neither moves nor goes`()
+        throws
+    {
         let row = try #require(scenario.targets.rows.first)
         #expect(row.start == "At first" && row.hours.text == "40\u{202F}h")
-        #expect(row.hours.spoken == "40 hours a week at first" && row.buttons == nil)
+        #expect(row.hours.spoken == "40 hours a week at first")
+        #expect(row.move == nil && row.removal == nil)
         #expect(row.hours.less.change != nil && row.hours.more.change != nil)
+    }
+
+    @Test
+    mutating func `[SR-47c34919e8f1/AK-g39k] a later target can go, and the one before stays`()
+        throws
+    {
+        #expect(scenario.targetHours(of: Month(3, of: 2_026)) == .known("158.4"))
+        try scenario.apply(scenario.targets.rows.last?.removal?.change)
+        #expect(starts == ["At first"])
+        #expect(scenario.targetHours(of: Month(3, of: 2_026)) == .known("176"))
+    }
+
+    @Test
+    mutating func `[SR-47c34919e8f1/AK-dhb0] the only target can go as well`() throws {
+        try scenario.apply(scenario.targets.rows.last?.removal?.change)
+        let removal = try #require(scenario.targets.rows.first?.removal)
+        #expect(removal.text == "Remove the weekly target")
+        try scenario.apply(removal.change)
+        #expect(scenario.targets.rows.isEmpty && scenario.week().hours.target == .nothing)
+        #expect(scenario.sentences.last { $0.contains("target") } == "[No weekly target]")
     }
 
     @Test
     mutating func `a target can move but not onto another one`() throws {
         let row = scenario.targets.rows.last?.id
-        try scenario.apply(buttons?.earlier.change)
+        try scenario.apply(move?.earlier.change)
         #expect(starts == ["At first", "Feb 2026"] && scenario.targets.rows.last?.id == row)
-        #expect(buttons?.earlier.change == nil)
-        try scenario.apply(buttons?.later.change)
-        try scenario.apply(buttons?.later.change)
+        try scenario.apply(move?.later.change)
+        try scenario.apply(move?.later.change)
         #expect(starts == ["At first", "Apr 2026"])
         #expect(scenario.targets.rows.map(\.hours.text) == ["40\u{202F}h", "36\u{202F}h"])
         try scenario.apply(scenario.targets.addition.change)
-        for _ in 0..<6 { try scenario.apply(buttons?.earlier.change) }
+        for _ in 0..<6 { try scenario.apply(move?.earlier.change) }
         #expect(starts == ["At first", "Apr 2026", "May 2026"])
-        #expect(scenario.targets.rows[1].buttons?.later.change == nil)
+        #expect(move?.earlier.change == nil && move?.later.change != nil)
+        #expect(scenario.targets.rows[1].move?.later.change == nil)
+    }
+
+    @Test
+    mutating func `the earliest target gives way to a change in any past month`() throws {
+        for _ in 0..<4 { try scenario.apply(move?.earlier.change) }
+        #expect(starts == ["At first", "Nov 2025"])
+        #expect(scenario.targets.rows.map(\.hours.text) == ["40\u{202F}h", "36\u{202F}h"])
+        #expect(scenario.targetHours(of: Month(10, of: 2_025)) == .known("184"))
+        #expect(scenario.targetHours(of: Month(11, of: 2_025)) == .known("144"))
+        // The way back leaves the earliest target as it is.
+        try scenario.apply(move?.later.change)
+        #expect(starts == ["At first", "Dec 2025"] && scenario.targets.rows.count == 2)
     }
 
     @Test

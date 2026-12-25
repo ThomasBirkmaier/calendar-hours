@@ -8,21 +8,24 @@ public struct TargetRow: Hashable, Sendable, Identifiable {
     public let start: String
     /// The hours.
     public let hours: SteppedFigure
-    /// The buttons for its month, or nil for the earliest target.
+    /// Lets it apply from another month, or nil for the earliest target, which has none.
+    public let move: Move?
+    /// Removes the target, or nil when it cannot go.
     ///
-    /// All others are changes of that one. It has no month to choose and cannot go, so no day loses
-    /// its target by mistake.
-    public let buttons: Buttons?
+    /// All others are changes of the earliest one. So it stays as long as there are any, and no day
+    /// loses its target by mistake. Alone it can go, and then there is no target again.
+    public let removal: TapText?
 
     /// Creates the row of a target.
     ///
     /// - Parameters:
     ///   - position: The place of the target among all of them.
-    ///   - months: The months from whose first day the targets apply. None can pass another one.
-    ///   - target: The target.
+    ///   - targets: All targets with the months from whose first day they apply, the earliest one
+    ///     first.
     ///   - formats: How the device writes numbers and dates.
-    init(at position: Int, in months: [Month], _ target: Duration, _ formats: Formats) {
-        let (month, isFirst) = (months[position], position == months.startIndex)
+    init(at position: Int, among targets: [(key: Month, value: Duration)], _ formats: Formats) {
+        let (month, target) = targets[position]
+        let isFirst = position == targets.startIndex
         id = position
         start = isFirst ? Wording.Targets.first : formats.dates.shortMonthAndYear(month)
         hours = SteppedFigure(
@@ -30,6 +33,13 @@ public struct TargetRow: Hashable, Sendable, Identifiable {
             steps: SteppedFigure.Setting.steps(in: target),
             formats,
         )
-        buttons = isFirst ? nil : Buttons(at: position, in: months, target, formats)
+        move = isFirst ? nil : Move(at: position, among: targets)
+        let words =
+            isFirst
+            ? Wording.Targets.removeOnly
+            : Wording.Targets.remove(formats.dates.monthAndYear(month))
+        removal =
+            isFirst && targets.count > 1
+            ? nil : TapText(words, .change(.target(TargetChange(target: nil, month: month))))
     }
 }

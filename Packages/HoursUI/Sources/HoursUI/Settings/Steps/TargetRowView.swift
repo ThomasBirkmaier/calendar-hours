@@ -3,7 +3,7 @@ import SwiftUI
 
 /// A weekly target with the month from which it applies, and the button that takes it away.
 ///
-/// The earliest one has words in place of the month, and no button but those for its hours.
+/// The earliest one has words in place of the month, and no button that moves it.
 struct TargetRowView: View {
     /// The target.
     let row: TargetRow
@@ -40,11 +40,11 @@ struct TargetRowView: View {
 
     @ViewBuilder
     private var month: some View {
-        if let buttons = row.buttons {
+        if let move = row.move {
             HStack(spacing: 0) {
-                step(buttons.earlier, .earlier)
+                step(move.earlier, .earlier)
                 start.frame(minWidth: StepDesign.month * scale)
-                step(buttons.later, .later)
+                step(move.later, .later)
             }
             .padding(.leading, -StepDesign.left)
         } else {
@@ -61,12 +61,12 @@ struct TargetRowView: View {
 
     private var removal: some View {
         Group {
-            if let buttons = row.buttons {
-                StepButton(text: buttons.removal, value: "", isAtEnd: false, take: take) {
+            if let text = row.removal {
+                StepButton(text: text, value: "", isAtEnd: false, take: take) {
                     StepIcon(sign: .cross)
                 }
             } else {
-                // The hours stand below each other in all rows.
+                // The hours stand below those of the rows that have a cross.
                 Color.clear.frame(width: StepDesign.box, height: StepDesign.box)
             }
         }
