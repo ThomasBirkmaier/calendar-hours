@@ -5,6 +5,9 @@ import SwiftUI
 ///
 /// So both have the same size when they get smaller in order to fit.
 struct HoursText: View {
+    /// How much more the hours count than the target for the way in which the digits roll.
+    private static let weight = 1_000_000.0
+
     /// The hours.
     let hours: HoursFigure
     /// Their size, in points.
@@ -14,12 +17,19 @@ struct HoursText: View {
     @Environment(\.textScale)
     private var scale
 
+    /// Grows with the hours, and with the target as long as the hours stay as they are.
+    ///
+    /// Both are one text, and its digits roll in one direction.
+    var number: Double? {
+        hours.actualNumber.map { $0 * Self.weight + (hours.targetNumber ?? 0) }
+    }
+
     var body: some View {
         let actual = hours.text ?? ""
         let target = hours.behindActual.map { " " + $0 } ?? ""
         Text(run(actual, .semibold, hours.tone) + run(target, .regular, .soft))
             .lineLimit(1)
-            .modifier(Rolling(text: actual + target, number: hours.actualNumber))
+            .modifier(Rolling(text: actual + target, number: number))
     }
 
     /// Returns a part of the text in its weight and tone.

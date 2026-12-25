@@ -31,6 +31,27 @@ struct HoursTextTests {
     }
 
     @Test
+    func `the digits of a target roll down when only the target falls`() async throws {
+        func number(_ weekly: Double, after steps: Step...) async throws -> Double {
+            let test = try TestSession { settings in
+                let january = Month(1, of: 2_026)
+                let hours = Duration.seconds(weekly * 3_600)
+                try? settings.setTarget(hours, from: january, at: .distantFuture)
+            }
+            await test.follow()
+            test.finish(.tap(.hours(.month)))
+            for step in steps { test.finish(step) }
+            let hours = try test.figures().month.hours
+            #expect(hours.targetNumber != nil)
+            return try #require(HoursText(hours: hours, size: 20).number)
+        }
+        let usual = try await number(36)
+        #expect(try await number(30) < usual)
+        // October has fewer hours than September, which count more than any target.
+        #expect(try await number(1, after: .move(-1)) > usual)
+    }
+
+    @Test
     func `digits roll by the value of a figure, and a word fades`() {
         #expect(Rolling.transition(from: "7.5", to: "8", 8) == .numericText(value: 8))
         #expect(Rolling.transition(from: "Off", to: "8", 8) == .opacity)
