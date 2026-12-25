@@ -15,7 +15,7 @@ struct WidgetTimeTests {
         scenario.add("Project", on: Day(15, 1, 2_027), at(9)..<at(17))
         scenario.add("Project", on: monday, at(9)..<at(12))
         let seen = scenario.time(on: monday, at(8))
-        for form in WidgetPage.Form.allCases {
+        for form in [WidgetPage.Form.small, .medium, .lockScreen] {
             let before = try #require(try scenario.widget(form).rows.first)
             #expect(before.name.dates == "11 – 17 Jan" && before.hours.actual == .known("8"))
             let after = try #require(try scenario.widget(form, seen: seen).rows.first)

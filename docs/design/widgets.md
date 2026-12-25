@@ -64,15 +64,23 @@ Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133
 
 "This week 37.5 / 36" as plain text of the system.
 
-## Days on site, small and round
+## This month, small and round
 
-The days on site of the present month in the same two sizes.
+A widget of its own for the present month, in the same two sizes. It shows the days on site, or the hours for
+somebody who does not use days on site.
 
-- Small: "October" 15 semibold with " on site" regular in `soft`; the attendance rate, which looks like
-  the hours; a bar from 16 to 154 with its middle at 128, 7 high in `site` on a rail in `home`, with
-  notches at the goal, 2.5 long, from 2 outside the bar; the remaining days, 13 in `soft`, foot at 154: "1
-  more day".
-- Round: "59%", the line with the notches at the goal, and "on site".
+- **Small, days on site:** "October" 15 semibold with " on site" regular in `soft`; the attendance rate, which
+  looks like the hours; a bar from 16 to 154 with its middle at 128, 7 high in `site` on a rail in `home`,
+  with notches at the goal, 2.5 long, from 2 outside the bar; the remaining days, 13 in `soft`, foot at 154:
+  "1 more day".
+- **Small, hours:** "October"; the hours with "h" behind them, because the target of a month is too long for
+  this place; a bar from 16 to 154 with its middle at 128, which looks like that of October in the medium
+  widget; "Target 151.2", 13 in `soft`, foot at 154.
+- **Round, days on site:** "59%", the line with the notches at the goal, and "on site".
+- **Round, hours:** whole hours, "153", the line with the notches at the target, at 0.94, and "Oct".
+- **A vacation or holiday calendar missing:** the small widget shows the hours with "h" instead of the
+  attendance rate, without " on site" and without a bar, and the cause below them. The round one has room only
+  for the cause, and without days on site for the hours.
 
 ## When something is missing
 
@@ -100,4 +108,5 @@ fit, and in the round widget, it is "Calendar missing". VoiceOver also speaks th
 ## VoiceOver
 
 Each widget is one element. It speaks the period with its hours and its target, in the medium widget one
-sentence for each row with the days on site, then the cause or the age.
+sentence for each row with the days on site, then the cause or the age. The widget of the month speaks only
+what it shows: its days on site or its hours.

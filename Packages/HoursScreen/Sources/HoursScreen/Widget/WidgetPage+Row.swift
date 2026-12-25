@@ -28,33 +28,6 @@ extension WidgetPage {
         }
 
         /// The sentences that VoiceOver speaks.
-        var sentences: [String] {
-            let rates = [onSite?.rate].compactMap(\.self).filter(\.percent.hasAnswer)
-            return [hours.spoken] + rates.map(\.spoken)
-        }
-    }
-}
-
-extension WidgetPage.Row {
-    /// Creates the row of a week.
-    init(ofWeek period: Period, in form: WidgetPage.Form, _ facts: Facts, _ formats: Formats) {
-        id = period.unit
-        name = facts.name(of: period, formats)
-        hours = HoursFigure(of: name, .nothing, facts, formats, saying: nil)
-        week = WeekLine(of: period, facts)
-        line = nil
-        upToToday = nil
-        onSite = form.showsRate ? OnSiteFigures(of: name, .nothing, facts, formats) : nil
-    }
-
-    /// Creates the row of a month or a year, which shows the same as in the app.
-    init(_ row: PeriodRow) {
-        id = row.name.period.unit
-        name = row.name
-        hours = row.hours
-        week = nil
-        line = row.line
-        upToToday = row.upToToday?.place
-        onSite = row.onSite
+        let sentences: [String]
     }
 }

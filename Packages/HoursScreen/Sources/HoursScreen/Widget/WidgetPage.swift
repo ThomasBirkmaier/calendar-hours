@@ -5,10 +5,13 @@ public import HoursCore
 /// The day is that of the entry, not that of the reading. So “This week” is the week in which
 /// somebody looks at the widget. A tap opens the app wherever it lands.
 public struct WidgetPage: Hashable, Sendable {
-    /// The week, and in the medium widget below it the month and the year.
+    /// The week, and in the medium widget below it the month and the year, or the month in a widget
+    /// of its own.
     ///
     /// There is none when the calendars leave every figure open or the figures no longer last.
     public let rows: [Row]
+    /// The one figure of a small or a round widget, or nil without a row and for the medium one.
+    public let glance: Glance?
     /// Why figures are absent, or nil when nothing is wrong.
     public let note: Note?
     /// When the calendars were read, or nil as long as the figures are not old.
@@ -36,13 +39,9 @@ public struct WidgetPage: Hashable, Sendable {
     ) {
         let later = facts.at(entry)
         let day = later.cause?.ofActualHours == nil ? entry.day : nil
-        let periods = day.map(form.periods) ?? []
-        let shown = periods.map { period in
-            period.unit == .week
-                ? Row(ofWeek: period, in: form, later, formats)
-                : Row(PeriodRow(of: period, .nothing, later, formats))
-        }
+        let shown = day.map { Row.all(in: form, around: $0, later, formats) } ?? []
         rows = shown
+        glance = Glance(shown.first, in: form, later, formats)
         let cause = entry.day == nil ? nil : later.cause
         let absence = cause.map(Note.init) ?? .outdated
         let words = entry.day == nil || cause != nil ? absence : nil
