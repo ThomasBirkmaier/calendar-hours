@@ -48,7 +48,9 @@ extension HomeMeasures {
         let (week, month, year) = (figures.week, figures.month, figures.year)
         let rate = figures.hasDaysOnSite ? week.onSite?.rate : nil
         let second = heights.month + heights.row
-        return row(week.hours, rate, Self.head, foot(of: week))
+        // The sentences of the settings stand above the line of the week.
+        let first = settings > 0 ? headOfLines : Self.head
+        return row(week.hours, rate, first, foot(of: week))
             + row(month.hours, figures.onSite(beside: month)?.rate, heights.month, second)
             + row(year.hours, figures.onSite(beside: year)?.rate, second, second + heights.row)
     }
@@ -56,7 +58,7 @@ extension HomeMeasures {
     /// Returns the lower edge of the boxes of the week.
     private func foot(of week: WeekPage) -> Double {
         if opening > 0 { return heights.figure + Self.footOfOpen * text }
-        if case .cause = week.note { return heights.line + Self.footOfCause }
+        if settings <= 0, case .cause = week.note { return heights.line + Self.footOfCause }
         return heights.month
     }
 

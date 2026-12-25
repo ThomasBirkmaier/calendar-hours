@@ -23,6 +23,8 @@ struct HomeView: View {
         let isHidden = open?.hidesOthers == true || measures.strengthOfOthers < 1
         return figures.others ?? (isHidden ? memory.others : nil)
     }
+    /// How far something has opened in the place of the line of the week.
+    private var opening: Double { max(measures.opening, measures.settings) }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
     var body: some View {
@@ -46,7 +48,7 @@ struct HomeView: View {
             .buttonStyle(PressStyle())
             HomePicture(
                 figures: figures,
-                note: memory.note(of: figures.week, opening: measures.opening),
+                note: memory.note(of: figures.week, opening: opening),
                 trail: trail.followed(by: open?.framedFigure),
                 measures: measures,
             )

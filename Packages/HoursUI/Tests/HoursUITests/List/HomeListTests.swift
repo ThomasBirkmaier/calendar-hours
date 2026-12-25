@@ -32,16 +32,29 @@ struct HomeListTests {
         return try #require(renderer.cgImage).height
     }
 
+    /// Returns the list with some figures.
+    private func list(of figures: HomeFigures) -> HomeList {
+        HomeList(
+            figures: figures,
+            unit: test.session.screen.place.unit,
+            formats: test.session.formats,
+            take: Self.isNotTapped,
+        )
+    }
+
     /// Draws the list as it is now, without its buttons of glass.
     private func drawing() throws -> Drawing {
-        let place = test.session.screen.place
-        let list = HomeList(figures: try test.figures(), unit: place.unit, take: Self.isNotTapped)
-        return Drawing(of: list.content, on: .white, width: Self.width, height: Self.height)
+        Drawing(
+            of: list(of: try test.figures()).content,
+            on: .white,
+            width: Self.width,
+            height: Self.height,
+        )
     }
 
     /// Returns how high the week, the month and the year are in the list now.
     private func heights() throws -> [Int] {
-        let list = HomeList(figures: try test.figures(), unit: .week, take: Self.isNotTapped)
+        let list = list(of: try test.figures())
         return try [
             Self.height(of: list.week), Self.height(of: list.month), Self.height(of: list.year),
         ]
@@ -87,12 +100,35 @@ struct HomeListTests {
             Issue.record("Something has to be missing.")
             return
         }
-        let list = HomeList(figures: figures, unit: .week, take: Self.isNotTapped)
-        let drawing = Drawing(of: list.content, on: .white, width: Self.width, height: Self.height)
+        let drawing = Drawing(
+            of: list(of: figures).content,
+            on: .white,
+            width: Self.width,
+            height: Self.height,
+        )
         let lines = CauseLines(cause: cause, take: Self.isNotTapped)
             .padding(.horizontal, ListDesign.side)
         let alone = Drawing(of: lines, on: .white, width: Self.width, height: Self.height)
         #expect(alone.foot > 44)
         #expect((0..<alone.foot).allSatisfy { alone.contents(of: $0) == drawing.contents(of: $0) })
+    }
+
+    @Test
+    func `the settings stand above the figures`() async throws {
+        await test.follow()
+        let rest = try drawing()
+        test.finish(.tap(.settings(nil)))
+        let page = try #require(test.page)
+        let lines = SettingsLines(
+            page: page,
+            formats: test.session.formats,
+            take: Self.isNotTapped,
+        )
+        .padding(.horizontal, ListDesign.side)
+        let alone = Drawing(of: lines, on: .white, width: Self.width, height: Self.height)
+        let opened = try drawing()
+        #expect(alone.foot >= page.sentences.count * 44 - 20)
+        #expect((0..<alone.foot).allSatisfy { alone.contents(of: $0) == opened.contents(of: $0) })
+        #expect(opened.foot > rest.foot)
     }
 }
