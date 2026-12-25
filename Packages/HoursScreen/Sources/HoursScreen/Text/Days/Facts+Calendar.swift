@@ -1,13 +1,17 @@
 import HoursCore
 
 extension Facts {
-    /// Returns the name of a calendar as the device has it, or nothing when the device does not
-    /// hold it any more.
-    func name(of calendar: CalendarID) -> Slot<String> {
+    /// Returns a calendar as the device has it, or nothing when the device does not hold it any
+    /// more.
+    func calendar(_ id: CalendarID) -> Slot<DeviceCalendar> {
         snapshot.flatMap { snapshot in
-            let device = snapshot.calendars.first { $0.id == calendar }
-            return Slot(device?.description.name, withheldBy: nil)
+            Slot(snapshot.calendars.first { $0.id == id }, withheldBy: nil)
         }
+    }
+
+    /// Returns the name of a calendar as the device has it, or nothing as well.
+    func name(of calendar: CalendarID) -> Slot<String> {
+        self.calendar(calendar).map(\.description.name)
     }
 
     /// Returns the days that have a row in an opened or standing week: each weekday, and a day at

@@ -27,9 +27,8 @@ extension StripTexts {
         on days: ClosedRange<Day>,
     ) -> [[PointerText]] {
         let hours = facts.hours(of: calendar, on: days).map(formats.hours.hours).text
-        let named = facts.snapshot.content?.calendars.first { $0.id == calendar }
-        guard let hours, let named else { return [[]] }
-        return [Wording.OtherCalendars.hours(hours, of: named.description.name), hours]
+        guard let hours, let name = facts.name(of: calendar).content else { return [[]] }
+        return [Wording.OtherCalendars.hours(hours, of: name), hours]
             .map { [PointerText(text: $0, kind: .figure)] }
     }
 

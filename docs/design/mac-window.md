@@ -8,8 +8,6 @@ WITHOUT.
 
 - One window, its toolbar also in full screen. Closing it ends the app. The system keeps its size and place.
 - The least size is a content of 400 × (600 − height of the toolbar), or 400 × 600 as `minSize` of the window.
-  Until `Room` has the heights of a window, the content is at least 620 high: in a lower one, `Room.fits` is
-  false and the list for large text would come.
 - The title is "This week" or "Week 38", the subtitle "12 – 18 Oct". The toolbar has no ground and no line.
 - On the right stand "Today" and "How it counts", an i, each in the glass of the system. "Today" is there only
   while another week is read, never dimmed, with a chevron to the side on which today lies. In the present
@@ -163,8 +161,8 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   week at all times. The toolbar comes last. The hours of the week are a text, and a button only when a
   click does something. Of the calendars only those are spoken that are seen.
 - **A day** says what the pointer reads: "Tuesday 13: 7.5 hours, on site. Workshop 8:15 to 12:15, …". The
-  strip is adjustable and has the figures of the label as its value. "+7" says "More calendars". An event
-  that is read follows its day.
+  strip is adjustable and has the figures of the label in its value, `StripValue.valueWithFigures`. "+7"
+  says "More calendars". An event that is read follows its day.
 - **The meaning of the days** while days on site are open is one sentence, "October: 12 on site, 9 home, 1
   off", in place of one for each rate.
 - **Widgets** have the small and the medium size of [Widgets](widgets.md), in full colour on `card` on an
