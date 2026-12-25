@@ -26,6 +26,7 @@ struct OthersHeader: View {
                 Color.clear
             }
             .buttonStyle(PressStyle())
+            .answersKeys(.step(closing), isSeen: true) { take(closing) }
             .fills(measures.headOfList)
         }
         HStack(

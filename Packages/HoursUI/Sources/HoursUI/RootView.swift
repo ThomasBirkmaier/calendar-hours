@@ -47,7 +47,6 @@ struct RootView: View {
     }
 
     var body: some View {
-        let palette = TonePalette(scheme, contrast)
         Group {
             if let page = session.missingAccess {
                 NoAccessView(page: page, foot: boxOfNotices, take: take)
@@ -55,11 +54,10 @@ struct RootView: View {
                 WeeksView(session: session, take: take)
             }
         }
-        .environment(\.palette, palette)
-        .environment(\.textScale, text)
+        .modifier(Look())
         .environment(\.calendarColors, session.model.colors)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(palette.ground, ignoresSafeAreaEdges: .all)
+        .background(TonePalette(scheme, contrast).ground, ignoresSafeAreaEdges: .all)
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
         .onChange(of: surroundings, initial: true) { _, new in
             session.adapt(to: new.room, reducesMotion: new.reducesMotion)
@@ -69,8 +67,6 @@ struct RootView: View {
     }
 
     private func take(_ tap: Tap) {
-        session.take(tap) {
-            if let page = URL.calendarAccess { openURL(page) }
-        }
+        session.take(tap, opening: openURL)
     }
 }

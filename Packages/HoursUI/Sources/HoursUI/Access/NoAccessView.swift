@@ -33,7 +33,7 @@ struct NoAccessView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(.bottom, width * AccessDesign.free)
         .overlay {
-            if let foot { Board { NoticesView(notices: page.notices, take: take).fills(foot) } }
+            if let foot { FootNotices(notices: page.notices, box: foot, take: take) }
         }
     }
 
@@ -45,6 +45,7 @@ struct NoAccessView: View {
             if let tap = page.cause.button.tap {
                 Button(page.cause.button.text) { take(tap) }
                     .buttonStyle(FilledButtonStyle())
+                    .answersKeys(tap, isSeen: true) { take(tap) }
                     .accessibilityIdentifier("access")
                     .padding(.horizontal, AccessDesign.left)
                     .padding(.top, AccessDesign.Button.head)

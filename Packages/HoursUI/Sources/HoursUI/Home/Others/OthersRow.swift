@@ -19,6 +19,8 @@ struct OthersRow: View {
     let opened: CalendarID?
     /// How much is seen of the sign that closes them, from 0 to 1.
     let closing: Double
+    /// Whether it is there to be used, and does not make way for the list of all calendars.
+    let isSeen: Bool
     /// Does what a tap asks for.
     let take: (Step) -> Void
 
@@ -36,6 +38,7 @@ struct OthersRow: View {
                     )
                     .padding(.horizontal, Self.side)
                 }
+                .answersKeys(.step(figure.step), isSeen: isSeen) { take(figure.step) }
             }
             Spacer(minLength: 0)
             rest
@@ -74,6 +77,7 @@ struct OthersRow: View {
                     .padding(.trailing, Self.end)
                     .frame(width: Self.rest, alignment: .trailing)
             }
+            .answersKeys(.step(step), isSeen: isSeen) { take(step) }
         }
     }
 }

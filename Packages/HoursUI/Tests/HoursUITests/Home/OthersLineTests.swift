@@ -30,7 +30,13 @@ struct OthersLineTests {
         text: Double,
     ) -> Double {
         let lineup = OthersLineup(line: line, hasPeriod: true, room: nil)
-        let row = OthersRow(name: name, lineup: lineup, opened: nil, closing: 0) { step in
+        let row = OthersRow(
+            name: name,
+            lineup: lineup,
+            opened: nil,
+            closing: 0,
+            isSeen: true,
+        ) { step in
             Issue.record("Nobody has asked for \(step).")
         }
         return Drawing.width(of: row.environment(\.textScale, text))

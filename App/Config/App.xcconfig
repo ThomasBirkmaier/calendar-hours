@@ -7,6 +7,8 @@ PRODUCT_MODULE_NAME = CalendarHours
 INFOPLIST_FILE = Config/App-Info.plist
 // The document of Icon Composer next to the code, from which Xcode makes all sizes and looks.
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+// The ring of the focus is grey on a Mac, unless a person has chosen a colour of their own.
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME[sdk=macosx*] = AccentColor
 // The app has no encryption of its own and no connection of its own. Only the system syncs.
 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.productivity

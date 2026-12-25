@@ -117,6 +117,8 @@ struct HomeView: View {
                     Color.clear.contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                // Escape does the same.
+                .focusable(false)
                 .fills(measures.whole)
             }
             ForEach(measures.boxes(of: figures, days, openDay)) { figure in
@@ -125,6 +127,7 @@ struct HomeView: View {
                 } label: {
                     Color.clear
                 }
+                .answersKeys(.step(figure.id), isSeen: true) { take(.step(figure.id)) }
                 .fills(figure.box)
             }
         }

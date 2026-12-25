@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Fills the box of a button while a finger lies on it, and makes all of the box take the finger.
 struct PressFill: ViewModifier {
-    private static let corner = 14.0
+    /// The radius of the corners.
+    static let corner = 14.0
     private static let comes = 0.05
     private static let goes = 0.35
 

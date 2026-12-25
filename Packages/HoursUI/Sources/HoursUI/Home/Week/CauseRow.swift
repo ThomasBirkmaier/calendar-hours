@@ -50,6 +50,7 @@ struct CauseRow: View {
                     reach: CGSize(width: frame.left - box.left, height: frame.top - box.top),
                 )
             )
+            .answersKeys(cause?.button.tap, isSeen: true, act)
             .fixedSize()
             .opacity(word.place.opacity)
             .stands(

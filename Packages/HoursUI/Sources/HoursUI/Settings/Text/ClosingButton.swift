@@ -16,6 +16,8 @@ struct ClosingButton: View {
                 Color.clear.contentShape(.rect)
             }
             .buttonStyle(.plain)
+            // Escape does the same.
+            .focusable(false)
             // The word itself says that it closes the question.
             .accessibilityHidden(true)
         }

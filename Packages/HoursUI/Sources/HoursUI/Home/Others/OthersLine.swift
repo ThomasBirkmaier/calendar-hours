@@ -29,6 +29,7 @@ struct OthersLine: View {
                     lineup: lineup,
                     opened: opened ?? last,
                     closing: measures.events.part(of: 0...1),
+                    isSeen: !stage.isList,
                     take: take,
                 )
                 .transition(.identity)
