@@ -62,5 +62,6 @@ struct GoalView: View {
             .labelsHidden()
             .tint(palette.switchOn)
             .fixedSize()
+            .answersKeys(page.toggle.tap, isSeen: true) { isOn.wrappedValue.toggle() }
     }
 }

@@ -24,6 +24,7 @@ struct WordRow: View {
                 .padding(.horizontal, SettingsDesign.Question.over)
         }
         .buttonStyle(PressStyle())
+        .answersKeys(text.tap, isSeen: true, act)
         .padding(.horizontal, -SettingsDesign.Question.over)
         .accessibilityLabel(Text(verbatim: text.spoken))
     }

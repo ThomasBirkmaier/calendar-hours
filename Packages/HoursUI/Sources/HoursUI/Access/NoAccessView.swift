@@ -45,6 +45,7 @@ struct NoAccessView: View {
             if let tap = page.cause.button.tap {
                 Button(page.cause.button.text) { take(tap) }
                     .buttonStyle(FilledButtonStyle())
+                    .answersKeys(tap, isSeen: true) { take(tap) }
                     .accessibilityIdentifier("access")
                     .padding(.horizontal, AccessDesign.left)
                     .padding(.top, AccessDesign.Button.head)

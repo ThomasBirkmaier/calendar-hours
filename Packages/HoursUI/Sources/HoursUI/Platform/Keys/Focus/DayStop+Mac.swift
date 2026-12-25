@@ -52,7 +52,6 @@
                 .contentShape(.focusEffect, .rect(cornerRadius: PressFill.corner))
                 .focusable(interactions: .edit)
                 .focused(stop, equals: .days)
-                .onDisappear { if stop.wrappedValue == .days { ContentFocus.giveBack(stop) } }
         }
     }
 #endif
