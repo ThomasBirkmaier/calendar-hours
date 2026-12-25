@@ -1,10 +1,9 @@
 import Foundation
 
 extension Screen {
-    /// Returns the hold of the weeks at a moment, for a strip that goes with a speed, in weeks per
+    /// Returns the hold of the weeks in a pose, for a strip that goes with a speed, in weeks per
     /// second.
-    func dial(at moment: Date, speed: Double) -> Dial {
-        let pose = motion.pose(at: moment)
+    func dial(in pose: Pose, speed: Double) -> Dial {
         let scale = StripScale(
             pose,
             telling: place.day,
@@ -17,7 +16,7 @@ extension Screen {
     /// Returns the place that the strip needs so that it stays where it is seen when a hand lets it
     /// go with a speed.
     func place(goingAt speed: Double, at moment: Date) -> Double {
-        dial(at: moment, speed: abs(speed)).place(seen: pose(at: moment).week)
+        dial(in: motion.pose(at: moment), speed: abs(speed)).place(seen: pose(at: moment).week)
     }
 
     /// Lets a hand take hold of the strip where it is seen.

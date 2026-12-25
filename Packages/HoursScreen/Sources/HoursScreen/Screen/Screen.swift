@@ -88,7 +88,7 @@ public struct Screen: Hashable, Sendable {
     public func pose(at moment: Date) -> Pose {
         var pose = motion.pose(at: moment)
         let speed = abs(motion.speed(of: .week, at: moment)) + pose.pace
-        pose.week = dial(at: moment, speed: speed).seen(from: pose.week)
+        pose.week = dial(in: pose, speed: speed).seen(from: pose.week)
         pose.tellsOfLastFacts = tellsOfLastFacts(at: moment)
         if let day = dayOfJourney(at: moment) {
             pose.lead = Double(Weeks.number(of: day)) - pose.week

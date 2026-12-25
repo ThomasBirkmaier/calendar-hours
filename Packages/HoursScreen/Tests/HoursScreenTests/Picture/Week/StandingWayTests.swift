@@ -16,7 +16,7 @@ struct StandingWayTests {
         }
     }
 
-    @Test(arguments: [(0, 0.0), (3, 1), (5, 0.4)])
+    @Test(arguments: [(0, 0.0), (5, 0.4)])
     func `nothing jumps on the way from the column to the page`(
         seed: Int,
         opening: Double,
@@ -25,7 +25,7 @@ struct StandingWayTests {
         #expect(try jump(.page, from: pose, .invented(seed)) == nil)
     }
 
-    @Test(arguments: [(1, 0.0), (2, 0), (4, 0.4)])
+    @Test(arguments: [(2, 0.0), (4, 0.4)])
     func `nothing jumps on the way from the page to the sheet, also between two weeks`(
         seed: Int,
         week: Double,

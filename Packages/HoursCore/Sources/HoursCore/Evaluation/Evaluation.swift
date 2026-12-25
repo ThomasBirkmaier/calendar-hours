@@ -120,6 +120,7 @@ public struct Evaluation: Sendable {
 
     /// Returns the records of some days, or none when not all of them are evaluated.
     private func evaluated(_ days: ClosedRange<Day>) -> [DayRecord] {
-        covers(days) ? days.compactMap { records[$0] } : []
+        let found = days.compactMap { records[$0] }
+        return found.count == days.count ? found : []
     }
 }
