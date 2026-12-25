@@ -34,7 +34,8 @@ bottom.
   of them before the events, and what is open on the strip after all figures.
   Each is a row with its name on the left and its figure on the right, or below it when both do not fit.
 - The settings are the same sentences. A sentence may take several lines, its words stay whole.
-- The buttons at the bottom keep their places and their size.
+- The buttons at the bottom keep their places and their size. The system blurs the texts that go on below
+  them, as it does at the top.
 
 ## VoiceOver
 

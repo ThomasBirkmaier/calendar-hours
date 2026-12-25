@@ -6,6 +6,8 @@ enum ListDesign {
     static let side = 20.0
     /// The room below the last line, in which the buttons of glass float.
     static let foot = 74.0
+    /// The height of the edge at the bottom below which the texts get blurred.
+    static let edge = 56.0
     /// The least height of what a finger can touch.
     static let box = 44.0
     /// Above and below a figure.
