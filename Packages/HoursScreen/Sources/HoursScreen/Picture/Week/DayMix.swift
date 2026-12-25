@@ -51,11 +51,27 @@ struct DayMix {
         )
         rowSeen = change.seen(last?.hasRow, next?.hasRow) { $0 && $1 ? true : nil }
             .reduce(0) { $1.value ? max($0, $1.part) : $0 }
-        letters = change.seen(last?.letter, next?.letter)
+        letters = Self.letters(last?.letter, next?.letter, change)
         events = Self.events(last?.events ?? [], next?.events ?? [], change)
         commutes = Self.commutes(last?.commutes ?? [], next?.commutes ?? [], change)
         dots = change.seen(last?.dot, next?.dot) { $0.mixed(with: $1, change.part) }
         notes = change.seen(last?.note, next?.note) { $0.mixed(with: $1, change.part) }
+    }
+
+    /// Returns the letters, each of which may itself come or go with another reading.
+    private static func letters(
+        _ last: WeekChange.Seen<MeasuredText>?,
+        _ next: WeekChange.Seen<MeasuredText>?,
+        _ change: WeekChange,
+    ) -> [WeekChange.Seen<MeasuredText>] {
+        change.seen(last, next) { last, next in
+            guard last.value == next.value else { return nil }
+            return WeekChange.Seen(
+                value: last.value,
+                part: last.part.mixed(with: next.part, change.part),
+            )
+        }
+        .map { WeekChange.Seen(value: $0.value.value, part: $0.part * $0.value.part) }
     }
 
     private static func commutes(

@@ -101,7 +101,7 @@ struct WideLineTests {
         #expect(zip(dots, dots.dropFirst()).allSatisfy { $1 - $0 > 7 + 2 })
     }
 
-    @Test(arguments: [(36, 42), (42, 36)])
+    @Test(arguments: [(36, 42), (42, 36), (36, 0), (0, 36)])
     mutating func `another weekly target gives the line another scale evenly`(
         last: Int,
         next: Int,

@@ -14,6 +14,8 @@ public struct StripPicture: Sendable {
     private var lastTexts: StripTexts?
     /// The same from when days on site were in use last, as long as anything of them is seen.
     private var lastTextsOnSite: StripTexts?
+    /// The hours that filled the height of the strip when it came out of another picture.
+    private(set) var lastMostHours: Double
     /// The weeks that were otherwise before this picture, as they were.
     private(set) var past: [Int: ChangingWeeks<WeekColumn>.Past] = [:]
     /// The same for the hours of the calendars.
@@ -57,6 +59,7 @@ public struct StripPicture: Sendable {
         texts = StripTexts(facts, formats)
         mostHours = columns.values.flatMap { [$0.hours, $0.target ?? 0] }
             .reduce(Design.Strip.leastHours, max)
+        lastMostHours = mostHours
     }
 
     /// Lets the picture come out of another one that is on show.
@@ -73,6 +76,7 @@ public struct StripPicture: Sendable {
         let isInOrder = !texts.facts.countsDaysOnSite && scale.share >= Design.Column.gridIsOpen
         picture.past = isInOrder ? before.mapValues(\.inOrder) : before
         picture.pastHours = other.hours(in: scale.pose).past(before: calendars.weeks)
+        picture.lastMostHours = scale.pose.hours
         picture.lastTexts = other.texts(in: scale.pose)
         picture.lastTextsOnSite =
             scale.pose.onSite > 0 ? other.textsOnSite(in: scale.pose) : nil

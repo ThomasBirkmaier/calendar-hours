@@ -7,6 +7,13 @@ import Testing
 struct EndOfDaysOnSitePictureTests {
     private static let opens: [Place.Open?] =
         [nil] + Period.Unit.allCases.flatMap { [.hours($0), .attendance($0)] }
+    /// All ways that look different above the strip.
+    ///
+    /// An open month looks like nothing open there, or like the week with its days, and without
+    /// days on site only the hours open.
+    private static let waysAbove: [(open: Place.Open?, ends: Bool)] =
+        [nil, .hours(.week), .hours(.year)].flatMap { [($0, true), ($0, false)] }
+        + [(.attendance(.week), true), (.attendance(.year), true)]
 
     private var scenario = Scenario()
 
@@ -52,7 +59,7 @@ struct EndOfDaysOnSitePictureTests {
         #expect(Seen.jump(from: 0, to: 1) { drawing(change.days(after: $0)) } == nil)
     }
 
-    @Test(arguments: opens, [true, false])
+    @Test(arguments: waysAbove)
     func `nothing jumps above the strip`(open: Place.Open?, ends: Bool) {
         let change = ChangeOfDaysOnSite(open, in: scenario, ends: ends, density: 60)
         #expect(Seen.jump(from: 0, to: 1) { change.week(after: $0) } == nil)
@@ -127,5 +134,26 @@ struct EndOfDaysOnSitePictureTests {
         #expect(ways[1].map(\.line) == ways[0].map(\.line))
         #expect(ways[0].allSatisfy { $0.opacity == 1 })
         #expect((0.01..<1).contains(ways[1][0].opacity) && ways[2][0].opacity < ways[1][0].opacity)
+    }
+
+    @Test(arguments: [true, false])
+    mutating func `where the reasons have room for other words, these come after the last ones`(
+        ends: Bool
+    ) {
+        let titles = ["Garden to dig", "Hiking"]
+        scenario.events = []
+        for (index, title) in titles.enumerated() {
+            let day = Day(12 + 3 * index, 10, 2_026)
+            scenario.addAllDay(title, on: day...day)
+        }
+        let change = ChangeOfDaysOnSite(nil, in: scenario, ends: ends)
+        let notes = stride(from: 0.0, through: 1, by: 0.01).map { change.week(after: $0).note }
+        let lines = notes.map { $0?.line }
+        // Beside days on site the first one alone has room, because it reaches below both days.
+        let (last, next) = ends ? (1, 0) : (0, 1)
+        let words = lines.reduce(into: [Int?]()) { if $0.last != $1 { $0.append($1) } }
+        #expect(words == [last, next])
+        let opacities = notes.map { $0?.texts.first?.place.opacity ?? 0 }
+        #expect(opacities.first == 1 && opacities.last == 1 && (opacities.min() ?? 1) < 0.1)
     }
 }

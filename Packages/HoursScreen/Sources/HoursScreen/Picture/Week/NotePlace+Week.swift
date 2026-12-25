@@ -15,11 +15,16 @@ extension NotePlace {
         let seen = isNext ? change.next : change.last
         switch note {
         case .daysOff(let lines):
-            let opacity = seen * space.reasons
-            guard opacity > 0, let week else { return nil }
+            guard let week else { return nil }
+            // Which of them have room is decided for the week at rest. Where others have it with
+            // days on site than without them, those go before these come.
+            let choices = week.dotsAtRest.map { ReasonLine.choice(of: lines, below: $0, ruler) }
+            let onSite = space.columns.onSite
+            let choice = onSite > 1.0.half ? choices.first : choices.last
+            let opacity = seen * space.reasons * (Set(choices).count > 1 ? onSite.turning : 1)
+            guard opacity > 0, let choice else { return nil }
             // While the days on site open, they go away without finding other places on the way.
-            let room = space.columnsAtRest.left...space.columnsAtRest.hours
-            self.init(ReasonLine(lines, below: week.dots, in: room, ruler), opacity, space)
+            self.init(ReasonLine(choice, of: lines, below: week.dots, ruler), opacity, space)
         case .empty:
             // Two weeks without a day have the same note.
             let stays = last?.isEmpty == true && next?.isEmpty == true

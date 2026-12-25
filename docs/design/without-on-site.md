@@ -118,6 +118,7 @@ announced by VoiceOver. A focus on days on site goes to the hours of the same pe
 | hours, bars, notches, marks of now | follow to the right and get longer |
 | figure of the week | grows from its foot |
 | days in the line and in the opened week | the outline stays, and the day fills up inside it |
+| reasons for days off | go and come with their dots. Where other words have room afterwards, the last ones fade out before these fade in |
 | ways to work | fade where they stand |
 | columns of the strip | the new column fades in over the last one, which goes once it is hidden. A grid that was open closes as ever, and its days fill up |
 | frame of a rate | goes out with it and fades; the hours of the same month or year get one of their own |

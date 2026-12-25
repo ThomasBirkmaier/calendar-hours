@@ -9,6 +9,8 @@ struct ChangeOfDaysOnSite {
     /// How the screen looked before.
     let before: StripPicture
     private let after: StripPicture
+    /// What the page says below the line of the week, before the change and after it.
+    private let notes: [WeekPage.Note?]
     private let screen: Screen
     private let moment: Date
     private let seconds: Double
@@ -20,10 +22,12 @@ struct ChangeOfDaysOnSite {
         let size = Size(width: 440, height: 860)
         var moving = Screen(scenario.facts, room: Room(size: size, density: density))
         before = scenario.picture
+        let note = scenario.week().note
         moving.fit(before, at: start - 60)
         if let open { moving.take(.tap(open), at: start) }
         moment = max(moving.restsFrom(at: start), start)
         scenario.select("Commute", in: .commute, isSelected: !ends)
+        notes = [note, scenario.week().note]
         moving.follow(scenario.facts, at: moment)
         after = scenario.picture.replacing(before, on: moving.scale(at: moment))
         moving.fit(after, at: moment)
@@ -54,6 +58,11 @@ struct ChangeOfDaysOnSite {
     /// Returns the week above the strip after a part of this time.
     func week(after part: Double, isBefore: Bool = false) -> WeekDrawing {
         WeekPicture(above: isBefore ? before : after)
-            .drawing(pose(after: part), in: screen.room, nil, width: Ruler.width(of:_:))
+            .drawing(
+                pose(after: part),
+                in: screen.room,
+                notes[isBefore ? 0 : 1],
+                width: Ruler.width(of:_:),
+            )
     }
 }

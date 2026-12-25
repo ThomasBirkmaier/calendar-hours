@@ -60,3 +60,21 @@ struct DayLine {
     /// Returns how many hours are free between everything and the end of the column.
     func room(until end: Double) -> Double { max(end - foot, 0) / hour }
 }
+
+extension DayLine {
+    /// Creates the line of a week as the strip shows its hours.
+    init(of column: WeekColumn, to target: Double?, in columns: Columns, _ most: Double) {
+        self.init(
+            column.days.map { ($0.hours, $0.look.inColumn) },
+            target: target ?? 0,
+            in: columns,
+            most: most,
+            room: column.room,
+        )
+    }
+
+    /// Creates the line of a week at rest.
+    init(of step: WeekSteps.Step, in columns: Columns) {
+        self.init(of: step.column, to: step.goal, in: columns, step.most)
+    }
+}

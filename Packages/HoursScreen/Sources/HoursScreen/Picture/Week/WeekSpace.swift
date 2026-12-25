@@ -57,6 +57,15 @@ struct WeekSpace {
         seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
     }
 
+    /// Returns the columns of a step of the week at rest.
+    ///
+    /// They are there with days on site and without them only while one gives way to the other.
+    func columns(of step: WeekSteps.Step, among steps: WeekSteps) -> Columns {
+        guard steps.changesDaysOnSite else { return columnsAtRest }
+        let onSite = step.column.countsDaysOnSite ? 1.0 : 0
+        return Columns(width: room.size.width, open: 0, onSite: onSite)
+    }
+
     /// Returns the height of a block on its way from the line to a height in its row.
     func block(to height: Double) -> Double {
         line.mixed(with: height, opening.part(of: Design.WeekChange.blockGrows))
