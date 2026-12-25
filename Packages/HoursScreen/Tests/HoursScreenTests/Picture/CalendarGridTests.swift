@@ -25,4 +25,15 @@ struct CalendarGridTests {
             #expect(abs(cell.height - days.row) < 1e-6)
         }
     }
+
+    @Test
+    func `the calendars stand in one line until nothing of them is seen on the way to a sheet`() {
+        let room = Room.window(1_120)
+        #expect([.column, .page].allSatisfy { room.calendarGrid(.resting(in: $0)).isEmpty })
+        let way = (0...50).map { Pose.resting(in: .page).with(.sheet, Double($0) / 50) }
+        let turn = way.firstIndex { !room.calendarGrid($0).isEmpty } ?? 0
+        #expect(way[turn...].allSatisfy { !room.calendarGrid($0).isEmpty })
+        #expect(way[(turn - 1)...turn].allSatisfy { room.heights($0).othersSeen == 0 })
+        #expect(Room.window(700).calendarGrid(.resting(in: .sheet)).isEmpty)
+    }
 }

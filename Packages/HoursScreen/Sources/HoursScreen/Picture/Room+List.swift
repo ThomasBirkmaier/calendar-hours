@@ -25,12 +25,15 @@ extension Room {
     }
 
     /// Returns where the name of the period, the other calendars and what leads to the next ones
-    /// stand on the sheet, in the order in which one reads them.
+    /// stand on the sheet, in the order in which one reads them, or none while they stand in one
+    /// line.
     ///
-    /// The lines between the rows of the days go on between those of the grid. While days on site
-    /// are open, the same places say what the signs of the days mean, see `DayKey`.
+    /// On the way they change from one to the other while nothing of them is seen. The lines
+    /// between the rows of the days go on between those of the grid. While days on site are open,
+    /// the same places say what the signs of the days mean, see `DayKey`.
     public func calendarGrid(_ pose: Pose) -> [Box] {
         typealias Grid = Design.CalendarGrid
+        guard arrangementWay(pose).hasPlacesOfSheet else { return [] }
         let place = others(pose)
         let first = Box(
             left: place.left,
