@@ -16,7 +16,20 @@ struct ChangeOfDaysOnSite {
     private let seconds: Double
 
     /// Lets days on site go out of use or come into it.
-    init(_ open: Place.Open?, in scenario: Scenario, ends: Bool = true, density: Double = 3) {
+    ///
+    /// - Parameters:
+    ///   - open: What is open.
+    ///   - scenario: The calendars.
+    ///   - ends: Whether they go out of use.
+    ///   - density: The pixels of a point.
+    ///   - losesCommutes: Whether the commutes go from the calendar in the same moment.
+    init(
+        _ open: Place.Open?,
+        in scenario: Scenario,
+        ends: Bool = true,
+        density: Double = 3,
+        losesCommutes: Bool = false,
+    ) {
         var scenario = scenario
         scenario.select("Commute", in: .commute, isSelected: ends)
         let size = Size(width: 440, height: 860)
@@ -27,6 +40,7 @@ struct ChangeOfDaysOnSite {
         if let open { moving.take(.tap(open), at: start) }
         moment = max(moving.restsFrom(at: start), start)
         scenario.select("Commute", in: .commute, isSelected: !ends)
+        if losesCommutes { scenario.events.removeAll { $0.title == EventTitle("Commute") } }
         notes = [note, scenario.week().note]
         moving.follow(scenario.facts, at: moment)
         after = scenario.picture.replacing(before, on: moving.scale(at: moment))
