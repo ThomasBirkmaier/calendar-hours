@@ -5,6 +5,10 @@ the line of the columns. Its dates and months stand below this line. `StripPictu
 order in which they are drawn, and a view only paints them. A mark that is a text brings its forms, its
 size, its weight and its room.
 
+This page tells of the iPhone and of a narrow window. What is different beside the figures of a wide one
+stands in [Mac](mac.md#strip-in-page-and-sheet): the glass, a year with its days, and the texts. One value,
+`StripSpace.wide`, leads from the one to the other.
+
 ## Three lengths of time
 
 `Place.unit` says which one the strip frames. The settings always frame a year, but not on a Mac, where

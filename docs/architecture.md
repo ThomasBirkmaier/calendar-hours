@@ -199,6 +199,7 @@ each day goes from its row to its place in the new column and fills up on the wa
 - `StripPicture` is made from the `Facts` of a reading and draws the weeks with everything that stands
   below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
   does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
+- A pointer reads without moving anything. So `PointerReading` stands beside `Screen` and not in it.
 - `WeekPicture` is made from the strip and draws the week above it, by the rules in
   [`week.md`](design/week.md).
 - `Pose.onSite` gives the hours the room of the days on site, see [the page](design/without-on-site.md).
