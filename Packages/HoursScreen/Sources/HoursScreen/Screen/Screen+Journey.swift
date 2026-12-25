@@ -39,6 +39,8 @@ extension Screen {
         let there = Spring(duration: Ways.visit, bounce: 0)
         motion.send(.week, to: Double(week), by: there, at: moment)
         motion.release(.zoom, to: Pose.zooms.lowerBound, speed: nil, at: moment)
+        // It passes the month on both ways. One that is still seen does not go at once.
+        motion.go(.passing, to: 1, at: moment, atOnce: pose(at: moment).hasNoMonth)
         exchangeYear(at: moment)
         let arrives = max(
             motion.arrival(of: .week, within: Ways.arrivalWeeks, at: moment),
