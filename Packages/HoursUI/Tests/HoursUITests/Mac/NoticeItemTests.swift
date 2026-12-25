@@ -11,13 +11,18 @@ struct NoticeItemTests {
     private static let width = 240
 
     /// Draws notices, and returns how high they are and the rows in which their letters begin.
-    private static func drawing(_ notices: [Notice]) -> (height: Double, drawing: Drawing) {
+    private static func drawing(
+        _ notices: [Notice],
+        _ scheme: ColorScheme = .light,
+    ) -> (height: Double, drawing: Drawing) {
         let item = NoticeItem(notices: notices) { tap in
             Issue.record("Nobody has asked for \(tap).")
         }
         var ideal = CGSize.zero
         ImageRenderer(content: item).render { size, _ in ideal = size }
-        return (ideal.height, Drawing(of: item, on: .white, width: width, height: 60))
+        let ground = scheme == .dark ? Color.black : .white
+        let view = item.environment(\.colorScheme, scheme)
+        return (ideal.height, Drawing(of: view, on: ground, width: width, height: 60))
     }
 
     @Test
@@ -28,7 +33,7 @@ struct NoticeItemTests {
     }
 
     @Test
-    func `a question takes the click in the whole bar when it stands alone`() {
+    func `a question that stands alone is as high as a button of the bar`() {
         let (height, drawing) = Self.drawing([.holidaysOpen])
         #expect(height == 36)
         // The hairline around it is about 23 high there, and 19 below another notice.
@@ -39,8 +44,19 @@ struct NoticeItemTests {
         #expect(below.height == 17 + 19)
     }
 
+    @Test(arguments: [(Notice.notStored, UInt8(120)), (.holidaysOpen, 200)])
+    func `in the dark the words are light, also outside of the content of the window`(
+        notice: Notice,
+        light: UInt8,
+    ) {
+        let drawing = Self.drawing([notice], .dark).drawing
+        let brightest = (0..<60).flatMap { drawing.contents(of: $0) }.max() ?? 0
+        #expect(brightest > light)
+    }
+
     @Test
     func `nothing to say takes no room`() {
+        #expect(Self.drawing([]).height == 0)
         #expect(!Self.drawing([]).drawing.isPainted(from: 0, to: Self.width))
     }
 }

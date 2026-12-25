@@ -23,9 +23,20 @@ struct ClickTests {
     }
 
     @Test
-    func `both ends of a click have the same number, and nothing else has one`() throws {
+    func `both ends of a click tell its number, and a movement tells none`() throws {
         #expect(try Self.event(.leftMouseDown, 7).click == 7)
         #expect(try Self.event(.leftMouseUp, 7).click == 7)
         #expect(try Self.event(.mouseMoved, 7).click == nil)
+    }
+
+    @Test
+    func `the click that has hidden the rules does not show them again, but the next one does`() {
+        var closing = ClosingClick()
+        #expect(closing.allows(7))
+        closing.note(7)
+        #expect(!closing.allows(7))
+        #expect(closing.allows(8) && closing.allows(nil))
+        closing.note(nil)
+        #expect(closing.allows(7), "A key has hidden them")
     }
 }

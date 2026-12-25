@@ -70,6 +70,28 @@ struct WindowStateTests {
     }
 
     @Test
+    func `what is new is said, and at the start all of it`() {
+        #expect(PlaceWatch.news(["one"], ["one"]) == ["one"])
+        #expect(PlaceWatch.news(["one"], ["one", "two"]) == ["two"])
+        #expect(PlaceWatch.news(["one", "two"], ["two"]).isEmpty)
+        #expect(PlaceWatch.news([], ["one"]) == ["one"])
+    }
+
+    @Test
+    func `the buttons at the foot are not there in a window with a bar`() async throws {
+        await test.follow()
+        test.finish(.move(2))
+        let controls = HomeControls(figures: try test.figures()) { tap in
+            Issue.record("Nobody has asked for \(tap).")
+        }
+        let onPhone = Drawing(of: controls, on: .white, width: 440, height: 860)
+        #expect(onPhone.isPainted(from: 0, to: 440))
+        let onMac = controls.environment(window.bar)
+        let drawing = Drawing(of: onMac, on: .white, width: 440, height: 860)
+        #expect(!drawing.isPainted(from: 0, to: 440))
+    }
+
+    @Test
     func `the menus know where the person is, from the start and after a step`() async throws {
         try await draw()
         #expect(window.place == test.session.screen.place)

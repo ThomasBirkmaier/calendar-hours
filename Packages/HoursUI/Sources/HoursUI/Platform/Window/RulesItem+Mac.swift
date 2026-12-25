@@ -15,9 +15,8 @@
         let take: (Tap) -> Void
         /// Hides the rules, unless something else has hidden them already.
         let close: () -> Void
-        /// The click that has hidden the rules, or nil when none has.
         @State
-        private var closing: Int?
+        private var closing = ClosingClick()
 
         private var isShown: Binding<Bool> {
             Binding {
@@ -25,7 +24,7 @@
             } set: { isShown in
                 // Only the button shows them.
                 guard !isShown else { return }
-                closing = NSApplication.shared.currentEvent?.click
+                closing.note(NSApplication.shared.currentEvent?.click)
                 close()
             }
         }
@@ -49,13 +48,9 @@
             page.lines.contains { $0.sign == .onSite }
         }
 
-        /// Shows the rules, or hides them.
-        ///
-        /// While they are on show, the system hides them as soon as the button goes down. The end
-        /// of the same click may not show them again.
         private func press() {
             let click = NSApplication.shared.currentEvent?.click
-            if click == nil || click != closing, let tap = figures.rules.tap { take(tap) }
+            if closing.allows(click), let tap = figures.rules.tap { take(tap) }
         }
     }
 #endif

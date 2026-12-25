@@ -4,12 +4,12 @@
 
     /// What the app has to say, in the bar of the window in the place of “Today”.
     struct NoticeItem: View {
-        /// From line to line, and closer from this number of notices on.
-        private static let line = 17.0
+        private typealias Notes = GlassDesign.Notes
+
+        /// From line to line when there are many notices, closer than on an iPhone.
         private static let closeLine = 15.0
-        private static let many = 3
-        /// The height in which a click finds a question that stands alone, and the one of its box
-        /// below others.
+        /// The height in which a click finds a question that stands alone, which is that of the
+        /// buttons beside it, and the one of its box below others.
         private static let bar = 36.0
         private static let box = 19.0
         /// What the hairline around a question leaves free above and below the words there.
@@ -19,11 +19,9 @@
         let notices: [Notice]
         /// Does what a click asks for.
         let take: (Tap) -> Void
-        @Environment(\.palette)
-        private var palette
 
         private var isAlone: Bool { notices.count == 1 }
-        private var height: Double { notices.count < Self.many ? Self.line : Self.closeLine }
+        private var height: Double { notices.count < Notes.many ? Notes.line : Self.closeLine }
 
         var body: some View {
             VStack(alignment: .trailing, spacing: 0) {
@@ -35,6 +33,8 @@
             }
             .fixedSize()
             .animation(.easeInOut(duration: GlassDesign.fade), value: notices)
+            // The bar lies outside of the content, which has a look of its own.
+            .modifier(Look())
         }
 
         @ViewBuilder
@@ -49,9 +49,7 @@
                     )
             } else {
                 Text(verbatim: words.text)
-                    .font(.system(size: HomeDesign.Size.note))
-                    .foregroundStyle(palette.color(of: .soft))
-                    .lineLimit(1)
+                    .lettering(HomeDesign.Size.note, .regular, .soft)
                     .frame(height: height)
             }
         }

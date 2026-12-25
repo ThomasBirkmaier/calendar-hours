@@ -29,6 +29,8 @@ struct WheelTurnTests {
 
     @Test(arguments: [
         (0, 0, false, false), (1, 0, true, false), (2, 0, false, false), (0, 2, false, true),
+        // Two fingers that lie there and have not moved yet.
+        (128, 0, true, false),
     ])
     func `the fingers and their momentum are told apart`(
         phase: Int64,

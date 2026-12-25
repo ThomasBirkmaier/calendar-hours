@@ -4,8 +4,9 @@
 
     /// What the bar of the window and the menus tell of the screen.
     ///
-    /// The screen changes in every frame while something moves, but these change only with a step.
-    /// So neither the bar nor a menu is made anew in between.
+    /// The screen changes in every frame while something moves, but these change only with a step
+    /// and with each week that passes under the cursor. So neither the bar nor a menu is made anew
+    /// in between.
     @MainActor
     @Observable
     final class WindowState {
