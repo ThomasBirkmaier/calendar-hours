@@ -7,9 +7,11 @@ rationale: The totals of the other calendars should be as easy to check as the w
 requirement-type: functional
 acceptance-criteria:
   - key: jcr4
-    text: Given the calendar “Training” holds “Run” on Tuesday 18:00–19:30 and “Ride” on Saturday 09:00–12:00, when the user opens the total of “Training” in the week view, then the app shows both titles with their days and times.
+    text: Given the calendar “Training” holds “Run” on Tuesday 18:00–19:30 and “Ride” on Saturday 09:00–12:00, when the user opens the total of “Training” in the week view, then the app shows both titles with their days and times, in a wide window the times of an event when the user chooses it.
   - key: hy0s
     text: Given the calendar “Training” also holds an all-day event “Rest week”, when the user opens the total of “Training” in the week view, then the app does not show “Rest week”.
+  - key: nt2h
+    text: Given a wide window with the actual hours of February 2027 open and the calendar “Training” with “Run” on 2 February and “Ride” on 9 February 2027, when the user opens the total of “Training” and goes to the week from 8 to 14 February 2027, then the days show “Ride” and not “Run”.
 verification-method: test
 refines:
   - { id: af2a9c18-772c-44c3-830a-f594f1c191e7, version: n2:581f6866f3f2617f, title: See what a number is made of }
@@ -19,4 +21,4 @@ based-on:
   - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:0279699630d1e232, title: What the views contain }
 ---
 
-The system shall show on request the title, start time and end time of each event that counts towards the calendar hours of an other calendar in the selected period.
+The system shall show on request the title, start time and end time of each event that counts towards the calendar hours of an other calendar in the selected period. In a wide window the days of the selected week show them. The events of the other weeks of a month or a year stand there as soon as the user goes to these weeks.
