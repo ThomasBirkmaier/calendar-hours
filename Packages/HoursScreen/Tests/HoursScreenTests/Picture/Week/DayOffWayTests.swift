@@ -6,12 +6,15 @@ import Testing
 /// The dot and the reason of a day off on the way to an arrangement in which they stand on the
 /// other side of its event.
 struct DayOffWayTests {
-    /// Returns what draws a week in a window, on whose Monday an event stands for a day off.
-    private func drawings(_ reason: String, _ width: Double) -> (Pose) -> WeekDrawing {
-        let monday = Day(12, 10, 2_026)
+    /// Returns what draws a week in a window, on one of whose days an event stands for a day off.
+    private func drawings(
+        _ reason: String,
+        _ width: Double,
+        on day: Day = Day(12, 10, 2_026),
+    ) -> (Pose) -> WeekDrawing {
         var scenario = Scenario()
-        scenario.addAllDay(reason, on: monday...monday)
-        scenario.add("Review", on: monday, at(12)..<at(18))
+        scenario.addAllDay(reason, on: day...day)
+        scenario.add("Review", on: day, at(12)..<at(18))
         return scenario.drawings(in: .window(width))
     }
 
@@ -62,5 +65,23 @@ struct DayOffWayTests {
             let dots = dots(draw(Pose.resting().with(.page, Double(step) / 50)))
             #expect(dots.reduce(0) { $0 + $1.seen } > 0.99, "\(step)")
         }
+    }
+
+    /// The Friday spreads first, while the dot is still seen on both sides of the event.
+    @Test
+    func `the reason goes right behind the dot of its side`() {
+        let draw = drawings("Hiking", 700, on: Day(16, 10, 2_026))
+        var counts: Set<Int> = []
+        for step in 0...50 {
+            let drawing = draw(Pose.resting().with(.page, Double(step) / 50))
+            let dots = dots(drawing)
+            for reason in drawing.labels where reason.text == "Hiking" {
+                // On its way in from the end of the times it waits until the dot has passed it.
+                let left = (reason.mark.label?.room.left ?? 0) + Design.DayTime.nameAir
+                #expect(dots.contains { 3.5...12.01 ~= left - $0.left }, "\(step)")
+                counts.insert(dots.count)
+            }
+        }
+        #expect(counts == [1, 2])
     }
 }
