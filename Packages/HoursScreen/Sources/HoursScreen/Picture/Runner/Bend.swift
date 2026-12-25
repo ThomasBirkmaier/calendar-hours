@@ -6,7 +6,7 @@
 struct Bend {
     private let box: Box
     private let rim: Double
-    /// The line of the columns, below which nothing is bent.
+    /// The line of the columns, below which nothing rises.
     private let base: Double
     /// How far things move outwards at the very edge.
     private let across: Double
@@ -33,7 +33,7 @@ struct Bend {
     ///
     /// A mark that touches no rim keeps its form.
     func seen(_ mark: Mark, on pixels: Pixels) -> Mark? {
-        guard let outline = mark.form.inPieces, touches(outline) else {
+        guard let outline = mark.form.inPieces, touches(outline), !hangs(mark) else {
             return mark.sharp(on: pixels)
         }
         // In a rim an edge does not go from pixel to pixel, because the rim makes leaps of that.
@@ -43,15 +43,18 @@ struct Bend {
     }
 
     /// Returns where a point of the strip is seen, which can be beside the glass.
+    ///
+    /// The upright edge of a block that sinks below the line of the columns stays upright.
     func seen(_ spot: Spot) -> Spot {
         let isLeft = spot.left < box.middle
         let depth = isLeft ? spot.left - box.left : box.right - spot.left
-        guard depth < rim, spot.top <= base else { return spot }
+        guard depth < rim else { return spot }
         let bend = bend(at: depth)
         let way = across * bend * bend
+        let height = max(base - spot.top, 0)
         return Spot(
             left: isLeft ? spot.left - way : spot.left + way,
-            top: base - (base - spot.top) / (1 - raised * bend * bend),
+            top: spot.top + height - height / (1 - raised * bend * bend),
         )
     }
 
@@ -83,8 +86,13 @@ struct Bend {
     }
 
     private func touches(_ outline: Mark.Outline) -> Bool {
-        outline.points.contains { $0.top < base }
-            && !outline.points.allSatisfy { middle.contains($0.left) }
+        !outline.points.allSatisfy { middle.contains($0.left) }
+    }
+
+    /// Returns whether a mark is a small line below the columns, which is never bent.
+    private func hangs(_ mark: Mark) -> Bool {
+        guard case .line(let line) = mark.form else { return false }
+        return min(line.start.top, line.end.top) >= base
     }
 
     /// Returns the points of an outline, and one more wherever a piece goes over one of the places

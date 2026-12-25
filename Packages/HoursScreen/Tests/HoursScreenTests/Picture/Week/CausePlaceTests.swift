@@ -37,6 +37,20 @@ struct CausePlaceTests {
         }
     }
 
+    @Test(arguments: [Place.Open.attendance(.week), .attendance(.month), .attendance(.year)])
+    mutating func `a cause stands there also while days on site are open`(
+        open: Place.Open
+    ) throws {
+        scenario.removeCalendar(Scenario.vacation)
+        let atRest = try #require(place())
+        for share in [0.3, 1] {
+            let pose = Pose.resting(open, on: monday).with(.share, share)
+            let drawing = scenario.weekPicture(monday)
+                .drawing(pose, in: .usual, scenario.week().note, width: Ruler.width(of:_:))
+            #expect(drawing.note == atRest)
+        }
+    }
+
     @Test
     mutating func `the framed word ends at the right edge and has more room for a finger`() throws {
         scenario.removeCalendar(Scenario.vacation)

@@ -29,10 +29,18 @@ public struct WeekPage: Hashable, Sendable {
     ///
     /// - Parameters:
     ///   - day: A day of the week. While the strip runs, it is the one under the cursor.
+    ///   - line: The week whose line stands above the note. It is another one for a moment when a
+    ///     hand has taken the strip from a way of its own, because the line then only goes there.
     ///   - state: What is open.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers, dates and times.
-    init(of day: Day, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
+    init(
+        of day: Day,
+        noteOf line: Period,
+        _ state: OpenState,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
         let week = Period(.week, containing: day)
         let summary = facts.summary(of: week)
         name = facts.name(of: week, formats)
@@ -47,7 +55,7 @@ public struct WeekPage: Hashable, Sendable {
         rateTitle = rates.flatMap { rates in
             if case .withheld = rates.rate.percent { nil } else { Wording.Rate.title }
         }
-        note = Note(week, state, facts, formats)
+        note = Note(line, state, facts, formats)
         days = DayRow.all(in: week, state, facts, formats)
     }
 

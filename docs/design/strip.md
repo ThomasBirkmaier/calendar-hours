@@ -127,8 +127,8 @@ glass. The layers from below:
 - A block turns from grey to ink exactly at the edge of the glass.
 - The rims bend the outlines of the weeks a little, as a thick edge does. The package has done this
   already: the view paints finished outlines. The outer edge is bent and the line of a day at home lies
-  just inside it, so days on site and at home end at the same place. No text is bent, and nothing below
-  the line of the columns.
+  just inside it, so days on site and at home end at the same place. No text is bent, and neither are the
+  small lines below the columns.
 - The glass swells by `Design.Runner.swell` when a finger comes down on it, and stays so until the finger
   leaves. A finger beside it moves the strip and leaves the glass as it is, because the glass of the system
   answers only a touch on itself. As far as `Runner.growth` says, one more shadow comes: the form made 10

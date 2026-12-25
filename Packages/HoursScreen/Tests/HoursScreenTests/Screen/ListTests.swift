@@ -125,6 +125,27 @@ struct ListTests {
     }
 
     @Test
+    func `the list keeps its page until it is opened anew`() {
+        var screen = screen()
+        let (list, study) = (
+            Step.tap(.others(.week)), Step.tap(.other(CalendarID("Study"), .week)),
+        )
+        screen.take(list, at: start - 9)
+        screen.turnList()
+        screen.turnList()
+        for step in [study, .tap(.settings(nil)), .back, .move(1), .back, .back] {
+            screen.take(step, at: start)
+            #expect(screen.listPage == 2)
+        }
+        // It has closed with its page. Only the next list begins with its first one.
+        #expect(!screen.place.hasList)
+        screen.take(study, at: start + 2)
+        #expect(screen.listPage == 2 && !screen.place.hasList)
+        screen.take(list, at: start + 4)
+        #expect(screen.listPage == 0 && screen.place.hasList)
+    }
+
+    @Test
     func `with less motion the list is there at once`() {
         var screen = screen()
         screen.reducesMotion = true

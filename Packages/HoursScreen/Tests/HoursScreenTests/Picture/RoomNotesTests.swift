@@ -24,6 +24,7 @@ struct RoomNotesTests {
         #expect(rest.height == 48 && rest.bottom == size.height - 9)
         #expect(rest.left == 16 + 48 + 12 && rest.right == size.width - 16 - 48 - 12)
         #expect(room.notices(Pose(events: 1)) == rest && room.notices(Pose(opening: 1)) == rest)
+        #expect(room.noticesWithoutAccess == rest)
         let settings = room.notices(Pose(settings: 1))
         #expect(settings.left == rest.left && settings.right == size.width - 16 - 84 - 12)
         #expect(settings.top == rest.top && settings.width >= 187)

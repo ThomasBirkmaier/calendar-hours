@@ -33,6 +33,8 @@ struct WeekWayTests {
             let pose = Pose.resting().with(.opening, part)
             let state = OpenState(
                 open: nil,
+                below: nil,
+                isOnWay: part < 1,
                 shownDay: nil,
                 showsNote: true,
                 showsReasons: part < 0.06,
@@ -45,13 +47,20 @@ struct WeekWayTests {
         #expect(jump == nil)
     }
 
-    @Test(arguments: [(0, 0.7), (10, 0.3)])
-    func `nothing jumps while the days open between two weeks`(seed: Int, week: Double) throws {
+    /// In the last two, a day falls apart that ends with events narrower than its round corners.
+    @Test(arguments: [
+        (0, 0.7, 0.0...1), (10, 0.3, 0...1), (19, 0.3, 0.25...0.3), (15, 0.5, 0.5...0.55),
+    ])
+    func `nothing jumps while the days open between two weeks`(
+        seed: Int,
+        week: Double,
+        way: ClosedRange<Double>,
+    ) throws {
         var dice = Dice(seed)
         let (scenario, room) = (try Scenario.invented(seed, weeks: 2), room(&dice))
         let picture = scenario.weekPicture(monday, monday.advanced(by: 7))
         let start = Pose.resting()
-        let jump = Seen.jump(from: 0, to: 1) { part in
+        let jump = Seen.jump(from: way.lowerBound, to: way.upperBound) { part in
             let pose = start.with(.week, start.week + week).with(.opening, part)
             return picture.drawing(pose, in: room, nil, width: Ruler.width(of:_:))
         }
@@ -111,6 +120,36 @@ struct WeekWayTests {
             return picture.drawing(pose, in: room, note, width: Ruler.width(of:_:))
         }
         #expect(jump == nil)
+    }
+
+    /// Two parts of the day that touch are drawn as one form with an empty one inside.
+    @Test
+    func `the days at home stay empty inside while the settings go from the opened week`() throws {
+        var scenario = Scenario()
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        scenario.add("Review", on: monday, at(12, 1)..<at(16))
+        let (picture, open) = (scenario.weekPicture(), Pose.resting().with(.opening, 1))
+        let drawing = { (part: Double) in
+            picture.drawing(
+                open.with(.settings, part),
+                in: .usual,
+                nil,
+                width: Ruler.width(of:_:),
+            )
+        }
+        #expect(Seen.jump(from: 0, to: 1, drawing) == nil)
+        for step in 0..<14 {
+            let marks = drawing(Double(step) / 100)
+            let block = try #require(marks.blocks.first)
+            // Beside the name of the event, where no line of an hour stands.
+            let inside = Box(left: block.left + 6, top: block.level - 2, width: 8, height: 4)
+            var sheet = Sheet(inside, square: 1)
+            let ground = sheet
+            for mark in marks.marks where mark.label == nil {
+                mark.shape.map { sheet.lay($0, less: nil, mark.tone.grey, mark.opacity) }
+            }
+            #expect(sheet.distance(to: ground) < 0.001)
+        }
     }
 
     @Test(arguments: 0..<24)

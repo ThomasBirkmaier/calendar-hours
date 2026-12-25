@@ -17,8 +17,10 @@ public struct StripPicture: Sendable {
     /// The same for the hours of the calendars.
     private var pastHours: [Int: ChangingWeeks<CalendarHours>.Past] = [:]
 
-    /// Whether no week has been read or something withholds all of them.
-    public var isEmpty: Bool { columns.isEmpty && calendars.isEmpty }
+    /// Whether no reading counts, so that nothing is known of any week.
+    ///
+    /// A missing work calendar only takes the columns away.
+    public var isEmpty: Bool { columns.isEmpty && texts.facts.reading.content == nil }
     /// Whether anything on the strip has another height than before this picture.
     var changes: Bool { !past.isEmpty || !pastHours.isEmpty }
     /// The number of the present week.
@@ -63,9 +65,12 @@ public struct StripPicture: Sendable {
     ///   - other: The picture on show.
     ///   - scale: The scale of this moment.
     /// - Returns: The same picture, in which each week goes evenly from what it is on the screen to
-    ///   what it is now, and one that has not been read before grows from its line. `Screen.fit`
-    ///   says when they set out. A way on which a week already is goes on meanwhile.
+    ///   what it is now. One that has not been read before grows from its line, and one that is not
+    ///   known any more sinks into it. `Screen.fit` says when they set out. A way on which a week
+    ///   already is goes on meanwhile. An empty picture takes nothing over, because what was on
+    ///   show does not count any more.
     public func replacing(_ other: Self, on scale: StripScale) -> Self {
+        guard !isEmpty else { return self }
         var picture = self
         picture.past = other.columns(in: scale.pose).past(before: columns)
         picture.pastHours = other.hours(in: scale.pose).past(before: calendars.weeks)

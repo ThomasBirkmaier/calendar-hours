@@ -30,6 +30,10 @@ public struct Pose: Hashable, Sendable {
     /// It is 0 for somebody who does not use them, so that the hours have all of it. As long as no
     /// place says so, a pose has them.
     public internal(set) var onSite = 1.0
+    /// How far the days on site are known and no cause withholds them, from 0 to 1.
+    ///
+    /// Without them, no frame stands around the place that they leave.
+    var daysKnown = 1.0
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
     /// How far the events of an other calendar are open, from 0 to 1.
@@ -107,7 +111,9 @@ public struct Pose: Hashable, Sendable {
     var oneMonth: Double { framesMonth * (1 - year) }
 
     /// How far what is framed is a year and no month, from 0 to 1.
-    var framesYear: Double { year.mixed(with: 1, passing) }
+    ///
+    /// A year is so much longer that a trace of it would still be seen, so it goes gently.
+    var framesYear: Double { year.mixed(with: 1, passing.eased) }
 
     /// How far a month or a year is framed and no longer a single week, from 0 to 1.
     ///
@@ -197,6 +203,7 @@ extension Pose {
         case opening
         case share
         case onSite
+        case daysKnown
         case settings
         case events
         case monthOpen
@@ -236,6 +243,7 @@ extension Pose {
             case .opening: \.opening
             case .share: \.share
             case .onSite: \.onSite
+            case .daysKnown: \.daysKnown
             case .settings: \.settings
             case .events: \.events
             case .monthOpen: \.monthOpen

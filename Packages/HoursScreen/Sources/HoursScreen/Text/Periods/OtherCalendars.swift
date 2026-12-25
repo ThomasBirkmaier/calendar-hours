@@ -21,8 +21,7 @@ public struct OtherCalendars: Hashable, Sendable {
 
     /// Creates the calendars beside what is open, or nil when there are none and no list of them
     /// is open, or when something else stands in their place.
-    init?(beside state: OpenState, at day: Day, _ facts: Facts, _ formats: Formats) {
-        let open = state.open
+    init?(beside open: Place.Open?, at day: Day, _ facts: Facts, _ formats: Formats) {
         guard let unit = Self.unit(beside: open), let evaluation = facts.evaluation.content,
             let calendars = facts.snapshot.content?.calendars
         else { return nil }

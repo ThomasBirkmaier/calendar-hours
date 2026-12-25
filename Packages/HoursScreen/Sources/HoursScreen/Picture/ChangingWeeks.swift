@@ -14,7 +14,7 @@ struct ChangingWeeks<Week: Changing> {
 
     /// What is known now.
     let now: [Int: Week]
-    /// The weeks that have changed, as they were before.
+    /// The weeks that have changed or are not known any more, as they were before.
     let past: [Int: Past]
     /// How far they have gone, from 0 to 1.
     let part: Double
@@ -23,36 +23,39 @@ struct ChangingWeeks<Week: Changing> {
 
     /// Returns what was seen of all weeks that another reading changes.
     ///
-    /// One that has not been read before grows from its line.
+    /// One that has not been read before grows from its line, and one that is not known any more
+    /// sinks into it.
     func past(before next: [Int: Week]) -> [Int: Past] {
-        next.reduce(into: [:]) { past, week in
-            let ungrown = week.value.ungrown
-            let before = self.past(of: week.key) ?? Past(first: ungrown, last: ungrown)
-            let rests = before.first == week.value && before.last == week.value
-            if !rests { past[week.key] = before }
+        let numbers = Set(next.keys).union(now.keys).union(past.keys)
+        return numbers.reduce(into: [:]) { past, number in
+            let before = self.past(of: number)
+            guard let goal = next[number] ?? before?.last.ungrown else { return }
+            let start = before ?? Past(first: goal.ungrown, last: goal.ungrown)
+            let rests = start.first == goal && start.last == goal
+            if !rests { past[number] = start }
         }
     }
 
-    /// Returns what a week was before another picture takes the place of this one, or nil when it
-    /// has not been read.
+    /// Returns what a week was before another picture takes the place of this one, or nil when
+    /// nothing is seen of it.
     ///
     /// When this picture still waits to set out, nobody has seen anything of it. So the way before
     /// it goes on, and the other picture waits in its place.
     private func past(of number: Int) -> Past? {
-        guard let week = now[number] else { return nil }
-        guard part < 1, let before = past[number] else { return Past(first: week, last: week) }
-        return part > 0 ? Past(first: before.mixed(lastPart), last: week) : before
+        guard part < 1, let before = past[number] else {
+            return now[number].map { Past(first: $0, last: $0) }
+        }
+        guard part > 0 else { return before }
+        return Past(first: before.mixed(lastPart), last: now[number] ?? before.last.ungrown)
     }
 
     /// Returns whether a week is on its way to what it is now or waits for it.
     func changes(_ number: Int) -> Bool { part < 1 && past[number] != nil }
 
-    /// Returns what is seen of a week, or nil when it has not been read.
+    /// Returns what is seen of a week, or nil when it is not known and has not been so lately.
     subscript(number: Int) -> Week? {
-        guard let week = now[number], part < 1, let before = past[number] else {
-            return now[number]
-        }
-        return before.mixed(lastPart).mixed(with: week, part)
+        guard part < 1, let before = past[number] else { return now[number] }
+        return before.mixed(lastPart).mixed(with: now[number] ?? before.last.ungrown, part)
     }
 }
 
