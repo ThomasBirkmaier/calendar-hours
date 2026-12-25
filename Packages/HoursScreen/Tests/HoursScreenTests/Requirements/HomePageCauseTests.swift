@@ -52,8 +52,8 @@ struct HomePageCauseTests {
         for row in [page.month, page.year] {
             onlyActualHoursStay(in: row, withheldBy: cause)
             #expect(row.hours.actual == .withheld(cause) && row.hours.behindActual == nil)
-            #expect(row.hours.spoken == "\(row.name.title): Work calendar missing")
-            #expect(row.onSite?.rate.spoken == "\(row.name.title): Work calendar missing")
+            let spoken = "\(row.name.title): Work calendar missing: Office"
+            #expect(row.hours.spoken == spoken && row.onSite?.rate.spoken == spoken)
         }
     }
 

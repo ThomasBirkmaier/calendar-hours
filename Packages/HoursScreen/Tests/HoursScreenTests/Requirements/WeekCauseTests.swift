@@ -59,7 +59,7 @@ struct WeekCauseTests {
         scenario.removeCalendar(Scenario.work)
         #expect(title == "Work calendar missing")
         noFigureStays(withheldBy: try #require(scenario.reading.cause))
-        let spoken = "This week, 12 to 18 October: Work calendar missing"
+        let spoken = "This week, 12 to 18 October: Work calendar missing: Office"
         #expect(
             scenario.week().hours.spoken == spoken && scenario.week().onSite?.rate.spoken == spoken
         )
@@ -84,7 +84,7 @@ struct WeekCauseTests {
         scenario.removeCalendar(Scenario.work)
         scenario.removeCalendar(Scenario.vacation)
         #expect(title == "Calendars missing")
-        #expect(scenario.week().hours.spoken.hasSuffix("October: Work calendar missing"))
+        #expect(scenario.week().hours.spoken.hasSuffix("October: Work calendar missing: Office"))
     }
 
     @Test
