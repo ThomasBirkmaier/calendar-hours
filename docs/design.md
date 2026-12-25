@@ -274,3 +274,15 @@ Values that are not public:
 - `Design.Runner.swell`, for the light around the glass that comes with a finger. The view repeats the
   number, and a test holds both together;
 - the rounding of `Pixels`.
+
+## Not in the views yet
+
+`HoursScreen` has these, and views in `HoursUI` still go a way of their own. A line goes with its view.
+
+| `HoursScreen` | What it replaces in `HoursUI` |
+| --- | --- |
+| `WidgetPage` in the forms `month` and `roundMonth` | the page of the medium widget that `OnSiteWidget` asks for, `isOfMonth` and the sentence in `WidgetView` |
+| `WidgetPage.glance` | `Glance` and `WidgetWords`. `foot` is nil while the age has its place, and the round month has whole hours |
+| `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it |
+| `actualNumber`, `targetNumber`, `RateFigure.part` and `OtherCalendarFigure.hoursNumber` | `.numericText()` without a value in `Rolling` |
+| `Disclosure.words`, `StripValue.previousName` and `nextName`, `WayToToday.name` | the words in `Disclosure.spoken` and `TimeStep` |
