@@ -64,6 +64,11 @@ struct StandingWeekTests {
         #expect(rows()[.wednesday]?.names == ["Focus"])
         let day = rows(after: [.event(DayEvent(day: wednesday, position: 0))])[.wednesday]
         #expect(day?.read == ["07:00", "21:00", "Hiking, Focus"])
+        // Like every reason it is read by its title, and a voice says that this is vacation.
+        #expect(day?.texts.dayOff?.kind == "Vacation")
+        #expect(
+            day?.texts.spoken.contains(": 14 hours, Vacation, Hiking, Focus from 07:00") == true
+        )
     }
 
     @Test
