@@ -60,6 +60,29 @@ struct StripFiguresTests {
     }
 
     @Test
+    mutating func `the days above the strip have the hours of their week and month`() {
+        var dice = Dice(8)
+        let month = Period(.month, containing: scenario.today)
+        for day in month.days {
+            let minutes = Int.random(in: 0...900, using: &dice)
+            scenario.add("Project", on: day, at(8)..<(at(8) + minutes))
+        }
+        let facts = scenario.facts
+        let columns = scenario.picture.columns
+        for week in Weeks.touching(month) {
+            let days = Weeks.week(week).days
+            let rows = scenario.days(of: days.lowerBound)
+            #expect(rows.count >= 5)
+            for row in rows {
+                let hours = facts.hours(of: nil, on: row.id...row.id)
+                #expect(row.hours.content == hours.map(Formats.british.hours.hoursOfDay).content)
+            }
+            let sum = facts.hours(of: nil, in: Weeks.week(week), of: Weeks.week(week)).content
+            #expect(abs((columns[week]?.hours ?? 0) - (sum ?? .zero) / .hours(1)) < 1e-9)
+        }
+    }
+
+    @Test
     mutating func `figures that are not known yet leave their places empty`() {
         scenario.access = .undecided
         #expect(scenario.textsOfWeeks(.hours(.month), at: scenario.today).allSatisfy { $0 == nil })

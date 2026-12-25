@@ -48,9 +48,6 @@ extension Facts {
 extension Facts {
     /// Returns the hours of a week or a month as a part of a longer period.
     ///
-    /// The strip and the pages both ask here for the figures of weeks and months, so none of the
-    /// strip can differ from that of a page.
-    ///
     /// - Parameters:
     ///   - calendar: A calendar without a role, or nil for the actual hours.
     ///   - part: The week or the month.
@@ -61,7 +58,19 @@ extension Facts {
         in part: Period,
         of period: Period,
     ) -> Slot<Duration> {
-        let days = part.days.clamped(to: period.days)
+        hours(of: calendar, on: part.days.clamped(to: period.days))
+    }
+
+    /// Returns the hours on some days.
+    ///
+    /// The strip and the pages both ask here for the figures of days, weeks and months, so none
+    /// can differ from another one of the same time.
+    ///
+    /// - Parameters:
+    ///   - calendar: A calendar without a role, or nil for the actual hours.
+    ///   - days: The days.
+    /// - Returns: The hours, or nothing when no event has any.
+    func hours(of calendar: CalendarID?, on days: ClosedRange<Day>) -> Slot<Duration> {
         guard let calendar else {
             return records(of: days)
                 .flatMap { records in
