@@ -33,8 +33,8 @@ public struct Heights: Hashable, Sendable {
     /// The foot of the line of the other calendars, which rises to be the header of a list, or
     /// that of the first of their lines.
     public internal(set) var calendars: Double
-    /// How much is seen of the small texts of month and year, from 0 to 1, because these wait while
-    /// their figures are on the way to another arrangement.
+    /// How much is seen of the words that tell the target up to today in a month or a year, from 0
+    /// to 1, because they wait while these are on the way to another arrangement.
     public internal(set) var notes = 1.0
     /// The upper edge of the strip.
     public internal(set) var strip: Double

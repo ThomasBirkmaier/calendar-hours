@@ -261,3 +261,27 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `Pose.onSite` | the way of the days on site, whose figures and hairline leave at once. A view has to keep the last `OnSiteFigures`, and the hairline with them, as long as it is above 0. A focus on them goes to the hours of the same period |
 | `SettingsSentence.Word.isQuiet` | the look `closed` of `FramedWordStyle`, which has to be regular and `soft` for such a word. The way of its frame to another word has no view yet |
 | `WidgetPage.Row.onSite`, nil in all rows | the feet of `MediumView`, which are those with days on site, the days of its line without letters, and the cause in a column of its own. It belongs into a line at the foot, as `WidgetPage.note.text` with the role |
+
+### In a window on a Mac
+
+There the views still show the iPhone below a toolbar. `hasTitleBar: true`, for the first `Room` and each one
+after it, turns on all that [Mac](design/mac.md) tells, so it comes with the views for it and not before.
+
+| `HoursScreen` | What it replaces in `HoursUI` on a Mac |
+| --- | --- |
+| `Room` with `hasTitleBar`: no headline, no buttons at the foot | `WindowSize.leastHeight` of 620, which is 548 then. A lower one is the list for large text today |
+| `Room.columns(_:of:)`, `Heights.month` and `Heights.year` with `stacked` and `seen` | the one set of columns in `HomeMeasures`, and rows whose hours always end at the right |
+| `Pose.standing` | `Pose.opening` for the difference and the space between hours and target. The bar of the days on site stays with `opening`, so it is there while the days stand |
+| `HoursFigure.isButton` | the hint at rest, the box and the stop of the hours of the week, which are always there |
+| `Place.open(in:)` | `Place.open` in `Session.days(in:)` and wherever the open week is meant |
+| `WeekDrawing.event(at:)`, `Step.event` and `EventReading`, whose `seen` is a fade of 0.24 s | the sheet of a day. For the pointer over an event there is no view yet, nor for a click on one |
+| `PointerReading`, `Screen.pointed`, `StripPicture.read(by:at:)` and `label(on:width:)` | nothing: a pointer over the strip shows nothing yet |
+| `Room.index(_:)`, `Room.besideChevron(_:)`, `Room.title(of:before:_:width:)` | nothing: the index line above the strip, the room of a chevron behind "On site", a month whose short name stands |
+| `OtherCalendars.grid` in `Room.calendarGrid(_:)`, `OtherCalendars.page(where:)` in `Room.others(_:)`, `DayKey` in both | the list of all calendars and the chevron behind an open one, below whose name a line stands instead |
+| `Heights.othersSeen` for all that stands there, also the list and the events of a calendar; `Heights.notes` for "Target today" | nothing: both are 1 on an iPhone |
+| `HomeFigures.allOthers` | `others?.all` in the menu, which is empty while something else has their place |
+| `Place.beside`, `HomeFigures.settingsBeside`, `ShownSettings.undo` | the settings above the figures; Undo in the menu, which does nothing yet |
+| `Step.frame` | `Place.step(toFrame:)` |
+| `Room.rows(of:)` | the heights in `NoticeItem` |
+| `StripValue.valueWithFigures` | `StripValue.value` for VoiceOver |
+| `SpokenHome`, in which the hours of the week can be a text and a day can have nothing to tap | `HomeMeasures.stops`, which finds the place of an element by what a tap does |

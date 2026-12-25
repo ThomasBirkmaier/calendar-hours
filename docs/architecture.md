@@ -271,8 +271,8 @@ widgets show a `Glance` of a page: of the week, or of the month for somebody who
 
 Every figure has one element in `HomeVoice` with its full sentence, which stays the same while something
 opens. The picture and its empty buttons are silent, and the events of an other calendar speak for
-themselves. The strip is one adjustable element with the period
-that it goes to. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
+themselves. The strip is one adjustable element with the period that it goes to, on a Mac with its
+figures. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
 
 ## Tests and evidence
 
