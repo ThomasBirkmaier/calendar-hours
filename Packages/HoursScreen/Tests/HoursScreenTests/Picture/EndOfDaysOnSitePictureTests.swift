@@ -35,12 +35,16 @@ struct EndOfDaysOnSitePictureTests {
         WeekDrawing(marks: marks, rows: [], note: nil)
     }
 
+    /// Returns whether something is the line of a way to work.
+    private func isWay(_ mark: Mark) -> Bool { mark.tone == .site && !mark.line.isEmpty }
+
     @Test(arguments: opens, [true, false])
     func `in the first frame every day and every line still stands where it stood`(
         open: Place.Open?,
         ends: Bool,
     ) {
-        // Texts and events are at once those of the new reading, in which a commute can be work.
+        // Texts and events are at once those of the new reading, in which a commute can be work:
+        // then a block covers its line.
         let change = ChangeOfDaysOnSite(open, in: scenario, ends: ends)
         let strips = [true, false]
             .map { isBefore in
@@ -49,7 +53,7 @@ struct EndOfDaysOnSitePictureTests {
         #expect(strips[0] == strips[1])
         let weeks = [true, false].map { change.week(after: 0, isBefore: $0).marks }
         let (fewer, more) = ends ? (weeks[0], weeks[1]) : (weeks[1], weeks[0])
-        #expect(Set(fewer.filter { $0.label == nil }).isSubset(of: more))
+        #expect(Set(fewer.filter { $0.label == nil && !isWay($0) }).isSubset(of: more))
         #expect(open == .hours(.week) || Set(fewer) == Set(more))
     }
 
@@ -124,16 +128,17 @@ struct EndOfDaysOnSitePictureTests {
     }
 
     @Test
-    func `the ways to work fade where they stand`() {
-        let change = ChangeOfDaysOnSite(.hours(.week), in: scenario)
-        let ways = [0.0, 0.2, 0.4, 1]
-            .map { part in
-                change.week(after: part).marks.filter { $0.tone == .site && !$0.line.isEmpty }
-            }
-        #expect(ways.map(\.count) == [3, 3, 3, 0])
-        #expect(ways[1].map(\.line) == ways[0].map(\.line))
-        #expect(ways[0].allSatisfy { $0.opacity == 1 })
-        #expect((0.01..<1).contains(ways[1][0].opacity) && ways[2][0].opacity < ways[1][0].opacity)
+    func `the ways to work come in where they stand, and count as work from the start afterwards`()
+    {
+        let ways = { (change: ChangeOfDaysOnSite, part: Double) in
+            change.week(after: part).marks.filter(isWay)
+        }
+        let back = ChangeOfDaysOnSite(.hours(.week), in: scenario, ends: false)
+        let come = [0.05, 0.2, 1].map { ways(back, $0) }
+        #expect(ways(back, 0).allSatisfy { $0.opacity == 0 } && come.map(\.count) == [3, 3, 3])
+        #expect(come[0].map(\.line) == come[2].map(\.line))
+        #expect(come[0][0].opacity < come[1][0].opacity && come[2][0].opacity == 1)
+        #expect(ways(ChangeOfDaysOnSite(.hours(.week), in: scenario), 0).isEmpty)
     }
 
     @Test(arguments: [true, false])

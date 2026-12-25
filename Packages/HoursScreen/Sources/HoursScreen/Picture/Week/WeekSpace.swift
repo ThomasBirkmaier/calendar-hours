@@ -39,7 +39,9 @@ struct WeekSpace {
     /// How far the week is closed, for what is gone long before it is open.
     private var closed: Double { 1 - opening.part(of: Design.WeekChange.lineGoes) }
 
-    /// How much is seen of the ways to work, which only days on site have.
+    /// How much is seen of the ways to work, which come with days on site.
+    ///
+    /// When these go out of use each way counts as work and has a block at once.
     var commutes: Double { columns.onSite }
 
     /// Creates the space for a pose.

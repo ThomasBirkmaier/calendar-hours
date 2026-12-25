@@ -10,11 +10,6 @@ struct WeekTimes {
     ///
     /// All days of the week have the same scale, so that they can be compared.
     let hours: ClosedRange<Double>
-    /// The ways to work and back on each of the days, from when to when.
-    ///
-    /// When days on site go out of use the last ones are still here, because they fade where they
-    /// stand.
-    var commutes: [[ClosedRange<Double>]]
     /// The hours of a whole working day, for which a day off has room in the line.
     let workingDay: Double
     /// Whether the calendars hold nothing for the week, which its note says for all days.
@@ -33,7 +28,6 @@ struct WeekTimes {
         let first = times.map { $0.lowerBound.rounded(.down) }.reduce(usual.lowerBound, min)
         let last = times.map { $0.upperBound.rounded(.up) }.reduce(usual.upperBound, max)
         hours = first...last
-        commutes = days.map(\.commutes)
         let targets = facts.weeklyTargets(in: week)
         let weeks = targets.count * Design.Open.workingDays
         workingDay =
@@ -47,15 +41,7 @@ extension StripPicture {
     /// days are not known.
     func times(of week: Int, in pose: Pose) -> WeekTimes? {
         let texts = texts(in: pose)
-        let columns = columns(in: pose)
-        let days = Weeks.week(week)
-        var times = WeekTimes(days, above: columns[week], texts.facts, texts.formats)
-        let last = textsOnSite(in: pose).facts
-        if !texts.facts.countsDaysOnSite, last.countsDaysOnSite,
-            let known = WeekTimes(days, above: columns[week], last, texts.formats)
-        {
-            times?.commutes = known.commutes
-        }
-        return times
+        let column = columns(in: pose)[week]
+        return WeekTimes(Weeks.week(week), above: column, texts.facts, texts.formats)
     }
 }

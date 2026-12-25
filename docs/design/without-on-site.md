@@ -119,8 +119,8 @@ announced by VoiceOver. A focus on days on site goes to the hours of the same pe
 | figure of the week | grows from its foot |
 | days in the line and in the opened week | the outline stays, and the day fills up inside it |
 | reasons for days off | go and come with their dots. Where other words have room afterwards, the last ones fade out before these fade in |
-| ways to work | fade where they stand |
-| columns of the strip | the new column fades in over the last one, which goes once it is hidden. A grid that was open closes as ever, and its days fill up |
+| ways to work | are blocks of work from the first moment. On the way back their lines fade in where they stand |
+| columns of the strip | the new column fades in over the last one, which goes in the second half of the way. A grid that was open closes as ever, and its days fill up |
 | frame of a rate | goes out with it and fades; the hours of the same month or year get one of their own |
 
 - **Days in the strip.** Days on site stand at the foot of a column, so most of the days have another place
@@ -129,8 +129,7 @@ announced by VoiceOver. A focus on days on site goes to the hours of the same pe
   straight to its own place and fills up on the way. Nothing lies between them there, so each is drawn once.
 - **What is no longer known.** The figures of a new reading have no days on site any more. A view keeps the
   last `OnSiteFigures` as long as `Pose.onSite` is above 0 and shows them unchanged. `StripPicture` does this
-  for the rates of the months and `WeekPicture` for the ways to work. On the way back the new figures come in
-  at once, and none of them counts up.
+  for the rates of the months. On the way back the new figures come in at once, and none of them counts up.
 - **Hours.** An event that was a commute counts as work afterwards when it lies in the work calendar. The
   hours change like those of every other reading.
 - **The word in the settings.** The old words fade where they stand in 0…0.11 s. The frame goes to its new

@@ -92,11 +92,11 @@ public struct StripPicture: Sendable {
         return waits ? lastTexts ?? texts : texts
     }
 
-    /// Returns the same for what it writes and draws of days on site.
+    /// Returns the same for what it writes of days on site.
     ///
-    /// When these go out of use, the rates of the months and the ways to work stay what they were
-    /// until nothing is seen of them.
-    func textsOnSite(in pose: Pose) -> StripTexts {
+    /// When these go out of use, the rates of the months stay what they were until nothing is seen
+    /// of them.
+    private func textsOnSite(in pose: Pose) -> StripTexts {
         let now = texts(in: pose)
         return now.facts.countsDaysOnSite ? now : lastTextsOnSite ?? now
     }
