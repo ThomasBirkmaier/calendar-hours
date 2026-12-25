@@ -119,7 +119,8 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
    When the strip first goes to the week that changes, this frame is the one in which it arrives. Until
    then `Screen.tellsOfLastFacts(at:)` says that the page keeps the `Facts` that were on show when the strip
-   set out. Both pictures keep them on their own. A second change on the way does not replace them.
+   set out. `Session` has them as `lastNews`, with the `Moment` of now. Both pictures keep them on their
+   own. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
    it no longer knows, also below the settings: the events of a calendar that has got a role or has gone
    from the device, those of a day without a row, and everything about days on site without a commute title.
