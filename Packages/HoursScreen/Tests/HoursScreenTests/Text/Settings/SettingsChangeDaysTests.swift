@@ -32,7 +32,7 @@ struct SettingsChangeDaysTests {
             (Journeys.target(200, from: Month(8, of: 2_026)), nil),
         ] as [(SettingsChange, Day?)]
     )
-    func `a weekly target begins on the first working day that it changes`(
+    func `a weekly target begins on the first working day of its month`(
         change: SettingsChange,
         day: Day?,
     ) {
@@ -47,7 +47,7 @@ struct SettingsChangeDaysTests {
     }
 
     @Test
-    mutating func `a holiday belongs to its first weekday in this year`() {
+    mutating func `a holiday that nothing else is on belongs to its first weekday in this year`() {
         let days = [
             Day(26, 12, 2_025)...Day(26, 12, 2_025), Day(25, 12, 2_026)...Day(28, 12, 2_026),
         ]
@@ -66,6 +66,51 @@ struct SettingsChangeDaysTests {
         #expect(firstDay(change("Half Term", .holidays)) == nil)
         #expect(firstDay(change("Easter", .holidays)) == nil)
         #expect(firstDay(change("Commute", .commute)) == nil)
+    }
+
+    @Test
+    mutating func `days that are off anyway are not what a target changes`() {
+        // It is a Friday.
+        let days = Day(1, 5, 2_026)...Day(1, 5, 2_026)
+        scenario.addAllDay("May Day", on: days, in: Scenario.holidays)
+        let target = Journeys.target(20, from: Month(5, of: 2_026))
+        #expect(firstDay(target) == days.lowerBound)
+        scenario.select("May Day", in: .holidays)
+        #expect(firstDay(target) == Day(4, 5, 2_026))
+        scenario.addAllDay("Hiking", on: Day(2, 5, 2_026)...Day(5, 5, 2_026))
+        #expect(firstDay(target) == Day(6, 5, 2_026))
+        // A year also begins on a Friday that is a holiday.
+        let newYear = Day(1, 1, 2_027)...Day(1, 1, 2_027)
+        scenario.addAllDay("New Year's Day", on: newYear, in: Scenario.holidays)
+        scenario.select("New Year's Day", in: .holidays)
+        let next = Journeys.target(20, from: Month(1, of: 2_027))
+        #expect(firstDay(next) == Day(4, 1, 2_027))
+        // One day less is off, and still for another reason.
+        scenario.addAllDay("Hiking", on: days)
+        let holiday = { (isSelected: Bool) in
+            SettingsChange.title(
+                TitleChange(title: EventTitle("May Day"), list: .holidays, isSelected: isSelected)
+            )
+        }
+        #expect(firstDay(holiday(false)) == nil)
+        scenario.select("May Day", in: .holidays, isSelected: false)
+        #expect(firstDay(holiday(true)) == nil)
+    }
+
+    @Test
+    mutating func `a holiday without a target still counts for the attendance rate`() {
+        scenario = Scenario()
+        let days = Day(4, 6, 2_026)...Day(4, 6, 2_026)
+        scenario.addAllDay("Corpus Christi", on: days, in: Scenario.holidays)
+        let title = EventTitle("Corpus Christi")
+        let change = TitleChange(title: title, list: .holidays, isSelected: true)
+        #expect(firstDay(.title(change)) == days.lowerBound)
+    }
+
+    @Test
+    mutating func `while a calendar is missing no target changes a day`() {
+        scenario.removeCalendar(Scenario.vacation)
+        #expect(firstDay(Journeys.target(20, from: Month(8, of: 2_026))) == nil)
     }
 
     @Test
