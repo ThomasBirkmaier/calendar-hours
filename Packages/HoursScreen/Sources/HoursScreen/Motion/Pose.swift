@@ -50,6 +50,12 @@ public struct Pose: Hashable, Sendable {
     /// The one of the hours stays open below a list of the other calendars and below one of them.
     var monthOpen = 0.0
     var yearOpen = 0.0
+    /// How much of `share` belongs to the days on site of the month, and how much to those of the
+    /// year.
+    ///
+    /// The rest belongs to those of the week.
+    var monthShare = 0.0
+    var yearShare = 0.0
 
     /// How far one calendar has the strip in place of the work, from 0 to 1.
     var calendar = 0.0
@@ -186,7 +192,7 @@ extension Pose {
         }
         switch open {
         case .hours(.week): opening = 1
-        case .attendance, .remaining: share = 1
+        case .attendance, .remaining: (share, monthShare, yearShare) = (1, monthOpen, yearOpen)
         case .settings: settings = 1
         case .others: list = 1
         case .other(let shown, _):
@@ -221,6 +227,8 @@ extension Pose {
         case events
         case monthOpen
         case yearOpen
+        case monthShare
+        case yearShare
         case calendar
         case calendarHours
         case list
@@ -263,6 +271,8 @@ extension Pose {
             case .events: \.events
             case .monthOpen: \.monthOpen
             case .yearOpen: \.yearOpen
+            case .monthShare: \.monthShare
+            case .yearShare: \.yearShare
             case .calendar: \.calendar
             case .calendarHours: \.calendarHours
             case .list: \.list

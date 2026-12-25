@@ -7,43 +7,49 @@ import Testing
 /// To which figure the days on site belong that a pose shows.
 struct DaysOnSiteOfPoseTests {
     private static let units = Period.Unit.allCases
+    private static let opens: [Place.Open?] =
+        [nil, .remaining, .settings(nil)]
+        + units.flatMap { unit in
+            [
+                .hours(unit), .attendance(unit), .others(unit),
+                .other(CalendarID("Training"), unit),
+            ]
+        }
+
+    /// Returns the length of the period whose days on site are open.
+    private func days(_ open: Place.Open?) -> Period.Unit? {
+        switch open {
+        case .attendance(let unit): unit
+        case .remaining: .month
+        default: nil
+        }
+    }
 
     /// Returns the periods that a pose names on a way of 1.2 s, each one once.
-    private func periods(
-        from open: Place.Open?,
-        to goal: Place.Open?,
-    ) -> [Period.Unit?] {
+    private func periods(from open: Place.Open?, to goal: Place.Open?) -> [Period.Unit?] {
         var screen = Screen.on()
         for (target, time) in [(open, start), (goal, start + 9)] {
             screen.place = Place(today: screen.today, after: [target].compactMap(\.self))
             screen.settle(at: time)
         }
-        return (1...72).map { screen.pose(at: start + 9 + Double($0) / 60).daysOnSite }
+        return (1...36).map { screen.pose(at: start + 9 + Double($0) / 30).daysOnSite }
             .reduce(into: []) { found, unit in if found.last != .some(unit) { found.append(unit) } }
     }
 
-    @Test(arguments: units)
-    func `at rest they belong to what is open`(unit: Period.Unit) {
-        #expect(Pose.resting(.attendance(unit)).daysOnSite == unit)
-        #expect(Pose.resting(.hours(unit)).daysOnSite == nil)
-        #expect(Pose.resting().daysOnSite == nil)
-        #expect(Pose.resting(.remaining).daysOnSite == .month)
+    @Test(arguments: opens)
+    func `at rest they belong to what is open`(open: Place.Open?) {
+        #expect(Pose.resting(open).daysOnSite == days(open))
     }
 
-    @Test(arguments: units)
-    func `days that close stay those of their period to the end`(unit: Period.Unit) {
-        for goal in [nil, .hours(unit), .settings(nil)] as [Place.Open?] {
-            #expect(Set(periods(from: .attendance(unit), to: goal)) == [unit, nil])
-        }
-        #expect(Set(periods(from: nil, to: .attendance(unit))) == [unit])
-    }
-
-    @Test(arguments: units, units)
-    func `on the way from one to another they change hands once`(
-        unit: Period.Unit,
-        goal: Period.Unit,
+    @Test(arguments: opens)
+    func `on every way they are those that were open and then those that will be`(
+        open: Place.Open?
     ) {
-        let seen = periods(from: .attendance(unit), to: .attendance(goal))
-        #expect(seen == (unit == goal ? [unit] : [unit, goal]))
+        for goal in Self.opens {
+            // Days that come are there at once, and those that close stay as long as they are seen.
+            let ways = [days(open), days(goal)]
+            let names = ways[0] == ways[1] || ways[0] == nil ? [ways[1]] : ways
+            #expect(periods(from: open, to: goal) == names, "\(goal.debugDescription)")
+        }
     }
 }

@@ -5,6 +5,9 @@ import HoursCore
 /// The boxes of the texts and bars that are seen above the strip at a moment, by their names.
 struct Standing {
     private let boxes: [String: Box]
+    /// The frame around what is open, the glass, and nine weeks of the strip with this one in the
+    /// middle, which may lie on something else.
+    private let around: [String: Box]
 
     /// Which two boxes share a place, and how far one reaches into the other, or nil for none.
     var shared: String? {
@@ -40,12 +43,27 @@ struct Standing {
             places["others"] = room.others(pose).grown(by: 0, atEnds: head)
         }
         boxes = places
+        let day = Day(14, 10, 2_026)
+        let scale = StripScale(pose, telling: day, in: room.stripSpace(pose), on: room.pixels)
+        let ends = [-4, 4].map { scale.middle(of: Weeks.number(of: day) + $0) }
+        var others = [
+            "glass": RunnerShape(on: scale).box,
+            "weeks": Box(
+                left: ends[0],
+                top: scale.frame.top,
+                width: ends[1] - ends[0],
+                height: scale.frame.height,
+            ),
+        ]
+        others["frame"] = room.frames(pose).first { $0.opacity > 0.01 }?.block
+        around = others
     }
 
     /// Returns what goes further than a length to another moment, and how far, or nil for nothing.
     func jump(to next: Self, most length: Double) -> String? {
-        for (name, box) in boxes.sorted(by: { $0.key < $1.key }) {
-            guard let other = next.boxes[name] else { continue }
+        let goals = next.boxes.merging(next.around) { box, _ in box }
+        for (name, box) in (boxes.sorted { $0.key < $1.key } + around.sorted { $0.key < $1.key }) {
+            guard let other = goals[name] else { continue }
             let ways = [
                 box.left - other.left, box.top - other.top, box.right - other.right,
                 box.bottom - other.bottom,

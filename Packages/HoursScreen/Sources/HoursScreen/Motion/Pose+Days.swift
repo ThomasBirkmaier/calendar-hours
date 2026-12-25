@@ -7,16 +7,15 @@ extension Pose {
     /// close stay those of their period until nothing of them is seen.
     public var daysOnSite: Period.Unit? {
         guard share > 0 else { return nil }
-        let row = max(monthOpen, yearOpen)
-        guard row > weekOfDays else { return .week }
-        return monthOpen > yearOpen ? .month : .year
+        guard max(monthShare, yearShare) > weekShare else { return .week }
+        return monthShare > yearShare ? .month : .year
     }
 
-    /// How far the days on site of a single week are open, from 0 to 1.
-    ///
-    /// Without the hours of a month or a year behind them, they are those of the week.
-    var weekOfDays: Double {
-        let row = monthOpen.clamped(to: 0...1) + yearOpen.clamped(to: 0...1)
-        return max(share.clamped(to: 0...1) - row, 0)
+    /// How much of `share` belongs to the days on site of the week.
+    var weekShare: Double {
+        max(
+            share.clamped(to: 0...1) - monthShare.clamped(to: 0...1) - yearShare.clamped(to: 0...1),
+            0,
+        )
     }
 }

@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -108,6 +109,21 @@ struct WideFrameTests {
                     .map { $1[keyPath: edge] - $0[keyPath: edge] }
                 #expect(steps.allSatisfy { $0 > -1e-9 } || steps.allSatisfy { $0 < 1e-9 })
             }
+        }
+    }
+
+    @Test(arguments: [page, sheet], units)
+    func `around days on site that close it goes where it is`(window: Size, unit: Period.Unit) {
+        let room = Room.window(window)
+        var screen = Screen.on()
+        screen.adapt(to: room, at: start)
+        screen.take(.tap(.attendance(unit)), at: start)
+        let rest = start + 9
+        let frame = room.frames(screen.pose(at: rest)).first?.block
+        screen.take(.back, at: rest)
+        for seconds in stride(from: 0, through: 0.4, by: 0.02) {
+            let frames = room.frames(screen.pose(at: rest + seconds))
+            #expect(frame != nil && frames.allSatisfy { $0.block == frame })
         }
     }
 

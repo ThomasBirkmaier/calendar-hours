@@ -76,8 +76,8 @@ extension Room {
         guard row > 0 else { return (share, 0) }
         let wide = arrangementWay(pose).rows
         return (
-            pose.weekOfDays.mixed(with: min(share, max(1 - row, 0)), wide),
-            (share / max(share, row)).mixed(with: max(row + share - 1, 0) / row, wide),
+            max(share - row, 0).mixed(with: pose.weekShare, wide),
+            (share / max(share, row)).mixed(with: min((share - pose.weekShare) / row, 1), wide),
         )
     }
 

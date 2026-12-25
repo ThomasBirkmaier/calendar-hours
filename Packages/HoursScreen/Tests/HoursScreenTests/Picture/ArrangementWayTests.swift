@@ -34,12 +34,14 @@ struct ArrangementWayTests {
     }
 
     @Test(arguments: windows, [Pose.Part.page, .sheet])
-    func `nothing jumps`(window: Size, part: Pose.Part) {
-        let stands = stands(window, part)
-        let jumps = zip(stands, stands.dropFirst()).enumerated()
-            .compactMap { number, pair in
-                pair.0.jump(to: pair.1, most: window.width / 20).map { "\(number): \($0)" }
-            }
-        #expect(jumps.isEmpty)
+    func `nothing jumps, whatever is open`(window: Size, part: Pose.Part) {
+        for open in [nil, Place.Open.hours(.month), .attendance(.week), .hours(.year)] {
+            let stands = stands(window, part, open)
+            let jumps = zip(stands, stands.dropFirst()).enumerated()
+                .compactMap { number, pair in
+                    pair.0.jump(to: pair.1, most: window.width / 20).map { "\(number): \($0)" }
+                }
+            #expect(jumps.isEmpty, "\(open.debugDescription)")
+        }
     }
 }
