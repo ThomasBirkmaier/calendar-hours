@@ -23,6 +23,9 @@ public struct HomeFigures: Hashable, Sendable {
     /// They are known while the days of a week, a rate or the settings come into their place or
     /// leave it, tell of the same time as all figures, and fade on this way. Nobody can tap them.
     public let coveredOthers: OtherCalendars?
+    /// What the signs of the days mean, in the place of the other calendars, or nil while no days
+    /// on site are seen and where the days of the week do not always stand.
+    public let dayKey: DayKey?
     /// What stands on the screen only because the person has opened it, or nil.
     public let opened: OpenedPage?
     /// The day whose events are on show, or nil.
@@ -61,6 +64,8 @@ public struct HomeFigures: Hashable, Sendable {
         coveredOthers =
             others == nil && state.isOnWay
             ? OtherCalendars(beside: state.below, at: day, facts, formats) : nil
+        dayKey =
+            screen.room.arrangement.isWide ? DayKey(state, at: day, facts, formats) : nil
         opened = OpenedPage(state.open, at: day, settings, facts, formats)
         shownDay = state.shownDay.map { DayPage(of: $0, facts, formats) }
         shownRules = screen.place.showsRules ? RulesPage(facts) : nil

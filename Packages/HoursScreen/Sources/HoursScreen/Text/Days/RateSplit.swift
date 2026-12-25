@@ -32,7 +32,7 @@ public struct RateSplit: Hashable, Sendable {
         onSite: String,
         _ formats: Formats,
     ) -> String {
-        let counts = [DayRecord.Attendance.onSite, .atHome, .dayOff]
+        let counts = DayRecord.Attendance.inOrder
             .compactMap { kind in
                 let count = kinds.count { $0 == kind }
                 let name = kind == .onSite ? onSite : kind.name

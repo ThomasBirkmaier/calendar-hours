@@ -276,8 +276,7 @@ Views for a Mac need these from the package before they can be built. This secti
 | `DayOffPlace` | names beside blocks count as taken; before the first event |
 | `NotePlace`, `Room.notices` | the cause on the leaf of the week in two lines; the notices in the toolbar, with the same rule for the week as "Today" |
 | `StripScale` | the zoom of a month apart from its width; room for the glass |
-| `StripPicture` | what the pointer reads; its label in shorter forms; dates beside an open month; months in a year; fade of a text by its edges |
+| `StripPicture` | the picture of what the pointer reads; its label in shorter forms; dates beside an open month; months in a year; fade of a text by its edges |
 | `Runner`, `Room.frames` | corners 14 and 9, foot 26 in a month; frame on a leaf; index line in a year |
 | `OtherCalendars` | places and pages of the grid, pages of the line, the open one always shown, number of the others |
-| `DayKey` (new) | names, signs and counts of on site, home and off; `RateSplit` has the counts |
-| `HomePage`, `SpokenHome` | title and subtitle; which figures are buttons now; the days always; `DayKey`; the page of the settings beside |
+| `HomePage`, `SpokenHome` | title and subtitle; which figures are buttons now; the days always; the page of the settings beside |

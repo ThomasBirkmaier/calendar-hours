@@ -38,6 +38,9 @@ extension DayKind {
 }
 
 extension DayRecord.Attendance {
+    /// All kinds in the order in which they are named.
+    static let inOrder = [onSite, atHome, dayOff]
+
     /// The name, such as “On site”.
     var name: String {
         switch self {
