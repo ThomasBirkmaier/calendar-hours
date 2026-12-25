@@ -192,7 +192,8 @@ The first start opens the same text, filled with what the app has found.
 - Above the first sentence: "Found in your calendars. Please check.", 17 in `soft`, 34 high.
 - What has been found is already ticked, and its name stands in the sentence. So nothing says "suggested" here.
   Later on only a commute title can say it, as long as none is ticked. A calendar never does: whoever takes
-  the last role away has decided, so it stays without a tick, and the first run does not come back.
+  the last role away has decided. So it stays without a tick, and the first run does not come back. The
+  settings do not open on their own again, and the screen asks for the work calendar.
 - The sentences come one after another: each from 10 below in 0.5 s, the first after 0.25 s and the next
   ones 0.09 s apart. The columns of the year grow from the line in 0.57 s meanwhile.
 - "Start" stands in place of "Done". Nothing is set before it is pressed.
