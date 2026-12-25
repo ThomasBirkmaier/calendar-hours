@@ -28,6 +28,7 @@ struct WeekHours: View {
     }
     /// How far the hours have turned into days on site.
     private var share: Double { measures.share.part(of: 0...1) }
+    private var leastTarget: Double { min(HomeDesign.Week.leastTarget, heights.targetSize) }
     private var gap: Double {
         HomeDesign.Week.target
             .mixed(with: HomeDesign.Week.targetInOpen, measures.opening.part(of: 0...1))
@@ -54,7 +55,7 @@ struct WeekHours: View {
         }
         .monospacedDigit()
         .lineLimit(1)
-        .minimumScaleFactor(HomeDesign.Week.leastTarget)
+        .minimumScaleFactor(leastTarget / heights.targetSize)
         .modifier(Following(text: week.hours.text ?? "", seconds: Springs.target))
         .stands(place)
     }
@@ -65,6 +66,7 @@ struct WeekHours: View {
             FigureText(text: words, number: week.hours.targetNumber)
                 .font(.system(size: heights.targetSize))
                 .foregroundStyle(palette.color(of: .soft))
+                .frame(minWidth: SystemFont.width(of: words, size: leastTarget, weight: .regular))
                 .padding(.leading, gap)
         }
     }

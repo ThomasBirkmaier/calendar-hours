@@ -255,5 +255,4 @@ This page says more than the views do:
 
 | Page | What the views still do |
 | --- | --- |
-| [Month, year and days on site](design/periods.md) | "Target today" lies over the strip on the way from the open week to a year. The split of a year ends with "…" where it has to be smaller than 0.867, and its hours where they have to be smaller than 0.655 |
 | [An iPhone with a keyboard](design/access.md#an-iphone-with-a-keyboard-or-a-pointer) | Page Up and Page Down do nothing, nor do ↑ and ↓ on the strip |

@@ -55,7 +55,8 @@ struct PeriodRate: View {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(verbatim: (isWide ? days.text : days.shortText).text ?? "")
                     .lettering(HomeDesign.Size.small, .regular, .soft)
-                    .minimumScaleFactor(HomeDesign.Row.leastSplit)
+                    // Its room does not grow with the text.
+                    .minimumScaleFactor(HomeDesign.Row.leastSplit / max(measures.text, 1))
                 if hasSign {
                     Chevron(isOpen: true, rise: Self.rise * measures.text)
                         .padding(.leading, Self.chevron - Chevron.Size.half)
