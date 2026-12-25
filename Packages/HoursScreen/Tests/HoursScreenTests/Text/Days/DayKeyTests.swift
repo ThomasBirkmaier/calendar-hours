@@ -54,14 +54,16 @@ struct DayKeyTests {
     }
 
     @Test
-    func `it stands only while days on site are seen, and never in a narrow window`() {
+    mutating func `it stands only while days on site are open, and never in a narrow window`() {
+        scenario.addOther("Training", 18..<20, on: scenario.today)
         #expect(key() == nil && key(after: .tap(.hours(.month))) == nil)
         #expect(key(after: .tap(.attendance(.week)), in: 440) == nil)
         var screen = screen(after: [.tap(.attendance(.month))], in: 1_120)
         let open = screen.restsFrom(at: start)
         screen.take(.tap(.attendance(.month)), at: open)
-        #expect(scenario.home(on: screen, at: open + 0.05).figures?.dayKey != nil)
-        #expect(scenario.home(on: screen, at: open + 5).figures?.dayKey == nil)
+        // The calendars take the place back at once, so no other numbers are seen while it fades.
+        let closing = scenario.home(on: screen, at: open + 0.05).figures
+        #expect(closing?.dayKey == nil && closing?.others?.name.title == "This week")
     }
 
     @Test

@@ -7,11 +7,10 @@ extension OpenState {
     /// This is a rate or the settings, and where the days of the week do not always stand also
     /// the open week.
     var unitOfOthers: Period.Unit? {
-        guard daysStand else { return Self.unitOfOthers(inColumnWith: open) }
+        guard daysStand, let open else { return Self.unitOfOthers(inColumnWith: open) }
         return switch open {
         case .attendance, .remaining, .settings: nil
         case .hours(let unit), .others(let unit), .other(_, let unit): unit
-        case nil: .week
         }
     }
 
@@ -21,6 +20,15 @@ extension OpenState {
     /// so nothing changes while they fade.
     var unitOfCoveredOthers: Period.Unit? {
         daysStand ? open?.unit : Self.unitOfOthers(inColumnWith: below)
+    }
+
+    /// The length of the period of the days behind an open rate, or nil while none is open.
+    var unitOfRate: Period.Unit? {
+        switch open {
+        case .attendance(let unit): unit
+        case .remaining: .month
+        default: nil
+        }
     }
 
     /// The length of the period in which a menu opens one of them.

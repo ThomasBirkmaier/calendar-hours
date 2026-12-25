@@ -26,8 +26,8 @@ public struct HomeFigures: Hashable, Sendable {
     /// All other calendars for a menu, also while something else has their place above the strip,
     /// or none on a screen without a title bar, which has no menus.
     public let allOthers: [OtherCalendarFigure]
-    /// What the signs of the days mean, in the place of the other calendars, or nil while no days
-    /// on site are seen and where the days of the week do not always stand.
+    /// What the signs of the days mean, in the place of the other calendars, or nil while no rate
+    /// is open and where the days of the week do not always stand.
     public let dayKey: DayKey?
     /// What stands on the screen only because the person has opened it, or nil.
     ///
