@@ -10,17 +10,25 @@ extension Pose {
         return pose
     }
 
+    /// Creates the pose at rest at a place in the column.
+    init(at place: Place) { self.init(at: place, in: .column) }
+
     /// Creates the pose at rest at a place while the longest week has some hours.
     init(at place: Place, hours: Double) {
         self.init(at: place)
         self.hours = hours
     }
 
-    /// Returns the pose at rest with something open, by default on Wednesday, 14 October 2026.
-    static func resting(_ open: Place.Open? = nil, on day: Day = Day(14, 10, 2_026)) -> Self {
+    /// Returns the pose at rest with something open, by default on Wednesday, 14 October 2026, in
+    /// the column.
+    static func resting(
+        _ open: Place.Open? = nil,
+        on day: Day = Day(14, 10, 2_026),
+        in arrangement: Arrangement = .column,
+    ) -> Self {
         var place = Place(today: day)
         if let open { place.tap(open, today: day) }
-        return Self(at: place)
+        return Self(at: place, in: arrangement)
     }
 
     /// Returns the pose with one of its numbers changed.

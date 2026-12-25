@@ -23,6 +23,12 @@ public struct Pose: Hashable, Sendable {
     ///
     /// A push can lead a little beyond the ends.
     public internal(set) var opening = 0.0
+    /// How far the days of the week stand below its figure whether it is open or not, with month
+    /// and year side by side, from 0 for the column to 1 for a page or a sheet.
+    public internal(set) var page = 0.0
+    /// How far month, year and other calendars stand beside the week on a leaf of their own, from 0
+    /// to 1.
+    public internal(set) var sheet = 0.0
     /// How far the hours have turned into days on site, from 0 to 1.
     public internal(set) var share = 0.0
     /// How much room days on site have beside the hours, from 0 to 1.
@@ -152,8 +158,10 @@ public struct Pose: Hashable, Sendable {
 }
 
 extension Pose {
-    /// Creates the pose in which the picture comes to rest at a place.
-    init(at place: Place) {
+    /// Creates the pose in which the picture comes to rest at a place in an arrangement.
+    init(at place: Place, in arrangement: Arrangement) {
+        page = arrangement.isWide ? 1 : 0
+        sheet = arrangement == .sheet ? 1 : 0
         week = Double(Weeks.number(of: place.day))
         month = Double(Months.number(of: place.day.month))
         onSite = place.countsDaysOnSite ? 1 : 0
@@ -165,6 +173,9 @@ extension Pose {
             }
         show(place.open)
         show(place.period(.year))
+        // Where the days of the week stand, they show the events of a calendar, and all calendars
+        // have a place of their own.
+        if arrangement.isWide { (events, list) = (0, 0) }
     }
 
     /// Lets the picture show what is open.
@@ -201,6 +212,8 @@ extension Pose {
         case lead
         case zoom
         case opening
+        case page
+        case sheet
         case share
         case onSite
         case daysKnown
@@ -241,6 +254,8 @@ extension Pose {
             case .lead: \.lead
             case .zoom: \.zoom
             case .opening: \.opening
+            case .page: \.page
+            case .sheet: \.sheet
             case .share: \.share
             case .onSite: \.onSite
             case .daysKnown: \.daysKnown

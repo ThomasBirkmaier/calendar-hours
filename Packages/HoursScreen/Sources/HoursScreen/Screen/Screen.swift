@@ -52,9 +52,12 @@ public struct Screen: Hashable, Sendable {
     /// Whether the strip goes to a month or can stay there, as two fingers can whatever is open.
     var showsMonth: Bool { place.unit == .month || pinchedWidth != nil }
 
-    /// Where the picture comes to rest.
+    /// The pose of the place alone.
+    var rest: Pose { Pose(at: place, in: room.arrangement) }
+
+    /// Where the picture comes to rest, with the sizes of what the newest reading has.
     var goal: Pose {
-        var pose = Pose(at: place)
+        var pose = rest
         pose.hours = hours ?? pose.hours
         pose.daysKnown = withholdsDays ? 0 : 1
         // A calendar that leaves the strip keeps its heights, and a list that closes its lines.
@@ -78,7 +81,7 @@ public struct Screen: Hashable, Sendable {
         today = facts.moment.today
         place = Place(today: today, countsDaysOnSite: facts.countsDaysOnSite)
         self.room = room
-        motion = Motion(at: Pose(at: place))
+        motion = Motion(at: Pose(at: place, in: room.arrangement))
     }
 
     /// Returns what is seen at a moment.

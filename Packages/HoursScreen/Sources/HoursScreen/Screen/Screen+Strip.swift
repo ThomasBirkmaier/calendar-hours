@@ -151,7 +151,7 @@ extension Screen {
     /// A strip that was stopped beyond the year goes back only as far as the finger leads it.
     private func withinYear(_ week: Double, from last: Double, at moment: Date) -> Double {
         guard staysInYear(at: moment) else { return week }
-        let year = Pose(at: place)
-        return week.clamped(to: min(year.firstWeek, last)...max(year.lastWeek, last))
+        let (first, end) = (rest.firstWeek, rest.lastWeek)
+        return week.clamped(to: min(first, last)...max(end, last))
     }
 }

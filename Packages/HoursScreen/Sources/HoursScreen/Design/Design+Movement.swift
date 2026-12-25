@@ -113,7 +113,9 @@ extension Spring {
                 bounce: 0,
             )
         case .zoom: Self(duration: Movement.zoom, bounce: Movement.zoomBounce)
-        case .opening: Self(duration: Movement.opening, bounce: 0)
+        case .opening, .page, .sheet:
+            // Another arrangement comes as the days of the week do.
+            Self(duration: Movement.opening, bounce: 0)
         case .share, .monthOpen, .yearOpen:
             // The frame around a figure goes evenly from one to another one only with one spring.
             Self(duration: Movement.share, bounce: Movement.shareBounce)

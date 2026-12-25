@@ -275,7 +275,6 @@ Views for a Mac need these from the package before they can be built. This secti
 | `Room` | whether name and dates stand in a title bar; arrangement; no headline, no buttons at the foot; index line; leaves; shared rows; times and days |
 | `Columns` | one for each leaf, with its own days on site and air; evenly by `W` 400…440 |
 | `Heights` | month and year each with top, feet, bar and sizes; row of the calendars; bar of the week |
-| `Pose`, `Motion` | `page` and `sheet` from 0 to 1 |
 | `Place` | nil read like `.hours(.week)` where days stand; settings that are open beside `open`, so that `open`, `unit` and `Pose.settings` stay as they are; the way back without the list of all calendars where it does not show; the event that is read |
 | `Step`, `Screen` | frame a length without closing; next event; next calendars; the pointer |
 | `WeekSpace`, `WeekPicture` | the leaf; times 7…21; days without the line of the week; times of one event; the events of another calendar |

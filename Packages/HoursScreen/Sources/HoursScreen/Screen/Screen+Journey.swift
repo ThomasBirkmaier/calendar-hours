@@ -130,7 +130,7 @@ extension Screen {
     ///
     /// Another one may be on show when the strip sets out for a week, and that one goes with it.
     private mutating func exchangeYear(at moment: Date) {
-        let home = Pose(at: place)
+        let home = rest
         let unseen = motion.arrival(of: .zoom, within: Pose.quarter, at: moment)
         for part in Pose.Part.year {
             motion.plan(
@@ -148,7 +148,7 @@ extension Screen {
     ///
     /// - Returns: The time until then.
     private mutating func planHome(at start: Date, after now: Date) -> Range<Date> {
-        let home = Pose(at: place)
+        let home = rest
         let way = Spring(duration: Ways.home, bounce: 0)
         motion.plan(.week, to: home.week, by: way, at: start, after: now)
         motion.plan(.zoom, to: home.zoom, by: .moving(.zoom, over: 0), at: start, after: now)

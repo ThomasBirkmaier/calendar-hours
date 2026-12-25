@@ -50,14 +50,15 @@ extension OpenState {
     init(of screen: Screen, at time: Date, _ facts: Facts) {
         var place = screen.place
         place.follow(facts)
-        let (goal, seen) = (Pose(at: place), screen.pose(at: time))
+        let goal = Pose(at: place, in: screen.room.arrangement)
+        let seen = screen.pose(at: time)
         open = place.open
         below = place.below
         isOnWay = max(seen.opening, seen.share, seen.settings) < 1
         shownDay = place.shownDay
         showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
-        showsReasons = showsNote && seen.opening < Design.WeekChange.reasonsGo.upperBound
-        showsDays = max(goal.opening, seen.opening) > 0
+        showsReasons = showsNote && seen.standing < Design.WeekChange.reasonsGo.upperBound
+        showsDays = max(goal.standing, seen.standing) > 0
         showsRates = max(goal.share, seen.share) > 0
     }
 }
