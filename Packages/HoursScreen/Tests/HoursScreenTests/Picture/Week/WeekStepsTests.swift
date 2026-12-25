@@ -81,6 +81,22 @@ struct WeekStepsTests {
     }
 
     @Test
+    func `the marks of a target that goes to none or comes from none do so evenly`() throws {
+        let usual = try scenario(8)
+        var off = usual
+        off.addAllDay("Hiking", on: Self.monday...Self.friday)
+        for (last, next, ends) in [(usual, off, [1.0, 0]), (off, usual, [0, 1])] {
+            let way = way(from: last, to: next)
+            let seen = stride(from: 0.0, through: 1, by: 0.01)
+                .map { part in
+                    way(part).marks.first { $0.tone == .ink && !$0.line.isEmpty }?.opacity ?? 0
+                }
+            #expect([seen.first, seen.last] == ends)
+            #expect(zip(seen, seen.dropFirst()).allSatisfy { abs($0 - $1) < 0.21 })
+        }
+    }
+
+    @Test
     func `another week that becomes the longest one moves the days and dots evenly`() throws {
         var last = try scenario(3)
         last.addAllDay("Hiking", on: Self.friday.advanced(by: -1)...Self.friday.advanced(by: -1))
