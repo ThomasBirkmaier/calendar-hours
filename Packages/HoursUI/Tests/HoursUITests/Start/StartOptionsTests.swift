@@ -78,4 +78,13 @@ struct StartOptionsTests {
         #expect(try (document == known(Self.today)) == (settings == .complete))
         #expect((document == SettingsDocument()) == (settings == .empty))
     }
+
+    @Test
+    func `the calendar for the vacation is the only one that is missing`() throws {
+        let known = try InventedSource.settings(today: Self.today).assignedCalendars
+        let left = try InventedSettings.missing.document(today: Self.today).assignedCalendars
+        let vacation = left.filter { $0.value == .vacation }.map(\.key.title)
+        #expect(vacation == ["Time off"])
+        #expect(left.filter { $0.value != .vacation } == known.filter { $0.value != .vacation })
+    }
 }
