@@ -131,6 +131,11 @@ struct RoomFrameTests {
         #expect(seen[2].isEmpty)
         let hours = Pose.resting(.hours(unit))
         #expect(room.frames(hours.with(.daysKnown, 0)) == room.frames(hours))
+        // Nor when they leave for good meanwhile, where only that of the hours comes.
+        let way = open.with(.onSite, 0.5).with(.share, 0.5)
+        let frames = room.frames(way)
+        #expect(frames.count == (unit == .week ? 1 : 2))
+        #expect(room.frames(way.with(.daysKnown, 0)) == Array(frames.dropFirst()))
     }
 
     @Test
