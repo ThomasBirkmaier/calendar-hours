@@ -24,6 +24,7 @@ struct HomePictureTests {
             isAtRest: test.session.screen.place.open == nil,
             openRate: test.session.screen.place.open?.rate,
             measures: test.measures,
+            meter: nil,
         )
         return Drawing(of: picture, on: .white, width: 440, height: 860)
     }

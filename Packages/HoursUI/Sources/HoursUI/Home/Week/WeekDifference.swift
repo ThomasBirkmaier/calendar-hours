@@ -3,10 +3,8 @@ import SwiftUI
 
 /// How much longer or shorter than its target an opened week is.
 struct WeekDifference: View {
-    /// The part of the way into the week on which it comes, and how far before the line beside it
-    /// it ends.
+    /// The part of the way into the week on which it comes.
     static let comes = 0.6...1.0
-    private static let gap = 20.0
 
     /// The difference, or nil when there is nothing to compare.
     let text: String?
@@ -23,7 +21,7 @@ struct WeekDifference: View {
                     TextPlace(
                         foot: measures.heights.figure,
                         left: measures.columns.left,
-                        right: measures.columns.line - Self.gap,
+                        right: measures.endOfDifference,
                         lean: .part(1),
                     )
                 )

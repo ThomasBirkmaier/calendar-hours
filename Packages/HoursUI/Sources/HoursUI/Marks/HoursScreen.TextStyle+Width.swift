@@ -12,10 +12,7 @@ extension HoursScreen.TextStyle {
     }
 
     /// Returns the width of a text that is written like this on one line.
-    ///
-    /// The fonts of the system for views and for measuring are the same.
     func width(of text: String) -> Double {
-        let font = SystemFont.monospacedDigitSystemFont(ofSize: size, weight: strength)
-        return NSAttributedString(string: text, attributes: [.font: font]).size().width
+        SystemFont.width(of: text, size: size, weight: strength)
     }
 }

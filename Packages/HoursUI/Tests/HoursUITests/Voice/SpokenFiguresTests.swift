@@ -20,7 +20,7 @@ struct SpokenFiguresTests {
     func `the six figures are spoken as whole sentences`() async throws {
         let test = try TestSession()
         await test.follow()
-        let stops = try test.stops()
+        let stops = test.stops()
         #expect(stops.prefix(6).map(\.element.spoken) == Self.sentences)
         #expect(stops.prefix(6).allSatisfy { $0.element.disclosure == .closed })
         #expect(try test.boxes().count == Self.sentences.count)

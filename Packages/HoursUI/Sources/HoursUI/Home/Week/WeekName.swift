@@ -33,6 +33,7 @@ struct WeekName: View {
                 HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Self.half) {
                     Text(verbatim: dates)
                         .lettering(HomeDesign.Size.name, .regular, .soft)
+                        .minimumScaleFactor(HomeDesign.Week.leastDates)
                     Chevron(isOpen: true, rise: Self.rise * measures.text)
                         .opacity(measures.opening.part(of: WeekDifference.comes))
                 }
@@ -44,7 +45,7 @@ struct WeekName: View {
             TextPlace(
                 foot: measures.heights.headline,
                 left: measures.columns.left,
-                right: measures.columns.right,
+                right: measures.endOfName,
                 lean: .part(0),
             )
         )

@@ -41,4 +41,14 @@ struct HomeMemoryTests {
         #expect(Place.Open.settings(nil).hidesOthers)
         #expect(!Place.Open.hours(.year).hidesOthers && !Place.Open.others(.week).hidesOthers)
     }
+
+    @Test
+    func `other calendars leave the figures as they are, but not a month below them`() {
+        let garden = CalendarID("garden")
+        #expect(Place.Open.others(.week).leavesFigures)
+        #expect(Place.Open.other(garden, .week).leavesFigures)
+        #expect(!Place.Open.others(.month).leavesFigures)
+        #expect(!Place.Open.other(garden, .year).leavesFigures)
+        #expect(!Place.Open.hours(.week).leavesFigures && !Place.Open.remaining.leavesFigures)
+    }
 }

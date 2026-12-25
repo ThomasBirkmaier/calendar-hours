@@ -6,8 +6,6 @@ enum Springs {
     static let bar = 0.41
     /// Chevrons and what belongs to an open figure come and go.
     static let sign = 0.42
-    /// The title of the days on site makes room for its chevron.
-    static let frame = 0.39
     /// The target comes back when the hours of the week get shorter.
     static let target = 0.31
     /// The old picture gives way to the new one evenly for who wants less motion.

@@ -21,12 +21,12 @@ extension TestSession {
 
     /// Returns where a finger opens something now.
     func boxes() throws -> [HomeMeasures.FigureBox] {
-        measures.boxes(of: try figures(), try drawing().rows)
+        measures.boxes(of: try figures(), session.days(in: try drawing()))
     }
 
     /// Returns where VoiceOver stops now.
-    func stops() throws -> [HomeMeasures.VoiceStop] {
-        measures.stops(of: try figures(), try drawing().rows)
+    func stops() -> [HomeMeasures.VoiceStop] {
+        session.stops(at: clock.now, measures)
     }
 
     /// Does what a person asks for and waits until everything rests.

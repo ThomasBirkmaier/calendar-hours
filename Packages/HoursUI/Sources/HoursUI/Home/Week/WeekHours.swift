@@ -29,8 +29,9 @@ struct WeekHours: View {
     /// How far the hours have turned into days on site.
     private var share: Double { measures.share.part(of: 0...1) }
     private var gap: Double {
-        let small = max(share, measures.lining)
-        return HomeDesign.Week.target.mixed(with: HomeDesign.Week.targetInLine, small)
+        HomeDesign.Week.target
+            .mixed(with: HomeDesign.Week.targetInOpen, measures.opening.part(of: 0...1))
+            .mixed(with: HomeDesign.Week.targetInLine, max(share, measures.lining))
     }
 
     var body: some View {
@@ -77,7 +78,10 @@ struct WeekHours: View {
         return TextPlace(
             foot: heights.figure,
             left: measures.columns.left - over,
-            right: measures.columns.hours + sign,
+            right: measures.endOfHours(
+                measures.columns.hours + sign,
+                before: week.difference.content?.text,
+            ),
             lean: .part(measures.lining),
         )
     }

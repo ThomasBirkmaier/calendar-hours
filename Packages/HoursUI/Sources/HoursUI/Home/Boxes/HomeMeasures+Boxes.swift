@@ -17,27 +17,27 @@ extension HomeMeasures {
     private static let footOfOpen = 15.0
     /// How far they reach below the line of the week when a cause stands there.
     private static let footOfCause = 14.0
-
-    /// The height of the row of a cause, and how far it lies below the middle of the line.
+    /// The height of the row of a cause, which begins below the middle of the line.
     private static let cause = 44.0
     private static let headOfCause = 8.0
 
-    /// The box of the row that says why figures are absent.
-    var boxOfCause: CGRect {
-        let top = heights.line + Self.headOfCause
-        return box(
-            from: columns.left,
-            to: columns.right,
-            top: top,
-            foot: top + Self.cause * text,
-        )
-    }
+    private var footOfOpenWeek: Double { heights.figure + Self.footOfOpen * text }
 
-    /// The part of this row that no figure reaches into.
-    var freeBoxOfCause: CGRect {
-        let box = boxOfCause
-        let top = heights.line + Self.footOfCause
-        return self.box(from: box.minX, to: box.maxX, top: top, foot: box.maxY)
+    /// Returns the box in which VoiceOver finds why figures are absent.
+    ///
+    /// No figure and no day reaches into it. While the week is open, nothing is seen of the cause,
+    /// but it is still spoken between the figures and the first day.
+    func boxOfCause(above days: [DayPlace]) -> CGRect {
+        let (top, foot) =
+            if let first = days.first {
+                (footOfOpenWeek, first.box.top)
+            } else {
+                (
+                    heights.line + Self.footOfCause,
+                    heights.line + Self.headOfCause + Self.cause * text,
+                )
+            }
+        return box(from: columns.left, to: columns.right, top: top, foot: foot)
     }
 
     /// Returns the boxes of all figures and of the days of an opened week.
@@ -47,7 +47,7 @@ extension HomeMeasures {
     ///
     /// - Parameters:
     ///   - figures: What the home screen says.
-    ///   - days: Where the rows of the days lie.
+    ///   - days: The rows of the days that take a finger.
     /// - Returns: The boxes, those of the days at the end.
     func boxes(of figures: HomeFigures, _ days: [DayPlace]) -> [FigureBox] {
         let (week, month, year) = (figures.week, figures.month, figures.year)
@@ -63,7 +63,7 @@ extension HomeMeasures {
 
     /// Returns the lower edge of the boxes of the week.
     private func foot(of week: WeekPage) -> Double {
-        if opening > 0 { return heights.figure + Self.footOfOpen * text }
+        if week.hours.isOpen { return footOfOpenWeek }
         if settings <= 0, case .cause = week.note { return heights.line + Self.footOfCause }
         return heights.month
     }

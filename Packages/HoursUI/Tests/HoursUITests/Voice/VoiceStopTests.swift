@@ -18,7 +18,7 @@ struct VoiceStopTests {
         if let step { test.finish(step) }
         let figures = try test.figures()
         let all = SpokenHome(.figures(figures)).elements
-        let stops = try test.stops()
+        let stops = test.stops()
         // The way back to today, the rules and the settings are buttons of their own.
         #expect(figures.today != nil)
         #expect(stops.map(\.element) == all.dropLast(3))
@@ -34,34 +34,39 @@ struct VoiceStopTests {
     func `the stop at a figure stays the same while something opens`(step: Step) async throws {
         let test = try TestSession()
         await test.follow()
-        func names() throws -> [Tap: VoiceName] {
-            let stops = try test.stops()
+        func names() -> [Tap: VoiceName] {
+            let stops = test.stops()
             return Dictionary(
                 stops.compactMap { stop in stop.element.tap.map { ($0, stop.id) } }
             ) { first, _ in first }
         }
-        let rest = try names()
+        let rest = names()
         test.finish(step)
-        let open = try names()
+        let open = names()
         #expect(open[.step(step)] == rest[.step(step)])
         for (tap, name) in rest { #expect(open[tap] == nil || open[tap] == name) }
     }
 
-    @Test(arguments: [nil, Step.tap(.hours(.week)), .tap(.hours(.month)), .tap(.hours(.year))])
+    @Test(
+        arguments: [nil, Step.tap(.hours(.week)), .tap(.hours(.month)), .tap(.hours(.year))],
+        [false, true],
+    )
     func `a finger that explores the screen finds everything that can be tapped`(
-        step: Step?
+        step: Step?,
+        misses: Bool,
     ) async throws {
         let test = try TestSession { settings in
-            guard step == nil else { return }
+            guard misses else { return }
             let gone = CalendarDescription(title: "Days off", account: "Cloud")
             settings.assign(.vacation, to: gone, at: .now)
         }
         await test.follow()
         if let step { test.finish(step) }
-        let boxes = try test.stops()
+        let boxes = test.stops()
             .filter { $0.element.tap != nil }
             .map(\.box)
         #expect(boxes.count > 6)
+        #expect(boxes.allSatisfy { $0.width >= 24 && $0.height >= 24 })
         for (index, box) in boxes.enumerated() {
             for other in boxes.dropFirst(index + 1) {
                 let shared = box.intersection(other)
@@ -75,7 +80,7 @@ struct VoiceStopTests {
         let test = try TestSession()
         await test.follow()
         if let step { test.finish(step) }
-        let stops = try test.stops()
+        let stops = test.stops()
         for figure in try test.boxes() {
             let stop = try #require(stops.first { $0.element.tap == .step(figure.id) })
             #expect(stop.box == figure.box)

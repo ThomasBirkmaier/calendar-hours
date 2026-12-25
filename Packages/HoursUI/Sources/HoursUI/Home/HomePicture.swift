@@ -16,16 +16,18 @@ struct HomePicture: View {
     let openRate: Step?
     /// Where everything stands.
     let measures: HomeMeasures
+    /// Measures the drawing, or nil.
+    let meter: StripMeter?
 
     private var hasRate: Bool { figures.hasDaysOnSite }
+    private var isBesideRate: Bool { openRate == .tap(.attendance(.week)) }
 
     var body: some View {
         Board {
             Hairlines(hasRate: hasRate, measures: measures)
-            WeekMarks(marks: week.marks, frames: frames).fills(measures.whole)
             WeekName(
                 name: figures.week.name,
-                isBesideRate: openRate == .tap(.attendance(.week)),
+                isBesideRate: isBesideRate,
                 measures: measures,
             )
             WeekHours(week: figures.week, isAtRest: isAtRest, measures: measures)
@@ -33,11 +35,17 @@ struct HomePicture: View {
             WeekNoteText(note: figures.week.note, place: week.note)
             days
             if let title = figures.week.rateTitle, let onSite = figures.week.onSite {
-                WeekRate(title: title, onSite: onSite, measures: measures)
+                WeekRate(
+                    title: title,
+                    onSite: onSite,
+                    isOpen: isBesideRate,
+                    measures: measures,
+                )
             }
             WeekRateBar(part: hasRate ? figures.week.onSite?.rate.part : nil, measures: measures)
             row(figures.month, top: measures.heights.month)
             row(figures.year, top: measures.heights.month + measures.heights.row)
+            WeekMarks(marks: week.marks, frames: frames, meter: meter).fills(measures.whole)
         }
     }
 

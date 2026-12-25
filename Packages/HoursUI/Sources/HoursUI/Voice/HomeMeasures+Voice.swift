@@ -49,7 +49,7 @@ extension HomeMeasures {
                     id: VoiceName(tap: last, number: number),
                     order: order,
                     element: element,
-                    box: last.flatMap { boxes[$0] } ?? freeBoxOfCause,
+                    box: last.flatMap { boxes[$0] } ?? boxOfCause(above: days),
                 )
             }
     }
@@ -68,7 +68,7 @@ extension HomeMeasures {
     ) -> [Tap: CGRect] {
         var found = boxes(of: figures, rows).map { (Tap.step($0.id), $0.box) }
         if case .cause(let cause) = figures.week.note, let tap = cause.button.tap {
-            found.append((tap, freeBoxOfCause))
+            found.append((tap, boxOfCause(above: rows)))
         }
         let known = Set(found.map(\.0))
         let others = taps.filter { !known.contains($0) && $0.isOfOthers }
@@ -78,7 +78,8 @@ extension HomeMeasures {
             top: heights.others,
             foot: heights.strip,
         )
-        // The weeks and months that are open stand on the strip, one behind the other.
+        // What is open on the strip stands there one behind the other: the weeks of a month, the
+        // months of a year, or the days behind a rate.
         let parts = taps.filter { !known.contains($0) && !$0.isOfOthers }
         let strip = CGRect(x: 0, y: heights.strip, width: width, height: foot - heights.strip)
         found += zip(others, line.columns(others.count))

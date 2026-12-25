@@ -2,7 +2,7 @@ import CoreGraphics
 import HoursScreen
 
 extension HomeMeasures {
-    /// From the edge of the window to the box of a figure for a finger, and to its frame.
+    /// From the edge of the window to the box of a figure for a finger.
     static let side = 8.0
 
     /// Everything above the strip.

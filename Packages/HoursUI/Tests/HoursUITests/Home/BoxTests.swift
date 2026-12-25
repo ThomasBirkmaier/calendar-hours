@@ -80,6 +80,51 @@ struct BoxTests {
     }
 
     @Test
+    func `a week that closes takes a tap as if it were closed`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        test.finish(.tap(.hours(.week)))
+        test.session.take(.tap(.hours(.week)))
+        for _ in 0..<20 {
+            test.clock.go(on: 0.04)
+            let boxes = try test.boxes()
+            #expect(boxes.map(\.id) == Self.steps)
+            #expect(abs(boxes[0].box.maxY - test.measures.heights.month) < 0.001)
+        }
+    }
+
+    @Test
+    func `no day takes a finger before it lies in its row`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        test.session.take(.tap(.hours(.week)))
+        for _ in 0..<20 {
+            test.clock.go(on: 0.04)
+            let days = try test.boxes().dropFirst(Self.steps.count).map(\.box)
+            #expect(zip(days, days.dropFirst()).allSatisfy { $0.maxY <= $1.minY + 0.001 })
+        }
+        #expect(try test.boxes().count == Self.steps.count + 5)
+    }
+
+    @Test
+    func `no day of a week that passes takes a finger`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        test.finish(.tap(.hours(.week)))
+        for _ in 0..<8 { test.finish(.move(-1)) }
+        test.session.take(.today)
+        let goal = Period(.week, containing: .wednesday).days
+        var passed = 0
+        for _ in 0..<40 {
+            test.clock.go(on: 0.025)
+            let days = test.session.days(in: try test.drawing())
+            #expect(days.allSatisfy { goal.contains($0.id) })
+            passed += days.isEmpty ? 1 : 0
+        }
+        #expect(passed > 5 && passed < 40)
+    }
+
+    @Test
     func `a tap on a day asks for its events`() async throws {
         let test = try TestSession()
         await test.follow()

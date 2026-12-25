@@ -21,16 +21,26 @@ struct OpenWeekTests {
 
     /// Draws the home screen of a session above its strip.
     private static func drawing(of test: TestSession) throws -> Drawing {
+        let week = try test.drawing()
         let view = HomeView(
             figures: try test.figures(),
-            week: try test.drawing(),
+            week: week,
+            days: test.session.days(in: week),
             frames: test.session.frames(at: test.clock.now),
             open: test.session.screen.place.open,
             measures: test.measures,
+            meter: nil,
         ) { _ in
             Issue.record("Nobody taps.")
         }
         return Drawing(of: view, on: ground, width: 440, height: 860)
+    }
+
+    /// Returns the area between the hours of an open week and its first day.
+    private static func aboveDays(of test: TestSession) throws -> CGRect {
+        let head = test.measures.heights.figure + 15
+        let first = try #require(try test.drawing().rows.first)
+        return CGRect(x: 20, y: head, width: 400, height: first.box.top - head)
     }
 
     @Test
@@ -72,7 +82,28 @@ struct OpenWeekTests {
     }
 
     @Test
-    func `the cause goes as soon as the days open`() async throws {
+    func `the difference and the chevron come only when the days have nearly opened`() throws {
+        test.session.take(.tap(.hours(.week)))
+        var strengths: [Bool] = []
+        while test.measures.opening < 0.99 {
+            test.clock.go(on: 0.04)
+            let measures = test.measures
+            let foot = measures.heights.figure
+            let place = CGRect(
+                x: measures.columns.line - 50,
+                y: foot - 12,
+                width: 30,
+                height: 12,
+            )
+            let isSeen = try Self.drawing(of: test).isPainted(in: place)
+            if measures.opening < WeekDifference.comes.lowerBound { #expect(!isSeen) }
+            strengths.append(isSeen)
+        }
+        #expect(strengths.first == false && strengths.last == true)
+    }
+
+    @Test
+    func `the cause goes when the days open, and nothing takes its place`() async throws {
         let cause = try TestSession { settings in
             let gone = CalendarDescription(title: "Days off", account: "Cloud")
             settings.assign(.vacation, to: gone, at: .now)
@@ -83,7 +114,11 @@ struct OpenWeekTests {
         #expect(try Self.drawing(of: cause).isPainted(in: word))
         cause.finish(.tap(.hours(.week)))
         #expect(try cause.drawing().note == nil)
-        // The week still says nothing of days on site there.
+        test.finish(.tap(.hours(.week)))
+        let above = try Self.aboveDays(of: test)
+        let areas = try [cause, test].map { try Self.drawing(of: $0).contents(of: above) }
+        #expect(areas[0] == areas[1])
+        // The hours are absent, so there is nothing to compare with the target.
         #expect(try cause.figures().week.difference.content == nil)
     }
 }
