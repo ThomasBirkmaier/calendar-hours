@@ -1,5 +1,3 @@
-import HoursCore
-
 extension Place {
     /// Closes what the newest reading leaves nothing of.
     ///

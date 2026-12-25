@@ -14,8 +14,8 @@ extension TimeFormat {
         let before = start.prefix { !$0.isNumber }
         let behind = start.suffix(start.reversed().prefix { !$0.isNumber }.count)
         return Wording.Dates.range(
-            String(end.hasSuffix(behind) ? start.dropLast(behind.count) : start[...]),
-            String(end.hasPrefix(before) ? end.dropFirst(before.count) : end[...]),
+            String(start.dropLast(end.hasSuffix(behind) ? behind.count : 0)),
+            String(end.dropFirst(end.hasPrefix(before) ? before.count : 0)),
         )
     }
 }
