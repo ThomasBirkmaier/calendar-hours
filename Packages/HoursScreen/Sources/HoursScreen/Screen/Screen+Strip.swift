@@ -1,16 +1,6 @@
 public import Foundation
 import HoursCore
 
-/// What has hold of the strip: a finger, a trackpad or a wheel.
-struct StripTouch: Hashable {
-    /// The offset that the scroll view of the strip reported last.
-    var offset: Double
-    /// Whether it has moved the strip, so that it cannot leave as a tap any more.
-    var hasScrolled = false
-    /// Whether it is a finger that has come down on the glass and still lies on the screen.
-    var holdsGlass: Bool
-}
-
 extension Screen {
     /// Returns where the weeks lie on the strip at a moment.
     public func scale(at moment: Date) -> StripScale {
@@ -24,7 +14,6 @@ extension Screen {
     /// meaning: it can be set back to the middle at rest, and one that the system reports by
     /// mistake while nobody scrolls moves nothing.
     public mutating func scroll(_ scroll: Scroll, at moment: Date) {
-        let finger = scroll.finger
         switch scroll {
         case .touched(let start, _):
             // A touch that stops the strip, takes it over or comes beside another finger is no tap.
@@ -32,7 +21,7 @@ extension Screen {
             // Only one finger at a time moves the strip, the last one.
             if grip?.axis == .across { grip = nil }
             let glass = RunnerShape(on: scale(at: moment)).rest
-            touch = StripTouch(offset: start, holdsGlass: finger.map(glass.contains) == true)
+            touch = StripTouch(at: start, finger: scroll.finger, glass: glass)
             noTaps = nil
             if !canBeTap { spoilTap() }
             handOver(at: moment)
@@ -49,7 +38,7 @@ extension Screen {
             // The frame goes to another month as soon as the cursor stands in it.
             settle(at: moment)
         case .lifted:
-            touch?.holdsGlass = false
+            touch?.lift()
             settle(at: moment)
         case .rested:
             // The finger that has stopped the strip leaves about now. A mouse may click soon after,
@@ -142,7 +131,7 @@ extension Screen {
 
     /// Holds the strip where it is seen, so that the person reads the week that is there.
     private mutating func stop(at moment: Date) {
-        motion.hold(.week, at: place(underFingerAt: moment, speed: 0))
+        takeHold(at: moment)
         readWeek(at: moment)
         settle(at: moment)
     }

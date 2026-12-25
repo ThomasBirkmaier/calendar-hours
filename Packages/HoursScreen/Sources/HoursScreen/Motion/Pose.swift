@@ -40,7 +40,7 @@ public struct Pose: Hashable, Sendable {
     var month = 0.0
     /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
     var grasp = 0.0
-    /// How fast a hand has moved the strip lately, in weeks per second.
+    /// How fast its momentum has moved the strip lately, in weeks per second.
     var pace = 0.0
     /// How much of the line of the week is there, from 0 to 1, because it fills at the start.
     var filling = 1.0

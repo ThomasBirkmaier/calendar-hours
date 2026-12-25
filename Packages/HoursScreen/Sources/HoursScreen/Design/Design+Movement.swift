@@ -36,7 +36,7 @@ extension Design {
         static let narrowest = 0.8
         /// At this speed, in weeks per second, the hold is half as deep.
         static let speed = 14.0
-        /// How long the strip remembers the speed that a hand has given it, in seconds.
+        /// How long the strip remembers the speed of its momentum, in seconds.
         static let memory = 0.1
     }
 

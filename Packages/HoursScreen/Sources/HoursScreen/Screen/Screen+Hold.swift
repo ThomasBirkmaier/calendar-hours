@@ -1,26 +1,34 @@
 import Foundation
 
 extension Screen {
-    /// Returns the hold of the weeks at a moment, for a strip that goes with a speed of its own, in
-    /// weeks per second.
-    ///
-    /// To this comes the speed that a hand has given it.
+    /// Returns the hold of the weeks at a moment, for a strip that goes with a speed, in weeks per
+    /// second.
     func dial(at moment: Date, speed: Double) -> Dial {
         let pose = motion.pose(at: moment)
-        return StripScale(pose, in: room.strip(pose), on: room.pixels)
-            .dial(at: abs(speed) + pose.pace)
+        return StripScale(pose, in: room.strip(pose), on: room.pixels).dial(at: speed)
     }
 
-    /// Returns the place that the strip needs so that it stays where it is seen when a finger takes
-    /// hold of it, with no speed, or lets it go with one.
-    func place(underFingerAt moment: Date, speed: Double) -> Double {
-        dial(at: moment, speed: speed).place(seen: pose(at: moment).week)
+    /// Returns the place that the strip needs so that it stays where it is seen when a hand lets it
+    /// go with a speed.
+    func place(goingAt speed: Double, at moment: Date) -> Double {
+        dial(at: moment, speed: abs(speed)).place(seen: pose(at: moment).week)
     }
 
-    /// Moves the strip with a finger or with its momentum.
+    /// Lets a hand take hold of the strip where it is seen.
+    ///
+    /// As long as a hand has it, the strip has no speed of its own, however fast the hand is. So
+    /// nothing moves under a finger that rests, and nothing goes against one that slows down.
+    mutating func takeHold(at moment: Date) {
+        let place = place(goingAt: 0, at: moment)
+        motion.hold(.week, at: place)
+        motion.hold(.pace, at: 0)
+    }
+
+    /// Moves the strip with a hand or with its momentum.
     mutating func bring(to week: Double, at moment: Date) {
         let last = motion.pose(at: moment)
         motion.hold(.week, at: week)
+        guard touch?.hand == .gone else { return }
         // The scroll view reports ways and no speed. So each way adds to a speed that fades, and
         // while the strip goes evenly this is the speed at which it goes.
         let memory = Design.Hold.memory

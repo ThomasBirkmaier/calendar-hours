@@ -58,9 +58,9 @@ extension Screen {
             if !near.contains(where: { seen.advanced(by: $0) == goal }) {
                 read(day(at: moment))
             }
+            takeHold(at: moment)
             let from = Pose(at: place).week
-            let rest = place(underFingerAt: moment, speed: 0) - from
-            grip = Grip(axis: axis, from: from, rest: rest)
+            grip = Grip(axis: axis, from: from, rest: motion.goal(of: .week) - from)
         }
         // Holds a movement that still runs, before the finger has gone any further.
         follow(0)
@@ -131,7 +131,7 @@ extension Screen {
         if !reducesMotion {
             let goal = Pose(at: place)[part]
             let push = speed.clamped(to: -most...most)
-            if part == .week { motion.hold(part, at: place(underFingerAt: moment, speed: push)) }
+            if part == .week { motion.hold(part, at: place(goingAt: push, at: moment)) }
             motion.release(part, to: goal, speed: push, at: moment)
         }
         settle(at: moment)

@@ -48,7 +48,7 @@ public struct Screen: Hashable, Sendable {
     var goal: Pose {
         var pose = Pose(at: place)
         pose.hours = hours ?? pose.hours
-        pose.grasp = touch?.holdsGlass == true ? 1 : 0
+        pose.grasp = touch?.hand == .onGlass ? 1 : 0
         if journey == .stay(nil) { pose.zoom = Pose.zooms.lowerBound }
         return pose
     }
@@ -71,7 +71,7 @@ public struct Screen: Hashable, Sendable {
     /// place to which it has been brought.
     public func pose(at moment: Date) -> Pose {
         var pose = motion.pose(at: moment)
-        let speed = motion.speed(of: .week, at: moment)
+        let speed = abs(motion.speed(of: .week, at: moment)) + pose.pace
         pose.week = dial(at: moment, speed: speed).seen(from: pose.week)
         return pose
     }

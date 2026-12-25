@@ -8,8 +8,11 @@ How the strip moves on its own, and what the app has to tell `Screen` for it. Ho
 The strip has a place, which a hand moves evenly, and is seen a little beside it. `Dial` goes from one to
 the other and back. `Screen.pose(at:)` and all that follows from it is what is seen; `Motion` has the place.
 
-- The faster the strip goes, the less a week holds it. The speed of a hand counts as well, otherwise the
-  weeks would shake under a quick finger.
+- The faster the strip goes on its own, the less a week holds it, otherwise the weeks would shake. That
+  counts for its own ways and for the momentum after a flick.
+- Under a hand the strip has no speed of its own, so each week holds it as much as at rest, however fast the
+  hand is. That counts for a finger on the strip, a swipe above it, a trackpad and a wheel. So nothing moves
+  under a finger that rests, and nothing goes against one that slows down.
 - Whoever takes hold of the strip or lets it go leaves it where it is seen.
 
 ## Three ways without a hand
