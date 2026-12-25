@@ -63,20 +63,25 @@ struct StandingEventTests {
     }
 
     @Test
-    func `on the way to a page a way to work is found as soon as half of its line is seen`() {
-        let room = Room.window(860)
-        let draw = scenario.drawings(in: room)
-        var found: [Bool] = []
+    mutating func `on the way to a page an event is found only where its block or line stands`() {
+        scenario.add("Review", on: Self.tuesday, at(19, 45)..<at(20, 30))
+        let draw = scenario.drawings(in: .window(860))
+        var found: Set<Int> = []
         for page in stride(from: 0.5, through: 1, by: 0.01) {
             let drawing = draw(.resting(on: Self.tuesday).with(.page, page))
-            // It goes from half past seven to eight.
-            let line = drawing.marks.first { $0.tone == .site && !$0.line.isEmpty }
-            let spot = line.map { Spot(left: $0.line[0].left + 2, top: $0.line[0].top) }
-            let isFound = spot.flatMap(drawing.event(at:))?.position == 0
-            #expect(isFound == ((line?.opacity ?? 0) > 0.5), "\(page)")
-            found.append(isFound)
+            let marks = drawing.marks.filter { $0.tone == .site && $0.opacity > 0.5 }.map(\.bounds)
+            // The call lies within the block of the focus.
+            let places = drawing.rows.flatMap(\.events).filter { $0.event.position != 2 }
+            for place in places {
+                let isThere = marks.contains { mark in
+                    abs(mark.left - place.span.lowerBound) < 1
+                        && abs(mark.right - place.span.upperBound) < 1
+                }
+                #expect(isThere, "\(page) \(place.event.position)")
+            }
+            found.insert(places.count)
         }
-        #expect(found.contains(false) && found.last == true)
+        #expect(found == [0, 3])
     }
 
     @Test

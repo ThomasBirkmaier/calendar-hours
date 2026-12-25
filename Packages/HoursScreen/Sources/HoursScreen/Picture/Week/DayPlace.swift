@@ -13,7 +13,8 @@ public struct DayPlace: Hashable, Sendable, Identifiable {
     public let number: TextAnchor
     /// The hours, or what stands for none.
     public let hours: TextAnchor
-    /// Its events where the days always stand, as soon as more than half of them is seen.
+    /// Its events where the days always stand, as soon as more than half of them is seen and each
+    /// stands at its time.
     let events: [EventPlace]
 }
 
@@ -70,13 +71,11 @@ extension DayPlace {
 
     /// Returns the events of a day where the days always stand, and none in the column.
     ///
-    /// The ways to work come later than the blocks.
+    /// On the way there it has none until its blocks are at their times.
     private static func events(of times: DayTimes, _ picture: DayPicture) -> [EventPlace] {
-        guard picture.space.room.arrangement.isWide else { return [] }
-        let hasCommutes = picture.commutesSeen > 1.0.half
+        guard picture.space.room.arrangement.isWide, picture.side == 1 else { return [] }
         return times.events.indices.compactMap { position in
-            if times.events[position].isCommute, !hasCommutes { return nil }
-            return times.times(of: position)
+            times.times(of: position)
                 .map { time in
                     let event = DayEvent(day: times.day, position: position)
                     return EventPlace(event: event, span: picture.scale.places(of: time))
