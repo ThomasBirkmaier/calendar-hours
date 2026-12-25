@@ -41,7 +41,10 @@ struct WidgetView: View {
 
     var body: some View {
         GeometryReader { space in
-            content(in: space.size, PixelGrid(density: density))
+            let room = WidgetRoom(of: space.size, hasRows: !shape.isOnWallpaper)
+            content(in: room.size, PixelGrid(density: density * room.part))
+                .frame(width: room.size.width, height: room.size.height)
+                .scaleEffect(room.part, anchor: .topLeading)
         }
         .environment(\.palette, palette)
         .accessibilityElement(children: .ignore)
