@@ -3,10 +3,17 @@ import HoursCore
 
 extension Screen {
     /// Opens something, or closes it when it is open.
+    ///
+    /// Where the days of the week always stand, all calendars have a place of their own, and what
+    /// opens the list in the column leads to the next of them.
     mutating func tap(_ target: Place.Open) {
-        // In a list the events of a day stand below its row and cover nothing.
-        if !room.fits { place.hideDay() }
-        place.tap(target, today: today)
+        if room.arrangement.isWide, case .others = target {
+            turnList()
+        } else {
+            // In a list the events of a day stand below its row and cover nothing.
+            if !room.fits { place.hideDay() }
+            place.tap(target, today: today, in: room.arrangement)
+        }
     }
 
     /// Returns what a tap at a spot of the strip asks for, or nil when it means no week.

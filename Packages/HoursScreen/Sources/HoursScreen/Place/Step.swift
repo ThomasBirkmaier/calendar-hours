@@ -14,6 +14,8 @@ public enum Step: Hashable, Sendable {
     case day(Day)
     /// Opens the hours of the week that holds a day.
     case hours(Day)
+    /// Lets the strip frame weeks, months or years, with what is open kept for this length.
+    case frame(Period.Unit)
     /// Goes a number of the weeks, months or years on that the strip frames, or back for a
     /// negative number.
     case move(Int)
@@ -28,7 +30,7 @@ extension Step {
     var goesThroughTime: Bool {
         switch self {
         case .visit, .day, .hours, .move, .today: true
-        case .tap, .rules, .back: false
+        case .tap, .frame, .rules, .back: false
         }
     }
 

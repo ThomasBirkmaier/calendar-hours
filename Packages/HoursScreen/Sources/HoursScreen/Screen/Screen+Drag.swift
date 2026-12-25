@@ -22,11 +22,14 @@ struct Grip: Hashable {
 
 extension Screen {
     /// Follows a finger above the strip.
+    ///
+    /// Where the days of the week always stand, there is nothing to pull open, and the strip has
+    /// its own hand.
     public mutating func drag(_ drag: Drag, at moment: Date) {
         switch drag {
         case .begins(let axis):
             // One of two fingers that zoom the strip may lie above it, so it holds nothing itself.
-            guard pinchedWidth == nil else { return }
+            guard pinchedWidth == nil, !room.arrangement.isWide else { return }
             // It takes over from another finger above the strip.
             grip = nil
             spoilTap()

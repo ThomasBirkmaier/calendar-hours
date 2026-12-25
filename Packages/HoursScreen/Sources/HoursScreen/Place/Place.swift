@@ -55,7 +55,7 @@ public struct Place: Hashable, Sendable {
     /// No rate is open for somebody who does not use days on site. The question for the goal can
     /// be: it belongs to the settings on show, which can be ahead of the figures, and
     /// `SettingsPage` leaves it out without a commute title.
-    private var opened: Opened?
+    var opened: Opened?
     private var cover: Cover?
 
     /// What is open, or nil at rest.
