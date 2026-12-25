@@ -46,10 +46,14 @@ The order is that of the meaning, not of the place:
 8. "Go to Today" or the notices, "How it counts", "Calendars and rules".
 
 - A figure and its target are one button with a full sentence, and it says whether it is open: "This week,
-  37.5 hours of 36 hours". The hairlines, bars and marks are silent, because the sentences say all of it.
-- The strip is one adjustable element. Its value is the week with its dates and figures. Up and down go a
-  week, a month or a year on, whichever is framed. The action to escape is `Step.back`.
-- An attendance rate speaks its split too: "This week on site: 60 percent, 3 on site, 2 home".
+  12 to 18 October: actual 37.5 hours, target 36 hours". The hairlines, bars and marks are silent, because the
+  sentences say all of it.
+- The strip is one adjustable element. Its value is the week with its dates, "This week, 12 to 18 October".
+  Up and down go a week, a month or a year on, whichever is framed. The action to escape is `Step.back`.
+- An attendance rate says "This week, 12 to 18 October: 60 percent on site", and once a rate is open, its
+  split follows: "This week, 12 to 18 October: 3 on site, 2 home".
+- A week or a month that is off as a whole has "–" on the strip, like every one without hours. VoiceOver says
+  "off" for it, as beside its own figure.
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says
   what speaks for it and whether it is selected. A "−" or "+" speaks the new value.
 - The panel "How it counts" takes the focus when it opens and gives it back to its button.
