@@ -66,6 +66,9 @@ is open.
 | no commute title | "Days on site are" and "not counted" | nothing, and there is no sentence for the goal |
 | no goal | "off" | nothing: " a month" goes |
 
+"since July" names the month in which these hours began: a target that only repeats the one before it changes
+nothing. A month of another year has its year: "since July 2025".
+
 "not counted" is a word like all others, but regular and `soft`: it says that something is not used, and
 nothing has to be done about it.
 
@@ -111,16 +114,18 @@ is open at a time. 4 stay free above the choices and 14 below.
   the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide, because its colour is not known. "missing"
   is what speaks about it.
 - **Nothing to choose from.** One row in place of the choices says why, 44 high, 15 in `soft`: "This device
-  has no calendars.", "All calendars are in use.", "Choose your work calendar first.", "No events with a time
-  yet" or "No all-day events yet". Above choices that belong to a missing calendar it says which one is
-  missing.
+  has no calendars.", "All calendars are in use.", "Choose your work calendar first.", "Choose your holiday
+  calendar first.", "No events with a time yet" or "No all-day events yet".
+- **Titles of a missing calendar.** Those that are ticked stand there still. The same row above them says which
+  calendar is missing, and nothing speaks for any title, because that calendar could say more.
 - **The first commute title.** As long as none is ticked, `TitlesPage.explanation` stands above the titles: 15
   in `soft`, lines 19 apart, 8 above its first line and 10 below its last one. It goes with the tick, in the
   same 0.38 s in which a question folds.
 
 The bars of an average week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
 between them, 2.2 high for an hour, at least 4 and never higher than the 20, corners 1.6. `CalendarChoice.week`
-has the parts of this height. A day without hours is a dot with a radius of 1. They are in `rail`, those of a chosen calendar in `site`.
+has the parts of this height. A day without hours is a dot with a radius of 1, and a calendar without any has
+no bars at all. The bars are in `rail`, those of a chosen calendar in `site`.
 
 **Holidays.** The word "9 days" opens two columns with 18 between them. A cell is 48 high: a box of 22
 with corners of 6, then 9 behind it the title, 15 in `ink`, and the date with its weekday below it, 13 in
@@ -144,14 +149,14 @@ ticked one is filled in `site` with a tick of 2.3 in `siteText`. The last cell s
 - Buttons are 44 × 44 with an icon of 18, a line of 1.6. One that can do nothing has 0.25 of its strength.
 - "−" and "+" that are held for 0.4 s run on, a step every 0.09 s. After ten steps they go from one whole
   hour to the next, so 4 hours take less than 2 s. The setting changes once, when the finger leaves.
-- The last row says "Add a change", 17 semibold. A new target begins with next month and the same hours.
-  After a target has been taken away, this row says "Undo" for 5 s. Without any target it is the only row and
-  says "Set a weekly target": 40 h from January.
+- The last row says "Add a change", 17 semibold. A new target begins with next month, or with the month after the
+  last target when that lies ahead, and has the same hours. After a target has been taken away, this row says
+  "Undo" for 5 s. Without any target it is the only row and says "Set a weekly target": 40 h from January.
 
 **Goal.** One row: "Days on site", then "− 60 % +" and the switch of the system with `.tint` in
 `switchOn`; the system colours it when it is off. A tap on "−" or "+" is 1 %, from 1 to 100 %, and held
 they go from one 5 % to the next after ten steps. Switched off, there is no figure, no notch and no
-remaining day; the figure comes back as it was.
+remaining day. The figure comes back as it was, and after a new start of the app with 60 %.
 
 ## What a change does
 
