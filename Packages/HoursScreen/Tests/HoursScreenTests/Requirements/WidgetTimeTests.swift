@@ -28,10 +28,10 @@ struct WidgetTimeTests {
     mutating func `[SR-d8ac060163a0/AK-v0y3] in February no rate of January`() throws {
         scenario.today = january2027.days.upperBound
         scenario.addOrdinaryDays(january2027.days)
-        #expect(try scenario.widget(.medium).rows[1].rate?.percent.content != nil)
+        #expect(try scenario.widget(.medium).rows[1].onSite?.rate.percent.content != nil)
         let seen = scenario.time(on: Day(1, 2, 2_027), at(8))
         let month = try scenario.widget(.medium, seen: seen).rows[1]
-        #expect(month.name.title == "February" && month.rate?.percent == .nothing)
+        #expect(month.name.title == "February" && month.onSite?.rate.percent == .nothing)
     }
 
     @Test
@@ -43,7 +43,7 @@ struct WidgetTimeTests {
         let seen = scenario.time(on: Day(1, 1, 2_028), at(8))
         let year = try scenario.widget(.medium, seen: seen).rows[2]
         #expect(year.name.title == "2028" && year.hours.actual == .known("3"))
-        #expect(year.rate?.spoken == "2028: 0 percent on site")
+        #expect(year.onSite?.rate.spoken == "2028: 0 percent on site")
     }
 
     @Test(arguments: [WidgetPage.Form.small, .medium])

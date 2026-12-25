@@ -40,6 +40,7 @@ extension Design {
         static let opening = 0.61
         static let share = 0.48
         static let shareBounce = 0.1
+        static let onSite = 0.48
         static let settings = 0.51
         static let hours = 0.5
         /// One calendar that comes in place of the work, and one that gives way to another.
@@ -70,17 +71,19 @@ extension Spring {
         case .zoom: Self(duration: Movement.zoom, bounce: Movement.zoomBounce)
         case .opening: Self(duration: Movement.opening, bounce: 0)
         case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
+        case .onSite: Self(duration: Movement.onSite, bounce: 0)
         case .settings: Self(duration: Movement.settings, bounce: 0)
-        case .hours, .weekHours: Self(duration: Movement.hours, bounce: 0)
-        case .calendar, .calendarHours, .list, .lines: calendars(part)
+        case .hours, .weekHours, .calendar, .calendarHours, .list, .lines: hours(part)
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
         }
     }
 
-    /// Returns the spring for one of the numbers of a pose that belong to the other calendars.
-    private static func calendars(_ part: Pose.Part) -> Self {
+    /// Returns the spring for one of the numbers of a pose that say which hours are seen and how
+    /// much room they have: those of the work, of one calendar or of all in a list.
+    private static func hours(_ part: Pose.Part) -> Self {
         typealias Movement = Design.Movement
         return switch part {
+        case .hours, .weekHours: Self(duration: Movement.hours, bounce: 0)
         case .calendar: Self(duration: Movement.calendar, bounce: 0)
         // The height of the longest block goes with the blocks of two calendars.
         case .calendarHours: .betweenCalendars

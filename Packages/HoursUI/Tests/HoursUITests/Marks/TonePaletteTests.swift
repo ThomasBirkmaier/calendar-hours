@@ -29,8 +29,8 @@ struct TonePaletteTests {
     }
 
     /// Returns how much a colour stands out from the background, from 1 to 21.
-    private static func contrast(of color: Color, on scheme: ColorScheme) -> Double {
-        contrast(light(of: color), scheme == .dark ? 0 : 1)
+    private static func contrast(of color: Color, on palette: TonePalette) -> Double {
+        contrast(light(of: color), light(of: palette.ground))
     }
 
     private static func contrast(_ one: Double, _ other: Double) -> Double {
@@ -39,8 +39,8 @@ struct TonePaletteTests {
 
     @Test(arguments: [ColorScheme.light, .dark], least)
     func `every colour stands out from the background`(scheme: ColorScheme, least: (Tone, Double)) {
-        let color = TonePalette(scheme, .standard).color(of: least.0)
-        #expect(Self.contrast(of: color, on: scheme) >= least.1)
+        let palette = TonePalette(scheme, .standard)
+        #expect(Self.contrast(of: palette.color(of: least.0), on: palette) >= least.1)
     }
 
     @Test(arguments: [ColorScheme.light, .dark], more)
@@ -48,8 +48,8 @@ struct TonePaletteTests {
         scheme: ColorScheme,
         more: (Tone, Double),
     ) {
-        let color = TonePalette(scheme, .increased).color(of: more.0)
-        #expect(Self.contrast(of: color, on: scheme) >= more.1)
+        let palette = TonePalette(scheme, .increased)
+        #expect(Self.contrast(of: palette.color(of: more.0), on: palette) >= more.1)
     }
 
     @Test(arguments: [ColorScheme.light, .dark], [ColorSchemeContrast.standard, .increased])
@@ -68,6 +68,22 @@ struct TonePaletteTests {
     func `every tone but the open one has a colour`(tone: Tone, contrast: ColorSchemeContrast) {
         let colors = [ColorScheme.light, .dark].map { TonePalette($0, contrast).color(of: tone) }
         #expect(colors.allSatisfy { $0 != .black } == (tone != .open))
+    }
+
+    @Test(arguments: [(ColorScheme.light, 0xFF, 0xFF), (.dark, 0x12, 0x00)])
+    func `the sheet is darker below glass, which adds light in the dark`(
+        scheme: ColorScheme,
+        plain: Int,
+        glass: Int,
+    ) {
+        let palette = TonePalette(scheme, .standard)
+        let seen = [palette, palette.belowGlass()]
+            .map { palette in
+                let color = palette.color(of: .pane).resolve(in: EnvironmentValues())
+                return Int((Double(color.red) * 255).rounded())
+            }
+        #expect(seen == [plain, glass])
+        #expect(palette.belowGlass().color(of: .ink) == palette.color(of: .ink))
     }
 
     @Test

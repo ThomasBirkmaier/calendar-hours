@@ -56,9 +56,13 @@ public struct Screen: Hashable, Sendable {
     }
 
     /// Creates the screen at rest in the week of today.
-    public init(today: Day, room: Room) {
-        place = Place(today: today)
-        self.today = today
+    ///
+    /// - Parameters:
+    ///   - facts: What is known, also before the first reading.
+    ///   - room: The space.
+    public init(_ facts: Facts, room: Room) {
+        today = facts.moment.today
+        place = Place(today: today, countsDaysOnSite: facts.countsDaysOnSite)
         self.room = room
         motion = Motion(at: Pose(at: place))
     }
@@ -126,6 +130,18 @@ public struct Screen: Hashable, Sendable {
         }
     }
 
+    /// Takes over whether days on site are counted.
+    ///
+    /// The app calls it with all new facts, in the same change in which it shows them. Once the
+    /// last commute title has gone, the hours take the room of the rates, and what was open about
+    /// days on site closes. The strip keeps framing the same week, month or year, and a finger
+    /// keeps what it holds.
+    public mutating func follow(_ facts: Facts, at moment: Date) {
+        guard facts.countsDaysOnSite != place.countsDaysOnSite else { return }
+        place.count(daysOnSite: facts.countsDaysOnSite)
+        settle(at: moment)
+    }
+
     /// Comes back to the front on a day.
     ///
     /// On another day than that of the last use, everything starts anew in the current week. On
@@ -136,7 +152,7 @@ public struct Screen: Hashable, Sendable {
         noTaps = nil
         if today != self.today {
             self.today = today
-            place = Place(today: today)
+            place = Place(today: today, countsDaysOnSite: place.countsDaysOnSite)
             motion = Motion(at: goal)
             knowsWhetherFirstStart = false
         }

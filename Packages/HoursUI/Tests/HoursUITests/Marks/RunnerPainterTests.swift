@@ -20,6 +20,7 @@ struct RunnerPainterTests {
         labels: [Mark] = [],
         months: [MonthLabel] = [],
         cursor: [Mark] = [],
+        isGlass: Bool = true,
     ) -> Drawing {
         let runner = Runner(
             box: Self.box,
@@ -31,10 +32,7 @@ struct RunnerPainterTests {
             months: months,
             cursor: cursor,
         )
-        return Drawing(
-            [Mark(Self.sheet, .pane)],
-            runner,
-        )
+        return Drawing([Mark(Self.sheet, .pane)], runner, isGlass: isGlass)
     }
 
     @Test
@@ -78,5 +76,17 @@ struct RunnerPainterTests {
         let drawing = drawing([Mark(Self.line, .soft)], cursor: [cursor])
         #expect(drawing.isPainted(5, 50))
         #expect(drawing.brightness(50, 50) == Drawing([cursor]).brightness(50, 50))
+    }
+
+    @Test
+    func `without glass a border lies on the weeks and below the cursor`() {
+        let weeks = [Mark(Self.line, .ink)]
+        let glass = drawing(weeks)
+        let plain = drawing(weeks, isGlass: false)
+        #expect(!glass.isPainted(20, 70) && plain.isPainted(20, 70) && plain.isPainted(50, 89))
+        #expect(plain.brightness(20, 50) > glass.brightness(20, 50))
+        #expect(!plain.isPainted(19, 70) && !plain.isPainted(50, 70) && !plain.isPainted(80, 70))
+        let cursor = drawing([], cursor: weeks, isGlass: false)
+        #expect(cursor.brightness(20, 50) == glass.brightness(50, 50))
     }
 }

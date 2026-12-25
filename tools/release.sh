@@ -12,9 +12,8 @@ ACCESS="${HOME}/.appstoreconnect"
 
 # A build comes from the newest state that everybody can read on the main branch.
 check_state() {
-  local changes newest
-  changes="$(git status --porcelain --untracked-files=normal)"
-  [[ -z "${changes}" ]] || fail "commit or remove these changes before a release:"$'\n'"${changes}"
+  local newest
+  check_committed "a release"
   git fetch --quiet origin main
   newest="$(git rev-parse FETCH_HEAD)"
   [[ "${commit}" == "${newest}" ]] ||
@@ -28,6 +27,30 @@ check_results() {
     --jq '.check_runs[] | "\(.name): \(.conclusion // .status)"')"
   [[ -n "${results}" ]] || fail "GitHub has not checked this commit"
   if grep -v ': success$' <<<"${results}" >&2; then fail "GitHub has not passed this commit"; fi
+}
+
+# The self-test runs only on a commit that changes the gate, so its last run speaks for this one too.
+check_selftest() {
+  local result
+  result="$(gh run list --workflow selftest.yml --branch main --event push --limit 1 \
+    --json conclusion,status --jq '.[] | if .conclusion == "" then .status else .conclusion end')"
+  [[ "${result}" == success ]] ||
+    fail "the last self-test on the main branch has not passed: ${result:-it never ran}"
+}
+
+# TestFlight takes a build without evidence, but none that contradicts it. A requirement that no longer
+# holds is left out, because no run of the tests can renew its evidence.
+check_evidence() {
+  local files open
+  files="$(git ls-files -- 'spec/evidence/*.xml')"
+  if [[ -z "${files}" ]]; then
+    printf 'there is no evidence yet, TestFlight takes the build without it\n'
+    return
+  fi
+  open="$(reqseq evidence status --workspace spec \
+    --where '{"all": [{"not": {"invalid": true}}, {"verification": ["failed", "outdated"]}]}')"
+  grep -qx 'total: 0' <<<"${open}" ||
+    fail "tools/evidence.sh is due, the last evidence failed or is outdated:"$'\n'"${open}"
 }
 
 # Every commit on the main branch raises the number, and the same commit always has the same one. So
@@ -123,6 +146,8 @@ esac
 commit="$(git rev-parse HEAD)"
 check_state
 check_results
+check_selftest
+if [[ "${uploads}" == true ]]; then check_evidence; fi
 number="$(build_number)"
 key_id="$(credential ASC_KEY_ID)"
 issuer="$(credential ASC_ISSUER_ID)"

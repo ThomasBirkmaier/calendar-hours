@@ -85,7 +85,8 @@ gets dark.
 - The glass leaves its button, rises and widens in 0.45 s and swings a little at the end. The text comes
   once the glass is behind all of it: after 0.17 s, in 0.2 s, from 10 below. On the way back the text has
   gone after 0.05 s and the glass is a button again after 0.3 s.
-- Glass grows and is never scaled together with its text:
-  `.glassEffect(.regular, in: .rect(cornerRadius: 28))` on the panel, and the same `glassEffectID` on the
-  panel and on its button, in the container of the button.
+- Glass grows and is never scaled together with its text. The panel has a glass of its own behind it,
+  `.glassEffect(.regular, in: .rect(cornerRadius: 28))` in the container of the button, that begins with
+  the place and the form of the button, which keeps its own. With the same `glassEffectID` on both, the
+  glass jumps to its new form on a Mac.
 - A tap anywhere closes it and does nothing else. `Step.back` closes it as well.

@@ -251,6 +251,8 @@ Values that are not public:
 
 - `Pose.hours` and `Design.Strip.spareHours` for the scale of the line of the week;
 - `Design.Settings.sentence`;
+- `Design.Runner.swell`, for the light around the glass that comes with a finger. The view repeats the
+  number, and a test holds both together;
 - the rounding of `Pixels`.
 
 ## Still open

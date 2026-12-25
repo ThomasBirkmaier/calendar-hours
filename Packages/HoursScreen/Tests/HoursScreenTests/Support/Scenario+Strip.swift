@@ -32,11 +32,12 @@ extension Scenario {
 }
 
 extension Facts {
-    /// Returns what is known on a day before the first reading.
-    static func none(on day: Day) -> Self {
+    /// Returns what is known on a day before the first reading, by default for somebody who uses
+    /// days on site.
+    static func none(on day: Day, _ settings: SettingsDocument = .withCommute) -> Self {
         let clock = DayClock(timeZone: .current)
         let moment = Moment(at: clock.start(of: day), clock: clock, access: .granted)
-        return Self(nil, at: moment)
+        return Self(nil, by: settings, at: moment)
     }
 }
 

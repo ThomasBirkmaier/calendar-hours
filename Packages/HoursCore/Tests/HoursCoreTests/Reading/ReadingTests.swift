@@ -117,11 +117,12 @@ struct ReadingTests {
     }
 
     @Test
-    mutating func `a reading holds the goal of its settings`() throws {
-        #expect(read().goal == nil)
+    mutating func `a reading holds what its settings say about days on site`() throws {
         let goal = try #require(OnSiteGoal(percent: 60))
         settings.setOnSiteGoal(goal, at: .now)
-        #expect(read().goal == goal)
+        #expect(read().daysOnSite == nil)
+        settings.select(EventTitle("Commute"), in: .commute, isSelected: true, at: .now)
+        #expect(read().daysOnSite == DaysOnSite(goal: goal))
     }
 
     @Test

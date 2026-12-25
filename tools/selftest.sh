@@ -44,6 +44,17 @@ judge() {
   fi
 }
 
+# Leaves one small package. It proves a check that builds as well as all packages do, whose builds take
+# longer with every feature.
+leave_small_package() {
+  find Packages -mindepth 1 -maxdepth 1 ! -name HoursCore -exec rm -r {} +
+  rm -r Packages/HoursCore/Sources/HoursCore Packages/HoursCore/Tests/HoursCoreTests
+  append Packages/HoursCore/Sources/HoursCore/Core.swift 'public func core() -> Int { 1 }'
+  append Packages/HoursCore/Tests/HoursCoreTests/CoreTests.swift 'import HoursCore
+import Testing
+@Test func number() { #expect(core() == 1) }'
+}
+
 # Changes a copy of the project with the command that follows the reason, then runs a check on it.
 # The hooks and the gate itself are those of the copy, and a commit, a merge or a push calls its hook.
 run_case() {
@@ -52,12 +63,14 @@ run_case() {
   printf '✗ %s: the case "%s" did not finish\n' "${check}" "${label}" >"${case}.bad"
   cp -R "${work}/project" "${case}"
   cd "${case}"
+  if [[ "${check}" =~ ^(packages|unused-code|gate\ packages)$ ]]; then leave_small_package; fi
   "$@"
   case "${check}" in
     commit-msg) set -- .githooks/commit-msg seed.txt ;;
     merge) set -- git -c core.hooksPath=.githooks merge --no-edit seed ;;
     pre-commit) set -- save "test: seed" -c core.hooksPath=.githooks ;;
     pre-push) set -- git -c core.hooksPath=.githooks push origin ;;
+    evidence) set -- "${TOOLS_DIR}/evidence.sh" ;;
     release*)
       read -ra words <<<"${check}"
       words[0]="${TOOLS_DIR}/release.sh"

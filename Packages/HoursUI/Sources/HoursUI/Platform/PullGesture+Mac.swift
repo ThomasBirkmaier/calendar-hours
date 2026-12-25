@@ -5,15 +5,34 @@
 
     /// Hands on what a pressed pointer above the strip does.
     struct PullGesture: NSGestureRecognizerRepresentable {
+        /// Lets the button under the pointer go on, which else would not hear of the press.
+        final class Neighbour: NSObject, NSGestureRecognizerDelegate {
+            /// Reads the movement.
+            let reader = DragReader()
+
+            func gestureRecognizer(
+                _: NSGestureRecognizer,
+                shouldRecognizeSimultaneouslyWith _: NSGestureRecognizer,
+            ) -> Bool {
+                true
+            }
+
+            deinit {
+                // Nothing has to be given back.
+            }
+        }
+
         /// Takes a part of the movement.
         let report: (Drag) -> Void
 
-        func makeCoordinator(converter _: CoordinateSpaceConverter) -> DragReader {
-            DragReader()
+        func makeCoordinator(converter _: CoordinateSpaceConverter) -> Neighbour {
+            Neighbour()
         }
 
-        func makeNSGestureRecognizer(context _: Context) -> NSPanGestureRecognizer {
-            NSPanGestureRecognizer()
+        func makeNSGestureRecognizer(context: Context) -> NSPanGestureRecognizer {
+            let recognizer = NSPanGestureRecognizer()
+            recognizer.delegate = context.coordinator
+            return recognizer
         }
 
         func handleNSGestureRecognizerAction(
@@ -24,7 +43,7 @@
             let converter = context.converter
             let way = converter.localTranslation ?? .zero
             let speed = converter.localVelocity ?? .zero
-            context.coordinator.read(stage, way: way, speed: speed).forEach(report)
+            context.coordinator.reader.read(stage, way: way, speed: speed).forEach(report)
         }
     }
 #endif

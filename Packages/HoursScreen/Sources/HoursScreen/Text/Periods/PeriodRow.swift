@@ -2,8 +2,6 @@ import HoursCore
 
 /// What the home screen says about a month or a year.
 public struct PeriodRow: Hashable, Sendable {
-    private static let percentOfAll = 100.0
-
     /// The name of the month or the year.
     public let name: PeriodName
     /// The actual hours and the target hours.
@@ -14,15 +12,9 @@ public struct PeriodRow: Hashable, Sendable {
     public let line: HoursLine?
     /// The mark of today on the line, or nil in another month or year.
     public let upToToday: UpToToday?
-    /// The attendance rate.
-    public let rate: RateFigure
-    /// The days that the rate is made of, or nil while no rate is open.
-    public let split: RateSplit?
-    /// Where the goal stands on the line of the attendance rate of a month, from 0 to 1, or nil
-    /// without a goal.
-    public let goal: Double?
-    /// The days that a month still needs to reach the goal, or nil when it needs none.
-    public let remaining: RemainingDays?
+    /// The attendance rate with the goal of a month, or nil for somebody who does not use days on
+    /// site.
+    public let onSite: OnSiteFigures?
 
     /// Creates the row of a month or a year.
     init(of period: Period, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
@@ -30,15 +22,6 @@ public struct PeriodRow: Hashable, Sendable {
         line = HoursLine(of: period, facts)
         upToToday = UpToToday(in: period, state, facts, formats)
         hours = HoursFigure(of: name, state, facts, formats, saying: upToToday?.statement)
-        goal = period.unit == .month ? Self.goal(facts) : nil
-        remaining = RemainingDays(in: name, state, facts, formats)
-        split = RateSplit(of: name, state, facts, formats)
-        rate = RateFigure(of: name, state, facts, formats, saying: remaining?.statement)
-    }
-
-    /// Returns the goal as a part of 1, or nil without one or while a cause withholds the rates.
-    private static func goal(_ facts: Facts) -> Double? {
-        guard facts.cause == nil else { return nil }
-        return facts.reading.content?.goal.map { Double($0.percent) / percentOfAll }
+        onSite = OnSiteFigures(of: name, state, facts, formats)
     }
 }

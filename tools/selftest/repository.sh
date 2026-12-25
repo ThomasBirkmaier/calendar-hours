@@ -129,8 +129,9 @@ leave_file() {
 }
 refuses_after pre-push "a file that is not committed" "commit or stash these changes" leave_file
 commit_bad_line() {
+  leave_small_package
   leave_bad_line
-  git add "${SOURCE}"
+  git add Packages
   save "test: add a bad line"
 }
 refuses_after pre-push "a commit with a finding" "✗ suppressions" commit_bad_line

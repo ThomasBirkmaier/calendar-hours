@@ -1,0 +1,72 @@
+import Foundation
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+/// What the screen shows after another device has taken the last commute title away.
+struct EndOfDaysOnSiteTests {
+    private var scenario = Scenario()
+
+    init() {
+        scenario.setGoal(60)
+        scenario.today = Day(10, 2, 2_027)
+        scenario.addOrdinaryDays(Day(1, 2, 2_027)...Day(10, 2, 2_027))
+    }
+
+    /// Takes over settings that iCloud delivers, which know no commute title any more.
+    private mutating func deliver() {
+        var other = scenario.settings
+        other.select(EventTitle("Commute"), in: .commute, isSelected: false, at: .now)
+        scenario.settings = scenario.settings.merged(with: other)
+    }
+
+    /// Returns the screen before and after the delivery, once everything rests.
+    private mutating func end(of open: Place.Open) throws -> (
+        before: HomeFigures, after: HomeFigures
+    ) {
+        var screen = scenario.screen(open)
+        let rest = screen.restsFrom(at: start)
+        let before = try #require(scenario.home(on: screen, at: rest).figures)
+        deliver()
+        screen.follow(scenario.facts, at: rest)
+        let end = screen.restsFrom(at: rest)
+        #expect(end > rest)
+        return (before, try #require(scenario.home(on: screen, at: end).figures))
+    }
+
+    @Test
+    mutating func `[SR-f1a4e9d3f992/AK-mqrw] in a week nothing is open any more`() throws {
+        let (before, after) = try end(of: .attendance(.week))
+        #expect(before.week.onSite?.rate.isOpen == true && before.opened != nil)
+        #expect(after.week.name.spoken == "This week, 8 to 14 February")
+        #expect(after.week.name == before.week.name && after.week.onSite == nil)
+        #expect(!after.week.hours.isOpen && after.opened == nil && after.parts == nil)
+    }
+
+    @Test(arguments: [Place.Open.attendance(.month), .remaining])
+    mutating func `[SR-f1a4e9d3f992/AK-b3x9] in a month its hours are open`(open: Place.Open)
+        throws
+    {
+        let (before, after) = try end(of: open)
+        #expect(before.opened != nil && !before.month.hours.isOpen)
+        #expect(after.month.name.title == "February" && after.month.hours.isOpen)
+        #expect(after.opened == nil && after.parts?.content?.count == 4)
+    }
+
+    @Test
+    mutating func `[SR-f1a4e9d3f992/AK-h5qv] in a year its hours are open`() throws {
+        let (before, after) = try end(of: .attendance(.year))
+        #expect(before.year.onSite?.rate.isOpen == true && !before.year.hours.isOpen)
+        #expect(after.year.name.title == "2027" && after.year.hours.isOpen)
+        #expect(after.opened == nil && after.parts?.content?.count == 12)
+    }
+
+    @Test
+    mutating func `a page is right before the screen has heard of it`() {
+        let screen = scenario.screen(.attendance(.month))
+        deliver()
+        let state = OpenState(of: screen, at: screen.restsFrom(at: start), scenario.facts)
+        #expect(state.open == .hours(.month))
+    }
+}

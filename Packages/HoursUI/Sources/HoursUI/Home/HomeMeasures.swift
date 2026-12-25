@@ -1,0 +1,51 @@
+import Foundation
+import HoursScreen
+
+/// Where everything above the strip stands at one moment, and how far what is open has opened.
+///
+/// It does not know which week is under the cursor. So nothing that hangs on it is made anew while
+/// the strip runs.
+struct HomeMeasures: Equatable {
+    /// The heights and the sizes of the figures.
+    let heights: Heights
+    /// The columns.
+    let columns: Columns
+    /// The width of the window.
+    let width: Double
+    /// The height of the window down to the lower edge of the strip.
+    let foot: Double
+    /// How far the week is open, from 0 to 1 and a little beyond.
+    let opening: Double
+    /// How far the hours have turned into days on site.
+    let share: Double
+    /// How far the settings are open.
+    let settings: Double
+    /// How much larger than by default the device shows text.
+    let text: Double
+    /// The pixels of the screen.
+    let grid: PixelGrid
+
+    /// How far the rows of month and year have become narrow, from 0 to 1.
+    var narrowing: Double { opening.part(of: HomeDesign.Row.getsNarrow) }
+
+    /// Creates the measures of a screen at a moment.
+    ///
+    /// - Parameters:
+    ///   - screen: The state of the screen.
+    ///   - moment: The moment that the frame shows.
+    ///   - text: How much larger than by default the device shows text.
+    ///   - density: How many pixels lie side by side in one point of the screen.
+    init(of screen: Screen, at moment: Date, text: Double, density: Double) {
+        let pose = screen.pose(at: moment)
+        heights = screen.room.heights(pose)
+        columns = screen.room.columns(pose)
+        let strip = screen.room.strip(pose)
+        width = strip.width
+        foot = strip.top + strip.height
+        opening = pose.opening
+        share = pose.share
+        settings = pose.settings
+        self.text = text
+        grid = PixelGrid(density: density)
+    }
+}

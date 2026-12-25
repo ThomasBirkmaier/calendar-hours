@@ -119,7 +119,8 @@ glass. The layers from below:
   inner shade in `depth` with a blur of 7 comes with it. The light under the finger is that of the system.
   Where glass is drawn by hand, it is `glow` with a radius of 74 around the finger.
 - With Reduce Transparency or Increase Contrast, layers 2 and 3 are left out. The sheet is `pane` with a
-  border of 1 in `soft`, and the view asks for `runner(on:isBent:)` without bend.
+  border of 1 in `soft`, which lies above the weeks and below the cursor. The view asks for
+  `runner(on:isBent:)` without bend.
 - The runner never leaves the screen, also when it has grown under a finger. Near the edge it gets
   narrower on both sides, so the hairline stays in its middle. Then `rest` gets narrower under the finger,
   and the glass of the system fills `box` again as it grows. On the way to a year and back the runner goes

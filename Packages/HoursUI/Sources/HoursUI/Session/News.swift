@@ -10,8 +10,8 @@ struct News {
     let facts: Facts
 
     @MainActor
-    init(of model: HoursModel) {
+    init(of model: HoursModel, _ settings: SettingsDocument) {
         today = model.moment.today
-        facts = Facts(model.reading, at: model.moment)
+        facts = Facts(model.reading, by: settings, at: model.moment)
     }
 }

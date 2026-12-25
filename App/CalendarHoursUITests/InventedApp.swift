@@ -3,6 +3,12 @@ import XCUIAutomation
 /// The app with invented calendars around a day, and what it shows.
 @MainActor
 struct InventedApp {
+    /// A way through time.
+    enum Way {
+        case back
+        case forward
+    }
+
     /// How long a slow simulator may take to show something.
     static let patience: TimeInterval = 30
 
@@ -11,9 +17,6 @@ struct InventedApp {
 
     /// The area in which fingers move the weeks.
     var strip: XCUIElement { app.descendants(matching: .any)["strip"] }
-
-    /// The year on the screen.
-    var year: String { app.staticTexts["year"].label }
 
     /// Starts the app in the United Kingdom on Wednesday, 13 January 2027.
     init() {
@@ -43,12 +46,6 @@ struct InventedApp {
         app.launch()
     }
 
-    /// Returns whether the screen comes to name the week with these days.
-    func shows(dates: String) -> Bool { text("dates", comesTo: dates) }
-
-    /// Returns whether the screen comes to name this year.
-    func shows(year: String) -> Bool { text("year", comesTo: year) }
-
     /// Returns whether the strip comes to frame the period with this name.
     func frames(_ name: String) -> Bool {
         strip.wait(for: \.valueText, toEqual: name, timeout: Self.patience)
@@ -57,9 +54,10 @@ struct InventedApp {
     /// Presses a button.
     func press(_ name: String) { app.buttons[name].tap() }
 
-    /// Swipes sideways above the strip, between two parts of the width of the screen.
-    func swipeAbove(from start: Double, to end: Double) {
-        let height = 0.2
+    /// Swipes across above the strip, which leads to the next week, month or year on the way.
+    func go(_ way: Way) {
+        let (left, right, height) = (0.2, 0.8, 0.2)
+        let (start, end) = way == .back ? (left, right) : (right, left)
         let first = app.coordinate(withNormalizedOffset: CGVector(dx: start, dy: height))
         let last = app.coordinate(withNormalizedOffset: CGVector(dx: end, dy: height))
         first.press(forDuration: 0, thenDragTo: last, withVelocity: .fast, thenHoldForDuration: 0)
@@ -69,9 +67,5 @@ struct InventedApp {
     func startAgain() {
         app.terminate()
         app.launch()
-    }
-
-    private func text(_ name: String, comesTo goal: String) -> Bool {
-        app.staticTexts[name].wait(for: \.label, toEqual: goal, timeout: Self.patience)
     }
 }

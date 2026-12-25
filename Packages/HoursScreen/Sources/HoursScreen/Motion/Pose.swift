@@ -21,6 +21,11 @@ public struct Pose: Hashable, Sendable {
     public internal(set) var opening = 0.0
     /// How far the hours have turned into days on site, from 0 to 1.
     public internal(set) var share = 0.0
+    /// How much room days on site have beside the hours, from 0 to 1.
+    ///
+    /// It is 0 for somebody who does not use them, so that the hours have all of it. As long as no
+    /// place says so, a pose has them.
+    public internal(set) var onSite = 1.0
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
 
@@ -95,6 +100,7 @@ extension Pose {
         week = Double(Weeks.number(of: place.day))
         month = Double(Months.number(of: place.day.month))
         weekHours = place.unit == .month ? 1 : 0
+        onSite = place.countsDaysOnSite ? 1 : 0
         zoom =
             switch place.unit {
             case .week: Self.zooms.lowerBound
@@ -134,6 +140,7 @@ extension Pose {
         case zoom
         case opening
         case share
+        case onSite
         case settings
         case calendar
         case calendarHours
@@ -158,6 +165,7 @@ extension Pose {
             case .zoom: \.zoom
             case .opening: \.opening
             case .share: \.share
+            case .onSite: \.onSite
             case .settings: \.settings
             case .calendar: \.calendar
             case .calendarHours: \.calendarHours
