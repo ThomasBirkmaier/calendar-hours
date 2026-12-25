@@ -40,7 +40,8 @@ struct CursorPicture {
     }
     /// Where the hairline ends above the block of a calendar.
     ///
-    /// It goes from one height to the next while it stands between two blocks.
+    /// It goes from one height to the next while it stands between two blocks. As the calendar
+    /// comes it goes straight there, while the block still grows.
     private var endOverCalendar: Double {
         let week = scale.pose.week.rounded(.down)
         let part = (scale.pose.week - week).part(of: Design.Cursor.steps).eased

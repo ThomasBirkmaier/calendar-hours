@@ -11,6 +11,9 @@ struct CalendarMix: Hashable {
     let named: CalendarID?
     /// How far each has come, together 1 except for the first one on its way.
     let parts: [CalendarID: Double]
+
+    /// How far all of them have come together.
+    var whole: Double { parts.values.reduce(0, +) }
 }
 
 extension CalendarMix {

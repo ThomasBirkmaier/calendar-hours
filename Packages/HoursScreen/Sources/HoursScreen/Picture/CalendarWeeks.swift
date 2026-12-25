@@ -33,8 +33,10 @@ struct CalendarWeeks {
     }
 
     /// Returns the hours that a week has while one calendar is seen or gives way to another.
+    ///
+    /// They are those of the first one from the start, however far it has come.
     func hours(of week: Int, in mix: CalendarMix) -> Double {
-        guard let hours = weeks[week] else { return 0 }
-        return mix.parts.reduce(0) { $0 + $1.value * hours[$1.key, default: 0] }
+        guard let hours = weeks[week], mix.whole > 0 else { return 0 }
+        return mix.parts.reduce(0) { $0 + $1.value * hours[$1.key, default: 0] } / mix.whole
     }
 }
