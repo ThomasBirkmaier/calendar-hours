@@ -54,24 +54,30 @@ struct RuleSign: View {
     }
 
     private var today: some View {
-        HStack(spacing: Design.Today.gap * scale) {
-            hours
+        HStack(spacing: HoursBar.gap * scale) {
+            hours(left: HoursBar.thickness * Bar.corner, right: 0)
             Rectangle()
                 .fill(palette.color(of: .now))
                 .frame(
                     width: PixelGrid(density: density).width(LineWidth.now),
-                    height: Design.Today.mark * scale,
+                    height: HoursBar.mark * scale,
                 )
-            hours
+            hours(left: 0, right: HoursBar.thickness * Bar.corner)
         }
-        .frame(width: Design.Today.width * scale)
+        .frame(width: Design.bar * scale)
     }
 
-    /// The bar on one side of today, which takes the width that is left.
-    private var hours: some View {
-        Rectangle()
-            .fill(palette.color(of: .ink))
-            .frame(height: Design.Today.height * scale)
+    /// Returns the bar on one side of today with its corners, which takes the width that is left.
+    private func hours(left: Double, right: Double) -> some View {
+        UnevenRoundedRectangle(
+            topLeadingRadius: left * scale,
+            bottomLeadingRadius: left * scale,
+            bottomTrailingRadius: right * scale,
+            topTrailingRadius: right * scale,
+            style: .circular,
+        )
+        .fill(palette.color(of: .ink))
+        .frame(height: HoursBar.thickness * scale)
     }
 
     private func block(_ width: Double, _ height: Double, corner: Double) -> some View {

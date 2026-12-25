@@ -125,7 +125,7 @@ gets dark.
 | an outline, 17 × 11, corners 2.6, 1 wide, `home` | Home: any other work day. |
 | a dot, radius 3.2, `soft` | Vacation, sick days and holidays off: less target, count as on site. |
 | two weeks side by side, 12 wide, 4 apart, corners 2, `site`: one 8 high with a level line 4 above it, as wide, `Design.Line.target`, `soft`, and one 16 high without a line | A line above a week: below target. |
-| a bar, 30 long and 4 high, `ink`, with an upright mark, 12 high, `Design.Line.now`, `now`, open for 1.5 on both sides of it | Where the target stands today. |
+| a [bar of hours](home.md#month-and-year), 30 long, with the mark of today in its middle | Where the target stands today. |
 
 Without days on site there are four rows. Those with a block and an outline are missing, and the dot says
 "Vacation, sick days and holidays off: less target."
