@@ -28,8 +28,10 @@ struct TonePalette: Equatable {
 
     /// How strong the tones are on a wallpaper, for which the system gives the colour.
     private enum OnWallpaper {
-        static let soft = 0.85
-        static let rail = 0.55
+        private static let soft = 0.85
+        private static let rail = 0.55
+        /// The tones that do not have their full strength.
+        static let strengths = [Tone.soft: soft, .rail: rail]
     }
 
     private static let white = 255.0
@@ -76,11 +78,6 @@ struct TonePalette: Equatable {
     var ground: Color { color(of: Self.ground) }
     /// The background of a widget.
     var card: Color { color(of: Self.card) }
-    /// The thin rest of a bar up to its target.
-    var rail: Color {
-        if isOnWallpaper { return .primary.opacity(OnWallpaper.rail) }
-        return color(of: contrast == .increased ? Stronger.rail : Self.rail)
-    }
     /// The switch of the system when it is on.
     var switchOn: Color { color(of: Self.switchOn) }
     /// What a finger touches.
@@ -131,7 +128,7 @@ struct TonePalette: Equatable {
     ///
     /// Of an open one, which has no colour, only counts how much it covers.
     func color(of tone: Tone) -> Color {
-        if isOnWallpaper { return .primary.opacity(tone == .soft ? OnWallpaper.soft : 1) }
+        if isOnWallpaper { return .primary.opacity(OnWallpaper.strengths[tone] ?? 1) }
         if hasGlass, tone == .pane { return scheme == .dark ? .black : .white }
         let all = contrast == .increased ? Self.strongerGreys : Self.greys
         guard let grey = all[tone] else { return tone == .now ? now : .black }

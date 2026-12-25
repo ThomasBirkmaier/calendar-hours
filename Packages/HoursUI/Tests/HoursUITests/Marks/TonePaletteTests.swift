@@ -87,6 +87,15 @@ struct TonePaletteTests {
     }
 
     @Test
+    func `on a wallpaper the soft texts and the rest of a bar are weaker than what counts`() {
+        let palette = TonePalette(.dark, .standard).onWallpaper()
+        let strengths = [Tone.ink, .site, .soft, .rail]
+            .map { palette.color(of: $0).resolve(in: EnvironmentValues()).opacity }
+        #expect(strengths[0] == strengths[1])
+        #expect(strengths[1] > strengths[2] && strengths[2] > strengths[3])
+    }
+
+    @Test
     func `a mark on its way to another tone has a colour between both`() {
         let palette = TonePalette(.light, .standard)
         let dot = Mark.Form.dot(

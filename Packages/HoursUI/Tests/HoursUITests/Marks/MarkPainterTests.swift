@@ -155,6 +155,15 @@ struct MarkPainterTests {
     }
 
     @Test
+    func `a text at the right edge ends with its room`() {
+        let room = Box(left: 10, top: 40, width: 80, height: 19)
+        let label = HoursScreen.Label(texts: ["Sep"], Self.text, room: room, .trailing)
+        let drawing = Drawing([Mark(.label(label), .ink)])
+        #expect(drawing.isPainted(from: 80, to: 90))
+        #expect(!drawing.isPainted(from: 0, to: 60) && !drawing.isPainted(from: 91, to: 100))
+    }
+
+    @Test
     func `a text has the size of its style`() {
         let room = Box(left: 0, top: 20, width: 100, height: 60)
         let large = TextStyle(size: 40, weight: .bold)

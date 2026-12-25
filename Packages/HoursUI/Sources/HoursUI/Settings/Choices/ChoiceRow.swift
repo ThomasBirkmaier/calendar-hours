@@ -86,7 +86,7 @@ struct ChoiceRow<Lead: View>: View {
     private var bars: some View {
         if !week.isEmpty {
             WeekShape(days: week)
-                .fill(isChosen ? palette.color(of: .site) : palette.rail)
+                .fill(isChosen ? palette.color(of: .site) : palette.color(of: .rail))
                 .frame(width: WeekShape.width, height: ChoiceDesign.Week.height)
         }
     }
