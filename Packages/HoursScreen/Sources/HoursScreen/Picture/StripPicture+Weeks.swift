@@ -81,8 +81,11 @@ extension StripPicture {
             (grid.dates(in: pictures(of: weeks, on: scale, isOnGlass: false))
             + below.marks(of: weeks))
             .filter { mark in
-                guard case .label(let label) = mark.form else { return false }
-                return (shape.share(of: label.room) > 0) == isOnGlass
+                if case .label(let label) = mark.form, shape.share(of: label.room) > 0 {
+                    isOnGlass
+                } else {
+                    !isOnGlass
+                }
             }
     }
 }
