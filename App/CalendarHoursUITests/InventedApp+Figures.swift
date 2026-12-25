@@ -15,7 +15,7 @@ extension InventedApp {
 
     /// Whether all figures are there and none of them stands there twice.
     ///
-    /// The texts that can be seen are silent, so only one element speaks for each figure.
+    /// The texts that can be seen are silent. XCTest finds them all the same, but without a name.
     var hasEachFigureOnce: Bool {
         Figure.allCases.allSatisfy { figure in
             app.descendants(matching: .any).matching(identifier: figure.rawValue).count == 1
