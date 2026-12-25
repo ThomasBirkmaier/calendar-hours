@@ -17,7 +17,7 @@ extension DayPicture {
     /// From the first block to the last one, of which one that comes or goes has only a part of
     /// its say.
     private var span: ClosedRange<Double> {
-        guard side > 0 else { return whole }
+        guard side > 0, !day.events.isEmpty else { return whole }
         let blocks = zip(blocks, day.events).map { (place: $0, part: presence(of: $1)) }
         let sum = blocks.reduce(0) { $0 + $1.part }
         let middle = blocks.reduce(0) { $0 + $1.place.middle * $1.part } / sum
@@ -58,8 +58,10 @@ extension DayPicture {
             outline: space.room.pixels
                 .width(Design.Line.plain.mixed(with: Design.Line.fine, space.share)),
         )
-        let event = day.events[index]
-        let seen = side > 0 ? presence(of: event).mixed(with: event.seen, side) : 1
+        // A day whose events another reading has taken away has no place in a row.
+        let event = day.events.isEmpty ? nil : day.events[index]
+        let seen =
+            side > 0 ? (event.map(presence) ?? 1).mixed(with: event?.seen ?? 0, side) : 1
         // Even the smallest block has the width of a pixel, so it does not go by its width alone.
         let isWide = whole.length.part(of: 0...Design.DayLine.least)
         let isThere = day.presence.part(of: Design.WeekChange.comes) * max(isWide, side)
