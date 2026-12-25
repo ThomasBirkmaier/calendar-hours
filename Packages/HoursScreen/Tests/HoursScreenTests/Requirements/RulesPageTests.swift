@@ -26,7 +26,7 @@ struct RulesPageTests {
     @Test
     func `the line of a week that falls short is explained by its sign and a few words`() {
         let rule = lines.first { $0.sign == .target }
-        #expect(rule?.text == "A line above: target not reached.")
+        #expect(rule?.text == "A line above a week: below target.")
     }
 
     @Test
