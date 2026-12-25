@@ -67,16 +67,15 @@ public struct Room: Hashable, Sendable {
     /// Returns everything as it stands at one moment.
     ///
     /// The rows go evenly, because one of them lies under the finger that opens the week. They
-    /// follow the open week before all else, because its days stand above them, and whatever else
-    /// is open has a part in what the week leaves. So rows that are alike in two states stay alike
-    /// on the way from one to the other.
+    /// follow the open week before all else, because its days stand above them, and the events of
+    /// a calendar have a part in what the week leaves. So rows that are alike in two states stay
+    /// alike on the way from one to the other.
     public func heights(_ pose: Pose) -> Heights {
         let part = pose.opening.part(of: 0...Design.Opening.falling)
         let listed = min(max(pose.events, 0), 1 - part)
-        let share = min(max(pose.share, 0), 1 - part - listed)
-        return rest.mixed(with: days, share.part(ofRest: 1 - part - listed))
-            .mixed(with: events, listed.part(ofRest: 1 - part))
+        return rest.mixed(with: events, listed.part(ofRest: 1 - part))
             .mixed(with: open, part, figure: part.eased)
+            .mixed(withDays: days, from: rest, pose.share.clamped(to: 0...1))
             .mixed(withSettings: settings, pose.settings.clamped(to: 0...1))
     }
 

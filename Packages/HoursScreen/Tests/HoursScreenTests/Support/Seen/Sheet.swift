@@ -1,0 +1,56 @@
+@testable import HoursScreen
+
+/// A sheet of squares with a side of a point, on which one thing lies on the other.
+struct Sheet {
+    /// How many of them count together on each side, because an edge moves by less than one.
+    private static let side = 4
+
+    private let left: Int
+    private let top: Int
+    /// How bright each square is, from 0 for black to 1 for the ground, from the top to the foot.
+    private var rows: [[Double]]
+
+    /// Creates an empty sheet for a part of the screen.
+    init(_ space: Box) {
+        let columns = Shape.squares(from: space.left, to: space.right)
+        let numbers = Shape.squares(from: space.top, to: space.bottom)
+        (left, top) = (columns.lowerBound, numbers.lowerBound)
+        rows = Array(repeating: Array(repeating: 1, count: columns.count), count: numbers.count)
+    }
+
+    /// Returns how much the two places of both sheets are apart that differ most.
+    func distance(to other: Self) -> Double {
+        var most = 0.0
+        for start in stride(from: 0, to: rows.count, by: Self.side) {
+            var sums: [Int: Double] = [:]
+            for row in start..<min(start + Self.side, rows.count) where rows[row] != other.rows[row]
+            {
+                for (column, (own, others)) in zip(rows[row], other.rows[row]).enumerated()
+                where own != others {
+                    sums[column / Self.side, default: 0] += own - others
+                }
+            }
+            most = sums.values.reduce(most) { max($0, abs($1)) }
+        }
+        return most / Double(Self.side * Self.side)
+    }
+
+    /// Lays a shape on everything that is there.
+    ///
+    /// - Parameters:
+    ///   - shape: Its space.
+    ///   - hole: What it leaves free inside.
+    ///   - grey: How bright it is.
+    ///   - part: How much of it is seen, from 0 to 1.
+    mutating func lay(_ shape: Shape, less hole: Shape?, _ grey: Double, _ part: Double) {
+        guard part > 0, let width = rows.first?.count else { return }
+        for number in shape.rows.clamped(to: top..<top + rows.count) {
+            let (own, free) = (shape.row(number), hole?.row(number))
+            for column in own.squares.clamped(to: left..<left + width) {
+                let cover = own.cover(of: column) - (free?.cover(of: column) ?? 0)
+                let old = rows[number - top][column - left]
+                rows[number - top][column - left] = old.mixed(with: grey, cover * part)
+            }
+        }
+    }
+}

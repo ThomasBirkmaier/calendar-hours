@@ -13,7 +13,7 @@ extension Room {
     ///     of a day off.
     /// - Returns: The sheet with the place of its events.
     public func sheet(ofDay index: Int, of days: Int, lines: [Int]) -> DaySheet {
-        let opening = opening(days: days)
+        let opening = opening([Double](repeating: 1, count: days))
         let top = opening.middle(of: index) - opening.row.half
         let bottom = top + opening.row
         let above = top - open.figure - Sheet.head * text

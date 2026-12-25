@@ -18,20 +18,19 @@ extension WeekPage {
         /// Creates the note of a week, or nil when there is nothing to say.
         ///
         /// The settings have no room for it and ask for what is missing themselves. The days of an
-        /// opened week each say why they are off or that they hold nothing.
+        /// opened week each say why they are off.
         init?(_ week: Period, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
-            guard !state.isInSettings else { return nil }
+            guard state.showsNote else { return nil }
             if let cause = facts.cause {
                 self = .cause(CauseText(cause))
                 return
             }
-            guard !state.showsDays, let records = facts.records(of: week.days).content else {
-                return nil
-            }
+            guard let records = facts.records(of: week.days).content else { return nil }
             let daysOff = DaysOff.all(in: records)
             if !daysOff.isEmpty {
+                guard state.showsReasons else { return nil }
                 self = .daysOff(DaysOffLine.all(daysOff, formats))
-            } else if records.allSatisfy(\.events.isEmpty) {
+            } else if facts.holdNothing(in: records) {
                 let isAhead = week.days.lowerBound > facts.moment.today
                 self = .empty(
                     isAhead ? Wording.Week.nothingPlanned : Wording.Week.nothingRecorded

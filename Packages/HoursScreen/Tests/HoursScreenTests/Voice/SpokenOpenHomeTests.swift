@@ -35,8 +35,8 @@ struct SpokenOpenHomeTests {
         #expect(SpokenHome(scenario.home(after: [])).elements[2].spoken == "Nothing recorded")
         let elements = SpokenHome(scenario.home(after: [.tap(.hours(.week))])).elements
         #expect(
-            elements.prefix(3).map(\.spoken) == [
-                "\(week): actual 0 hours", "\(week): no days yet",
+            elements.prefix(4).map(\.spoken) == [
+                "\(week): actual 0 hours", "\(week): no days yet", "Nothing recorded",
                 "Monday, 12 October: no work, no commute",
             ]
         )

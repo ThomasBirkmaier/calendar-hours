@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -75,13 +76,31 @@ struct WeekNoteTests {
         #expect(scenario.week(beside: .settings(.goal)).note == nil)
     }
 
+    @Test(arguments: [nil, .hours(.month), .hours(.week)] as [Place.Open?])
+    func `an empty week says so whether it is open or not`(open: Place.Open?) {
+        #expect(scenario.week(beside: open).note == .empty("Nothing recorded"))
+    }
+
     @Test
-    mutating func `the days of an opened week say themselves why they are off or empty`() {
-        #expect(scenario.week(beside: .hours(.month)).note == .empty("Nothing recorded"))
-        #expect(scenario.week(beside: .hours(.week)).note == nil)
+    mutating func `the days of an opened week say themselves why they are off`() {
         scenario.addAllDay("Hiking", on: days(0...1))
         #expect(scenario.week(beside: .attendance(.week)).daysOff.count == 1)
         #expect(scenario.week(beside: .hours(.week)).note == nil)
+    }
+
+    @Test(arguments: [.hours(.week), .settings(nil)] as [Place.Open])
+    mutating func `a note stays as long as the picture shows something of it`(open: Place.Open) {
+        scenario.addAllDay("Hiking", on: days(0...1))
+        var screen = Screen.on(scenario.today)
+        screen.take(.tap(open), at: scenario.time)
+        let week = Period(.week, containing: scenario.today)
+        for step in 0...100 {
+            let time = scenario.time + Double(step) / 100
+            let state = OpenState(of: screen, at: time, scenario.facts)
+            let pose = screen.pose(at: time)
+            let isSeen = pose.opening < 0.06 && pose.settings < 0.14
+            #expect((WeekPage.Note(week, state, scenario.facts, .british) != nil) == isSeen)
+        }
     }
 
     @Test(arguments: [nil, .hours(.week)] as [Place.Open?])

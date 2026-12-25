@@ -139,13 +139,13 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
 
 ## Movement
 
-`Motion` holds twelve numbers: the week under the cursor, the zoom from week to year, the opening of
-the week, the share, the room that days on site have beside the hours, the settings, the events of a
-calendar, the hours that fill the height of the strip, the first and the last week of the year, the
-month that is framed, and how far a finger has hold of the strip. Each is a `Track`: at rest, held by a
+`Motion` holds fourteen numbers: the week under the cursor, the zoom from week to year, how far the week,
+the days on site, the settings, the events of a calendar, a figure of the month and one of the year are
+open, the room that days on site have, the hours that fill the strip, the first and the last week of the
+year, the framed month, and how far a finger has hold of the strip. Each is a `Track`: at rest, held by a
 finger, or on its way. A way is a closed formula of time, so a frame asks for its moment and stores
-nothing. A new goal takes over place and speed. With Reduce Motion everything is there at once, and so
-it is when the clock is set back.
+nothing. A new goal takes over place and speed. With Reduce Motion everything is there at once, and so it
+is when the clock is set back.
 
 **The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
 momentum, trackpad and wheel of the platform; nothing in it can be seen. A Mac needs a hand of its own,
@@ -202,9 +202,9 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - An open mark takes away what was drawn before it in the same layer.
 - A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
   form that fits is drawn.
-- `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
-  titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
-  months of an open period. A change of the settings does not yet move the strip to the week it changes.
+- `StripPicture` draws the weeks, their dates and the months, but not yet the values of `PeriodPart`. A
+  change of the settings does not yet move the strip to the week it changes. `WeekPicture` draws the week
+  above the strip, by the rules in [`week.md`](design/week.md).
 - Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
   `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
@@ -215,9 +215,9 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
-- `Room` gives every height, the two columns, the sizes of the figures and the boxes for lists, the sheet
-  of a day and notices, for a size of the window and of the text. The view only measures how many lines a
-  title takes. When the text is too large for the picture, the screen is a list of the same `HomePage`.
+- `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
+  the boxes for lists, the sheet of a day and notices, for a size of the window and of the text. The view
+  only measures how many lines a title takes. When the text is too large, the screen is a list instead.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 

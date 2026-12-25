@@ -41,7 +41,8 @@ with the question for this calendar.
   roles lack one. So it is never cut. The name of the calendar stands behind the tap, where the settings mark
   it, and VoiceOver speaks it: "Vacation calendar missing: Trips".
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
-- It is not there with the week open and in the settings, where the word of the calendar says it.
+- It is not there with the week open and in the settings, where the word of the calendar says it. The
+  place of the cause itself comes from `WeekPicture`, and it goes in 0…0.16 of `opening`.
 - The box of the hours covers the whole width, but ends 14 below the line of the week. The rows of month
   and year are one box each. The word lies above all of them.
 

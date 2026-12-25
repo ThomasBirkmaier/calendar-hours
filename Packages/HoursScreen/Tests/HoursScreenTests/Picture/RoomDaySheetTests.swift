@@ -14,7 +14,7 @@ struct RoomDaySheetTests {
 
     @Test(arguments: rooms, 5...7)
     func `the events stand on one sheet with the row of their day`(room: Room, days: Int) {
-        let opening = room.opening(days: days)
+        let opening = room.opening(.rows(days))
         for index in 0..<days {
             let sheet = room.sheet(ofDay: index, of: days, lines: [1, 2])
             let (top, bottom) = (
