@@ -150,9 +150,10 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
   so a large figure goes over its edge: the hours by 0.04 of their size to the left, the days on site by
   0.03 to the right.
 - "Off" and "–" in place of the hours have 0.66 of their size and are `soft`.
-- Digits roll in 0.42 s, and only those that change: `.contentTransition(.numericText(value:))`. They roll
-  only when the figure has come to rest: no finger holds the strip and it runs slower than 4 weeks per
-  second. Otherwise the figure switches at once. Between a word and a figure it fades over in 0.26 s.
+- Digits roll in 0.42 s, and only those that change: `.contentTransition(.numericText(value:))` with the
+  number that each figure has beside its text. They roll only when the figure has come to rest: no finger
+  holds the strip and it runs slower than 4 weeks per second. Otherwise the figure switches at once. Between
+  a word and a figure it fades over in 0.26 s.
 - What stands behind a figure, such as its target, moves to the right at once when the figure gets longer,
   and back to the left with spring 0.31.
 - A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`. Only
