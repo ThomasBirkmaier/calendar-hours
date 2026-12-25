@@ -92,6 +92,14 @@ struct RoomTests {
     }
 
     @Test
+    func `the hours of a day keep a least width beside its name in a narrow and tall window`() {
+        let size = Size(width: 320, height: 1_000)
+        #expect(Room(size: size, text: 1.46).fits && !Room(size: size, text: 1.47).fits)
+        #expect(Room(size: size, text: 1.46).times.length >= 96)
+        #expect(Room.usual.times == 88...362)
+    }
+
+    @Test
     func `the text can grow only a little before the picture gives way to a list`() {
         let limits = Self.sizes.map { size in
             (100...400).last { Room(size: size, text: Double($0) / 100).fits } ?? 0

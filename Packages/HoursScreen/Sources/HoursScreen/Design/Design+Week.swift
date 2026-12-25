@@ -51,6 +51,8 @@ extension Design {
         static let head = 68.0
         static let foot = 58.0
         static let radius = 5.0
+        /// The least width of an hour in a usual week.
+        static let leastHour = 8.0
         /// The space beside the title of an event at which it is gone and at which it is whole.
         static let titleSides = 1.0...3
         /// A day whose titles have room for less than one of so many of its hours has none.

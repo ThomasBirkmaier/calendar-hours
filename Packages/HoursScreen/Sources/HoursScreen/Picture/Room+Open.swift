@@ -20,8 +20,22 @@ extension Room {
     /// The row of the month stays under the finger on the first part of this way.
     var way: Double { (open.month - rest.month) / Design.Opening.falling }
 
-    /// Whether each day of a week has its least height when all seven have a row.
-    var fitsDays: Bool { daysHeight >= leastDays }
+    /// Whether each day of a week has its least height when all seven have a row, and its hours
+    /// their least width beside its name.
+    var fitsDays: Bool {
+        let usual = Design.DayTime.usual.length
+        return daysHeight >= leastDays && timesWidth >= usual * Design.DayTime.leastHour
+    }
+
+    /// Where the times of day begin and end in the rows of the open week.
+    var times: ClosedRange<Double> {
+        let start = Design.Columns.margin + Design.DayTime.head * text
+        return start...(start + timesWidth)
+    }
+    private var timesWidth: Double {
+        let margins = Design.Columns.margin + Design.Columns.margin
+        return size.width - margins - (Design.DayTime.head + Design.DayTime.foot) * text
+    }
 
     /// The height of the rows of month and year while the week is open.
     private var periodRow: Double { Design.Open.row.value(at: growth) * text }
