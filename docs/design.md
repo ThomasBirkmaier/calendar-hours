@@ -40,7 +40,9 @@ The app is a measuring instrument with one screen.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
   distances from left to right, lines, corners, icons and all that belongs to the strip keep their size.
-  Only the two columns of `EventGrid` get wider with the text, because weekday and date share the first one.
+  Only the columns of weekday and date get wider with the text, in the opened week and in `EventGrid` alike,
+  because both stand in the first one. What follows them begins further to the right: the times of day, the
+  titles of the events and those on the sheet of a day. `DayPlace`, `EventGrid` and `DaySheet` have it.
 - Two numbers such as 74…86 are for a screen 402 wide and for one 420 wide, and mixed evenly between them.
   A "narrow screen" is less than 410 wide.
 - "Goes in 0…0.3 of `opening`" means: its opacity falls evenly to nothing in this part of the way.
