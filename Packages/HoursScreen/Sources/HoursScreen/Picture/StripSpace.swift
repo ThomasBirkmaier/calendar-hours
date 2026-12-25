@@ -20,6 +20,10 @@ struct StripSpace: Hashable {
     let cursor: Double
     /// How far the screen has grown from a narrow to a wide one, from 0 to 1.
     let growth: Double
+    /// How far the strip has the form of a wide window, below days that always stand, from 0 to 1.
+    let wide: Double
+    /// The space above the grid of days.
+    let gridHead: Double
     /// The width of a week while the strip shows a few weeks, and while it shows a quarter.
     let week: Double
     let weekInQuarter: Double
@@ -30,12 +34,14 @@ struct StripSpace: Hashable {
     let besideYear: Sides
     let besideDays: Sides
 
-    /// Returns the space on the way to another one of the same frame.
+    /// Returns the space on the way to another one of the same window.
     func mixed(with other: Self, _ part: Double) -> Self {
         Self(
             frame: frame,
             cursor: cursor.mixed(with: other.cursor, part),
             growth: growth,
+            wide: wide.mixed(with: other.wide, part),
+            gridHead: gridHead,
             week: week.mixed(with: other.week, part),
             weekInQuarter: weekInQuarter.mixed(with: other.weekInQuarter, part),
             weekInYear: weekInYear.mixed(with: other.weekInYear, part),
@@ -51,12 +57,15 @@ extension StripSpace {
     /// - Parameters:
     ///   - frame: Where the strip lies.
     ///   - growth: How far the screen has grown from a narrow to a wide one, from 0 to 1.
-    init(across frame: Box, grown growth: Double) {
+    ///   - gridHead: The space above the grid of days.
+    init(across frame: Box, grown growth: Double, above gridHead: Double) {
         typealias Strip = Design.Strip
         self.init(
             frame: frame,
             cursor: frame.middle,
             growth: growth,
+            wide: 0,
+            gridHead: gridHead,
             week: Strip.week.value(at: growth),
             weekInQuarter: Strip.weekInQuarter.value(at: growth),
             weekInYear: Strip.weekInYear,
@@ -88,6 +97,8 @@ extension StripSpace {
             frame: frame,
             cursor: index,
             growth: growth,
+            wide: 1,
+            gridHead: Design.Column.gridHead.window,
             week: week,
             weekInQuarter: week,
             weekInYear: Design.Strip.weekInYear.lowerBound...week * Standing.weekInYear,

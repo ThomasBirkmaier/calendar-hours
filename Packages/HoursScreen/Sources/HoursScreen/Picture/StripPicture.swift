@@ -20,6 +20,8 @@ public struct StripPicture: Sendable {
     private(set) var past: [Int: ChangingWeeks<WeekColumn>.Past] = [:]
     /// The same for the hours of the calendars.
     private var pastHours: [Int: ChangingWeeks<CalendarHours>.Past] = [:]
+    /// What a pointer reads at the moment of the drawing.
+    var pointer = PointerReading.Seen()
 
     /// Whether no reading counts, so that nothing is known of any week.
     ///
@@ -129,7 +131,7 @@ public struct StripPicture: Sendable {
         let picture = FramePicture(scale: scale)
         let shape = RunnerShape(on: scale)
         let marks =
-            [hairline(at: scale.frame.top, on: scale)]
+            [hairline(at: scale.frame.top, on: scale), index(on: scale)]
             + weeks(scale.visible, on: scale, isOnGlass: false)
             + [TickPicture(scale: scale).now(present)]
             + labels(on: scale, isOnGlass: false) + picture.fades

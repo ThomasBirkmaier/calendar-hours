@@ -31,7 +31,7 @@ extension StripPicture {
         isOnGlass: Bool,
     ) -> [Mark] {
         guard scale.pose.calendar > 0 else { return [] }
-        let nearness = Nearness(scale.pose, isOnGlass: isOnGlass)
+        let nearness = Nearness(on: scale, isOnGlass: isOnGlass, pointed: pointer.parts)
         let picture = CalendarPicture(weeks: hours(in: scale.pose), scale: scale)
         return numbers.compactMap { number in
             picture.block(of: number, nearness)?.faded(to: scale.visibility(of: number))
@@ -45,7 +45,7 @@ extension StripPicture {
         on scale: StripScale,
         isOnGlass: Bool,
     ) -> [[ColumnPicture]] {
-        let nearness = Nearness(scale.pose, isOnGlass: isOnGlass)
+        let nearness = Nearness(on: scale, isOnGlass: isOnGlass, pointed: pointer.parts)
         let columns = columns(in: scale.pose)
         return weeks.map { number in
             columns.layers(of: number)
@@ -71,6 +71,18 @@ extension StripPicture {
         return Mark(form: .line(line), tone: .line, opacity: 1)
     }
 
+    /// Returns the end of the index line in a year of a wide window: along the top of the strip to
+    /// the glass, which there has left the place where the line comes down.
+    func index(on scale: StripScale) -> Mark {
+        let top = scale.frame.top
+        let line = Mark.Line(
+            start: Spot(left: scale.space.cursor, top: top),
+            end: Spot(left: scale.cursor, top: top),
+            width: Design.Line.hair,
+        )
+        return Mark(form: .line(line), tone: .edge, opacity: scale.year * scale.space.wide)
+    }
+
     /// Returns the dates and hours in the weeks and below them that the glass meets, or all others.
     ///
     /// Each text belongs to one of both as a whole, so the edge of the glass cuts none.
@@ -80,8 +92,14 @@ extension StripPicture {
         let near = scale.weeks(in: shape.box.grown(by: scale.width, atEnds: 0))
         let weeks = isOnGlass ? near : scale.visible
         let said = texts(in: scale.pose)
-        let grid = GridLabels(scale: scale, shape: shape, texts: said, today: today)
-        let below = WeekLabels(scale: scale, texts: said, present: present)
+        let grid = GridLabels(
+            scale: scale,
+            shape: shape,
+            texts: said,
+            today: today,
+            pointed: pointer.parts,
+        )
+        let below = WeekLabels(scale: scale, texts: said, present: present, pointed: pointer.parts)
         // Where a column gives way to another one, the dates stand only on the one in front that
         // is whole. So none stands there twice, and none is seen as both change.
         let days = pictures(of: weeks, on: scale, isOnGlass: false)

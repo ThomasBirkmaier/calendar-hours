@@ -7,13 +7,18 @@ import HoursCore
 /// the glass everything has its full tone.
 struct Nearness {
     private let pose: Pose
+    private let melting: Double
     private let framed: Framed
     private let isOnGlass: Bool
+    /// What a pointer reads has its full tone, wherever it is.
+    private let pointed: [Pointed: Double]
 
     /// Creates the nearness for the drawing below the glass or for the one beside it.
-    init(_ pose: Pose, isOnGlass: Bool) {
-        self.pose = pose
+    init(on scale: StripScale, isOnGlass: Bool, pointed: [Pointed: Double]) {
+        pose = scale.pose
+        melting = scale.melting
         self.isOnGlass = isOnGlass
+        self.pointed = pointed
         framed = Framed(pose)
     }
 
@@ -24,13 +29,17 @@ struct Nearness {
         let inYear = Design.Nearness.inYear * pose.onSite
         let most = Design.Nearness.inMonth.mixed(with: inYear, pose.framesYear)
         let beside = framed.weeks.share(of: place) * most * pose.framing
-        // In a year several weeks lie below the glass, and only the one at the cursor is read.
-        let below = 1.0.mixed(with: max(beside, 1 - abs(place - pose.week)), pose.year)
-        return isOnGlass ? below : beside
+        // Among the bars of a year several weeks lie below the glass, and only the one at the
+        // cursor is read.
+        let below = 1.0.mixed(with: max(beside, 1 - abs(place - pose.week)), melting)
+        return max(isOnGlass ? below : beside, pointed[.week(number)] ?? 0)
     }
 
     /// Returns the nearness of a day.
     func day(_ weekday: Weekday, in number: Int) -> Double {
-        week(number) * framed.share(of: weekday, in: number)
+        let near = week(number) * framed.share(of: weekday, in: number)
+        guard !pointed.isEmpty else { return near }
+        let monday = Weeks.week(number).days.lowerBound
+        return max(near, pointed[.day(monday.advanced(by: weekday.rawValue))] ?? 0)
     }
 }

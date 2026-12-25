@@ -58,9 +58,20 @@ extension StripScale {
         self.init(
             pose,
             telling: day,
-            in: StripSpace(across: frame, grown: growth),
+            in: StripSpace(
+                across: frame,
+                grown: growth,
+                above: Design.Column.gridHead.phone,
+            ),
             on: pixels,
         )
+    }
+}
+
+extension Nearness {
+    /// Creates the nearness on the strip of a phone.
+    init(_ pose: Pose, isOnGlass: Bool) {
+        self.init(on: StripScale(pose), isOnGlass: isOnGlass, pointed: [:])
     }
 }
 

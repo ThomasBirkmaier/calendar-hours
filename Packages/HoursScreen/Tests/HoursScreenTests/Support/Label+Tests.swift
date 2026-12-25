@@ -5,12 +5,8 @@ extension Label {
     var foot: Double { room.level + style.foot }
 
     /// The space that its text takes in a wide font, or nil when no form fits.
-    ///
-    /// A digit is up to 8.4 points wide at the size of 13, and a letter 9 on average.
     var drawn: Box? {
-        let widths = texts.map { text in
-            text.reduce(0) { $0 + ($1.isNumber ? 8.4 : $1.isLetter ? 9 : 4) } * style.size / 13
-        }
+        let widths = texts.map { Ruler.wideWidth(of: $0, style) }
         guard let width = widths.first(where: { $0 <= room.width }) else { return nil }
         let left =
             switch side {

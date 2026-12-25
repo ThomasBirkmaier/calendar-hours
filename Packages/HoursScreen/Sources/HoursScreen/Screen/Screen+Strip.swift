@@ -4,7 +4,11 @@ import HoursCore
 extension Screen {
     /// Returns where the weeks lie on the strip at a moment.
     public func scale(at moment: Date) -> StripScale {
-        let pose = pose(at: moment)
+        scale(of: pose(at: moment), at: moment)
+    }
+
+    /// Returns where they lie in a pose at a moment.
+    func scale(of pose: Pose, at moment: Date) -> StripScale {
         let day = day(at: moment, seen: pose)
         return StripScale(pose, telling: day, in: room.stripSpace(pose), on: room.pixels)
     }
@@ -82,34 +86,6 @@ extension Screen {
         return scale.visibility(of: week) == 0 ? nil : week
     }
 
-    /// Follows two fingers that zoom the strip.
-    ///
-    /// When they are lifted, the strip frames the period that is nearest.
-    public mutating func pinch(_ pinch: Pinch, at moment: Date) {
-        switch pinch {
-        case .begins:
-            // They take over what one finger holds above the strip.
-            grip = nil
-            spoilTap()
-            pinchedWidth = scale(at: moment).width
-            let seen = pose(at: moment)
-            for part in Pose.Part.pinched { motion.hold(part, at: seen[part]) }
-            endJourney(at: moment)
-            stop(at: moment)
-        case .moves(let factor):
-            // Two fingers are never at the same place, so a factor of 0 is a mistake.
-            guard let pinchedWidth, factor > 0 else { return }
-            // The strip may have come into another year. From the quarter on the year is seen.
-            settle(at: moment)
-            motion.hold(.zoom, at: scale(at: moment).zoom(forWidth: pinchedWidth * factor))
-        case .ends, .lost:
-            guard pinchedWidth != nil else { return }
-            pinchedWidth = nil
-            if pinch == .ends { place.frame(pose(at: moment).unit) }
-            settle(at: moment)
-        }
-    }
-
     /// Lets the touch that is on the strip leave as no tap, because more has happened meanwhile.
     ///
     /// A tap would undo it and go to a week that nobody aimed at. Without a touch on the strip
@@ -137,7 +113,7 @@ extension Screen {
     }
 
     /// Holds the strip where it is seen, so that the person reads the week that is there.
-    private mutating func stop(at moment: Date) {
+    mutating func stop(at moment: Date) {
         takeHold(at: moment)
         readWeek(at: moment)
         settle(at: moment)

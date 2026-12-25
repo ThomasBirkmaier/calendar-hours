@@ -16,7 +16,7 @@ public struct Columns: Hashable, Sendable {
     let onSite: Double
     /// How far they fade in their place for somebody who does not use them, and no longer leave
     /// over the edge of the screen, from 0 to 1.
-    private let fades: Double
+    let fades: Double
 
     /// How much is seen of the days on site and of the hairline, from 0 to 1.
     public var seen: Double {

@@ -7,75 +7,72 @@ struct WeekLabels {
     let texts: StripTexts
     /// The number of the present week.
     let present: Int
+    /// How far a pointer reads weeks and days.
+    var pointed: [Pointed: Double] = [:]
 
     private var pose: Pose { scale.pose }
-    /// How much is seen of what stands there while a few weeks are read, from 0 to 1.
-    private var seenInWeek: Double {
-        pose.oneWeek.part(of: Design.Label.datesCome) * pose.calendar.turning
-    }
-    /// How much is seen of the hours while a month is read, from 0 to 1.
-    ///
-    /// They are there only as long as those of two weeks have room beside each other.
-    private var seenInMonth: Double {
-        typealias Label = Design.Label
-        return (1 - pose.passing) * (1 - pose.oneWeek).part(of: Label.hoursCome)
-            * scale.width.part(of: Label.hoursFit) * (1 - scale.share.part(of: Label.hoursGo))
-            * pose.calendar.turning
-    }
 
-    /// Returns the labels of some weeks.
-    ///
-    /// Two kinds of them never stand there at once. Each one has gone before another one comes.
+    /// Returns the labels of some weeks that are seen.
     func marks(of weeks: ClosedRange<Int>) -> [Mark] {
-        guard pose.unit == .week else { return hoursInMonth(of: weeks) }
-        return weeks.compactMap { week in
-            pose.shownCalendar.map { hours(of: $0, in: week) } ?? date(of: week)
-        }
+        let feet = WeekFeet(on: scale)
+        return weeks.flatMap { [inWeek($0, feet), inMonth($0, feet)].compactMap(\.self) }
+            .filter(\.isSeen)
     }
 
-    /// Returns the date of a week, or nil when it is not seen.
-    ///
-    /// The date of the present week has the colour of now as soon as the cursor has left the week.
-    /// Where hours take the place of the dates, a tick says the same.
-    private func date(of week: Int) -> Mark? {
-        let opacity = seenInWeek * opacity(at: week)
-        guard opacity > 0 else { return nil }
-        let isNow = week == present && week != pose.nearestWeek
-        return mark(texts.date(of: week), below: week, isBold: isNow)
-            .turned(to: .now, isNow ? 1 : 0)
-            .faded(to: opacity)
-    }
-
-    /// Returns the hours of a calendar in a week, or nil when it has none or they are not seen.
+    /// Returns the date of a week or the hours of a calendar in it, or nil when neither is there.
     ///
     /// Only the week that is read has its date where it has no hours, so it always says which it
     /// is. This date goes on the way to the next week.
-    private func hours(of calendar: CalendarID, in week: Int) -> Mark? {
-        let opacity = seenInWeek * opacity(at: week)
-        guard opacity > 0 else { return nil }
+    private func inWeek(_ week: Int, _ feet: WeekFeet) -> Mark? {
+        let seen = feet.inWeek(week)
+        guard seen > 0 else { return nil }
+        guard let calendar = pose.shownCalendar else {
+            return date(of: week, read: feet.isRead(week)).faded(to: seen)
+        }
         let hours = texts.hours(of: calendar, in: week, of: Weeks.week(week))
-        guard hours.isEmpty else { return mark(hours, below: week).faded(to: opacity) }
+        guard hours.isEmpty else {
+            let room = room(below: week, width: scale.width(at: Pose.zooms.lowerBound))
+            return mark(hours, below: week, in: room, read: 0)
+                .faded(to: seen * opacity(of: room, half: Design.WideLabel.hours))
+        }
         guard week == pose.nearestWeek else { return nil }
         let way = abs(Double(week) - pose.week)
-        return mark(texts.date(of: week), below: week).faded(to: opacity * way.turning)
+        return date(of: week, read: 0).faded(to: seen * way.turning)
     }
 
-    /// Returns the hours of those of some weeks that lie in the frame of a month, or nothing when
-    /// they are not seen.
-    private func hoursInMonth(of weeks: ClosedRange<Int>) -> [Mark] {
-        let seen = seenInMonth
-        guard seen > 0 else { return [] }
-        let framed = Framed(pose).month
-        return weeks.compactMap { week in
-            let (month, part) = month(of: week)
-            let opacity = seen * framed.share(of: Double(week)) * opacity(at: week) * part
-            guard opacity > 0 else { return nil }
-            let hours = texts.hours(of: pose.shownCalendar, in: week, of: month)
-            guard !hours.isEmpty else { return nil }
-            let room = room(below: week, width: scale.width(at: Pose.quarter))
-            let label = Label(texts: hours, Design.Label.read, room: room, .center)
-            return Mark(form: .label(label), tone: .ink, opacity: opacity)
-        }
+    /// Returns the date of a week.
+    ///
+    /// The date of the present week has the colour of now as soon as the cursor has left the week.
+    /// Where hours take the place of the dates, a tick says the same.
+    private func date(of week: Int, read: Double) -> Mark {
+        let width = scale.width(at: Pose.zooms.lowerBound)
+        let wide = scale.space.wide
+        let way = Double(week) - pose.week
+        let date = WeekDate(texts.date(of: week), at: way, in: width, wide: wide)
+        let isShort = date.half == Design.WideLabel.date
+        let own = isShort ? width.mixed(with: Design.WideLabel.dateRoom, wide) : width
+        let room = room(below: week, width: own, aside: date.aside)
+        let fits = isShort ? 1 : scale.width.part(of: Design.WideLabel.longDateComes)
+        let isNow = pose.shownCalendar == nil && week == present && week != pose.nearestWeek
+        return mark(date.texts, below: week, in: room, read: isNow ? 1 : read)
+            .turned(to: .now, isNow ? 1 : 0)
+            .faded(
+                to: date.seen * 1.0.mixed(with: fits, wide) * opacity(of: room, half: date.half)
+            )
+    }
+
+    /// Returns the hours of a week in the frame of the month that is read, or nil when it has none
+    /// or they are not seen.
+    private func inMonth(_ week: Int, _ feet: WeekFeet) -> Mark? {
+        let seen = feet.inMonth(week)
+        guard seen > 0 else { return nil }
+        let (month, part) = month(of: week)
+        let hours = texts.hours(of: pose.shownCalendar, in: week, of: month)
+        guard !hours.isEmpty else { return nil }
+        let room = room(below: week, width: scale.width(at: Pose.quarter))
+        let label = Label(texts: hours, Design.Label.read, room: room, .center)
+        let opacity = seen * part * opacity(of: room, half: Design.WideLabel.hours)
+        return Mark(form: .label(label), tone: .ink, opacity: opacity)
     }
 
     /// Returns the month whose days count in the hours of a week, and how much of these hours is
@@ -96,35 +93,39 @@ struct WeekLabels {
 
     /// Returns a text below a week while a few weeks are seen.
     ///
-    /// It stands out more and more as it goes into the glass, and is bold when its week is the one
-    /// at the cursor or when it has to be.
-    private func mark(_ texts: [String], below week: Int, isBold: Bool = false) -> Mark {
-        let near = 1 - abs(Double(week) - pose.week)
-        let style =
-            isBold || week == pose.nearestWeek ? Design.Label.read : Design.Label.plain
-        let room = room(below: week, width: scale.width(at: Pose.zooms.lowerBound))
-        return Mark(
-            form: .label(Label(texts: texts, style, room: room, .center)),
-            tone: .soft,
-            opacity: 1,
-        )
-        .turned(to: .ink, near.part(of: Design.Label.turns))
+    /// It stands out more and more as it goes into the glass or as its month or a pointer reads it,
+    /// and is bold when its week is the one at the cursor or when most of it stands out.
+    private func mark(
+        _ texts: [String],
+        below week: Int,
+        in room: Box,
+        read: Double,
+    ) -> Mark {
+        let part = max(read, pointed[.week(week)] ?? 0)
+        let near = (1 - abs(Double(week) - pose.week)).part(of: Design.Label.turns)
+        let isBold = week == pose.nearestWeek || part > 1.0.half
+        let style = isBold ? Design.Label.read : Design.Label.plain
+        let label = Label(texts: texts, style, room: room, .center)
+        return Mark(form: .label(label), tone: .soft, opacity: 1)
+            .turned(to: .ink, max(near, part))
     }
 
-    /// Returns the room of a text below a week.
+    /// Returns the room of a text below a week, or so far right of its middle.
     ///
     /// It is as wide as a week where the strip comes to rest. So the form of a text never changes
     /// on the way, and at rest no two texts can meet, whatever the font.
-    private func room(below week: Int, width: Double) -> Box {
-        let left = scale.middle(of: week) - width.half
+    private func room(below week: Int, width: Double, aside: Double = 0) -> Box {
+        let left = scale.middle(of: week) + aside - width.half
         return scale.room(on: Design.Label.first, Design.Label.plain, from: left, width: width)
     }
 
-    /// Returns how much of the text below a week is seen, because the edge of the screen would cut
-    /// it.
-    private func opacity(at week: Int) -> Double {
-        let middle = scale.middle(of: week)
-        return min(middle - scale.frame.left, scale.frame.right - middle)
-            .part(of: Design.Label.edgeFades)
+    /// Returns how much is seen of a text in the middle of its room, because the edge of the screen
+    /// would cut it.
+    ///
+    /// In a wide window its own edge decides, which half of its width tells.
+    private func opacity(of room: Box, half: Double) -> Double {
+        let way = min(room.middle - scale.frame.left, scale.frame.right - room.middle)
+        return way.part(of: Design.Label.edgeFades)
+            .mixed(with: (way - half).part(of: Design.WideLabel.edgeFades), scale.space.wide)
     }
 }

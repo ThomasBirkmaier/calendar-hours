@@ -145,12 +145,16 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 
 - A week is 0.22 of the height of the strip without its upper 14 wide, 48…64. A month has weeks of the same
   width, so nothing moves when it opens: hours replace the dates below its weeks, all others keep theirs.
+  With a calendar on the strip they keep its hours.
+- A date with its month, such as "28 Sep", stands 6 behind the line of the month. Just before the glass, and
+  in the glass of a week narrower than 52, it would touch something: there the day alone stands.
 - The glass has 4 beside the week, corners of 14 and ends 26 below the line of the columns, also for a month.
 - A year fills the window between 24 on both sides, 34 on the left with letters of the weekdays. Its weeks
   are at most 0.75 of a week wide, so opening it never zooms in. In a wider window it stands in the middle.
   The weeks of other years are not drawn, nor the step of the target line towards them.
-- A week of the year keeps its days from a width of 15 on, else it is one bar. Between two days there is
-  always at least one pixel of the display, the same everywhere.
+- A week of the year keeps its days from a width of 15 on, else it is one bar. Between 14.8 and 15 both are
+  seen, so nothing jumps while an edge of the window moves. Between two days there is always at least one
+  pixel of the display, the same everywhere.
 - In a year the glass, with corners of 9, makes room for itself. The weeks beside it move 4.5…3.6 away by a
   width of a week of 14…28, the `n`-th one (9 − `n`) / 8 of this, up to the eighth. Long lines part the
   months; their names are full where four weeks have 78.
@@ -278,8 +282,5 @@ Views for a Mac need these from the package before they can be built. This secti
 | Type | Values that it does not give yet |
 | --- | --- |
 | `NotePlace`, `Room.notices` | the cause on the leaf of the week in two lines; the notices in the toolbar, with the same rule for the week as "Today" |
-| `StripScale` | the zoom of a month apart from its width; room for the glass |
-| `StripPicture` | the picture of what the pointer reads; its label in shorter forms; dates beside an open month; months in a year; fade of a text by its edges |
-| `Runner`, `Room.frames` | corners 14 and 9, foot 26 in a month; frame on a leaf; index line in a year |
 | `OtherCalendars` | places and pages of the grid, pages of the line, the open one always shown, number of the others; all of them for the menu, also while something else has their place |
 | `HomePage`, `SpokenHome` | title and subtitle; which figures are buttons now; the days always; the page of the settings beside |

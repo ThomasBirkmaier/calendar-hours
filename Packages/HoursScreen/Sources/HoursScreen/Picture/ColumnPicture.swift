@@ -1,6 +1,7 @@
 /// Draws one week of the strip: days as a column of hours, as a grid of days, or between both.
 ///
-/// In a year of hours, all days of a week melt into one bar.
+/// In a year of hours, all days of a week melt into one bar, unless a wide window has room for
+/// them.
 struct ColumnPicture {
     let column: WeekColumn
     let number: Int
@@ -17,8 +18,8 @@ struct ColumnPicture {
     /// Returns the marks of the week, what lies behind first.
     func marks() -> [Mark] {
         // Only a year of hours has bars, and there nothing is left of the days.
-        let bars = scale.year * (1 - scale.share.part(of: Design.Column.barsGo))
-        let days = 1 - scale.year * (1 - scale.share)
+        let bars = scale.melting * (1 - scale.share.part(of: Design.Column.barsGo))
+        let days = 1 - scale.melting * (1 - scale.share)
         return (days > 0 ? dayMarks().map { $0.faded(to: days * seen) } : [])
             + (bars > 0 ? barMarks().map { $0.faded(to: bars * seen) } : [])
     }

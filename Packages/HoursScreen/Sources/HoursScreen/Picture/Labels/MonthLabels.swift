@@ -12,7 +12,8 @@ struct MonthLabels {
         typealias Label = Design.Label
         let strip = 1 - scale.year.part(of: Label.namesGo)
         let year = scale.year.part(of: Label.yearComes)
-        return strip > 0 ? onStrip(opacity: strip) : year > 0 ? inYear(opacity: year) : []
+        if strip > 0 { return onStrip(opacity: strip) }
+        return year > 0 ? YearLabels(scale, texts).labels(opacity: year) : []
     }
 
     /// Returns the names of all months of which a part is seen, each at its first week.
@@ -26,7 +27,8 @@ struct MonthLabels {
                 let names = [month.name, month.shortName]
                 return MonthLabel(
                     id: Months.number(of: month),
-                    name: mark(of: month, names, room, .leading).faded(to: opacity),
+                    name: scale.mark(of: month, names, room, .leading, isSmall: false)
+                        .faded(to: opacity),
                     figure: nil,
                 )
             }
@@ -38,15 +40,16 @@ struct MonthLabels {
         typealias Label = Design.Label
         let period = Period(.month, containing: month.first)
         let (last, next) = (period.advanced(by: -1), period.advanced(by: 1))
-        let start = line(of: period) + frameEnds(after: last)
-        let end = line(of: next) - frameBegins(before: next)
+        let start = scale.line(of: period) + frameEnds(after: last)
+        let end = scale.line(of: next) - frameBegins(before: next)
         let left = max(start + Label.besideLine, scale.frame.left + Label.left)
         let right = min(end - Label.besideLine, scale.frame.right - Label.right)
         guard right > left else { return nil }
         // Over the days on site, a name rises to where the hours of the weeks have stood, or their
-        // dates before the month.
+        // dates before the month. In a wide window these dates stand there again.
         let rise =
             scale.share.part(of: Label.namesRise) * scale.pose.oneMonth.part(of: Label.hoursCome)
+            * (1 - scale.space.wide)
         let foot = Label.second.mixed(with: Label.secondOfDays, rise)
         return scale.room(on: foot, Label.plain, from: left, width: right - left)
     }
@@ -70,84 +73,5 @@ struct MonthLabels {
     private func framed(_ month: Period) -> Double {
         let number = Double(Months.number(of: month.days.lowerBound.month))
         return max(1 - abs(scale.pose.month - number), 0) * scale.pose.framesMonth
-    }
-
-    /// Returns the twelve months below a whole year.
-    ///
-    /// Each one has a twelfth of the year, because the columns of a month with four weeks are too
-    /// narrow for some names. Where a twelfth is too narrow as well, all of them have one letter,
-    /// and in the narrowest windows smaller figures. The width of the year at rest decides, so
-    /// nothing changes on the way.
-    private func inYear(opacity: Double) -> [MonthLabel] {
-        typealias Label = Design.Label
-        let months = Period(.year, containing: scale.day).parts
-        let start = scale.place(of: scale.pose.firstWeek) - scale.width.half
-        let end = scale.place(of: scale.pose.lastWeek) + scale.width.half
-        let part = (end - start) / Double(months.count)
-        let width = part - Label.between
-        let widthAtRest =
-            part * scale.width(at: Pose.zooms.upperBound) / scale.width - Label.between
-        // Beside its days a year is narrower, but three letters that fit without them still do.
-        let twelfth = scale.yearOfHours / Double(months.count) - Label.between
-        // The figures of the work go before those of days or of a calendar come.
-        let turning = scale.share.turning * scale.pose.calendar.turning
-        return months.enumerated()
-            .map { index, period in
-                let month = period.days.lowerBound.month
-                let left = start + Double(index) * part + Label.between.half
-                let letter = String(month.name.prefix(1))
-                let names = twelfth < Label.shortMonth ? [letter] : [month.shortName]
-                let name = scale.room(
-                    on: Label.secondInYear,
-                    Label.plain,
-                    from: left,
-                    width: width,
-                )
-                // A small figure needs the whole twelfth, and its digits still leave a space.
-                let place = left - Label.between.half
-                let isSmall = widthAtRest < Label.figure
-                let style = isSmall ? Label.small : Label.plain
-                let figure = scale.room(on: Label.first, style, from: place, width: part)
-                return MonthLabel(
-                    id: Months.number(of: month),
-                    name: mark(of: month, names, name, .center).faded(to: opacity),
-                    figure: self.figure(of: period)
-                        .map { text in
-                            mark(of: month, [text], figure, .center, isSmall: isSmall)
-                        }
-                        .map { $0.faded(to: opacity * turning) },
-                )
-            }
-    }
-
-    /// Returns the hours of a month, or its attendance rate once the days on site are open.
-    private func figure(of month: Period) -> String? {
-        guard !scale.pose.showsDays else { return texts.rate(of: month) }
-        let year = Period(.year, containing: scale.day)
-        return texts.hours(of: scale.pose.shownCalendar, in: month, of: year)
-    }
-
-    /// Returns where the line of a month stands.
-    private func line(of month: Period) -> Double {
-        scale.middle(of: Weeks.first(in: month)) - scale.width.half
-    }
-
-    /// Returns a text of a month, which stands out when the person reads this month.
-    private func mark(
-        of month: Month,
-        _ texts: [String],
-        _ room: Box,
-        _ side: Label.Side,
-        isSmall: Bool = false,
-    ) -> Mark {
-        typealias Label = Design.Label
-        let isRead = month == scale.day.month
-        let (plain, read) = isSmall ? (Label.small, Label.smallRead) : (Label.plain, Label.read)
-        let style = isRead ? read : plain
-        return Mark(
-            form: .label(HoursScreen.Label(texts: texts, style, room: room, side)),
-            tone: isRead ? .ink : .soft,
-            opacity: 1,
-        )
     }
 }
