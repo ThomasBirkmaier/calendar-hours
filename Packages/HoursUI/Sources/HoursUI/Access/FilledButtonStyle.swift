@@ -15,6 +15,7 @@ struct FilledButtonStyle: ButtonStyle {
             .font(.system(size: HomeDesign.Size.name * scale, weight: .semibold))
             .foregroundStyle(palette.color(of: .siteText))
             .padding(.horizontal, Design.side)
+            .padding(.vertical, Design.air)
             .frame(minHeight: Design.height)
             .background(palette.color(of: .site), in: .capsule)
             .opacity(configuration.isPressed ? Design.pressed : 1)
