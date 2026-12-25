@@ -25,12 +25,16 @@ extension Facts {
     /// without an event at last. As long as nobody knows the events, they stand in the order of the
     /// alphabet.
     func titleNames(in list: TitleList, by settings: SettingsDocument) -> [String] {
-        guard let titles = titles(for: list, by: settings).content else {
+        guard let snapshot = snapshot.content, let rules = rules(by: settings).content else {
             return settings.titles(in: list).map(\.name).sorted()
         }
-        return titles.filter(\.option.isSelected)
-            .map { (start: $0.firstStart ?? .distantFuture, name: $0.option.title.name) }
-            .sorted { $0 < $1 }
+        return
+            rules.selectedTitles(
+                for: list,
+                by: snapshot.events,
+                clock: snapshot.clock,
+                today: moment.today,
+            )
             .map(\.name)
     }
 }
