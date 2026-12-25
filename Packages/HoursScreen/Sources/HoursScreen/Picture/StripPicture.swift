@@ -8,7 +8,10 @@ public struct StripPicture: Sendable {
     /// The hours of the calendars without a role.
     let calendars: CalendarWeeks
     let today: Day
+    /// What it writes from what is known now.
     let texts: StripTexts
+    /// The same from what was known when it came out of another picture, or nil.
+    private var lastTexts: StripTexts?
     /// The weeks that were otherwise before this picture, as they were.
     private(set) var past: [Int: ChangingWeeks<WeekColumn>.Past] = [:]
     /// The same for the hours of the calendars.
@@ -66,7 +69,17 @@ public struct StripPicture: Sendable {
         var picture = self
         picture.past = other.columns(on: scale).past(before: columns)
         picture.pastHours = other.hours(on: scale).past(before: calendars.weeks)
+        picture.lastTexts = other.texts(in: scale.pose)
         return picture
+    }
+
+    /// Returns what the strip writes in a pose.
+    ///
+    /// On the way to a week that a changed setting changes, a picture that waits to set out still
+    /// writes what was on show, as the page does.
+    func texts(in pose: Pose) -> StripTexts {
+        let waits = pose.tellsOfLastFacts && pose.renewal == 0
+        return waits ? lastTexts ?? texts : texts
     }
 
     /// Returns the weeks as they are at the moment of a scale.
@@ -120,7 +133,7 @@ public struct StripPicture: Sendable {
             growth: scale.pose.grasp.clamped(to: 0...1),
             marks: marks + cursor.gaps.filter(\.isSeen),
             labels: labels(on: scale, isOnGlass: true),
-            months: MonthLabels(scale: scale, texts: texts).labels(),
+            months: MonthLabels(scale: scale, texts: texts(in: scale.pose)).labels(),
             cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )
     }

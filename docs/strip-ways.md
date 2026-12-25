@@ -51,7 +51,8 @@ It never replaces the columns at once.
 3. While `screen.tellsOfLastFacts(at: now)` is true, `HomePage` is made of the `Facts` that were on show when
    the strip set out: of their reading and their settings, with the `Moment` of now. As soon as it is false,
    the app takes over the newest ones, so all figures turn in one frame. `ShownSettings` are always the
-   newest ones, because a control has its new value at once.
+   newest ones, because a control has its new value at once. The strip needs nothing for this: its picture still
+   writes the figures of the last one below the months, and they turn in the same frame.
 
 A second change on the way does not replace what is on show: nobody has seen the first one yet, and both
 are seen when the strip arrives. So the app takes over the newest facts, if it may, also just before each

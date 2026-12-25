@@ -76,8 +76,9 @@ extension StripPicture {
         // The room of a text can reach into the weeks beside its own.
         let near = scale.weeks(in: shape.box.grown(by: scale.width, atEnds: 0))
         let weeks = isOnGlass ? near : scale.visible
-        let grid = GridLabels(scale: scale, shape: shape, texts: texts, today: today)
-        let below = WeekLabels(scale: scale, texts: texts, present: present)
+        let said = texts(in: scale.pose)
+        let grid = GridLabels(scale: scale, shape: shape, texts: said, today: today)
+        let below = WeekLabels(scale: scale, texts: said, present: present)
         return
             (grid.dates(in: pictures(of: weeks, on: scale, isOnGlass: false))
             + below.marks(of: weeks))

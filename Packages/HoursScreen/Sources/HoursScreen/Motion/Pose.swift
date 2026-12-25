@@ -73,6 +73,10 @@ public struct Pose: Hashable, Sendable {
     /// The same for the change before, which may still be on its way when the next one waits.
     var lastRenewal = 1.0
 
+    /// Whether all figures still tell of what was known before a changed setting has led the strip
+    /// away.
+    var tellsOfLastFacts = false
+
     /// All weeks that touch the year.
     var weeksOfYear: Stretch { Stretch(first: firstWeek, last: lastWeek) }
 

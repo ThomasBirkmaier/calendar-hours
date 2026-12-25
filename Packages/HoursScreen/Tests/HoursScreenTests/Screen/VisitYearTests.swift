@@ -29,7 +29,9 @@ struct VisitYearTests {
         let before = journeys.screen
         journeys.change(Journeys.target(20, from: Month(3, of: goal)))
         let screen = journeys.screen
-        #expect(screen.pose(at: start) == before.pose(at: start))
+        #expect(
+            screen.pose(at: start).withoutFigures == before.pose(at: start).withoutFigures
+        )
         #expect(screen.day(at: start) == before.day(at: start))
         let there = Weeks.thursday(of: Weeks.number(of: Day(5, 3, goal)))
         let days = journeys.days(from: start, for: 4)

@@ -15,10 +15,10 @@ struct VisitEndTests {
         journeys.change()
         journeys.screen.fit(journeys.picture(longest: 60), at: start + 0.1)
         let moment = start + after
-        let seen = journeys.screen.pose(at: moment)
+        let seen = journeys.screen.pose(at: moment).withoutFigures
         journeys.change(.goal(nil), at: moment)
         let screen = journeys.screen
-        #expect(screen.pose(at: moment) == seen)
+        #expect(screen.pose(at: moment).withoutFigures == seen)
         #expect(!screen.tellsOfLastFacts(at: moment) && screen.day(at: moment) == screen.today)
         #expect(journeys.days(from: moment, for: 3) == [screen.today])
         #expect(screen.pose(at: moment + 0.4).hours > 58)

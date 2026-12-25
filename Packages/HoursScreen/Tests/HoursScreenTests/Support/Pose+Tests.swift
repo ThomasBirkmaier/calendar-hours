@@ -3,6 +3,13 @@ import HoursCore
 @testable import HoursScreen
 
 extension Pose {
+    /// The same without what says of what the figures tell, which can change at once.
+    var withoutFigures: Self {
+        var pose = self
+        pose.tellsOfLastFacts = false
+        return pose
+    }
+
     /// Creates the pose at rest at a place while the longest week has some hours.
     init(at place: Place, hours: Double) {
         self.init(at: place)

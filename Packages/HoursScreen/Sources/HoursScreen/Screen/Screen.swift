@@ -84,6 +84,7 @@ public struct Screen: Hashable, Sendable {
         var pose = motion.pose(at: moment)
         let speed = abs(motion.speed(of: .week, at: moment)) + pose.pace
         pose.week = dial(at: moment, speed: speed).seen(from: pose.week)
+        pose.tellsOfLastFacts = tellsOfLastFacts(at: moment)
         return pose
     }
 
