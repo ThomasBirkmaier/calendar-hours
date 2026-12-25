@@ -14,7 +14,8 @@ struct DayBlocks: Shape {
 
     private static func add(_ box: CGRect, corner: Double, to path: inout Path) {
         let radius = min(corner, Double(box.width).half)
-        path.addRoundedRect(in: box, cornerSize: CGSize(width: radius, height: radius))
+        let size = CGSize(width: radius, height: radius)
+        path.addRoundedRect(in: box, cornerSize: size, style: .circular)
     }
 
     func path(in rect: CGRect) -> Path {

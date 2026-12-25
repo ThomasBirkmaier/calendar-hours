@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 import Testing
 
 @testable import HoursUI
@@ -36,5 +37,25 @@ struct WidgetMeasuresTests {
         let line = measures.line(at: 133.2, height: 16, from: 16, to: 154)
         #expect(line == CGRect(x: 16, y: 125, width: 138, height: 16))
         #expect(measures.line(at: 133, height: 16, from: 20, to: 10).width == 0)
+    }
+
+    @Test(arguments: [1.0, 2, 3, 1.909677, 2.729032])
+    func `bars of every look lie on the same whole pixels`(density: Double) {
+        let grid = PixelGrid(density: density)
+        let size = CGSize(width: 364, height: 155)
+        let measures = WidgetMeasures(size: size, grid: grid)
+        let looks = [LaneLook.hours, .rate]
+            .map { look in
+                let box = measures.line(at: 97.3, height: look.height, from: 16, to: 242)
+                let bar = Bar(part: 0.4, thickness: look.thickness, grid: grid)
+                // A shape knows only its own box, which begins at zero.
+                let path = bar.path(in: CGRect(origin: .zero, size: box.size))
+                return path.boundingRect.offsetBy(dx: box.minX, dy: box.minY)
+            }
+        #expect(abs(looks[0].minY - looks[1].minY) < 0.0001)
+        #expect(abs(looks[0].maxY - looks[1].maxY) < 0.0001)
+        for edge in [looks[0].minX, looks[0].maxX, looks[0].minY, looks[0].maxY] {
+            #expect(abs(edge * density - (edge * density).rounded()) < 0.0001)
+        }
     }
 }

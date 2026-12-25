@@ -36,12 +36,15 @@ struct WidgetMeasures {
     }
 
     /// Returns the box of a line with a height around its middle.
+    ///
+    /// Its edges and its middle lie between two pixels, so that a shape can round within the box.
     func line(at middle: Double, height: Double, from left: Double, to right: Double) -> CGRect {
-        CGRect(
-            x: left,
-            y: grid.edge(near: middle) - height.half,
-            width: max(right - left, 0),
-            height: height,
+        let half = grid.edge(near: height.half)
+        return CGRect(
+            x: grid.edge(near: left),
+            y: grid.edge(near: middle) - half,
+            width: max(grid.edge(near: right) - grid.edge(near: left), 0),
+            height: half + half,
         )
     }
 }
