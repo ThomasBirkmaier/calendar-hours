@@ -49,7 +49,7 @@ struct ChangingSentence: View {
                     // Only its look takes the time of the look, not the way that it moves.
                     .geometryGroup()
                     .frame(width: place.box.width, height: place.box.height)
-                    .offset(x: place.box.minX, y: place.box.minY)
+                    .offset(place.offset)
                     .animation(reducesMotion ? nil : .gliding(Change.frame), value: place.isQuiet)
                     // For who wants less motion, a new frame takes the place of the last one.
                     .id(reducesMotion && place.isQuiet)

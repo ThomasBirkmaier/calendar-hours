@@ -1,5 +1,3 @@
-import SwiftUI
-
 /// The numbers of the settings that only their views need: lengths in points, times in seconds.
 enum SettingsDesign {
     /// The text as a whole.
