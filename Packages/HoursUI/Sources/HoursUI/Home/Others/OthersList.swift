@@ -16,7 +16,7 @@ struct OthersList: View {
     /// Does what a tap asks for.
     let take: (Step) -> Void
 
-    private var isListed: Bool { stage == .list }
+    private var isListed: Bool { stage.isList }
 
     var body: some View {
         Board {

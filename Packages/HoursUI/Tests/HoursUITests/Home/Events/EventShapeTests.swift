@@ -49,6 +49,10 @@ struct EventShapeTests {
         let times = widths.width(of: long.times, size: 15, weight: .regular)
         let right = events.grid.space.left + events.grid.space.width
         #expect(abs(events.grid.titles + shape.title + 14 + times - right) < 0.001)
+        // Large text needs more room, but not more air.
+        let large = EventShape(of: short, in: events.grid, text: 1.2, widths)
+        let wider = widths.width(of: short.times, size: 18, weight: .regular)
+        #expect(abs(events.grid.titles + large.title + 14 + wider - right) < 0.001)
     }
 
     @Test

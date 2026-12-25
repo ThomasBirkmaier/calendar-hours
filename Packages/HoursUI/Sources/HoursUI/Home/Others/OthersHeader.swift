@@ -5,13 +5,6 @@ import SwiftUI
 ///
 /// It begins their line. Above the list of all of them it is the header that closes it.
 struct OthersHeader: View {
-    /// From the end of the text to the middle of the chevron, and how far this stands above the
-    /// foot.
-    private static let chevron = 14.0
-    private static let rise = 5.0
-    /// Half of the width of the chevron.
-    private static let half = 4.6
-
     /// The name of the period.
     let name: String
     /// What closes the list, or nil while it is not open.
@@ -35,11 +28,14 @@ struct OthersHeader: View {
             .buttonStyle(PressStyle())
             .fills(measures.headOfList)
         }
-        HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Self.half) {
+        HStack(
+            alignment: .firstTextBaseline,
+            spacing: OtherCalendarText.chevron - Chevron.Size.half,
+        ) {
             Text(verbatim: name)
                 .lettering(HomeDesign.Size.small, .regular, .soft)
                 .fixedSize()
-            Chevron(isOpen: true, rise: Self.rise * measures.text)
+            Chevron(isOpen: true, rise: OtherCalendarText.rise * measures.text)
                 .modifier(ListedBy(time: .sign, stage: stage, belongsToList: true))
         }
         .opacity(isLeaving ? 0 : 1)

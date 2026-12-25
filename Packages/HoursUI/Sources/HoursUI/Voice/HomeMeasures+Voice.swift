@@ -46,6 +46,8 @@ extension HomeMeasures {
 
     /// Returns where VoiceOver stops above the strip and on it, in the order in which it goes.
     ///
+    /// The buttons at the foot and the notices between them speak for themselves.
+    ///
     /// What only belongs to a figure has the box of this figure. No two boxes that can be tapped
     /// cover each other, so a finger that explores the screen finds all of them. Only the events of
     /// a day lie above other days, as they do for the eye.
@@ -60,9 +62,13 @@ extension HomeMeasures {
         _ days: [DayPlace],
         _ openDay: OpenDay?,
     ) -> [VoiceStop] {
-        let buttons = [figures.today?.button.tap, figures.rules.tap, figures.settings.tap]
+        let atFoot =
+            figures.notices.map(\.words) + [figures.today?.button].compactMap(\.self)
+            + [figures.rules, figures.settings]
         let elements = SpokenHome(.figures(figures)).elements
-            .filter { $0.tap == nil || !buttons.contains($0.tap) }
+            .filter { element in
+                !atFoot.contains { $0.tap == element.tap && $0.spoken == element.spoken }
+            }
         let boxes = boxes(of: figures, days, for: elements.compactMap(\.tap))
         var (last, numbers) = (Tap?.none, [Tap?: Int]())
         let open = elements.firstIndex { $0.tap?.isOfCalendar == true && $0.disclosure == .open }

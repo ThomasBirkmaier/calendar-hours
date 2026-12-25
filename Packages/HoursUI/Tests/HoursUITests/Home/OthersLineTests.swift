@@ -109,6 +109,31 @@ struct OthersLineTests {
     }
 
     @Test
+    func `the name of an open calendar keeps its room in a week with many hours`() async throws {
+        let source = OfficeSource(clubs: 3)
+        let next = TestClock(.wednesday, hour: 12).now + 7 * 86_400
+        // One hour in this week, and half an hour more than twelve in the next one.
+        for match in 1...12 { source.createMatch("Match", at: next + Double(match) * 3_600) }
+        source.createMatch("Match", at: next + 12.5 * 3_600)
+        let test = try TestSession(source: source) { OfficeSource.choose(in: &$0) }
+        await test.follow { !$0.picture.isEmpty }
+        let calendars = try #require(try test.figures().others).all
+        test.finish(try #require(calendars.first { $0.name.count > 20 }).step)
+        let few = try #require(try test.figures().others)
+        test.finish(.move(1))
+        let many = try #require(try test.figures().others)
+        #expect([few, many].map { $0.all.first(where: \.isOpen)?.hours.text } == ["1", "12.5"])
+        // Where the name has room as a whole there is no limit for it.
+        let rooms = [few, many]
+            .map { others in
+                stride(from: 200.0, to: 400, by: 1)
+                    .map { OthersLineup(of: others, in: $0, text: 1, TextWidths())?.room }
+            }
+        #expect(rooms[0] == rooms[1])
+        #expect(rooms[0].first != .some(nil) && rooms[0].last == .some(nil))
+    }
+
+    @Test
     func `a sign behind the hours of the open calendar closes its events`() async throws {
         let test = try await TestSession.club(playing: [1], in: .week)
         let drawing = try Self.drawing(test, width: 440)

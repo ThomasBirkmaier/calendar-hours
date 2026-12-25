@@ -6,8 +6,9 @@ import SwiftUI
 struct NoAccessView: View {
     /// What the page says.
     let page: NoAccessPage
-    /// Whether the text is too large for anything but a list.
-    let isList: Bool
+    /// The box for the notices at the foot, or nil when the text is too large for anything but a
+    /// list.
+    let foot: CGRect?
     /// Does what a tap asks for.
     let take: (Tap) -> Void
     @State
@@ -31,13 +32,8 @@ struct NoAccessView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(.bottom, width * AccessDesign.free)
-        .overlay(alignment: .bottom) {
-            if !isList {
-                // Where the buttons are on the other pages, which leave the same middle.
-                NoticesView(notices: page.notices, take: take)
-                    .frame(height: GlassDesign.button)
-                    .padding(.bottom, GlassDesign.foot)
-            }
+        .overlay {
+            if let foot { Board { NoticesView(notices: page.notices, take: take).fills(foot) } }
         }
     }
 
@@ -53,7 +49,7 @@ struct NoAccessView: View {
                     .padding(.horizontal, AccessDesign.left)
                     .padding(.top, AccessDesign.Button.head)
             }
-            if isList, !page.notices.isEmpty {
+            if foot == nil, !page.notices.isEmpty {
                 NoticeLines(notices: page.notices, take: take)
                     .padding(.horizontal, AccessDesign.left)
             }

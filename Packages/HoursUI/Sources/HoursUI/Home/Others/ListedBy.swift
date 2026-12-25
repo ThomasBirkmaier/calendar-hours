@@ -9,7 +9,7 @@ struct ListedBy: ViewModifier {
     /// Whether it is seen in the list, and not in the line.
     let belongsToList: Bool
 
-    private var isListed: Bool { stage == .list }
+    private var isListed: Bool { stage.isList }
 
     func body(content: Content) -> some View {
         content

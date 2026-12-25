@@ -5,8 +5,9 @@ import SwiftUI
 struct HairFrame: ViewModifier {
     /// Between a line of text and the hairline above and below it, where nothing else is higher.
     static let head = 3.0
-    private static let side = 9.0
-    private static let corner = 8.0
+    /// Between the words and the hairline at both ends.
+    static let side = 9.0
+    static let corner = 8.0
 
     /// Whether a finger is on the words.
     let isPressed: Bool

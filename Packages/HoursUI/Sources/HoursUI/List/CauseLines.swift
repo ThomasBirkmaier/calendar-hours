@@ -12,7 +12,8 @@ struct CauseLines: View {
         VStack(alignment: .leading, spacing: ListDesign.air) {
             Text(verbatim: cause.title).listText(.subheadline, .regular, .soft)
             if let tap = cause.button.tap {
-                Button(cause.button.text) { take(tap) }.buttonStyle(ListWordStyle())
+                Button(cause.button.text) { take(tap) }
+                    .buttonStyle(ListWordStyle(style: .subheadline))
             }
         }
         .padding(.vertical, ListDesign.air)

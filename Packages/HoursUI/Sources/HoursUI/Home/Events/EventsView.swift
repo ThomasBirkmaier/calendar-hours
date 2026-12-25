@@ -20,6 +20,8 @@ struct EventsView: View {
             Text(verbatim: name)
                 .modifier(WrappedLettering(tone: .soft, line: grid.line))
                 .modifier(EventFall(strength: measures.strengthOfEvent(0)))
+                // The calendar has just been spoken with its whole name.
+                .accessibilityHidden(true)
                 .stands(
                     TextPlace(
                         foot: grid.space.top + grid.foot(text: measures.text),

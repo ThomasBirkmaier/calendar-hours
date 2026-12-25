@@ -42,8 +42,28 @@ struct VoiceStopTests {
         #expect(before.map(\.spoken) + days + behind.map(\.spoken) == Array(all))
         #expect(behind.first?.tap?.isOfOthers == true)
         #expect(before.last?.tap == .step(calendar.step))
-        #expect(VoiceOrder.events < 0 && VoiceOrder.events > VoiceOrder.behindEvents)
-        #expect(VoiceOrder.behindEvents > VoiceOrder.strip)
+        let order = stops.map { VoiceOrder.priority(of: $0, in: stops) }
+        #expect(zip(order, order.dropFirst()).allSatisfy { $0 > $1 })
+        #expect(order.allSatisfy { VoiceOrder.strip < $0 && $0 < VoiceOrder.sentences })
+        #expect(order[before.count - 1] > VoiceOrder.events)
+        #expect(VoiceOrder.events > order[before.count])
+    }
+
+    @Test(arguments: [nil, Step.tap(.hours(.month))])
+    func `the notices speak for themselves`(step: Step?) async throws {
+        let later = try SettingsDocument.later()
+        let test = try TestSession { settings in
+            let holiday = EventTitle("Public holiday")
+            settings = settings.merged(with: later)
+            settings.select(holiday, in: .holidays, isSelected: false, at: .now)
+        }
+        await test.follow()
+        if let step { test.finish(step) }
+        let notices = try test.figures().notices.map(\.words.spoken)
+        #expect(notices.count == 2)
+        let spoken = SpokenHome(.figures(try test.figures())).elements.map(\.spoken)
+        #expect(Set(notices).isSubset(of: spoken))
+        #expect(Set(notices).isDisjoint(with: test.stops().map(\.element.spoken)))
     }
 
     @Test(arguments: [

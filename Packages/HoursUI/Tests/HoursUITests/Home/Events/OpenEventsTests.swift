@@ -32,12 +32,31 @@ struct OpenEventsTests {
     }
 
     @Test
+    func `each week lets the list go to its first day, also when that stays the same`()
+        async throws
+    {
+        // The last six matches of January fill the space, so it begins with the first of these.
+        let test = try await TestSession.club(playing: [1, 2, 5, 6, 12, 13, 14], in: .month)
+        test.finish(.visit(week: Weeks.number(of: .january(18))))
+        let (third, first) = (try test.events(), try test.plan().first)
+        test.finish(.visit(week: Weeks.number(of: .january(25))))
+        #expect(try test.plan().first == first && first == .january(15))
+        #expect(third.week == Period(.week, containing: .january(18)))
+        #expect(try test.events().week == Period(.week, containing: .january(25)))
+    }
+
+    @Test
     func `a list scrolls only among the events of one calendar in one period`() {
         let (january, year) = (
             Period(.month, containing: .wednesday), Period(.year, containing: .wednesday),
         )
         let goal = { (calendar: String, period: Period, day: Int) in
-            EventsGoal(calendar: CalendarID(calendar), period: period, day: .january(day))
+            EventsGoal(
+                calendar: CalendarID(calendar),
+                period: period,
+                week: Period(.week, containing: .january(day)),
+                day: .january(day),
+            )
         }
         let last = goal("Choir", january, 4)
         #expect(last.isBeside(goal("Choir", january, 11)))

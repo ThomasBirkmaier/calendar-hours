@@ -25,9 +25,17 @@ struct NoticesViewTests {
         return (0..<height).filter { drawing.contents(of: $0).contains { $0 < 150 } }
     }
 
+    /// Returns the upper edges of the first two notices that are drawn.
+    private static func tops(_ notices: [Notice]) throws -> [Int] {
+        let rows = rows(notices)
+        let first = try #require(rows.first)
+        // Both begin with a capital, and no letter of the first one goes so far below the other.
+        return [first, try #require(rows.first { $0 > first + 13 })]
+    }
+
     /// Draws the page without access as it is once it has come.
-    private static func drawing(_ page: NoAccessPage, isList: Bool) -> Drawing {
-        let view = NoAccessView(page: page, isList: isList) { tap in
+    private static func drawing(_ page: NoAccessPage, foot: CGRect?) -> Drawing {
+        let view = NoAccessView(page: page, foot: foot) { tap in
             Issue.record("Nobody has asked for \(tap).")
         }
         return Drawing(of: view.content, on: .white, width: 440, height: 860)
@@ -44,10 +52,11 @@ struct NoticesViewTests {
     @Test
     func `the lines stand around the middle, and closer together when there are three`() throws {
         let one = try #require(Self.rows([.notStored]).first)
-        let two = try #require(Self.rows([.notStored, .updateNeeded]).first)
-        let three = try #require(Self.rows([.notStored, .updateNeeded, .holidaysOpen]).first)
-        #expect(abs(one - two - 8) <= 1)
-        #expect(abs(one - three - 19) <= 1, "The line around the question needs 6 more")
+        let two = try Self.tops([.notStored, .updateNeeded])
+        let three = try Self.tops([.notStored, .updateNeeded, .holidaysOpen])
+        #expect(two[1] - two[0] == 17 && three[1] - three[0] == 16)
+        #expect(abs(one - two[0] - 8) <= 1)
+        #expect(abs(one - three[0] - 19) <= 1, "The line around the question needs 6 more")
         #expect(Self.rows([]).isEmpty)
     }
 
@@ -95,11 +104,11 @@ struct NoticesViewTests {
         let page = try #require(TestSession(access: .denied) { $0 = later }.session.missingAccess)
         let quiet = try #require(TestSession(access: .denied).session.missingAccess)
         #expect(page.notices == [.updateNeeded] && quiet.notices.isEmpty)
-        let place = CGRect(x: 0, y: 860 - 9 - 48, width: 440, height: 48)
-        #expect(Self.drawing(page, isList: false).isPainted(in: place))
-        #expect(!Self.drawing(quiet, isList: false).isPainted(in: place))
-        let list = Self.drawing(page, isList: true)
+        let place = CGRect(x: 60, y: 860 - 9 - 48, width: 320, height: 48)
+        #expect(Self.drawing(page, foot: place).isPainted(in: place))
+        #expect(!Self.drawing(quiet, foot: place).isPainted(in: place))
+        let list = Self.drawing(page, foot: nil)
         #expect(!list.isPainted(in: place))
-        #expect(list.foot > Self.drawing(quiet, isList: true).foot)
+        #expect(list.foot > Self.drawing(quiet, foot: nil).foot)
     }
 }

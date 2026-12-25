@@ -64,6 +64,10 @@ struct HomeMemoryTests {
         #expect(memory.stage(at: place(.others(.week), open)) == .eventsAfterList)
         memory.keep(place(.others(.week), open))
         #expect(memory.stage(at: place(.others(.week), open)) == .eventsAfterList)
+        // Back in the list, the line still goes with the events.
+        #expect(memory.stage(at: list) == .listAfterEvents)
+        memory.keep(list)
+        #expect(memory.stage(at: list) == .listAfterEvents)
         memory.keep(place())
         #expect(memory.stage(at: place(open)) == .line)
     }

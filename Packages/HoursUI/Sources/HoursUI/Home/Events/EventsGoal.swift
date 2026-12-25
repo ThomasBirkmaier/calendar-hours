@@ -6,6 +6,8 @@ struct EventsGoal: Equatable {
     let calendar: CalendarID
     /// The period of its events.
     let period: Period
+    /// The week that is read, which the list follows although the same day may be the first one.
+    let week: Period
     /// The day at the top, or nil without events.
     let day: Day?
 
