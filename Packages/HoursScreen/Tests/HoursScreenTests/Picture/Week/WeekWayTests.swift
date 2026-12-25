@@ -113,6 +113,36 @@ struct WeekWayTests {
         #expect(jump == nil)
     }
 
+    /// Two parts of the day that touch are drawn as one form with an empty one inside.
+    @Test
+    func `the days at home stay empty inside while the settings go from the opened week`() throws {
+        var scenario = Scenario()
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        scenario.add("Review", on: monday, at(12, 1)..<at(16))
+        let (picture, open) = (scenario.weekPicture(), Pose.resting().with(.opening, 1))
+        let drawing = { (part: Double) in
+            picture.drawing(
+                open.with(.settings, part),
+                in: .usual,
+                nil,
+                width: Ruler.width(of:_:),
+            )
+        }
+        #expect(Seen.jump(from: 0, to: 1, drawing) == nil)
+        for step in 0..<14 {
+            let marks = drawing(Double(step) / 100)
+            let block = try #require(marks.blocks.first)
+            // Beside the name of the event, where no line of an hour stands.
+            let inside = Box(left: block.left + 6, top: block.level - 2, width: 8, height: 4)
+            var sheet = Sheet(inside, square: 1)
+            let ground = sheet
+            for mark in marks.marks where mark.label == nil {
+                mark.shape.map { sheet.lay($0, less: nil, mark.tone.grey, mark.opacity) }
+            }
+            #expect(sheet.distance(to: ground) < 0.001)
+        }
+    }
+
     @Test(arguments: 0..<24)
     func `on the way no two blocks share a place, and none leaves the space of the week`(
         seed: Int
