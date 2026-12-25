@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import SwiftUI
 import Testing
@@ -9,14 +10,14 @@ import Testing
 struct ChoiceRowTests {
     private static let long = "Office of the regional planning commission and its guests"
 
-    /// Draws a row without a dot in front of its name.
-    private func drawing(
+    /// Returns a row without a dot in front of its name.
+    private func row(
         _ name: String,
         mark: String? = nil,
         week: [Double] = [],
         width: Int = 362,
-    ) -> Drawing {
-        let row = ChoiceRow(
+    ) -> some View {
+        ChoiceRow(
             name: name,
             mark: mark,
             week: week,
@@ -27,12 +28,24 @@ struct ChoiceRowTests {
             // Nothing stands in front of the name.
             EmptyView()
         }
-        return Drawing(
-            of: row.frame(width: Double(width)).fixedSize(horizontal: false, vertical: true),
-            on: .white,
-            width: width,
-            height: 200,
-        )
+        .frame(width: Double(width))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Draws such a row.
+    private func drawing(
+        _ name: String,
+        mark: String? = nil,
+        week: [Double] = [],
+        width: Int = 362,
+    ) -> Drawing {
+        let row = row(name, mark: mark, week: week, width: width)
+        return Drawing(of: row, on: .white, width: width, height: 200)
+    }
+
+    /// Returns how high such a row is.
+    private func height(width: Int, mark: String? = nil) -> Double {
+        NSHostingView(rootView: row("Train", mark: mark, width: width)).fittingSize.height
     }
 
     @Test
@@ -53,6 +66,18 @@ struct ChoiceRowTests {
         let names = mark == nil ? feet : feet.dropLast()
         for (index, foot) in names.enumerated() { #expect(abs(foot - first - 20 * index) <= 1) }
         #expect(mark == nil || feet.last == (names.last ?? 0) + 16)
+    }
+
+    // Its letters are larger than those of a mark and clear of the ones that go below a line.
+    @Test
+    func `what speaks for a choice stands lower below a name than a mark`() {
+        #expect(drawing("Train", width: 110).feet(from: 0, to: 60) == [20, 40])
+        #expect(
+            drawing("Train", mark: "iCloud", width: 110).feet(from: 0, to: 60) == [20, 36, 56]
+        )
+        // The row grows by all that does not fit into it.
+        #expect(height(width: 110) == height(width: 362) + 4)
+        #expect(height(width: 110, mark: "iCloud") == height(width: 362, mark: "iCloud") + 20)
     }
 
     @Test(arguments: [280, 362])

@@ -8,6 +8,11 @@ import SwiftUI
 struct ChoiceNameLayout: Layout {
     private typealias Design = ChoiceDesign.Name
 
+    /// How far the foot of a text lies below that of the text above it, for text of the usual size.
+    struct Below: LayoutValueKey {
+        static let defaultValue = ChoiceDesign.Name.note
+    }
+
     /// The height of a row whose name has one line, in points.
     let row: Double
     /// How much larger than by default the device shows text.
@@ -20,8 +25,9 @@ struct ChoiceNameLayout: Layout {
     ) -> CGSize {
         let sizes = subviews.map { $0.dimensions(in: space(proposal.width)) }
         let further = sizes.map(self.further).reduce(0, +)
-        let notes = Double(max(sizes.dropFirst().count - 1, 0)) * Design.note * scale
-        return CGSize(width: sizes.map(\.width).max() ?? 0, height: row + further + notes)
+        let notes = subviews.dropFirst().reduce(0) { $0 + $1[Below.self] }
+        let lower = max(notes - Design.note, 0) * scale
+        return CGSize(width: sizes.map(\.width).max() ?? 0, height: row + further + lower)
     }
 
     func placeSubviews(
@@ -32,13 +38,14 @@ struct ChoiceNameLayout: Layout {
     ) {
         let lower = subviews.count > 1 ? Design.above : Design.alone
         var foot = bounds.minY + row.half + lower * scale
-        for text in subviews {
+        for (index, text) in subviews.enumerated() {
             let size = text.dimensions(in: space(bounds.width))
+            if index > 0 { foot += text[Below.self] * scale }
             text.place(
                 at: CGPoint(x: bounds.minX, y: foot - size[.firstTextBaseline]),
                 proposal: space(bounds.width),
             )
-            foot += further(size) + Design.note * scale
+            foot += further(size)
         }
     }
 
