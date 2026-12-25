@@ -44,8 +44,8 @@ wider at each side. It opens the settings with the question for this calendar. `
   VoiceOver speaks the whole title, and the settings mark each calendar.
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
 - It is not there with the week open and in the settings, where the word of the calendar says it. It goes in
-  0…0.16 of `opening`. While days on site are open it stays, because nothing else says why their grid is
-  empty.
+  0…0.16 of `opening`. While days on site are open it stays, because nothing else says why the rate
+  is gone.
 - The box of the hours covers the whole width, but ends 14 below the line of the week. The rows of month
   and year are one box each. The word lies above all of them.
 

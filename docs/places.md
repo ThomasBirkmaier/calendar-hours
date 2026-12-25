@@ -23,7 +23,6 @@ picture to it, see [Architecture](architecture.md).
   is open, the hours of the same month or year are, and in a week nothing. So the strip frames the same
   period, and the hours take the room with the movement that every other change has. The question for
   the goal closes as well.
-
 - A calendar whose events are open closes when it gets a role or goes from the device, also below the
   settings. The list from which it came is open then, as long as there is any other calendar. While nothing
   is known of the calendars, nothing of them closes.

@@ -218,7 +218,7 @@ of their own. What only a view knows moves by these springs:
 | What | Spring |
 | --- | --- |
 | bars, rails, notches and marks of now go to a new value | 0.41 |
-| line below the name of the calendar on the strip | 0.42 |
+| on a Mac: line below the name of the calendar on the strip | 0.42 |
 | a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
 | places in the line of other calendars | 0.36 |

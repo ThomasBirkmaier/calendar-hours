@@ -255,7 +255,7 @@ WITHOUT:
 | Gives way | days on site, bars, targets, difference, as on the iPhone | nothing |
 
 - Several missing calendars are one cause. "Choose" opens the settings at the first of these questions. In the
-  column the cause has one line, with `CauseText.shortTitle` where `title` has no room.
+  column the cause has one line: the first of `CauseText.titles` that has room.
 - A notice belongs to no week. It stands while the present week is read; in every other week "Today" has the
   place. Both fade in 0.25 s. It goes when its reason has gone.
 - Several notices stand one below another in the order of `HomeFigures.notices`, in the middle of the height
