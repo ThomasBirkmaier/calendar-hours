@@ -113,9 +113,12 @@ struct QuestionViewTests {
         let sentence = try #require(test.page?.sentences.first)
         let drawing = { (isResting: Bool) in
             Drawing(
-                of: SentenceView(sentence: sentence, isResting: isResting) { _ in
-                    Issue.record("Nobody taps while something is drawn.")
-                }
+                of: SentenceView(
+                    sentence: sentence,
+                    isResting: isResting,
+                    take: { Issue.record("Nobody has asked for \($0).") },
+                    place: nil,
+                )
                 .padding(10),
                 on: .white,
                 width: Self.width,

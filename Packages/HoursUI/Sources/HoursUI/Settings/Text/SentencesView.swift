@@ -1,3 +1,4 @@
+import HoursCore
 import HoursScreen
 import SwiftUI
 
@@ -14,14 +15,13 @@ struct SentencesView: View {
     let take: (Tap) -> Void
     /// Is told how high the question is and whether it has just been opened, or nil.
     let measure: ((Double, Bool) -> Void)?
-    /// How many sentences there were at last, or nil at the start.
+    /// Whether nothing has been seen yet.
     @State
-    private var count: Int?
+    private var isNew = true
     @Environment(\.textScale)
     private var scale
 
     var body: some View {
-        let openPlace = page.openPlace
         VStack(alignment: .leading, spacing: 0) {
             if let introduction = page.introduction {
                 Text(verbatim: introduction)
@@ -30,31 +30,53 @@ struct SentencesView: View {
                     .frame(minHeight: SettingsDesign.Text.introduction * scale)
             }
             ForEach(Array(page.sentences.enumerated()), id: \.offset) { place, sentence in
-                SentenceView(
-                    sentence: sentence,
-                    isResting: openPlace.map { $0 != place } ?? false,
-                ) { take(.step($0)) }
-                .frame(maxWidth: .infinity, minHeight: line, alignment: .leading)
-                .modifier(Arriving(after: delay(of: place)))
-                .id(SentencePlace(number: place))
-                ForEach(sentence.words, id: \.step) { word in
-                    QuestionSlot(
-                        question: word.isOpen ? page.question : nil,
-                        formats: formats,
-                        take: take,
-                        measure: measure,
-                    )
+                if sentence.id != .goal { part(sentence, at: place) }
+            }
+            SentenceSlot(isThere: page.sentences.last?.id == .goal) {
+                if let goal = page.sentences.last {
+                    part(goal, at: page.sentences.count - 1)
                 }
             }
         }
-        .onChange(of: page.sentences.count, initial: true) { count = $1 }
+        .onAppear { isNew = false }
+    }
+
+    /// Returns a sentence with the places of its questions below it.
+    private func part(_ sentence: SettingsSentence, at place: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            line(sentence, isResting: page.openPlace.map { $0 != place } ?? false)
+                .frame(maxWidth: .infinity, minHeight: line, alignment: .leading)
+                .modifier(Arriving(after: delay(of: place)))
+                .id(SentencePlace(number: place))
+            ForEach(sentence.words, id: \.step) { word in
+                QuestionSlot(
+                    question: word.isOpen ? page.question : nil,
+                    formats: formats,
+                    take: take,
+                    measure: measure,
+                )
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func line(_ sentence: SettingsSentence, isResting: Bool) -> some View {
+        if sentence.id == .titles(.commute) {
+            ChangingSentence(sentence: sentence, isResting: isResting) { take(.step($0)) }
+        } else {
+            SentenceView(
+                sentence: sentence,
+                isResting: isResting,
+                take: { take(.step($0)) },
+                place: nil,
+            )
+        }
     }
 
     /// Returns how long a sentence waits before it comes, or nil when it is there with the others.
     private func delay(of place: Int) -> Double? {
-        // A sentence that a choice has brought comes at once.
-        if let count, place >= count { return 0 }
-        guard page.introduction != nil else { return nil }
+        // A sentence that a choice brings later has a way of its own.
+        guard isNew, page.introduction != nil else { return nil }
         return SettingsDesign.FirstStart.delay + SettingsDesign.FirstStart.step * Double(place)
     }
 }

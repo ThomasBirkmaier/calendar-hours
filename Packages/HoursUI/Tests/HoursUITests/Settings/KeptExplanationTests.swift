@@ -71,20 +71,12 @@ struct KeptExplanationTests {
             // What moves does so at once, so that it is seen.
             .transaction { $0.disablesAnimations = true }
         }
-        func feet(in host: NSHostingView<some View>) throws -> [Int] {
-            host.layoutSubtreeIfNeeded()
-            let map = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: map)
-            let image = try #require(map.cgImage)
-            let view = Image(decorative: image, scale: 1).resizable()
-            return Drawing(of: view, on: .white, width: 400, height: 500).feet(from: 0, to: 100)
-        }
         let open = try test.ask(.titles(.commute))
         let host = NSHostingView(rootView: slot(open))
         host.frame = CGRect(x: 0, y: 0, width: 400, height: 500)
-        let before = try feet(in: host)
+        let before = try Drawing(of: host, on: .white).feet(from: 0, to: 100)
         host.rootView = slot(try await question(true))
-        let after = try feet(in: host)
+        let after = try Drawing(of: host, on: .white).feet(from: 0, to: 100)
         // The text has two lines. Below them only the mark of the ticked title goes, and its name
         // takes the usual place in the row.
         #expect(before.count == 6 && after.count == 5)

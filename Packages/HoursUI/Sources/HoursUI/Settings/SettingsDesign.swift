@@ -1,3 +1,5 @@
+import SwiftUI
+
 /// The numbers of the settings that only their views need: lengths in points, times in seconds.
 enum SettingsDesign {
     /// The text as a whole.
@@ -45,6 +47,21 @@ enum SettingsDesign {
         static let less = 0.9
         static let small = 0.8
         static let least = 0.7
+    }
+
+    /// How a sentence changes as days on site come into use or are not used any more, from when to
+    /// when.
+    enum Change {
+        /// The last words go, and the next ones come where they will stand.
+        static let wordsGo = 0...0.11
+        static let wordsCome = 0.24...0.44
+        /// The frame goes from the last word to the next one.
+        static let frame = 0.1...0.48
+        /// The place of the sentence of the goal closes and opens, while the sentence goes or
+        /// comes back.
+        static let goal = 0...0.48
+        static let goalGoes = 0...0.15
+        static let goalComes = 0.15...0.4
     }
 
     /// The question below a sentence.

@@ -1,0 +1,162 @@
+import AppKit
+import HoursCore
+import HoursScreen
+import SwiftUI
+import Testing
+
+@testable import HoursUI
+
+@MainActor
+@Suite("The sentences that change with the days on site", .timeLimit(.minutes(1)))
+struct ChangingSentenceTests {
+    /// The paper that a sentence is drawn on.
+    private struct Page: ViewModifier {
+        let isList: Bool
+
+        func body(content: Content) -> some View {
+            content
+                .frame(width: isList ? 160 : nil, alignment: .leading)
+                .padding(6)
+                .frame(width: 400, height: 90, alignment: .topLeading)
+                .background(.white)
+                .environment(\.isList, isList)
+                .environment(\.palette, TonePalette(.light, .standard))
+                // What moves does so at once, so that it is seen.
+                .transaction { $0.disablesAnimations = true }
+        }
+    }
+
+    private static let area = CGRect(x: 0, y: 0, width: 400, height: 90)
+    private let test: TestSession
+
+    init() async throws {
+        test = try TestSession()
+        await test.follow()
+        test.finish(.tap(.settings(nil)))
+    }
+
+    /// Fails, because nobody taps while something is drawn.
+    private static func isNotTapped(_ step: Step) {
+        Issue.record("Nobody has asked for \(step).")
+    }
+
+    /// Returns the sentence about the commute, after its title has been selected or cleared.
+    private func sentence(_ isCounted: Bool) async throws -> SettingsSentence {
+        if test.session.screen.place.countsDaysOnSite != isCounted {
+            try await test.countDaysOnSite(isCounted)
+            test.rest()
+        }
+        return try #require(test.page?.sentences.first { $0.id == .titles(.commute) })
+    }
+
+    /// Returns a sentence as the settings show it, or on two lines as the list for large text does.
+    private func view(
+        of sentence: SettingsSentence,
+        isResting: Bool = false,
+        isList: Bool = false,
+    ) -> some View {
+        ChangingSentence(sentence: sentence, isResting: isResting, take: Self.isNotTapped)
+            .modifier(Page(isList: isList))
+    }
+
+    /// Returns the same sentence with a word that has its own frame.
+    private func usual(
+        _ sentence: SettingsSentence,
+        isResting: Bool = false,
+        isList: Bool = false,
+    ) -> some View {
+        SentenceView(
+            sentence: sentence,
+            isResting: isResting,
+            take: Self.isNotTapped,
+            place: nil,
+        )
+        .modifier(Page(isList: isList))
+    }
+
+    private func width(of sentence: SettingsSentence) -> Double {
+        Drawing.width(
+            of: SentenceView(
+                sentence: sentence,
+                isResting: false,
+                take: Self.isNotTapped,
+                place: nil,
+            )
+        )
+    }
+
+    private func host<Shown: View>(_ view: Shown) -> NSHostingView<Shown> {
+        let host = NSHostingView(rootView: view)
+        host.frame = Self.area
+        return host
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func `it looks like every other sentence`(isCounted: Bool, isList: Bool) async throws {
+        let sentence = try await sentence(isCounted)
+        for isResting in [false, true] {
+            let view = view(of: sentence, isResting: isResting, isList: isList)
+            let drawing = try Drawing(of: host(view), on: .white)
+            let other = host(usual(sentence, isResting: isResting, isList: isList))
+            let usual = try Drawing(of: other, on: .white)
+            #expect(drawing.contents(of: Self.area) == usual.contents(of: Self.area))
+            // In the list the word stands below the rest.
+            #expect(isList ? usual.foot > 42 : usual.foot < 42, "\(usual.foot)")
+        }
+    }
+
+    @Test
+    func `the frame goes to the next word`() async throws {
+        let (last, next) = (try await sentence(true), try await sentence(false))
+        let host = host(view(of: last))
+        let before = try Drawing(of: host, on: .white)
+        host.rootView = view(of: next)
+        let after = try Drawing(of: host, on: .white)
+        let fresh = try Drawing(of: self.host(view(of: next)), on: .white)
+        #expect(after.contents(of: Self.area) == fresh.contents(of: Self.area))
+        #expect(after.contents(of: Self.area) != before.contents(of: Self.area))
+    }
+
+    @Test
+    func `the quiet word is as light as the words around it until its question is open`()
+        async throws
+    {
+        let quiet = try #require(try await sentence(false).words.first)
+        #expect(quiet.isQuiet && !quiet.isMissing)
+        #expect(FramedWordStyle.Look(of: quiet, isResting: false) == .quiet)
+        #expect(FramedWordStyle.Look(of: quiet, isResting: true) == .resting)
+        _ = try test.ask(.titles(.commute))
+        let open = try #require(try await sentence(false).words.first)
+        #expect(FramedWordStyle.Look(of: open, isResting: false) == .open)
+        #expect(try #require(try await sentence(true).words.first).isQuiet == false)
+    }
+
+    @Test
+    func `only the letters of the quiet word get wider as its question opens`() async throws {
+        for isCounted in [false, true] {
+            let closed = width(of: try await sentence(isCounted))
+            _ = try test.ask(.titles(.commute))
+            let open = width(of: try await sentence(isCounted))
+            #expect(isCounted ? open == closed : open > closed + 1)
+            test.finish(.tap(.settings(.titles(.commute))))
+        }
+    }
+
+    @Test
+    func `the place of the last sentence closes evenly and opens again`() throws {
+        let slot = { (isThere: Bool) in
+            VStack(spacing: 0) {
+                SentenceSlot(isThere: isThere) { Color.black.frame(height: 20) }
+                Color.black.frame(height: 4)
+            }
+            .frame(width: Self.area.width, height: Self.area.height, alignment: .top)
+            .transaction { $0.disablesAnimations = true }
+        }
+        let host = host(slot(true))
+        #expect(try Drawing(of: host, on: .white).foot == 24)
+        host.rootView = slot(false)
+        #expect(try Drawing(of: host, on: .white).foot == 4)
+        host.rootView = slot(true)
+        #expect(try Drawing(of: host, on: .white).foot == 24)
+    }
+}
