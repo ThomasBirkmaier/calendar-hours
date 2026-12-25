@@ -138,6 +138,8 @@ is the width of a week there. The last column is the figure WITHOUT days on site
   the dot stands 10 behind the last one and its name, else before the first one. Where that has no room, the
   names beside the blocks of this day go. If even that is not enough, the dot stands alone, and the reason is
   read with an event.
+- **Day without events:** "No work, no commute" stands in the place of a reason, without a dot, or "No work"
+  WITHOUT days on site.
 
 ## Strip in page and sheet
 
@@ -191,7 +193,7 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 | a day of the grid of a week or a month | goes to its week, closes the grid, opens the hours | the same; the days show this week |
 | a day of the grid of a year | goes to its week, the grid stays | the same |
 | an event or a way to work | the events of its day | its times and its name stay on the line of the times |
-| a day off, a day without events | the events of its day | nothing: its row says the reason and "–" |
+| a day off, a day without events | the events of its day | nothing: its row says why it is empty |
 
 - The hours of the week always stand in page and sheet, so "open" means on this page what a click has opened.
   At the start and with nothing else open `Place.open` is nil, and is read like `.hours(.week)`.
@@ -229,7 +231,8 @@ So does the list of all calendars. Page and sheet do not show it, and there `Ste
 ## States
 
 - **Days off alone:** "Off" as the figure, without difference.
-- **Nothing planned:** "0" in `soft` with the target, without difference, and the reason behind it.
+- **Nothing planned:** "0" in `soft` with the target, without difference, and behind it "Nothing planned yet" or
+  "Nothing recorded". This is said once, and not in the rows of the days as well.
 - **Weekend with hours:** one or two more rows; all rows get lower together.
 - **A year without today** has no red mark and no "Target today", as a month.
 - **No access:** the page of the iPhone in the middle of the area below the toolbar, its title 30, its text
