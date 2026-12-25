@@ -18,10 +18,11 @@ public struct CalendarChoice: Hashable, Sendable, Identifiable {
     public let name: String
     /// The name of its account, or nil when no other calendar has the same name.
     public let account: String?
-    /// The calendar hours of an average week from Monday to Sunday, as parts of the longest day of
-    /// all calendars, so that the calendar is known by its shape.
+    /// The bars of an average week from Monday to Sunday, as parts of the height that one can have,
+    /// so that the calendar is known by its shape.
     ///
-    /// It is empty where the hours say nothing about the role.
+    /// An hour is as high in every calendar. It is empty without hours and where they say nothing
+    /// about the role.
     public let week: [Double]
     /// What there is to say about the calendar, such as “37.5 h”, “12 full days” or “missing”, or
     /// nil for nothing.

@@ -43,13 +43,24 @@ struct CalendarChoiceTests {
             ]
         )
         #expect(
-            choices(for: .work).map(\.week) == [
-                [1, 1, 1, 1, 1, 0, 0], [0, 0.25, 0, 0, 0, 0, 0], [],
-            ]
-        )
-        #expect(
             choices(for: .work).map(\.id)
                 == ["Office", "Choir", "Archive"].map { .device(CalendarID($0)) }
+        )
+    }
+
+    @Test
+    mutating func `an hour is as high in every calendar, and no bar gets too high`() {
+        scenario.calendars = ["Choir", "Office", "Night watch", "Birthdays"]
+        addWeeks("Choir", 1...1, until: 10)
+        addWeeks("Office", 0...4, until: 16)
+        addWeeks("Night watch", 5...6, until: 22)
+        scenario.addAllDay("Birthday", on: Day(4, 8, 2_026)...Day(4, 8, 2_026), in: "Birthdays")
+        let points = choices(for: .work).map { $0.week.map { ($0 * 20 * 10).rounded() / 10 } }
+        #expect(
+            points == [
+                [17.6, 17.6, 17.6, 17.6, 17.6, 0, 0], [0, 0, 0, 0, 0, 20, 20],
+                [0, 4.4, 0, 0, 0, 0, 0], [],
+            ]
         )
     }
 

@@ -117,8 +117,8 @@ is open at a time. 4 stay free above the choices and 14 below.
   same 0.38 s in which a question folds.
 
 The bars of an average week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
-between them, 2.2 high for an hour and at least 4, corners 1.6. A day without hours is a dot with a radius
-of 1. They are in `rail`, those of a chosen calendar in `site`.
+between them, 2.2 high for an hour, at least 4 and never higher than the 20, corners 1.6. `CalendarChoice.week`
+has the parts of this height. A day without hours is a dot with a radius of 1. They are in `rail`, those of a chosen calendar in `site`.
 
 **Holidays.** The word "9 days" opens two columns with 18 between them. A cell is 48 high: a box of 22
 with corners of 6, then 9 behind it the title, 15 in `ink`, and the date with its weekday below it, 13 in

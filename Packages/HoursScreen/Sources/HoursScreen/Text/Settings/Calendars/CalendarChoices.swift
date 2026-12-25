@@ -52,12 +52,11 @@ struct CalendarChoices {
     /// a calendar for days off, so these roles can also go to none. Without a work calendar there
     /// are no figures.
     func all(_ formats: Formats) -> [CalendarChoice] {
-        let longest = evidence.values.flatMap(\.hoursOfDays).max() ?? .zero
         let free = calendars.filter { [role, nil].contains(assignment.roles[$0.id]) }
         let choices =
             missing.map(choice)
             + CalendarEvidence.sorted(free, for: role, by: evidence)
-            .map { choice($0, longestDay: longest, formats) }
+            .map { choice($0, formats) }
         return choices.isEmpty || role == .work ? choices : choices + [noCalendar]
     }
 
@@ -81,22 +80,23 @@ struct CalendarChoices {
         )
     }
 
-    private func choice(
-        _ calendar: DeviceCalendar,
-        longestDay: Duration,
-        _ formats: Formats,
-    ) -> CalendarChoice {
-        let known = evidence[calendar.id]
-        let hours = longestDay > .zero && role == .work ? known?.hoursOfDays : nil
-        return CalendarChoice(
+    private func choice(_ calendar: DeviceCalendar, _ formats: Formats) -> CalendarChoice {
+        CalendarChoice(
             id: .device(calendar.id),
             name: calendar.description.name,
             account: account(of: calendar.description),
-            week: hours?.map { $0 / longestDay } ?? [],
-            evidence: known?.words(for: role, formats),
+            week: week(of: calendar.id),
+            evidence: evidence[calendar.id]?.words(for: role, formats),
             state: state(of: calendar.id),
             change: change(of: calendar),
         )
+    }
+
+    /// Returns how high the bars of an average week are, or nothing without an hour.
+    private func week(of calendar: CalendarID) -> [Double] {
+        guard role == .work, let known = evidence[calendar], known.hours > .zero else { return [] }
+        let hour = Design.Choices.hour / Design.Choices.week
+        return known.hoursOfDays.map { min($0 / .hours(1) * hour, 1) }
     }
 
     private func account(of calendar: CalendarDescription) -> String? {
