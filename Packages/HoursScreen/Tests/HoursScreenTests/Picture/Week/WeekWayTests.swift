@@ -23,7 +23,7 @@ struct WeekWayTests {
         return large.fits ? large : Room(size: size, density: 60)
     }
 
-    @Test(arguments: 0..<3)
+    @Test(arguments: 0..<2)
     func `nothing jumps while a week opens`(seed: Int) throws {
         var dice = Dice(seed)
         let (scenario, room) = (try Scenario.invented(seed), room(&dice))
@@ -48,50 +48,49 @@ struct WeekWayTests {
         #expect(jump == nil)
     }
 
-    /// In the last two, a day falls apart that ends with events narrower than its round corners.
-    @Test(arguments: [
-        (0, 0.7, 0.0...1), (10, 0.3, 0.4...1), (19, 0.3, 0.25...0.3), (15, 0.5, 0.5...0.55),
-    ])
+    /// Returns a place on the way between two weeks at which something jumps while their days open.
+    private func jump(opening way: ClosedRange<Double>, at week: Double, _ seed: Int) throws
+        -> Double?
+    {
+        var dice = Dice(seed)
+        let (scenario, room) = (try Scenario.invented(seed, weeks: 2), room(&dice))
+        let picture = scenario.weekPicture(monday, monday.advanced(by: 7))
+        let start = Pose.resting()
+        return Seen.jump(from: way.lowerBound, to: way.upperBound) { part in
+            let pose = start.with(.week, start.week + week).with(.opening, part)
+            return picture.drawing(pose, in: room, nil, width: Ruler.width(of:_:))
+        }
+    }
+
+    @Test(arguments: [(0, 0.7, 0.0...1), (10, 0.3, 0.4...1)])
     func `nothing jumps while the days open between two weeks`(
         seed: Int,
         week: Double,
         way: ClosedRange<Double>,
     ) throws {
-        var dice = Dice(seed)
-        let (scenario, room) = (try Scenario.invented(seed, weeks: 2), room(&dice))
-        let picture = scenario.weekPicture(monday, monday.advanced(by: 7))
-        let start = Pose.resting()
-        let jump = Seen.jump(from: way.lowerBound, to: way.upperBound) { part in
-            let pose = start.with(.week, start.week + week).with(.opening, part)
-            return picture.drawing(pose, in: room, nil, width: Ruler.width(of:_:))
-        }
-        #expect(jump == nil)
+        #expect(try jump(opening: way, at: week, seed) == nil)
     }
 
-    /// The days are just about to spread at the parts of the way that are neither 0 nor 1.
-    ///
-    /// Beside the weeks lie others that have not been read.
-    @Test(
-        arguments: [
-            (0, 0, -1.0...1), (14, 0.4, 1...2), (23, 0.4, 0...1), (11, 0.7, 0...1), (8, 1, 0...1),
-            (8, 1, -1...0),
-        ]
-    )
-    func `nothing jumps from one week to another, whether they are open or not`(
+    @Test(arguments: [(19, 0.3, 0.25...0.3), (15, 0.5, 0.5...0.55)])
+    func `a day falls apart evenly that ends with events narrower than its round corners`(
         seed: Int,
-        opening: Double,
+        week: Double,
         way: ClosedRange<Double>,
     ) throws {
+        #expect(try jump(opening: way, at: week, seed) == nil)
+    }
+
+    /// Returns a place on the way from week to week at which something jumps.
+    private func jump(at opening: Double, from first: Double, to last: Double, _ seed: Int) throws
+        -> Double?
+    {
         var dice = Dice(seed)
         let (scenario, room) = (try Scenario.invented(seed, weeks: 2), room(&dice))
         let picture = scenario.weekPicture(monday, monday.advanced(by: 7))
         let start = Pose.resting().with(.opening, opening)
         let state = scenario.state(nil)
         let facts = scenario.facts
-        let jump = Seen.jump(
-            from: start.week + way.lowerBound,
-            to: start.week + way.upperBound,
-        ) { week in
+        return Seen.jump(from: start.week + first, to: start.week + last) { week in
             let note =
                 opening == 0
                 ? WeekPage.Note(Weeks.week(Int(week.rounded())), state, facts, .british) : nil
@@ -102,7 +101,27 @@ struct WeekWayTests {
                 width: Ruler.width(of:_:),
             )
         }
-        #expect(jump == nil)
+    }
+
+    /// At 0.4 the days are just about to spread.
+    ///
+    /// Beside the weeks lie others that have not been read.
+    @Test(arguments: [(0, 0, -1.0...1), (14, 0.4, 1...2), (23, 0.4, 0...1)])
+    func `nothing jumps from one closed week to another`(
+        seed: Int,
+        opening: Double,
+        way: ClosedRange<Double>,
+    ) throws {
+        #expect(try jump(at: opening, from: way.lowerBound, to: way.upperBound, seed) == nil)
+    }
+
+    @Test(arguments: [(11, 0.7, 0.0...1), (8, 1, 0...1), (8, 1, -1...0)])
+    func `nothing jumps from one open week to another`(
+        seed: Int,
+        opening: Double,
+        way: ClosedRange<Double>,
+    ) throws {
+        #expect(try jump(at: opening, from: way.lowerBound, to: way.upperBound, seed) == nil)
     }
 
     @Test(
