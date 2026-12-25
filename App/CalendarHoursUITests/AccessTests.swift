@@ -3,16 +3,22 @@ import XCTest
 /// What stands on the screen without the calendar access.
 @MainActor
 final class AccessTests: XCTestCase {
-    /// Nothing but the cause and its button is there, neither for the finger nor for VoiceOver.
+    /// Only the cause and its button are there, neither figures nor weeks nor buttons for them.
     func testNoWeeksWithoutAccess() {
-        for access in ["undecided", "denied"] {
+        for (access, answer) in [("undecided", "Continue"), ("denied", "Open Settings")] {
             let invented = InventedApp(access: access)
             let button = invented.app.buttons["access"]
             XCTAssertTrue(button.waitForExistence(timeout: InventedApp.patience))
+            XCTAssertEqual(button.label, answer)
+            let texts = invented.app.descendants(matching: .any)
+            XCTAssertTrue(texts["No calendar access"].exists)
             XCTAssertFalse(invented.strip.exists)
-            XCTAssertFalse(invented.figure(.hoursOfWeek).exists)
-            XCTAssertEqual(invented.app.staticTexts.count, 2)
-            XCTAssertEqual(invented.app.buttons.count, 1)
+            for figure in InventedApp.Figure.allCases {
+                XCTAssertFalse(invented.figure(figure).exists)
+            }
+            for name in ["rules", "settings", "today"] {
+                XCTAssertFalse(invented.app.buttons[name].exists)
+            }
         }
     }
 

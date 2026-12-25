@@ -208,14 +208,14 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
   titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
   months of an open period. A change of the settings does not yet move the strip to the week it changes.
-- `Pose.onSite` runs already, but nothing is drawn by it yet. So the hours do not yet take the room of
-  the rates, and `SR-07caefd9bcf7/AK-wqmj` has no test. Both come with the columns of the figures.
+- Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
+  `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives three `Canvas` and pauses when everything rests: the strip, the
   contour and the shadows of the glass, and above the glass what is seen in it. They are an overlay of
   the scroll view. A frame has about 500 marks at most on a phone, and up to 1,300 in a wide window.
-- Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
+- Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
 - `Room` gives every height, the two columns and the sizes of the figures for a size of the window and
@@ -270,9 +270,9 @@ the system tints widgets.
 
 ## Accessibility
 
-Every figure is a real button with the full sentence as its label. The strip is one adjustable
-element whose value is the period that it goes to. What it frames of a month or a year stands in lists
-as well, `PeriodPart` and `AttendanceDay`: for large text and for VoiceOver.
+Every figure has one element in `HomeVoice` with its full sentence, which stays the same while something
+opens. The picture and its empty buttons are silent. The strip is one adjustable element with the period
+that it goes to. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
 
 ## Tests and evidence
 

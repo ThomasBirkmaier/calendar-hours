@@ -9,11 +9,18 @@ final class StripTouchTests: XCTestCase {
     /// Many flicks in one direction find no end.
     func testManyFlicks() {
         let app = InventedApp()
-        for _ in 1...Self.flicks { app.strip.swipeLeft(velocity: .fast) }
-        XCTAssertNotEqual(app.figure(.hoursOfYear).periodText, "2027")
-        for _ in 1...Self.flicks { app.strip.swipeRight(velocity: .fast) }
-        app.press("today")
-        XCTAssertTrue(app.frames("This week, 11 to 17 January"))
+        let ways = [
+            { app.strip.swipeLeft(velocity: .fast) }, { app.strip.swipeRight(velocity: .fast) },
+        ]
+        for flick in ways {
+            for _ in 1...Self.flicks { flick() }
+            // The figures of a year that has not been read yet come a moment later.
+            let year = app.figure(.hoursOfYear)
+            XCTAssertTrue(year.waitForExistence(timeout: InventedApp.patience))
+            XCTAssertNotEqual(year.periodText, "2027")
+            app.press("today")
+            XCTAssertTrue(app.frames("This week, 11 to 17 January"))
+        }
     }
 
     /// A tap goes to the week under the finger.
@@ -31,6 +38,8 @@ final class StripTouchTests: XCTestCase {
         XCTAssertTrue(app.frames("Week 3, 18 to 24 January"))
         app.go(.back)
         XCTAssertTrue(app.frames("This week, 11 to 17 January"))
+        // The finger came down on figures, and opened none of them.
+        XCTAssertTrue(app.isClosed())
     }
 
     deinit {
