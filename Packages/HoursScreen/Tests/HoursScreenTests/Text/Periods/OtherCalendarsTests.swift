@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -53,6 +54,27 @@ struct OtherCalendarsTests {
         #expect(scenario.others(after: list, next, others.closing?.step) == nil)
     }
 
+    @Test(
+        arguments: [
+            ([.hours(.week)], .week), ([.hours(.month), .attendance(.month)], .week),
+            ([.hours(.month), .settings(nil)], .month), ([.others(.year), .settings(nil)], .year),
+            ([.hours(.week), .settings(nil)], nil),
+        ] as [([Place.Open], Period.Unit?)]
+    )
+    func `what is covered is known as long as something comes or goes`(
+        taps: [Place.Open],
+        unit: Period.Unit?,
+    ) throws {
+        var screen = Screen.on(scenario.today)
+        for tap in taps.dropLast() { screen.take(.tap(tap), at: start - 9) }
+        try screen.take(.tap(#require(taps.last)), at: start)
+        let onWay = scenario.home(on: screen, at: start + 0.1).figures
+        #expect(onWay?.others == nil && onWay?.coveredOthers?.name.period.unit == unit)
+        #expect(onWay?.coveredOthers?.all.map(\.id) == unit.map { _ in [training] })
+        let rest = scenario.home(on: screen, at: start + 9).figures
+        #expect(rest?.others == nil && rest?.coveredOthers == nil)
+    }
+
     @Test
     mutating func `a calendar without a name has the same words wherever it stands`() {
         scenario.addOther("", 8..<10, on: scenario.today)
@@ -65,6 +87,6 @@ struct OtherCalendarsTests {
     @Test
     func `before the first reading no calendar is named`() {
         let unread = scenario.unread
-        #expect(OtherCalendars(beside: .nothing, at: scenario.today, unread, .british) == nil)
+        #expect(OtherCalendars(beside: nil, at: scenario.today, unread, .british) == nil)
     }
 }

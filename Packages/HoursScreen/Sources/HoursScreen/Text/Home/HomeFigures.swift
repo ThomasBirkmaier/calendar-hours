@@ -18,6 +18,11 @@ public struct HomeFigures: Hashable, Sendable {
     public let parts: Slot<[PeriodPart]>?
     /// The other calendars, or nil when there are none or something else stands in their place.
     public let others: OtherCalendars?
+    /// The other calendars as they stand there once nothing covers them, or nil.
+    ///
+    /// They are known while the days of a week, a rate or the settings come into their place or
+    /// leave it, tell of the same time as all figures, and fade on this way. Nobody can tap them.
+    public let coveredOthers: OtherCalendars?
     /// What stands on the screen only because the person has opened it, or nil.
     public let opened: OpenedPage?
     /// The day whose events are on show, or nil.
@@ -52,7 +57,10 @@ public struct HomeFigures: Hashable, Sendable {
         month = PeriodRow(of: Period(.month, containing: day), state, facts, formats)
         year = PeriodRow(of: Period(.year, containing: day), state, facts, formats)
         parts = PeriodPart.all(beside: state.open, at: day, facts, formats)
-        others = OtherCalendars(beside: state, at: day, facts, formats)
+        others = OtherCalendars(beside: state.open, at: day, facts, formats)
+        coveredOthers =
+            others == nil && state.isOnWay
+            ? OtherCalendars(beside: state.below, at: day, facts, formats) : nil
         opened = OpenedPage(state.open, at: day, settings, facts, formats)
         shownDay = state.shownDay.map { DayPage(of: $0, facts, formats) }
         shownRules = screen.place.showsRules ? RulesPage(facts) : nil

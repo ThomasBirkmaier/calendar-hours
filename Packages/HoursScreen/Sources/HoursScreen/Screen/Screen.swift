@@ -17,6 +17,9 @@ public struct Screen: Hashable, Sendable {
     /// Whether the person wants less motion, so that everything is where it belongs at once.
     public var reducesMotion = false
 
+    /// How many pages of the list of all other calendars have been turned since it was opened.
+    public private(set) var listPage = 0
+
     /// Whether the calendars have been known since the start, so that it is decided whether the
     /// settings open on their own.
     var knowsWhetherFirstStart = false
@@ -121,13 +124,15 @@ public struct Screen: Hashable, Sendable {
     public mutating func take(_ step: Step, at moment: Date) {
         letGoOfAll()
         if step.goesThroughTime { endJourney(at: moment) }
-        let wasInSettings = place.isInSettings
+        let (wasInSettings, hadList) = (place.isInSettings, place.hasList)
         if step == .rules, !place.showsRules {
             place.showsRules = true
         } else {
             go(step, at: moment)
             place.showsRules = false
         }
+        // A list that closes keeps its page as long as something is seen of it.
+        if place.hasList, !hadList { listPage = 0 }
         if wasInSettings, !place.isInSettings, !step.goesThroughTime {
             // The present week is where every change can be read, so nobody has to wait for it.
             endJourney(at: moment)
@@ -135,6 +140,11 @@ public struct Screen: Hashable, Sendable {
         }
         settle(at: moment)
     }
+
+    /// Shows the next page of the list of all other calendars.
+    ///
+    /// The list keeps its page while the events of one of them or the settings take its place.
+    public mutating func turnList() { listPage += 1 }
 
     /// Goes where a step leads from what lies below the rules, or from the rules back to it.
     private mutating func go(_ step: Step, at moment: Date) {

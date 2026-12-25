@@ -81,7 +81,8 @@ the strip
   present one. Both fade in 0.25 s.
 - Beside whatever is open they stay. In the settings the box is narrower, because "Done" is wider than the
   icon, and the holidays are not asked for, because their sentence does it.
-- Without access to the calendars they have the same place. No button stands beside them there.
+- Without access to the calendars they have the same place, `Room.noticesWithoutAccess`. No button stands
+  beside them there.
 
 ## No access
 

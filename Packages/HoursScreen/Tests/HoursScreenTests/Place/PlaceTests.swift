@@ -97,6 +97,8 @@ struct PlaceTests {
         #expect(place(after: [list, one, one]) == place(list))
         #expect(place(after: [list, one, other, other]) == place(list))
         #expect(place(after: [one, one]) == place(.hours(.month)))
+        #expect(place(after: [list, one]).hasList && place(after: [list, .settings(nil)]).hasList)
+        #expect(!place(after: [one]).hasList && !place(after: [list, list]).hasList)
     }
 
     @Test
