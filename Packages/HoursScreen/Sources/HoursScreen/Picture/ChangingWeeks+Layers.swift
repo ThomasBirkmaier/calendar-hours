@@ -30,7 +30,7 @@ extension ChangingWeeks where Week == WeekColumn {
             return now[number].map { [($0, 1)] } ?? []
         }
         let last = Self.next([(before.first, 1)], before.last, lastPart)
-        return Self.next(last, now[number] ?? before.last.ungrown, part)
+        return Self.next(last, goal(of: number, after: before), part)
     }
 }
 

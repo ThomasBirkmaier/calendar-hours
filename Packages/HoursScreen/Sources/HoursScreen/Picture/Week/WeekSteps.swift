@@ -55,14 +55,18 @@ struct WeekSteps {
 }
 
 extension StripPicture {
-    /// Returns the steps of a week in a pose, or nil when it has not been read.
+    /// Returns the steps of a week in a pose, or nil when it is not known and has not been so
+    /// lately.
     func steps(of week: Int, in pose: Pose) -> WeekSteps? {
         let weeks = columns(in: pose)
-        guard let now = weeks.now[week] else { return nil }
-        let present = WeekSteps.Step(column: now, most: mostHours)
+        let before = weeks.past[week]
+        guard let goal = before.map({ weeks.goal(of: week, after: $0) }) ?? weeks.now[week] else {
+            return nil
+        }
+        let present = WeekSteps.Step(column: goal, most: mostHours)
         guard weeks.part < 1 else { return WeekSteps(all: [present], ways: [1]) }
         // Another week that becomes the longest one changes the room of this one too.
-        let past = weeks.past[week] ?? ChangingWeeks.Past(first: now, last: now)
+        let past = before ?? ChangingWeeks.Past(first: goal, last: goal)
         let last = [past.first, past.last].map { WeekSteps.Step(column: $0, most: lastMostHours) }
         return WeekSteps(all: last + [present], ways: [1, weeks.lastPart, weeks.part])
     }

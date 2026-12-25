@@ -46,13 +46,17 @@ struct ChangingWeeks<Week: Changing> {
             return now[number].map { Past(first: $0, last: $0) }
         }
         guard part > 0 else { return before }
-        return Past(first: before.mixed(lastPart), last: now[number] ?? before.last.ungrown)
+        return Past(first: before.mixed(lastPart), last: goal(of: number, after: before))
     }
+
+    /// Returns what a week goes to from what it was, which is its empty line when it is not known
+    /// any more.
+    func goal(of number: Int, after past: Past) -> Week { now[number] ?? past.last.ungrown }
 
     /// Returns what is seen of a week, or nil when it is not known and has not been so lately.
     subscript(number: Int) -> Week? {
         guard part < 1, let before = past[number] else { return now[number] }
-        return before.mixed(lastPart).mixed(with: now[number] ?? before.last.ungrown, part)
+        return before.mixed(lastPart).mixed(with: goal(of: number, after: before), part)
     }
 }
 
