@@ -71,6 +71,14 @@ final class OfficeSource: CalendarSource {
         if isReported { signal.yield() }
     }
 
+    /// Creates an event of an hour in the calendar of the first club.
+    func createMatch(_ title: String, at start: Date) {
+        store.withLock { store in
+            guard let club = store.calendars.dropFirst().first else { return }
+            store.events.append(Self.event(title, in: club, at: start))
+        }
+    }
+
     func requestAccess() -> CalendarAccess { access }
 
     func snapshot(of days: [ClosedRange<Day>], clock: DayClock) -> Snapshot {

@@ -1,0 +1,28 @@
+import HoursScreen
+
+#if os(iOS)
+    import UIKit
+#else
+    import AppKit
+#endif
+
+extension SystemFont {
+    /// Returns how many lines a text in the regular font of the system takes in a space of a width.
+    static func lines(of text: String, size: Double, in space: Double) -> Int {
+        // With lines of the same height, a sign from another font counts no more than any other.
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.minimumLineHeight = size
+        paragraph.maximumLineHeight = size
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: monospacedDigitSystemFont(ofSize: size, weight: .regular),
+            .paragraphStyle: paragraph,
+        ]
+        let box = NSAttributedString(string: text, attributes: attributes)
+            .boundingRect(
+                with: CGSize(width: space, height: .greatestFiniteMagnitude),
+                options: .usesLineFragmentOrigin,
+                context: nil,
+            )
+        return max(Int((box.height / size).rounded()), 1)
+    }
+}

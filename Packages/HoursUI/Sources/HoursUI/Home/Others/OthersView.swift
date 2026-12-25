@@ -7,8 +7,12 @@ struct OthersView: View {
     let name: String
     /// The calendars, or nil in a year in which the open list has none.
     let others: OtherCalendars?
+    /// Those of them that fit in the line, or nil when there are none.
+    let lineup: OthersLineup?
     /// What closes the list, or nil while it is not open.
     let closing: Step?
+    /// What stands in their row.
+    let stage: OthersStage
     /// Where everything stands.
     let measures: HomeMeasures
     /// Shows the next page of the list.
@@ -25,21 +29,30 @@ struct OthersView: View {
     @State
     private var hasList = false
 
-    private var isListed: Bool { measures.isListed }
+    private var isListed: Bool { stage == .list }
 
     var body: some View {
         OthersLine(
-            others: !isListed || hasLine ? others : nil,
+            name: name,
+            lineup: !isListed || hasLine ? lineup : nil,
+            stage: stage,
             measures: measures,
             take: take,
         )
         if let others, isListed || hasList {
-            OthersList(others: others, measures: measures, turn: turn, take: take)
+            OthersList(
+                others: others,
+                stage: stage,
+                measures: measures,
+                turn: turn,
+                take: take,
+            )
         }
         OthersHeader(
             name: name,
             closing: closing,
-            isLeaving: others == nil && closing == nil,
+            isLeaving: closing == nil && lineup?.hasPeriod != true,
+            stage: stage,
             measures: measures,
             take: take,
         )

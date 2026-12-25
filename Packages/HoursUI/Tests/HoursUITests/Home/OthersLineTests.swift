@@ -11,8 +11,11 @@ import Testing
 struct OthersLineTests {
     /// Draws the line of the other calendars in a window of a width.
     private static func drawing(_ test: TestSession, width: Int) throws -> Drawing {
+        let others = try test.figures().others
         let line = OthersLine(
-            others: try test.figures().others,
+            name: others?.name.title ?? "",
+            lineup: others.flatMap { test.measures.lineup(of: $0, TextWidths()) },
+            stage: .line,
             measures: test.measures,
         ) { step in
             Issue.record("Nobody has asked for \(step).")
@@ -26,7 +29,8 @@ struct OthersLineTests {
         named name: String,
         text: Double,
     ) -> Double {
-        let row = OthersRow(name: name, line: line) { step in
+        let lineup = OthersLineup(line: line, hasPeriod: true, room: nil)
+        let row = OthersRow(name: name, lineup: lineup, opened: nil, closing: 0) { step in
             Issue.record("Nobody has asked for \(step).")
         }
         return Drawing.width(of: row.environment(\.textScale, text))
@@ -69,12 +73,60 @@ struct OthersLineTests {
         let others = try #require(try test.figures().others)
         let widths = TextWidths()
         func count(in space: Double) -> Int? {
-            OthersRow.longestLine(of: others, in: space, text: 1, widths)?.figures.count
+            OthersLineup(of: others, in: space, text: 1, widths)?.line.figures.count
         }
         let all = others.lines.map { OthersRow.width(of: $0, among: others, text: 1, widths) }
         #expect(all.map(count) == [4, 3, 2, 1].map { max($0, 2) })
         #expect(all.map { count(in: $0 - 1) } == [3, 2, 2, 2])
         #expect(count(in: 900) == 4 && count(in: 0) == 2)
+    }
+
+    @Test
+    func `the open calendar has its whole name, and others give way to it`() async throws {
+        let test = try await TestSession.club(playing: [1], in: .week)
+        let (others, widths) = (try #require(try test.figures().others), TextWidths())
+        let opened = others.all.filter(\.isOpen)
+        let open = try #require(opened.first)
+        func lineup(in space: Double) throws -> OthersLineup {
+            try #require(OthersLineup(of: others, in: space, text: 1, widths))
+        }
+        let all = others.lines.map { OthersRow.width(of: $0, among: others, text: 1, widths) }
+        #expect(all.count == 3 && all == all.sorted(by: >))
+        for (index, width) in all.enumerated() {
+            let exact = try lineup(in: width)
+            #expect(exact.line == others.lines[index])
+            #expect(exact.hasPeriod && exact.room == nil)
+            #expect(exact.line.figures.contains(open))
+        }
+        // The time goes once the calendar is alone, and only then the name is cut.
+        let short = try lineup(in: all[2] - 1)
+        #expect(!short.hasPeriod && short.room == nil && short.line == others.lines[2])
+        let name = widths.width(of: open.name, size: 15, weight: .regular).rounded(.up)
+        let period = OthersRow.width(ofPeriodIn: others, text: 1, widths) + OthersRow.side
+        #expect(try lineup(in: all[2] - period).room == nil)
+        #expect(try lineup(in: all[2] - period - 30).room == name - 30)
+        #expect(try lineup(in: 0).room == 0)
+    }
+
+    @Test
+    func `a sign behind the hours of the open calendar closes its events`() async throws {
+        let test = try await TestSession.club(playing: [1], in: .week)
+        let drawing = try Self.drawing(test, width: 440)
+        let (others, widths) = (try #require(try test.figures().others), TextWidths())
+        let opened = others.all.filter(\.isOpen)
+        let open = try #require(opened.first)
+        let before = [(others.name.title, 0.0), (open.name, 0), (open.hours.text ?? "", 1)]
+            .map { text, isHours in
+                widths.width(of: text, size: 15, weight: isHours > 0 ? .semibold : .regular)
+                    .rounded(.up)
+            }
+        let end =
+            test.measures.columns.left + before.reduce(0, +) + 2 * OthersRow.side
+            + OtherCalendarText.gap
+        let foot = test.measures.heights.calendars
+        let sign = CGRect(x: end + 9, y: foot - 8, width: 10, height: 6)
+        #expect(drawing.isPainted(in: sign))
+        #expect(!drawing.isPainted(in: CGRect(x: end + 1, y: foot - 11, width: 7, height: 11)))
     }
 
     @Test(arguments: [(30.0, 30), (90, 50)])

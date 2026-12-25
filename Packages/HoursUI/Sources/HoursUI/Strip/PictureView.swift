@@ -80,14 +80,20 @@ struct PictureView: View {
     private func home(_ figures: HomeFigures, at moment: Date) -> some View {
         let week = session.week(at: moment, figures.week.note)
         let measures = measures(at: moment)
+        let others = session.others(of: figures, at: moment, measures)
+        let lineup = others.flatMap { measures.lineup(of: $0, session.widths) }
         return HomeView(
             figures: figures,
-            others: session.others(of: figures, at: moment, measures),
+            others: others,
+            lineup: lineup,
+            events: session.events(of: figures, at: moment, isNamed: lineup?.room != nil),
+            eventGrid: { session.eventGrid(of: $0, at: moment) },
             week: week,
             days: session.days(in: week),
             frames: session.frames(at: moment),
             place: session.screen.place,
             measures: measures,
+            widths: session.widths,
             meter: session.meter,
             turn: session.turnList,
             take: take,

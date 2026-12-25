@@ -20,6 +20,8 @@ struct HomeMeasures: Equatable {
     let share: Double
     /// How far the settings are open.
     let settings: Double
+    /// How far the events of an other calendar are open.
+    let events: Double
     /// How much larger than by default the device shows text.
     let text: Double
     /// Whether the list of all calendars is open.
@@ -52,6 +54,7 @@ struct HomeMeasures: Equatable {
         opening = pose.opening
         share = pose.share
         settings = pose.settings
+        events = pose.events
         self.page = page
         self.text = text
         isListed = screen.place.unitOfList != nil

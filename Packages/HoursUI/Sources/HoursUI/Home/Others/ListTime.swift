@@ -40,6 +40,18 @@ struct ListTime: Equatable {
         (span.upperBound - span.lowerBound) * (opens ? 1 : Self.pace)
     }
 
+    /// Returns the way on which it goes to what is open now, or nil when it is there at once.
+    ///
+    /// The events of a calendar take the place of the list, so all of the list goes together, as
+    /// the calendars of the line do for the list. These come with the events.
+    func animation(to stage: OthersStage, belongsToList: Bool) -> Animation? {
+        switch stage {
+        case .list: animation(opens: true)
+        case .line: animation(opens: false)
+        case .eventsAfterList: belongsToList ? Self.line.animation(opens: true) : nil
+        }
+    }
+
     /// Returns the way on which it goes while the list opens or closes.
     func animation(opens: Bool) -> Animation {
         .easeOut(duration: seconds(opens: opens)).delay(wait(opens: opens))

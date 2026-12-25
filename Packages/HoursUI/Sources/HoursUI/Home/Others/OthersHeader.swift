@@ -16,8 +16,10 @@ struct OthersHeader: View {
     let name: String
     /// What closes the list, or nil while it is not open.
     let closing: Step?
-    /// Whether the name only fades, because it was there for the list and no calendar is left.
+    /// Whether the name fades, because no calendar is left behind it or one needs its room.
     let isLeaving: Bool
+    /// What stands in the row of the other calendars.
+    let stage: OthersStage
     /// Where everything stands.
     let measures: HomeMeasures
     /// Does what a tap asks for.
@@ -38,7 +40,7 @@ struct OthersHeader: View {
                 .lettering(HomeDesign.Size.small, .regular, .soft)
                 .fixedSize()
             Chevron(isOpen: true, rise: Self.rise * measures.text)
-                .modifier(ListedBy(time: .sign, isListed: measures.isListed, belongsToList: true))
+                .modifier(ListedBy(time: .sign, stage: stage, belongsToList: true))
         }
         .opacity(isLeaving ? 0 : 1)
         .animation(.calm(Springs.sign), value: isLeaving)

@@ -50,6 +50,25 @@ struct HomeMemoryTests {
     }
 
     @Test
+    func `the events of a calendar take the place of the list only when it was open before`()
+        throws
+    {
+        let calendar = try #require(try test.figures().others?.all.first).id
+        let open = Place.Open.other(calendar, .week)
+        var memory = HomeMemory()
+        #expect(memory.stage(at: place()) == .line && memory.stage(at: place(open)) == .line)
+        let list = place(.others(.week))
+        #expect(memory.stage(at: list) == .list)
+        memory.keep(list)
+        // It counts in the same frame, before the view has noted it, and as long as they are open.
+        #expect(memory.stage(at: place(.others(.week), open)) == .eventsAfterList)
+        memory.keep(place(.others(.week), open))
+        #expect(memory.stage(at: place(.others(.week), open)) == .eventsAfterList)
+        memory.keep(place())
+        #expect(memory.stage(at: place(open)) == .line)
+    }
+
+    @Test
     func `only what stands in their place hides the other calendars`() {
         #expect(Place.Open.hours(.week).hidesOthers && Place.Open.attendance(.year).hidesOthers)
         #expect(Place.Open.settings(nil).hidesOthers)

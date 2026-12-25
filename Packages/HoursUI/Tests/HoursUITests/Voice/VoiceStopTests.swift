@@ -27,6 +27,25 @@ struct VoiceStopTests {
         #expect(stops.allSatisfy { !$0.box.isEmpty })
     }
 
+    @Test
+    func `the events of a calendar are spoken between it and the next one`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        let calendar = try #require(try test.figures().others?.all.dropFirst().first)
+        test.finish(calendar.step)
+        let all = SpokenHome(.figures(try test.figures())).elements.map(\.spoken).dropLast(2)
+        let days = (try test.events().page.days.content ?? []).map(\.spoken)
+        let stops = test.stops()
+        let before = stops.filter { !$0.isBehindEvents }.map(\.element)
+        let behind = stops.filter(\.isBehindEvents).map(\.element)
+        #expect(!days.isEmpty)
+        #expect(before.map(\.spoken) + days + behind.map(\.spoken) == Array(all))
+        #expect(behind.first?.tap?.isOfOthers == true)
+        #expect(before.last?.tap == .step(calendar.step))
+        #expect(VoiceOrder.events < 0 && VoiceOrder.events > VoiceOrder.behindEvents)
+        #expect(VoiceOrder.behindEvents > VoiceOrder.strip)
+    }
+
     @Test(arguments: [
         Step.tap(.hours(.week)), .tap(.hours(.month)), .tap(.hours(.year)),
         .tap(.attendance(.week)), .tap(.attendance(.year)),

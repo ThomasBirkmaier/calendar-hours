@@ -22,7 +22,9 @@ struct OthersListTests {
         let view = OthersView(
             name: others.name.title,
             others: others,
+            lineup: test.measures.lineup(of: others, test.session.widths),
             closing: test.measures.isListed ? .tap(.others(.week)) : nil,
+            stage: test.measures.isListed ? .list : .line,
             measures: test.measures,
             turn: { Issue.record("Nobody has turned a page.") },
             take: { Issue.record("Nobody has asked for \($0).") },
@@ -109,6 +111,19 @@ struct OthersListTests {
         #expect(try painted())
         test.finish(.tap(.others(.week)))
         #expect(try !painted())
+    }
+
+    @Test
+    func `for the events of a calendar all of the list goes at once`() {
+        let (row, sign) = (ListTime.row(3), ListTime.sign)
+        let quickly = ListTime.line.animation(opens: true)
+        for time in [row, sign] {
+            #expect(time.animation(to: .eventsAfterList, belongsToList: true) == quickly)
+            #expect(time.animation(to: .list, belongsToList: true) == time.animation(opens: true))
+            #expect(time.animation(to: .line, belongsToList: true) == time.animation(opens: false))
+        }
+        // The calendars of the line come with the events, which lead them.
+        #expect(ListTime.line.animation(to: .eventsAfterList, belongsToList: false) == nil)
     }
 
     @Test

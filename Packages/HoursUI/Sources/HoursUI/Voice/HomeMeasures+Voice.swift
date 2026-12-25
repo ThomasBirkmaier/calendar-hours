@@ -12,6 +12,8 @@ extension HomeMeasures {
         let element: SpokenHome.Element
         /// Where it lies on the screen.
         let box: CGRect
+        /// Whether the events of an open calendar are spoken before it.
+        let isBehindEvents: Bool
 
         /// The name by which a test finds the hours or the days on site of a period, or nil for
         /// everything else.
@@ -27,7 +29,7 @@ extension HomeMeasures {
 
     /// The row of the other calendars, as long as only a line of them is on show.
     ///
-    /// The events of one of them can lie between it and the strip.
+    /// The events of one of them can lie between it and the strip. They speak for themselves.
     private var line: CGRect {
         box(from: columns.left, to: columns.right, top: heights.others, foot: boxOfLine.maxY)
     }
@@ -47,9 +49,11 @@ extension HomeMeasures {
             .filter { $0.tap == nil || !buttons.contains($0.tap) }
         let boxes = boxes(of: figures, days, for: elements.compactMap(\.tap))
         var (last, numbers) = (Tap?.none, [Tap?: Int]())
+        let open = elements.firstIndex { $0.tap?.isOfCalendar == true && $0.disclosure == .open }
         return elements.enumerated()
-            .map { order, element in
+            .compactMap { order, element in
                 last = element.tap ?? last
+                if element.tap == nil, last?.isOfOthers == true { return nil }
                 let number = numbers[last, default: 0]
                 numbers[last] = number + 1
                 return VoiceStop(
@@ -57,6 +61,7 @@ extension HomeMeasures {
                     order: order,
                     element: element,
                     box: last.flatMap { boxes[$0] } ?? boxOfCause(above: days),
+                    isBehindEvents: open.map { order > $0 } ?? false,
                 )
             }
     }

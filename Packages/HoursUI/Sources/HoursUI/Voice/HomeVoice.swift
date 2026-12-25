@@ -12,8 +12,14 @@ struct HomeVoice: View {
     let take: (Tap) -> Void
 
     var body: some View {
+        part(stops.filter { !$0.isBehindEvents })
+        part(stops.filter(\.isBehindEvents))
+            .accessibilitySortPriority(VoiceOrder.behindEvents)
+    }
+
+    private func part(_ part: [HomeMeasures.VoiceStop]) -> some View {
         Board {
-            ForEach(stops) { stop in
+            ForEach(part) { stop in
                 SpokenView(element: stop.element, take: take)
                     .accessibilityIdentifier(stop.identifier ?? "")
                     .accessibilitySortPriority(Double(stops.count - stop.order))
