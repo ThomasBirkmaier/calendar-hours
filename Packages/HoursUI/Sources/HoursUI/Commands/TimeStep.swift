@@ -16,15 +16,6 @@ enum TimeStep: CaseIterable {
         }
     }
 
-    /// The name of the symbol on the button, or nil when the button shows its name.
-    var symbol: String? {
-        switch self {
-        case .back: "chevron.left"
-        case .today: nil
-        case .forward: "chevron.right"
-        }
-    }
-
     /// The key that does the same together with the Command key, as in the calendar of the system.
     var key: KeyEquivalent {
         switch self {

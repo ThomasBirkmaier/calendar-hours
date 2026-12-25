@@ -31,26 +31,37 @@ struct RootView: View {
     private var reducesMotion
     @Environment(\.scenePhase)
     private var phase
+    @Environment(\.openURL)
+    private var openURL
 
     private var surroundings: Surroundings {
         Surroundings(size: size, text: text, density: density, reducesMotion: reducesMotion)
     }
 
     var body: some View {
+        let palette = TonePalette(scheme, contrast)
         Group {
-            if session.hasAccess {
-                WeeksView(session: session)
+            if let page = session.missingAccess {
+                NoAccessView(page: page, take: take)
             } else {
-                AccessView(access: session.facts.access)
+                WeeksView(session: session, take: take)
             }
         }
+        .environment(\.palette, palette)
+        .environment(\.textScale, text)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(TonePalette(scheme, contrast).ground, ignoresSafeAreaEdges: .all)
+        .background(palette.ground, ignoresSafeAreaEdges: .all)
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
         .onChange(of: surroundings, initial: true) { _, new in
             session.adapt(to: new.room, reducesMotion: new.reducesMotion)
         }
         .onChange(of: phase, initial: true) { session.comes(toFront: $1 == .active) }
         .task { await session.follow() }
+    }
+
+    private func take(_ tap: Tap) {
+        session.take(tap) {
+            if let page = URL.calendarAccess { openURL(page) }
+        }
     }
 }
