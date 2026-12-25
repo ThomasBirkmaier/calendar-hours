@@ -23,32 +23,23 @@ struct WideWeekTests {
     }
 
     @Test
-    func `[SR-217b0933ea38/AK-pnn4] [SR-217b0933ea38/AK-kjtv] the days stand in a wide window`() {
-        #expect(showsDays(in: 1_120) && showsDays(in: 756))
-    }
-
-    @Test
-    func `[SR-217b0933ea38/AK-fj74] in a narrow one they open`() {
-        #expect(!showsDays(in: 440))
+    func `the week says that its days are on show, beside all else where there is room`() {
+        for open in [Place.Open.hours(.month), .attendance(.week), .settings(nil)] {
+            #expect(
+                showsDays(in: 756, after: .tap(open)) && !showsDays(in: 440, after: .tap(open))
+            )
+        }
+        #expect(showsDays(in: 1_120) && !showsDays(in: 440))
         #expect(showsDays(in: 440, after: .tap(.hours(.week))))
-        #expect(!showsDays(in: 440, after: .tap(.hours(.month))))
     }
 
     @Test
-    func `[SR-217b0933ea38/AK-yzyy] [SR-217b0933ea38/AK-vmsb] they stay beside all else`() {
-        #expect(showsDays(in: 1_120, after: .tap(.hours(.month))))
-        #expect(showsDays(in: 1_120, after: .tap(.attendance(.week))))
-        #expect(showsDays(in: 1_120, after: .tap(.settings(nil))))
-    }
-
-    @Test
-    mutating func `[SR-217b0933ea38/AK-zgh0] a day off says its reason there`() {
+    mutating func `a day off says its reason itself, so the week does not say it once more`() {
         let wednesday = scenario.today
         scenario.addAllDay("Hiking", on: wednesday...wednesday)
         let week = scenario.figures()?.week
         let row = week?.days.content?.first { $0.id == wednesday }
         #expect(row?.dayOff?.spoken == "Vacation, Hiking")
-        // Each day says it itself, so the week does not say it once more.
         #expect(week?.note == nil && scenario.figures(in: 440)?.week.note != nil)
     }
 

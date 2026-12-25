@@ -37,13 +37,13 @@ extension WeekSpace {
     /// It comes when the figure and the days have theirs.
     var besideFigure: Double {
         let way = room.arrangementWay(pose)
-        return seen * way.room * way.page.part(of: Design.BesideFigure.comes)
+        return seen * way.room * way.page.part(of: Design.PageWay.ofWeekComes)
     }
 
     /// How much of the words of a week without events is seen below its line or above its days,
     /// which in a wide window stand behind the target.
     var belowFigure: Double {
         let way = room.arrangementWay(pose)
-        return below * (1 - way.room * way.page.part(of: Design.BesideFigure.goes))
+        return below * (1 - way.room * way.page.part(of: Design.PageWay.ofWeekGoes))
     }
 }

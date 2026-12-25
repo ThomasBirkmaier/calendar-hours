@@ -38,7 +38,7 @@ extension Design {
         static let daysFoot = 2.0...8
 
         /// The widths between which the space beside things grows.
-        static let widths = 680.0...1_040
+        static let widths = Arrangement.page...Arrangement.sheet
         static let margin = 24.0...32
         /// From the index line to month and year.
         static let besideIndex = 18.0...28
@@ -78,7 +78,7 @@ extension Design {
         static let daysFoot = 8.0...26
 
         /// The widths between which the space beside things grows.
-        static let widths = 1_040.0...1_512
+        static let widths = Arrangement.sheet...1_512
         static let margin = 24.0...40
         /// So many margins stand from edge to edge: one on each side of each leaf.
         static let margins = 4.0
@@ -106,9 +106,6 @@ extension Design {
         static let target = 0.62
         static let leastTarget = 17.0
         static let shareSize = 0.8
-        /// The space of the month above the foot of its name and below its bars.
-        static let monthHead = 24.0
-        static let monthFoot = 14.0
         /// The height of the name of the year, and the air between it and the hours.
         static let yearHead = 12.0
         static let yearAir = 14.0

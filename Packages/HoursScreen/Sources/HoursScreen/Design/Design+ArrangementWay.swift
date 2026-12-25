@@ -7,6 +7,10 @@ extension Design {
         /// month.
         static let halves = 0.0...0.5
         static let rises = 0.4...1
+        /// What has room in the week of one arrangement alone goes where it stands, and comes when
+        /// the week has come to its leaf.
+        static let ofWeekGoes = 0.0...0.25
+        static let ofWeekComes = 0.6...1
         /// The other calendars go below the year and come above the month, with their place changed
         /// while nothing of them is seen.
         static let othersGo = 0.0...0.25
@@ -30,6 +34,9 @@ extension Design {
         /// line.
         static let leaves = 0.0...0.5
         static let year = 0.3...0.8
+        /// What has room in the week of one arrangement alone, as on the way to the page.
+        static let ofWeekGoes = 0.0...0.2
+        static let ofWeekComes = 0.5...0.8
         /// Month and other calendars would have to pass something, so they go where they stand and
         /// come where they will.
         static let goes = 0.0...0.3

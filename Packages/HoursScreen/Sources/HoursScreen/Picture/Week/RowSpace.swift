@@ -70,8 +70,8 @@ extension WeekSpace {
     private func rowsToPage(_ way: ArrangementWay) -> WeekChange {
         WeekChange(
             part: way.halves,
-            last: 1 - way.page.part(of: Design.StandingDay.goesForPage),
-            next: way.page.part(of: Design.StandingDay.comesInPage),
+            last: 1 - way.page.part(of: Design.PageWay.ofWeekGoes),
+            next: way.page.part(of: Design.PageWay.ofWeekComes),
         )
     }
 
@@ -79,8 +79,8 @@ extension WeekSpace {
     private func rowsToSheet(_ way: ArrangementWay) -> WeekChange {
         WeekChange(
             part: way.leaves,
-            last: 1 - way.sheet.part(of: Design.StandingDay.goesForSheet),
-            next: way.sheet.part(of: Design.StandingDay.comesInSheet),
+            last: 1 - way.sheet.part(of: Design.SheetWay.ofWeekGoes),
+            next: way.sheet.part(of: Design.SheetWay.ofWeekComes),
         )
     }
 }

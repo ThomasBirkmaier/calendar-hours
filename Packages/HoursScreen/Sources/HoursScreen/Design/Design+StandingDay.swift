@@ -30,13 +30,5 @@ extension Design {
         ///
         /// The old ones go in the same part of the way back, so they are soon away.
         static let comesWithCalendar = 0.5...0.95
-
-        /// What has room in the rows of one arrangement alone, on the way from it to the next one
-        /// and in parts of this way: it goes where it stands, and comes when the rows have come to
-        /// their leaf.
-        static let goesForPage = 0.0...0.25
-        static let comesInPage = 0.6...1
-        static let goesForSheet = 0.0...0.2
-        static let comesInSheet = 0.5...0.8
     }
 }

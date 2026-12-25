@@ -16,8 +16,8 @@ extension Room {
     /// middle.
     ///
     /// The text of each ends at the right on the middle of its row. The row of a question is as
-    /// high as the line around it. A question that stands alone takes a click in the whole height
-    /// of `notices(_:)`.
+    /// high as the line around it. A question that stands alone takes a click as high as the button
+    /// beside it.
     public func rows(of notices: [Notice]) -> [Box] {
         typealias Notices = Design.ToolbarNotices
         let place = noticesInToolbar

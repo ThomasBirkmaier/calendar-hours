@@ -49,8 +49,9 @@ extension RowHeights {
     /// Creates the month on the lines of the week: its name with the words above the days on site,
     /// its hours with those of the week, and its bars with the bar of the week.
     init(monthBeside week: WideWeek, size: Double) {
+        typealias Frame = Design.WideFrame
         self.init(
-            from: week.headline - Sheet.monthHead...week.line + Sheet.monthFoot,
+            from: week.headline - Frame.head...week.line + Frame.foot,
             name: week.headline,
             figure: week.figure,
             bar: week.line,

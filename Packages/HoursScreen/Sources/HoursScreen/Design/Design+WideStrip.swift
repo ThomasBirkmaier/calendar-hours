@@ -45,6 +45,8 @@ extension Design {
     enum WideFrame {
         /// From the frame of the week to the foot of the words above its days on site, and from
         /// the middle of its bar to the frame.
+        ///
+        /// The row of the month on the sheet reaches as far, because both stand side by side.
         static let head = 24.0
         static let foot = 14.0
         /// How far the frame stays at least above the foot of the times of day.
