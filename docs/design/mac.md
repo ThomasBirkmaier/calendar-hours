@@ -1,14 +1,14 @@
 # Mac
 
 The Mac shows what the iPhone shows, with one difference: where the width allows it, the days of the week
-always stand. A narrow window is the iPhone. A wide one has two leaves with the index line of the runner
-between them: the week on the left, the time around it on the right.
+always stand. A narrow window is the iPhone. A very wide one has two leaves with the index line of the
+runner between them: the week on the left, the time around it on the right.
 
 ```text
 This week                                                               ( i )
 12 – 18 Oct
-37.5 / 36  +1.5             │     On site │ October             │ 1 more day
-                            │        60 % │ 152.8 / 151.2       │       59 %
+                            │     On site │ October             │ 1 more day
+37.5 / 36  +1.5             │        60 % │ 152.8 / 151.2       │       59 %
           8:00   12:00   16:00            │ ━━━━━━━━|━━━━━━━    │     ━━━╎──
 Mon 12    [ Focus  ][ Project  ]      8.5 │ 2026
 Tue 13   ─[Workshop][ Project ]─      7.5 │ 1,427.3 / 1,672     │       63 %
@@ -38,6 +38,7 @@ Only the width of the window chooses the arrangement. The height only chooses si
 | `page` | 680 to 1039 | the days below the figure of the week, October and 2026 side by side |
 | `sheet` | from 1040 | the week on the left leaf; October, 2026 and the other calendars on the right one |
 
+- Page and sheet are what the requirements call a wide window.
 - An arrangement stays until the window is 16 narrower than its limit: a sheet down to 1024, a page down to
   664. So nothing flutters while an edge is held near a limit.
 - The window opens with 1120 × 720 and is at least 400 × 600, both with the toolbar. No click changes this.
@@ -54,11 +55,14 @@ Only the width of the window chooses the arrangement. The height only chooses si
 - There are no buttons at the bottom. The line of the columns is 55…60 above the lower edge of the window.
 - `Design.Rest.screens` is 588…808 here, a row of month and year 60, the row of the calendars 42 and the
   strip 164…244. The space left over goes in parts: figure 0.12, line 0.1, month 0.15, each row 0.22.
+- `Design.Rest.mostAir` does not count here: the strip never gets higher than 244. So from `H` 1200 or so on
+  the row of the month lies lower at rest than with the week open, and goes up when it opens.
 - By `W` 400…440, evenly: the days on site 74…86, their air 22…28, their room when open 120…128, a week
   52…56, a week of a month 34…38. The figure keeps 74…92 free for its target.
 - Beyond a width of 440 the days on site take 0.17 of the rest and the hours all other of it.
 - The opened week has the foot of its figure at 46, that of "On site" at 19, that of the times at 77 and the
-  first day at 90. The rows of month and year are 46…60 high, as on the iPhone.
+  first day at 90. The rows of month and year are 46…60 high, as on the iPhone. No dates stand here, so the
+  chevron behind the target does not go: it turns round and is the way back.
 - A click on a day of the opened week shows its events, a click on another calendar the events of this
   calendar, both as on the iPhone.
 
@@ -92,12 +96,14 @@ the sheet by `S` 300…540, and one of widths by `W` 680…1040 in the page and 
   it, down to the strip. Name and figure are 17…20 by `W` 680…1040 on one foot, the bar 13 below it. When
   less than 28 would stay between the name of the month and its hours, the name is short: "Sep".
 - **Sheet.** Both leaves share one grid, so the lines of the days go on beyond the index line. A row of the
-  right leaf is a day of a week with five days, also when the week on show has more of them.
+  right leaf is a day of a week with five days, also when the week on show has more of them. Its lines lie
+  above 2026 and above each row of the calendars, none between the two rows of 2026 and none above October.
   - October has the feet of the week: its name on that of "On site", its figure on that of the hours, its
     bar on the bar of the days on site. The figure is 28…36 semibold, the days on site 0.8 of it, the target
     0.62 of it but at least 17. The name is 20; the remaining days stand at the end of its line.
   - 2026 stands in the middle of the first two rows of the days. Its figure is 22…28, the bar 13 below its
     foot, the name 18 and 14 above its top. The calendars have the next three rows.
+  - "Target today" stands on the foot of the name and ends with the column of the hours.
 
 To test against, with five days and a toolbar of 52, so `H` is the height of the window less 52. "In a year"
 is the width of a week there. The last column is the figure WITHOUT days on site; all else is the same.
@@ -106,6 +112,7 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 400 × 600 | 82, 70.7 | – | – | – | 329 | 493 | 200 | 52 | 7.1 | 90.2 |
 | 440 × 700 | 90.2, 85.2 | – | – | – | 406.2 | 592 | 220 | 56 | 7.5 | 99.2 |
+| 440 × 944 | 92.1, 108.2 | – | – | – | 588 | 832 | 220 | 56 | 7.5 | 101.3 |
 | 860 × 600 | 72, 59.3 | 94.3 | 107.3 | 30.5 | 356 | 488 | 430 | 48 | 15.3 | 77.5 |
 | 756 × 944 | 108, 96.5 | 148.5 | 161.5 | 58.1 | 588 | 832 | 378 | 50.6 | 13.4 | 118.8 |
 | 1120 × 720 | 94.1, 84.7 | 130.2 | 143.2 | 46.5 | 390.3 | 608 | 715 | 48 | 20.2 | 103.5 |
@@ -116,8 +123,9 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 
 - The target stands 10 behind the hours, 28 or smaller as at rest; the difference 20 behind it, 17 `soft`.
   An empty week has its reason in this place: "Nothing planned yet" or "Nothing recorded".
-- "On site" is 15 `soft`, the days on site 34 medium. The upright hairline goes from the top of the figure
-  to 3 below the bar. There is no line of the week, and no chevron at rest.
+- "On site" is 15 `soft`, its foot 11 below the top of the figure as in the column. The days on site are 34
+  medium. The upright hairline goes from the top of the figure to 3 below the bar. There is no line of the
+  week, and no chevron at rest.
 - The times go from 7:00 to 21:00 in every week, and further only for an event outside, so they stand still
   while the strip runs. Names of days take 68 at the left, their hours 58 at the right.
 - The hours of a day are exact to 0.01, without zeros at the end: 8.5, 10.25.
@@ -149,8 +157,9 @@ is the width of a week there. The last column is the figure WITHOUT days on site
   week: it has gone before it touches the edge of the window. A name of a month has gone, without a fade,
   when the next one reaches it.
 - The grid of days begins 20 below the top of the strip in every arrangement, 10 lower than on the iPhone,
-  so the label of the pointer covers no box. In page and sheet the letters of the weekdays are centred at 14,
-  in a year 20 before its first week.
+  so the label of the pointer covers no box.
+- In page and sheet the letters of the weekdays are centred 14 from the left edge of the window, in a year 20
+  before its first week.
 
 ## Other calendars in page and sheet
 
@@ -184,11 +193,13 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 | an event or a way to work | the events of its day | its times and its name stay on the line of the times |
 | a day off, a day without events | the events of its day | nothing: its row says the reason and "–" |
 
-- The hours of the week always stand in page and sheet, so "open" means there what a click has opened. At the
-  start and with nothing else open `Place.open` is nil, and is read like `.hours(.week)`.
+- The hours of the week always stand in page and sheet, so "open" means on this page what a click has opened.
+  At the start and with nothing else open `Place.open` is nil, and is read like `.hours(.week)`.
 - In page and sheet a hairline frame comes around the figure, up to the upright hairline and 12 outside the
   leaf; for the week from 13 above the figure to 14 below the bar, but at least 15 above the foot of the
-  times. The weeks on the strip get theirs. A chevron up stands 14 behind a name or 12 before the days on
+  times. In the page October and 2026 have the frame of their row. On the sheet that of October begins with
+  that of the week and ends 14 below its bar, and that of 2026 has its two rows.
+- The weeks on the strip get a frame as well. A chevron up stands 14 behind a name or 12 before the days on
   site. "On site" moves 17 to the left for it. Only one thing is open; the frame travels to the next figure.
   Times and springs are those of the iPhone.
 - The pointer reads other events meanwhile, and the one that was clicked comes back. It stays until a click on
@@ -213,6 +224,7 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 
 When a window gets narrow at once, what is left of a page counts only by `W` 520…660, its halves by 500…640
 and side by side by 590…650, what is left of a sheet by 860…1020. A week open in the column opens there again.
+So does the list of all calendars. Page and sheet do not show it, and there `Step.back` passes it over.
 
 ## States
 
@@ -226,9 +238,14 @@ and side by side by 590…650, what is left of a sheet by 860…1020. A week ope
 - **WITHOUT days on site** there is no gap. By `onSite` from 1 to 0 the days on site fade with their hairline
   where they are, gone at 0.55. The hours of each leaf go on to its right side. The figure of the week gets a
   tenth larger from its foot, but its top stays at least 3 below the toolbar. All blocks are full. No height
-  changes. ⌘4 and the goal are not there. In the column all of this is as on the iPhone.
+  changes. ⌘4 and the goal are not there.
+  - In the column the days on site do not fade: they leave over the right edge of the window, with their
+    hairline. The hours, their bars and the line of the week go on to the right margin. The target of a full
+    week stands at 0.94 of this width then, as those of month and year do. A week with more hours than this
+    width holds takes all of it.
 
-**What the app has to say** has the texts of [States](states.md) and two places, the same WITH and WITHOUT:
+**What the app has to say** has the texts of [Causes and rules](states.md) and two places, the same WITH and
+WITHOUT:
 
 | | A cause: a figure is missing | A notice: no figure is missing |
 | --- | --- | --- |
@@ -259,8 +276,8 @@ Views for a Mac need these from the package before they can be built. This secti
 | `Columns` | one for each leaf, with its own days on site and air; evenly by `W` 400…440 |
 | `Heights` | month and year each with top, feet, bar and sizes; row of the calendars; bar of the week |
 | `Pose`, `Motion` | `page` and `sheet` from 0 to 1 |
-| `Place` | nil read like `.hours(.week)` where days stand; settings that change nothing in the main window; the event that is read |
-| `Step`, `Screen` | frame a length without closing; four weeks; next event; next calendars; the pointer |
+| `Place` | nil read like `.hours(.week)` where days stand; settings that are open beside `open`, so that `open`, `unit` and `Pose.settings` stay as they are; the way back without the list of all calendars where it does not show; the event that is read |
+| `Step`, `Screen` | frame a length without closing; next event; next calendars; the pointer |
 | `WeekSpace`, `WeekPicture` | the leaf; times 7…21; days without the line of the week; times of one event; the events of another calendar |
 | `EventNames` | a name for each block by itself: in it, on its right, on its left, cut, none; each gap once |
 | `DayOffPlace` | names beside blocks count as taken; before the first event |

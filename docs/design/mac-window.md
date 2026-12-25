@@ -111,8 +111,8 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 - **Two fingers.** A local `NSEvent` monitor for `.scrollWheel` of the main window. Precise deltas move the
   strip everywhere in the window, with the momentum of the system. The first event decides: a swipe that
   begins upright does nothing. 90 ms after the last event the strip goes to the nearest week.
-- **A wheel with notches** counts only over the strip. A notch is `Step.move` by one week from the present
-  goal.
+- **A wheel with notches** counts only over the strip. A notch goes to the week beside the present goal, by
+  `Step.visit(week:)`, whatever the strip frames. `Step.move` would go a month on in an open month.
 - **Pinch** goes over all widths between a year and a week and ends at the nearest length of time. An open
   month counts as weeks, because both have one width, and stays open when it is the nearest.
 - A drag above the strip does nothing in page and sheet. In the column it opens the week and leads on, as on
@@ -126,8 +126,10 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 | ←, → and Page Up, Page Down | one week back or on, or four, wherever the focus is in the content; no Home, no End |
 | ↑ and ↓ | a longer or a shorter time; on a day the day above or below |
 | Space or Return | opens or closes a figure; on a day goes to the next event |
-| Escape | one step back: popover, event or sheet of a day, what is open |
+| Escape | one step back: popover, the event that is read or the events of a day, what is open |
 
+- One week or four are `Step.visit(week:)` from the present goal, whatever the strip frames. Only ⌘← and ⌘→
+  of the menu are `Step.move`.
 - `onKeyPress` and `onExitCommand` stand at the root of the content, which holds everything that takes the
   focus. In the toolbar only Tab, Space and Return do something. The menu works from everywhere.
 - Tab goes to the days on site of the week, the days (one stop), October, its days on site, 2026, its days on
