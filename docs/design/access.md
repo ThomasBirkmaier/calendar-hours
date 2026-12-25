@@ -74,6 +74,8 @@ The order is that of the meaning, not of the place:
 
 - ⌘← and ⌘→ do the same as the arrows. With ⌘T they are the commands under "Go". The focus has the ring of
   the system.
+- Page Up, Page Down, ↑ and ↓ rest while the settings, the panel "How it counts" or the events of a day are
+  on show, and in the list for large text.
 - A click does what a tap does. The touched box is filled while the button is down. Nothing changes when
   the pointer only passes.
 - Two fingers on a trackpad or a wheel move the strip with the momentum of the system. A pinch changes the
