@@ -16,11 +16,17 @@ enum ListDesign {
     static let gap = 4.0
     static let column = 12.0
     /// How much the signs beside the texts grow with them at most.
-    static let largestSign = 1.6
+    private static let largestSign = 1.6
     /// The height of a bar with its marks.
     static let bar = 20.0
     /// How far what is open stands to the right.
     static let inset = 16.0
+
+    /// Returns how much larger the signs beside the texts are than in the picture.
+    ///
+    /// - Parameter text: How much larger than by default the device shows text.
+    /// - Returns: The same, up to a limit from which on the signs would take the room of the words.
+    static func signs(beside text: Double) -> Double { min(text, largestSign) }
 
     /// Returns the style of the system that stands for a size of the picture.
     static func style(for size: Double) -> Font.TextStyle {

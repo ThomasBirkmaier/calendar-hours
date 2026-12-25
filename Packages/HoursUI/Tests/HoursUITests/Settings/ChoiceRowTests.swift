@@ -80,6 +80,22 @@ struct ChoiceRowTests {
         #expect(height(width: 110, mark: "iCloud") == height(width: 362, mark: "iCloud") + 20)
     }
 
+    // The largest text that a device shows, and the signs as large as they get beside it.
+    @Test
+    func `beside the largest text the bars leave the name its room`() {
+        // Returns how high the row of a calendar with this name is.
+        func height(_ name: String, week: [Double] = [1, 1, 1, 1, 1, 0, 0]) -> Double {
+            let row = row(name, week: week, width: 336)
+                .environment(\.textScale, 53.0 / 17)
+                .environment(\.signScale, 1.6)
+            return NSHostingView(rootView: row).fittingSize.height
+        }
+        // A word that is too long for its line would go on in the next one.
+        #expect(height("Calendar") == height("Work") && height("Calendar") < height(Self.long))
+        // The bars stand below it.
+        #expect(height("Work") > height("Work", week: []) + 30)
+    }
+
     @Test(arguments: [280, 362])
     func `a row keeps the shape of the week, whatever its name`(width: Int) {
         let drawing = drawing(Self.long, week: [1, 1, 1, 1, 1, 0, 0], width: width)

@@ -21,7 +21,7 @@ struct ListView: View {
                 take: take,
             )
             .overlay(alignment: .bottom) { HomeControls(figures: figures, take: take) }
-            .environment(\.signScale, min(scale, ListDesign.largestSign))
+            .environment(\.signScale, ListDesign.signs(beside: scale))
         }
     }
 }

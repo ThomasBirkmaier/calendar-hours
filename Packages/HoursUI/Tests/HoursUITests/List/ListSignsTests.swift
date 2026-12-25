@@ -67,4 +67,35 @@ struct ListSignsTests {
             }
         }
     }
+
+    @Test(arguments: [(1, 1), (1.2, 1.2), (1.6, 1.6), (3, 1.6)])
+    func `signs grow with the text up to a limit`(text: Double, signs: Double) {
+        #expect(ListDesign.signs(beside: text) == signs)
+    }
+
+    @Test
+    func `the list asks for larger signs`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        // On a Mac the texts of the list keep their size, so only the signs can differ.
+        let size = CGSize(width: 440, height: 1_600)
+        let lists = try [1, 1.6, 3]
+            .map { text in
+                let list = ListView(session: test.session) { tap in
+                    Issue.record("Nobody asks for \(tap).")
+                }
+                .environment(\.textScale, text)
+                return try Drawing(inWindow: list, on: .white, size)
+                    .contents(of: CGRect(origin: .zero, size: size))
+            }
+        #expect(lists[0] != lists[1] && lists[1] == lists[2])
+    }
+
+    // The system blurs the texts below the buttons only when something is drawn there.
+    @Test
+    func `the place of the buttons has a trace of colour that no eye sees`() {
+        let edge = ListEdge().environment(\.palette, TonePalette(.dark, .standard))
+        let light = Drawing(of: edge, on: .white).brightness(50, 50)
+        #expect(250...254 ~= light)
+    }
 }

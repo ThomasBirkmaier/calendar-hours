@@ -3,8 +3,8 @@ import SwiftUI
 
 /// Sets a name on the middle of a row, or a little higher with notes below it.
 ///
-/// The first note fits into the row. Further lines and notes make the row higher and leave the
-/// name where it is.
+/// A first note at the usual distance fits into the row. One that stands lower, further notes and
+/// further lines make the row higher and leave the name where it is.
 struct ChoiceNameLayout: Layout {
     private typealias Design = ChoiceDesign.Name
 
