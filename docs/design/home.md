@@ -130,7 +130,8 @@ under a finger.
 | today | in the middle | 112 wide, "Today" 17 semibold; a chevron, 4 × 8 with a line of 1.9 and round ends, its middle 13.5 beside the word, points to where today lies: on the left while a later week is read, on the right while an earlier one is read |
 
 - "Today" is there only while another week than the present one is read, and never in the settings. It
-  fades in 0.25 s and grows from 0.82 of its size, 8 lower.
+  fades in 0.25 s and grows from 0.82 of its size, 8 lower. In the present week a [notice](states.md#notices)
+  stands in its place when there is one.
 - With the settings open, the button on the right gets 84 wide in 0.45 s, and "Done" takes the place of
   the icon in 0.25 s. The button stays in its corner.
 - Drawn by hand, a button swells to 1.12 of its size and a wide one to 1.07.
@@ -144,7 +145,7 @@ under a finger.
 | all days off, with hours | the hours and "/ 0" | the days, then the dots; no rail, no notches | as recorded |
 | no weekly target applies | the hours and "h" | the days, no rail, no notches | as recorded |
 
-A figure for which there is nothing to say is "–" in `soft`. The rows and heights never change for this,
+A figure for which there is nothing to say is "–", always in `soft` and never in `ink`. The rows and heights never change for this,
 so the strip stays where it is.
 
 ## Start

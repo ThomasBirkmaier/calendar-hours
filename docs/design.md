@@ -31,13 +31,14 @@ The app is a measuring instrument with one screen.
 - Lengths are points. A text stands on its foot, which is its baseline. `W` is the width of the window.
 - All heights count from the top of the safe area, and `Room` gets the size of the safe area. Only
   `ground` goes on beyond it.
-- Numbers of the package are not repeated. `Heights`, `Columns`, `EventRows`, `StripPicture`, `Runner` and
+- Numbers of the package are not repeated. `Heights`, `Columns`, `EventGrid`, `StripPicture`, `Runner` and
   `WeekOpening` give them, for the `Pose` of the moment. `Room` has the boxes that stand still, such as
-  that of a notice. `Design` holds their sources.
+  that of a cause or of the sheet of a day. `Design` holds their sources.
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
   distances from left to right, lines, corners, icons and all that belongs to the strip keep their size.
+  Only the two columns of `EventGrid` get wider with the text, because weekday and date share the first one.
 - Two numbers such as 74…86 are for a screen 402 wide and for one 420 wide, and mixed evenly between them.
   A "narrow screen" is less than 410 wide.
 - "Goes in 0…0.3 of `opening`" means: its opacity falls evenly to nothing in this part of the way.
@@ -140,8 +141,8 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 | 22 | regular, semibold for the words in it | `soft`, `ink` | sentences of the settings |
 | 20 | semibold; regular for the target | `ink`; `soft` | names and figures of month and year |
 | 17 | semibold for a name or a figure, otherwise regular | `ink`, `soft` | name and dates of the week, choices, buttons |
-| 15 | regular; semibold for a figure | `soft`; `ink` | other calendars, days and events, split of the days, causes, notices |
-| 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, events on the sheet of a day, small notes |
+| 15 | regular; semibold for a figure | `soft`; `ink` | other calendars, days and events, split of the days, causes |
+| 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, events on the sheet of a day, notices, small notes |
 
 - The two large figures of the week have a tracking of −0.045 of their size. A digit has air at its side,
   so a large figure goes over its edge: the hours by 0.04 of their size to the left, the days on site by
@@ -152,7 +153,8 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
   second. Otherwise the figure switches at once. Between a word and a figure it fades over in 0.26 s.
 - What stands behind a figure, such as its target, moves to the right at once when the figure gets longer,
   and back to the left with spring 0.31.
-- A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`.
+- A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`. Only
+  names and titles from the calendars are cut like this, never a text of the app.
 
 ## What can be touched
 
@@ -165,6 +167,7 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 | glass | | a button of the bar |
 
 - A distance to a chevron goes to its middle.
+- A framed word lies above all other boxes, so a tap on it never counts for a figure behind it.
 - Every figure is a `Button` with the box given on its page, at least 44 high where there is space. The
   boxes of a column touch one another, so no tap falls between two.
 - A touched box is filled with `press`, corners 14. It comes in 0.05 s and goes in 0.35 s. There is none

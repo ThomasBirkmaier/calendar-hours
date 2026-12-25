@@ -33,8 +33,8 @@ Above that the screen is a list that scrolls. It says the same, in the order in 
 The order is that of the meaning, not of the place:
 
 1. the week: name and dates, hours and target, difference, attendance rate, split;
-2. what stands below its line: a missing calendar or a notice, each with its button, or the days off and
-   their reasons; with the week open, each day, then the events of the day that is touched;
+2. what stands below its line: a missing calendar with its button, or the days off and their reasons; with
+   the week open, each day, then the events of the day that is touched;
 3. the month: hours and target, target up to today, attendance rate, remaining days, split;
 4. the year in the same way;
 5. the other calendars, each with the period, then "2 more calendars" or "Close the list"; behind the open
@@ -42,7 +42,7 @@ The order is that of the meaning, not of the place:
 6. what is open on the strip: the days behind an attendance rate, the weeks of a month, the months of a
    year;
 7. the strip;
-8. "Go to today", "How it counts", "Calendars and rules".
+8. "Go to today" or the notices, "How it counts", "Calendars and rules".
 
 - A figure and its target are one button with a full sentence, and it says whether it is open: "This week,
   37.5 hours of 36 hours". The hairlines, bars and marks are silent, because the sentences say all of it.

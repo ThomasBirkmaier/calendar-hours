@@ -108,27 +108,35 @@ the strip with the hours of Training
 - A chevron up comes 14 behind the hours of the open calendar, its middle 5 above the foot. While it is
   there, the rows of month and year have none, also when one of them is open. It keeps its frame.
 - The open calendar has its whole name. Where the name needs more room, the calendars behind it leave the
-  line first and the time goes next. Only a name that is too long for the line alone ends with "…", and it
-  stands in full above the first event, 15 in `soft`.
+  line first and the time goes next. Only a name that is too long for the line alone ends with "…". It
+  stands in full in a row of its own above the list then, at `left`, 15 in `soft`, and does not scroll.
 
-**Rows.** `Room.eventRows(_:in:)` gives an `EventRows`. The first row begins 9 below the foot of the line, on
-the whole way as well. A row holds one event. It is 34 high, with the foot of its text 5 below the middle.
+**Rows.** `Room.eventGrid(_:in:)` gives an `EventGrid`. Its `space` begins below the foot of the line, on the
+whole way as well, and ends at the strip. A row holds one event. It is `EventGrid.row` high, with the foot of
+its text 5 below the middle.
 
 | Element | Place | Text |
 | --- | --- | --- |
 | weekday | `left` | 15 medium, `ink`: "Tue"; bold for today |
-| date | ends at `EventRows.dates` | 15, `soft`: "13", in a year "13 Oct"; semibold and `now` for today |
-| title | from `EventRows.titles` to 14 before the times | 15, `ink`; a longer one goes on in further lines, each 19 below the one before, and the row grows by them |
-| times | end at `right` | 15, `soft`: "18:30 – 20:00" |
+| date | ends at `EventGrid.dates` | 15, `soft`: "13", in a year "13 Oct"; semibold and `now` for today |
+| title | from `EventGrid.titles` to 14 before the times | 15, `ink`; a longer one goes on in further lines, and each makes the row `EventGrid.line` higher |
+| times | end at `right` | 15, `soft`: "18:30 – 20:00", or "6:30 – 8:00 PM" |
 
 - The weekday and the date stand in the first row of a day only. A hairline in `line` lies above each day
   and none between the events of one.
-- Without events the first row says "No events" at `left`, 15 in `soft`, below its hairline.
-- The space is the same for any number of events: whole rows and half of one more. The rows scroll in it.
-  Where they go on, they fade out 22 high above the strip, as the text of the settings does.
-- The list begins with the week that is read, at the day `OtherCalendarPage.first`. While the strip runs,
-  the events change in the same frame as the hours in the line. In an open month or year the list follows
-  the cursor in 0.42 s, unless a finger holds it.
+- With less than `EventGrid.leastTitle` beside its times, a title that needs more has them below it: from
+  `EventGrid.titles` on, one line further down. So a long time never makes a title narrow. It happens in a
+  year on a narrow screen with twelve hours.
+- Without events the first row says "No events" at `left`, 15 in `soft`.
+- The space is the same for any number of events, so nothing moves from week to week. A hairline in `line`
+  lies at its top and stays there, and below it the rows scroll. `EventGrid.list(of:below:)` gives the box in
+  which they are seen. Where they go on, it ends with a whole line, which dissolves in `ground` over 14.
+  While a finger moves the list, it uses all of the space.
+- The list begins with the week that is read, at the day `OtherCalendarPage.first`, in a month and in a year
+  as well. While the strip runs, the events change in the same frame as the hours in the line. In an open
+  month or year the list follows the cursor in 0.42 s, unless a finger holds it.
+- A year can have hundreds of events. `CalendarDay` makes its texts when they are asked for, so the view asks
+  only for the rows that are seen: a `LazyVStack` with the days as its elements.
 - Nothing in a row can be touched. The box of the open calendar closes them, as everywhere.
 
 **Coming and going.** `Pose.events` leads, with spring 0.48. The strip, the rows and the line go with
@@ -141,6 +149,11 @@ the whole way as well. A row holds one event. It is 34 high, with the foot of it
 | 0.3…0.62 | the first row of events comes and falls 8 into its place |
 | 0.05 later each, up to the seventh | the next rows do the same |
 
-They go the same way back. From the list of all calendars the events take its place: its cells fade in
-0.08 s and only then do the rows come. From one calendar to another the rows switch at once, because the
-line above them stays where it is.
+They go the same way back. From one calendar to another the rows switch at once, because the line above them
+stays where it is.
+
+**From the list of all calendars.** The events take the place of the list, and the list comes back when they
+close. Its cells fade in the first 0.08 s and its chevron stays. The rows of month and year are as narrow in
+both, so they stand still. The strip goes from one height to the other with spring 0.48, and the events come
+in the parts of `events` above. Back it is the same: the events fade in 0.08 s, then the cells come as they
+do when the list opens.

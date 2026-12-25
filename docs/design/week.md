@@ -78,28 +78,35 @@ A tap in a row shows all events of this day with their times, so no finger has t
 `HomeFigures.shownDay` has the texts.
 
 ```text
-Wed 14   ──[ Focus  ] [ Project ]──     [ ]    8.5
-         ┌───────────────────────────────────────┐
-         │ Train  Commute           06:55 – 07:40│
-         │ Focus                    08:00 – 12:00│
-         │ Project                  12:30 – 16:30│
-         │ Train  Commute           16:45 – 17:30│
-         └───────────────────────────────────────┘
+Mon 12     [ Focus   ] [ Project ]             8.5
+┌────────────────────────────────────────────────┐
+│Tue 13   ──[Workshop ] [Project]──           7.5│
+│         Train  Commute            07:36 – 08:15│
+│         Workshop                  08:15 – 12:00│
+│         Project                   12:45 – 16:30│
+│         Train  Commute            16:40 – 17:20│
+└────────────────────────────────────────────────┘
+Fri 16     [ Focus ] [    ]                    6.3
 ```
 
-- They stand on a sheet in `pane` with a hairline in `edge`, corners 12. `Room.sheet(ofDay:of:lines:)` gives
-  its box: from 62 behind `left`, so weekday and date stay free, to `W` − 8.
-- It lies 5 beside the block of the day: below it for the days in the upper half of the week, above it for
-  the others. The row itself is never covered.
-- An event is a line 22 high, with its foot 4.7 below the middle and 6 free above the first and below the
-  last. The title stands 12 behind the edge, 13 medium in `ink`, and "Commute" 6 behind it, 13 in `soft`,
-  unless the title says so itself. The times end at `right`, 13 in `soft`. A title that comes closer to them
-  than 14 goes on in the next line.
+- The row and its events stand on one sheet in `pane` with a hairline in `edge`, corners 12.
+  `Room.sheet(ofDay:of:lines:)` gives a `DaySheet`: the `frame` of the sheet, and the box of the `events`
+  below or above the row, on the side with more room. The row stays where it is, whole and on the sheet, so
+  its weekday and date name the day.
+- The sheet lies above all other days. A day that it covers in part goes as a whole, and so do the times of
+  the scale. It never covers the figures of the week or the row of the month.
+- An event is a line `DaySheet.event` high. The title stands at the left of the box, 13 medium in `ink`, with
+  its foot 4.7 below the middle, and "Commute" 6 behind it, 13 in `soft`, unless the title says so itself.
+  The times end at the right of the box, 13 in `soft`.
+- A title that comes closer to the times than 14 goes on in the next line, `DaySheet.line` below. Two lines
+  of one title stand closer than two events, so nobody takes the second one for an event.
 - On a day off its reason is the first line, 13 in `soft`. A weekday without anything says "No work, no
-  commute".
-- More events than fit scroll within the sheet, which ends 6 above the strip or 15 below the figure.
+  commute", or only "No work" without days on site.
+- Events that have no room for all of them scroll in their box. It ends with a whole line then, which
+  dissolves in `pane` over 14, so it is seen that more follow.
 - It comes and goes with spring 0.28. The same row touched again closes it, and so do a tap beside it, every
-  way to another week and `Step.back`. A tap on another row takes the sheet there in the same time.
+  way to another week and `Step.back`. A tap on another row takes the sheet there in the same time. When the
+  row itself goes, because a Saturday has lost its last event, the sheet goes with it.
 - The box of a row reaches from 8 to `W` − 8.
 
 ## Opening and closing
