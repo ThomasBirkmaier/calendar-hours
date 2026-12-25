@@ -149,7 +149,8 @@ takes over place and speed. With Reduce Motion everything is there at once, and 
 clock is set back.
 
 **The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
-momentum, trackpad and wheel of the platform; nothing in it can be seen.
+momentum, trackpad and wheel of the platform; nothing in it can be seen. A Mac needs a hand of its own,
+see [Window on a Mac](design/mac-window.md#hand). Until it has one, the scroll view serves there too.
 
 - Only the change of its offset counts, and only between touch and rest. So the scroll view can go
   back to its middle at each rest, and the strip has no end.
@@ -160,8 +161,7 @@ momentum, trackpad and wheel of the platform; nothing in it can be seen.
   happens before it leaves: no movement, pinch, pull, swipe or step. A tap would undo it.
 - A mouse reports a click but no touch before it. So a click does not count while the strip runs or
   zooms, whatever has sent it off, nor within 0.3 s after the scroll view has come to rest.
-- After a step during its momentum, the scroll view runs on unseen. No click waits for its end, so
-  nothing has to stop it.
+- After a step during its momentum, the scroll view runs on unseen. Nothing stops it, for no click waits.
 - The view reports a finger that ends the momentum before the rest, and the rest only when no finger
   is on the strip any more. Otherwise a finger that has only stopped the strip leaves as a tap.
 - `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.

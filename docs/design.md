@@ -13,7 +13,9 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Settings](design/settings.md) | sentences, their questions, first run |
 | [Causes and rules](design/states.md) | a calendar is missing, no access, how the app counts |
 | [Widgets](design/widgets.md) | Home Screen and Lock Screen |
-| [Everyone and every window](design/access.md) | large text, VoiceOver, keys, pointer, the window on a Mac |
+| [Everyone and every window](design/access.md) | large text, VoiceOver, an iPhone with a keyboard or a pointer |
+| [Mac](design/mac.md) | what stands where in a narrow, a wide and a very wide window, and how one becomes the other |
+| [Window on a Mac](design/mac-window.md) | toolbar, settings, menus, pointer, hand, keys, what only a Mac can judge |
 
 ## Idea
 
@@ -183,7 +185,8 @@ list and one calendar on the strip bring no frame of their own, but an open mont
 
 ## Glass
 
-Glass is in four places and nowhere else:
+Glass is in four places and nowhere else. On a Mac the buttons and the panel belong to the toolbar and have
+the glass of the system, see [Window on a Mac](design/mac-window.md).
 
 1. the runner over the strip, see [Strip](design/strip.md),
 2. the buttons at the bottom, see [Home](design/home.md),
@@ -229,7 +232,8 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 ## Not in the package yet
 
-Views need these from `HoursScreen` before they can be built. The pages say how they look.
+Views need these from `HoursScreen` before they can be built. The pages say how they look. What the views
+for a Mac need besides is listed at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 
 Texts of the strip:
 
