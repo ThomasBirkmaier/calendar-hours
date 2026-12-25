@@ -26,15 +26,16 @@ extension QuestionRows {
     ///
     /// - Parameters:
     ///   - question: The question.
+    ///   - explanation: What stands above its titles, or nil.
     ///   - scale: How much larger than by default the device shows text.
-    init(_ question: QuestionPage, scale: Double) {
+    init(_ question: QuestionPage, explanation: String?, scale: Double) {
         let (choice, row) = (Design.box(Design.choice, scale), Design.box(Design.row, scale))
         switch question {
         case .calendars(let page):
             self.init(count: page.choices.content?.count ?? 0, height: choice, texts: 0)
         case .titles(let page):
             let count = page.choices.content?.count ?? 0
-            let texts = [page.explanation, page.note].compactMap(\.self).count
+            let texts = [explanation, page.note].compactMap(\.self).count
             if page.all == nil {
                 self.init(count: count, height: choice, texts: texts)
             } else {

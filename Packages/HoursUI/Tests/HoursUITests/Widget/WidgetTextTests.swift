@@ -25,10 +25,7 @@ struct WidgetTextTests {
         countsDaysOnSite: Bool = true,
     ) throws -> WidgetReader {
         try WidgetReader(on: today, region: region) { settings in
-            if !countsDaysOnSite {
-                let title = EventTitle("Office commute")
-                settings.select(title, in: .commute, isSelected: false, at: .distantFuture)
-            }
+            settings.countDaysOnSite(countsDaysOnSite)
             for role in roles {
                 let title = role == .work ? "Office" : "US Holidays of \(role.rawValue)"
                 let gone = CalendarDescription(title: title, account: "Cloud")

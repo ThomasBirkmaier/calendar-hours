@@ -27,6 +27,7 @@ struct QuestionViewTests {
     private func drawing(of question: QuestionPage) -> Drawing {
         let view = QuestionView(
             question: question,
+            explanation: question.explanation,
             formats: test.session.formats,
             take: Self.isNotTapped,
         )
@@ -77,6 +78,7 @@ struct QuestionViewTests {
         let black = Dictionary(uniqueKeysWithValues: ids.map { ($0, CGColor.black) })
         let view = QuestionView(
             question: .calendars(page),
+            explanation: nil,
             formats: test.session.formats,
             take: Self.isNotTapped,
         )

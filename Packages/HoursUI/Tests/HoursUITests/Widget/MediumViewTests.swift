@@ -15,12 +15,6 @@ struct MediumViewTests {
     /// A part of the upright hairline between the first level one and the letters of the month.
     private static let upright = CGRect(x: 251, y: 72, width: 4, height: 7)
 
-    /// Takes away the only title of the invented calendars that stands for a commute.
-    private static func dropCommute(in settings: inout SettingsDocument) {
-        let title = EventTitle("Office commute")
-        settings.select(title, in: .commute, isSelected: false, at: .distantFuture)
-    }
-
     /// Lets the calendar of vacation be missing.
     private static func dropVacation(in settings: inout SettingsDocument) {
         let gone = CalendarDescription(title: "Days off", account: "Cloud")
@@ -40,7 +34,7 @@ struct MediumViewTests {
 
     @Test
     func `without days on site the hours and their lines have the whole width`() async throws {
-        let (page, drawing) = try await widget(Self.dropCommute)
+        let (page, drawing) = try await widget { $0.countDaysOnSite(false) }
         #expect(MediumPlaces.of(page) == .alone)
         // The names stand on the feet of the page, and the figures end at the margin.
         #expect(drawing.feet(from: 16, to: 26).contains(30))
@@ -57,7 +51,7 @@ struct MediumViewTests {
 
     @Test
     func `without days on site the days of the week have their letters`() async throws {
-        let (page, drawing) = try await widget(Self.dropCommute)
+        let (page, drawing) = try await widget { $0.countDaysOnSite(false) }
         let monday = try #require(page.rows.first?.week?.blocks.first)
         let width = Self.size.width - 32
         let block = CGRect(x: 16, y: 41, width: width * monday.length, height: 18)
@@ -69,7 +63,7 @@ struct MediumViewTests {
     @Test
     func `without days on site a cause has a line of its own at the foot`() async throws {
         let (page, drawing) = try await widget { settings in
-            Self.dropCommute(in: &settings)
+            settings.countDaysOnSite(false)
             Self.dropVacation(in: &settings)
         }
         #expect(MediumPlaces.of(page) == .aboveNote)

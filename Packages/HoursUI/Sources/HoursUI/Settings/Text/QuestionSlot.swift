@@ -21,6 +21,8 @@ struct QuestionSlot: View {
     private var last: QuestionPage?
     @State
     private var height: Double?
+    @State
+    private var explanation = KeptExplanation()
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
@@ -32,18 +34,23 @@ struct QuestionSlot: View {
         let isOpen = question != nil
         Unfolded(part: isOpen ? 1 : 0, height: height) {
             if let shown = question ?? last {
-                QuestionView(question: shown, formats: formats, take: take)
-                    .onGeometryChange(for: Double.self) { area in
-                        area.size.height
-                    } action: { new in
-                        // The first height is that of the question and no way from another one.
-                        withAnimation(height == nil ? nil : change) { height = new }
-                    }
-                    .padding(.horizontal, Design.reach)
-                    .opacity(isOpen ? 1 : 0)
-                    .animation(.easeOut(duration: Design.comes), value: isOpen)
-                    // Only the fade takes this time, not the way that the choices move meanwhile.
-                    .geometryGroup()
+                QuestionView(
+                    question: shown,
+                    explanation: explanation.text(of: shown),
+                    formats: formats,
+                    take: take,
+                )
+                .onGeometryChange(for: Double.self) { area in
+                    area.size.height
+                } action: { new in
+                    // The first height is that of the question and no way from another one.
+                    withAnimation(height == nil ? nil : change) { height = new }
+                }
+                .padding(.horizontal, Design.reach)
+                .opacity(isOpen ? 1 : 0)
+                .animation(.easeOut(duration: Design.comes), value: isOpen)
+                // Only the fade takes this time, not the way that the choices move meanwhile.
+                .geometryGroup()
             }
         }
         .clipped()
@@ -51,7 +58,11 @@ struct QuestionSlot: View {
         .animation(change, value: isOpen)
         .disabled(!isOpen)
         .accessibilityHidden(!isOpen)
-        .onChange(of: question, initial: true) { last = $1 ?? last }
+        .onChange(of: question, initial: true) { old, new in
+            last = new ?? last
+            if old == nil { explanation = KeptExplanation() }
+            explanation.keep(new)
+        }
         .onChange(of: isOpen ? height : nil) { old, new in
             if let new { measure?(new, old == nil) }
         }
@@ -61,6 +72,6 @@ struct QuestionSlot: View {
     /// Gives up the choices once they have folded up.
     private func leave() async {
         guard (try? await Task.sleep(for: .seconds(Design.unfolds))) != nil else { return }
-        (last, height) = (nil, nil)
+        (last, height, explanation) = (nil, nil, KeptExplanation())
     }
 }
