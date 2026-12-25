@@ -119,6 +119,20 @@ struct EndOfDaysOnSitePictureTests {
     }
 
     @Test
+    mutating func `a reading that finds the days on site gone knows no rate of a month`() {
+        let last = scenario.picture
+        scenario.select("Commute", in: .commute, isSelected: false)
+        let open = Pose.resting(.attendance(.year), on: scenario.today)
+        let rates = [open, open.with(.onSite, 0)]
+            .map { pose in
+                let scale = StripScale(pose)
+                let months = scenario.picture.replacing(last, on: scale).runner(on: scale).months
+                return months.compactMap { $0.figure?.label?.texts.first.flatMap(Int.init) }
+            }
+        #expect(rates == [[67, 58], []])
+    }
+
+    @Test
     func `each date stands once while the grid closes`() {
         let change = ChangeOfDaysOnSite(.attendance(.week), in: scenario)
         for part in [0, 0.04, 0.08] {

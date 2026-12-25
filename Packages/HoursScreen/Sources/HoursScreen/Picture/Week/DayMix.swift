@@ -58,15 +58,15 @@ struct DayMix {
         notes = change.seen(last?.note, next?.note) { $0.mixed(with: $1, change.part) }
     }
 
-    /// Returns the letters, each of which may itself come or go with another reading.
+    /// Returns the letter that is the same in both weeks and may itself come or go with another
+    /// reading.
     private static func letters(
         _ last: WeekChange.Seen<MeasuredText>?,
         _ next: WeekChange.Seen<MeasuredText>?,
         _ change: WeekChange,
     ) -> [WeekChange.Seen<MeasuredText>] {
         change.seen(last, next) { last, next in
-            guard last.value == next.value else { return nil }
-            return WeekChange.Seen(
+            WeekChange.Seen(
                 value: last.value,
                 part: last.part.mixed(with: next.part, change.part),
             )

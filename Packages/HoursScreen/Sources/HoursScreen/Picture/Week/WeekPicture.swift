@@ -41,10 +41,10 @@ public struct WeekPicture: Sendable {
         let change = WeekChange(at: pose.toldWeek)
         let number = Int(pose.toldWeek.rounded(.down))
         let atRest = { (times: WeekTimes?, number: Int) in
-            times.flatMap { times in
-                strip.steps(of: number, in: pose)
-                    .map { WeekAtRest(times, after: $0, in: space, clock, ruler) }
-            }
+            strip.steps(of: number, in: pose)
+                .flatMap { steps in
+                    times.map { WeekAtRest($0, after: steps, in: space, clock, ruler) }
+                }
         }
         let earlier = strip.times(of: number, in: pose)
         // At rest on a week, nothing of the next one is seen.

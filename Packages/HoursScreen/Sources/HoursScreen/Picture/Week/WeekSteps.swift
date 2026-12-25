@@ -18,7 +18,9 @@ struct WeekSteps {
 
     /// The steps, the present one last.
     let all: [Step]
-    /// How far the way from each of them to the next one has gone, from 0 to 1.
+    /// How far the way to each of them has gone, from 0 to 1.
+    ///
+    /// The first one is where they begin, so its way has come to its end.
     let ways: [Double]
 
     /// Whether somebody starts or stops using days on site on these ways.
@@ -42,11 +44,12 @@ struct WeekSteps {
     /// - Parameter has: Whether each of the steps has it.
     /// - Returns: How much, from 0 to 1.
     func seen(_ has: [Bool]) -> Double {
-        let parts = has.map { $0 ? 1.0 : 0 }
-        return zip(ways, parts.dropFirst())
-            .reduce(parts.first ?? 0) { last, next in
-                last.mixed(with: max(last, next.1), next.0.part(of: Design.WeekChange.setsOut))
-                    .mixed(with: next.1, next.0.part(of: Design.WeekChange.settled))
+        zip(ways, has)
+            .reduce(0) { last, step in
+                let next = step.1 ? 1.0 : 0
+                return
+                    last.mixed(with: max(last, next), step.0.part(of: Design.WeekChange.setsOut))
+                    .mixed(with: next, step.0.part(of: Design.WeekChange.settled))
             }
     }
 }
@@ -57,10 +60,10 @@ extension StripPicture {
         let weeks = columns(in: pose)
         guard let now = weeks.now[week] else { return nil }
         let present = WeekSteps.Step(column: now, most: mostHours)
-        guard weeks.part < 1 else { return WeekSteps(all: [present], ways: []) }
+        guard weeks.part < 1 else { return WeekSteps(all: [present], ways: [1]) }
         // Another week that becomes the longest one changes the room of this one too.
         let past = weeks.past[week] ?? ChangingWeeks.Past(first: now, last: now)
         let last = [past.first, past.last].map { WeekSteps.Step(column: $0, most: lastMostHours) }
-        return WeekSteps(all: last + [present], ways: [weeks.lastPart, weeks.part])
+        return WeekSteps(all: last + [present], ways: [1, weeks.lastPart, weeks.part])
     }
 }

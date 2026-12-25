@@ -15,7 +15,7 @@ extension NotePlace {
         let seen = isNext ? change.next : change.last
         switch note {
         case .daysOff(let lines):
-            guard let week else { return nil }
+            guard let week, seen > 0 else { return nil }
             // Which of them have room is decided for the week at rest. Where others have it with
             // days on site than without them, those go before these come.
             let choices = week.dotsAtRest.map { ReasonLine.choice(of: lines, below: $0, ruler) }
