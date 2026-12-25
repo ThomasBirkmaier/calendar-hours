@@ -59,12 +59,11 @@ struct Motion: Hashable {
         self[part].go(to: goal, by: .moving(part, over: weeks), at: start, speed: speed)
     }
 
-    /// Lets a calendar take the place of the one on the strip.
-    ///
-    /// It is there at once where none has been seen.
+    /// Lets a calendar take the place of the one on the strip, or of none.
     mutating func show(_ calendar: CalendarID, at start: Date, atOnce isAtOnce: Bool) {
-        let isSeen = self[.calendar].state(at: start).value > 0
-        calendars.show(calendar, at: start, atOnce: isAtOnce || !isSeen)
+        // A calendar that has gone takes no part any more.
+        if self[.calendar].state(at: start).value == 0 { calendars = CalendarMotion(at: .empty) }
+        calendars.show(calendar, at: start, atOnce: isAtOnce)
     }
 
     /// Holds one of the numbers under the finger.

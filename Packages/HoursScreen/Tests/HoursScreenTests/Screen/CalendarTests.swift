@@ -24,20 +24,32 @@ struct CalendarTests {
         return screen
     }
 
+    /// Returns how high the block of the present week is on the strip of a screen.
+    private func height(on screen: Screen, after seconds: Double) -> Double {
+        let scale = screen.scale(at: start + seconds)
+        return CalendarPicture(weeks: scenario.picture.calendars, scale: scale)
+            .height(of: Weeks.number(of: scenario.today))
+    }
+
     @Test
-    func `a calendar comes onto the strip in its full height and goes in the same`() {
+    func `a calendar comes onto the strip out of the line and goes back into it`() {
         var screen = screen()
         #expect(screen.pose(at: start).calendars == .empty)
         screen.take(.tap(.other(Self.training, .week)), at: start)
         let way = screen.pose(at: start + 0.1)
         #expect(0 < way.calendar && way.calendar < 0.5 && way.shownCalendar == nil)
-        #expect(way.calendars == CalendarMix(of: Self.training) && way.calendarHours == 6)
+        #expect(way.calendars.named == Self.training && way.calendarHours == 6)
         let rest = screen.pose(at: start + 2)
         #expect(rest.calendar == 1 && rest.shownCalendar == Self.training && !rest.hasDates)
+        #expect(rest.calendars == CalendarMix(of: Self.training))
+        let coming = (0...120).map { height(on: screen, after: Double($0) * frame) }
+        #expect(coming[0] == 0 && zip(coming, coming.dropFirst()).allSatisfy { $0 <= $1 })
         screen.take(.tap(.other(Self.training, .week)), at: start + 2)
-        let back = screen.pose(at: start + 2.1)
-        #expect(back.calendars == CalendarMix(of: Self.training) && back.calendarHours == 6)
-        #expect(screen.pose(at: start + 4).calendar == 0)
+        let going = (0...120).map { height(on: screen, after: 2 + Double($0) * frame) }
+        #expect(abs(going[0] - coming[120]) < 0.1 && going[120] == 0)
+        #expect(zip(going, going.dropFirst()).allSatisfy { $0 >= $1 })
+        #expect(screen.pose(at: start + 2.1).calendars == CalendarMix(of: Self.training))
+        #expect(screen.pose(at: start + 2.1).calendarHours == 6)
         #expect(screen.pose(at: start + 4).calendars == .empty)
     }
 
@@ -69,11 +81,11 @@ struct CalendarTests {
         let pose = screen.pose(at: start + 0.1)
         #expect(pose.calendar > 0.5 && pose.calendar < 1)
         #expect(pose.calendars.named == Self.study && pose.calendars.parts == [Self.training: 1])
-        // After it has gone, the next one is there at once.
+        // After it has gone, the next one comes out of the line and not from its heights.
         screen.take(.tap(.hours(.month)), at: start + 3)
         screen.take(.tap(.other(Self.training, .month)), at: start + 6)
         let next = screen.pose(at: start + 6.1)
-        #expect(next.calendars == CalendarMix(of: Self.training) && next.calendarHours == 6)
+        #expect(Array(next.calendars.parts.keys) == [Self.training] && next.calendarHours == 6)
     }
 
     @Test

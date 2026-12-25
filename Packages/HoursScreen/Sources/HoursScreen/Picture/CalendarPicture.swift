@@ -22,8 +22,10 @@ struct CalendarPicture {
     }
 
     /// Returns how high the block of a week is, or 0 for a week without hours.
+    ///
+    /// It grows out of the line of the columns as the calendar comes and sinks back as it goes.
     func height(of number: Int) -> Double {
-        let most = max(scale.frame.height - Design.Calendar.head, 0)
+        let most = max(scale.frame.height - Design.Calendar.head, 0) * scale.pose.calendar
         return weeks.hours(of: number, in: scale.pose.calendars) * most
             / (scale.pose.calendarHours * Design.Calendar.spare)
     }

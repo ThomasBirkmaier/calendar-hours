@@ -3,8 +3,8 @@ import HoursCore
 
 /// The ways of the calendars on the strip from one to another.
 ///
-/// Each calendar has a way of its own, and all of them take equally long. So the parts of all
-/// together stay the same on every way, also when a third calendar is opened meanwhile.
+/// Each calendar has a way of its own, and all of them take equally long. So the parts of two of
+/// them are together 1 all the way, also when a third one is opened meanwhile.
 struct CalendarMotion: Hashable {
     /// The calendar that was opened last, also after it has gone.
     private var named: CalendarID?

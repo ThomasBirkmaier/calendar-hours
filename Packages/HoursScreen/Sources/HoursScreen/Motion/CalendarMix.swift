@@ -9,7 +9,7 @@ struct CalendarMix: Hashable {
     /// The one that the person has opened last, of which the figures tell, or nil while none is
     /// seen.
     let named: CalendarID?
-    /// How much of each is seen, together 1.
+    /// How far each has come, together 1 except for the first one on its way.
     let parts: [CalendarID: Double]
 }
 
