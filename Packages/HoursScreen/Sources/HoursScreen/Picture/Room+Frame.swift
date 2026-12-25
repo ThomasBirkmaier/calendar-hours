@@ -58,6 +58,8 @@ extension Room {
         let (start, end) = (Figure.side, end(columns))
         guard pose.onSite == 1 else {
             // One that went from the one to the other would run through the texts between them.
+            // When a rate opens or closes within half a second of this change, one that is still
+            // on such a way gives way to both at once, or both to one.
             let edge = columns.shareEnd + Design.Columns.margin - Figure.side
             return [frame(columns.line, edge, rate), frame(start, end, hours * (1 - share))]
         }
