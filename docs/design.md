@@ -253,6 +253,7 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `HomeFigures.coveredOthers` | the closed copy of `Screen` in `Session.others(of:at:_:)` |
 | `OtherCalendars.widestHours(of:)`, which gives the open calendar one digit more, in a year with the sign of the region between the thousands | `widestDigit` in `OthersRow` |
 | `EventGrid.height(ofRow:)`, `height(of:)`, `foot` and `whole`, `Box.right` and `Box.bottom` | `EventGrid+Height.swift`, and the sums of edge and length in the views of the events |
+| `Room.text` | the size of the text that `Session.measures(at:text:density:)` takes beside its room |
 | `Room.noticesWithoutAccess` | the box in `RootView`, which comes from `Room.notices(_:)`. It is narrower when the settings were open as the access ended |
 | `SpokenHome(_:showing:)`, which takes the line of the other calendars that has room | `HomeMeasures.stops`, which does not give `OthersLineup.line`. So VoiceOver does not come to "2 more calendars" yet, which opens the list |
 | `SpokenHome.figures`, apart from its `foot` | the search for notices and buttons by their words in `HomeMeasures.stops` |
