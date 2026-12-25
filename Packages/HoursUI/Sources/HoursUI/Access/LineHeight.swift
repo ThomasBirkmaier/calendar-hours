@@ -1,4 +1,3 @@
-import CoreGraphics
 import SwiftUI
 
 /// Gives the lines of a text a height, half of whose air lies above and half below a line.

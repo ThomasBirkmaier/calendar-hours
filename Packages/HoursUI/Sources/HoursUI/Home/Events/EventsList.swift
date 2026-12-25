@@ -1,5 +1,4 @@
 import HoursCore
-import HoursScreen
 import SwiftUI
 
 /// The events of an other calendar in a list, which begins with the week that is read.
