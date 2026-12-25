@@ -34,6 +34,28 @@ struct MonthTests {
     }
 
     @Test
+    func `the hours of its weeks do not flash while the strip passes a month`() {
+        var screen = Screen.on()
+        func most(until end: Date) -> Double {
+            stride(from: start, to: end, by: frame)
+                .map { screen.pose(at: $0).weekHours }
+                .max() ?? 0
+        }
+        screen.take(.tap(.hours(.year)), at: start)
+        #expect(most(until: start + 1) == 0)
+        screen.take(.tap(.hours(.month)), at: start + 3)
+        #expect(screen.pose(at: start + 6).weekHours == 1)
+        screen.take(.tap(.hours(.month)), at: start + 6)
+        // Two fingers can stay at a month.
+        screen.pinch(.begins, at: start + 9)
+        screen.pinch(.moves(0.68), at: start + 9)
+        #expect(screen.pose(at: start + 10).weekHours == 1)
+        screen.pinch(.moves(1), at: start + 10)
+        screen.pinch(.ends, at: start + 10)
+        #expect(screen.rests(soonAfter: start + 10) && screen.pose(at: start + 12).weekHours == 0)
+    }
+
+    @Test
     func `a far way of the frame takes as long as that of the weeks below it`() {
         for count in [1, 9] {
             var screen = Screen.on()

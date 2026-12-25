@@ -13,7 +13,7 @@ struct WeekLabels {
     /// How much of the hours is seen, from 0 to 1.
     private var hoursSeen: Double {
         typealias Label = Design.Label
-        return (1 - pose.oneWeek).part(of: Label.hoursCome)
+        return pose.weekHours * (1 - pose.oneWeek).part(of: Label.hoursCome)
             * (1 - scale.year.part(of: Label.hoursGo)) * (1 - scale.share.part(of: Label.hoursGo))
     }
 

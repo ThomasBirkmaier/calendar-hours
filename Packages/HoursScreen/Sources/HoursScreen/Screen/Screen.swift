@@ -43,6 +43,8 @@ public struct Screen: Hashable, Sendable {
         var pose = Pose(at: place)
         pose.hours = motion.goal(of: .hours)
         pose.grasp = touch?.isDown == true ? 1 : 0
+        // Two fingers can stay at a month whatever is open.
+        if pinchedWidth != nil { pose.weekHours = 1 }
         return pose
     }
 

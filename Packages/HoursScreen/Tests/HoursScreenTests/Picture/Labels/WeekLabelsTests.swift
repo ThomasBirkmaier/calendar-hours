@@ -71,8 +71,8 @@ struct WeekLabelsTests {
 
     @Test
     func `the hours of the weeks take the place of the dates on the way to a month`() {
-        func seen(_ zoom: Double, of open: Place.Open? = nil) -> (isDate: Bool, opacity: Double) {
-            let marks = labels(.resting(open).with(.zoom, zoom))
+        func seen(_ zoom: Double) -> (isDate: Bool, opacity: Double) {
+            let marks = labels(.resting(.hours(.month)).with(.zoom, zoom))
             let isDate = texts(marks).contains(["28 Sep", "28"])
             return (isDate, marks.map(\.opacity).max() ?? 0)
         }

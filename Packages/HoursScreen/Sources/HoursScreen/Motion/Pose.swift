@@ -33,6 +33,11 @@ public struct Pose: Hashable, Sendable {
     var lastWeek = 0.0
     /// The number of the month that the strip shows when it frames one.
     var month = 0.0
+    /// How much of the hours of the weeks of a month may be seen, from 0 to 1.
+    ///
+    /// On its way from a few weeks to a year the strip passes a month, whose hours would only
+    /// flash.
+    var weekHours = 0.0
     /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
     var grasp = 0.0
 
@@ -72,6 +77,7 @@ extension Pose {
     init(at place: Place) {
         week = Double(Weeks.number(of: place.day))
         month = Double(Months.number(of: place.day.month))
+        weekHours = place.unit == .month ? 1 : 0
         zoom =
             switch place.unit {
             case .week: Self.zooms.lowerBound
@@ -107,6 +113,7 @@ extension Pose {
         case firstWeek
         case lastWeek
         case month
+        case weekHours
         case grasp
 
         /// The numbers that say which year the strip shows.
@@ -126,6 +133,7 @@ extension Pose {
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek
             case .month: \.month
+            case .weekHours: \.weekHours
             case .grasp: \.grasp
             }
         }

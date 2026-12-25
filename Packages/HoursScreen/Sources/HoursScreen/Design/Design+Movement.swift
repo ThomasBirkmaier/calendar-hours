@@ -63,7 +63,7 @@ extension Spring {
         case .opening: Self(duration: Movement.opening, bounce: 0)
         case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
-        case .hours: Self(duration: Movement.hours, bounce: 0)
+        case .hours, .weekHours: Self(duration: Movement.hours, bounce: 0)
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
         }
     }
