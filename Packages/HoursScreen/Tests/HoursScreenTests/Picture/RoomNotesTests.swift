@@ -2,7 +2,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// The rows for a cause or a notice.
+/// The row for a cause and the place of the notices.
 struct RoomNotesTests {
     private static let sizes = [
         Size(width: 375, height: 647), Size(width: 402, height: 778),
@@ -24,16 +24,22 @@ struct RoomNotesTests {
     }
 
     @Test(arguments: sizes)
-    func `in the settings it takes the space that is free below the last sentence`(size: Size) {
+    func `the sentences of the settings have all the space above the lines`(size: Size) {
         let room = Room(size: size)
-        let (all, less) = (room.sentences(aboveNotice: false), room.sentences(aboveNotice: true))
-        #expect(all.top == 6 && less.top == 6 && all.left == 20 && less.width == all.width)
-        let lines = room.settings.month - room.settings.row
-        #expect(abs(lines - all.bottom - 8) < 1e-6)
-        let notice = room.settingsNotice
-        #expect(abs(notice.top - less.bottom) < 1e-6 && abs(notice.bottom - all.bottom) < 1e-6)
-        #expect(notice.height == 44 && notice.left == 20 && notice.width == all.width)
-        // Seven sentences with their least height.
-        #expect(less.height >= 7 * 37 + 80 - 44 - 6)
+        let text = room.sentences
+        #expect(text.top == 6 && text.left == 20 && text.right == size.width - 20)
+        #expect(abs(room.settings.month - room.settings.row - text.bottom - 8) < 1e-6)
+    }
+
+    @Test(arguments: sizes)
+    func `notices stand between the buttons and make room for the one that says done`(size: Size) {
+        let room = Room(size: size)
+        let rest = room.notices(Pose())
+        #expect(rest.height == 48 && rest.bottom == size.height - 9)
+        #expect(rest.left == 16 + 48 + 12 && rest.right == size.width - 16 - 48 - 12)
+        #expect(room.notices(Pose(events: 1)) == rest && room.notices(Pose(opening: 1)) == rest)
+        let settings = room.notices(Pose(settings: 1))
+        #expect(settings.left == rest.left && settings.right == size.width - 16 - 84 - 12)
+        #expect(settings.top == rest.top && settings.width >= 187)
     }
 }

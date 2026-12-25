@@ -1,5 +1,5 @@
 extension Design {
-    /// The row for a cause or a notice.
+    /// The row for a cause.
     enum Note {
         static let height = 44.0
         /// From the line of the week to the row.
