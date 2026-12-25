@@ -25,7 +25,7 @@ extension SystemFont {
     }
 
     /// Returns how the system names a strength of the picture.
-    private static func strength(of weight: HoursScreen.TextStyle.Weight) -> Weight {
+    static func strength(of weight: HoursScreen.TextStyle.Weight) -> Weight {
         switch weight {
         case .regular: .regular
         case .medium: .medium

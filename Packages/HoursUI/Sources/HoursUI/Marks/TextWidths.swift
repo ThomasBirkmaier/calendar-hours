@@ -14,7 +14,7 @@ final class TextWidths {
 
     /// A text that wraps in a space.
     private struct Paragraph: Hashable {
-        let text: String
+        let runs: [TextRun]
         let size: Double
         let space: Double
     }
@@ -40,12 +40,20 @@ final class TextWidths {
         return width
     }
 
-    /// Returns how many lines a text of a size takes in a space of a width, at least one.
+    /// Returns how many lines a regular text of a size takes in a space of a width, at least one.
     func lines(of text: String, size: Double, in space: Double) -> Int {
-        let paragraph = Paragraph(text: text, size: size, space: space)
+        lines(of: [TextRun(text: text, weight: .regular, kern: 0)], size: size, in: space)
+    }
+
+    /// Returns how many lines a text of a size takes in a space of a width, at least one.
+    func lines(of runs: [TextRun], size: Double, in space: Double) -> Int {
+        let paragraph = Paragraph(runs: runs, size: size, space: space)
         if let count = lines[paragraph] { return count }
-        let isShort = width(of: text, size: size, weight: .regular) <= space
-        let count = isShort ? 1 : SystemFont.lines(of: text, size: size, in: space)
+        let width = runs.reduce(0) { sum, run in
+            sum + width(of: run.text, size: size, weight: run.weight)
+                + Double(run.text.count) * run.kern
+        }
+        let count = width <= space ? 1 : SystemFont.lines(of: runs, size: size, in: space)
         lines[paragraph] = count
         return count
     }
