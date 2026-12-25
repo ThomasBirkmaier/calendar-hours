@@ -18,7 +18,7 @@ struct WeekLabels {
     /// How much is seen of the hours while a month is read, from 0 to 1.
     private var seenInMonth: Double {
         typealias Label = Design.Label
-        return pose.weekHours * (1 - pose.oneWeek).part(of: Label.hoursCome)
+        return (1 - pose.passing) * (1 - pose.oneWeek).part(of: Label.hoursCome)
             * (1 - scale.year.part(of: Label.hoursGo)) * (1 - scale.share.part(of: Label.hoursGo))
             * pose.calendar.turning
     }

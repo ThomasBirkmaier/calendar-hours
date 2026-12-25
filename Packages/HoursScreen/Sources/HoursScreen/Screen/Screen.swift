@@ -40,6 +40,9 @@ public struct Screen: Hashable, Sendable {
         return parts.compactMap(\.self)
     }
 
+    /// Whether the strip goes to a month or can stay there, as two fingers can whatever is open.
+    private var showsMonth: Bool { place.unit == .month || pinchedWidth != nil }
+
     /// Where the picture comes to rest.
     private var goal: Pose {
         var pose = Pose(at: place)
@@ -50,8 +53,7 @@ public struct Screen: Hashable, Sendable {
         pose.lines =
             pose.list > 0 ? calendars.lines(in: place.day.month.year) : motion.goal(of: .lines)
         pose.grasp = touch?.isDown == true ? 1 : 0
-        // Two fingers can stay at a month whatever is open.
-        if pinchedWidth != nil { pose.weekHours = 1 }
+        pose.passing = showsMonth ? 0 : motion.goal(of: .passing)
         return pose
     }
 
@@ -170,11 +172,17 @@ extension Screen {
     /// Sends everything that no finger holds to where the place wants it.
     mutating func settle(at moment: Date) {
         anchor()
+        let before = pose(at: moment)
+        // Whether the strip passes a month is decided before anything of the month is seen.
+        if before.hasNoMonth {
+            let isOnWay = before.zoom != Pose(at: place).zoom
+            motion.hold(.passing, at: isOnWay && !showsMonth ? 1 : 0)
+        }
         let goal = goal
         var atOnce = reducesMotion ? Pose.Part.allCases : hiddenSizes(at: moment)
         let year = motion.goal(of: .firstWeek)
         if goal.firstWeek != year {
-            var seen = pose(at: moment)
+            var seen = before
             // A year that rests alone on the strip is replaced by another one, which does not run
             // past.
             if place.unit == .year, seen.year > Design.Strip.wholeYear, seen.firstWeek == year {

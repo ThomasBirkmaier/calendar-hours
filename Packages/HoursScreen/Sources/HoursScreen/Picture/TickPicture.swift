@@ -66,7 +66,7 @@ struct TickPicture {
         guard Weeks.first(in: Period(.month, containing: thursday)) == week else { return [] }
         let place = Double(week)
         let away = min(abs(place - framed.first), abs(place - framed.last - 1))
-        let taken = max(1 - away, 0) * (1 - scale.pose.oneWeek)
+        let taken = max(1 - away, 0) * scale.pose.framesMonth
         return [
             line(at: start(of: week), Design.Tick.month)
                 .faded(to: 1 - scale.year.part(of: Design.Tick.monthGoes))

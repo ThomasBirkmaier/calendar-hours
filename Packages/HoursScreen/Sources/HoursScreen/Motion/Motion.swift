@@ -20,6 +20,7 @@ struct Motion: Hashable {
             pose[part] = self[part].state(at: moment).value
         }
         if pose.calendar > 0 { pose.calendars = calendars.mix(at: moment) }
+        if pose.hasNoMonth { pose.passing = 0 }
         return pose
     }
 

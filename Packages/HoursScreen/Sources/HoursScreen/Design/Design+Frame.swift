@@ -20,8 +20,8 @@ extension Design {
         /// The same on its way to a single week, which needs none.
         static let footInWeek = 28.0
         static let radius = 12.0
-        /// The part of the way from a month to a week on which it goes.
-        static let goes = 0.45...0.95
+        /// The part of the way from a week to a month, or straight to a year, on which it comes.
+        static let comes = 0.05...0.55
     }
 
     /// The edges of the screen, at which the strip fades because it goes on beyond them.

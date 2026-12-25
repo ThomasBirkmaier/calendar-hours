@@ -52,11 +52,10 @@ public struct Pose: Hashable, Sendable {
     var lastWeek = 0.0
     /// The number of the month that the strip shows when it frames one.
     var month = 0.0
-    /// How much of the hours of the weeks of a month may be seen, from 0 to 1.
+    /// How far the strip passes the month on its way between a few weeks and a year, from 0 to 1.
     ///
-    /// On its way from a few weeks to a year the strip passes a month, whose hours would only
-    /// flash.
-    var weekHours = 0.0
+    /// Then it shows nothing that belongs to a month, because that would only flash.
+    var passing = 0.0
     /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
     var grasp = 0.0
 
@@ -69,8 +68,22 @@ public struct Pose: Hashable, Sendable {
     /// How far a single week is read and no month and no year, from 0 to 1.
     var oneWeek: Double { 1 - zoom.part(of: Self.zooms.lowerBound...Self.quarter).eased }
 
+    /// How far a month is framed or was so before its year, from 0 to 1.
+    var framesMonth: Double { (1 - oneWeek) * (1 - passing) }
+
     /// How far a month is read, from 0 to 1.
-    var oneMonth: Double { (1 - oneWeek) * (1 - year) }
+    var oneMonth: Double { framesMonth * (1 - year) }
+
+    /// How far what is framed is a year and no month, from 0 to 1.
+    var framesYear: Double { year.mixed(with: 1, passing) }
+
+    /// How far a month or a year is framed and no longer a single week, from 0 to 1.
+    ///
+    /// A year that is framed right after a single week takes the whole way for it.
+    var framing: Double { (1 - oneWeek).mixed(with: zoom.part(of: Self.zooms), passing) }
+
+    /// Whether only a few weeks or a whole year are seen, so that nothing tells of a month.
+    var hasNoMonth: Bool { oneWeek == 1 || year == 1 }
 
     /// Whether the figures below the strip tell of days on site and no longer of hours.
     var showsDays: Bool { share > 1.0.half }
@@ -83,6 +96,9 @@ public struct Pose: Hashable, Sendable {
 
     /// The number of the week under the cursor.
     var nearestWeek: Int { Int(week.rounded()) }
+
+    /// The number of the month that is framed, or of the nearer one on the way between two.
+    var nearestMonth: Int { Int(month.rounded()) }
 
     /// The length of the period that the strip frames at the nearest zoom.
     var unit: Period.Unit {
@@ -99,7 +115,6 @@ extension Pose {
     init(at place: Place) {
         week = Double(Weeks.number(of: place.day))
         month = Double(Months.number(of: place.day.month))
-        weekHours = place.unit == .month ? 1 : 0
         onSite = place.countsDaysOnSite ? 1 : 0
         zoom =
             switch place.unit {
@@ -150,7 +165,7 @@ extension Pose {
         case firstWeek
         case lastWeek
         case month
-        case weekHours
+        case passing
         case grasp
 
         /// The numbers that say which year the strip shows.
@@ -175,7 +190,7 @@ extension Pose {
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek
             case .month: \.month
-            case .weekHours: \.weekHours
+            case .passing: \.passing
             case .grasp: \.grasp
             }
         }

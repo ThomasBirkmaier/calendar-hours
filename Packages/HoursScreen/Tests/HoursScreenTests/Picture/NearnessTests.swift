@@ -54,6 +54,20 @@ struct NearnessTests {
         #expect(year == [[32, 100, 32], [32, 75, 32]])
     }
 
+    @Test
+    func `no week of a month stands out while the strip goes straight to a year`() {
+        let year = Pose.resting(.hours(.year)).with(.passing, 1)
+        let tones = (0...100)
+            .map { step in
+                let nearness = nearness(year.with(.zoom, Double(step) / 20), isOnGlass: false)
+                let days = [Weekday.monday, .friday].map { nearness.day($0, in: Self.first) }
+                #expect(days[0] == days[1] && days[1] == nearness.day(.friday, in: Self.last + 9))
+                return days[0]
+            }
+        #expect(tones.first == 0 && tones.last == 0.32)
+        #expect(zip(tones, tones.dropFirst()).allSatisfy { $0 <= $1 })
+    }
+
     @Test(arguments: [false, true])
     func `no tone jumps on any way`(isOnGlass: Bool) {
         let from = Pose.resting(.hours(.month))
