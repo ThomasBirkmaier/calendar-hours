@@ -3,11 +3,6 @@ import HoursCore
 
 /// Time without a break: one event, or several that touch or overlap each other.
 struct EventBlock: Hashable {
-    /// How long the last word of a short name is at least.
-    ///
-    /// A name such as “The” or “1:1” would say nothing.
-    private static let shortestWord = 4
-
     /// From when to when, as a clock on the wall shows it, in hours since midnight.
     let times: ClosedRange<Double>
     /// How many hours it lasts, which on a day on which the clocks change is not what lies between
@@ -73,7 +68,7 @@ extension EventBlock {
     /// something.
     static func shortened(_ title: String) -> [String] {
         let words = title.split(whereSeparator: \.isWhitespace)
-        let end = words.firstIndex { $0.count >= shortestWord } ?? words.count
+        let end = words.firstIndex { $0.count >= Design.DayTime.shortestWord } ?? words.count
         return [words.count, min(end + 1, words.count)]
             .map { words.prefix($0).joined(separator: " ") }
             .reduce(into: []) { forms, form in if form != forms.last { forms.append(form) } }

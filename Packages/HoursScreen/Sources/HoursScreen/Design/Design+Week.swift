@@ -55,8 +55,14 @@ extension Design {
         static let leastHour = 8.0
         /// The space beside the title of an event at which it is gone and at which it is whole.
         static let titleSides = 1.0...3
-        /// A day whose titles have room for less than one of so many of its hours has none.
-        static let hoursOfTitle = 3.0
+        /// A day whose titles stand for less than one of so many of its hours has none, and so has
+        /// a whole week.
+        static let titlesOfDay = 3.0
+        static let titlesOfWeek = 2.0
+        /// How long the last word of a short title is at least.
+        ///
+        /// A title such as “The” or “1:1” would say nothing.
+        static let shortestWord = 4
         /// The space between two events up to which their corners get round and their walls full.
         static let rounds = 0.0...5
         static let closes = 0.0...2

@@ -41,7 +41,19 @@ struct EventNamesTests {
     mutating func `a day keeps its names when they stand for a third of its hours`() {
         scenario.add("An unspeakably long title", on: monday, at(8)..<at(13))
         scenario.add("Review", on: monday, at(14)..<at(17))
-        #expect(names[0] == [nil, "Review"])
+        scenario.add("Focus", on: monday.advanced(by: 1), at(8)..<at(13))
+        #expect(names[0] == [nil, "Review"] && names[1] == ["Focus"])
+        scenario.add("Unspeakable", on: monday, at(17, 1)..<at(19))
+        #expect(names[0] == [nil, nil, nil] && names[1] == ["Focus"])
+    }
+
+    @Test
+    mutating func `a week has no names when they stand for less than half of its hours`() {
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        scenario.add("An unspeakably long title", on: monday.advanced(by: 1), at(8)..<at(12))
+        #expect(names[0] == ["Focus"] && names[1] == [nil])
+        scenario.add("An unspeakably long title", on: monday.advanced(by: 2), at(8)..<at(9))
+        #expect(names[0] == [nil] && names[1] == [nil])
     }
 
     @Test
