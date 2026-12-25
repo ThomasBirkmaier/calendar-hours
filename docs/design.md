@@ -258,6 +258,4 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | --- | --- |
 | `Pose.daysOnSite`, once it is right on every way: between the days on site of the week and the hours, the list or the events of a month or a year, it names that month or year | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
 | `Design.Choices.week`, how high the bars of an average week can get, which is not public yet | `ChoiceDesign.Week.height`. `WeekShapeTests` holds both together |
-| `TitlesPage.explanation`, as it is when the question opens | the text in `TitlesView`, which also comes as soon as the last tick goes and moves all titles |
-| `Pose.onSite` | the way of the days on site, whose figures and hairline leave at once. A view has to keep the last `OnSiteFigures`, and the hairline with them, as long as it is above 0. A focus on them goes to the hours of the same period |
 | `SettingsSentence.Word.isQuiet` | the look `closed` of `FramedWordStyle`, which has to be regular and `soft` for such a word. The way of its frame to another word has no view yet |

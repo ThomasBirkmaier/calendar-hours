@@ -25,7 +25,7 @@ struct PeriodRowView: View {
                 measures: measures,
             )
         }
-        Fading(value: onSite) { onSite in
+        Fading(value: onSite, isInstant: measures.movesDaysOnSite) { onSite in
             RateBar(
                 part: onSite.rate.part,
                 goal: onSite.goal,

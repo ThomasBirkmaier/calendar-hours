@@ -19,6 +19,8 @@ public final class Session {
     ///
     /// Further changes on the way leave it as it is, because nobody has seen the first one yet.
     private(set) var lastNews: News
+    /// The days on site as they were seen before the settings said that they are not used.
+    private(set) var lastOnSite: OnSiteColumn?
     /// The strip with all weeks that the newest reading knows.
     private(set) var picture: StripPicture
     /// The week above the strip, which is made from it.
@@ -209,10 +211,13 @@ public final class Session {
                 screen.comeBack(on: newDay, at: moment)
             }
         }
+        let shown = figures(at: now()).flatMap(OnSiteColumn.init)
         news = next
         lastNews.go(on: next)
         move { screen, moment in
+            let hadDaysOnSite = screen.place.countsDaysOnSite
             screen.follow(next.facts, at: moment)
+            if hadDaysOnSite, !screen.place.countsDaysOnSite { self.lastOnSite = shown }
             screen.openSettingsAtFirstStart(self.desk.store.document, next.facts, at: moment)
         }
         showSettings()

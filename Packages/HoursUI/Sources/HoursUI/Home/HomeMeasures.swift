@@ -18,6 +18,8 @@ struct HomeMeasures: Equatable {
     let opening: Double
     /// How far the hours have turned into days on site.
     let share: Double
+    /// How much room the days on site have beside the hours, from 0 to 1.
+    let onSite: Double
     /// How far the settings are open.
     let settings: Double
     /// How far the events of an other calendar are open.
@@ -36,6 +38,11 @@ struct HomeMeasures: Equatable {
     /// How far the rows of month and year have become narrow, from 0 to 1.
     var narrowing: Double { heights.narrowing }
 
+    /// Whether the days on site come or go beyond the right edge, or are not used at all.
+    ///
+    /// Then nothing of them fades, because all of it moves as one piece.
+    var movesDaysOnSite: Bool { onSite < 1 }
+
     /// Creates the measures of a screen at a moment.
     ///
     /// - Parameters:
@@ -51,6 +58,7 @@ struct HomeMeasures: Equatable {
         foot = strip.bottom
         opening = pose.opening
         share = pose.share
+        onSite = pose.onSite
         settings = pose.settings
         events = pose.events
         page = screen.listPage

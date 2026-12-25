@@ -9,6 +9,8 @@ import SwiftUI
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
+    /// The days on site beside the hours, also while they go, or nil when there are none.
+    let onSite: OnSiteColumn?
     /// The calendars without a role, or nil when nothing is seen of them.
     let others: OtherCalendars?
     /// Those of them that fit in one line, or nil without any.
@@ -79,6 +81,7 @@ struct HomeView: View {
                 week: week,
                 frames: frames,
                 isAtRest: place.open == nil,
+                onSite: onSite,
                 daysOnSite: memory.daysOnSite(at: place),
                 measures: measures,
                 meter: meter,

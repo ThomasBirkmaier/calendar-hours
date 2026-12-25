@@ -3,9 +3,9 @@ import HoursScreen
 extension HomeFigures {
     /// Whether there is a column of days on site beside the hours.
     ///
-    /// Everything that belongs to it asks here. There is none for somebody who does not use days on
-    /// site, and none while a calendar is missing.
-    var hasDaysOnSite: Bool { week.rateTitle != nil }
+    /// Everything that a finger or a key does with it asks here. What is seen of it can still be on
+    /// its way out.
+    var hasDaysOnSite: Bool { OnSiteColumn(of: self) != nil }
 
     /// Returns what stands in this column beside a month or a year, or nil when there is none.
     func onSite(beside row: PeriodRow) -> OnSiteFigures? {

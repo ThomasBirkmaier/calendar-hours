@@ -6,8 +6,10 @@
     /// Keeps the focus in the content when the view that has it goes away.
     ///
     /// The focus goes to the view that is now what the last one was, or to the strip when there is
-    /// none. Without a focus, no key would reach the content any more. So each view that takes it
-    /// is a `ContentStop`.
+    /// none. From days on site that are gone, it goes to the hours of the same period.
+    ///
+    /// Without a focus, no key would reach the content any more. So each view that takes it is a
+    /// `ContentStop`.
     struct FocusKeeper: ViewModifier {
         /// What has to change before the focus is looked at anew.
         private struct Watch: Equatable {
@@ -50,7 +52,7 @@
         }
 
         private func giveBack() async {
-            for next in [last, .strip] {
+            for next in [last, last.hours, .strip].compactMap(\.self) {
                 try? await Task.sleep(for: .seconds(Self.pause))
                 guard !Task.isCancelled, stop.wrappedValue == nil, !isCovered, !isInBar
                 else { return }

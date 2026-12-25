@@ -81,6 +81,7 @@ struct PictureView: View {
         let lineup = others.flatMap { measures.lineup(of: $0, session.widths) }
         return HomeView(
             figures: figures,
+            onSite: session.onSite(of: figures, at: moment),
             others: others,
             lineup: lineup,
             events: session.events(of: figures, at: moment, isNamed: lineup?.room != nil),
