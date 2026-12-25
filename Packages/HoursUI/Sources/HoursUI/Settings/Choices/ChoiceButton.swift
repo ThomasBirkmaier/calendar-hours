@@ -22,6 +22,7 @@ struct ChoiceButton<Label: View>: View {
             label.padding(.horizontal, SettingsDesign.Question.over)
         }
         .buttonStyle(PressStyle())
+        .answersKeys(.change(change), isSeen: true) { take(.change(change)) }
         .padding(.horizontal, -SettingsDesign.Question.over)
         .accessibilityLabel(Text(verbatim: spoken))
         .accessibilityAddTraits(isChosen ? .isSelected : [])

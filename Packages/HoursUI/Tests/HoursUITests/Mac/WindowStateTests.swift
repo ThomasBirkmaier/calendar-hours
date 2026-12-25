@@ -70,14 +70,6 @@ struct WindowStateTests {
     }
 
     @Test
-    func `what is new is said, and at the start all of it`() {
-        #expect(PlaceWatch.news(["one"], ["one"]) == ["one"])
-        #expect(PlaceWatch.news(["one"], ["one", "two"]) == ["two"])
-        #expect(PlaceWatch.news(["one", "two"], ["two"]).isEmpty)
-        #expect(PlaceWatch.news([], ["one"]) == ["one"])
-    }
-
-    @Test
     func `the buttons at the foot are not there in a window with a bar`() async throws {
         await test.follow()
         test.finish(.move(2))

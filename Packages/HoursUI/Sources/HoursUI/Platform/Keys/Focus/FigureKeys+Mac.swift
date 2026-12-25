@@ -2,7 +2,8 @@
     import HoursScreen
     import SwiftUI
 
-    /// Makes a button of the content a stop of the Tab key, where Return does what Space does.
+    /// Makes a button of the content a stop of the Tab key, where Space and Return do what a click
+    /// does.
     ///
     /// The days have a stop of their own, so none of them is one.
     struct FigureKeys: ViewModifier {
@@ -14,8 +15,6 @@
         let act: () -> Void
         @Environment(\.contentStop)
         private var stop
-        @Environment(\.accessibilityReduceMotion)
-        private var reducesMotion
 
         private var isStop: Bool { if case .step(.day) = tap { false } else { isSeen } }
 
@@ -24,21 +23,18 @@
                 .contentShape(.focusEffect, .rect(cornerRadius: PressFill.corner))
                 .focusable(isStop, interactions: .activate)
                 .focused(stop, equals: .button(tap))
+                .onChange(of: tap) { last, next in
+                    // It is the same button, but the click now asks for something else.
+                    if stop.wrappedValue == .button(last) { stop.wrappedValue = .button(next) }
+                }
                 // Further inside, it would not be asked.
-                .onKeyPress(.return, phases: .down) { press in
+                .onKeyPress(keys: [.space, .return], phases: .down) { press in
                     guard press.modifiers.isDisjoint(with: ContentKey.others) else {
                         return .ignored
                     }
                     act()
                     return .handled
                 }
-                .onChange(of: isStop) { if !isStop { handOn() } }
-                // Without motion, the button that has taken its place has the focus by then.
-                .onDisappear { if !reducesMotion { handOn() } }
-        }
-
-        private func handOn() {
-            if stop.wrappedValue == .button(tap) { ContentFocus.giveBack(stop) }
         }
     }
 #endif

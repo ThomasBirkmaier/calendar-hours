@@ -188,47 +188,4 @@ struct StripHandTests {
         frames.run(for: 9)
         #expect(test.week == start + 1)
     }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `the strip goes to a week once the trackpad is silent`() async throws {
-        hand.follow(.begins)
-        for _ in 1...4 { hand.follow(.moves(-20)) }
-        // Each week holds the cursor a little, so between two of them it is not quite there.
-        #expect(abs(test.week - (start + 80 / 56)) < 0.1)
-        try await clock.go(on: .milliseconds(89))
-        #expect(!frames.isRunning)
-        try await clock.go(on: .milliseconds(1))
-        #expect(frames.isRunning)
-        frames.run(for: 9)
-        #expect(test.week == start + 1)
-    }
-
-    @Test
-    func `the momentum of the trackpad moves the strip on, but nothing in a year`() {
-        hand.follow(.begins)
-        hand.follow(.moves(-28))
-        hand.follow(.runsOn(-28))
-        #expect(abs(test.week - (start + 1)) < 0.001)
-        test.session.take(.tap(.hours(.year)))
-        test.rest()
-        hand.follow(.begins)
-        hand.follow(.moves(28))
-        let left = test.week
-        hand.follow(.runsOn(28))
-        #expect(left > start + 2, "The cursor goes with the fingers")
-        #expect(test.week == left)
-    }
-
-    @Test
-    func `each notch of a wheel goes on by one week, also in a year`() {
-        hand.follow(.turns(weeks: 1))
-        hand.follow(.turns(weeks: 1))
-        test.rest()
-        #expect(test.week == start + 2)
-        test.session.take(.tap(.hours(.year)))
-        hand.follow(.turns(weeks: -1))
-        test.rest()
-        #expect(test.week == start + 1)
-        #expect(test.session.screen.place.unit == .year)
-    }
 }

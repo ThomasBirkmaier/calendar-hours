@@ -20,6 +20,8 @@ struct DaySheetView: View {
                 Color.clear
             }
             .buttonStyle(PressStyle())
+            // The days are one stop for the keys, and this one is among them.
+            .focusable(false)
             .fills(row)
             Board {
                 RowMarks(marks: marks, box: row).fills(whole)

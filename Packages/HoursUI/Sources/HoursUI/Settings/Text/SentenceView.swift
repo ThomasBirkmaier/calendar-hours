@@ -76,6 +76,7 @@ struct SentenceView: View {
                 reach: CGSize(width: Design.wider, height: Design.higher),
             )
         )
+        .answersKeys(.step(word.step), isSeen: true) { take(word.step) }
         .accessibilityLabel(Text(verbatim: word.spoken))
         .accessibilityValue(
             Text(verbatim: SpokenHome.Element.Disclosure.of(isOpen: word.isOpen).words)

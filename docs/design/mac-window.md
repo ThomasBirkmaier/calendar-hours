@@ -107,8 +107,9 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 
 - **Drag.** An own `NSPanGestureRecognizer` on the strip begins after 4. The speed is that of the last 90 ms,
   none after a rest of 70 ms. The strip lands on the whole week nearest to place + 0.34 × speed, speed in
-  weeks a second and at most 90, in an exponential way with a time constant of 0.16…0.55 s. The hand is
-  closed and the glass stands out while the button is down. A click on a running strip only stops it.
+  weeks a second and at most 90, in an exponential way with a time constant of 0.16…0.55 s. From these 4
+  on the hand is closed and the glass stands out, until the button is up. Before, a button that is held
+  does nothing. A click on a running strip only stops it.
 - In a year the drag moves the glass. It comes to the pointer in 0.12 s, then it follows and stays there.
 - **Two fingers.** A local `NSEvent` monitor for `.scrollWheel` of the main window. Precise deltas move the
   strip everywhere in the window, with the momentum of the system. The first event decides: a swipe that
@@ -117,8 +118,8 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   `Step.visit(week:)`, whatever the strip frames. `Step.move` would go a month on in an open month.
 - **Pinch** goes over all widths between a year and a week and ends at the nearest length of time. An open
   month counts as weeks, because both have one width, and stays open when it is the nearest.
-- A drag above the strip does nothing in page and sheet. In the column it opens the week and leads on, as on
-  the iPhone.
+- A drag above the strip begins after 4 as well, so a click with an unsteady hand still counts. It does
+  nothing in page and sheet. In the column it opens the week and leads on, as on the iPhone.
 - A trackpad taps lightly for each week.
 
 ## Keys and focus
@@ -140,7 +141,8 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 - The popover takes the focus and gives it back when it closes. When a figure with the focus stops being a
   button, as the hours of the week when a column gets wider, the focus goes to the days, and back.
 - When a button with the focus goes, the one that asks for the same gets it, as the header of the list for
-  "+2", otherwise the strip. Without a focus no key would reach the content.
+  "+2", otherwise the strip. Without a focus no key would reach the content. So every button of the content
+  is a stop, but for the ones that Escape stands for: beside a sheet and beside an open question.
 - The ring is that of the system, on the box of a figure, a day and a calendar. For the strip it lies around
   the glass by `contentShape(.focusEffect, …)`. It is seen only after a key. Figures take it when keyboard
   navigation is on in System Settings.

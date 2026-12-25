@@ -15,10 +15,7 @@
             content
                 .overlay { DayStop(session: session) }
                 .environment(\.contentStop, $stop)
-                .onChange(of: session.jumps) {
-                    // Without motion, new buttons take the place of the old ones at each step.
-                    if case .button = stop { ContentFocus.giveBack($stop) }
-                }
+                .modifier(FocusKeeper(stop: $stop, session: session))
                 .onKeyPress(keys: ContentKey.all, phases: [.down, .repeat]) { press in
                     guard press.modifiers.isDisjoint(with: ContentKey.others),
                         let key = ContentKey(press.key), key.counts(at: stop)
