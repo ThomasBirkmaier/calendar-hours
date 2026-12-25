@@ -105,6 +105,8 @@ struct PlaceArrangementTests {
         #expect(screen.listPage == 0)
         screen.take(.tap(.others(.week)), at: start)
         #expect(screen.place.open == .others(.week) && screen.listPage == 0)
+        // Neither takes back a page that was turned, so the list is still the same one.
+        #expect(screen.turnedPages == 2)
     }
 
     @Test

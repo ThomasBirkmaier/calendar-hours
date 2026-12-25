@@ -88,6 +88,28 @@ struct WidePinchTests {
         }
     }
 
+    @Test(arguments: opens, [0.68, 1.3])
+    func `the strip keeps its week however unevenly they move, and does not run on`(
+        open: Place.Open,
+        factor: Double,
+    ) {
+        var screen = screen(1_120, open)
+        let place = screen.place
+        screen.scroll(.touched(0, finger: Spot(left: 300, top: 600)), at: start)
+        screen.pinch(.begins, at: start)
+        let week = screen.pose(at: start).week
+        for step in 1...20 {
+            screen.scroll(.moved(9 * Double(step)), at: start)
+            screen.pinch(.moves(pow(factor, Double(step) / 20)), at: start)
+            #expect(screen.pose(at: start).week == week)
+        }
+        screen.pinch(.ends, at: start)
+        screen.scroll(.lifted, at: start)
+        #expect(screen.landing(near: 540, at: start) == 180)
+        screen.scroll(.rested, at: start)
+        #expect(screen.place == place && screen.rests(soonAfter: start))
+    }
+
     @Test(arguments: [0.05, 0.12, 0.2, 0.3])
     func `fingers that come on the way to a month take it where it is`(after: Double) {
         for open in [Place.Open.hours(.month), .hours(.week)] {

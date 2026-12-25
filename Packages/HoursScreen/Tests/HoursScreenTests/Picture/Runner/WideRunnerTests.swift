@@ -32,6 +32,23 @@ struct WideRunnerTests {
         #expect(numbers.suffix(2).allSatisfy { $0 == [8, 5, 9, 5] })
     }
 
+    @Test(arguments: windows, [nil, Place.Open.hours(.month), .hours(.year)])
+    func `a finger lets it grow by the same measure as on a phone`(
+        window: Size,
+        open: Place.Open?,
+    ) {
+        let room = Room.window(window)
+        let resting = RunnerShape(on: room.scale(open)).box
+        for grasp in [0, 0.5, 1, 1.2] {
+            let shape = RunnerShape(on: room.scale(open, grasp: grasp))
+            let side = grasp * (0.4 + 0.022 * resting.width)
+            #expect(shape.rest == resting)
+            #expect(abs(resting.left - shape.box.left - side) < 1e-6)
+            #expect(abs(shape.box.right - resting.right - side) < 1e-6)
+            #expect(abs(resting.top - shape.box.top - 7 * grasp) < 1e-6)
+        }
+    }
+
     @Test(arguments: windows)
     func `in a year the index line goes on along the top of the strip to the glass`(
         window: Size
