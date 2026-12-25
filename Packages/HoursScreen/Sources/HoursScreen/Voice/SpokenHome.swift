@@ -32,7 +32,8 @@ public struct SpokenHome: Hashable, Sendable {
 
     /// Returns the elements above the buttons, from the top to the bottom.
     ///
-    /// What is open follows the figure that it belongs to.
+    /// What is open above the strip follows the figure that it belongs to, and the events of a day
+    /// follow all days of the week, which belong together. What is open on the strip comes last.
     private static func elements(
         of page: HomeFigures,
         showing line: OtherCalendars.Line?,

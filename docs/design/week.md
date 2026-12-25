@@ -104,10 +104,6 @@ Fri 16     [ Focus ] [    ]                    6.3
   it is, whole and on the sheet, so its weekday and date name the day.
 - The sheet lies above all other days. A day that it covers in part goes as a whole, and so do the times of
   the scale. It never covers the figures of the week or the row of the month.
-- `WeekDrawing` does not know the sheet. With it, the view takes the `DayPlace.box` of each day that meets
-  its frame out of the finished drawing, the hours behind it included, and the room of each time that does.
-  A mask does this and no mark, because open marks still have to take away what lies behind them. The
-  drawing stands once more on the sheet, cut to the box of the day itself.
 - An event is a line `DaySheet.event` high. The title stands at the left of the box, below the beginning of
   the times of day, 13 medium in `ink`, with its foot 4.6 below the middle, and "Commute" 6 behind it, 13 in `soft`, unless the title says so itself.
   The times end at the right of the box, 13 in `soft`.
