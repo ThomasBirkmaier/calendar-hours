@@ -250,7 +250,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
 | `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it |
-| `Room.sentenceLine` | `SettingsGeometry.line`, which works out the height of a sentence once more and is up to 7 lower, and `SettingsDesign.Text.sentence` |
 | `ChoiceState.suggested` apart from `evidence` | `ChoiceState.words`, which joins both behind the name. "suggested" belongs below it |
 | `TitlesPage.note` of a missing calendar, which belongs above the titles | its place below them in `TitlesView` |
 | `Design.Choices.week`, how high the bars of an average week can get, which is not public yet | `ChoiceDesign.Week.height`. `WeekShapeTests` holds both together |

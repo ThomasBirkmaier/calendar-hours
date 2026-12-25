@@ -9,9 +9,10 @@ struct SettingsLayer: View {
 
     /// What the settings say, or nil while they are closed.
     let page: SettingsPage?
-    /// Where everything stands now, and where it will rest.
+    /// Where everything stands now.
     let measures: HomeMeasures
-    let rest: HomeMeasures
+    /// The room that the text shares with the figures.
+    let room: Room
     /// How the device writes numbers.
     let formats: Formats
     /// Does what a tap asks for.
@@ -27,17 +28,21 @@ struct SettingsLayer: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             if let page {
-                let taken = SettingsDesign.Text.head + SettingsDesign.Text.foot
-                let area = max(rest.headOfLines - taken, 0)
+                let box = room.sentences
+                let area = max(box.height, 0)
                 SettingsText(
                     page: page,
-                    geometry: SettingsGeometry(area: area, text: rest.text),
-                    sides: rest.columns.left...max(rest.columns.left, rest.columns.right),
+                    geometry: SettingsGeometry(
+                        area: area,
+                        text: room.text,
+                        line: room.sentenceLine,
+                    ),
+                    sides: box.left...max(box.left, box.right),
                     formats: formats,
                     take: take,
                 )
-                .frame(width: rest.width, height: area)
-                .padding(.top, SettingsDesign.Text.head)
+                .frame(width: measures.width, height: area)
+                .padding(.top, box.top)
                 .opacity(measures.settings.part(of: Design.comes))
                 .transition(
                     CurtainTransition(fadesIn: reducesMotion)

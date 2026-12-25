@@ -104,7 +104,7 @@ struct PictureView: View {
         SettingsLayer(
             page: figures.settingsPage,
             measures: measures(at: moment),
-            rest: measures(at: session.moment(ofFrame: session.restsFrom)),
+            room: session.screen.room,
             formats: session.formats,
             take: take,
         )

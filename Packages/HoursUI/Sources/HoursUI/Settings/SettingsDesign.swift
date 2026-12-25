@@ -2,13 +2,7 @@
 enum SettingsDesign {
     /// The text as a whole.
     enum Text {
-        /// What stays free above the area of the text, and below it down to the lines.
-        static let head = 6.0
-        static let foot = 8.0
-        /// The height of a sentence, the number of them, and what stays free below the last one.
-        static let sentence = 37.0...52.0
-        static let sentences = 7.0
-        static let rest = 80.0
+        /// What an introduction above the sentences takes.
         static let introduction = 34.0
         /// What an introduction can lose of its size so that it fits.
         static let least = 0.65
