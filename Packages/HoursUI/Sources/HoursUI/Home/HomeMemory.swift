@@ -32,7 +32,7 @@ struct HomeMemory: Equatable {
     /// The events of one of them take the place of the list only when it was open right before.
     func stage(at place: Place) -> OthersStage {
         switch place.open {
-        case .others: .list
+        case .others: stage.tiesLineToEvents ? .listAfterEvents : .list
         case .other: stage == .line ? .line : .eventsAfterList
         case .hours, .attendance, .remaining, .settings, nil: .line
         }

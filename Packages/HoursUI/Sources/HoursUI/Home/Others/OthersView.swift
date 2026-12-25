@@ -29,7 +29,7 @@ struct OthersView: View {
     @State
     private var hasList = false
 
-    private var isListed: Bool { stage == .list }
+    private var isListed: Bool { stage.isList }
 
     var body: some View {
         OthersLine(

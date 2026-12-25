@@ -35,9 +35,9 @@ struct OthersLine: View {
             }
         }
         .modifier(ListedBy(time: .line, stage: stage, belongsToList: false))
-        .opacity(stage == .eventsAfterList ? measures.strengthOfLineAfterList : 1)
+        .opacity(stage.tiesLineToEvents ? measures.strengthOfLineAfterList : 1)
         .opacity(measures.strengthOfOthers)
-        .allowsHitTesting(stage != .list)
+        .allowsHitTesting(!stage.isList)
         .fills(measures.boxOfLine)
         .onChange(of: opened, initial: true) { if let opened { last = opened } }
     }

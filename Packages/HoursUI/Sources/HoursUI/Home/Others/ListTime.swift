@@ -46,7 +46,7 @@ struct ListTime: Equatable {
     /// the calendars of the line do for the list. These come with the events.
     func animation(to stage: OthersStage, belongsToList: Bool) -> Animation? {
         switch stage {
-        case .list: animation(opens: true)
+        case .list, .listAfterEvents: animation(opens: true)
         case .line: animation(opens: false)
         case .eventsAfterList: belongsToList ? Self.line.animation(opens: true) : nil
         }

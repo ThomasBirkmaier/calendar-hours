@@ -1,6 +1,8 @@
 import HoursScreen
 
 extension OthersRow {
+    private static let widestDigit = "8"
+
     /// Returns the width that a line needs at most, whatever the hours of the moment are.
     static func width(
         of line: OtherCalendars.Line,
@@ -10,7 +12,9 @@ extension OthersRow {
     ) -> Double {
         let figures = line.figures.map { figure in
             let name = width(ofName: figure.name, text: text, widths)
-            let hours = widestHours(of: figure, known.widestHours)
+            // Nothing moves in a week in which the open calendar has more hours than usual.
+            let widest = (figure.isOpen ? widestDigit : "") + known.widestHours
+            let hours = widestHours(of: figure, widest)
             return side
                 + (figure.isOpen
                     ? name + OtherCalendarText.sign : min(name, OtherCalendarText.widest))
