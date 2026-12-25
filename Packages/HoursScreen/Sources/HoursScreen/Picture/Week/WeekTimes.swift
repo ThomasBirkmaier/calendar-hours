@@ -36,9 +36,10 @@ public struct WeekTimes: Hashable, Sendable {
 
     /// Returns the hours of a day by the weekly target, which a week with days off falls short of.
     private static func workingDay(in week: Period, _ facts: Facts) -> Double {
-        guard case .known(let reading) = facts.reading else { return Design.DayLine.day }
         let workingDays = week.days.filter(\.weekday.isWorkingDay)
-        let targets = workingDays.compactMap { reading.rules.targets.target(on: $0) }
+        let targets =
+            workingDays
+            .compactMap { facts.reading.content?.rules.targets.target(on: $0) }
             .filter { $0 > .zero }
         guard !targets.isEmpty else { return Design.DayLine.day }
         // Each of them counts for a whole week, and a new one can begin in the middle of it.

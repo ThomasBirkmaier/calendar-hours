@@ -2,16 +2,15 @@
 ///
 /// All weeks have the same scale, that of the strip.
 struct DayLine {
-    private let start: Double
     /// How wide an hour is.
     let hour: Double
     /// The days from Monday to Sunday, each with the gap to the next one.
     let days: [ClosedRange<Double>]
+    /// Where the hours end.
+    let end: Double
     /// Where the target is, or the start of the line when there is none.
     let target: Double
 
-    /// Where the hours end.
-    var end: Double { days.last?.upperBound ?? start }
     /// Where the hours and the target end, behind which the days off stand.
     private var foot: Double { max(end, target) }
 
@@ -32,7 +31,6 @@ struct DayLine {
         let longest = max(most, target, days.reduce(0) { $0 + $1.hours })
         let width = (columns.hours - columns.left) / (longest + Design.Strip.spareHours)
         var place = columns.left
-        start = place
         hour = width
         self.target = place + target * width
         self.days = days.map { day in
@@ -41,6 +39,7 @@ struct DayLine {
             place = whole.upperBound
             return whole
         }
+        end = place
     }
 
     /// Returns where something stands that many hours behind everything else.

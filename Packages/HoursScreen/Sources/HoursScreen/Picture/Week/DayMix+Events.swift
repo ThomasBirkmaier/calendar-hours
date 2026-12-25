@@ -44,6 +44,7 @@ extension DayMix {
         in free: ClosedRange<Double>,
     ) -> Event? {
         let times = event.times.clamped(to: free)
+        // On a clock, an event in the hour that comes twice can take no time.
         let rest = event.times.length > 0 ? times.length / event.times.length : 1
         guard part * rest > 0 else { return nil }
         return Event(
