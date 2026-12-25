@@ -72,4 +72,16 @@ struct ChangingLayersTests {
         #expect(weeks.layers(of: 1).map(\.column) == [weeks[1]])
         #expect(weeks.layers(of: 2).isEmpty)
     }
+
+    @Test(arguments: [(with, without), (without, with)])
+    func `when the work calendar goes missing on the way, both columns sink into their line`(
+        last: WeekColumn,
+        next: WeekColumn,
+    ) {
+        #expect(layers(from: last, next, to: nil, 0, 0.25).map(\.column) == [last, next])
+        let half = layers(from: last, next, to: nil, 0.5, 0.75)
+        #expect(half.map(\.seen) == [0.5, 1])
+        #expect(half.map(\.column.hours) == [last.hours / 2, next.hours / 2])
+        #expect(layers(from: last, next, to: nil, 1, 0.75).isEmpty)
+    }
 }
