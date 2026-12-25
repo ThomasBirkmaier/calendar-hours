@@ -21,8 +21,8 @@ struct WeekOpeningTests {
     }
 
     /// Creates the way of a week whose first row lies at its line.
-    private static func opening(_ days: [Double]) -> WeekOpening {
-        WeekOpening(line: 150, top: 118, row: 44, days: days, block: 22, clear: 25)
+    private static func opening(_ days: [Double], clear: Double = 25) -> WeekOpening {
+        WeekOpening(line: 150, top: 118, row: 44, days: days, block: clear - 3, clear: clear)
     }
 
     /// Makes up the blocks of 5 to 7 days, each with 1 to 4 of them between 5:00 and 23:00.
@@ -93,14 +93,31 @@ struct WeekOpeningTests {
         #expect(opening.position(of: 1, after: 0.74).level > 150 + opening.block)
     }
 
-    @Test(arguments: [[Double].rows(5), .rows(6), .rows(7), .rows(5, 0.3, 0.3), .rows(5, 0, 0.8)])
-    func `the days start in the line and end in their rows`(days: [Double]) {
-        let opening = Self.opening(days)
+    /// With small text a block is lower than half a row, in which a day of no height would stand.
+    @Test(
+        arguments: [[Double].rows(5), .rows(6), .rows(7), .rows(5, 0.3, 0.3), .rows(5, 0, 0.8)],
+        [25.0, 17],
+    )
+    func `the days start in the line and end in their rows`(days: [Double], clear: Double) {
+        let opening = Self.opening(days, clear: clear)
         for index in days.indices {
             let first = opening.position(of: index, after: 0)
             let last = opening.position(of: index, after: 1)
             #expect(first.level == 150 && first.sideways == 0)
             #expect(abs(last.level - opening.middle(of: index)) < 0.001 && last.sideways == 1)
+        }
+    }
+
+    @Test(arguments: [[Double].rows(5), .rows(7), .rows(5, 0.3, 0.3)])
+    func `a day goes sideways once it has come loose from the line`(days: [Double]) {
+        let opening = Self.opening(days)
+        for index in days.indices {
+            #expect(opening.position(of: index, after: 0).loose == 0)
+            for step in 0...200 {
+                let position = opening.position(of: index, after: Double(step) / 200)
+                #expect(position.sideways == 0 || position.loose > 0.999)
+                #expect(position.loose < 1 || position.level != opening.line)
+            }
         }
     }
 

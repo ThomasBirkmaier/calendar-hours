@@ -7,6 +7,9 @@ struct WeekOpening: Hashable {
     struct Position: Hashable {
         /// The height of its middle.
         let level: Double
+        /// How far it is on the way down on which it comes clear of the others in the line, from 0
+        /// to 1.
+        let loose: Double
         /// How far it has gone from its place in the line to its times of day, from 0 to 1.
         let sideways: Double
     }
@@ -58,6 +61,7 @@ struct WeekOpening: Hashable {
         let slat = slat(index, part)
         return Position(
             level: late.level.mixed(with: slat.level, free),
+            loose: late.loose.mixed(with: slat.loose, free),
             sideways: late.sideways.mixed(with: slat.sideways, free),
         )
     }
@@ -68,12 +72,16 @@ struct WeekOpening: Hashable {
         // The rows below this one are on their way first.
         let below = end - middle
         let lowest = line.mixed(with: end, fall)
-        let loose = Design.Opening.falling * (below + clear) / (end - line)
+        // It leaves the line in the first part of its way and spreads as soon as it is clear.
+        let speed = Design.Opening.falling / (end - line)
+        let loose = speed * max(below, 0)...speed * (max(below, 0) + clear)
+        // A last row that is only partly there lies below the end, but every day starts in the
+        // line.
+        let level = below < 0 ? line.mixed(with: middle, fall) : max(line, lowest - below)
         return Position(
-            // A last row that is only partly there lies below the end, but every day starts in the
-            // line.
-            level: below < 0 ? line.mixed(with: middle, fall) : max(line, lowest - below),
-            sideways: spread(part, from: loose),
+            level: level,
+            loose: part.part(of: loose),
+            sideways: spread(part, from: loose.upperBound),
         )
     }
 
@@ -83,10 +91,12 @@ struct WeekOpening: Hashable {
     private func lateDay(_ index: Int, _ part: Double) -> Position {
         let goal = middle(of: index)
         let level = line.mixed(with: goal, part.part(of: Design.Opening.lateFall).eased)
+        let alone = Design.Opening.lateFall.lowerBound...Design.Opening.lateSpread
         // The day below may still be on its way down.
         let below = position(of: index + 1, after: part).level - clear
         return Position(
             level: min(level, max(line, below)),
+            loose: part.part(of: alone),
             sideways: spread(part, from: Design.Opening.lateSpread),
         )
     }
