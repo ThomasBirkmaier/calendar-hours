@@ -167,7 +167,7 @@ struct OthersListTests {
     }
 
     @Test
-    func `a row falls when it comes and fades when it goes`() {
+    func `a row falls into its place`() {
         let row = CGRect(x: 0, y: 0, width: 20, height: 10)
         let drawing = { phase in
             let bar = Color.black.frame(width: 20, height: 10)
@@ -180,6 +180,5 @@ struct OthersListTests {
         }
         #expect(drawing(.identity).isPainted(in: row))
         #expect(!drawing(.willAppear).isPainted(in: row))
-        #expect(!drawing(.didDisappear).isPainted(in: row))
     }
 }

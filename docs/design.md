@@ -251,7 +251,9 @@ Places and texts:
 
 - `Page` with all sentences;
 - the rules beside what is open. `Place.open` is one value, so now they close a month or the settings;
-- what was open before the settings, and whether the list is open below one calendar.
+- what was open before the settings, and whether the list is open below one calendar;
+- the page of the list of all calendars, which `Session` counts;
+- the calendars behind an open week. While a finger closes it, `Session` asks a closed copy of `Screen`.
 
 Values that are not public:
 

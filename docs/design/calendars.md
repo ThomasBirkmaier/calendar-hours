@@ -57,7 +57,7 @@ Errands              2    Family               1.5
 - 6 stay free between the last row and the strip, and the strip stays at least 80 high. When there are
   more calendars than cells, the last cell says "+3", which are all that are not on this page, and leads to
   the next ones. After the last page comes the first one. A page goes as the calendars of the line do, and
-  the next one comes as the list does.
+  the next one comes as the list does. The hours of another week change at once.
 - A row that is no longer needed fades while the strip rises over it.
 
 | Time | Opening, 0.5 s |
