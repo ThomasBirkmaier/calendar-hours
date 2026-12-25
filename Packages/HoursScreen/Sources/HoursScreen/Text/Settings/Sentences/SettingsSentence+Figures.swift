@@ -8,13 +8,13 @@ extension SettingsSentence {
     static func target(_ context: SettingsContext) -> Self {
         typealias Words = Wording.Settings
         let (today, formats) = (context.facts.moment.today, context.formats)
-        let targets = context.settings.weeklyTargets.byStartMonth.sorted { $0.key < $1.key }
-        let begun = targets.prefix { $0.key <= today.month }
-        guard let applying = begun.last ?? targets.first else {
+        let targets = context.settings.weeklyTargets
+        guard let applying = targets.target(on: today) else {
             let word = Word(Words.noTarget, .targets, spoken: Words.noTarget, context)
             return Self(id: .targets, parts: [.word(word)])
         }
-        let same = begun.reversed().prefix { $0.value == applying.value }
+        let begun = targets.byStartMonth.sorted { $0.key > $1.key }.drop { $0.key > today.month }
+        let same = begun.prefix { $0.value == applying }
         let start = same.count < begun.count ? same.last?.key : nil
         let span =
             start.map { month in
@@ -23,7 +23,7 @@ extension SettingsSentence {
                         ? month.name : formats.dates.monthAndYear(month)
                 )
             } ?? Words.aWeek
-        let hours = formats.hours.hours(applying.value)
+        let hours = formats.hours.hours(applying)
         let word = Word(
             Wording.Targets.hours(hours),
             .targets,
