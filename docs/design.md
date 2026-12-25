@@ -269,13 +269,14 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `Room.sentenceLine` | `SettingsGeometry.line`, which works out the height of a sentence once more and is up to 7 lower, and `SettingsDesign.Text.sentence` |
 | `ChoiceState.suggested` apart from `evidence` | `ChoiceState.words`, which joins both behind the name. "suggested" belongs below it |
 | `TitlesPage.note` of a missing calendar, which belongs above the titles | its place below them in `TitlesView` |
+| `TitlesPage.explanation`, as it is when the question opens | the text in `TitlesView`, which also comes as soon as the last tick goes and moves all titles |
 | `Design.Choices.week`, how high the bars of an average week can get, which is not public yet | `ChoiceDesign.Week.height`. `WeekShapeTests` holds both together |
 | `WidgetPage` in the forms `month` and `roundMonth` | the page of the medium widget that `OnSiteWidget` asks for, `isOfMonth` and the sentence in `WidgetView` |
 | `WidgetPage.glance` | `Glance` and `WidgetWords`. `foot` is nil while the age has its place, and the round month has whole hours |
 | `WidgetPage.note` without a row: "Only a text" in [Widgets](design/widgets.md#when-something-is-missing), its foot at 31 or 32, its lines 19 apart, above an empty rail | the text at the foot of the figure, 92, without a rail, in `SmallView` and `MediumView` |
 | `Pose.onSite` | the way of the days on site, whose figures and hairline leave at once. A view has to keep the last `OnSiteFigures`, and the hairline with them, as long as it is above 0. A focus on them goes to the hours of the same period |
 | `SettingsSentence.Word.isQuiet` | the look `closed` of `FramedWordStyle`, which has to be regular and `soft` for such a word. The way of its frame to another word has no view yet |
-| `WidgetPage.Row.onSite`, nil in all rows | the feet of `MediumView`, which are those with days on site, the days of its line without letters, and the cause in a column of its own |
+| `WidgetPage.Row.onSite`, nil in all rows | the feet of `MediumView`, which are those with days on site, the days of its line without letters, and the cause in a column of its own. It belongs into a line at the foot, as `WidgetPage.note.text` with the role |
 
 This page says more than the views do:
 

@@ -118,9 +118,9 @@ is open at a time. 4 stay free above the choices and 14 below.
   calendar first.", "No events with a time yet" or "No all-day events yet".
 - **Titles of a missing calendar.** Those that are ticked stand there still. The same row above them says which
   calendar is missing, and nothing speaks for any title, because that calendar could say more.
-- **The first commute title.** As long as none is ticked, `TitlesPage.explanation` stands above the titles: 15
-  in `soft`, lines 19 apart, 8 above its first line and 10 below its last one. It goes with the tick, in the
-  same 0.38 s in which a question folds.
+- **The first commute title.** When none is ticked as the question opens, `TitlesPage.explanation` stands above
+  the titles: 15 in `soft`, lines 19 apart, 8 above its first line and 10 below its last one. It stays until the
+  question closes, also after the first tick, so that no title moves below the finger.
 
 The bars of an average week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
 between them, 2.2 high for an hour, at least 4 and never higher than the 20, corners 1.6. `CalendarChoice.week`

@@ -93,7 +93,7 @@ somebody who does not use days on site. `WidgetPage` has the forms `month` and `
 
 | State | Small | Medium | Lock Screen |
 | --- | --- | --- | --- |
-| vacation or holiday calendar missing | "37.5 h", days without target; "Calendar missing" at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column "Calendar" and "missing", 13 `soft`, in two lines that end at 348, feet at 32 and 49 | hours without target |
+| vacation or holiday calendar missing | "37.5 h", days without target; "Calendar missing" at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column "Calendar" and "missing", 13 `soft`, in two lines that end at 348, feet at 32 and 49. [Without days on site](without-on-site.md#widgets) a line at the foot | hours without target |
 | work calendar missing or not chosen, no access | only the cause, in as many lines as it needs | the same over the whole width | the cause in place of the line |
 | nothing planned | "0" in `soft`, empty rail with its notches | the same, days on site "–" | the same |
 | days off alone | "Off" in `soft`; for a week no line, for the month an empty rail | the same for each row, the year like the month | the same |
@@ -110,10 +110,11 @@ The figures of one reading last until the end of the next month. After that "Ope
 there alone.
 
 **Which calendar.** Where the cause stands alone, it tells the role of the calendar: "Work calendar missing",
-or "Calendars missing" where several roles lack one. Beside figures and in the round widget there is no room
-for the role: it is always "Calendar missing" there, or "Calendars missing". VoiceOver speaks the names
-everywhere, and the role as long as it is a single one: "Vacation calendar missing: Trips", but "Calendars
-missing: Office and Trips".
+or "Calendars missing" where several roles lack one. So it does in the medium widget without days on site,
+where it has a line of its own below the figures. Beside figures and in the round widget there is no room for
+the role: it is always "Calendar missing" there, or "Calendars missing". VoiceOver speaks the names everywhere,
+and the role as long as it is a single one: "Vacation calendar missing: Trips", but "Calendars missing: Office
+and Trips".
 
 ## VoiceOver
 

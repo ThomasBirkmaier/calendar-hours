@@ -72,6 +72,8 @@ widgets `WeekLine.Block.isFilled` says so.
 | anything else | the same |
 
 - `Screen` does this. When days on site come back, nothing opens by itself.
+- The sheet of a day stays, and so do the events of a calendar. On the sheet the word "Commute" goes, because
+  such an event is work now, and a day without an event says "No work".
 - The boxes for a finger on the hours and the frame around them go from 8 to `W` − 8.
 - `RulesPage` has three lines: work, days off and the mark of today, see
   [Causes, notices and rules](states.md#how-it-counts).
@@ -81,8 +83,10 @@ widgets `WeekLine.Block.isFilled` says so.
 - The sentence stays in its place: "Days on site are" and the framed word "not counted". Nothing is missing
   and nobody has to answer, so the word is quiet (`SettingsSentence.Word.isQuiet`): 22 regular in `soft`,
   with the frame of every other word. While its question is open it looks like every open word.
-- Above the titles stands what a choice does, see [Settings](settings.md). `TitlesPage.explanation` goes with
-  the first tick, but the view keeps the text until the question closes. So no row moves below the finger.
+- Above the titles stands what a choice does, only when none is ticked as the question opens, see
+  [Settings](settings.md). `TitlesPage.explanation` goes with the first tick, but the view keeps the text until
+  the question closes. Where the last tick goes while the question is open, the text waits for the next time.
+  So no row moves below the finger.
 - The sentence of the goal is not there. `Room.settings` still has room for seven sentences, so neither the
   strip nor another sentence moves when it goes.
 
@@ -100,11 +104,17 @@ places and the scale of the line. In the medium widget, 364 × 170:
 | year: foot, line | 133, 146 | 137, 150 | 125, none |
 | level hairlines | 63.5, 112.5 | 70, 116 | 70, 104, 138 |
 | upright hairline | 253 | none | none |
-| cause | right column | – | 16, foot at 157, 13 in `soft`, one line of 332, cut at its end |
+| cause | right column | – | 16, foot at 157, 13 in `soft` |
 
 Only here three targets stand one below the other, so in a full week that of `WeekLine` is at 0.94 as well. A
 week with more hours than this width holds fills all of it. Without a weekly target it has the scale of the
 other widgets, at least 44 hours.
+
+The cause has a line of its own here, so it tells the role of the calendar: `WidgetPage.note.text`, "Vacation
+calendar missing". Its longest words fit into the 332 of this line.
+
+The [widget of the month](widgets.md#this-month-small-and-round) shows the hours, with the target at 0.94 as in
+the medium one.
 
 ## From one to the other
 
