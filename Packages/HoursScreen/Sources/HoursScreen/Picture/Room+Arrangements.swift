@@ -7,19 +7,29 @@ extension Room {
 
     /// Returns everything as it stands at one moment.
     public func heights(_ pose: Pose) -> Heights {
-        let (way, column) = (arrangementWay(pose), column(pose))
+        let (way, before) = (arrangementWay(pose), heightsBeforeSheet(pose))
+        guard way.page > 0, way.sheet > 0 else { return before }
+        let sheet = restOfSheet.heights
+        let alone = sheet.mixed(withHoursOf: figureAlone(sheet), 1 - pose.onSite)
+        return before.mixed(toSheet: alone, way)
+    }
+
+    /// Returns the same without what a sheet changes, so also with the month in its row on the
+    /// strip.
+    func heightsBeforeSheet(_ pose: Pose) -> Heights {
+        let way = arrangementWay(pose)
+        var column = column(pose)
+        column.opened = pose.opening
         guard way.page > 0 else { return column }
-        let alone = 1 - pose.onSite
         let page = restOfPage.heights
-        let ofPage = column.mixed(
-            toPage: page.mixed(withHoursOf: figureAlone(page), alone),
+        var heights = column.mixed(
+            toPage: page.mixed(withHoursOf: figureAlone(page), 1 - pose.onSite),
             orOpen: open,
             below: endOfDays(pose),
             way,
         )
-        guard way.sheet > 0 else { return ofPage }
-        let sheet = restOfSheet.heights
-        return ofPage.mixed(toSheet: sheet.mixed(withHoursOf: figureAlone(sheet), alone), way)
+        heights.opened = pose.opening.mixed(with: 1 - way.besides, way.page)
+        return heights
     }
 
     /// Returns the columns at one moment on the leaf on which a period of a length stands above the
@@ -27,7 +37,7 @@ extension Room {
     ///
     /// In the column they are the same for all three.
     public func columns(_ pose: Pose, of unit: Period.Unit = .week) -> Columns {
-        columns(pose, of: unit, open: pose.share.clamped(to: 0...1))
+        columns(pose, of: unit, open: pose.shareAbove)
     }
 
     /// Returns the same with the days on site open by another part.

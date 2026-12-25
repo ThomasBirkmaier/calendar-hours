@@ -26,10 +26,38 @@ struct ArrangementWayTests {
 
     @Test(arguments: windows, [Pose.Part.page, .sheet])
     func `nothing passes over something else`(window: Size, part: Pose.Part) {
-        for open in [nil, Place.Open.hours(.week)] {
+        for open in [nil, Place.Open.hours(.week), .attendance(.week), .attendance(.month)] {
             let shared = stands(window, part, open).enumerated()
                 .compactMap { number, stand in stand.shared.map { "\(number): \($0)" } }
             #expect(shared.isEmpty)
+        }
+    }
+
+    @Test(arguments: windows, [Pose.Part.page, .sheet])
+    func `no row and no frame reaches into the strip`(window: Size, part: Pose.Part) {
+        let room = Room.window(window)
+        let start = Pose.resting(.hours(.year), in: part == .page ? .column : .page)
+        for pose in Self.parts.map({ start.with(part, $0) }) {
+            let (heights, frame) = (room.heights(pose), room.frames(pose).first?.block)
+            #expect(heights.year.bottom <= heights.strip + 1e-9)
+            #expect(heights.month.bottom <= heights.strip + 1e-9)
+            #expect((frame?.bottom ?? 0) < heights.strip + 0.51)
+        }
+    }
+
+    @Test(arguments: windows)
+    func `from a column to a sheet at once nothing jumps, whatever is open`(window: Size) {
+        let room = Room.window(window)
+        for open in [nil, Place.Open.attendance(.week), .attendance(.month), .hours(.month)] {
+            // The sheet begins later than the page and is still on its way when that stands.
+            let start = Pose.resting(open)
+            let stands = Self.parts.map { part in
+                let (page, sheet) = (min(part * 1.4, 1), part)
+                return Standing(room, start.with(.page, page).with(.sheet, sheet))
+            }
+            let jumps = zip(stands, stands.dropFirst())
+                .compactMap { $0.jump(to: $1, most: window.width / 20) }
+            #expect(jumps.isEmpty, "\(open.debugDescription)")
         }
     }
 

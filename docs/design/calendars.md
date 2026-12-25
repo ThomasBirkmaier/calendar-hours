@@ -20,7 +20,7 @@ The line stands in the middle between `Heights.others` and `Heights.strip`. `Hei
 - A calendar without hours in this period keeps its place with "–".
 - When a figure changes its width, what stands behind it follows by spring 0.36 and never overlaps.
 - The line has gone while the week is open, the days on site are open or the settings are open. It goes in
-  0…0.18 of `opening`, in 0…0.25 of `settings` and in 0…0.4 of `share`. Meanwhile
+  0…0.18 of `Heights.opened`, in 0…0.25 of `settings` and in 0…0.4 of `Pose.shareAbove`. Meanwhile
   `HomeFigures.coveredOthers` has its texts.
 - When every calendar has a part in the evaluation, there is no line and no hairline above it. The space
   stays, so a calendar that comes later moves nothing.

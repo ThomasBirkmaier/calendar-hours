@@ -8,6 +8,9 @@ struct ArrangementWay {
     let sheet: Double
     /// How much room the window has for a page.
     let room: Double
+    /// How much of the room it has for month and year side by side, and with that for the days
+    /// below the figure of the week.
+    let besides: Double
     /// How far month and year have drawn back to their halves, and the week to its leaf.
     let halves: Double
     /// How far the year has risen to the side of the month.
@@ -45,7 +48,11 @@ struct ArrangementWay {
 
     /// How much of the index line is seen above the strip, how far it has left the place of the
     /// other calendars, and how far it has risen to the upper edge.
-    var index: Double { page.part(of: Page.indexComes).eased }
+    ///
+    /// It has a place only between month and year side by side.
+    var index: Double {
+        page.part(of: Page.indexComes).eased * besides
+    }
     var indexLeaves: Double { sheet.part(of: Sheet.goes.upperBound...Sheet.changes) }
     var indexRises: Double { sheet.part(of: Sheet.indexRises).eased }
 
@@ -56,7 +63,8 @@ struct ArrangementWay {
         sheet = pose.sheet.clamped(to: 0...1) * width.part(of: Sheet.room)
         room = width.part(of: Page.room)
         halves = page.part(of: Page.halves).eased * width.part(of: Page.roomForHalves)
-        rises = page.part(of: Page.rises).eased * width.part(of: Page.roomForRise)
+        besides = width.part(of: Page.roomForRise)
+        rises = page.part(of: Page.rises).eased * besides
     }
 
     private static func notes(_ part: Double) -> Double {

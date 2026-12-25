@@ -22,6 +22,12 @@ public struct Heights: Hashable, Sendable {
     /// They are with the week, the list of the other calendars or the events of one of them open.
     /// The texts that go meanwhile or find another place in the row go with this.
     public internal(set) var narrowing = 0.0
+    /// How far the week is open as in a column, from 0 to 1 and a little beyond.
+    ///
+    /// What has a place only while the days lie in their line goes with this: the bar of the days
+    /// on site and the other calendars. Where a page or a sheet has its days for good it is 0, and
+    /// in a window that has got too narrow for them at once it tells how much room they lack.
+    public internal(set) var opened = 0.0
     /// The upper edge of the space of the other calendars.
     public internal(set) var others: Double
     /// Its lower edge, which in a page is not the strip but the month.
@@ -61,6 +67,7 @@ public struct Heights: Hashable, Sendable {
             month: month.mixed(with: other.month, part, sizes: part),
             year: year.mixed(with: other.year, part, sizes: part),
             narrowing: narrowing.mixed(with: other.narrowing, part),
+            opened: opened.mixed(with: other.opened, part),
             others: others.mixed(with: other.others, part),
             othersEnd: othersEnd.mixed(with: other.othersEnd, part),
             othersSeen: othersSeen.mixed(with: other.othersSeen, part),

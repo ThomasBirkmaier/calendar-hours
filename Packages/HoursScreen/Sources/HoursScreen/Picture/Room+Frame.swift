@@ -90,13 +90,15 @@ extension Room {
         // It stays clear of the times of day, which begin close below the bar in a low window.
         let times = rows(of: Double(Design.Open.workingDays), pose).top - Design.DayScale.foot
         let foot = min(heights.line + Wide.foot, times - Wide.times)
+        // The month goes to the sheet at once, because nothing of it is seen then.
+        let row = heightsBeforeSheet(pose).month.top
         return [
             Place(
                 open: ofWeek,
                 days: 1,
                 seen: 1,
                 top: heights.headline - head,
-                foot: heights.month.top.mixed(with: foot, wide),
+                foot: row.mixed(with: foot, wide),
                 columns: columns(pose),
             ),
             Place(
@@ -124,12 +126,14 @@ extension Room {
     /// Where a cause withholds the days on site, their place is empty and has none.
     private func others(_ pose: Pose, _ places: [Place]) -> [Mark] {
         let all = places.reduce(0) { $0 + $1.open }
-        guard all > 0 else { return [] }
-        // A number on the way of the frame from one figure to another one.
+        let shown = places.reduce(0) { $0 + $1.open * $1.seen }
+        guard shown > 0 else { return [] }
+        // A number on the way of the frame from one figure to another one, of which one that is not
+        // seen has no say.
         func mixed(_ value: (Place) -> Double) -> Double {
-            places.reduce(0) { $0 + $1.open * value($1) } / all
+            places.reduce(0) { $0 + $1.open * $1.seen * value($1) } / shown
         }
-        let (top, foot, seen) = (mixed(\.top), mixed(\.foot), mixed(\.seen))
+        let (top, foot, seen) = (mixed(\.top), mixed(\.foot), shown / all)
         let share = pose.share.clamped(to: 0...1)
         // That of the week reaches down beside the line, so it waits until the days are back there.
         let falls = pose.opening * (1 - arrangementWay(pose).rows)

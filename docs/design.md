@@ -271,7 +271,9 @@ after it, turns on all that [Mac](design/mac.md) tells, so it comes with the vie
 | --- | --- |
 | `Room` with `hasTitleBar`: no headline, no buttons at the foot | `WindowSize.leastHeight` of 620, which is 548 then. A lower one is the list for large text today |
 | `Room.columns(_:of:)`, `Heights.month` and `Heights.year` with `stacked` and `seen` | the one set of columns in `HomeMeasures`, and rows whose hours always end at the right |
-| `Pose.standing` | `Pose.opening` for the difference and the space between hours and target. The bar of the days on site stays with `opening`, so it is there while the days stand |
+| `Pose.standing` | `Pose.opening` for the difference and the space between hours and target |
+| `Heights.opened` | `Pose.opening` for the bar of the days on site of the week, the line of the calendars and the hairline above it, which a page has although its days stand |
+| `Pose.shareAbove` | `Pose.share` in `HomeMeasures` for all above the strip: hours, bars, signs, names and splits of the three periods and the line of the calendars, which stay as they are in a page. Only the strip goes on with `share` |
 | `HoursFigure.isButton` | the hint at rest, the box and the stop of the hours of the week, which are always there |
 | `Place.open(in:)` | `Place.open` in `Session.days(in:)` and wherever the open week is meant |
 | `WeekDrawing.event(at:)`, `Step.event` and `EventReading`, whose `seen` is a fade of 0.24 s | the sheet of a day. For the pointer over an event there is no view yet, nor for a click on one |

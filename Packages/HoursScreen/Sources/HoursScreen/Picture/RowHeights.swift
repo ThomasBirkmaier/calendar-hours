@@ -40,6 +40,24 @@ public struct RowHeights: Hashable, Sendable {
         return row
     }
 
+    /// Returns the row with another upper edge and no higher than a height, with its texts still in
+    /// its middle.
+    func lowered(to most: Double, from top: Double) -> Self {
+        var row = self
+        row.top = top
+        let way = max(height - most, 0)
+        row.height -= way
+        for part in [\Self.name, \.figure, \.bar, \.note] { row[keyPath: part] -= way.half }
+        return row
+    }
+
+    /// Returns the row where it stands or, if it reached into something below it, right above that.
+    func above(_ edge: Double) -> Self {
+        var row = self
+        row.top = min(top, edge - height)
+        return row
+    }
+
     /// Returns the row on the way to another state, with its texts at a part of their way of their
     /// own.
     func mixed(with other: Self, _ part: Double, sizes sizePart: Double) -> Self {

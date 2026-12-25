@@ -13,7 +13,7 @@ extension Design {
         static let ofWeekComes = 0.6...1
         /// The other calendars go below the year and come above the month, with their place changed
         /// while nothing of them is seen.
-        static let othersGo = 0.0...0.25
+        static let othersGo = 0.0...0.18
         static let othersChange = 0.45
         static let othersCome = 0.85...1
         static let indexComes = 0.7...1
@@ -21,11 +21,13 @@ extension Design {
         /// The widths of a window from which on it has some and all room for a page, for its
         /// halves, for month and year side by side and for the other calendars above them.
         ///
-        /// What is left of a page in one that gets narrow at once counts only as far as that.
+        /// What is left of a page in one that gets narrow at once counts only as far as that. Each
+        /// of these but the first needs all of the one before it: the year rises only beside a
+        /// month that has drawn back to its half, and what stands above both waits for it.
         static let room = 520.0...660
-        static let roomForHalves = 500.0...640
-        static let roomForRise = 590.0...650
-        static let roomForOthers = 644.0...650
+        static let roomForHalves = 500.0...630
+        static let roomForRise = 630.0...650
+        static let roomForOthers = 650.0...656
     }
 
     /// The way from the page to the sheet, in parts of it.

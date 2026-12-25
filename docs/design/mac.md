@@ -221,7 +221,8 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 - 0…0.72: figure, rows and strip go to their places. The days come loose from the line of the week, each
   spreads to its times as in an opened week, and no two are ever in one place.
 - 0…0.5: October draws back to its half and 2026, still below it, to the other. 0.4…1: 2026 rises beside it.
-- The calendars go in 0…0.25 below 2026 and come in 0.85…1 above October. The index line comes in 0.7…1.
+- The calendars go in 0…0.18 below 2026 and come in 0.85…1 above October. The index line comes in 0.7…1.
+- October and 2026 get as low as the rows of an open week, and never reach into the strip.
 
 **Page to sheet** goes by `sheet` from 0 to 1 and back, and nothing passes over something else:
 
@@ -231,8 +232,9 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 - October goes in 0…0.3 and comes in 0.6…0.95 where it will stand, the calendars in 0…0.3 and 0.78…0.98.
 - "Target today" has gone in 0…0.2 and comes in 0.85…1, in both changes.
 
-When a window gets narrow at once, what is left of a page counts only by `W` 520…660, its halves by 500…640
-and side by side by 590…650, what is left of a sheet by 860…1020. A week open in the column opens there again.
+When a window gets narrow at once, what is left of a page counts only by `W` 520…660: its halves by 500…630,
+side by side by 630…650, the calendars above them by 650…656. What is left of a sheet counts by 860…1020. A
+week open in the column opens there again.
 So does the list of all calendars. Page and sheet do not show it, and there `Step.back` passes it over.
 
 ## States
