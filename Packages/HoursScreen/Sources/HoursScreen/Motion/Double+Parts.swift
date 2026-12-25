@@ -25,4 +25,7 @@ extension Double {
         let way = bounds.upperBound - bounds.lowerBound
         return ((self - bounds.lowerBound) / way).clamped(to: 0...1)
     }
+
+    /// Returns this part of a whole as a part of a rest of it, at most all of the rest.
+    func part(ofRest rest: Self) -> Self { self < rest ? self / rest : 1 }
 }

@@ -33,6 +33,11 @@ public struct Heights: Hashable, Sendable {
     /// From the upper edge of a row to the foot of the small text below this line.
     public var rowNote: Double { rowText + Design.Row.note * text }
 
+    /// Returns the heights on the way to another state.
+    func mixed(with other: Self, _ part: Double) -> Self {
+        mixed(with: other, part, figure: part)
+    }
+
     /// Returns the heights on the way to another state, with the figures at a part of their way of
     /// their own.
     func mixed(with other: Self, _ part: Double, figure figurePart: Double) -> Self {

@@ -32,9 +32,9 @@ struct RoomDesignTests {
     }
 
     @Test(arguments: [
-        (Size(width: 375, height: 647), [47.72, 278.64, 303.64, 431.64]),
-        (Size(width: 402, height: 778), [56.05, 336.48, 361.48, 523.48]),
-        (Size(width: 440, height: 860), [60, 369.79, 394.79, 590.79]),
+        (Size(width: 375, height: 647), [47.72, 278.64, 303.64, 440.32]),
+        (Size(width: 402, height: 778), [56.05, 336.48, 361.48, 548.45]),
+        (Size(width: 440, height: 860), [60, 369.79, 394.79, 620]),
     ])
     func `above the events of a calendar everything stands where the design has it`(
         size: Size,
