@@ -43,6 +43,7 @@ struct PictureView: View {
                         // Nothing in the text slides for who wants less motion. It crosses by
                         // itself, so VoiceOver and the scroll view keep their place in it.
                         .transaction { if reducesMotion { $0.animation = nil } }
+                    notices(figures.notices, at: moment)
                     BottomBar(figures: figures, take: take)
                 }
             }
@@ -79,14 +80,20 @@ struct PictureView: View {
     private func home(_ figures: HomeFigures, at moment: Date) -> some View {
         let week = session.week(at: moment, figures.week.note)
         let measures = measures(at: moment)
+        let others = session.others(of: figures, at: moment, measures)
+        let lineup = others.flatMap { measures.lineup(of: $0, session.widths) }
         return HomeView(
             figures: figures,
-            others: session.others(of: figures, at: moment, measures),
+            others: others,
+            lineup: lineup,
+            events: session.events(of: figures, at: moment, isNamed: lineup?.room != nil),
+            eventGrid: { session.eventGrid(of: $0, at: moment) },
             week: week,
             days: session.days(in: week),
             frames: session.frames(at: moment),
             place: session.screen.place,
             measures: measures,
+            widths: session.widths,
             meter: session.meter,
             turn: session.turnList,
             take: take,
@@ -103,6 +110,16 @@ struct PictureView: View {
             formats: session.formats,
             take: take,
         )
+    }
+
+    /// Returns what has to be said, between the buttons and below the panel that covers them.
+    private func notices(_ notices: [Notice], at moment: Date) -> some View {
+        let screen = session.screen
+        return Board {
+            NoticesView(notices: notices, take: take)
+                .accessibilitySortPriority(VoiceOrder.today)
+                .fills(CGRect(screen.room.notices(screen.pose(at: moment))))
+        }
     }
 
     private func measures(at moment: Date) -> HomeMeasures {

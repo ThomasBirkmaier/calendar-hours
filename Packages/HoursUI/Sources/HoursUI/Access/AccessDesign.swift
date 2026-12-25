@@ -52,6 +52,4 @@ enum AccessDesign {
     static let free = 0.08
     /// How long the page takes to come.
     static let comes = 0.3
-    /// The height of a line in the font of the system, as a part of its size.
-    static let ordinaryLine = 1.193
 }

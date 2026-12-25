@@ -114,6 +114,21 @@ struct HomeListTests {
     }
 
     @Test
+    func `notices stand below everything else`() async throws {
+        await test.follow()
+        let later = try SettingsDocument.later()
+        let noticed = try TestSession { $0 = $0.merged(with: later) }
+        await noticed.follow()
+        #expect(try test.figures().notices.isEmpty)
+        #expect(try noticed.figures().notices == [.updateNeeded])
+        let rest = try drawing()
+        let view = list(of: try noticed.figures()).content
+        let long = Drawing(of: view, on: .white, width: Self.width, height: Self.height)
+        #expect(long.foot > rest.foot + 20)
+        #expect((0..<rest.foot).allSatisfy { long.contents(of: $0) == rest.contents(of: $0) })
+    }
+
+    @Test
     func `the settings stand above the figures`() async throws {
         await test.follow()
         let rest = try drawing()

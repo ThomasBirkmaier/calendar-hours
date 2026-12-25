@@ -1,30 +1,7 @@
 import HoursScreen
 
 extension OthersRow {
-    /// How many calendars always stand there, if need be with short names.
-    private static let least = 2
-
-    /// Returns the line with the most calendars that fit.
-    ///
-    /// The widths of the texts tell it. To lay out every line in each frame would take longer than
-    /// a frame when there are many calendars.
-    ///
-    /// - Parameters:
-    ///   - known: The calendars.
-    ///   - space: The width for the whole line.
-    ///   - text: How much larger than by default the device shows text.
-    ///   - widths: Measures the texts.
-    /// - Returns: The line, or nil when there is no calendar.
-    static func longestLine(
-        of known: OtherCalendars,
-        in space: Double,
-        text: Double,
-        _ widths: TextWidths,
-    ) -> OtherCalendars.Line? {
-        let lines = known.lines.filter { $0.figures.count >= min(least, known.all.count) }
-        return lines.first { width(of: $0, among: known, text: text, widths) <= space }
-            ?? lines.last
-    }
+    private static let widestDigit = "8"
 
     /// Returns the width that a line needs at most, whatever the hours of the moment are.
     static func width(
@@ -33,17 +10,42 @@ extension OthersRow {
         text: Double,
         _ widths: TextWidths,
     ) -> Double {
-        // A view goes up to the next pixel with each of its texts.
-        let width = { (word: String, weight: HoursScreen.TextStyle.Weight) in
-            widths.width(of: word, size: HomeDesign.Size.small * text, weight: weight).rounded(.up)
-        }
         let figures = line.figures.map { figure in
-            let name = min(width(figure.name, .regular), OtherCalendarText.widest)
-            let hours = width(widestHours(of: figure, known.widestHours), .semibold)
-            return side + name + OtherCalendarText.gap + hours + side
+            let name = width(ofName: figure.name, text: text, widths)
+            // Nothing moves in a week in which the open calendar has more hours than usual.
+            let widest = (figure.isOpen ? widestDigit : "") + known.widestHours
+            let hours = widestHours(of: figure, widest)
+            return side
+                + (figure.isOpen
+                    ? name + OtherCalendarText.sign : min(name, OtherCalendarText.widest))
+                + OtherCalendarText.gap + width(of: hours, .semibold, text: text, widths) + side
         }
-        let start = width(known.name.title, .regular) + side
-        return start + figures.reduce(0, +) + (line.rest == nil ? 0 : rest)
+        return width(ofPeriodIn: known, text: text, widths) + figures.reduce(0, +)
+            + (line.rest == nil ? 0 : rest)
+    }
+
+    /// Returns the width that the name of the period needs in front of the calendars.
+    static func width(
+        ofPeriodIn known: OtherCalendars,
+        text: Double,
+        _ widths: TextWidths,
+    ) -> Double {
+        width(ofName: known.name.title, text: text, widths) + side
+    }
+
+    /// Returns the width of a whole name.
+    static func width(ofName name: String, text: Double, _ widths: TextWidths) -> Double {
+        width(of: name, .regular, text: text, widths)
+    }
+
+    /// Returns the width of a word, for which a view goes up to the next pixel.
+    private static func width(
+        of word: String,
+        _ weight: HoursScreen.TextStyle.Weight,
+        text: Double,
+        _ widths: TextWidths,
+    ) -> Double {
+        widths.width(of: word, size: HomeDesign.Size.small * text, weight: weight).rounded(.up)
     }
 
     /// Returns the hours of a calendar with the width that is kept free for them.

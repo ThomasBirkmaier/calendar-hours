@@ -33,7 +33,6 @@ struct CalendarCellView: View {
     private func calendar(_ figure: OtherCalendarFigure) -> some View {
         Text(verbatim: figure.name)
             .lettering(HomeDesign.Size.small, .regular, .soft)
-            .modifier(CalendarLine(isShown: figure.isOpen))
             .modifier(OnMiddle())
         Spacer(minLength: Self.gap)
         hours(figure.hours.text ?? "", figure.hours.content == nil ? .soft : .ink)
