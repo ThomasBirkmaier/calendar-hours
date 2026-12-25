@@ -46,6 +46,23 @@ struct PinchOnWayTests {
         }
     }
 
+    @Test(arguments: [0.3, 0.45, 0.6], [402.0, 440, 1_280])
+    func `fingers that have reached a whole year lead a week back at its width`(
+        after: Double,
+        width: Double,
+    ) {
+        var screen = Self.screen(width)
+        let touch = start + after
+        let seen = screen.scale(at: touch).width
+        screen.pinch(.begins, at: touch)
+        screen.pinch(.moves(0.5), at: touch)
+        #expect(screen.pose(at: touch).zoom == Pose.zooms.upperBound)
+        for factor in [1.2, 1.5, 2] {
+            screen.pinch(.moves(factor), at: touch)
+            #expect(abs(screen.scale(at: touch).width - seen * factor) < 1e-9)
+        }
+    }
+
     @Test(arguments: [440.0, 1_280], [0.5, 1, 1.6])
     func `a week goes evenly to its width at rest when they leave`(width: Double, factor: Double) {
         var screen = Self.screen(width)
