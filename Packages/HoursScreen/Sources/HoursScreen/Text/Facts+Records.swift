@@ -26,9 +26,11 @@ extension Facts {
     /// not use days on site and as long as a missing calendar could make it a day off.
     ///
     /// In the last two cases a record says nothing about it, which must not be taken for a day
-    /// without one.
+    /// without one. A day on site is certain whatever is missing.
     func kind(of record: DayRecord) -> DayKind? {
-        countsDaysOnSite && cause == nil ? DayKind(record, today: moment.today) : nil
+        guard countsDaysOnSite else { return nil }
+        let kind = DayKind(record, today: moment.today)
+        return cause == nil || kind == .recorded(.onSite) ? kind : nil
     }
 
     /// Returns the weekly target that counts on each working day of a week which has one, whether

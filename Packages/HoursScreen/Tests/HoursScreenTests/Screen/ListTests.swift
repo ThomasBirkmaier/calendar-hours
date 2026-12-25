@@ -146,6 +146,8 @@ struct ListTests {
         #expect(screen.listPage == 2 && !screen.place.hasList)
         screen.take(list, at: start + 4)
         #expect(screen.listPage == 0 && screen.place.hasList)
+        // Pages that were turned are never taken back, so the list is still the same one.
+        #expect(screen.turnedPages == 2)
     }
 
     @Test

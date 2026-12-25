@@ -62,7 +62,8 @@ public struct Evaluation: Sendable {
             period: period,
             actual: known == .nothing ? nil : found.map(\.actual).reduce(.zero, +),
             target: Self.target(of: found),
-            attendance: AttendanceRate(of: found.compactMap(\.attendance)),
+            attendance: countsAttendance
+                ? AttendanceRate(of: found.compactMap(\.attendance)) : nil,
             otherCalendars: others.compactMapValues { $0.sum(over: days) },
         )
     }

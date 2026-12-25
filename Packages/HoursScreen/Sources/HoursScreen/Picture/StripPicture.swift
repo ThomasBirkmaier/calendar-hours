@@ -80,8 +80,7 @@ public struct StripPicture: Sendable {
         guard !isEmpty else { return self }
         var picture = self
         let before = other.columns(in: scale.pose).past(before: columns)
-        let isInOrder = !texts.facts.countsDaysOnSite && scale.share >= Design.Column.gridIsOpen
-        picture.past = isInOrder ? before.mapValues(\.inOrder) : before
+        picture.past = scale.pose.leavesOpenGrid ? before.mapValues(\.inOrder) : before
         picture.pastHours = other.hours(in: scale.pose).past(before: calendars.weeks)
         picture.lastMostHours = scale.pose.hours
         picture.lastTexts = other.texts(in: scale.pose)
@@ -161,6 +160,7 @@ public struct StripPicture: Sendable {
             box: scale.pixels.box(shape.box),
             rest: scale.pixels.box(shape.rest),
             radius: shape.radius,
+            rim: shape.rim,
             growth: scale.pose.grasp.clamped(to: 0...1),
             marks: marks + cursor.gaps.filter(\.isSeen),
             labels: labels(on: scale, isOnGlass: true),

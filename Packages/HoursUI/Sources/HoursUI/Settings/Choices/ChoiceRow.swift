@@ -21,6 +21,8 @@ struct ChoiceRow<Lead: View>: View {
     private var palette
     @Environment(\.textScale)
     private var scale
+    @Environment(\.signScale)
+    private var signs
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -45,11 +47,19 @@ struct ChoiceRow<Lead: View>: View {
     }
 
     /// The name above what speaks for it, for where they have no room beside each other.
+    ///
+    /// Bars that have grown with large text would take the room of the name, so they stand below.
     private var stacked: some View {
         HStack(spacing: ChoiceDesign.gap) {
-            title(with: evidence.isEmpty ? nil : evidence)
+            HStack(spacing: 0) {
+                lead
+                VStack(alignment: .leading, spacing: ChoiceDesign.gap) {
+                    name(with: evidence.isEmpty ? nil : evidence)
+                    if signs > 1 { bars }
+                }
+            }
             Spacer(minLength: 0)
-            bars
+            if signs <= 1 { bars }
             tick
         }
     }
@@ -71,20 +81,25 @@ struct ChoiceRow<Lead: View>: View {
         if !week.isEmpty {
             WeekShape(days: week)
                 .fill(isChosen ? palette.color(of: .site) : palette.color(of: .rail))
-                .frame(width: WeekShape.width, height: CalendarChoice.weekHeight)
+                .frame(width: WeekShape.width * signs, height: ChoiceDesign.Week.height * signs)
         }
     }
 
     private var tick: some View {
-        Tick(isChosen: isChosen, size: ChoiceDesign.Tick.size, line: ChoiceDesign.Tick.line)
+        typealias Design = ChoiceDesign.Tick
+        return Tick(isChosen: isChosen, size: Design.size * signs, line: Design.line * signs)
             .foregroundStyle(palette.color(of: .ink))
     }
 
     private func title(with evidence: String?) -> some View {
         HStack(spacing: 0) {
             lead
-            ChoiceName(name: name, mark: mark, evidence: evidence)
+            name(with: evidence)
         }
+    }
+
+    private func name(with evidence: String?) -> some View {
+        ChoiceName(name: name, mark: mark, evidence: evidence)
     }
 
     private func words(_ text: String) -> some View {

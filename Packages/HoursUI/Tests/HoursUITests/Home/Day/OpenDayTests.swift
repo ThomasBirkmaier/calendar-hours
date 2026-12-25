@@ -118,8 +118,8 @@ struct OpenDayTests {
 
     // In these heights a row lies a tiny part of a point below the sheet that it only touches, or
     // less than the line between two days.
-    @Test(arguments: [700, 721, 742, 798, 860.0])
-    func `what the sheet covers in part goes as a whole, but nothing that only touches it`(
+    @Test(arguments: [700, 721, 733, 742, 745, 757, 769, 781, 798, 811, 823, 835, 847, 860.0])
+    func `a day goes as a whole when the sheet comes to its events, but not for its air alone`(
         height: Double
     ) async throws {
         let test = try TestSession()
@@ -135,8 +135,10 @@ struct OpenDayTests {
             let open = try #require(try test.openDay())
             let frame = CGRect(open.sheet.frame)
             for row in rows where row.id != open.row.id {
-                let shared = CGRect(row.box).intersection(frame)
-                #expect(open.hides(row) == (shared.height > 1))
+                let shared = CGRect(row.box).intersection(frame).height
+                let events = CGRect(row.box).insetBy(dx: 0, dy: (row.box.height - row.block) / 2)
+                let isClose = events.insetBy(dx: 0, dy: -4).intersection(frame).height > 0
+                #expect(open.hides(row) == (isClose && shared > 1))
             }
             #expect(!open.hides(open.place))
             let coversTimes = times.intersection(frame).height > 1
@@ -150,7 +152,7 @@ struct OpenDayTests {
         let test = try await TestSession.opened()
         try test.touch(.tuesday)
         let open = try #require(try test.openDay())
-        #expect(open.covered.map(\.id) == [.january(13), .january(14), .january(15)])
+        #expect(open.covered.map(\.id) == [.january(13), .january(14)])
         let row = try #require(try test.drawing().rows.first { $0.id == .january(13) })
         #expect(open.covered.first?.box == CGRect(row.box).insetBy(dx: 0, dy: -1))
     }

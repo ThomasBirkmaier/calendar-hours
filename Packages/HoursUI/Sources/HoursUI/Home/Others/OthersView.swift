@@ -39,9 +39,10 @@ struct OthersView: View {
             measures: measures,
             take: take,
         )
-        if let others, isListed || hasList {
+        if let others {
             OthersList(
                 others: others,
+                isShown: isListed || hasList,
                 stage: stage,
                 measures: measures,
                 turn: turn,

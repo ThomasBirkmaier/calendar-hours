@@ -37,7 +37,7 @@ extension Session {
 
     /// Follows two fingers that zoom the strip.
     func pinch(_ pinch: Pinch) {
-        hold.follow(pinch)
+        hold.follow(pinch, at: now())
         // What a hand moves goes on evenly, whatever the person wants.
         if pinch.isHeld {
             change { $0.pinch(pinch, at: $1) }

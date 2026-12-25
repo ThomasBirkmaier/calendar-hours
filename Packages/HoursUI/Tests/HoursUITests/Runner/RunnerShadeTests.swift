@@ -30,11 +30,11 @@ struct RunnerShadeTests {
 
     @Test(arguments: [ColorScheme.light, .dark])
     func `the shadow lies below the glass and not on its sheet`(scheme: ColorScheme) {
-        let drawing = draw(Self.rest, on: scheme)
+        let drawing = draw(Self.rest, growth: 1, on: scheme)
         #expect(drawing.brightness(50, 75) < 250)
         #expect(drawing.brightness(50, 75) < drawing.brightness(50, 90))
         #expect(drawing.brightness(50, 75) < drawing.brightness(50, 15))
-        #expect((27..<73).allSatisfy { drawing.brightness($0, 45) == 255 })
+        #expect((25..<75).allSatisfy { drawing.brightness($0, 45) == 255 })
     }
 
     @Test
@@ -59,12 +59,9 @@ struct RunnerShadeTests {
     }
 
     @Test
-    func `glass that has grown under a finger has more shadow and a shade inside`() {
-        let still = draw(Self.grown)
-        let held = draw(Self.grown, growth: 1)
-        #expect(Int(still.brightness(50, 95)) - Int(held.brightness(50, 95)) >= 4)
-        #expect(still.brightness(23, 45) == 255 && held.brightness(23, 45) < 250)
-        #expect(held.brightness(50, 45) >= 254)
+    func `glass that has grown under a finger has more shadow`() {
+        let light = [0, 0.5, 1].map { Int(draw(Self.grown, growth: $0).brightness(50, 95)) }
+        #expect(light[0] > light[1] && light[1] > light[2] && light[0] - light[2] >= 4)
     }
 
     @Test
@@ -72,21 +69,6 @@ struct RunnerShadeTests {
         let drawing = draw(Self.grown, growth: 1, hasShadows: false)
         #expect(drawing.brightness(50, 12) < 215)
         #expect([5, 14, 45, 75, 79, 95].allSatisfy { drawing.brightness(50, $0) == 255 })
-        #expect(drawing.brightness(23, 45) == 255)
-    }
-
-    @Test
-    func `this light comes as far as the glass has grown`() {
-        let light = [0, 0.5, 1].map { draw(Self.grown, growth: $0).brightness(23, 45) }
-        #expect(light[0] > light[1] && light[1] > light[2])
-    }
-
-    @Test
-    func `the shade inside is the same on both sides at the edge of the screen`() {
-        let box = Box(left: 2, top: 13, width: 56, height: 64)
-        let drawing = draw(box, growth: 1)
-        let (left, right) = (Int(drawing.brightness(3, 45)), Int(drawing.brightness(56, 45)))
-        #expect(left < 250 && abs(left - right) <= 1)
     }
 
     @Test

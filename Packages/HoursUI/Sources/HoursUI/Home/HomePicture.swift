@@ -12,6 +12,8 @@ struct HomePicture: View {
     let frames: [Mark]
     /// Whether nothing is open.
     let isAtRest: Bool
+    /// The days on site beside the hours, also while they go, or nil when there are none.
+    let onSite: OnSiteColumn?
     /// The length of the period whose days on site are open, or of the last ones that were.
     let daysOnSite: Period.Unit?
     /// Where everything stands.
@@ -19,12 +21,11 @@ struct HomePicture: View {
     /// Measures the drawing, or nil.
     let meter: StripMeter?
 
-    private var hasRate: Bool { figures.hasDaysOnSite }
     private var isBesideRate: Bool { daysOnSite == .week }
 
     var body: some View {
         Board {
-            Hairlines(hasRate: hasRate, measures: measures)
+            Hairlines(hasRate: onSite != nil, measures: measures)
             WeekName(
                 name: figures.week.name,
                 isBesideRate: isBesideRate,
@@ -34,17 +35,17 @@ struct HomePicture: View {
             WeekDifference(text: figures.week.difference.content?.text, measures: measures)
             WeekNoteText(note: figures.week.note, place: week.note)
             days
-            if let title = figures.week.rateTitle, let onSite = figures.week.onSite {
+            if let onSite {
                 WeekRate(
-                    title: title,
-                    onSite: onSite,
+                    title: onSite.title,
+                    onSite: onSite.week,
                     isOpen: isBesideRate,
                     measures: measures,
                 )
             }
-            WeekRateBar(part: hasRate ? figures.week.onSite?.rate.part : nil, measures: measures)
-            row(figures.month, .month, top: measures.heights.month.top)
-            row(figures.year, .year, top: measures.heights.year.top)
+            WeekRateBar(part: onSite?.week.rate.part, measures: measures)
+            row(.month, figures.month, onSite?.month, top: measures.heights.month.top)
+            row(.year, figures.year, onSite?.year, top: measures.heights.year.top)
             WeekMarks(marks: week.marks, frames: frames, meter: meter).fills(measures.whole)
         }
     }
@@ -60,11 +61,16 @@ struct HomePicture: View {
         }
     }
 
-    /// Returns the row of the month or the year.
-    private func row(_ row: PeriodRow, _ unit: Period.Unit, top: Double) -> some View {
+    /// Returns the row of the month or the year with its days on site.
+    private func row(
+        _ unit: Period.Unit,
+        _ row: PeriodRow,
+        _ rate: OnSiteFigures?,
+        top: Double,
+    ) -> some View {
         PeriodRowView(
             row: row,
-            onSite: figures.onSite(beside: row),
+            onSite: rate,
             hasSign: daysOnSite == unit,
             top: top,
             measures: measures,

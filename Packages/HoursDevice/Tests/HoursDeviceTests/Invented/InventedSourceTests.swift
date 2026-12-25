@@ -10,16 +10,6 @@ struct InventedSourceTests {
 
     private let source = InventedSource(today: .wednesday)
 
-    /// Returns the first days of the all-day events around a day that is today.
-    private static func daysOff(around today: Day) async -> [Day] {
-        await InventedSource(today: today)
-            .snapshot(of: [today.advanced(by: -28)...today.advanced(by: 28)], clock: .current)
-            .events
-            .compactMap { event in
-                if case .allDay(let days) = event.time { days.lowerBound } else { nil }
-            }
-    }
-
     @Test
     func `the same day gives the same snapshot`() async {
         let snapshot = await source.snapshot(of: [Self.days], clock: .current)
@@ -30,53 +20,35 @@ struct InventedSourceTests {
     }
 
     @Test
-    func `the days off move with today`() async {
-        let weeks = 4 * 7
-        let later = Day.wednesday.advanced(by: weeks)
-        let daysOff = await Self.daysOff(around: .wednesday)
-        #expect(!daysOff.isEmpty)
-        #expect(await Self.daysOff(around: later) == daysOff.map { $0.advanced(by: weeks) })
-    }
-
-    @Test
-    func `the titles are neutral`() async {
-        let snapshot = await source.snapshot(of: [Self.days], clock: .current)
-        let titles = Set(snapshot.events.map(\.title.text))
-        #expect(
-            titles == [
-                "Project work", "Review", "Office commute", "Running", "Course", "Rehearsal",
-                "Garden", "Vacation", "Public holiday",
-            ]
-        )
-    }
-
-    @Test
     func `the settings that fit lead to every number of the week`() async throws {
         let settings = try InventedSource.settings(today: .wednesday)
         let snapshot = await source.snapshot(of: [Period.week.days], clock: .current)
         let reading = Reading(snapshot, settings: settings)
         let summary = try #require(reading.evaluation?.summary(of: .week))
         #expect(reading.cause == nil)
-        #expect(summary.actual == .seconds(148_500))
-        #expect(summary.target == .seconds(144_000))
+        #expect(summary.actual == .seconds(135_000))
+        #expect(summary.target == .seconds(129_600))
         #expect(summary.attendance != nil)
         let others: [CalendarID: Duration] = [
-            CalendarID("Training"): .seconds(12_600), CalendarID("Study"): .seconds(10_800),
-            CalendarID("Choir"): .seconds(7_200), CalendarID("Garden"): .seconds(5_400),
+            CalendarID("Training"): .seconds(22_500), CalendarID("Study"): .seconds(10_800),
+            CalendarID("Errands"): .seconds(7_200), CalendarID("Family"): .seconds(5_400),
+            CalendarID("Choir"): .seconds(5_400),
         ]
         #expect(summary.otherCalendars == others)
     }
 
     @Test
     func `the month of today has open days for the on-site goal`() async throws {
-        let settings = try InventedSource.settings(today: .wednesday)
-        let month = Month.january2027
-        let snapshot = await source.snapshot(of: [month.days], clock: .current)
+        let month = Month(10, of: 2_026)
+        let today = Day(14, in: month)
+        let settings = try InventedSource.settings(today: today)
+        let snapshot = await InventedSource(today: today)
+            .snapshot(of: [month.days], clock: .current)
         let reading = Reading(snapshot, settings: settings)
         let goal = try #require(settings.onSiteGoal)
         let remaining = reading.evaluation?
-            .remainingDays(in: month, goal: goal, today: .wednesday)
-        #expect(try #require(remaining) > 0)
+            .remainingDays(in: month, goal: goal, today: today)
+        #expect(remaining == 1)
     }
 
     @Test

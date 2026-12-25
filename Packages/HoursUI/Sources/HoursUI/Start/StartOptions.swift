@@ -10,6 +10,8 @@ struct StartOptions {
     let inventedDay: Day?
     /// The access to the invented calendars.
     let access: CalendarAccess
+    /// What is set for the invented calendars.
+    let settings: InventedSettings
     /// Whether the movements of the strip are measured.
     let measures: Bool
 
@@ -17,7 +19,7 @@ struct StartOptions {
     ///
     /// - Parameters:
     ///   - arguments: `-invented` with a day such as `2027-01-13`, `-access` with `undecided` or
-    ///     `denied`, and `-measure YES`.
+    ///     `denied`, `-settings` with `empty` or `missing`, and `-measure YES`.
     ///   - permit: What `TakesStartOptions` in the `Info.plist` says. Only a debug build has `YES`
     ///     there, and every other one ignores all arguments.
     ///   - today: The day that it is.
@@ -32,6 +34,8 @@ struct StartOptions {
             case "denied": .denied
             default: .granted
             }
+        settings =
+            Self.value(of: "-settings", in: options).flatMap(InventedSettings.init) ?? .complete
         measures = Self.value(of: "-measure", in: options) == "YES"
     }
 

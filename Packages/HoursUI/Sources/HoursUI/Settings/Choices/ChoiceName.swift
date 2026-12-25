@@ -35,7 +35,9 @@ struct ChoiceName: View {
                     .transition(.opacity.animation(.easeOut(duration: Design.goes)))
             }
             if let evidence {
-                Text(verbatim: evidence).lettering(HomeDesign.Size.small, .regular, .soft)
+                Text(verbatim: evidence)
+                    .lettering(HomeDesign.Size.small, .regular, .soft)
+                    .layoutValue(key: ChoiceNameLayout.Below.self, value: Design.evidence)
             }
         }
         .animation(reducesMotion ? nil : .calm(Design.moves), value: mark)

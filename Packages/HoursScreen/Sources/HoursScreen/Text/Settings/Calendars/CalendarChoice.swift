@@ -12,8 +12,8 @@ public struct CalendarChoice: Hashable, Sendable, Identifiable {
         case noCalendar
     }
 
-    /// How high the bar of a day can get in `week`.
-    public static let weekHeight = Design.Choices.week
+    /// How high the bars of an average week can get, in points.
+    public static let heightOfWeek = Design.Choices.week
 
     /// What tells the calendar from all others.
     public let id: Identity

@@ -49,7 +49,7 @@ struct Hairlines: View {
     }
 
     private func upright(from top: Double, to foot: Double) -> some View {
-        Fading(value: hasRate ? foot : nil) { _ in line }
+        Fading(value: hasRate ? foot : nil, isInstant: measures.movesDaysOnSite) { _ in line }
             .opacity(measures.strengthOfBars)
             .fills(
                 measures.grid.upright(

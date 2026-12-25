@@ -20,6 +20,7 @@ extension Screen {
         case .begins:
             // They take over what one finger holds above the strip.
             grip = nil
+            touch?.hasZoomed = true
             spoilTap()
             pinchedWidth = scale(at: moment).width
             let seen = pose(at: moment)

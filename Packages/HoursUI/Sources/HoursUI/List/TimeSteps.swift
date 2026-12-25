@@ -11,6 +11,8 @@ struct TimeSteps: View {
     let strip: StripValue
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.signScale)
+    private var signs
 
     var body: some View {
         HStack(spacing: ListDesign.column) {
@@ -27,8 +29,12 @@ struct TimeSteps: View {
         Button {
             take(.step(step.step))
         } label: {
-            SideChevron(isForward: step == .forward, height: Self.chevron)
-                .frame(width: ListDesign.box, height: ListDesign.box)
+            SideChevron(
+                isForward: step == .forward,
+                height: Self.chevron * signs,
+                line: GlassDesign.line * signs,
+            )
+            .frame(width: ListDesign.box, height: ListDesign.box)
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(Text(verbatim: step.name(on: strip)))

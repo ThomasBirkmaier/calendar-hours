@@ -27,6 +27,7 @@ struct QuestionViewTests {
     private func drawing(of question: QuestionPage) -> Drawing {
         let view = QuestionView(
             question: question,
+            explanation: question.explanation,
             formats: test.session.formats,
             take: Self.isNotTapped,
         )
@@ -77,6 +78,7 @@ struct QuestionViewTests {
         let black = Dictionary(uniqueKeysWithValues: ids.map { ($0, CGColor.black) })
         let view = QuestionView(
             question: .calendars(page),
+            explanation: nil,
             formats: test.session.formats,
             take: Self.isNotTapped,
         )
@@ -111,9 +113,12 @@ struct QuestionViewTests {
         let sentence = try #require(test.page?.sentences.first)
         let drawing = { (isResting: Bool) in
             Drawing(
-                of: SentenceView(sentence: sentence, isResting: isResting) { _ in
-                    Issue.record("Nobody taps while something is drawn.")
-                }
+                of: SentenceView(
+                    sentence: sentence,
+                    isResting: isResting,
+                    take: { Issue.record("Nobody has asked for \($0).") },
+                    place: nil,
+                )
                 .padding(10),
                 on: .white,
                 width: Self.width,

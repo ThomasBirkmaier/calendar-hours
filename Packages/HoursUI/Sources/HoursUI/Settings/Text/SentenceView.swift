@@ -1,3 +1,4 @@
+import CoreGraphics
 import HoursScreen
 import SwiftUI
 
@@ -11,6 +12,8 @@ struct SentenceView: View {
     let isResting: Bool
     /// Does what a tap asks for.
     let take: (Step) -> Void
+    /// Is told where the framed word stands by the sentence that draws its frame, or nil.
+    let place: ((WordPlace) -> Void)?
     @Environment(\.textScale)
     private var scale
     @Environment(\.isList)
@@ -72,20 +75,21 @@ struct SentenceView: View {
         .buttonStyle(
             FramedWordStyle(
                 size: size,
-                look: look(of: word),
+                look: .init(of: word, isResting: isResting),
+                isLight: word.isQuiet && !word.isOpen,
+                isFrameApart: place != nil,
                 reach: CGSize(width: Design.wider, height: Design.higher),
             )
         )
+        .onGeometryChange(for: CGRect.self) { area in
+            area.frame(in: .named(WordPlace.area))
+        } action: { box in
+            place?(WordPlace(isQuiet: word.isQuiet, box: box))
+        }
         .answersKeys(.step(word.step), isSeen: true) { take(word.step) }
         .accessibilityLabel(Text(verbatim: word.spoken))
         .accessibilityValue(
             Text(verbatim: SpokenHome.Element.Disclosure.of(isOpen: word.isOpen).words)
         )
-    }
-
-    private func look(of word: SettingsSentence.Word) -> FramedWordStyle.Look {
-        if word.isOpen { return .open }
-        if isResting { return .resting }
-        return word.isMissing ? .missing : .closed
     }
 }

@@ -258,10 +258,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | --- | --- |
 | `Pose.daysOnSite`, whose days on site are seen, on every way | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
 | `RateSplit.shortestText` | the split of a year in `PeriodRate` where the short form would be smaller than 11, at a width of 375 from a text of 1.24 on |
-| `TitlesPage.explanation`, as it is when the question opens | the text in `TitlesView`, which also comes as soon as the last tick goes and moves all titles |
-| `Pose.onSite` | the way of the days on site, whose figures and hairline leave at once. A view has to keep the last `OnSiteFigures`, and the hairline with them, as long as it is above 0. A focus on them goes to the hours of the same period |
-| `SettingsSentence.Word.isQuiet` | the look `closed` of `FramedWordStyle`, which has to be regular and `soft` for such a word. The way of its frame to another word has no view yet |
-| `WidgetPage.Row.onSite`, nil in all rows | the feet of `MediumView`, which are those with days on site, the days of its line without letters, and the cause in a column of its own. It belongs into a line at the foot, as `WidgetPage.note.text` with the role |
 
 ### In a window on a Mac
 

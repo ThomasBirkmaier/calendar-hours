@@ -7,6 +7,8 @@ struct ListView: View {
     let session: Session
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.textScale)
+    private var scale
 
     var body: some View {
         // Nothing moves here, so the list shows at once where everything will rest.
@@ -19,6 +21,7 @@ struct ListView: View {
                 take: take,
             )
             .overlay(alignment: .bottom) { HomeControls(figures: figures, take: take) }
+            .environment(\.signScale, ListDesign.signs(beside: scale))
         }
     }
 }

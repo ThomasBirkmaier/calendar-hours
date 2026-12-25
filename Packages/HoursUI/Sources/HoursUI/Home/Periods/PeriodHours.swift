@@ -18,7 +18,7 @@ struct PeriodHours: View {
                 .minimumScaleFactor(least)
                 .stands(place)
         }
-        Fading(value: row.line) { line in
+        Fading(value: row.line, isInstant: false) { line in
             HoursBar(line: line, today: row.upToToday?.place, grid: measures.grid)
         }
         .opacity(measures.share.rest(of: HomeDesign.Row.barGoes) * measures.strengthOfBars)

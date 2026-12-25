@@ -44,15 +44,18 @@ struct DayRowKindTests {
     }
 
     @Test
-    mutating func `a missing vacation calendar leaves only the hours and the events certain`() {
+    mutating func `a missing vacation calendar leaves hours, events and commutes certain`() {
         scenario.select("Good Friday", in: .holidays)
         scenario.addAllDay("Good Friday", on: monday...monday, in: Scenario.holidays)
         scenario.addCommute(on: scenario.today)
-        scenario.add("Project", on: scenario.today, at(8)..<at(12))
+        for day in [scenario.today, scenario.today.advanced(by: 1)] {
+            scenario.add("Project", on: day, at(8)..<at(12))
+        }
         scenario.removeCalendar(Scenario.vacation)
         let rows = scenario.days()
-        #expect(rows.map(\.hours.text) == ["–", "–", "4", "–", "–"])
-        #expect(rows.allSatisfy { $0.kind == nil && $0.dayOff == nil })
+        #expect(rows.map(\.hours.text) == ["–", "–", "4", "4", "–"])
+        #expect(rows.map(\.kind) == [nil, nil, "On site", nil, nil])
+        #expect(rows.allSatisfy { $0.dayOff == nil })
         #expect(rows.first?.noEvents == "No work, no commute")
         #expect(scenario.page(of: scenario.today).events.content?.count == 2)
     }

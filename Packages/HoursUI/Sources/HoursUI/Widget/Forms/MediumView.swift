@@ -13,43 +13,36 @@ struct MediumView: View {
     @Environment(\.palette)
     private var palette
 
-    /// Whether something stands beside the hours: the days on site, or why figures are absent.
-    private var hasColumn: Bool {
-        page.note != nil || page.rows.contains { $0.onSite != nil }
-    }
-
-    /// The rows with their feet.
-    private var rows: [(row: WidgetPage.Row, foot: Double)] {
-        Array(zip(page.rows, [Design.first, Design.second, Design.third]))
-    }
-
     var body: some View {
+        let places = MediumPlaces.of(page)
         Board {
             if page.rows.isEmpty {
                 if let note = page.note {
                     OnlyNote(note: note, foot: Design.first, rail: Design.rail, measures: measures)
                 }
             } else {
-                ForEach(rows, id: \.row.id) { row, foot in
+                ForEach(Array(zip(page.rows, places.rows)), id: \.0.id) { row, place in
                     MediumRow(
                         row: row,
-                        foot: measures.height(of: foot),
+                        place: place,
                         age: row.id == .week ? page.age?.text : nil,
-                        hasColumn: hasColumn,
+                        hasColumn: places.hasColumn,
                         hasNote: page.note != nil,
                         measures: measures,
                     )
                 }
-                hairlines
-                if let note = page.note { besideHours(note) }
+                hairlines(places)
+                if let note = page.note {
+                    if let foot = places.note { below(note, at: foot) } else { besideHours(note) }
+                }
             }
         }
     }
 
     @ViewBuilder
-    private var hairlines: some View {
+    private func hairlines(_ places: MediumPlaces) -> some View {
         let line = Rectangle().fill(palette.color(of: .line))
-        ForEach([Design.upperLevel, Design.lowerLevel], id: \.self) { level in
+        ForEach(places.levels, id: \.self) { level in
             line.fills(
                 measures.grid.level(
                     measures.height(of: level),
@@ -59,7 +52,7 @@ struct MediumView: View {
                 )
             )
         }
-        if hasColumn {
+        if places.hasColumn {
             line.fills(
                 measures.grid.upright(
                     measures.size.width - Design.line,
@@ -69,6 +62,14 @@ struct MediumView: View {
                 )
             )
         }
+    }
+
+    /// The words in a line of their own below the rows, with room for the role of the calendar.
+    private func below(_ note: WidgetPage.Note, at foot: Double) -> some View {
+        Text(verbatim: note.text)
+            .lettering(WidgetDesign.Size.note, .regular, .soft)
+            .minimumScaleFactor(WidgetDesign.Small.least)
+            .stands(measures.text(at: foot))
     }
 
     /// The words in the column beside the hours.

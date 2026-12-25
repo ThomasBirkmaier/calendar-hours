@@ -7,6 +7,8 @@ public struct DayPlace: Hashable, Sendable, Identifiable {
     public let id: Day
     /// The whole row, which is what a tap on the day has to hit and what answers to it.
     public let box: Box
+    /// How high the blocks of its events are, in the middle of the row.
+    public let block: Double
     /// The weekday.
     public let weekday: TextAnchor
     /// The number of the day in its month.
@@ -44,14 +46,8 @@ extension DayPlace {
             )
         }
         id = times.day
-        // As wide as the frame around a figure, so that a touch lies below it on the same edges.
-        let side = Design.Columns.margin - Design.OpenFigure.side
-        box = Box(
-            left: columns.left - side,
-            top: picture.level - picture.row.height.half,
-            width: columns.right - columns.left + side + side,
-            height: picture.row.height,
-        )
+        box = Self.box(picture)
+        block = picture.row.block
         weekday = place(columns.left, .leading, isToday ? Text.today : Text.weekday, .ink)
         number = place(
             columns.left + Design.DayTime.date * space.text,
@@ -67,6 +63,20 @@ extension DayPlace {
         )
         .faded(to: space.source.seen)
         events = come * space.source.seen > 1.0.half ? Self.events(of: times, picture) : []
+    }
+
+    /// Returns the whole row of a day.
+    ///
+    /// It is as wide as the frame around a figure, so that a touch lies below it on the same edges.
+    private static func box(_ picture: DayPicture) -> Box {
+        let (columns, height) = (picture.space.columns, picture.row.height)
+        let side = Design.Columns.margin - Design.OpenFigure.side
+        return Box(
+            left: columns.left - side,
+            top: picture.level - height.half,
+            width: columns.right - columns.left + side + side,
+            height: height,
+        )
     }
 
     /// Returns the events of a day where the days always stand, and none in the column.

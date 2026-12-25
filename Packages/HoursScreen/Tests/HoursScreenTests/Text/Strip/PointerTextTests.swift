@@ -72,7 +72,9 @@ struct PointerTextTests {
         var scenario = try scenario()
         scenario.removeCalendar(Scenario.vacation)
         #expect(forms(scenario, week(day)).first == "5 – 11 Oct [37.5] h")
-        #expect(forms(scenario, .day(day)) == ["Tue 6 Oct [7.5]"])
+        // A commute stays certain, but a day without one could be off.
+        #expect(forms(scenario, .day(day)) == ["Tue 6 Oct [On site] 7.5", "Tue 6 Oct 7.5"])
+        #expect(forms(scenario, .day(day.advanced(by: -1))) == ["Mon 5 Oct [8.5]"])
         scenario.removeCalendar(Scenario.work)
         #expect(Set(forms(scenario, week(day))) == ["5 – 11 Oct"])
         #expect(forms(scenario, .day(day)).isEmpty)

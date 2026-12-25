@@ -1,3 +1,5 @@
+import HoursScreen
+
 /// The numbers of the choices in the settings: lengths in points, times in seconds.
 enum ChoiceDesign {
     /// The dot in the colour of a calendar.
@@ -10,6 +12,7 @@ enum ChoiceDesign {
 
     /// The hours of an average week as seven bars.
     enum Week {
+        static let height = CalendarChoice.heightOfWeek
         static let bar = 7.0
         static let gap = 2.0
         static let least = 4.0
@@ -45,8 +48,10 @@ enum ChoiceDesign {
         /// How far its foot lies below the middle of the row, alone and with a note.
         static let alone = 5.0
         static let above = -2.0
-        /// From a foot to that of the note below it, and from one line to the next one.
+        /// From a foot to that of the note below it, to that of the larger words that speak for the
+        /// choice, and from one line to the next one.
         static let note = 16.0
+        static let evidence = 20.0
         static let line = 20.0
         /// How long a mark takes to go, and the name to take its place.
         static let goes = 0.12

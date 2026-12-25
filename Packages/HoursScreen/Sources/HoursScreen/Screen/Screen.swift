@@ -17,8 +17,12 @@ public struct Screen: Hashable, Sendable {
     /// Whether the person wants less motion, so that everything is where it belongs at once.
     public var reducesMotion = false
 
-    /// How many pages of the list of all other calendars have been turned since it was opened.
-    public private(set) var listPage = 0
+    /// How many pages of the list of all other calendars have been turned since the start.
+    ///
+    /// It never goes back, so a view can tell a page that was turned from a list that opens anew.
+    public private(set) var turnedPages = 0
+    /// How many of them had been turned when the list was opened last.
+    private var pagesBefore = 0
 
     /// Whether the calendars have been known since the start, so that it is decided whether the
     /// settings open on their own.
@@ -27,6 +31,8 @@ public struct Screen: Hashable, Sendable {
     var hours: Double?
     /// Whether a cause withholds the days on site.
     var withholdsDays = false
+    /// Whether days on site have gone out of use while the grid of days was open.
+    private var hadOpenGrid = false
     var motion: Motion
     /// The way of the strip on which the figures do not follow the cursor, or nil.
     ///
@@ -42,6 +48,9 @@ public struct Screen: Hashable, Sendable {
     var grip: Grip?
     /// The width that a week had when two fingers took hold of it.
     var pinchedWidth: Double?
+
+    /// How many pages of the list of all other calendars have been turned since it was opened.
+    public var listPage: Int { turnedPages - pagesBefore }
 
     /// The numbers that fingers hold.
     var held: [Pose.Part] {
@@ -90,6 +99,7 @@ public struct Screen: Hashable, Sendable {
         let speed = abs(motion.speed(of: .week, at: moment)) + pose.pace
         pose.week = dial(in: pose, speed: speed).seen(from: pose.week)
         pose.tellsOfLastFacts = tellsOfLastFacts(at: moment)
+        pose.leavesOpenGrid = hadOpenGrid && pose.share > 0
         if let day = dayOfJourney(at: moment) {
             pose.lead = Double(Weeks.number(of: day)) - pose.week
         }
@@ -145,10 +155,10 @@ public struct Screen: Hashable, Sendable {
     /// Shows the next page of the list of all other calendars.
     ///
     /// The list keeps its page while the events of one of them or the settings take its place.
-    public mutating func turnList() { listPage += 1 }
+    public mutating func turnList() { turnedPages += 1 }
 
     /// Shows the first page of the list again.
-    mutating func turnListBack() { listPage = 0 }
+    mutating func turnListBack() { pagesBefore = turnedPages }
 
     /// Goes where a step leads from what lies below the rules, or from the rules back to it.
     private mutating func go(_ step: Step, at moment: Date) {
@@ -174,7 +184,13 @@ public struct Screen: Hashable, Sendable {
         let last = (place, withholdsDays)
         place.follow(facts)
         withholdsDays = facts.cause != nil
-        if (place, withholdsDays) != last { settle(at: moment) }
+        guard (place, withholdsDays) != last else { return }
+        if last.0.countsDaysOnSite != place.countsDaysOnSite {
+            // The new picture comes later, when the grid is already about to close.
+            let isOpen = pose(at: moment).share >= Design.Column.gridIsOpen
+            hadOpenGrid = isOpen && !place.countsDaysOnSite
+        }
+        settle(at: moment)
     }
 
     /// Comes back to the front on a day.

@@ -26,6 +26,7 @@ struct RunnerPainterTests {
             box: Self.box,
             rest: Self.box,
             radius: 20,
+            rim: 8,
             growth: 0,
             marks: marks,
             labels: labels,

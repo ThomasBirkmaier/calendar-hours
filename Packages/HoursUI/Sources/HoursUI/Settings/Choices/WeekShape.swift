@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The hours of the days from Monday to Sunday as bars that stand on one line.
 ///
-/// A day without hours is a dot.
+/// A day without hours is a dot. All of it is as large as its width asks for.
 struct WeekShape: Shape {
     private typealias Design = ChoiceDesign.Week
 
@@ -15,27 +15,32 @@ struct WeekShape: Shape {
     let days: [Double]
 
     func path(in rect: CGRect) -> Path {
-        Path { path in
+        let scale = rect.width / Self.width
+        return Path { path in
             for (index, part) in days.enumerated() {
-                let left = rect.minX + Double(index) * (Design.bar + Design.gap)
+                let left = rect.minX + Double(index) * (Design.bar + Design.gap) * scale
                 if part > 0 {
-                    let height = max(rect.height * part, Design.least)
+                    let height = max(rect.height * part, Design.least * scale)
                     let bar = CGRect(
                         x: left,
                         y: rect.maxY - height,
-                        width: Design.bar,
+                        width: Design.bar * scale,
                         height: height,
                     )
-                    let corner = CGSize(width: Design.corner, height: Design.corner)
+                    let corner = CGSize(
+                        width: Design.corner * scale,
+                        height: Design.corner * scale,
+                    )
                     path.addRoundedRect(in: bar, cornerSize: corner, style: .circular)
                 } else {
-                    let dot = CGRect(
-                        x: left + Design.bar.half - Design.dot,
-                        y: rect.maxY - Design.dot - Design.dot,
-                        width: Design.dot + Design.dot,
-                        height: Design.dot + Design.dot,
+                    let dot = Design.dot * scale
+                    let place = CGRect(
+                        x: left + Design.bar.half * scale - dot,
+                        y: rect.maxY - dot - dot,
+                        width: dot + dot,
+                        height: dot + dot,
                     )
-                    path.addEllipse(in: dot)
+                    path.addEllipse(in: place)
                 }
             }
         }
