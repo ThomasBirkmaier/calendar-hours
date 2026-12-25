@@ -28,9 +28,9 @@ struct PixelGrid: Equatable {
     /// Returns a level line around a height.
     func level(_ middle: Double, from left: Double, to right: Double, width: Double) -> CGRect {
         CGRect(
-            x: left,
+            x: edge(near: left),
             y: edge(around: middle, width: width),
-            width: max(right - left, 0),
+            width: max(edge(near: right) - edge(near: left), 0),
             height: self.width(width),
         )
     }

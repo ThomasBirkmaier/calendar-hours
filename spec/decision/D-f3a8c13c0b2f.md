@@ -20,3 +20,4 @@ Open:
 5. Does the widget show these totals? Assumed: No.
 6. In which order stand calendars with the same calendar hours in the year? Assumed: In the alphabetical order of their names, so that none changes its place without a reason.
 7. What do the calendar hours of an other calendar open? Assumed: Its events with title and times, because the user wants to see the events behind every number, and at the same time its calendar hours of each week on the strip, as in the accepted draft. The events and the strip stand in different places, so nobody has to choose between them.
+8. What is different in a wide window? Assumed: The other calendars give way only to an attendance rate and not to the hours of a week, because the days have a place of their own there. They can stand in several lines, and the number of the others leads to the next ones in the same place.

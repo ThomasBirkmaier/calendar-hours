@@ -8,9 +8,6 @@ It changes no calendar, has no server and holds no code of third parties. Requir
 terms in `glossary.md`, the gate in `development.md`, the look and the movement of every screen in
 [`design.md`](design.md).
 
-The views and the widgets are still being built. What this document says about them is the plan that
-they follow.
-
 ## Packages
 
 ```mermaid
@@ -109,7 +106,8 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
 - Each text has its sentence for VoiceOver beside it, and `SpokenHome` puts the figures in order.
 - `ShownSettings` are what is set or, at the first start, what the app has found in the calendars. The
   reading follows them, so the person sees at once what an answer does. Until “Start” a change is only
-  an answer that `SettingsMemory` keeps. Who leaves the settings without it has set nothing.
+  an answer that `SettingsMemory` keeps. Who leaves the settings without it has set nothing, and
+  settings that another device has made take the place of the answers at once.
 - The sentences and their questions follow the settings on show, also while the reading is still behind
   them. So the goal opens as soon as its sentence is there.
 - The same memory brings back what has just been removed: a weekly target for five seconds, and the
@@ -150,7 +148,8 @@ nothing. A new goal takes over place and speed. With Reduce Motion everything is
 it is when the clock is set back.
 
 **The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
-momentum, trackpad and wheel of the platform; nothing in it can be seen.
+momentum, trackpad and wheel of the platform; nothing in it can be seen. A Mac needs a hand of its own,
+see [Window on a Mac](design/mac-window.md#hand). Until it has one, the scroll view serves there too.
 
 - Only the change of its offset counts, and only between touch and rest. So the scroll view can go
   back to its middle at each rest, and the strip has no end.
@@ -161,8 +160,7 @@ momentum, trackpad and wheel of the platform; nothing in it can be seen.
   happens before it leaves: no movement, pinch, pull, swipe or step. A tap would undo it.
 - A mouse reports a click but no touch before it. So a click does not count while the strip runs or
   zooms, whatever has sent it off, nor within 0.3 s after the scroll view has come to rest.
-- After a step during its momentum, the scroll view runs on unseen. No click waits for its end, so
-  nothing has to stop it.
+- After a step during its momentum, the scroll view runs on unseen. Nothing stops it, for no click waits.
 - The view reports a finger that ends the momentum before the rest, and the rest only when no finger
   is on the strip any more. Otherwise a finger that has only stopped the strip leaves as a tap.
 - `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.
@@ -255,18 +253,19 @@ view and ends with it. After an `await`, a cancelled task changes nothing.
 
 ## Widgets
 
-The provider in `HoursUI` reads EventKit itself and the settings from the app group, because the app
-may not have run for days. `WidgetPage` is a value like `HomePage`: its rows bring the same lines and
-marks, for the week the `WeekLine` of its days. `WidgetSchedule` plans an entry for
-now, for the time from which the figures are old, and for each new day, week and month until the end
-of the next month, so a widget moves on even when the system does not let it read again.
+The provider in `HoursUI` reads EventKit itself and merges the settings of the app group with those that
+iCloud has brought to the device, because the app may not have run for days. `WidgetPage` is a value
+like `HomePage`: its rows bring the same lines and marks, for the week the `WeekLine` of its days.
+`WidgetSchedule` plans an entry for now, for the time from which the figures are old, and for each new
+day, week and month until the end of the next month, so a widget moves on without a new reading.
 
 No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on
 the desktop, figures older than two hours show their time, with the weekday when it was another day
 of this week and with the date from the next week on. The Lock Screen has no room for it. The app asks
-for a reload after each change that it takes over and when it leaves the foreground. A setting from
-another device reaches the widget once the app has run. Filled and outlined carry the meaning, because
-the system tints widgets.
+for a reload after each change, at most once in a second, and when it leaves the foreground. A setting
+from another device reaches the widget at its next reading. Filled and outlined carry the meaning,
+because the system tints widgets, and what is open is cut out and not painted. The small and the round
+widgets show a `Glance` of a page: of the week, or of the month for somebody who chooses that widget.
 
 ## Accessibility
 

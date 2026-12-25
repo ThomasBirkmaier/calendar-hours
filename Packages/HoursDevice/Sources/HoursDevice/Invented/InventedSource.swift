@@ -1,3 +1,4 @@
+public import CoreGraphics
 import Foundation
 public import HoursCore
 import Synchronization
@@ -82,6 +83,11 @@ public actor InventedSource: CalendarSource {
             at: clock.start(of: today) + Self.halfDay,
             in: InventedStore(access: access, today: today),
         )
+    }
+
+    /// Returns the colours of the invented calendars.
+    public func colors() -> [CalendarID: CGColor] {
+        InventedCalendar.allCases.reduce(into: [:]) { $0[$1.onDevice.id] = $1.color }
     }
 
     /// Returns a stream that says when the access has changed.

@@ -20,11 +20,12 @@ struct PeriodTitle: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Self.half) {
             Text(verbatim: row.name.title)
-                .lettering(HomeDesign.Size.row, .semibold, .ink)
+                .lettering(measures.rowSize, .semibold, .ink)
                 .minimumScaleFactor(HomeDesign.Row.least)
             Chevron(isOpen: true, rise: Self.rise * measures.text)
                 .opacity(row.hours.isOpen ? 1 : 0)
                 .animation(.calm(Springs.sign), value: row.hours.isOpen)
+                .opacity(measures.strengthOfNotes)
         }
         .stands(place)
     }
