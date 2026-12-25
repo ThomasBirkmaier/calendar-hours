@@ -99,7 +99,7 @@ struct WidgetTextTests {
         let page = try #require(await reader.timeline(.lockScreen).entries.first).page
         let note = try #require(page.note)
         #expect(page.text == note.short && note.text != note.short)
-        for (width, text) in [(300, note.text), (140, note.short)] {
+        for (width, text) in [(300, note.text), (120, note.short)] {
             let view = WidgetView(page: page, isOfMonth: false, shape: .line)
             let words = Text(verbatim: text).frame(width: Double(width), height: 30)
             let drawings = [
