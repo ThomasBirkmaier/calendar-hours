@@ -37,7 +37,7 @@ struct StripScrollTests {
     @Test
     func `a finger that comes before the scroll view is in the middle moves no weeks by that`() {
         let early = Hand(on: test, obeys: false)
-        early.scroll.follow(.lands(delay: 0))
+        early.scroll.follow(.lands(delay: 0, spot: nil))
         early.obey()
         #expect(test.week == start)
         early.flick(-112, momentum: 0)
@@ -84,7 +84,7 @@ struct StripScrollTests {
 
     @Test
     func `two fingers on both sides of the edge of the strip only zoom`() {
-        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.lands(delay: 0, spot: nil))
         test.session.pinch(.begins)
         test.session.drag(.begins(.down))
         test.session.pinch(.moves(0.1))
@@ -107,14 +107,18 @@ struct StripScrollTests {
     }
 
     @Test
-    func `the glass grows under a finger only`() {
+    func `the glass grows only under a finger that comes down on it`() {
         func grasp() -> Double { test.session.screen.pose(at: test.clock.now).grasp }
-        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.lands(delay: 0, spot: Spot(left: 220, top: 60)))
         test.rest()
         #expect(grasp() == 1)
         hand.scroll.follow(.leaves(tap: nil))
         test.rest()
         #expect(grasp() == 0)
+        hand.scroll.follow(.lands(delay: 0, spot: Spot(left: 100, top: 60)))
+        test.rest()
+        #expect(grasp() == 0)
+        hand.scroll.follow(.leaves(tap: nil))
         hand.scroll.change(from: .idle, to: .interacting)
         test.rest()
         #expect(grasp() == 0)
@@ -123,7 +127,8 @@ struct StripScrollTests {
     @Test
     func `a wheel moves the strip without a touch`() {
         hand.turnWheel(90)
-        #expect(abs(test.week - start - 90 / 56) < 0.001)
+        // Each week holds the strip a little, so it is seen near the way of the wheel.
+        #expect(abs(test.week - start - 90 / 56) < 0.1)
         test.rest()
         #expect(test.week == start + 2)
     }
@@ -132,7 +137,7 @@ struct StripScrollTests {
     func `a finger that leaves before the scroll view has noticed it lets go of the strip`()
         async throws
     {
-        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.lands(delay: 0, spot: nil))
         hand.scroll.move(to: hand.offset + 20)
         hand.scroll.follow(.leaves(tap: nil))
         try await hand.clock.go(on: .milliseconds(99))
@@ -147,7 +152,7 @@ struct StripScrollTests {
 
     @Test(.timeLimit(.minutes(1)))
     func `a flick that the scroll view reports late still runs on`() async throws {
-        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.lands(delay: 0, spot: nil))
         hand.scroll.follow(.leaves(tap: nil))
         try await hand.clock.go(on: .milliseconds(99))
         hand.scroll.change(from: .idle, to: .decelerating)
@@ -158,10 +163,10 @@ struct StripScrollTests {
 
     @Test(.timeLimit(.minutes(1)))
     func `the end of one finger does not end the flick of the next`() async throws {
-        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.lands(delay: 0, spot: nil))
         hand.scroll.follow(.leaves(tap: nil))
         try await hand.clock.go(on: .milliseconds(70))
-        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.lands(delay: 0, spot: nil))
         hand.scroll.follow(.leaves(tap: nil))
         try await hand.clock.go(on: .milliseconds(50))
         hand.scroll.move(to: hand.offset + 112)

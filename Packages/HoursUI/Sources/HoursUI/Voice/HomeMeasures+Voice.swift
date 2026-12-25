@@ -25,15 +25,25 @@ extension HomeMeasures {
         }
     }
 
+    /// The row of the other calendars, as long as only a line of them is on show.
+    private var line: CGRect {
+        box(from: columns.left, to: columns.right, top: heights.others, foot: heights.strip)
+    }
+
     /// Returns where VoiceOver stops above the strip and on it, in the order in which it goes.
     ///
     /// What only belongs to a figure has the box of this figure. No two boxes that can be tapped
     /// cover each other, so a finger that explores the screen finds all of them.
-    func stops(of figures: HomeFigures) -> [VoiceStop] {
+    ///
+    /// - Parameters:
+    ///   - figures: What the home screen says.
+    ///   - days: Where the rows of the days lie while the week is open.
+    /// - Returns: The stops.
+    func stops(of figures: HomeFigures, _ days: [DayPlace]) -> [VoiceStop] {
         let buttons = [figures.today?.button.tap, figures.rules.tap, figures.settings.tap]
         let elements = SpokenHome(.figures(figures)).elements
             .filter { $0.tap == nil || !buttons.contains($0.tap) }
-        let boxes = boxes(of: figures, for: elements.compactMap(\.tap))
+        let boxes = boxes(of: figures, days, for: elements.compactMap(\.tap))
         var (last, numbers) = (Tap?.none, [Tap?: Int]())
         return elements.enumerated()
             .map { order, element in
@@ -44,7 +54,7 @@ extension HomeMeasures {
                     id: VoiceName(tap: last, number: number),
                     order: order,
                     element: element,
-                    box: last.flatMap { boxes[$0] } ?? freeBoxOfCause,
+                    box: last.flatMap { boxes[$0] } ?? boxOfCause(above: days),
                 )
             }
     }
@@ -53,26 +63,30 @@ extension HomeMeasures {
     ///
     /// - Parameters:
     ///   - figures: What the home screen says.
+    ///   - rows: Where the rows of the days lie.
     ///   - taps: What the elements do, in their order.
     /// - Returns: The boxes by what a tap in them does.
-    private func boxes(of figures: HomeFigures, for taps: [Tap]) -> [Tap: CGRect] {
-        var found = boxes(of: figures).map { (Tap.step($0.id), $0.box) }
+    private func boxes(
+        of figures: HomeFigures,
+        _ rows: [DayPlace],
+        for taps: [Tap],
+    ) -> [Tap: CGRect] {
+        var found = boxes(of: figures, rows).map { (Tap.step($0.id), $0.box) }
         if case .cause(let cause) = figures.week.note, let tap = cause.button.tap {
-            found.append((tap, freeBoxOfCause))
+            found.append((tap, boxOfCause(above: rows)))
+        }
+        if isListed {
+            found += figures.others.map(boxesOfList) ?? []
+        } else {
+            let calendars = taps.filter(\.isOfOthers)
+            found += zip(calendars, line.columns(calendars.count))
         }
         let known = Set(found.map(\.0))
-        let others = taps.filter { !known.contains($0) && $0.isOfOthers }
-        let line = box(
-            from: columns.left,
-            to: columns.right,
-            top: heights.others,
-            foot: heights.strip,
-        )
-        // The days, weeks and months that are open stand on the strip, one behind the other.
-        let days = taps.filter { !known.contains($0) && !$0.isOfOthers }
+        // What is open on the strip stands there one behind the other: the weeks of a month, the
+        // months of a year, or the days behind a rate.
+        let parts = taps.filter { !known.contains($0) }
         let strip = CGRect(x: 0, y: heights.strip, width: width, height: foot - heights.strip)
-        found += zip(others, line.columns(others.count))
-        found += zip(days, strip.columns(days.count))
+        found += zip(parts, strip.columns(parts.count))
         return Dictionary(found) { first, _ in first }
     }
 }

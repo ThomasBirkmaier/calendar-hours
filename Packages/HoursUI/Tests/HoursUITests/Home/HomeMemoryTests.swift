@@ -5,31 +5,48 @@ import Testing
 @testable import HoursUI
 
 @MainActor
-@Suite("What fades after something has opened in its place")
+@Suite("What fades after something has opened or closed")
 struct HomeMemoryTests {
-    @Test
-    func `the other calendars and the words of an empty week are kept`() async throws {
-        let test = try TestSession()
+    private let test: TestSession
+
+    init() async throws {
+        test = try TestSession()
         await test.follow()
-        // Nothing is planned yet in the week after next.
-        test.finish(.move(1))
+    }
+
+    /// Returns where the person is after some taps at rest.
+    private func place(_ taps: Place.Open...) -> Place {
+        while test.session.screen.place.open != nil { test.finish(.back) }
+        for tap in taps { test.finish(.tap(tap)) }
+        return test.session.screen.place
+    }
+
+    @Test
+    func `the list keeps its length of time until everything rests without it`() {
         var memory = HomeMemory()
-        let rest = try test.figures()
-        let note = try #require(rest.week.note)
-        memory.keep(rest)
-        #expect(memory.note(of: rest.week, opening: 0) == note)
+        let (list, hours) = (place(.others(.month)), place(.hours(.month)))
+        #expect(memory.list(at: list) == .month)
+        memory.keep(list)
+        memory.rest(at: list)
+        #expect(memory.list(at: hours) == .month)
+        memory.keep(hours)
+        #expect(memory.list(at: hours) == .month)
+        memory.rest(at: hours)
+        #expect(memory.list(at: hours) == nil)
+    }
 
-        test.finish(.tap(.hours(.week)))
-        let open = try test.figures()
-        #expect(open.others == nil && open.week.note == nil)
-        memory.keep(open)
-        #expect(memory.others == rest.others)
-        #expect(memory.note(of: open.week, opening: 0.5) == note)
-        #expect(memory.note(of: open.week, opening: 0) == nil)
-
-        // The words say nothing about another week.
-        test.finish(.move(-1))
-        #expect(memory.note(of: try test.figures().week, opening: 1) == nil)
+    @Test
+    func `the last days on site keep their sign until others open`() {
+        var memory = HomeMemory()
+        #expect(memory.rate(at: place()) == nil)
+        memory.keep(place(.attendance(.week)))
+        #expect(memory.rate(at: place()) == .tap(.attendance(.week)))
+        memory.keep(place())
+        memory.keep(place(.hours(.year)))
+        #expect(memory.rate(at: place(.hours(.year))) == .tap(.attendance(.week)))
+        // It counts in the same frame, before the view has noted it.
+        #expect(memory.rate(at: place(.attendance(.year))) == .tap(.attendance(.year)))
+        #expect(memory.rate(at: place(.remaining)) == .tap(.attendance(.month)))
     }
 
     @Test
@@ -37,5 +54,23 @@ struct HomeMemoryTests {
         #expect(Place.Open.hours(.week).hidesOthers && Place.Open.attendance(.year).hidesOthers)
         #expect(Place.Open.settings(nil).hidesOthers)
         #expect(!Place.Open.hours(.year).hidesOthers && !Place.Open.others(.week).hidesOthers)
+    }
+
+    @Test
+    func `only one calendar in a week leaves the figures as they are`() throws {
+        let calendar = try #require(try test.figures().others?.all.first).id
+        #expect(place().leavesFigures && place(.other(calendar, .week)).leavesFigures)
+        #expect(!place(.others(.week)).leavesFigures)
+        #expect(!place(.others(.week), .other(calendar, .week)).leavesFigures)
+        #expect(!place(.other(calendar, .year)).leavesFigures)
+        #expect(!place(.hours(.week)).leavesFigures && !place(.remaining).leavesFigures)
+    }
+
+    @Test
+    func `the list covers its length of time also below one of its calendars`() throws {
+        let calendar = try #require(try test.figures().others?.all.first).id
+        #expect(place(.others(.month), .other(calendar, .month)).unitOfList == .month)
+        #expect(place(.other(calendar, .month)).unitOfList == nil)
+        #expect(place(.others(.week), .settings(nil)).unitOfList == nil)
     }
 }

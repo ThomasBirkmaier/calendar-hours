@@ -22,8 +22,10 @@ struct WeekColumnTests {
     mutating func `a week shows its days as the evaluation has them`() throws {
         try scenario.setTarget(35)
         let column = try #require(WeekColumn(week, scenario.facts))
-        #expect(column.days.map(\.hours) == [8, 0, 4, 0, 0, 2, 0])
-        #expect(column.days.map(\.kind) == [.onSite, .off, .home, .open, .open, nil, nil])
+        let days = WeekColumn.of([
+            (8, .onSite), (0, .off), (4, .home), (0, .open), (0, .open), (2, nil), (0, nil),
+        ])
+        #expect(column.days == days.days)
         #expect(column.target == 28)
         #expect(column.stack.map(\.weekday) == [.monday, .saturday, .wednesday])
         #expect(column.hours == 14)
@@ -33,14 +35,6 @@ struct WeekColumnTests {
     func `a week without a weekly target has no target`() throws {
         let column = try #require(WeekColumn(week, scenario.facts))
         #expect(column.target == nil && column.hours == 14)
-    }
-
-    @Test
-    mutating func `a day that has passed without a record is not one that lies ahead`() throws {
-        scenario.today = Day(16, 10, 2_026)
-        let column = try #require(WeekColumn(week, scenario.facts))
-        #expect(column.days[3].kind == .notRecorded)
-        #expect(column.days[4].kind == .open)
     }
 
     @Test

@@ -3,11 +3,6 @@ import SwiftUI
 
 /// Draws a text in its room.
 struct LabelPainter {
-    /// The room below the strip has the same height for every size of the text, so the text has one
-    /// size as well.
-    private static let size = 13.0
-    private static let font = Font.system(size: size).monospacedDigit()
-
     /// The text and its room.
     let label: HoursScreen.Label
 
@@ -15,8 +10,9 @@ struct LabelPainter {
     func paint(_ color: Color, in context: GraphicsContext) {
         guard label.room.width > 0 else { return }
         let room = CGRect(label.room)
+        let font = Font(label.style)
         let texts = label.texts.lazy.map { text in
-            context.resolve(Text(text).font(Self.font).foregroundStyle(color))
+            context.resolve(Text(text).font(font).foregroundStyle(color))
         }
         guard let text = texts.first(where: { width(of: $0) <= room.width }) else { return }
         switch label.side {
@@ -24,6 +20,8 @@ struct LabelPainter {
             context.draw(text, at: CGPoint(x: room.minX, y: room.midY), anchor: .leading)
         case .center:
             context.draw(text, at: CGPoint(x: room.midX, y: room.midY), anchor: .center)
+        case .trailing:
+            context.draw(text, at: CGPoint(x: room.maxX, y: room.midY), anchor: .trailing)
         }
     }
 

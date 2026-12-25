@@ -15,6 +15,13 @@ struct SlotTests {
     }
 
     @Test
+    func `a sum is settled whether there is one or not, but not before it is known`() {
+        let settled = ([.known(1)] + absent).map { $0.settled { "parts" } }
+        let parts = Slot.known("parts")
+        #expect(settled == [parts, parts, .waiting, .withheld(.noWorkCalendar)])
+    }
+
+    @Test
     func `only a figure that is not there is withheld by a cause`() {
         #expect(Slot(1, withheldBy: .noWorkCalendar) == .known(1))
         #expect(Slot<Int>(nil, withheldBy: .noWorkCalendar) == .withheld(.noWorkCalendar))

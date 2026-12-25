@@ -1,0 +1,48 @@
+import HoursScreen
+import SwiftUI
+
+/// A place of the list of all calendars: a name with its hours below a hairline.
+struct CalendarCellView: View {
+    private static let gap = 8.0
+
+    /// What stands there.
+    let content: CalendarCell.Content
+    @Environment(\.palette)
+    private var palette
+    @Environment(\.displayScale)
+    private var density
+
+    var body: some View {
+        HStack(spacing: 0) {
+            switch content {
+            case .calendar(let figure): calendar(figure)
+            case .more(let count):
+                Spacer(minLength: 0)
+                hours(count, .ink)
+            }
+        }
+        .frame(maxHeight: .infinity)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(palette.color(of: .line))
+                .frame(height: PixelGrid(density: density).width(LineWidth.hair))
+        }
+    }
+
+    @ViewBuilder
+    private func calendar(_ figure: OtherCalendarFigure) -> some View {
+        Text(verbatim: figure.name)
+            .lettering(HomeDesign.Size.small, .regular, .soft)
+            .modifier(CalendarLine(isShown: figure.isOpen))
+            .modifier(OnMiddle())
+        Spacer(minLength: Self.gap)
+        hours(figure.hours.text ?? "", figure.hours.content == nil ? .soft : .ink)
+    }
+
+    private func hours(_ text: String, _ tone: Tone) -> some View {
+        FigureText(text: text)
+            .lettering(HomeDesign.Size.small, .semibold, tone)
+            .fixedSize()
+            .modifier(OnMiddle())
+    }
+}

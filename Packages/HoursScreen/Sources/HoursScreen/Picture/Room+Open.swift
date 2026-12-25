@@ -1,17 +1,12 @@
 extension Room {
     /// Everything as it stands with the week open.
     var open: Heights {
-        let month = daysTop + daysHeight + Design.Open.daysFoot
-        let foot = month + periodRow + periodRow
-        var heights = rest
+        var heights = narrowed(from: daysTop + daysHeight + Design.Open.daysFoot)
         heights.figure = figure
         heights.figureSize = Design.Open.figure * text
         heights.targetSize = Design.Open.target * text
-        heights.month = month
-        heights.row = periodRow
-        heights.rowText = periodRow.half + Design.Open.rowText * text
-        heights.others = foot
-        heights.strip = foot
+        heights.strip = heights.others
+        heights.centerCalendars()
         return heights
     }
 
@@ -20,10 +15,24 @@ extension Room {
     /// The row of the month stays under the finger on the first part of this way.
     var way: Double { (open.month - rest.month) / Design.Opening.falling }
 
-    /// Whether each day of a week has its least height when all seven have a row.
-    var fitsDays: Bool { daysHeight >= leastDays }
+    /// Whether each day of a week has its least height when all seven have a row, and its hours
+    /// their least width beside its name.
+    var fitsDays: Bool {
+        let usual = Design.DayTime.usual.length
+        return daysHeight >= leastDays && timesWidth >= usual * Design.DayTime.leastHour
+    }
 
-    /// The height of the rows of month and year while the week is open.
+    /// Where the times of day begin and end in the rows of the open week.
+    var times: ClosedRange<Double> {
+        let start = Design.Columns.margin + Design.DayTime.head * text
+        return start...(start + timesWidth)
+    }
+    private var timesWidth: Double {
+        let margins = Design.Columns.margin + Design.Columns.margin
+        return size.width - margins - (Design.DayTime.head + Design.DayTime.foot) * text
+    }
+
+    /// The height of the rows of month and year while the week or a list is open.
     private var periodRow: Double { Design.Open.row.value(at: growth) * text }
     /// The foot of the figure while the week is open.
     private var figure: Double {
@@ -44,17 +53,28 @@ extension Room {
     /// The height of seven days with the least height.
     private var leastDays: Double { Double(Design.Open.days) * Design.Open.leastDay * text }
 
-    /// Returns how so many days come loose while the week opens.
-    ///
-    /// Five days have a row, and each day with work at the weekend has one more.
-    public func opening(days: Int) -> WeekOpening {
-        let row = daysHeight / Double(days)
+    /// Returns everything at rest except for month and year: their rows begin at a height and are
+    /// so narrow that a list has room below them.
+    func narrowed(from month: Double) -> Heights {
+        var heights = rest
+        heights.month = month
+        heights.row = periodRow
+        heights.rowText = periodRow.half + Design.Open.rowText * text
+        heights.others = month + periodRow + periodRow
+        return heights
+    }
+
+    /// Returns how the days come loose while the week opens, each with a part of a row from 0 to 1.
+    func opening(_ days: [Double]) -> WeekOpening {
+        let row = daysHeight / days.reduce(0, +)
+        let block = min(Design.Open.block * text, row - Design.Open.blockSides)
         return WeekOpening(
             line: rest.line,
             top: daysTop,
             row: row,
-            count: days,
-            block: min(Design.Open.block * text, row - Design.Open.blockSides),
+            days: days,
+            block: block,
+            clear: max(Design.DayLine.block * text, block) + Design.Opening.gap,
         )
     }
 }

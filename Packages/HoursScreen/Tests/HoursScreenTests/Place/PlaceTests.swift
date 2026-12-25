@@ -12,11 +12,10 @@ struct PlaceTests {
     private static let today = Day(14, 10, 2_026)
 
     /// Creates a place on which something is open.
-    private func place(_ open: Place.Open?) -> Place {
-        var place = Place(today: Self.today)
-        if let open { place.tap(open) }
-        return place
-    }
+    private func place(_ open: Place.Open?) -> Place { place(after: [open].compactMap(\.self)) }
+
+    /// Creates the place of today on which some things have been tapped one after the other.
+    private func place(after taps: [Place.Open]) -> Place { Place(today: Self.today, after: taps) }
 
     @Test(
         arguments: [
@@ -33,49 +32,82 @@ struct PlaceTests {
         let open = try #require(change.from)
         var place = place(open)
         #expect(place.open == open)
-        place.tap(open)
+        place.tap(open, today: Self.today)
         #expect(place.open == change.to)
-    }
-
-    @Test(
-        arguments: [
-            (.attendance(.week), nil), (.attendance(.month), .hours(.month)),
-            (.attendance(.year), .hours(.year)), (.remaining, .hours(.month)),
-            // These say nothing about days on site.
-            (nil, nil), (.hours(.week), .hours(.week)), (.others(.year), .others(.year)),
-            (.other(training, .month), .other(training, .month)),
-            (.settings(.titles(.commute)), .settings(.titles(.commute))),
-        ] as [Change]
-    )
-    func `without days on site no rate is or can be opened`(change: Change) {
-        var ended = place(change.from)
-        let period = ended.period(ended.unit)
-        ended.count(daysOnSite: false)
-        #expect(ended.open == change.to && ended.period(ended.unit) == period)
-        // Nothing opens again on its own.
-        ended.count(daysOnSite: true)
-        #expect(ended.open == change.to)
-        var never = Place(today: Self.today, countsDaysOnSite: false)
-        if let open = change.from { never.tap(open) }
-        #expect(never.open == change.to)
-    }
-
-    @Test
-    func `the goal closes when days on site end, but the settings alone say whether it opens`() {
-        var ended = place(.settings(.goal))
-        ended.count(daysOnSite: false)
-        #expect(ended.open == .settings(nil))
-        ended.tap(.settings(.goal))
-        #expect(ended.open == .settings(.goal))
-        ended.count(daysOnSite: true)
-        #expect(ended.open == .settings(.goal))
     }
 
     @Test
     func `the settings close at once, also with a question open`() {
         var place = place(.settings(.targets))
-        place.tap(.settings(nil))
+        place.tap(.settings(nil), today: Self.today)
         #expect(place == Place(today: Self.today))
+    }
+
+    @Test(
+        arguments: [
+            [], [.hours(.week)], [.attendance(.month)], [.remaining], [.others(.month)],
+            [.others(.week), .other(training, .week)],
+        ] as [[Place.Open]]
+    )
+    func `what was open before the settings is open again after them, in the present week`(
+        taps: [Place.Open]
+    ) {
+        let before = place(after: taps)
+        for closing in [Step.tap(.settings(nil)), .back] {
+            var place = before
+            place.tap(.settings(nil), today: Self.today)
+            #expect(place.open == .settings(nil) && place.unit == .year && !place.showsList)
+            place.move(by: 2, today: Self.today)
+            if closing == .back {
+                place.goBack(today: Self.today)
+            } else {
+                place.tap(.settings(nil), today: Self.today)
+            }
+            #expect(place == before)
+        }
+    }
+
+    @Test
+    func `a figure below the settings opens and closes them, whatever was open before`() {
+        for before in [[], [Place.Open.hours(.month)]] {
+            var place = place(after: before + [.settings(.goal)])
+            place.move(by: 1, today: Self.today)
+            place.tap(.hours(.month), today: Self.today)
+            #expect(place == self.place(.hours(.month)))
+        }
+    }
+
+    @Test
+    func `the settings close the events of a day, and those of a day close the settings`() {
+        var place = place(.hours(.week))
+        place.show(Self.today)
+        place.tap(.settings(nil), today: Self.today)
+        #expect(place.shownDay == nil && place.open == .settings(nil))
+        place.show(Self.today)
+        #expect(place.shownDay == Self.today && place.open == .hours(.week))
+    }
+
+    @Test
+    func `the list of all calendars and one of them do not close one another`() {
+        let (list, one) = (Place.Open.others(.month), Place.Open.other(Self.training, .month))
+        let other = Place.Open.other(CalendarID("Study"), .month)
+        #expect(place(list).showsList && !place(one).showsList)
+        for both in [place(after: [list, one]), place(after: [one, list])] {
+            #expect(both.showsList && both.open == one)
+        }
+        #expect(place(after: [list, one, one]) == place(list))
+        #expect(place(after: [list, one, list]) == place(one))
+        #expect(place(after: [list, one, other]) == place(after: [list, other]))
+        #expect(place(after: [one, one]) == place(.hours(.month)))
+    }
+
+    @Test
+    func `what is open for another length of time goes over to the one that is tapped`() {
+        let (list, one) = (Place.Open.others(.month), Place.Open.other(Self.training, .month))
+        #expect(place(after: [list, .others(.week)]) == place(.others(.week)))
+        let both = place(after: [list, one, .others(.year)])
+        #expect(both.showsList && both.open == .other(Self.training, .year))
+        #expect(place(after: [one, .other(Self.training, .year)]).open == both.open)
     }
 
     @Test
@@ -91,27 +123,39 @@ struct PlaceTests {
     @Test
     func `a tap on something else opens it at once`() {
         var place = place(.hours(.month))
-        place.shownDay = Self.today
-        place.tap(.hours(.week))
+        place.show(Self.today)
+        place.tap(.hours(.week), today: Self.today)
         #expect(place.open == .hours(.week) && place.shownDay == nil)
     }
 
     @Test
     func `each step back leads one step nearer to rest`() {
-        var place = place(.other(Self.training, .month))
-        place.shownDay = Self.today
+        let one = Place.Open.other(Self.training, .month)
+        var place = place(after: [.others(.month), one])
+        place.show(Self.today)
         place.showsRules = true
-        place.goBack()
+        place.goBack(today: Self.today)
         #expect(place.shownDay == Self.today && !place.showsRules)
-        place.goBack()
-        #expect(place.shownDay == nil)
+        place.goBack(today: Self.today)
+        #expect(place.shownDay == nil && place.showsList)
         let opens = (0..<4)
             .map { _ in
-                place.goBack()
+                place.goBack(today: Self.today)
                 return place.open
             }
         #expect(opens == [.others(.month), .hours(.month), nil, nil])
         #expect(place == Place(today: Self.today))
+    }
+
+    @Test
+    func `a step back leads from a calendar to the list only when that is open`() {
+        var place = place(after: [.other(Self.training, .month), .settings(.goal)])
+        let opens = (0..<4)
+            .map { _ in
+                place.goBack(today: Self.today)
+                return place.open
+            }
+        #expect(opens == [.settings(nil), .other(Self.training, .month), .hours(.month), nil])
     }
 
     @Test(
@@ -131,9 +175,31 @@ struct PlaceTests {
     }
 
     @Test
+    func `another frame keeps the list open below a calendar`() {
+        let taps = { (unit: Period.Unit) in
+            [Place.Open.others(unit), .other(Self.training, unit)]
+        }
+        var place = place(after: taps(.week))
+        place.frame(.year)
+        #expect(place == self.place(after: taps(.year)))
+    }
+
+    @Test
+    func `the settings stay above a year, and what lies below them stays as it was`() {
+        let before = place(after: [.hours(.week), .settings(nil)])
+        for unit in Self.units {
+            var place = before
+            place.frame(unit)
+            #expect(place == before)
+            place.goBack(today: Self.today)
+            #expect(place == self.place(.hours(.week)))
+        }
+    }
+
+    @Test
     func `the frame of weeks shows the hours at rest and the days on site as they are`() {
         var hours = place(.hours(.month))
-        hours.shownDay = Self.today
+        hours.show(Self.today)
         hours.frame(.week)
         #expect(hours == Place(today: Self.today))
         var days = place(.remaining)
@@ -145,8 +211,8 @@ struct PlaceTests {
     func `a step moves by what the strip frames, and back again`(unit: Period.Unit, count: Int) {
         for day in Day.weekdays where day.numberInMonth < 6 {
             var place = Place(today: day)
-            place.tap(.attendance(unit))
-            place.shownDay = Self.today
+            place.tap(.attendance(unit), today: day)
+            place.show(Self.today)
             let before = place.period(unit)
             place.move(by: count, today: day)
             #expect(place.shownDay == nil && place.period(unit) == before.advanced(by: count))

@@ -13,32 +13,30 @@ struct CauseRow: View {
 
     /// What stands below the line, or nil.
     let note: WeekPage.Note?
-    /// Where everything stands.
-    let measures: HomeMeasures
+    /// Where it stands, or nil when it is not seen.
+    let place: NotePlace?
     /// Does what a tap asks for.
     let take: (Tap) -> Void
 
-    /// The cause as long as it has room, which it has neither beside the open week nor in the
-    /// settings.
-    private var cause: CauseText? {
-        guard case .cause(let cause) = note, measures.opening <= 0, measures.settings <= 0 else {
-            return nil
-        }
-        return cause
-    }
+    private var cause: CauseText? { if case .cause(let cause) = note { cause } else { nil } }
+    private var isSeen: Bool { cause != nil && place != nil }
 
     var body: some View {
-        ZStack {
-            if let cause { row(cause).transition(.opacity) }
+        Board {
+            if let cause, let room = place?.texts.first {
+                row(cause, room.place)
+                    .opacity(room.place.opacity)
+                    .stands(TextPlace(room.place, width: room.width))
+                    .transition(.opacity)
+            }
         }
-        .animation(.easeOut(duration: cause == nil ? Self.goes : Self.comes), value: cause == nil)
-        .fills(measures.boxOfCause)
+        .animation(.easeOut(duration: isSeen ? Self.comes : Self.goes), value: isSeen)
     }
 
-    private func row(_ cause: CauseText) -> some View {
+    private func row(_ cause: CauseText, _ anchor: TextAnchor) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
             Text(verbatim: cause.title)
-                .lettering(HomeDesign.Size.small, .regular, .soft)
+                .modifier(AnchorLettering(anchor: anchor))
             Spacer(minLength: 0)
             if let tap = cause.button.tap {
                 Button(cause.button.text) { take(tap) }
@@ -52,6 +50,5 @@ struct CauseRow: View {
                     .fixedSize()
             }
         }
-        .frame(maxHeight: .infinity)
     }
 }

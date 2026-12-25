@@ -22,10 +22,17 @@ struct HomeMeasures: Equatable {
     let settings: Double
     /// How much larger than by default the device shows text.
     let text: Double
+    /// Whether the list of all calendars is on show, for which the rows of month and year get
+    /// narrow.
+    let isListed: Bool
+    /// How many pages of this list have been turned.
+    let page: Int
+    /// The places in this list.
+    let cells: [Box]
     /// The pixels of the screen.
     let grid: PixelGrid
 
-    /// How far the rows of month and year have become narrow, from 0 to 1.
+    /// How far the rows of month and year have become narrow beside the open week, from 0 to 1.
     var narrowing: Double { opening.part(of: HomeDesign.Row.getsNarrow) }
 
     /// Creates the measures of a screen at a moment.
@@ -33,9 +40,10 @@ struct HomeMeasures: Equatable {
     /// - Parameters:
     ///   - screen: The state of the screen.
     ///   - moment: The moment that the frame shows.
+    ///   - page: How many pages of the list of all calendars have been turned.
     ///   - text: How much larger than by default the device shows text.
     ///   - density: How many pixels lie side by side in one point of the screen.
-    init(of screen: Screen, at moment: Date, text: Double, density: Double) {
+    init(of screen: Screen, at moment: Date, page: Int, text: Double, density: Double) {
         let pose = screen.pose(at: moment)
         heights = screen.room.heights(pose)
         columns = screen.room.columns(pose)
@@ -45,7 +53,10 @@ struct HomeMeasures: Equatable {
         opening = pose.opening
         share = pose.share
         settings = pose.settings
+        self.page = page
         self.text = text
+        isListed = screen.place.showsList
+        cells = screen.room.calendarCells(pose)
         grid = PixelGrid(density: density)
     }
 }

@@ -67,7 +67,6 @@ struct PictureView: View {
         .overlay(alignment: .topLeading) {
             RunnerView(
                 runner: runner,
-                names: runner.names(among: marks),
                 palette: palette,
                 isGlass: isGlass,
                 meter: session.meter,
@@ -77,10 +76,18 @@ struct PictureView: View {
 
     /// Returns the figures above the strip.
     private func home(_ figures: HomeFigures, at moment: Date) -> some View {
-        HomeView(
+        let week = session.week(at: moment, figures.week.note)
+        let measures = measures(at: moment)
+        return HomeView(
             figures: figures,
-            open: session.screen.place.open,
-            measures: measures(at: moment),
+            others: session.others(of: figures, at: moment, measures),
+            week: week,
+            days: session.days(in: week),
+            frames: session.frames(at: moment),
+            place: session.screen.place,
+            measures: measures,
+            meter: session.meter,
+            turn: session.turnList,
             take: take,
         )
         .modifier(Pulling(report: session.drag))
@@ -98,6 +105,6 @@ struct PictureView: View {
     }
 
     private func measures(at moment: Date) -> HomeMeasures {
-        HomeMeasures(of: session.screen, at: moment, text: text, density: density)
+        session.measures(at: moment, text: text, density: density)
     }
 }

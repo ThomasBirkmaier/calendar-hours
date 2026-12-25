@@ -1,0 +1,34 @@
+import Foundation
+import HoursCore
+import HoursScreen
+
+extension Session {
+    /// Returns everything of the week above the strip at a moment.
+    ///
+    /// - Parameters:
+    ///   - moment: The moment that the frame shows.
+    ///   - note: What the page of the week says below its line then.
+    /// - Returns: The marks and the places of the texts.
+    func week(at moment: Date, _ note: WeekPage.Note?) -> WeekDrawing {
+        let (pose, widths) = (screen.pose(at: moment), widths)
+        return weekPicture.drawing(pose, in: screen.room, note, width: widths.width(of:in:))
+    }
+
+    /// Returns the rows of an opened week that take a finger.
+    ///
+    /// A day does as soon as it can be read in its row. None does while the week closes, because
+    /// all rows go back to the same line, or while the strip still runs to another week, because
+    /// a tap would lead back to the one that passes.
+    func days(in week: WeekDrawing) -> [DayPlace] {
+        guard screen.place.open == .hours(.week) else { return [] }
+        let goal = Period(.week, containing: screen.place.day)
+        return week.rows.filter { row in
+            goal.days.contains(row.id) && row.weekday.opacity > 1.0.half
+        }
+    }
+
+    /// Returns the frames around what is open above the strip at a moment.
+    func frames(at moment: Date) -> [Mark] {
+        screen.room.frames(screen.pose(at: moment))
+    }
+}
