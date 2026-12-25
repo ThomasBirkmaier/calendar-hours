@@ -2,6 +2,7 @@ extension Room {
     /// Everything as it stands with the week open.
     var open: Heights {
         var heights = narrowed(from: daysTop + daysHeight + Design.Open.daysFoot)
+        heights.headline = headline
         heights.figure = figure
         heights.figureSize = Design.Open.figure * text
         heights.targetSize = Design.Open.target * text
@@ -34,12 +35,15 @@ extension Room {
 
     /// The height of the rows of month and year while the week or a list is open.
     private var periodRow: Double { Design.Open.row.value(at: growth) * text }
-    /// The foot of the figure while the week is open.
-    private var figure: Double {
-        (Design.Rest.headline + Design.Open.figureHead) * text + headlineAir
+    /// The foot of the headline and that of the figure while the week is open.
+    private var headline: Double {
+        canvas.headline * text + headlineAir
     }
+    private var figure: Double { headline + canvas.openFigure * text }
     /// The upper edge of the first day.
-    private var daysTop: Double { figure + Design.Open.daysHead * text }
+    private var daysTop: Double { figure + canvas.openDays * text }
+    /// The foot of the times of day above it.
+    var timesFoot: Double { daysTop - Design.DayScale.foot * text }
     /// The height of all days together.
     ///
     /// It is the same for every week. So nothing moves when a week with more days comes under the

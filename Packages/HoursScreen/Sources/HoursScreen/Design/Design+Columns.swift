@@ -7,6 +7,8 @@ extension Design {
         static let margin = 20.0
         /// The width of the days on site.
         static let share = 74.0...86
+        /// How much more it takes at most in a wider window.
+        static let wider = 64.0
         /// From the end of the hours to there.
         static let gap = 22.0...28
         /// The width of the hours while the days on site are open, together with the gap.
@@ -30,8 +32,10 @@ extension Design {
         /// What the target takes beside the hours, and how far a figure can reach into the gap.
         static let target = 74.0...92
         static let over = 2.0
-        /// How much larger the hours are when no days on site stand beside them.
+        /// How much larger the hours are when no days on site stand beside them, and how high they
+        /// reach at most where no headline stands above them.
         static let alone = 1.1
+        static let highest = 3.0
     }
 
     /// The parts of the row of a month or a year, below the foot of its text.

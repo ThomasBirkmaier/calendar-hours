@@ -23,17 +23,15 @@ struct Leaf: Hashable {
 }
 
 extension Leaf {
-    /// Creates the leaf that takes the whole width of a screen.
-    ///
-    /// - Parameters:
-    ///   - width: The width of the screen.
-    ///   - growth: How far it has grown from a narrow to a wide one, from 0 to 1.
-    init(across width: Double, grown growth: Double) {
+    /// Creates the leaf that takes the whole width of a screen or a window.
+    init(across width: Double, in canvas: any Design.Canvas.Type) {
         typealias Widths = Design.Columns
+        let growth = width.part(of: canvas.widths)
+        let wider = max(width - canvas.widths.upperBound, 0) * canvas.wider
         self.init(
             left: Widths.margin,
             right: width - Widths.margin,
-            share: Widths.share.value(at: growth),
+            share: Widths.share.value(at: growth) + min(wider, Widths.wider),
             gap: Widths.gap.value(at: growth),
             opened: Opened(
                 share: Widths.hoursOfDays.value(at: growth),

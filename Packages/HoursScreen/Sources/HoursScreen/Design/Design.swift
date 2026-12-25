@@ -4,8 +4,6 @@
 enum Design {
     /// The strip of weeks.
     enum Strip {
-        /// The widths of a small and of a large screen.
-        static let screens = 402.0...420
         /// The width of a week while the strip shows a few weeks.
         static let week = 52.0...56
         /// The width of a week while the strip shows a quarter.

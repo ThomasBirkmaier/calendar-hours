@@ -59,18 +59,24 @@ public struct Heights: Hashable, Sendable {
 
 extension Heights {
     /// Creates the heights with nothing open, with a part of the space left over above each.
-    init(above strip: Double, figure size: Double, text: Double, air: Double) {
+    init(
+        above strip: Double,
+        figure size: Double,
+        text: Double,
+        air: Double,
+        in canvas: any Design.Canvas.Type,
+    ) {
         typealias Rest = Design.Rest
-        headline = Rest.headline * text + air * Rest.air.headline
-        let head = headline + Rest.figureHead * text + air * Rest.air.figure
+        headline = canvas.headline * text + air * canvas.airOfHeadline
+        let head = headline + canvas.figureHead * text + air * canvas.airOfFigure
         figureSize = size
         targetSize = Rest.target * text
         shareSize = Rest.share * text
         figure = head + size * Rest.digit
-        line = figure + Rest.lineHead * text + air * Rest.air.line
-        let row = Rest.row * text + air * Rest.air.row
+        line = figure + Rest.lineHead * text + air * canvas.airOfLine
+        let row = canvas.row * text + air * canvas.airOfRow
         month = RowHeights(
-            from: line + Rest.monthHead * text + air * Rest.air.month,
+            from: line + Rest.monthHead * text + air * canvas.airOfMonth,
             height: row,
             foot: row.half + Rest.rowText * text,
             size: Rest.rowSize,

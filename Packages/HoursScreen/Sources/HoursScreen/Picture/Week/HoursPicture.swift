@@ -53,7 +53,7 @@ struct HoursPicture {
 
     private func label(_ time: WrittenHour) -> Mark {
         let style = Design.Text.time.grown(by: space.text)
-        let foot = space.open.figure + Design.DayScale.foot * space.text
+        let foot = days.lowerBound - Design.DayScale.foot * space.text
         // No time has a part of the room of the next one, and each a little more than it needs.
         let width = time.text.width + Design.DayScale.air
         let label = Label(

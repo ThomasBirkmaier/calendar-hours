@@ -1,0 +1,93 @@
+extension Design {
+    /// What the column stands in, with the numbers that differ for this reason.
+    protocol Canvas {
+        /// The heights and the widths of a small and of a large one.
+        static var heights: ClosedRange<Double> { get }
+        static var widths: ClosedRange<Double> { get }
+
+        /// The foot of the headline, or without one that of the words above the days on site.
+        static var headline: Double { get }
+        /// From there to the top of the figure.
+        static var figureHead: Double { get }
+        /// The rows of the month and of the year.
+        static var row: Double { get }
+        /// The row of the other calendars.
+        static var others: Double { get }
+        static var strip: ClosedRange<Double> { get }
+        /// What lies below the dates and months under the strip.
+        static var bottom: ClosedRange<Double> { get }
+
+        /// The parts of the space left over that go above each of these, and into each row.
+        static var airOfHeadline: Double { get }
+        static var airOfFigure: Double { get }
+        static var airOfLine: Double { get }
+        static var airOfMonth: Double { get }
+        static var airOfRow: Double { get }
+        /// The most space that goes there and not into the strip.
+        static var mostAir: Double { get }
+
+        /// The part of the space left over that stays above the headline while the week is open.
+        static var openAir: Double { get }
+        /// From the headline to the foot of the figure while the week is open.
+        static var openFigure: Double { get }
+        /// From there to the first day, with the times of day between them.
+        static var openDays: Double { get }
+
+        /// The part of the rest of the width that the days on site take beyond a large one.
+        static var wider: Double { get }
+    }
+
+    /// A whole screen, with name and dates of the week as a headline above the figures and with
+    /// buttons at its foot.
+    enum Screen: Canvas {
+        static let heights = 620.0...840
+        static let widths = 402.0...420
+        static let headline = 27.0
+        static let figureHead = 15.0
+        static let row = 62.0
+        static let others = 44.0
+        static let strip = 164.0...226
+        static let bottom = 62.0...70
+        static let airOfHeadline = 0.06
+        static let airOfFigure = 0.09
+        static let airOfLine = 0.1
+        static let airOfMonth = 0.15
+        static let airOfRow = 0.19
+        /// With more, the row of the month would lie so low at rest that it had to go up when the
+        /// week opens.
+        static let mostAir = 265.0
+        static let openAir = airOfHeadline
+        static let openFigure = 46.0
+        static let openDays = 42.0
+        static let wider = 0.0
+    }
+
+    /// A window with name and dates of the week in its title bar and without buttons at its foot.
+    enum Window: Canvas {
+        static let heights = 588.0...808
+        static let widths = 400.0...440
+        static let headline = 19.0
+        static let figureHead = -11.0
+        static let row = 60.0
+        static let others = 42.0
+        static let strip = 164.0...244
+        static let bottom = 9.0...14
+        static let airOfHeadline = 0.12
+        static let airOfFigure = 0.0
+        static let airOfLine = 0.1
+        static let airOfMonth = 0.15
+        static let airOfRow = 0.22
+        static let mostAir = Double.infinity
+        static let openAir = 0.0
+        static let openFigure = 27.0
+        static let openDays = 44.0
+        static let wider = 0.17
+    }
+}
+
+extension Design.Canvas {
+    /// The height of everything above the strip but the figure.
+    static var texts: Double {
+        headline + figureHead + Design.Rest.lineHead + Design.Rest.monthHead + row + row + others
+    }
+}

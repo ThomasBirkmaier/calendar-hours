@@ -4,6 +4,10 @@
 /// changes while the strip runs can move the strip.
 public struct Room: Hashable, Sendable {
     let size: Size
+    /// Whether name and dates of the week stand in a title bar above it.
+    let hasTitleBar: Bool
+    /// How its parts stand together.
+    public internal(set) var arrangement: Arrangement
     /// How much larger than by default the device shows text.
     let text: Double
     /// The pixels of the screen.
@@ -16,15 +20,17 @@ public struct Room: Hashable, Sendable {
     let base: Double
     /// Everything as it stands when nothing is open.
     let rest: Heights
-    /// The part of the space left over that goes above the headline.
+    /// The part of the space left over that stays above the headline while the week is open.
     let headlineAir: Double
     /// What is left over when everything has its least height; negative when that is too much.
     private let spare: Double
 
+    /// What the column stands in.
+    var canvas: any Design.Canvas.Type { Self.canvas(hasTitleBar) }
     /// The width of a week while the strip shows a few weeks.
     var week: Double { Design.Strip.week.value(at: breadth) }
     /// The leaf that takes the whole width.
-    var leaf: Leaf { Leaf(across: size.width, grown: breadth) }
+    var leaf: Leaf { Leaf(across: size.width, in: canvas) }
 
     /// Whether the picture fits with text of this size.
     ///
@@ -37,37 +43,53 @@ public struct Room: Hashable, Sendable {
     ///   - size: The size of the safe area of the screen or of the window.
     ///   - text: How much larger than by default the device shows text.
     ///   - density: How many pixels lie side by side in one point of the screen.
-    public init(size: Size, text: Double = 1, density: Double = 3) {
+    ///   - hasTitleBar: Whether name and dates of the week stand in a title bar above it. Then its
+    ///     parts have another arrangement where it is wide, and it needs no space for buttons.
+    public init(size: Size, text: Double = 1, density: Double = 3, hasTitleBar: Bool = false) {
+        typealias Rest = Design.Rest
         self.size = size
         self.text = text
+        self.hasTitleBar = hasTitleBar
+        let numbers = Self.canvas(hasTitleBar)
+        arrangement = hasTitleBar ? Arrangement(width: size.width, after: nil) : .column
         pixels = Pixels(density: density)
-        growth = size.height.part(of: Design.Rest.screens)
-        breadth = size.width.part(of: Design.Strip.screens)
-        let foot = Design.Rest.bottom.value(at: growth) + Design.Rest.foot
+        growth = size.height.part(of: numbers.heights)
+        breadth = size.width.part(of: numbers.widths)
+        let foot = numbers.bottom.value(at: growth) + Rest.foot
         // On a whole point, so that the columns stand sharp on every screen.
         base = (size.height - foot).rounded()
-        let strip = base - Design.Rest.strip.value(at: growth)
+        let strip = base - numbers.strip.value(at: growth)
         let figure = min(
-            Design.Rest.figure.value(at: growth) * text,
-            Self.widestFigure(in: size.width, grown: breadth, text: text),
+            Rest.figure.value(at: growth) * text,
+            Self.widestFigure(in: Leaf(across: size.width, in: numbers), grown: breadth, text),
         )
-        spare = strip - Design.Rest.texts * text - figure * Design.Rest.digit
-        // In a very tall window the strip takes the rest.
-        let most = Design.Rest.mostAir
+        spare = strip - numbers.texts * text - figure * Rest.digit
+        // On a very tall screen the strip takes the rest.
+        let most = numbers.mostAir
         let air = spare.clamped(to: 0...most)
-        headlineAir = air * Design.Rest.air.headline
-        rest = Heights(above: strip - max(spare - most, 0), figure: figure, text: text, air: air)
+        headlineAir = air * numbers.openAir
+        rest = Heights(
+            above: strip - max(spare - most, 0),
+            figure: figure,
+            text: text,
+            air: air,
+            in: numbers,
+        )
+    }
+
+    private static func canvas(_ hasTitleBar: Bool) -> any Design.Canvas.Type {
+        hasTitleBar ? Design.Window.self : Design.Screen.self
     }
 
     /// Returns the largest size of the text of the hours with which they and their target stay
     /// clear of the days on site.
     private static func widestFigure(
-        in width: Double,
+        in leaf: Leaf,
         grown breadth: Double,
-        text: Double,
+        _ text: Double,
     ) -> Double {
         typealias Figure = Design.Figure
-        let columns = Columns(in: Leaf(across: width, grown: breadth), open: 0, onSite: 1)
+        let columns = Columns(in: leaf, open: 0, onSite: 1)
         let target = Figure.target.value(at: breadth)
         let space = columns.hours + Figure.over - columns.left - target * text
         return max(space, 0) / Figure.hours

@@ -18,9 +18,13 @@ extension Room {
     /// The size of the hours for somebody who does not use days on site.
     ///
     /// They fill the wide head a little more and grow from their foot into the space above them, at
-    /// most up to the least distance from the headline.
+    /// most up to the least distance from the headline or from the title bar.
     var figureAlone: Double {
-        let space = rest.figure - rest.headline - Design.Rest.figureHead * text
+        let highest =
+            hasTitleBar
+            ? Design.Figure.highest
+            : rest.headline + canvas.figureHead * text
+        let space = rest.figure - highest
         return min(rest.figureSize * Design.Figure.alone, space / Design.Rest.digit)
     }
 }
