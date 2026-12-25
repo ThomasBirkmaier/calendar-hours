@@ -264,8 +264,9 @@ the same WITH and WITHOUT:
 - Several notices stand one below another in the order of `HomeFigures.notices`, in the middle of the height
   of the toolbar: 17 from line to line, 15 when there are three. The box of the question is 23 high alone and
   19 below another notice. When it stands alone, it takes its click in a height of 36, as the buttons beside it.
-- A cause and a notice can stand together. VoiceOver announces both when they come. It reads the cause behind
-  the figures of the week and a notice with the toolbar, in the place of "Today".
+- A cause and a notice can stand together. VoiceOver announces each once when it comes, and not again
+  until its reason has gone. It reads the cause behind the figures of the week and a notice with the toolbar,
+  in the place of "Today".
 - Without a work calendar the figures of work are "–" and the days have no blocks.
 
 ## What `HoursScreen` has to give
@@ -281,7 +282,6 @@ Views for a Mac need these from the package before they can be built. This secti
 | `Pose`, `Motion` | `page` and `sheet` from 0 to 1 |
 | `Place` | nil read like `.hours(.week)` where days stand; settings that are open beside `open`, so that `open`, `unit` and `Pose.settings` stay as they are; the way back without the list of all calendars where it does not show; the event that is read |
 | `Step`, `Screen` | frame a length without closing; next event; next calendars; the pointer; whether the momentum of two fingers counts now, as in `unit(at:)`; the way of the glass to a pressed pointer in a year |
-| `Wording` | the words in the menus |
 | `WeekSpace`, `WeekPicture` | the leaf; times 7…21; days without the line of the week; times of one event; the events of another calendar |
 | `EventNames` | a name for each block by itself: in it, on its right, on its left, cut, none; each gap once |
 | `DayOffPlace` | names beside blocks count as taken; before the first event |
