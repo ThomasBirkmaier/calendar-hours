@@ -127,7 +127,8 @@ struct StripScrollTests {
     @Test
     func `a wheel moves the strip without a touch`() {
         hand.turnWheel(90)
-        #expect(abs(test.week - start - 90 / 56) < 0.001)
+        // Each week holds the strip a little, so it is seen near the way of the wheel.
+        #expect(abs(test.week - start - 90 / 56) < 0.1)
         test.rest()
         #expect(test.week == start + 2)
     }

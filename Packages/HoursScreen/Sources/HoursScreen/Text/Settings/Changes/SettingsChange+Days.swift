@@ -16,8 +16,9 @@ extension SettingsChange {
 
     /// Returns a day, or the next Monday when it lies at a weekend.
     private static func workingDay(from day: Day) -> Day {
-        (0..<Weekday.allCases.count).lazy.map(day.advanced(by:))
-            .first(where: \.weekday.isWorkingDay) ?? day
+        let weekday = day.weekday
+        let days = weekday.isWorkingDay ? 0 : Weekday.allCases.count - weekday.rawValue
+        return day.advanced(by: days)
     }
 
     /// Finds the first working day that counts differently after the change.

@@ -16,7 +16,7 @@ struct Dial: Hashable {
 
     /// Returns where the strip is seen that has been brought to a place.
     func seen(from place: Double) -> Double {
-        place - depth * sin(angle(place)) / Self.turn
+        place - depth * Foundation.sin(angle(place)) / Self.turn
     }
 
     /// Returns the place to which the strip has been brought when it is seen somewhere.
@@ -25,7 +25,7 @@ struct Dial: Hashable {
     func place(seen: Double) -> Double {
         (0..<Self.rounds)
             .reduce(seen) { place, _ in
-                place - (self.seen(from: place) - seen) / (1 - depth * cos(angle(place)))
+                place - (self.seen(from: place) - seen) / (1 - depth * Foundation.cos(angle(place)))
             }
     }
 

@@ -11,14 +11,11 @@ extension WeekColumn {
     ///
     /// Its days are those of now, with the hours and the target on their way.
     func mixed(with now: Self, _ part: Double) -> Self {
-        let days = now.days.map { day in
-            days.first { $0.weekday == day.weekday }?.mixed(with: day, part) ?? day
-        }
-        return Self(
+        Self(
             // A target that comes or goes stays where it is.
             target: (target ?? now.target)
                 .map { $0.mixed(with: now.target ?? $0, part) },
-            days: days,
+            days: zip(days, now.days).map { $0.mixed(with: $1, part) },
             targetPart: seenTarget.mixed(with: now.seenTarget, part),
         )
     }

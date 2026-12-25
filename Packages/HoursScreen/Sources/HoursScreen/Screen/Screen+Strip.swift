@@ -8,7 +8,7 @@ struct StripTouch: Hashable {
     /// Whether it has moved the strip, so that it cannot leave as a tap any more.
     var hasScrolled = false
     /// Whether it is a finger that has come down on the glass and still lies on the screen.
-    var holdsGlass = false
+    var holdsGlass: Bool
 }
 
 extension Screen {
@@ -24,6 +24,7 @@ extension Screen {
     /// meaning: it can be set back to the middle at rest, and one that the system reports by
     /// mistake while nobody scrolls moves nothing.
     public mutating func scroll(_ scroll: Scroll, at moment: Date) {
+        let finger = scroll.finger
         switch scroll {
         case .touched(let start, _):
             // A touch that stops the strip, takes it over or comes beside another finger is no tap.
@@ -31,8 +32,7 @@ extension Screen {
             // Only one finger at a time moves the strip, the last one.
             if grip?.axis == .across { grip = nil }
             let glass = RunnerShape(on: scale(at: moment)).rest
-            let isOnGlass = scroll.finger.map(glass.contains) == true
-            touch = StripTouch(offset: start, holdsGlass: isOnGlass)
+            touch = StripTouch(offset: start, holdsGlass: finger.map(glass.contains) == true)
             noTaps = nil
             if !canBeTap { spoilTap() }
             handOver(at: moment)
