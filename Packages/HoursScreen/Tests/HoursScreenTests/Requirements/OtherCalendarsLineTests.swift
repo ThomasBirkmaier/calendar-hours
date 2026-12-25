@@ -100,7 +100,7 @@ struct OtherCalendarsLineTests {
     }
 
     @Test(arguments: [Place.Open.hours(.week), .attendance(.week), .attendance(.year)])
-    func `[SR-a12787a3bdfc/AK-hhwq] the days of a week or a rate take their place`(
+    func `[SR-a12787a3bdfc/AK-hhwq] [SR-a12787a3bdfc/AK-bzcg] days or a rate take their place`(
         open: Place.Open
     ) {
         #expect(scenario.others(after: .tap(open)) == nil)
