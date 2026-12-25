@@ -47,16 +47,17 @@ struct SpokenListTests {
         #expect(ways(after: .tap(.hours(.week))).isEmpty)
     }
 
-    @Test(arguments: [Period.Unit.week, .month, .year])
-    func `the list can be closed in a year without other calendars as well`(unit: Period.Unit)
-        throws
-    {
+    @Test(arguments: [(Period.Unit.week, "Week 11"), (.month, "March"), (.year, "2025")])
+    func `the list can be closed in a year without other calendars as well`(
+        unit: Period.Unit,
+        name: String,
+    ) throws {
         let empty = Step.visit(week: Weeks.number(of: Day(12, 3, 2_025)))
         let list = Step.tap(.others(unit))
         #expect(ways(after: list, empty) == [way("Close the list", unit)])
         let others = try #require(scenario.others(after: list, empty))
         #expect(others.all.isEmpty && others.lines.isEmpty)
-        #expect(others.closing?.text == others.name.title)
+        #expect(others.closing?.text == name)
         #expect(scenario.others(after: list, empty, list) == nil)
         #expect(ways(after: empty).isEmpty)
     }
