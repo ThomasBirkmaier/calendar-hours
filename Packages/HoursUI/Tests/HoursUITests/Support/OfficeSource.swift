@@ -1,0 +1,62 @@
+import CoreGraphics
+import Foundation
+import HoursCore
+import HoursDevice
+import Synchronization
+
+/// One work calendar “Office” that is empty until a test creates an event in it.
+///
+/// It is always asked on Wednesday, 13 January 2027.
+final class OfficeSource: CalendarSource {
+    private struct Store: CalendarStore {
+        let access = CalendarAccess.granted
+        let calendars = [OfficeSource.calendar]
+        var events: [CalendarEvent] = []
+
+        func events(in _: DateInterval, clock _: DayClock) -> [CalendarEvent] { events }
+    }
+
+    private static let calendar = DeviceCalendar(
+        id: CalendarID("office"),
+        description: CalendarDescription(title: "Office", account: "Cloud"),
+    )
+
+    let access = CalendarAccess.granted
+
+    private let store = Mutex(Store())
+    private let (signals, signal) = AsyncStream.makeStream(of: Void.self)
+
+    /// Gives the calendar the role work.
+    static func choose(in settings: inout SettingsDocument) {
+        settings = SettingsDocument()
+        settings.assign(.work, to: calendar.description, at: .now)
+    }
+
+    /// Creates an event of an hour.
+    ///
+    /// - Parameters:
+    ///   - start: When it begins.
+    ///   - isReported: Whether the app hears of it, which it does not while it is suspended.
+    func createEvent(at start: Date, isReported: Bool) {
+        let time = CalendarEvent.Time(from: start, to: start + 3_600)
+        let title = EventTitle("Review")
+        let event = CalendarEvent(calendar: Self.calendar.id, title: title, time: time)
+        store.withLock { $0.events.append(event) }
+        if isReported { signal.yield() }
+    }
+
+    func requestAccess() -> CalendarAccess { access }
+
+    func snapshot(of days: [ClosedRange<Day>], clock: DayClock) -> Snapshot {
+        let time = clock.start(of: .wednesday)
+        return store.withLock { Snapshot(of: days, clock: clock, at: time, in: $0) }
+    }
+
+    func colors() -> [CalendarID: CGColor] { [:] }
+
+    func changes() -> AsyncStream<Void> { signals }
+
+    deinit {
+        signal.finish()
+    }
+}

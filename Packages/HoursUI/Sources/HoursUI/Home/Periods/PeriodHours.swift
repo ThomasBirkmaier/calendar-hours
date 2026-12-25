@@ -14,9 +14,13 @@ struct PeriodHours: View {
 
     var body: some View {
         if row.hours.actual.text != nil {
-            HoursText(hours: row.hours, size: size * measures.text)
-                .minimumScaleFactor(least)
-                .stands(place)
+            HoursText(
+                hours: row.hours,
+                size: size * measures.text,
+                tone: row.hours.actual.content == nil ? .soft : .ink,
+            )
+            .minimumScaleFactor(least)
+            .stands(place)
         }
         Fading(value: row.line) { line in
             HoursBar(line: line, today: row.upToToday?.place, grid: measures.grid)

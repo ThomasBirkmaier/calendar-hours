@@ -50,7 +50,10 @@ public final class HoursModel {
     /// The period on display, whose `daysToRead` the readings cover.
     public var period: Period
 
-    private var changes = 0
+    /// How often something may have changed outside of the app, such as a calendar or the day.
+    ///
+    /// A step to another period and a setting of the user do not count.
+    public private(set) var changes = 0
 
     private let snapshots = Newest<Snapshot>()
     private let readings = Newest<Reading>()

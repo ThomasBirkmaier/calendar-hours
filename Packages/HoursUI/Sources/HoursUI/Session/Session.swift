@@ -41,6 +41,9 @@ public final class Session {
 
     /// Returns the time of the device.
     let now: @Sendable () -> Date
+    /// Asks the system to show the widgets anew, or nil when they show other calendars.
+    @ObservationIgnored
+    var renewWidgets: (() -> Void)?
 
     private let turns = Turns()
     /// When the screen changed last.
@@ -149,10 +152,13 @@ public final class Session {
     /// looked at anew when the app comes to the front. When it leaves, no finger holds anything any
     /// more, because the system tells its end only once it is lifted, if at all.
     func comes(toFront isInFront: Bool) {
+        let wasInFront = self.isInFront
         self.isInFront = isInFront
         guard isInFront else {
             pinch(.lost)
             drag(.lost)
+            // The system tells several times that the app is not in front.
+            if wasInFront { renewWidgets?() }
             return
         }
         model.refresh()
@@ -167,6 +173,7 @@ public final class Session {
         await withDiscardingTaskGroup { group in
             group.addTask { await self.model.follow() }
             group.addTask { await self.followSettings() }
+            group.addTask { await self.followWidgets(on: .continuous) }
             group.addTask { await self.followStore() }
             for await news in Observations({ News(of: self.model) }) {
                 take(news)
