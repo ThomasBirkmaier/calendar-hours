@@ -3,9 +3,6 @@ extension Design {
     enum Nearness {
         static let inMonth = 0.7
         static let inYear = 0.32
-        /// So many weeks from the cursor, the date of the present week is clear of the glass, and
-        /// from there on it says that this week is now.
-        static let clear = 0.8
     }
 
     /// The hairline around the weeks of the month or the year that is read.

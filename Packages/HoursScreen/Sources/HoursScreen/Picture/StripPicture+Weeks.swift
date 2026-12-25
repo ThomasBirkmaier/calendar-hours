@@ -67,11 +67,22 @@ extension StripPicture {
         return Mark(form: .line(line), tone: .line, opacity: 1)
     }
 
-    /// Returns what is written in some weeks and below them, in the glass or beside it.
-    func labels(of weeks: ClosedRange<Int>, on scale: StripScale, isOnGlass: Bool) -> [Mark] {
-        let pictures = pictures(of: weeks, on: scale, isOnGlass: isOnGlass)
-        return GridLabels(scale: scale, texts: texts, today: today).dates(in: pictures)
-            + WeekLabels(scale: scale, texts: texts, present: present, isOnGlass: isOnGlass)
-            .marks(of: weeks)
+    /// Returns the dates and hours in the weeks and below them that the glass meets, or all others.
+    ///
+    /// Each text belongs to one of both as a whole, so the edge of the glass cuts none.
+    func labels(on scale: StripScale, isOnGlass: Bool) -> [Mark] {
+        let shape = RunnerShape(on: scale)
+        // The room of a text can reach into the weeks beside its own.
+        let near = scale.weeks(in: shape.box.grown(by: scale.width, atEnds: 0))
+        let weeks = isOnGlass ? near : scale.visible
+        let grid = GridLabels(scale: scale, shape: shape, texts: texts, today: today)
+        let below = WeekLabels(scale: scale, texts: texts, present: present)
+        return
+            (grid.dates(in: pictures(of: weeks, on: scale, isOnGlass: false))
+            + below.marks(of: weeks))
+            .filter { mark in
+                guard case .label(let label) = mark.form else { return false }
+                return (shape.share(of: label.room) > 0) == isOnGlass
+            }
     }
 }

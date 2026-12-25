@@ -17,8 +17,7 @@ extension Scenario {
     /// Returns what stands below the weeks of a month while it frames them.
     func textsOfWeeks(_ open: Place.Open, at day: Day) -> [String?] {
         let scale = scale(open, at: day)
-        let labels = picture.labels(of: scale.visible, on: scale, isOnGlass: false)
-            .compactMap(\.label)
+        let labels = picture.labels(on: scale).compactMap(\.label)
         return Weeks.touching(Period(.month, containing: day))
             .map { week in
                 labels.first { scale.week(at: $0.room.middle) == week }?.texts.first
@@ -46,5 +45,11 @@ extension StripPicture {
     init(_ columns: [Int: WeekColumn], today: Day) {
         let facts = Facts.none(on: today)
         self.init(columns, CalendarWeeks([], facts), facts, .british)
+    }
+
+    /// Returns the dates and hours in all weeks that are seen and below them, from left to right.
+    func labels(on scale: StripScale) -> [Mark] {
+        [false, true].flatMap { labels(on: scale, isOnGlass: $0) }
+            .sorted { ($0.label?.room.left ?? 0) < ($1.label?.room.left ?? 0) }
     }
 }

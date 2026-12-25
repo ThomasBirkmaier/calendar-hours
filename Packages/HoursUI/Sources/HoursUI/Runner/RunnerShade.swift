@@ -16,10 +16,10 @@ struct RunnerShade: View {
 
     /// Where the glass is seen.
     let box: Box
-    /// Where it lies while no finger holds the strip.
-    let rest: Box
     /// How round its corners are.
     let radius: Double
+    /// How far it has grown under a finger, from 0 to 1.
+    let growth: Double
     /// What measures the drawing, or nil.
     let meter: StripMeter?
     @Environment(\.colorScheme)
@@ -32,15 +32,11 @@ struct RunnerShade: View {
     private var dark: Color {
         .black.opacity(scheme == .dark ? Self.shadow.dark : Self.shadow.light)
     }
-    /// How far the glass has grown under a finger, from 0 to 1.
-    private var lifted: Double {
-        min(max((rest.top - box.top) / RunnerDesign.Lifted.growth, 0), 1)
-    }
 
     var body: some View {
         MeasuredCanvas(meter: meter) { context in
             drawShadows(in: context)
-            if lifted > 0 { drawShade(in: context) }
+            if growth > 0 { drawShade(in: context) }
             // One pixel, just outside of the form.
             let hair = 1 / density
             let line = form(grownBy: hair * Self.half)
@@ -61,12 +57,12 @@ struct RunnerShade: View {
         close.addFilter(.blur(radius: Design.Close.blur))
         close.translateBy(x: 0, y: Design.Close.lower)
         close.fill(form, with: .color(edge(Self.depth)))
-        guard lifted > 0 else { return }
+        guard growth > 0 else { return }
         around.addFilter(.blur(radius: Design.Lifted.blur))
         around.translateBy(x: 0, y: Design.Lifted.lower)
         around.fill(
             form(grownBy: -Design.Lifted.smaller),
-            with: .color(dark.opacity(lifted)),
+            with: .color(dark.opacity(growth)),
         )
     }
 
@@ -83,7 +79,7 @@ struct RunnerShade: View {
         around.addPath(form)
         within.fill(
             around,
-            with: .color(edge(Self.depth).opacity(lifted)),
+            with: .color(edge(Self.depth).opacity(growth)),
             style: FillStyle(eoFill: true),
         )
     }

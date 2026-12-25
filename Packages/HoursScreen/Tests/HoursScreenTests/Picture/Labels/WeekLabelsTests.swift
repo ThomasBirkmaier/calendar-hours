@@ -14,16 +14,11 @@ struct WeekLabelsTests {
         scenario.add("Project", on: Day(1, 11, 2_026), at(9)..<at(11))
     }
 
-    /// Returns the labels of the weeks that are seen, beside the glass or in it.
-    private func labels(_ pose: Pose, width: Double = 440, isOnGlass: Bool = false) -> [Mark] {
+    /// Returns the labels of the weeks that are seen.
+    private func labels(_ pose: Pose, width: Double = 440) -> [Mark] {
         let scale = StripScale(pose, width: width)
-        return WeekLabels(
-            scale: scale,
-            texts: StripTexts(scenario.facts, .british),
-            present: present,
-            isOnGlass: isOnGlass,
-        )
-        .marks(of: scale.visible)
+        let texts = StripTexts(scenario.facts, .british)
+        return WeekLabels(scale: scale, texts: texts, present: present).marks(of: scale.visible)
     }
 
     private func texts(_ marks: [Mark]) -> [[String]] { marks.compactMap(\.label?.texts) }
@@ -46,27 +41,38 @@ struct WeekLabelsTests {
     }
 
     @Test
-    func `the week that is read and the present one stand out, everything in the glass does`() {
-        let away = Pose.resting().with(.week, Double(present) - 2)
-        let marks = labels(away)
+    func `the week that is read and the present one stand out`() {
+        let marks = labels(.resting().with(.week, Double(present) - 2))
         #expect(marks.map(\.tone) == [.soft, .soft, .soft, .ink, .soft, .now, .soft])
+        #expect(marks.allSatisfy { $0.blend == nil })
         let isRead = marks.map { $0.label?.style == Design.Label.read }
         #expect(isRead == [false, false, false, true, false, true, false])
-        let glass = labels(away, isOnGlass: true)
-        #expect(glass.allSatisfy { $0.tone == .ink && $0.label?.style == Design.Label.read })
-        #expect(glass.compactMap(\.label?.room) == marks.compactMap(\.label?.room))
     }
 
     @Test
-    func `the date of the present week is red as soon as it is clear of the glass`() {
-        func tone(_ away: Double, _ zoom: Double = 0) -> Tone? {
+    func `the date of the present week is red as soon as the cursor has left the week`() {
+        func date(_ away: Double, _ zoom: Double = 0) -> Mark? {
             labels(.resting().with(.week, Double(present) + away).with(.zoom, zoom))
-                .first { $0.label?.texts == ["12"] }?
-                .tone
+                .first { $0.label?.texts == ["12"] }
         }
-        #expect([0, 0.79, -0.79].map { tone($0) } == [.ink, .ink, .ink])
-        #expect([0.81, -0.81, 2].map { tone($0) } == [.now, .now, .now])
-        #expect(tone(2, 0.49) == .now && tone(2, 0.51) == nil)
+        #expect([0, 0.49, -0.49].allSatisfy { date($0)?.tone != .now })
+        for away in [0.51, -0.51, 0.8, 2] {
+            #expect(date(away)?.tone == .now && date(away)?.blend == nil)
+            #expect(date(away)?.label?.style == Design.Label.read)
+        }
+        #expect(date(2, 0.49)?.tone == .now && date(2, 0.51) == nil)
+    }
+
+    @Test
+    func `a date gets darker evenly as its week comes to the cursor`() {
+        let dates = (0...100)
+            .map { step -> Double in
+                let pose = Pose.resting().with(.week, Double(present) - 2 + Double(step) / 100)
+                let mark = labels(pose).first { $0.label?.texts == ["5"] }
+                return mark?.tone == .ink ? 1 : mark?.blend?.part ?? 0
+            }
+        #expect(dates.first == 0 && dates[30] == 0 && dates[70] == 1 && dates.last == 1)
+        #expect(zip(dates, dates.dropFirst()).allSatisfy { $0 <= $1 && $1 - $0 < 0.05 })
     }
 
     @Test
@@ -83,6 +89,22 @@ struct WeekLabelsTests {
         #expect(turn.map(\.isDate) == [true, true, false, false, false])
     }
 
+    @Test(arguments: [320.0, 375, 402, 440, 1_024])
+    func `no date and no hours change their form on any way`(width: Double) {
+        let month = Pose.resting(.hours(.month))
+        var rooms: [Bool: Set<Double>] = [:]
+        for step in 0...500 {
+            let pose = month.with(.zoom, Double(step) / 100)
+            for label in labels(pose, width: width).compactMap(\.label) {
+                rooms[pose.unit == .week, default: []].insert((label.room.width * 1_000).rounded())
+            }
+        }
+        let scales = [Pose.resting(), month].map { StripScale($0, width: width) }
+        // The form that fits is chosen by the room, which is that of the strip at rest.
+        #expect(rooms[true] == [(scales[0].width * 1_000).rounded()])
+        #expect(rooms[false] == [(scales[1].width * 1_000).rounded()])
+    }
+
     @Test
     func `hours stand below the weeks of the month that is read and nowhere else`() {
         let marks = labels(.resting(.hours(.month)))
@@ -93,27 +115,56 @@ struct WeekLabelsTests {
     }
 
     @Test
-    func `the hours move with the frame, and only their own month counts for a week it leaves`() {
-        let october = Months.number(of: scenario.today.month)
-        let next = Pose.resting(.hours(.month), on: Day(5, 11, 2_026))
-        let marks = labels(next.with(.month, Double(october) + 0.25))
-        // The week of 26 October has the hours of its Sunday now.
-        let hours = texts(marks).map(\.first)
-        #expect(hours == ["37.5", "37.5", "37.5", "2", "37.5", "37.5"])
-        #expect(marks.map(\.opacity) == [1, 1, 1, 1, 1, 0.25])
+    func `the hours move with the frame, and a week in two months never has those of both`() {
+        let month = Pose.resting(.hours(.month))
+        // The week of 26 October has four days in October and the Sunday in November.
+        func shared(_ way: Double) -> Mark? {
+            let last = Weeks.number(of: Day(26, 10, 2_026))
+            let pose = month.with(.month, month.month + way).with(.week, Double(last))
+            return labels(pose).first { $0.label?.room.middle == 220 }
+        }
+        #expect(shared(0)?.label?.texts.first == "37.5" && shared(0)?.opacity == 1)
+        #expect(shared(0.25)?.label?.texts.first == "37.5" && shared(0.25)?.opacity == 0.5)
+        #expect(shared(0.75)?.label?.texts.first == "2" && shared(0.75)?.opacity == 0.5)
+        #expect(shared(1)?.label?.texts.first == "2" && shared(1)?.opacity == 1)
+        #expect([0.49, 0.5, 0.51].allSatisfy { shared($0)?.opacity ?? 0 < 0.03 })
+        // A week in a single month keeps its hours and comes with the frame.
+        let way = labels(month.with(.month, month.month + 0.25).with(.week, month.week + 3))
+        #expect(texts(way).map(\.first) == Array(repeating: "37.5", count: 6))
+        #expect(way.map(\.opacity) == [1, 1, 1, 0.5, 1, 0.25])
     }
 
     @Test
     func `the hours go on the way to a year and to the days on site, the dates stay`() {
         let month = Pose.resting(.hours(.month))
-        for part in [0.1, 0.3] {
-            let year = labels(month.with(.zoom, 1 + 4 * part)).map(\.opacity).max() ?? 0
-            let days = labels(month.with(.share, part)).map(\.opacity).max() ?? 0
-            #expect(0 < year && year < 1 && 0 < days && days < 1)
+        for part in [0.25, 0.5, 0.75] {
+            let zoom = StripScale(month).zoom(forWidth: 33 - 3 * part)
+            for pose in [month.with(.zoom, zoom), month.with(.share, 0.4 * part)] {
+                let seen = labels(pose).map(\.opacity)
+                #expect(seen.count == 5 && seen.allSatisfy { abs($0 - 1 + part) < 1e-6 })
+            }
         }
         #expect(labels(.resting(.hours(.year))).isEmpty)
         #expect(labels(.resting(.attendance(.month))).isEmpty)
         #expect(texts(labels(.resting(.attendance(.week)))) == texts(labels(.resting())))
+    }
+
+    @Test
+    func `the hours are gone before those of two weeks could meet`() {
+        for width in [320.0, 402, 440, 1_024] {
+            for step in 0...400 {
+                let pose = Pose.resting(.hours(.month)).with(.zoom, 1 + Double(step) / 100)
+                let isNarrow = StripScale(pose, width: width).width <= 30
+                #expect(labels(pose, width: width).isEmpty == isNarrow)
+            }
+        }
+    }
+
+    @Test
+    func `no hours stand below the weeks while the strip passes a month`() {
+        let month = Pose.resting(.hours(.month))
+        #expect(labels(month.with(.passing, 1)).isEmpty)
+        #expect(labels(month.with(.passing, 0.75)).allSatisfy { $0.opacity == 0.25 })
     }
 
     @Test

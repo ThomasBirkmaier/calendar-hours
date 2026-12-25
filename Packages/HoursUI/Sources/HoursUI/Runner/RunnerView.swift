@@ -20,8 +20,8 @@ struct RunnerView: View {
             if isGlass {
                 RunnerShade(
                     box: runner.box,
-                    rest: runner.rest,
                     radius: runner.radius,
+                    growth: runner.growth,
                     meter: meter,
                 )
                 RunnerGlass(box: runner.rest, radius: runner.radius)

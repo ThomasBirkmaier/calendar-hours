@@ -26,9 +26,9 @@ struct RunnerPainterTests {
             box: Self.box,
             rest: Self.box,
             radius: 20,
+            growth: 0,
             marks: marks,
             labels: labels,
-            labelBox: Self.box.grown(by: -10, atEnds: 0),
             months: months,
             cursor: cursor,
         )
@@ -50,10 +50,11 @@ struct RunnerPainterTests {
     }
 
     @Test
-    func `the dates end earlier than the weeks`() {
-        let drawing = drawing([], labels: [Mark(Self.line, .ink)])
-        #expect(drawing.isPainted(31, 50) && drawing.isPainted(68, 50))
-        #expect(!drawing.isPainted(28, 50) && !drawing.isPainted(71, 50))
+    func `a date that the glass meets lies in front of it and goes on beyond its edge`() {
+        let date = Mark(Self.line, .ink)
+        let drawing = drawing([Mark(Self.line, .soft)], labels: [date])
+        #expect(drawing.isPainted(5, 50) && drawing.isPainted(95, 50))
+        #expect(drawing.brightness(50, 50) == Drawing([date]).brightness(50, 50))
     }
 
     @Test

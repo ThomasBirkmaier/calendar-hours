@@ -6,7 +6,6 @@ extension Font {
     init(_ style: HoursScreen.TextStyle) {
         let weight: Weight =
             switch style.weight {
-            case .regular: .regular
             case .medium: .medium
             case .semibold: .semibold
             case .bold: .bold

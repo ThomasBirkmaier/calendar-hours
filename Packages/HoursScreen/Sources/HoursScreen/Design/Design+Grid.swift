@@ -7,21 +7,30 @@ extension Design {
         static let datesFit = 24.0...31
         /// The room of a date in the middle of its day.
         static let date = 20.0
-        /// How near a day on site is, on the way from grey to its full tone, while its date turns
+        /// How near a day on site is, on the way from grey to its full tone, when its date turns
         /// from dark to light.
-        static let dateTurns = 0.2...0.4
+        static let dateTurns = 0.3
 
-        /// How far left of the middle the dot of a day off stands when it has work, how far right
-        /// of it the room of its date begins, and how wide that is.
+        /// How far left of the middle the dot of a day off stands when it has work.
         static let dotAside = 10.0
-        static let dateBesideDot = 6.0
+        /// From the middle of this dot to the room of the date beside it: in a month, where both
+        /// just fit into the week, and in a few weeks, with the widths through which a week grows
+        /// meanwhile.
+        static let dateBesideDot = 7.0...16
+        static let dateGoesAside = 38.0...52
         static let roomBesideDot = 18.0
+        /// The widths of a week between which this date comes, once the dot has made room for it.
+        static let dateFitsBesideDot = 30.0...33
 
         /// The part of the way into the grid on which the letters of the weekdays come.
         static let lettersCome = 0.5...1
-        /// How far the letters stand from the left edge of the screen to their middle, and the same
-        /// in a year on small and on large screens.
+        /// The room of a letter.
+        static let letter = 14.0
+        /// From the left edge of the screen to the middle of the letters.
         static let letters = 11.0
-        static let lettersInYear = 9.0...12
+        /// From the middle of the letters to the first week of a year, and how close to the edge of
+        /// the screen they come there.
+        static let lettersBesideYear = 16.0
+        static let leastLetters = 9.0
     }
 }

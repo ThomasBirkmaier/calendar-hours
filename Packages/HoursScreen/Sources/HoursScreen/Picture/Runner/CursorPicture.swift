@@ -15,16 +15,20 @@ struct CursorPicture {
         scale.pixels.middle(near: scale.cursor, width: Design.Line.plain)
     }
 
+    /// The week from which the cursor goes to the next one, or the one that it stands on.
+    private var last: Int { Int(scale.pose.week.rounded(.down)) }
+    /// How far what the cursor points to has come to that of the next week, from 0 to 1.
+    private var step: Double {
+        (scale.pose.week - Double(last)).part(of: Design.Cursor.steps).eased
+    }
     /// Where the ring stands and how much the week has a target, from 0 to 1.
     ///
     /// Between two weeks the ring goes from the target of one to that of the other.
     private var goal: (level: Double, part: Double) {
-        let week = scale.pose.week.rounded(.down)
-        let part = (scale.pose.week - week).part(of: Design.Cursor.steps).eased
-        let (last, next) = (target.level(of: Int(week)), target.level(of: Int(week) + 1))
-        let start = last ?? next ?? scale.base
-        let has = (last == nil ? 0 : 1.0).mixed(with: next == nil ? 0 : 1, part)
-        let level = start.mixed(with: next ?? start, part)
+        let (first, second) = (target.level(of: last), target.level(of: last + 1))
+        let start = first ?? second ?? scale.base
+        let has = (first == nil ? 0 : 1.0).mixed(with: second == nil ? 0 : 1, step)
+        let level = start.mixed(with: second ?? start, step)
         return (scale.pixels.middle(near: level, width: Design.Line.target), has)
     }
     /// How much of the ring is seen, from 0 to 1.
@@ -43,10 +47,7 @@ struct CursorPicture {
     /// It goes from one height to the next while it stands between two blocks. As the calendar
     /// comes it goes straight there, while the block still grows.
     private var endOverCalendar: Double {
-        let week = scale.pose.week.rounded(.down)
-        let part = (scale.pose.week - week).part(of: Design.Cursor.steps).eased
-        let height = calendar.height(of: Int(week))
-            .mixed(with: calendar.height(of: Int(week) + 1), part)
+        let height = calendar.height(of: last).mixed(with: calendar.height(of: last + 1), step)
         return scale.base - height - Design.Calendar.clear
     }
 

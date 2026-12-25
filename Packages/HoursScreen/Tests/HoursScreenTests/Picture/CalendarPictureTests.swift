@@ -10,10 +10,12 @@ struct CalendarPictureTests {
     private var scenario = Scenario()
     private var present: Int { Weeks.number(of: scenario.today) }
 
-    /// Creates work, 4.5 hours of training in the present week and 9 in the one before.
-    init() {
+    /// Creates work with a weekly target, 4.5 hours of training in the present week and 9 in the
+    /// one before.
+    init() throws {
         scenario.calendars.append("Training")
         scenario.addOrdinaryDays(Day(28, 9, 2_026)...Day(30, 10, 2_026))
+        try scenario.setTarget(36)
         scenario.add("Run", on: Day(13, 10, 2_026), at(18)..<at(19, 30), in: "Training")
         scenario.add("Ride", on: Day(17, 10, 2_026), at(9)..<at(12), in: "Training")
         scenario.add("Ride", on: Day(10, 10, 2_026), at(9)..<at(18), in: "Training")
@@ -57,7 +59,11 @@ struct CalendarPictureTests {
         #expect(marks(0).contains { work.contains($0.tone) })
         let half = marks(0.5).filter { work.contains($0.tone) }
         #expect(!half.isEmpty && half.allSatisfy { $0.opacity <= 0.5 })
-        #expect(picture.runner(on: scale()).cursor.allSatisfy { $0.dot == nil })
+        #expect(!marks(0.5).contains { $0.outline != nil && $0.dot != nil && $0.opacity > 0.5 })
+        for (part, rings) in [(0.0, 1), (1, 0)] {
+            let cursor = picture.runner(on: StripScale(scale().pose.with(.calendar, part))).cursor
+            #expect(cursor.count { $0.dot != nil } == rings)
+        }
     }
 
     @Test
@@ -99,15 +105,10 @@ struct CalendarPictureTests {
     func `the hours stand in place of the dates, and only the read week without any has its date`()
     {
         func texts(_ scale: StripScale) -> [String?] {
-            scenario.picture.labels(of: scale.visible, on: scale, isOnGlass: false)
-                .map(\.label?.texts.first)
+            scenario.picture.labels(on: scale).map(\.label?.texts.first)
         }
         #expect(texts(scale()) == ["9", "4.5"])
-        let marks = scenario.picture.labels(
-            of: present - 1...present,
-            on: scale(),
-            isOnGlass: false,
-        )
+        let marks = scenario.picture.labels(on: scale())
         #expect(marks.map(\.tone) == [.soft, .ink])
         #expect(marks.map(\.label?.style) == [Design.Label.plain, Design.Label.read])
         #expect(texts(scale(at: Day(22, 10, 2_026))) == ["9", "4.5", "19"])
@@ -116,9 +117,7 @@ struct CalendarPictureTests {
         let dates = [0, 0.25, 0.5, 0.75]
             .map { part in
                 let scale = StripScale(way.with(.week, way.week + part))
-                return scenario.picture.labels(of: scale.visible, on: scale, isOnGlass: false)
-                    .last?
-                    .opacity
+                return scenario.picture.labels(on: scale).last?.opacity
             }
         #expect(dates == [1, 0.5, 0, 0.5])
     }
@@ -140,9 +139,9 @@ struct CalendarPictureTests {
             let pose = scale(unit).pose
             func seen(_ part: Double) -> [String: Double] {
                 let scale = StripScale(pose.with(.calendar, part))
-                let below = picture.labels(of: present...present, on: scale, isOnGlass: false)
                 let figures = picture.runner(on: scale).months.compactMap(\.figure)
-                let labels = (below + figures).map { ($0.label?.texts.first ?? "", $0.opacity) }
+                let labels = (picture.labels(on: scale) + figures)
+                    .map { ($0.label?.texts.first ?? "", $0.opacity) }
                 return Dictionary(labels) { max($0, $1) }
             }
             #expect(seen(0).keys != seen(1).keys && seen(0.5).values.allSatisfy { $0 == 0 })

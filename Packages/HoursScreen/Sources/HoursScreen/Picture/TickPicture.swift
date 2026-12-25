@@ -24,7 +24,7 @@ struct TickPicture {
     /// It has the colour of now, so it is there or not and never pale. It takes over at once from
     /// the cursor that leaves the week, and from the red date of the week.
     func now(_ present: Int) -> Mark {
-        let isAway = scale.pose.nearestWeek != present
+        let isAway = scale.pose.nearestWeek != present && scale.visible.contains(present)
         let isMarked = isAway && !scale.pose.hasDates && scale.pose.unit != .year
         return line(
             at: scale.middle(of: present),

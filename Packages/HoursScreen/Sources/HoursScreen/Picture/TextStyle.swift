@@ -4,7 +4,6 @@
 public struct TextStyle: Hashable, Sendable {
     /// How bold it is, by the names that the system has for it.
     public enum Weight: Hashable, Sendable {
-        case regular
         case medium
         case semibold
         case bold

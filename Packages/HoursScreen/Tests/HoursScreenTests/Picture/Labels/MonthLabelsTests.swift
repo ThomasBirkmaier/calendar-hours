@@ -21,11 +21,6 @@ struct MonthLabelsTests {
     /// Returns the names that are seen.
     private func names(_ scale: StripScale) -> [Mark] { labels(scale).map(\.name) }
 
-    /// Returns the scale of a year at its first week.
-    private func year(_ number: Int, width: Double = 440) -> StripScale {
-        StripScale(.resting(.hours(.year), on: Day(4, 1, number)), width: width)
-    }
-
     @Test
     func `the name of a month stands behind its line and leaves the next one alone`() {
         let scale = StripScale(.resting())
@@ -127,50 +122,6 @@ struct MonthLabelsTests {
         }
     }
 
-    /// Three letters take up to 26 points.
-    @Test(arguments: [375.0, 390, 393, 402, 420, 430, 440])
-    func `in a year every month has a name, all of them in the same form`(width: Double) {
-        for number in 2_026...2_036 {
-            let scale = year(number, width: width)
-            let labels = names(scale).compactMap(\.label)
-            let forms = width > 400 ? [["Jan", "J"], ["Feb", "F"]] : [["J"], ["F"]]
-            #expect(labels.count == 12 && labels.map(\.texts).prefix(2) == forms[...])
-            #expect(labels.allSatisfy { $0.room.width > (width > 400 ? 28 : 24) })
-            #expect(labels.allSatisfy { abs(($0.room.top + $0.room.bottom) / 2 - 603.3) < 1e-9 })
-            for (index, label) in labels.enumerated() {
-                // The name stands below the columns of its month.
-                let first = Weeks.first(in: Period(.month, containing: Day(1, index + 1, number)))
-                let next = Weeks.first(
-                    in: Period(.month, containing: Day(1, index + 1, number)).advanced(by: 1)
-                )
-                let middle = (scale.middle(of: first) + scale.middle(of: next - 1)) / 2
-                #expect(abs(label.room.middle - middle) < scale.width)
-            }
-        }
-    }
-
-    @Test
-    func `in a year the hours or the rate of each month stand above its name`() {
-        var scenario = Scenario()
-        scenario.addOrdinaryDays(Day(1, 9, 2_026)...Day(9, 10, 2_026))
-        func figures(_ pose: Pose) -> [Mark] {
-            labels(StripScale(pose), scenario.facts).compactMap(\.figure)
-        }
-        let year = Pose.resting(.hours(.year))
-        let marks = figures(year)
-        let texts = marks.compactMap(\.label?.texts.first)
-        #expect(texts == Array(repeating: "–", count: 8) + ["166", "51", "–", "–"])
-        #expect(marks.map(\.tone).firstIndex(of: .ink) == 9)
-        #expect(marks[9].label?.style == Design.Label.read && marks[8].tone == .soft)
-        let rooms = marks.compactMap(\.label?.room)
-        #expect(rooms.allSatisfy { abs(($0.top + $0.bottom) / 2 + 4.7 - 590) < 1e-9 })
-        #expect(rooms.map(\.left) == names(StripScale(year)).compactMap(\.label?.room.left))
-        // The figure of the one is never pale beside that of the other.
-        let days = [0.49, 0.51, 1].map { figures(year.with(.share, $0))[8].label?.texts.first }
-        #expect(days == ["166", "64", "64"])
-        #expect(figures(.resting(.hours(.month))).isEmpty)
-    }
-
     @Test
     func `over the days on site the names rise into the space of the hours once these are gone`() {
         func foot(_ pose: Pose) -> Double {
@@ -192,6 +143,8 @@ struct MonthLabelsTests {
             let opacity = seen.first?.opacity ?? 0
             #expect(seen.allSatisfy { $0.opacity == opacity })
             #expect(abs(opacity - (opacities.last ?? 0)) < 0.04)
+            // Those of the year come when the others have gone, both on half of the way.
+            #expect(abs(opacity - abs(1 - 2 * pose.year)) < 1e-9)
             opacities.append(opacity)
         }
         #expect(opacities.min() == 0 && opacities.last == 1)

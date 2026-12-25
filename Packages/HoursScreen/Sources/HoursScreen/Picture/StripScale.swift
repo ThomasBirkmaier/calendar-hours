@@ -101,6 +101,9 @@ public struct StripScale: Hashable, Sendable {
         1 - year * (1 - pose.weeksOfYear.share(of: Double(number)))
     }
 
+    /// Returns the width that a week has at a zoom.
+    func width(at zoom: Double) -> Double { Foundation.exp(widths.value(at: zoom)) }
+
     /// Returns the zoom at which a week has a width, or the nearest one that two fingers can reach.
     func zoom(forWidth width: Double) -> Double {
         widths.place(of: Foundation.log(width.clamped(to: reach)))

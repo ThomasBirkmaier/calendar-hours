@@ -54,13 +54,13 @@ public struct StripPicture: Sendable {
     /// The last mark is the sheet below the glass, which covers the strip.
     public func marks(on scale: StripScale) -> [Mark] {
         let picture = FramePicture(scale: scale)
-        let grid = GridLabels(scale: scale, texts: texts, today: today)
+        let shape = RunnerShape(on: scale)
         let marks =
             [hairline(at: scale.frame.top, on: scale)]
             + weeks(scale.visible, on: scale, isOnGlass: false)
             + [TickPicture(scale: scale).now(present)]
-            + labels(of: scale.visible, on: scale, isOnGlass: false)
-            + picture.fades + grid.letters + [picture.frame, RunnerShape(on: scale).sheet]
+            + labels(on: scale, isOnGlass: false) + picture.fades
+            + WeekdayLabels(scale: scale).marks + [picture.frame, shape.sheet]
         return marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) }
     }
 
@@ -70,7 +70,6 @@ public struct StripPicture: Sendable {
     public func runner(on scale: StripScale, isBent: Bool = true) -> Runner {
         let shape = RunnerShape(on: scale)
         let bend = isBent ? Bend(shape, on: scale) : nil
-        let labelBox = isBent ? shape.labelBox : shape.box
         let weeks = scale.weeks(in: shape.box)
         let cursor = CursorPicture(
             target: TargetPicture(columns: columns, scale: scale),
@@ -87,9 +86,9 @@ public struct StripPicture: Sendable {
             box: scale.pixels.box(shape.box),
             rest: scale.pixels.box(shape.rest),
             radius: shape.radius,
+            growth: scale.pose.grasp.clamped(to: 0...1),
             marks: marks + cursor.gaps.filter(\.isSeen),
-            labels: labels(of: scale.weeks(in: labelBox), on: scale, isOnGlass: true),
-            labelBox: labelBox,
+            labels: labels(on: scale, isOnGlass: true),
             months: MonthLabels(scale: scale, texts: texts).labels(),
             cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )

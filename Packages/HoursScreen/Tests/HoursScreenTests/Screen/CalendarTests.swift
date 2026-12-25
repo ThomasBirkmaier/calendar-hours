@@ -45,6 +45,9 @@ struct CalendarTests {
         #expect(rest.calendars == CalendarMix(of: Self.training))
         let coming = (0...120).map { height(on: screen, after: Double($0) * frame) }
         #expect(coming[0] == 0 && zip(coming, coming.dropFirst()).allSatisfy { $0 <= $1 })
+        // The block has come as far as the calendar.
+        let part = way.calendar * way.calendars.whole
+        #expect(abs(height(on: screen, after: 0.1) - part * coming[120]) < 0.1)
         screen.take(.tap(.other(Self.training, .week)), at: start + 2)
         let going = (0...120).map { height(on: screen, after: 2 + Double($0) * frame) }
         #expect(abs(going[0] - coming[120]) < 0.1 && going[120] == 0)

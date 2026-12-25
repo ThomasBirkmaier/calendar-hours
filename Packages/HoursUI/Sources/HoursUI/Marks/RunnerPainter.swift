@@ -1,7 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// Draws the weeks that are seen in the glass, and in front of it the months and the cursor.
+/// Draws the weeks that are seen in the glass, and in front of it all texts and the cursor.
 struct RunnerPainter {
     private static let border = 1.0
     private static let half = 0.5
@@ -20,8 +20,6 @@ struct RunnerPainter {
         context.drawLayer { layer in
             layer.clip(to: form.path(in: space))
             painter.paint(runner.marks, in: layer)
-            layer.clip(to: Path(CGRect(runner.labelBox)))
-            painter.paint(runner.labels, in: layer)
         }
         if !isGlass {
             // Weeks that go on beside the runner would hide a border below them.
@@ -32,6 +30,6 @@ struct RunnerPainter {
             )
         }
         let months = runner.months.map(\.name) + runner.months.compactMap(\.figure)
-        painter.paint(months + runner.cursor, in: context)
+        painter.paint(runner.labels + months + runner.cursor, in: context)
     }
 }

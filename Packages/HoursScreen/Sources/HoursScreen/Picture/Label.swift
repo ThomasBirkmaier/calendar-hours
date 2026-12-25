@@ -17,7 +17,8 @@ public struct Label: Hashable, Sendable {
     public let style: TextStyle
     /// The room.
     ///
-    /// At rest, no other label of the same picture has a part of it.
+    /// At rest, no other label that is seen has a part of it. The dates of a grid can run into the
+    /// letters of the weekdays, but there the strip has faded away.
     public let room: Box
     /// Where the text stands in the room.
     public let side: Side

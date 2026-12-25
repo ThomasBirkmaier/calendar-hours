@@ -30,9 +30,9 @@ struct RunnerViewTests {
             box: box,
             rest: box,
             radius: 8,
+            growth: 0,
             marks: [],
             labels: [],
-            labelBox: box,
             months: [],
             cursor: [],
         )
