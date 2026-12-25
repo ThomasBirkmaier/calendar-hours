@@ -43,9 +43,9 @@ struct Standing {
             places["others"] = room.others(pose).grown(by: 0, atEnds: head)
         }
         boxes = places
-        let day = Day(14, 10, 2_026)
+        let day = Weeks.thursday(of: pose.nearestWeek)
         let scale = StripScale(pose, telling: day, in: room.stripSpace(pose), on: room.pixels)
-        let ends = [-4, 4].map { scale.middle(of: Weeks.number(of: day) + $0) }
+        let ends = [-4, 4].map { scale.middle(of: pose.nearestWeek + $0) }
         var others = [
             "glass": RunnerShape(on: scale).box,
             "weeks": Box(
@@ -69,7 +69,7 @@ struct Standing {
                 box.bottom - other.bottom,
             ]
             if let way = ways.max(by: { abs($0) < abs($1) }), abs(way) > length {
-                return "\(name) \(way.rounded())"
+                return "\(name) \((way * 100).rounded() / 100)"
             }
         }
         return nil

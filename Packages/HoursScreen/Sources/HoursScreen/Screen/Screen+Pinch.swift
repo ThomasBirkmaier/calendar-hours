@@ -53,7 +53,7 @@ extension Screen {
     private func evenness(of seen: Pose) -> Double {
         guard room.arrangement.isWide else { return seen.evenness }
         guard showsMonth || !seen.isAtEndOfZooms else { return 1 }
-        return max(seen.evenness, 1 - min(seen.zoom, Pose.quarter))
+        return max(seen.evenness, 1 - seen.zoom.clamped(to: 0...Pose.quarter))
     }
 
     /// Returns the length of the period that is nearest to what two fingers show.

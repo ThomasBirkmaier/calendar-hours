@@ -35,8 +35,16 @@ struct RandomWidthsTests {
         for _ in 0..<60 {
             moment += Double.random(in: 0...0.4, using: &dice)
             let (before, width) = (screen.pose(at: moment), screen.scale(at: moment).width)
+            let room = screen.room
             let spreads = act(on: &screen, at: moment, &dice)
             let after = screen.pose(at: moment)
+            // Above the strip and in it everything stands where it stood. Only another year takes
+            // the place of a whole one at once.
+            let isOtherYear = before.year > 0.99 && before.firstWeek != after.firstWeek
+            if room.size == screen.room.size, !spreads, !isOtherYear {
+                let (seen, next) = (Standing(room, before), Standing(screen.room, after))
+                #expect(seen.jump(to: next, most: 1) == nil)
+            }
             for part in Self.parts where part != .zoom || !spreads {
                 #expect(abs(after[part] - before[part]) < 6e-4)
             }
