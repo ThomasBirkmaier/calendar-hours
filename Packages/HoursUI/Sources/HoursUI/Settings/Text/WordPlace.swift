@@ -9,4 +9,7 @@ struct WordPlace: Equatable {
     let isQuiet: Bool
     /// The frame of the word in its sentence.
     let box: CGRect
+
+    /// How far the frame moves from the upper leading corner of the sentence.
+    var offset: CGSize { CGSize(width: box.minX, height: box.minY) }
 }
