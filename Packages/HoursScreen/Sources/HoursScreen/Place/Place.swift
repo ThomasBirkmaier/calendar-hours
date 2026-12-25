@@ -44,7 +44,9 @@ public struct Place: Hashable, Sendable {
     ///
     /// As long as the strip frames weeks, it is today in the week of today and the Thursday of any
     /// other one, also when the person has chosen another day.
-    public internal(set) var day: Day
+    public internal(set) var day: Day {
+        didSet { if Weeks.number(of: day) != Weeks.number(of: oldValue) { event = nil } }
+    }
     /// Whether the rules by which the app counts are on show, above everything else.
     public internal(set) var showsRules = false
     /// Whether days on site are counted, so that there are rates, a goal and the days behind them.
@@ -55,7 +57,14 @@ public struct Place: Hashable, Sendable {
     /// No rate is open for somebody who does not use days on site. The question for the goal can
     /// be: it belongs to the settings on show, which can be ahead of the figures, and
     /// `SettingsPage` leaves it out without a commute title.
-    var opened: Opened?
+    var opened: Opened? {
+        didSet { if opened?.calendar != oldValue?.calendar { event = nil } }
+    }
+    /// The event that is read in its day, where the days of the week always stand, or nil.
+    ///
+    /// It stays while something else opens, until the person reads another one or goes to another
+    /// week, or the days show the events of another calendar.
+    public internal(set) var event: DayEvent?
     private var cover: Cover?
 
     /// What is open, or nil at rest.
@@ -74,6 +83,9 @@ public struct Place: Hashable, Sendable {
     /// Whether the list of all other calendars is open, or comes back once the events of one of
     /// them close, also below the settings.
     public var hasList: Bool { opened?.hasList == true }
+
+    /// The other calendar whose hours are open, also below the settings, or nil.
+    var calendar: CalendarID? { opened?.calendar }
 
     /// The length of the period that the strip frames and that a step in time moves by.
     public var unit: Period.Unit { open?.unit ?? .week }

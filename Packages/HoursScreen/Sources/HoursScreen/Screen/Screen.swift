@@ -156,23 +156,13 @@ public struct Screen: Hashable, Sendable {
     private mutating func go(_ step: Step, at moment: Date) {
         switch step {
         case .tap(let target): tap(target)
-        case .visit(let week):
-            place.hideDay()
-            read(day(in: week, at: moment))
-        case .day(let day): toggle(day, at: moment)
         case .hours(let day): place.openHours(of: day, in: room.arrangement)
         case .frame(let unit): place.frame(unit)
         case .move(let count): place.move(by: count, today: today)
         case .today: place.goToToday(today)
         case .back, .rules: place.goBack(today: today, in: room.arrangement)
+        case .visit, .day, .event, .nextEvent: read(step, at: moment)
         }
-    }
-
-    /// Shows the events of a day in its week, or hides them when they are on show.
-    private mutating func toggle(_ day: Day, at moment: Date) {
-        let closes = place.shownDay == day
-        read(self.day(in: Weeks.number(of: day), at: moment))
-        if closes { place.hideDay() } else { place.show(day) }
     }
 
     /// Closes what is open and not known any more.

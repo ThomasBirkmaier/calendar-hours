@@ -94,6 +94,12 @@ public struct Evaluation: Sendable {
         }
     }
 
+    /// Returns the timed events of an other calendar that touch a day, the earliest one first, or
+    /// none when the day is not evaluated.
+    public func events(of calendar: CalendarID, on day: Day) -> [CountedEvent] {
+        covers(day...day) ? others[calendar]?.events[day] ?? [] : []
+    }
+
     /// Returns the smallest number of further attendance days with which a month reaches the goal,
     /// 0 when it has reached the goal, or nil when it is over, none of its days counts or the user
     /// does not use days on site.

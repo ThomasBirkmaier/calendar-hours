@@ -38,12 +38,27 @@ extension Place {
         if arrangement.isWide { opened = nil }
     }
 
+    /// Reads an event in its day, or lets go of the one that is read.
+    mutating func toggle(_ event: DayEvent) { self.event = self.event == event ? nil : event }
+
+    /// Reads the event that follows the one which is read in the day of a last event, or the first
+    /// one when none follows.
+    mutating func readNextEvent(upTo last: DayEvent) {
+        guard last.position >= 0 else { return }
+        let next = event.map { $0.day == last.day ? $0.position + 1 : 0 } ?? 0
+        event = DayEvent(day: last.day, position: next > last.position ? 0 : next)
+    }
+
     /// Goes back one step in an arrangement.
+    ///
+    /// Where the days of the week always stand, the event that is read goes before all else.
     mutating func goBack(today: Day, in arrangement: Arrangement) {
-        if arrangement.isWide, !showsRules {
-            closeWhereDaysStand()
-        } else {
+        if !arrangement.isWide || showsRules {
             goBack(today: today)
+        } else if event != nil {
+            event = nil
+        } else {
+            closeWhereDaysStand()
         }
     }
 

@@ -85,6 +85,15 @@ struct FactsTests {
     }
 
     @Test
+    func `the events of an other calendar on a day are on their way until it is read`() {
+        let later = week.advanced(by: 500).days.lowerBound
+        #expect(scenario.facts.events(of: CalendarID("Training"), on: later) == .waiting)
+        #expect(
+            scenario.facts.events(of: CalendarID("Training"), on: scenario.today) == .known([])
+        )
+    }
+
+    @Test
     mutating func `two missing calendars withhold each day with both or with that of the work`()
         throws
     {

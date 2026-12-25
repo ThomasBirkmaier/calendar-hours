@@ -30,6 +30,11 @@ enum Opened: Hashable {
         }
     }
 
+    /// The calendar whose hours the strip shows in place of the work, or nil.
+    var calendar: CalendarID? {
+        if case .other(let calendar, _, _) = self { calendar } else { nil }
+    }
+
     /// Whether the list of all other calendars is open, or comes back after one of them.
     var hasList: Bool {
         switch self {

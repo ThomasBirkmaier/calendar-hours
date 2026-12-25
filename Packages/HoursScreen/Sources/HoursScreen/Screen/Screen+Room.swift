@@ -10,10 +10,11 @@ extension Screen {
         let last = self.room
         self.room = room.following(last)
         guard self.room.arrangement != last.arrangement else { return }
-        // What a finger holds there and the list of all calendars belong to the column.
+        // A finger, the pages of the calendars, the events of a day and the one that is read
+        // belong to an arrangement.
         grip = nil
         turnListBack()
-        if self.room.arrangement.isWide { place.hideDay() }
+        if self.room.arrangement.isWide { place.hideDay() } else { place.event = nil }
         if last.size.width == 0 {
             for part in [Pose.Part.page, .sheet] { motion.hold(part, at: rest[part]) }
         }
