@@ -1,5 +1,8 @@
-import HoursScreen
 public import SwiftUI
+
+#if os(iOS)
+    import HoursScreen
+#endif
 
 /// The scene that holds the app.
 ///
