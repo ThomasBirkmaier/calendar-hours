@@ -6,15 +6,30 @@ extension Session {
         change { $0.scroll(scroll, at: $1) }
     }
 
+    /// Takes hold of the strip.
+    ///
+    /// - Parameters:
+    ///   - point: Where a finger came down, from the upper left corner of the strip, or nil when a
+    ///     trackpad or a wheel moves the strip from afar.
+    ///   - offset: Where the scroll view of the strip stands.
+    func touchStrip(at point: Spot?, offset: Double) {
+        scroll(.touched(offset, finger: point.map(onScreen)))
+    }
+
     /// Does what a tap at a point of the strip asks for, unless it only stopped the strip.
     ///
     /// - Parameter point: The point from the upper left corner of the strip.
     func tapStrip(at point: Spot) {
-        let spot = Spot(left: point.left, top: stripTop + point.top)
+        let spot = onScreen(point)
         change { screen, moment in
             guard let step = screen.tappedStep(at: spot, moment) else { return }
             screen.take(step, at: moment)
         }
+    }
+
+    /// Returns where a point of the strip lies on the screen.
+    private func onScreen(_ point: Spot) -> Spot {
+        Spot(left: point.left, top: stripTop + point.top)
     }
 
     /// Follows two fingers that zoom the strip.

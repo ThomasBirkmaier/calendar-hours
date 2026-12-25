@@ -7,8 +7,8 @@ struct StripTouch: Hashable {
     var offset: Double
     /// Whether it has moved the strip, so that it cannot leave as a tap any more.
     var hasScrolled = false
-    /// Whether it still lies on the strip, and not only its momentum moves the weeks on.
-    var isDown = true
+    /// Whether it is a finger that has come down on the glass and still lies on the screen.
+    var holdsGlass = false
 }
 
 extension Screen {
@@ -25,19 +25,22 @@ extension Screen {
     /// mistake while nobody scrolls moves nothing.
     public mutating func scroll(_ scroll: Scroll, at moment: Date) {
         switch scroll {
-        case .touched(let start):
+        case .touched(let start, _):
             // A touch that stops the strip, takes it over or comes beside another finger is no tap.
             let canBeTap = held.isEmpty && !runs(at: moment)
             // Only one finger at a time moves the strip, the last one.
             if grip?.axis == .across { grip = nil }
-            touch = StripTouch(offset: start)
+            let glass = RunnerShape(on: scale(at: moment)).rest
+            let isOnGlass = scroll.finger.map(glass.contains) == true
+            touch = StripTouch(offset: start, holdsGlass: isOnGlass)
             noTaps = nil
             if !canBeTap { spoilTap() }
             handOver(at: moment)
             stop(at: moment)
         case .moved(let next):
             guard let last = touch, next != last.offset else { return }
-            touch = StripTouch(offset: next, hasScrolled: true, isDown: last.isDown)
+            touch?.offset = next
+            touch?.hasScrolled = true
             spoilTap()
             let way = direction(at: moment) * (next - last.offset) / scale(at: moment).width
             let week = motion.pose(at: moment).week
@@ -46,7 +49,7 @@ extension Screen {
             // The frame goes to another month as soon as the cursor stands in it.
             settle(at: moment)
         case .lifted:
-            touch?.isDown = false
+            touch?.holdsGlass = false
             settle(at: moment)
         case .rested:
             // The finger that has stopped the strip leaves about now. A mouse may click soon after,

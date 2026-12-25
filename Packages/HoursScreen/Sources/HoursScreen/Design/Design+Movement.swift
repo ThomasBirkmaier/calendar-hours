@@ -86,6 +86,9 @@ extension Design {
 }
 
 extension Spring {
+    /// The glass under a finger for a person who wants less motion.
+    static let calmGrasp = Self(duration: Design.Movement.grasp, bounce: 0)
+
     /// Returns the spring for one of the numbers of a pose while the strip goes over some weeks.
     static func moving(_ part: Pose.Part, over weeks: Double) -> Self {
         typealias Movement = Design.Movement

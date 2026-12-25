@@ -132,8 +132,8 @@ the week, the share, the settings, the hours that fill the height of the strip, 
 week of the year, the month that is framed, and how far a finger has hold of the strip. Each is a
 `Track`: at rest, held by a finger, or on its way.
 A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
-takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
-clock is set back.
+takes over place and speed. With Reduce Motion everything is there at once, except for the glass, which
+grows under a finger without a swing. Everything is also there at once when the clock is set back.
 
 **The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
 momentum, trackpad and wheel of the platform; nothing in it can be seen.
@@ -167,8 +167,10 @@ Three recognisers share the screen, and none ends another one. That of the strip
 first finger lands, the last one leaves. `StripScroll` joins it with the scroll view: the strip rests
 when no finger holds it and the scroll view stands still. After a quick flick the scroll view reports
 only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a trackpad
-or a wheel takes hold of the strip when the scroll view begins to move. The glass stands out only
-under a finger: `StripScroll` reports `lifted` when the last one leaves, and at once for a trackpad.
+or a wheel takes hold of the strip when the scroll view begins to move. The glass grows only when a
+finger comes down on it, as that of the system does: `Touch` says where the finger is, and `Screen`
+knows where the glass lies. A trackpad and a wheel are nowhere. `StripScroll` reports `lifted` when the
+last finger leaves.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
 direction is that of the speed at the beginning, because the way is still zero there. A

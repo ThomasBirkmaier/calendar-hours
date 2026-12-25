@@ -107,7 +107,10 @@ struct RandomTouchesTests {
         _ dice: inout Dice,
     ) -> Leap {
         switch Int.random(in: 0..<17, using: &dice) {
-        case 0: screen.scroll(.touched(hand.offset), at: moment)
+        case 0:
+            // Over the whole strip, so sometimes on the glass.
+            let finger = Spot(left: .random(in: 0...440, using: &dice), top: 600)
+            screen.scroll(.touched(hand.offset, finger: finger), at: moment)
         case 1...4:
             let way = Double.random(in: -120...120, using: &dice)
             let width = screen.scale(at: moment).width

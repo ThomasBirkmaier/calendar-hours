@@ -27,6 +27,9 @@ final class StripScroll {
     private var offset = 0.0
     @ObservationIgnored
     private var isTouched = false
+    /// Where the finger came down on the strip.
+    @ObservationIgnored
+    private var finger: Spot?
     @ObservationIgnored
     private var isRunning = false
     @ObservationIgnored
@@ -54,8 +57,9 @@ final class StripScroll {
 
     /// Follows the finger on the strip, which the scroll view itself reports too late or never.
     func follow(_ touch: Touch) {
+        finger = touch.finger
         switch touch {
-        case .lands(let delay):
+        case .lands(let delay, _):
             session.meter?.touches(delay)
             wait?.cancel()
             isTouched = true
@@ -95,8 +99,7 @@ final class StripScroll {
     ///
     /// Only a finger also lies on it. A trackpad and a wheel move it from afar.
     private func takeHold() {
-        session.scroll(.touched(offset))
-        if !isTouched { session.scroll(.lifted) }
+        session.touchStrip(at: finger, offset: offset)
     }
 
     /// Ends the movement a little later, unless the scroll view goes on.

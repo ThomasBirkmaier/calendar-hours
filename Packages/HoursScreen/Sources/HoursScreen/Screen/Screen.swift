@@ -48,7 +48,7 @@ public struct Screen: Hashable, Sendable {
     var goal: Pose {
         var pose = Pose(at: place)
         pose.hours = hours ?? pose.hours
-        pose.grasp = touch?.isDown == true ? 1 : 0
+        pose.grasp = touch?.holdsGlass == true ? 1 : 0
         if journey == .stay(nil) { pose.zoom = Pose.zooms.lowerBound }
         return pose
     }
@@ -164,6 +164,10 @@ extension Screen {
         anchor()
         if journey == .stay(nil), touch == nil { leaveStay(at: moment) }
         let goal = goal
+        // What answers a finger is seen to do so also with less motion, only without a swing.
+        if reducesMotion, motion.goal(of: .grasp) != goal.grasp {
+            motion.send(.grasp, to: goal.grasp, by: .calmGrasp, at: moment)
+        }
         var atOnce = reducesMotion ? Pose.Part.allCases : []
         let year = motion.goal(of: .firstWeek)
         if goal.firstWeek != year {
