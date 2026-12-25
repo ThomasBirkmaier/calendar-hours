@@ -94,7 +94,7 @@ struct WeekInNumbersTests {
         #expect(title?.label?.room.height == 15.6 && title?.tone == .ink)
         let time = open.labels.first { $0.text == "12:00" }?.mark
         #expect(time?.label?.style == TextStyle(size: 13, weight: .regular) && time?.tone == .soft)
-        #expect(same(time?.label?.room.level, Room.usual.open.figure + 29 - 4.615))
+        #expect(same(time?.label?.room.level, Room.usual.open(onSite: 1).figure + 45 - 4.615))
         let note = open.labels.first { $0.text == "No work, no commute" }?.mark
         #expect(note?.label?.style == TextStyle(size: 15, weight: .regular) && note?.tone == .soft)
         // It has 3 beside it, and so has the ground below it.

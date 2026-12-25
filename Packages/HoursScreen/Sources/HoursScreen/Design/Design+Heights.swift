@@ -62,6 +62,16 @@ extension Design {
         static let blockSides = 14.0
         static let workingDays = 5
         static let days = 7
+        /// The line of the time with the commute at the foot of opened hours, also below those of a
+        /// month or a year.
+        ///
+        /// With days on site the frame, the times of day and the first day lie so much lower, and
+        /// the strip gives as much.
+        static let withCommute = 16.0
+        /// From the foot of the figure of the week to that of this line.
+        static let commuteFoot = 20.0
+        /// The part of the way into these hours on which it comes, like the difference of the week.
+        static let commuteComes = 0.6...1
     }
 
     /// The heights while the days on site are open.

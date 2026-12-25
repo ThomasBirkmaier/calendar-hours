@@ -11,7 +11,8 @@ struct WeekScene {
 
     /// Creates the days of a week in a space.
     init(_ week: WeekMix, in space: WeekSpace) {
-        let way = space.room.opening(week.days.map(\.row))
+        let way = space.room
+            .opening(week.days.map(\.row), onSite: space.columns.onSite)
         self.week = week
         self.space = space
         opening = way

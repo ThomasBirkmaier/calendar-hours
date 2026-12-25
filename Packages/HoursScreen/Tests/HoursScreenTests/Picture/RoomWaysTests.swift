@@ -40,7 +40,7 @@ struct RoomWaysTests {
     func `no day of the week ever reaches the row of the month`(way: Way) {
         for (size, days) in zip(Self.sizes, 5...7) {
             let room = Room(size: size)
-            let opening = room.opening(.rows(days))
+            let opening = room.opening(.rows(days), onSite: 1)
             for pose in poses(way) {
                 let middles = (0..<days)
                     .map { opening.position(of: $0, after: pose.opening).level }
@@ -62,7 +62,7 @@ struct RoomWaysTests {
             // The week is a little slower than the list and the events, so with it the rows
             // breathe by a point. Between those two they stay as they are.
             let isAlike = ![way.start, way.goal].contains(.hours(.week))
-            #expect(heights.row < room.open.row + (isAlike ? 0.1 : 3))
+            #expect(heights.row < room.open(onSite: 1).row + (isAlike ? 0.1 : 3))
         }
     }
 }

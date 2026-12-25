@@ -91,16 +91,19 @@ struct EndOfDaysOnSitePictureTests {
     }
 
     @Test(arguments: [nil, .hours(.month), .hours(.year)] as [Place.Open?])
-    func `no day of a column leaves its place, and the outlines fill up`(open: Place.Open?) {
+    func `no day of a column goes further than the strip gets higher, and the outlines fill up`(
+        open: Place.Open?
+    ) {
         let change = ChangeOfDaysOnSite(open, in: scenario)
         let (last, next) = (change.days(after: 0), change.days(after: 1))
         #expect(last.contains(where: \.isOutlined) && !next.contains(where: \.isOutlined))
+        // Where hours are open, they leave the strip the line of the time with the commute.
+        let more = open == nil ? 0 : 16.0
+        let places = (last + next).compactMap(\.block)
         for part in stride(from: 0.1, to: 1, by: 0.1) {
             for day in change.days(after: part).compactMap(\.block) {
-                let places = (last + next).compactMap(\.block)
-                #expect(
-                    places.contains { abs($0.top - day.top) + abs($0.bottom - day.bottom) < 0.1 }
-                )
+                let ways = places.map { max(abs($0.top - day.top), abs($0.bottom - day.bottom)) }
+                #expect(ways.contains { $0 < more + 0.05 })
             }
         }
     }
@@ -173,7 +176,9 @@ struct EndOfDaysOnSitePictureTests {
         let back = ChangeOfDaysOnSite(.hours(.week), in: scenario, ends: false)
         let come = [0.05, 0.2, 1].map { ways(back, $0) }
         #expect(ways(back, 0).allSatisfy { $0.opacity == 0 } && come.map(\.count) == [3, 3, 3])
-        #expect(come[0].map(\.line) == come[2].map(\.line))
+        // The rows of the days go down with them for the line of the time with the commute.
+        let places = come.map { ways in ways.map { $0.line.map(\.left) } }
+        #expect(places[0] == places[2])
         #expect(come[0][0].opacity < come[1][0].opacity && come[2][0].opacity == 1)
         #expect(ways(ChangeOfDaysOnSite(.hours(.week), in: scenario), 0).isEmpty)
     }

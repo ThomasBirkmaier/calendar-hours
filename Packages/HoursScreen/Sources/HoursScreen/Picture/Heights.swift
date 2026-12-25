@@ -15,7 +15,12 @@ public struct Heights: Hashable, Sendable {
     public internal(set) var line: Double
     /// The upper edge of the row of the month.
     public internal(set) var month: Double
-    /// The height of the rows of month and year.
+    /// The upper edge of the row of the year.
+    ///
+    /// It lies lower than the rows are high while the hours of the month are open, because these
+    /// have one more line at the foot of their row.
+    public internal(set) var year: Double
+    /// The height of the rows of month and year, without this line.
     public internal(set) var row: Double
     /// From the upper edge of such a row to the foot of its text.
     public internal(set) var rowText: Double
@@ -54,6 +59,7 @@ public struct Heights: Hashable, Sendable {
             shareSize: shareSize.mixed(with: other.shareSize, figurePart),
             line: line.mixed(with: other.line, part),
             month: month.mixed(with: other.month, part),
+            year: year.mixed(with: other.year, part),
             row: row.mixed(with: other.row, part),
             rowText: rowText.mixed(with: other.rowText, part),
             narrowing: narrowing.mixed(with: other.narrowing, part),
@@ -79,7 +85,8 @@ extension Heights {
         month = line + Rest.monthHead * text + air * Rest.air.month
         row = Rest.row * text + air * Rest.air.row
         rowText = row.half + Rest.rowText * text
-        others = month + row + row
+        year = month + row
+        others = year + row
         calendars = others
         self.strip = strip
         self.text = text

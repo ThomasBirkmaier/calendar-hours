@@ -12,9 +12,9 @@ struct WithDaysOnSiteTests {
     /// What is open, and the number of the marks that are seen with the sum of their places.
     private static let states: [(open: Place.Open?, sums: [Double])] = [
         (nil, [172, 263_006.03]),
-        (.hours(.week), [205, 292_928.93]),
-        (.hours(.month), [217, 230_141.50]),
-        (.hours(.year), [125, 184_276.58]),
+        (.hours(.week), [205, 295_549.09]),
+        (.hours(.month), [217, 231_757.88]),
+        (.hours(.year), [125, 186_296.33]),
         (.attendance(.week), [192, 291_030.02]),
         (.attendance(.month), [243, 266_585.22]),
         (.attendance(.year), [327, 486_788.06]),

@@ -5,9 +5,10 @@ struct WeekSpace {
     let columns: Columns
     /// The same without the days on site open, whether they are or not.
     let columnsAtRest: Columns
-    /// Everything as it stands now and with the week open.
+    /// Everything as it stands now.
     let heights: Heights
-    let open: Heights
+    /// The foot of the times of day above the opened week.
+    let times: Double
     /// The hours of the longest week, for which the strip has room now.
     let mostHours: Double
     /// How far the week is open, from 0 to 1, without a push beyond the ends.
@@ -50,11 +51,11 @@ struct WeekSpace {
         columns = room.columns(pose)
         columnsAtRest = room.columns(pose, open: 0)
         heights = room.heights(pose)
-        open = room.open
+        times = room.footOfTimes(onSite: pose.onSite)
         mostHours = pose.hours
         opening = pose.opening.clamped(to: 0...1)
         share = pose.share.clamped(to: 0...1)
-        way = heights.line - open.line
+        way = heights.line - room.rest.line
         filling = pose.filling
         seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
     }

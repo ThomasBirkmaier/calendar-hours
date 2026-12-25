@@ -65,13 +65,13 @@ struct WayInNumbersTests {
         #expect(same(drawing(.opening, 0.8).marks.first { $0.tone == .edge }?.opacity, 0.5))
         let time = drawing(.opening, 0.91).labels.first { $0.text == "12:00" }
         #expect(same(time?.mark.opacity, 0.775 * 0.5))
-        let block = Room.usual.opening(.rows(5)).block
+        let block = Room.usual.opening(.rows(5), onSite: 1).block
         #expect(abs((drawing(.opening, 0.25).blocks.last?.height ?? 0) - (22 + block) / 2) < 0.34)
     }
 
     @Test
     func `the texts of a day follow it into its row`() {
-        let opening = Room.usual.opening(.rows(5))
+        let opening = Room.usual.opening(.rows(5), onSite: 1)
         for step in 0...100 {
             let part = Double(step) / 100
             let drawing = drawing(.opening, part)

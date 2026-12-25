@@ -30,7 +30,7 @@ struct RoomDaySheetTests {
         let rows = rows(of: days, in: room)
         #expect(rows.count == days)
         for (index, row) in rows.enumerated() {
-            let sheet = room.sheet(around: row.box, lines: [1, 2])
+            let sheet = room.sheet(around: row.box, lines: [1, 2], onSite: 1)
             let events = (21 + 21 + 16) * room.text
             #expect(abs(sheet.events.height - events) < 1e-6)
             #expect(abs(sheet.frame.height - row.box.height - events - 6 * room.text) < 1e-6)
@@ -55,10 +55,16 @@ struct RoomDaySheetTests {
         days: Int,
     ) {
         for (index, row) in rows(of: days, in: room).enumerated() {
-            let sheet = room.sheet(around: row.box, lines: Array(repeating: 1, count: 40))
+            let sheet = room.sheet(
+                around: row.box,
+                lines: Array(repeating: 1, count: 40),
+                onSite: 1,
+            )
             let isBelow = index < days / 2
             let end = isBelow ? sheet.frame.bottom : sheet.frame.top
-            let edge = isBelow ? room.open.month - 5 : room.open.figure + 20 * room.text
+            let open = room.open(onSite: 1)
+            // The time with the commute has the 16 above the edge.
+            let edge = isBelow ? open.month - 5 : open.figure + 36 * room.text
             #expect(abs(end - edge) < 1e-6)
             // The last line that is seen is a whole one, and it stands in the sheet.
             let lines = (sheet.events.height / room.text - 21 / 2 - 13 * 0.355) / 21
@@ -73,7 +79,7 @@ struct RoomDaySheetTests {
         room: Room
     ) {
         let sheets = rows(of: 5, in: room)
-            .map { room.sheet(around: $0.box, lines: [1, 1, 1, 1, 1]) }
+            .map { room.sheet(around: $0.box, lines: [1, 1, 1, 1, 1], onSite: 1) }
         #expect(sheets.allSatisfy { abs($0.events.height - 5 * 21 * room.text) < 1e-6 })
     }
 }

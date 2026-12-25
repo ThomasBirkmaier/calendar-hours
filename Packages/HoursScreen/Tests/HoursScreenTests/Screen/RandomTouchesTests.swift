@@ -176,7 +176,8 @@ struct RandomTouchesTests {
             screen.drag(.moves(hand.way), at: moment)
             return Leap(
                 week: fastest * weeks * abs(step) / 56 + Leap.trace,
-                opening: abs(step) / screen.room.way + Leap.trace,
+                // The way of a week that was pulled without days on site is a little shorter.
+                opening: abs(step) / screen.room.way(onSite: 0) + Leap.trace,
             )
         }
         return Leap()

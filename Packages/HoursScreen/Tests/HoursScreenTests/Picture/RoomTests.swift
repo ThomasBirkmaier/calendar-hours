@@ -51,7 +51,7 @@ struct RoomTests {
     @Test
     func `the figure sets out gently while the rows go evenly with the finger`() {
         let room = Room(size: Self.sizes[4])
-        let (rest, open) = (room.rest, room.open)
+        let (rest, open) = (room.rest, room.open(onSite: 1))
         let first = room.heights(Pose(opening: 0.072))
         #expect(abs((first.month - rest.month) / (open.month - rest.month) - 0.1) < 1e-6)
         #expect(abs((first.figure - rest.figure) / (open.figure - rest.figure) - 0.028) < 1e-6)
@@ -65,9 +65,9 @@ struct RoomTests {
         days: Int,
     ) {
         let room = Room(size: size)
-        let opening = room.opening(.rows(days))
+        let opening = room.opening(.rows(days), onSite: 1)
         let end = opening.middle(of: days - 1) + opening.row / 2
-        #expect(abs(room.open.month - end - 5) < 0.001)
+        #expect(abs(room.open(onSite: 1).month - end - 5) < 0.001)
         #expect(opening.row >= 28 && opening.block <= opening.row - 14)
     }
 
@@ -76,19 +76,22 @@ struct RoomTests {
         let rooms = stride(from: 620.0, through: 1_600, by: 20)
             .map { Room(size: Size(width: 700, height: $0), text: text) }
         #expect(rooms.last?.fits == true)
-        for room in rooms where room.fits { #expect(room.way > 100) }
+        for room in rooms where room.fits { #expect(room.way(onSite: 0) > 100) }
     }
 
     @Test
     func `the rows of the open week share its height and grow with the text`() {
         let size = Size(width: 440, height: 1_000)
-        let openings = [5, 6, 7].map { Room(size: size).opening(.rows($0)) }
+        let openings = [5, 6, 7].map { Room(size: size).opening(.rows($0), onSite: 1) }
         #expect(openings.map(\.row) == [54, 45, 270 / 7])
         #expect(openings.map(\.block) == [26, 26, 270 / 7 - 14])
         let large = Room(size: size, text: 1.5)
-        #expect(large.open.row == 90 && large.open.figureSize == 66)
+        #expect(large.open(onSite: 1).row == 90 && large.open(onSite: 1).figureSize == 66)
         // Seven days with the least height need more than five with the usual one.
-        #expect(large.opening(.rows(7)).row == 42 && large.opening(.rows(5)).block == 39)
+        #expect(
+            large.opening(.rows(7), onSite: 1).row == 42
+                && large.opening(.rows(5), onSite: 1).block == 39
+        )
     }
 
     @Test

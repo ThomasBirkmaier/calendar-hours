@@ -16,7 +16,8 @@ extension Room {
         heights.centerCalendars()
         heights.row = row
         heights.rowText = row.half + Settings.rowText * text
-        heights.month = heights.strip - row - row
+        heights.year = heights.strip - row
+        heights.month = heights.year - row
         heights.line = heights.month - Settings.weekFoot
         heights.headline = heights.strip - rows + heights.rowText
         heights.figure = heights.headline

@@ -30,7 +30,7 @@ struct OpenWeekTests {
         for (block, time) in zip(blocks(of: 0), times) {
             #expect(abs(block.left - place(time.0)) < 0.34)
             #expect(abs(block.right - place(time.1)) < 0.34)
-            #expect(abs(block.height - Room.usual.opening(.rows(5)).block) < 0.34)
+            #expect(abs(block.height - Room.usual.opening(.rows(5), onSite: 1).block) < 0.34)
         }
         // The afternoon of Friday has no room for its name.
         #expect(open.labels.count { $0.text == "Project" } == 9)

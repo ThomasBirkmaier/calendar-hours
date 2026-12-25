@@ -10,7 +10,7 @@ struct PullTests {
     func `the row of the month stays under the finger that pulls the week open`() {
         var screen = Screen.on()
         let rest = screen.room.rest.month
-        let whole = screen.room.open.month - rest
+        let whole = screen.room.open(onSite: 1).month - rest
         screen.drag(.begins(.down), at: start)
         for way in stride(from: 0.0, through: 160, by: 5) {
             screen.drag(.moves(way), at: start)
@@ -29,7 +29,7 @@ struct PullTests {
     ) {
         var screen = Screen.on()
         if isOpen { screen.take(.tap(.hours(.week)), at: start - 9) }
-        let way = (pull.part - (isOpen ? 1 : 0)) * screen.room.way
+        let way = (pull.part - (isOpen ? 1 : 0)) * screen.room.way(onSite: 1)
         screen.drag(along: .down, by: way, speed: pull.speed)
         let opens = pull.speed == 0 ? pull.part > (isOpen ? 0.67 : 0.33) : pull.speed > 0
         #expect(screen.place.open == (opens ? .hours(.week) : nil))
@@ -40,7 +40,7 @@ struct PullTests {
     func `the week goes on as fast as the finger that leaves it, up to a limit`(speed: Double) {
         var screen = Screen.on()
         screen.drag(along: .down, by: 100, speed: speed)
-        let ways = min(max(speed / screen.room.way, -6), 6)
+        let ways = min(max(speed / screen.room.way(onSite: 1), -6), 6)
         #expect(abs(screen.motion.speed(of: .opening, at: start + 0.1) - ways) < 1e-6)
         #expect(screen.place.open == (speed > -350 ? .hours(.week) : nil))
     }
@@ -80,7 +80,7 @@ struct PullTests {
         screen.take(.day(scenario.today), at: start - 9)
         screen.drag(.begins(.down), at: start)
         for (part, isSeen) in [(0.95, true), (0.85, false), (0.4, false), (0.95, true)] {
-            screen.drag(.moves((part - 1) * screen.room.way), at: start)
+            screen.drag(.moves((part - 1) * screen.room.way(onSite: 1)), at: start)
             let figures = try #require(scenario.home(on: screen, at: start).figures)
             #expect((figures.shownDay != nil) == isSeen)
             #expect(figures.week.days.content?.contains(where: \.isOpen) == isSeen)

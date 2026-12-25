@@ -26,11 +26,12 @@ extension Room {
     /// Returns the frame of the open week, which comes with the finger that pulls it open.
     private func week(_ pose: Pose, _ heights: Heights, _ columns: Columns) -> Mark {
         let top = heights.headline - Figure.head * text
+        let foot = heights.figure + Figure.foot * text + lineOfCommute(onSite: pose.onSite)
         let box = Box(
             left: Figure.side,
             top: top,
             width: end(columns) - Figure.side,
-            height: heights.figure + Figure.foot * text - top,
+            height: foot - top,
         )
         return frame(around: box, seen: pose.opening.part(of: Figure.comes))
     }
@@ -46,10 +47,9 @@ extension Room {
         let week = pose.weekOfDays
         let all = week + month + year
         guard all > 0 else { return [] }
-        let yearTop = heights.month + heights.row
         let head = heights.headline - Figure.head * text
-        let top = (week * head + month * heights.month + year * yearTop) / all
-        let foot = (week * heights.month + month * yearTop + year * (yearTop + heights.row)) / all
+        let top = (week * head + month * heights.month + year * heights.year) / all
+        let foot = (week * heights.month + month * heights.year + year * heights.others) / all
         // That of the week reaches down beside the line, so it waits until the days are back there.
         let rate = share * (1 - pose.opening.part(of: Figure.daysReturn))
         let hours = month + year
