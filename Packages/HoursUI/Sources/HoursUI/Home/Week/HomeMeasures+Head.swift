@@ -11,12 +11,16 @@ extension HomeMeasures {
     /// What stays free between the target and the difference.
     private static let air = 8.0
 
-    /// Where the difference ends.
-    var endOfDifference: Double { columns.line - Self.beforeFrame }
+    /// Where the difference ends, without days on site at the right margin.
+    var endOfDifference: Double { min(columns.line - Self.beforeFrame, columns.right) }
 
     /// The right edge of the room for the name, the dates and the chevron behind them.
     var endOfName: Double {
-        columns.right.mixed(with: columns.line - Self.nameBeforeFrame, opening.part(of: 0...1))
+        columns.right
+            .mixed(
+                with: min(columns.line - Self.nameBeforeFrame, columns.right),
+                opening.part(of: 0...1),
+            )
     }
 
     /// Returns the right edge of the room for the hours and the target.

@@ -38,7 +38,7 @@ struct PeriodRowView: View {
             measures.bar(
                 at: top + measures.heights.rowLine,
                 from: measures.columns.share,
-                to: measures.columns.right,
+                to: measures.columns.shareEnd,
             )
         )
     }

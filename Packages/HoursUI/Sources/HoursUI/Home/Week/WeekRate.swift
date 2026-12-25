@@ -46,8 +46,8 @@ struct WeekRate: View {
                 TextPlace(
                     foot: heights.headline,
                     left: columns.share,
-                    right: columns.right,
-                    lean: .around(columns.right - HomeDesign.Week.titleChevron),
+                    right: columns.shareEnd,
+                    lean: .around(columns.shareEnd - HomeDesign.Week.titleChevron),
                 )
             )
     }
@@ -73,6 +73,6 @@ struct WeekRate: View {
 
     /// Returns a place in the column of the days on site.
     private func place(_ foot: Double, lean: Double) -> TextPlace {
-        TextPlace(foot: foot, left: columns.share, right: columns.right, lean: .part(lean))
+        TextPlace(foot: foot, left: columns.share, right: columns.shareEnd, lean: .part(lean))
     }
 }

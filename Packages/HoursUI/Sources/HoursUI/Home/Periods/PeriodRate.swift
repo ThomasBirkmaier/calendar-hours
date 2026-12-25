@@ -69,8 +69,8 @@ struct PeriodRate: View {
         }
     }
 
-    /// Returns a place at the right edge of the column.
+    /// Returns a place at the right edge of the days on site.
     private func place(_ foot: Double) -> TextPlace {
-        TextPlace(foot: foot, left: columns.share, right: columns.right, lean: .part(1))
+        TextPlace(foot: foot, left: columns.share, right: columns.shareEnd, lean: .part(1))
     }
 }
