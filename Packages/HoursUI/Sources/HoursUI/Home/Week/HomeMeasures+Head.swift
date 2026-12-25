@@ -1,5 +1,4 @@
 import HoursScreen
-import SwiftUI
 
 /// The room of the texts at the head of the week.
 ///
