@@ -128,8 +128,9 @@ rows and that of the note. `WeekTimes` is what it needs of a week and changes on
 - There is one picture and not one for the line and one for the opened week: the line is the opened
   week at the beginning of its way. Each day is one block there, falls into its row and only then
   spreads to its events. `WeekOpening` keeps two days from ever sharing a place on this way.
-- An hour in the line is as wide as one on the strip below it, so the picture is made from the strip
-  and has the same longest week. `DayLine` says where days, target and days off stand in the line.
+- The line has the scale of the strip below it: the hours of the longest week there and
+  `Design.Strip.spareHours` fill its width. So the picture is made from the strip. `DayLine` says where
+  days, target and days off stand in the line.
 - It has no springs and no memory. Between two weeks it is a mix of both by the place of the strip, so
   a finger can stop and turn round everywhere, and on a week it is that week exactly.
 - `WeekAtRest` decides for each week alone, with nothing else open, what has room: the letters, the
