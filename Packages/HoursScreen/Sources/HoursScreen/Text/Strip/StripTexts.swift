@@ -5,8 +5,8 @@ import HoursCore
 /// Its figures come from the same facts as those of the pages. Each one is asked for when it is
 /// drawn, because only few of all weeks are ever seen.
 struct StripTexts {
-    private let facts: Facts
-    private let formats: Formats
+    let facts: Facts
+    let formats: Formats
     /// The numbers of the days of a month.
     ///
     /// They are written once, because a grid of days needs many of them in each frame.

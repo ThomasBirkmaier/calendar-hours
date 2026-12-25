@@ -59,9 +59,9 @@ flowchart LR
    years: today's year and that of the period on show, each with the year before and after it.
 4. `Screen` is a value with the whole state of the screen. Only steps and touches change it, and new
    facts that begin or end the use of days on site.
-5. `HomePage` holds every text of the screen, `StripPicture` every mark. The page is made from the
-   reading, the settings with what `SettingsMemory` remembers, the screen and the moment, the marks
-   from the reading, the screen and the moment. No text and no sum is kept.
+5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
+   made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
+   the marks from the reading, the screen and the moment. No text and no sum is kept.
 
 `Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
 less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
@@ -204,8 +204,8 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - `StripPicture` is made from the `Facts` of a reading and draws the weeks with everything that stands
   below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
   does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
-- `WeekPicture` draws the week above the strip, by the rules in [`week.md`](design/week.md). A change of
-  the settings does not yet move the strip to the week it changes.
+- `WeekPicture` is made from the strip and draws the week above it, by the rules in
+  [`week.md`](design/week.md). A change of the settings does not yet move the strip to the week it changes.
 - Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
   `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the

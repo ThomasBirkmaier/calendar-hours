@@ -134,14 +134,15 @@ days on site.
 ## How the package draws it
 
 `WeekPicture` gives everything above the strip in one call for each frame: its marks, the places of the
-rows and that of the note. `WeekTimes` is what it needs of a week and changes only with a reading.
+rows and that of the note. It is made from the strip, so both show the same weeks with the same hours.
+`WeekTimes` is what it takes from the `Facts` for a week, in each frame only for those that are seen.
 
 - There is one picture and not one for the line and one for the opened week: the line is the opened
   week at the beginning of its way. Each day is one block there, falls into its row and only then
   spreads to its events. `WeekOpening` keeps two days from ever sharing a place on this way.
 - The line has the scale of the strip below it: the hours of the longest week there and
-  `Design.Strip.spareHours` fill its width. So the picture is made from the strip. `DayLine` says where
-  days, target and days off stand in the line.
+  `Design.Strip.spareHours` fill its width. `DayLine` says where days, target and days off stand in the
+  line.
 - It has no springs and no memory. Between two weeks it is a mix of both by the place of the strip, so
   a finger can stop and turn round everywhere, and on a week it is that week exactly.
 - `WeekAtRest` decides for each week alone, with nothing else open, what has room: the letters, the
