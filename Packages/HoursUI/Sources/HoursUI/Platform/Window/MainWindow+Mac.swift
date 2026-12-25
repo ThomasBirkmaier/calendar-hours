@@ -22,6 +22,7 @@
             let week = window.bar.figures?.week.name
             RootView(session: session)
                 .environment(window.bar)
+                .modifier(FrontWatch())
                 .background { PlaceWatch(session: session, window: window) }
                 .frame(
                     minWidth: WindowSize.leastWidth,
