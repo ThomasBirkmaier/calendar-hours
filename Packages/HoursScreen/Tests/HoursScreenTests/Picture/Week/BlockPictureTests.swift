@@ -9,7 +9,7 @@ struct BlockPictureTests {
         _ left: BlockPicture.End = .free,
         _ right: BlockPicture.End = .free,
     ) -> BlockPicture {
-        BlockPicture(box: box, left: left, right: right, radius: 5, outline: 1)
+        BlockPicture(box: box, left: left, right: right, radius: 5, outline: 1, tone: .site)
     }
 
     @Test
@@ -61,6 +61,7 @@ struct BlockPictureTests {
             right: BlockPicture.End(round: 0.5, wall: 0.5),
             radius: 5,
             outline: 1,
+            tone: .site,
         )
         #expect(small.marks(filled: 0, seen: 1).filter(\.isSeen).map(\.tone) == [.open, .home])
     }
@@ -86,6 +87,7 @@ struct BlockPictureTests {
             right: near,
             radius: 4,
             outline: 1,
+            tone: .site,
         )
         let points = piece.marks(filled: 1, seen: 1).last?.points ?? []
         #expect(points.contains { abs($0.left - 10) < 0.001 && abs($0.top - 23) < 0.001 })

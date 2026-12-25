@@ -1,8 +1,11 @@
 import HoursCore
 
-/// Draws the scale of the hours above the opened week, and its lines behind the days.
+/// Draws the scale of the hours above the opened week with the name of the calendar beside it, and
+/// its lines behind the days.
 struct HoursPicture {
     let frame: RowFrame
+    /// The name of the calendar whose events the days show, or nil for the work.
+    let calendar: MeasuredText?
     let scale: TimeScale
     let space: WeekSpace
     /// The upper edge of the first day and the lower one of the last.
@@ -21,6 +24,15 @@ struct HoursPicture {
             }
     }
 
+    /// The name of the calendar at the left of the times.
+    private var name: Mark? {
+        calendar.map { name in
+            let style = Design.StandingDay.calendar
+            let label = label(name, style, at: space.columns.left, .leading)
+            return Mark(form: .label(label), tone: .ink, opacity: seen * space.source.seen)
+        }
+    }
+
     /// Returns the marks, or none without an event.
     func marks() -> [Mark] {
         guard seen > 0 else { return [] }
@@ -31,6 +43,7 @@ struct HoursPicture {
                     .faded(to: hour.part * Design.DayScale.line)
             }
             + frame.times.map { hour in label(hour.value).faded(to: hour.part * come) }
+            + [name].compactMap(\.self)
     }
 
     /// Returns how much is seen of an hour, which comes in and goes out at the ends of the scale.
@@ -53,21 +66,31 @@ struct HoursPicture {
     }
 
     private func label(_ time: WrittenHour) -> Mark {
-        let style = Design.Text.time.grown(by: space.text)
-        let foot = days.lowerBound - Design.DayScale.foot * space.text
-        // No time has a part of the room of the next one, and each a little more than it needs.
-        let width = time.text.width + Design.DayScale.air
-        let label = Label(
-            texts: [time.text.text],
-            style,
-            room: Box(
-                left: scale.place(of: time.hour) - width.half,
-                top: foot - style.foot - style.line.half,
-                width: width,
-                height: style.line,
-            ),
-            .center,
-        )
+        let label = label(time.text, Design.Text.time, at: scale.place(of: time.hour), .center)
         return Mark(form: .label(label), tone: .soft, opacity: seen * nearness(of: time.hour))
+    }
+
+    /// Returns a text on the foot of the times, which begins at a place or has its middle there.
+    private func label(
+        _ text: MeasuredText,
+        _ style: TextStyle,
+        at place: Double,
+        _ side: Label.Side,
+    ) -> Label {
+        let grown = style.grown(by: space.text)
+        let foot = days.lowerBound - Design.DayScale.foot * space.text
+        // None has a part of the room of the next one, and each a little more than it needs.
+        let width = text.width + Design.DayScale.air
+        return Label(
+            texts: [text.text],
+            grown,
+            room: Box(
+                left: side == .center ? place - width.half : place,
+                top: foot - grown.foot - grown.line.half,
+                width: width,
+                height: grown.line,
+            ),
+            side,
+        )
     }
 }

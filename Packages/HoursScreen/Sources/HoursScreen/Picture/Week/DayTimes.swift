@@ -46,4 +46,28 @@ struct DayTimes: Hashable {
         hasRow = record.hasRow
         noEvents = record.hasRow && text.noEvents != nil ? facts.shorterNoWork : []
     }
+
+    /// Creates the day of a calendar that has the row in place of the work.
+    ///
+    /// Nothing says of it whether it is off, or that it holds no event.
+    init(
+        _ day: Day,
+        _ events: [CountedEvent],
+        _ hours: Double,
+        _ clock: DayClock,
+        _ formats: Formats,
+    ) {
+        self.day = day
+        entry = WeekColumn.Entry(
+            weekday: day.weekday,
+            hours: hours,
+            kind: nil,
+            countsDaysOnSite: false,
+            isOff: false,
+            isCertain: false,
+        )
+        blocks = EventBlock.all(events, on: day, clock, formats)
+        (commutes, dayOff, noEvents) = ([], [], [])
+        hasRow = day.weekday.isWorkingDay || !events.isEmpty
+    }
 }

@@ -7,14 +7,9 @@ import Testing
 struct StandingWayTests {
     private let monday = Day(12, 10, 2_026)
 
-    /// Returns a window whose pixels are so fine that nothing jumps from one to the next one.
-    private func window(_ width: Double) -> Room {
-        Room(size: Size(width: width, height: 668), density: 60, hasTitleBar: true)
-    }
-
     /// Returns where something jumps while one of the numbers of a pose goes from 0 to 1.
     private func jump(_ part: Pose.Part, from pose: Pose, _ scenario: Scenario) -> Double? {
-        let room = window(part == .page ? 760 : 1_120)
+        let room = Room.fine(part == .page ? 760 : 1_120)
         let picture = scenario.weekPicture(monday, monday.advanced(by: 7))
         return Seen.jump(from: 0, to: 1) { way in
             picture.drawing(pose.with(part, way), in: room, nil, width: Ruler.width(of:_:))

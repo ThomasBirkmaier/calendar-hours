@@ -21,6 +21,12 @@ struct Ruler {
         forms.lazy.map { measured($0, style) }.first { $0.width <= room }
     }
 
+    /// Returns the name of a calendar whose events the days show, cut when it is too long.
+    func calendar(_ name: String) -> MeasuredText? {
+        let (style, room) = (Design.StandingDay.calendar, Design.StandingDay.calendarWidth)
+        return first(of: [name], style, in: room) ?? cut(name, before: "", style, in: room)
+    }
+
     /// Cuts a text where its room ends.
     ///
     /// - Parameters:

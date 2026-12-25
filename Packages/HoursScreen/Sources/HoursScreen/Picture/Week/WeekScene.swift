@@ -55,6 +55,7 @@ struct WeekScene {
         guard space.seen > 0 else { return [] }
         let hours = HoursPicture(
             frame: week.frame,
+            calendar: week.calendar,
             scale: scale,
             space: space,
             days: opening.top...opening.bottom,

@@ -53,11 +53,13 @@ extension DayPicture {
             right: end(of: index, to: blocks.indices.suffix(from: index + 1), isLeft: false),
             radius: radius,
             outline: outline,
+            tone: space.source.tone,
         )
         // Even the smallest block has the width of a pixel, so it does not go by its width alone.
         let isWide = whole.length.part(of: 0...Design.DayLine.least)
         let isThere = day.presence.part(of: Design.WeekChange.comes) * max(isWide, side)
-        return picture.marks(filled: day.filled, seen: seen(of: index) * isThere)
+        let seen = seen(of: index) * isThere * space.source.seen
+        return picture.marks(filled: day.filled, seen: seen)
     }
 
     /// Returns how much is seen of a block, whatever its width tells.

@@ -30,6 +30,7 @@ extension DayPlace {
         let come = seen * picture.side.part(of: clear...1)
         // The hours are larger, but stand on the foot of the others.
         let foot = picture.level + Text.weekday.grown(by: space.text).foot
+        // The hours are those of a calendar, and the name of the day stays when another comes.
         let place = { (left: Double, side: Label.Side, style: TextStyle, tone: Tone) in
             TextAnchor(
                 spot: Spot(left: left, top: foot),
@@ -61,6 +62,7 @@ extension DayPlace {
             Text.hours,
             times.entry.hours > 0 ? .ink : .soft,
         )
+        .faded(to: space.source.seen)
     }
 
     /// Returns the part of the way sideways after which neither a block nor a dot stands where the
@@ -82,6 +84,8 @@ extension DayPlace {
         let dots = picture.dots.map { dot in
             way(dot.value.line - radius, dot.value.row - radius) * dot.part
         }
-        return (events + dots).reduce(0, max).clamped(to: Design.Spread.nameComes)
+        // On the way to the events of a calendar, those that go take their claim along as well.
+        let most = (events + dots).reduce(0, max) * picture.space.source.seen
+        return most.clamped(to: Design.Spread.nameComes)
     }
 }

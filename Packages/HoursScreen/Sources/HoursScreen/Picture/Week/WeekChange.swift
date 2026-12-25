@@ -28,6 +28,19 @@ extension WeekChange {
         )
     }
 
+    /// Creates the way from the events of one calendar to those of another, which has taken a part
+    /// of the rows from it.
+    ///
+    /// This part goes with the strip, so it is eased already.
+    init(toCalendar part: Double) {
+        let comes = Design.StandingDay.comesWithCalendar
+        self.init(
+            part: part,
+            last: (1 - part).part(of: comes),
+            next: part.part(of: comes),
+        )
+    }
+
     /// Returns how much is seen of something that is alike in both weeks, from how much of it is
     /// seen in each.
     ///

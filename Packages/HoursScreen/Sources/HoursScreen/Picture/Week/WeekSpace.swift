@@ -20,7 +20,13 @@ struct WeekSpace {
     /// How far down the days go with their line when the settings open.
     let way: Double
     let pose: Pose
+    /// Whose events the rows of the days hold, the work first.
+    let sources: [RowSource]
+    /// The number of the one whose events are seen, if any are.
+    let shown: Int
 
+    /// Whose events are seen in the rows of the days, if any are.
+    var source: RowSource { sources[shown] }
     /// The columns of the line of the week without the days on site open, whether they are or not.
     ///
     /// The line stands in the column alone, so the days that come loose from it for another
@@ -64,6 +70,9 @@ struct WeekSpace {
         way = heights.line - room.rest.line
         filling = pose.filling
         seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
+        let rows = pose.rowSources
+        sources = rows
+        shown = rows.indices.reduce(0) { rows[$1].part > rows[$0].part ? $1 : $0 }
     }
 
     /// Returns the columns of a step of the week at rest.

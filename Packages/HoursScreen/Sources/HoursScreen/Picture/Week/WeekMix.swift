@@ -14,7 +14,10 @@ struct WeekMix {
     let restSeen: Double
     /// For how much the line has room without days on site.
     let room: LineRoom
-    let frame: RowFrame
+    /// The room of its rows, which it may share with the same week of a calendar.
+    var frame: RowFrame
+    /// The name of the calendar whose events they are, or nil for the work.
+    let calendar: MeasuredText?
 
     /// Creates the week, or nil when none of the two has been read.
     ///
@@ -31,7 +34,30 @@ struct WeekMix {
         restSeen = (last?.restSeen ?? 0).mixed(with: next?.restSeen ?? 0, change.part)
             .part(of: Design.WeekChange.comes)
         room = start.room.mixed(with: end.room, change.part)
+        calendar = start.calendar
         frame = (last?.frame ?? end.frame.unread)
             .mixed(with: next?.frame ?? start.frame.unread, change)
+    }
+}
+
+extension WeekMix {
+    /// Creates the week with the events that are seen now, or nil when it has not been read.
+    ///
+    /// Only one calendar is ever seen in the rows. The others have a say in the room for each day
+    /// and in the times of day above them, so both go evenly from one to the next.
+    ///
+    /// - Parameters:
+    ///   - pairs: The weeks of the work and of each calendar on the way.
+    ///   - change: The way of the strip from week to week.
+    ///   - space: Where they stand.
+    init?(_ pairs: [WeekPair], _ change: WeekChange, in space: WeekSpace) {
+        let weeks = pairs.map { Self($0.last, $0.next, change) }
+        let frames = zip(weeks, space.sources)
+            .compactMap { week, source in week.map { (frame: $0.frame, part: source.part) } }
+        guard let week = weeks[space.shown], let frame = RowFrame(shared: frames) else {
+            return nil
+        }
+        self = week
+        self.frame = frame
     }
 }

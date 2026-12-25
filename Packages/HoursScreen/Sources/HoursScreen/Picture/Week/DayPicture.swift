@@ -32,9 +32,13 @@ struct DayPicture {
     let dots: [WeekChange.Seen<Dot>]
 
     /// The marks that lie behind the blocks of all days, some of which they pass on their way.
-    var ground: [Mark] { commutes + namesBeside + dotMarks + notes }
+    var ground: [Mark] {
+        (commutes + namesBeside + dotMarks + notes).map { $0.faded(to: space.source.seen) }
+    }
     /// The blocks and their texts.
-    var front: [Mark] { events + letters + titles }
+    var front: [Mark] {
+        events + (letters + titles).map { $0.faded(to: space.source.seen) }
+    }
 
     /// Creates the picture of a day with a number from Monday on.
     init(

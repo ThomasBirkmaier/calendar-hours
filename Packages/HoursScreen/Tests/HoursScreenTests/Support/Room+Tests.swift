@@ -18,6 +18,12 @@ extension Room {
         )
     }
 
+    /// Creates the space of a window whose pixels are so fine that nothing jumps from one to the
+    /// next one.
+    static func fine(_ width: Double) -> Self {
+        Self(size: Size(width: width, height: 668), density: 60, hasTitleBar: true)
+    }
+
     /// Returns the ways of the days in the column, each with a part of a row from 0 to 1.
     func opening(_ days: [Double]) -> WeekOpening { opening(days, Pose()) }
 

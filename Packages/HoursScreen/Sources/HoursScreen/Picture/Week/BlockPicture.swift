@@ -21,6 +21,8 @@ struct BlockPicture {
     let radius: Double
     /// The width of the outline.
     let outline: Double
+    /// The tone of a full block.
+    let tone: Tone
 
     /// Whether both sides stand free, so that it is a plain block.
     private var isFree: Bool { left == .free && right == .free }
@@ -34,7 +36,7 @@ struct BlockPicture {
     func marks(filled: Double, seen: Double) -> [Mark] {
         // Neither a line of the hours nor another day is seen through a block.
         let ground = seen.part(of: Design.WeekChange.covers)
-        let fill = Mark(form: area, tone: .site, opacity: filled * seen)
+        let fill = Mark(form: area, tone: tone, opacity: filled * seen)
         guard filled < 1 else {
             return (seen < 1 ? [Mark(form: area, tone: .open, opacity: ground)] : []) + [fill]
         }
@@ -44,7 +46,7 @@ struct BlockPicture {
             : [Mark(form: area, tone: .home, opacity: seen)]
         let hollow = isFree ? nil : inside.map { Mark(form: $0, tone: .open, opacity: ground) }
         return [Mark(form: area, tone: .open, opacity: ground)]
-            + line.map { $0.turned(to: .site, filled) } + [hollow].compactMap(\.self) + [fill]
+            + line.map { $0.turned(to: tone, filled) } + [hollow].compactMap(\.self) + [fill]
     }
 }
 

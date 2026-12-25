@@ -11,3 +11,10 @@ public struct TextAnchor: Hashable, Sendable {
     /// How much of it is seen, from 0 to 1.
     public let opacity: Double
 }
+
+extension TextAnchor {
+    /// Returns the same place with only a part of the text seen.
+    func faded(to part: Double) -> Self {
+        Self(spot: spot, side: side, style: style, tone: tone, opacity: opacity * part)
+    }
+}

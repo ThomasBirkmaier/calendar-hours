@@ -20,6 +20,17 @@ extension Design {
         /// The least width of a block in which a name can be cut.
         static let leastCut = 42.0
 
+        /// The name of the calendar whose events the days show, and the most room for it.
+        static let calendar = TextStyle(size: Text.small, weight: .semibold)
+        static let calendarWidth = 78.0
+        /// The part of the way to the page in which the days get ready for these events, when all
+        /// of them have left the line of the week.
+        static let holdsCalendar = 0.85...1
+        /// The part of the way from one calendar to another in which the new events come.
+        ///
+        /// The old ones go in the same part of the way back, so they are soon away.
+        static let comesWithCalendar = 0.5...0.95
+
         /// What has room in the rows of one arrangement alone, on the way from it to the next one
         /// and in parts of this way: it goes where it stands, and comes when the rows have come to
         /// their leaf.

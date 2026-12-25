@@ -24,6 +24,8 @@ struct WeekAtRest {
     let restSeen: Double
     /// The room of its rows.
     let frame: RowFrame
+    /// The name of the calendar whose events they are, or nil for the work.
+    let calendar: MeasuredText?
     /// Whether the calendars hold nothing for the week.
     let isEmpty: Bool
 
@@ -71,6 +73,7 @@ struct WeekAtRest {
         restSeen = targetSeen * steps.seen(lines.map { $0.target - $0.end >= needed })
         frame = rows.frame
         isEmpty = week.isEmpty
+        calendar = week.calendar.flatMap { ruler.calendar($0) }
     }
 }
 

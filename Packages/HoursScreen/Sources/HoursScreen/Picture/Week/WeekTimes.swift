@@ -10,6 +10,8 @@ struct WeekTimes {
     let workingDay: Double
     /// Whether the calendars hold nothing for the week, which its note says for all days.
     let isEmpty: Bool
+    /// The name of the calendar whose events they are, or nil for the work.
+    let calendar: String?
 
     /// Whether any day holds an event, without which there are no times of day to show.
     var hasEvents: Bool { days.contains { !$0.times.isEmpty } }
@@ -24,6 +26,7 @@ struct WeekTimes {
         workingDay =
             targets.isEmpty ? Design.DayLine.day : targets.reduce(.zero, +) / .hours(weeks)
         isEmpty = facts.holdNothing(in: records)
+        calendar = nil
     }
 
     /// Returns from when to when the times of day go, in whole hours: as usual, and further for an
@@ -39,11 +42,19 @@ struct WeekTimes {
 }
 
 extension StripPicture {
-    /// Returns what stands above the strip in a pose while a week is read, or nil as long as its
-    /// days are not known.
-    func times(of week: Int, in pose: Pose) -> WeekTimes? {
-        let texts = texts(in: pose)
-        let column = columns(in: pose)[week]
-        return WeekTimes(Weeks.week(week), above: column, texts.facts, texts.formats)
+    /// Returns what stands above the strip in a pose while a week is read.
+    ///
+    /// - Parameters:
+    ///   - week: The number of the week.
+    ///   - calendar: A calendar without a role, or nil for the work.
+    ///   - pose: The pose.
+    /// - Returns: The week, or nil as long as its days are not known.
+    func times(of week: Int, for calendar: CalendarID?, in pose: Pose) -> WeekTimes? {
+        let (texts, column) = (texts(in: pose), columns(in: pose)[week])
+        let (facts, formats) = (texts.facts, texts.formats)
+        let period = Weeks.week(week)
+        if let calendar { return WeekTimes(period, of: calendar, facts, formats) }
+        return WeekTimes(period, above: column, facts, formats)
+            ?? (pose.page > 0 ? WeekTimes(unknown: period, facts, formats) : nil)
     }
 }

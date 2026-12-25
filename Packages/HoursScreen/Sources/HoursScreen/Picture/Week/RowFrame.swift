@@ -44,3 +44,21 @@ struct RowFrame {
         )
     }
 }
+
+extension RowFrame {
+    /// Creates the frame that the weeks of several calendars share while one of them takes the rows
+    /// from another, or nil when none of them is known.
+    ///
+    /// - Parameter frames: The frame of each at rest, and how much of the rows it has taken.
+    init?(shared frames: [(frame: Self, part: Double)]) {
+        guard let first = frames.first else { return nil }
+        self =
+            frames.dropFirst()
+            .reduce(first) { last, next in
+                let whole = last.part + next.part
+                let change = WeekChange(toCalendar: whole > 0 ? next.part / whole : 0)
+                return (last.frame.mixed(with: next.frame, change), whole)
+            }
+            .frame
+    }
+}
