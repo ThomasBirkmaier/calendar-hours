@@ -1,4 +1,3 @@
-import Foundation
 import HoursCore
 
 /// The names that a sentence of the settings joins.
