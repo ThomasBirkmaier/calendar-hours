@@ -61,7 +61,7 @@ flowchart LR
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
 4. `Screen` is a value with the whole state of the screen. Only steps and touches change it, and new
-   facts that begin or end the use of days on site.
+   facts, which close what they do not know any more.
 5. `HomePage` holds every text of the screen, `StripPicture` every mark. The page is made from the
    reading, the settings with what `SettingsMemory` remembers, the screen and the moment, the marks
    from the reading, the screen and the moment. No text and no sum is kept.
@@ -118,10 +118,11 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 5. **One change, one frame.** After a change of a setting, every value and every mark changes in the
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
    When the strip first goes to the week that changes, this frame is the one in which it arrives. Until
-   then `Screen.tellsOfLastFacts(at:)` says that the page has to be made of the `Facts` before the change.
+   then `Screen.tellsOfLastFacts(at:)` says that the page keeps the `Facts` that were on show when the strip
+   set out. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
-   it no longer knows: the events of a calendar that has got a role, and everything about days on
-   site without a commute title.
+   it no longer knows, also below the settings: the events of a calendar that has got a role or has gone
+   from the device, and everything about days on site without a commute title.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 

@@ -120,13 +120,18 @@ remaining day; the figure comes back as it was.
   weeks the first of the three lines takes the name of this week. When it arrives, its figures turn once
   and its target moves. The strip stays there for 1.05 s, then it goes back to the present week and the
   year in 0.7 s.
+- The first week that it changes is the one with the first working day that has another target afterwards,
+  or counts otherwise for the days on site. A day that is off anyway does not count, so nobody is led to a
+  week in which nothing happens. The week has the month and the year of its Thursday.
+- When another year is on show, the strip sets out from there and comes home to the present one.
 - Every other setting changes the whole year in place: the target line glides, bars grow and shrink,
-  figures roll.
+  figures roll. While the strip is on its way to a week or stays there, it goes home at once for this.
 - A hand on the strip goes first: the figures are right at once and the strip stays until the hand has
   left, and 1.05 s longer. While a hand holds it, a change is only seen in place.
 - A second change on the way sends the strip on to its own week. Both are seen when it arrives there.
 - The first week is looked for from January of the present year to the end of the next one. A change that
   counts for none of these weeks is seen in place.
+- With a text so large that the screen is a list there is no strip, and each change is seen in place.
 - The control has the new value at once, before the strip has arrived.
 - With Reduce Motion the strip stays where it is.
 

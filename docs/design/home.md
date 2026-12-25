@@ -146,5 +146,6 @@ so the strip stays where it is.
 
 All figures stand in the first frame and stay those of the present week. The strip glides in by one week
 in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. `Pose.filling` is how much
-of it is there. A finger stops the strip at once, but the line fills to its end, because a line that is
-full from one frame to the next is a jump. With Reduce Motion there is neither.
+of it is there, which the picture of the line does not use yet. A finger stops the strip at once, but the
+line fills to its end, because a line that is full from one frame to the next is a jump. With Reduce
+Motion there is neither.

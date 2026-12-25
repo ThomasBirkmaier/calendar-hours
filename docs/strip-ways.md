@@ -23,14 +23,22 @@ the other and back. `Screen.pose(at:)` and all that follows from it is what is s
 | Way | What the app does | What the screen does |
 | --- | --- | --- |
 | start | gives the first `StripPicture` to `fit(_:at:)` with the moment of now | the strip glides in, and the line of the week fills |
-| first start | calls `openSettingsAtFirstStart` before that | the columns grow from their line, and nothing glides |
-| a change of a setting | calls `show(_:in:_:at:)` once, with the settings and the facts from before | the strip goes to the week of the first working day that the change counts for, stays there and goes home |
+| first start | calls `openSettingsAtFirstStart` before that, and lets the first picture come out of one without weeks by `replacing(_:on:)` | the columns grow from their line, and nothing glides |
+| a change of a setting | calls `show(_:in:_:at:)` once, with the settings and the facts from before | the strip goes to the week of the first day that has another target or another attendance after the change, stays there and goes home |
 | the settings close | takes the step | the strip goes to the present week |
 
 - The way home is planned together with the way to the week, so nothing has to wake the screen for it.
-- A change that belongs to no week, one that comes while a hand holds the strip, and each one with Reduce
-  Motion is seen in place.
+- The strip sets out from where it is seen, also from another year. The years change places while nobody
+  sees one, and the way home leads to the present one.
+- The figures take the month and the year of the Thursday of that week, as they do under a hand.
+- A change that belongs to no week is seen in place. If the strip is on its way to a week or stays there,
+  all that is known is seen at once and the strip goes home.
+- A change that comes while a hand holds the strip is only seen in place, and so is each one with Reduce
+  Motion and with a text so large that the screen is a list. Who asks for less motion on the way finds
+  everything where it belongs with the next step.
 - A hand on the strip ends each way at once, and all that is known is seen at once.
+- `Pose.filling` says how much of the line of the week is there. No picture of this line uses it yet, see
+  [Not in the package yet](design.md#not-in-the-package-yet).
 
 ## A new reading
 
@@ -40,5 +48,10 @@ It never replaces the columns at once.
 2. `screen.fit(picture, at: now)` lets them go evenly to the new ones. On the way to a changed week they
    set out when the strip arrives there. Columns that are on their way from the change before go on to
    its end meanwhile, because the figures already tell of it.
-3. As long as `screen.tellsOfLastFacts(at:)` is true, `HomePage` is made of the facts from before the
-   change. Then all figures turn in one frame.
+3. While `screen.tellsOfLastFacts(at: now)` is true, `HomePage` is made of the reading and the settings that
+   were on show when the strip set out, with the `Moment` of now. As soon as it is false, the app takes
+   over the newest ones, so all figures turn in one frame.
+
+A second change on the way does not replace what is on show: nobody has seen the first one yet, and both
+are seen when the strip arrives. So the app takes over the newest facts, if it may, also just before each
+`show`. `LastFactsTests` does all of this.

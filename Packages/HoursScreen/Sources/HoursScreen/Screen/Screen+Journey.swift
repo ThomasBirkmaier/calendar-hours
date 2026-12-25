@@ -56,10 +56,12 @@ extension Screen {
         renew(at: arrives, after: moment)
     }
 
-    /// Returns whether the figures still say what was known before the newest change of a setting,
-    /// because the strip is on its way to the week that it changes.
+    /// Returns whether the figures still tell of the facts that were on show when the strip set out
+    /// for the week that a changed setting changes.
     ///
-    /// The marks of the strip wait on their own.
+    /// The app keeps these facts as long as this is true, also when a second change comes on the
+    /// way: then nobody has seen the first one yet, and both turn in the frame in which the strip
+    /// arrives. The marks of the strip wait on their own.
     public func tellsOfLastFacts(at moment: Date) -> Bool { arrival(after: moment) != nil }
 
     /// Returns when the strip arrives at the week that a setting changes, or nil when it is on no

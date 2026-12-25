@@ -20,6 +20,12 @@ picture to it, see [Architecture](architecture.md).
   period, and the hours take the room with the movement that every other change has. The question for
   the goal closes as well.
 
+- A calendar whose events are open closes when it gets a role or goes from the device, also below the
+  settings. The list of the others stays as long as there is any other calendar. While nothing is known of
+  the calendars, nothing of them closes.
+- What is open for a week, a month or a year and is tapped for another length of time does not close, but
+  goes over to this one.
+
 ## The day that is read
 
 - When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
