@@ -88,7 +88,7 @@ extension Screen {
 
     /// Ends a journey, so that the figures follow the cursor and all that is known is seen at once.
     mutating func endJourney(at moment: Date) {
-        motion.forgetPlans(at: moment)
+        motion.forgetPlans(of: Pose.Part.journey, at: moment)
         journey = nil
     }
 

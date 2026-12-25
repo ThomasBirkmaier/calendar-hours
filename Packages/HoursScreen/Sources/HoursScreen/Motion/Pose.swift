@@ -136,6 +136,8 @@ extension Pose {
             case .month: Self.quarter
             case .year: Self.zooms.upperBound
             }
+        // It stays open below one of its calendars.
+        list = place.showsList ? 1 : 0
         show(place.open)
         show(place.period(.year))
     }
@@ -150,7 +152,6 @@ extension Pose {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
         case .settings: settings = 1
-        case .others: list = 1
         case .other(let shown, _):
             calendar = 1
             calendars = CalendarMix(of: shown)
@@ -196,6 +197,9 @@ extension Pose {
         static let year = [Self.firstWeek, .lastWeek]
         /// The numbers that say where in time the strip is.
         static let time = [.week, .month] + year
+
+        /// The numbers for which a journey plans a way that begins later.
+        static let journey = time + [.zoom, .hours, .renewal]
 
         /// Where the number lies in a pose.
         var path: WritableKeyPath<Pose, Double> {

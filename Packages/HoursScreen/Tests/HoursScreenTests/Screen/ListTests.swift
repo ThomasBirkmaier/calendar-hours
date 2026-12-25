@@ -38,6 +38,54 @@ struct ListTests {
     }
 
     @Test
+    func `the list stays open below one calendar and comes back from the settings`() {
+        var screen = screen()
+        screen.take(.tap(.others(.month)), at: start - 9)
+        let open = screen.pose(at: start)
+        screen.take(.tap(.other(CalendarID("Study"), .month)), at: start)
+        for seconds in stride(from: 0, through: 2, by: frame) {
+            let pose = screen.pose(at: start + seconds)
+            #expect(pose.list == 1 && pose.lines == 3)
+            #expect(screen.room.strip(pose) == screen.room.strip(open))
+        }
+        #expect(screen.pose(at: start + 2).calendar == 1)
+        screen.take(.tap(.settings(nil)), at: start + 2)
+        #expect(screen.pose(at: start + 4).list == 0)
+        screen.take(.back, at: start + 4)
+        #expect(screen.pose(at: start + 6).list == 1 && screen.pose(at: start + 6).calendar == 1)
+    }
+
+    @Test
+    func `the strip takes its room back only once the rows of the list have gone`() {
+        var screen = screen()
+        screen.take(.tap(.others(.week)), at: start - 9)
+        screen.take(.back, at: start)
+        #expect(screen.pose(at: start + 0.2).list == 1)
+        #expect(screen.pose(at: start + 0.3).list < 0.9)
+        #expect(screen.restsFrom(at: start) > start + 0.216 + 0.48)
+        // A finger on the strip does not make it wait again.
+        screen.scroll(.touched(0), at: start + 0.2)
+        #expect(screen.pose(at: start + 0.3).list < 0.9)
+        #expect(screen.pose(at: start + 2).list == 0)
+    }
+
+    @Test
+    func `a list that is opened again while its rows go stays, and one without rows goes at once`()
+    {
+        var screen = screen()
+        screen.take(.tap(.others(.week)), at: start - 9)
+        screen.take(.back, at: start)
+        screen.take(.tap(.others(.week)), at: start + 0.1)
+        #expect((0...90).allSatisfy { screen.pose(at: start + Double($0) * frame).list == 1 })
+        screen.take(.back, at: start + 3)
+        screen.take(.tap(.others(.week)), at: start + 6)
+        // Nothing has come yet that the strip would have to wait for.
+        screen.take(.back, at: start + 6.1)
+        let going = (0...120).map { screen.pose(at: start + 6.1 + Double($0) * frame).list }
+        #expect(going[0] < 0.3 && going.allSatisfy { $0 < 0.35 } && going[120] < 0.001)
+    }
+
+    @Test
     func `the strip goes evenly to the lines of another year`() {
         var screen = screen()
         screen.take(.tap(.others(.month)), at: start - 9)

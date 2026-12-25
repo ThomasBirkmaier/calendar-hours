@@ -81,9 +81,9 @@ struct Motion: Hashable {
         self[other] = self[part]
     }
 
-    /// Forgets all ways that have not begun yet.
-    mutating func forgetPlans(at moment: Date) {
-        for part in Pose.Part.allCases { self[part].forgetPlan(at: moment) }
+    /// Forgets the ways of some numbers that have not begun yet.
+    mutating func forgetPlans(of parts: [Pose.Part], at moment: Date) {
+        for part in parts { self[part].forgetPlan(at: moment) }
     }
 
     /// Returns when one of the numbers has come within a distance of where it goes now.
