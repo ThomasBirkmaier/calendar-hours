@@ -39,6 +39,16 @@ extension Room {
         heights.shareSize = heights.figureSize
         return heights
     }
+
+    /// The height of a line of the sentences of the settings, which share the space above week,
+    /// month and year.
+    public var sentenceLine: Double {
+        typealias Settings = Design.Settings
+        let space = settings.month - settings.row - Settings.rowsHead - Settings.links * text
+        let line = (space / Settings.sentences / text).clamped(to: Settings.sentenceLines) * text
+        // Half points are sharp on every screen, and rounded up the last line would be cut.
+        return (line + line).rounded(.down).half
+    }
 }
 
 extension Heights {

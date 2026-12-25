@@ -41,8 +41,8 @@ The area begins 6 below the safe area, with `left` and `right` as its sides, and
 the three lines. It scrolls. Where it goes on, it fades out: 18 high at the top, 22 at the foot. The upper
 fade never reaches into the word that is open.
 
-- Sentence: 22 in `soft`, tracking −0.012 of the size. A line is 37…52 high: `Design.Settings.sentence` or
-  what the space gives. The space below the last sentence stays free.
+- Sentence: 22 in `soft`, tracking −0.012 of the size. A line is `Room.sentenceLine` high, 37…52 as the
+  space allows. The space below the last sentence stays free.
 - Word: 22 semibold in `ink`, with a hairline in `edge`, corners 8, 9 free at both sides, 3 above and 4
   below. Its box is 7 higher at top and foot and 3 wider at both sides.
 - The open word is filled in `site` with its text in `siteText`, over 0.2 s. The words of all other

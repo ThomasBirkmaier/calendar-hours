@@ -256,12 +256,6 @@ Places and texts:
 - the rules beside what is open. `Place.open` is one value, so now they close a month or the settings;
 - what was open before the settings, and whether the list is open below one calendar.
 
-Values that are not public:
-
-- `Pose.hours` and `Design.Strip.spareHours` for the scale of the line of the week;
-- `Design.Settings.sentence`;
-- the rounding of `Pixels`.
-
 ## Still open
 
 Requirements ask for these, and no picture of them has been settled. The last column is a suggestion that

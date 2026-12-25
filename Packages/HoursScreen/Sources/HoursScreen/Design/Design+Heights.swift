@@ -90,7 +90,10 @@ extension Design {
         /// What stands above the three lines: the sentences, the links below them and the space
         /// between all this and the first line.
         static let sentences = 7.0
+        /// The height of a line of the sentences for which the strip gives way, and how high it can
+        /// be where there is less or more space.
         static let sentence = 42.0
+        static let sentenceLines = 37.0...52
         static let links = 80.0
         static let rowsHead = 8.0
         /// The figure of the week first gets small below its label and only then comes up into the
