@@ -131,12 +131,12 @@ the strip with the hours of Training
   there, the rows of month and year have none, also when one of them is open. It keeps its frame.
 - The open calendar has its whole name. Where the name needs more room, the calendars behind it leave the
   line first and the time goes next. Only a name that is too long for the line alone ends with "…", at the
-  same letter for all hours, as these count with `OtherCalendars.widestHours` and one digit more. It stands in
+  same letter for all hours, because `OtherCalendars.widestHours(of:)` gives them one digit more. It stands in
   full in a row of its own above the list then, at `left`, 15 in `soft`, and does not scroll.
 
 **Rows.** `Room.eventGrid(_:in:)` gives an `EventGrid`. Its `space` begins below the foot of the line, on the
 whole way as well, and ends at the strip. A row holds one event. It is `EventGrid.row` high, with the foot of
-its text 5 below the middle.
+its text 5 below the middle, `EventGrid.foot` below its top.
 
 | Element | Place | Text |
 | --- | --- | --- |

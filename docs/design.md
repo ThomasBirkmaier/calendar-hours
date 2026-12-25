@@ -251,7 +251,11 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | --- | --- |
 | `Screen.listPage` and `turnList()`, `Place.hasList` | the pages that `Session` counts, and `leadsToList` |
 | `HomeFigures.coveredOthers` | the closed copy of `Screen` in `Session.others(of:at:_:)` |
-| `SpokenHome(_:showing:)`, which takes the line of the other calendars that has room | `HomeMeasures.stops`, which gives no line. So VoiceOver does not come to "2 more calendars" yet, which opens the list |
+| `OtherCalendars.widestHours(of:)`, which gives the open calendar one digit more, in a year with the sign of the region between the thousands | `widestDigit` in `OthersRow` |
+| `EventGrid.height(ofRow:)`, `height(of:)`, `foot` and `whole`, `Box.right` and `Box.bottom` | `EventGrid+Height.swift`, and the sums of edge and length in the views of the events |
+| `Room.noticesWithoutAccess` | the box in `RootView`, which comes from `Room.notices(_:)`. It is narrower when the settings were open as the access ended |
+| `SpokenHome(_:showing:)`, which takes the line of the other calendars that has room | `HomeMeasures.stops`, which does not give `OthersLineup.line`. So VoiceOver does not come to "2 more calendars" yet, which opens the list |
+| `SpokenHome.figures`, apart from its `foot` | the search for notices and buttons by their words in `HomeMeasures.stops` |
 | `Pose.daysOnSite` | the rate in `HomeMemory` and `Place.Open.rate` |
 | `NotePlace.Word.box` of a cause, which ends where its row does | `cause` and `headOfCause` in `HomeMeasures`, as long as the week is closed |
 | `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it. `PeriodHours` and `PeriodGroup` do not ask for it yet, so the "0" of a month is `ink` there and not `soft` |
@@ -265,13 +269,11 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `WidgetPage.glance` | `Glance` and `WidgetWords`. `foot` is nil while the age has its place, and the round month has whole hours |
 | `WidgetPage.note` without a row: "Only a text" in [Widgets](design/widgets.md#when-something-is-missing), its foot at 31 or 32, its lines 19 apart, above an empty rail | the text at the foot of the figure, 92, without a rail, in `SmallView` and `MediumView` |
 
-These pages have changed, or say more than the views do:
+This page says more than the views do:
 
 | Page | What the views still do |
 | --- | --- |
-| [Calendars](design/calendars.md) | `CalendarLine` draws the line below an open calendar on a phone too, where a chevron belongs. The cells of the list take 0.36 s instead of 0.08 s to go when one of them is opened |
 | [Month, year and days on site](design/periods.md) | "Target today" lies over the strip on the way from the open week to a year. The split of a year ends with "…" where it has to be smaller than 0.867, and its hours where they have to be smaller than 0.655 |
-| [Texts in place of figures](design/states.md) | `HomeMeasures.stops(of:_:)` gives a notice the box of the last calendar, and the tap of a question a part of the strip. Both belong into `Room.notices(_:)` |
 
 `OthersRow.width(of:)` asks each line for the words of its rest only to know whether there is one. They are
 made anew each time, and the number of its calendars says the same.
