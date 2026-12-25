@@ -117,16 +117,17 @@ public struct Screen: Hashable, Sendable {
         motion.go(.hours, to: picture.mostHours, at: moment, atOnce: reducesMotion)
     }
 
-    /// Takes over whether days on site are counted.
+    /// Takes over what the newest reading changes about the place.
     ///
     /// The app calls it with all new facts, in the same change in which it shows them. Once the
     /// last commute title has gone, the hours take the room of the rates, and what was open about
-    /// days on site closes. The strip keeps framing the same week, month or year, and a finger
+    /// days on site closes. So do the events of a calendar that is no other one any more and those
+    /// of a day without a row. The strip keeps framing the same week, month or year, and a finger
     /// keeps what it holds.
     public mutating func follow(_ facts: Facts, at moment: Date) {
-        guard facts.countsDaysOnSite != place.countsDaysOnSite else { return }
-        place.count(daysOnSite: facts.countsDaysOnSite)
-        settle(at: moment)
+        let before = place
+        place.follow(facts)
+        if place != before { settle(at: moment) }
     }
 
     /// Comes back to the front on a day.

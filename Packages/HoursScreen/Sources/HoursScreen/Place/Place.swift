@@ -121,6 +121,11 @@ extension Place {
         }
     }
 
+    /// Closes the other calendar whose events are open.
+    mutating func closeCalendar() {
+        show(open?.behind)
+    }
+
     /// Moves by a number of the weeks, months or years that the strip frames.
     ///
     /// It leads to the week of today or to the first week of another month or year.
