@@ -14,16 +14,19 @@ extension Design {
         /// How far it reaches below the line of the columns, without and with a figure in it.
         static let foot = 5.0...26
         static let radius = 8.0...16
-        /// How much the glass of the system grows under a finger: on each side, and at its top and
-        /// at its foot.
-        static let swell = (side: 3.0, end: 7.0)
+        /// How much the glass of the system grows under a finger at its top and at its foot.
+        static let swell = 7.0
+        /// How much it grows on each side: always, and for each point of its width.
+        ///
+        /// Read from pictures of a week, a month and a year, exact to a tenth of a point.
+        static let swellOfSide = (least: 0.4, part: 0.022)
 
         /// The width of the rims at both sides, which bend what lies below them: in a month, for a
         /// single week and in a year.
         static let rim = 7.0...9.5
         static let rimInYear = 5.0
-        /// How much wider a rim gets under a finger, as a part of what the glass grows on a side.
-        static let swellOfRim = 0.6
+        /// How much wider a rim gets under a finger.
+        static let swellOfRim = 1.8
     }
 
     /// How the rims of the glass bend what lies below them.

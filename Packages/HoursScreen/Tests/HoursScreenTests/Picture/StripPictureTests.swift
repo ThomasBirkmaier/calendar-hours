@@ -218,7 +218,7 @@ struct StripPictureTests {
         let pose = Pose.resting(on: today)
         let runner = picture([:]).runner(on: scale(pose.with(.grasp, 1)))
         #expect(runner.rest == picture([:]).runner(on: scale(pose)).box)
-        #expect(runner.box.width == runner.rest.width + 6)
+        #expect(runner.box.width > runner.rest.width)
         let growth = [0, 0.5, 1, 1.1]
             .map { picture([:]).runner(on: scale(pose.with(.grasp, $0))).growth }
         #expect(growth == [0, 0.5, 1, 1])

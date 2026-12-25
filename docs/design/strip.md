@@ -132,11 +132,12 @@ glass. The layers from below:
   already: the view paints finished outlines. The outer edge is bent and the line of a day at home lies
   just inside it, so days on site and at home end at the same place. No text is bent, and neither are the
   small lines below the columns.
-- The glass swells by `Design.Runner.swell` when a finger comes down on it, and stays so until the finger
-  leaves. A finger beside it moves the strip and leaves the glass as it is, because the glass of the system
-  answers only a touch on itself. As far as `Runner.growth` says, one more shadow comes: the form made 10
-  smaller on each side, 16 lower, with a blur of 15 in `shadow`. An inner shade in `depth` with a blur of 7
-  comes with it, in the layer of the rims. The light under the finger is that of the system.
+- The glass swells by `Design.Runner.swell` at both ends when a finger comes down on it, and by
+  `swellOfSide` on each side, as that of the system does. It stays so until the finger leaves. A finger
+  beside it moves the strip and leaves the glass as it is, because the glass of the system answers only a
+  touch on itself. As far as `Runner.growth` says, one more shadow comes: the form made 10 smaller on each
+  side, 16 lower, with a blur of 15 in `shadow`. An inner shade in `depth` with a blur of 7 comes with it,
+  in the layer of the rims. The light under the finger is that of the system.
   Where glass is drawn by hand, it is `glow` with a radius of 74 around the finger.
 - With Reduce Transparency or Increase Contrast, layers 2 to 4 are left out. The sheet is `pane` with a
   border of 1 in `soft`, which lies above the weeks and below the cursor. The view asks for
