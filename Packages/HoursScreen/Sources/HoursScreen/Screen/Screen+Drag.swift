@@ -93,6 +93,8 @@ extension Screen {
         case .down:
             let isOpen = place.open != nil
             if opens(after: grip, speed, at: moment) != isOpen {
+                // A week that closes takes the events of its day along.
+                place.hideDay()
                 place.tap(.hours(.week), today: today)
             }
             let push = speed / room.way
