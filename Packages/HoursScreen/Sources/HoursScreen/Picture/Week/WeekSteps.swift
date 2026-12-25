@@ -54,6 +54,13 @@ struct WeekSteps {
     }
 }
 
+extension WeekSteps {
+    /// Creates the only step of a week that no other reading has changed.
+    init(at column: WeekColumn, most: Double) {
+        self.init(all: [Step(column: column, most: most)], ways: [1])
+    }
+}
+
 extension StripPicture {
     /// Returns the steps of a week in a pose, or nil when it is not known and has not been so
     /// lately.
@@ -63,8 +70,8 @@ extension StripPicture {
         guard let goal = before.map({ weeks.goal(of: week, after: $0) }) ?? weeks.now[week] else {
             return nil
         }
+        guard weeks.part < 1 else { return WeekSteps(at: goal, most: mostHours) }
         let present = WeekSteps.Step(column: goal, most: mostHours)
-        guard weeks.part < 1 else { return WeekSteps(all: [present], ways: [1]) }
         // Another week that becomes the longest one changes the room of this one too.
         let past = before ?? ChangingWeeks.Past(first: goal, last: goal)
         let last = [past.first, past.last].map { WeekSteps.Step(column: $0, most: lastMostHours) }

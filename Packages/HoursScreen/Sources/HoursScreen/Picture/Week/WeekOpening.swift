@@ -92,8 +92,9 @@ struct WeekOpening: Hashable {
         let goal = middle(of: index)
         let level = line.mixed(with: goal, part.part(of: Design.Opening.lateFall).eased)
         let alone = Design.Opening.lateFall.lowerBound...Design.Opening.lateSpread
-        // The day below may still be on its way down.
-        let below = position(of: index + 1, after: part).level - clear
+        // The day below may still be on its way down. Its row can be so low that both come closer.
+        let next = index + 1
+        let below = position(of: next, after: part).level - min(clear, middle(of: next) - goal)
         return Position(
             level: min(level, max(line, below)),
             loose: part.part(of: alone),

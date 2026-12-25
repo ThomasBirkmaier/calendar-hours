@@ -26,6 +26,7 @@ public struct WeekPicture: Sendable {
     ///   - pose: The state of the picture.
     ///   - room: The space of the screen.
     ///   - note: What the page of the week says below the line, which is of the same week as it.
+    ///   - reading: The event whose times are read, or nil. In the column none is.
     ///   - width: Returns the width of a text on one line. It is asked for the same few texts in
     ///     each frame, so it is worth keeping them.
     /// - Returns: The drawing, which is empty where the text is so large that the screen is a list.
@@ -33,34 +34,34 @@ public struct WeekPicture: Sendable {
         _ pose: Pose,
         in room: Room,
         _ note: WeekPage.Note?,
+        reading: EventReading?,
         width: @escaping (String, TextStyle) -> Double,
     ) -> WeekDrawing {
         guard room.fits else { return WeekDrawing(marks: [], rows: [], note: nil) }
         let space = WeekSpace(pose, in: room)
         let ruler = Ruler(text: room.text, width: width)
         let change = WeekChange(at: pose.toldWeek)
-        let number = Int(pose.toldWeek.rounded(.down))
-        let atRest = { (times: WeekTimes?, number: Int) in
-            strip.steps(of: number, in: pose)
-                .flatMap { steps in
-                    times.map { WeekAtRest($0, after: steps, in: space, clock, ruler) }
-                }
+        let pairs = pose.rowSources.map { source in
+            WeekPair(of: source, above: strip, in: space, clock, ruler)
         }
-        let earlier = strip.times(of: number, in: pose)
-        // At rest on a week, nothing of the next one is seen.
-        let later = change.part > 0 ? strip.times(of: number + 1, in: pose) : nil
-        let (last, next) = (atRest(earlier, number), atRest(later, number + 1))
-        let place = note.flatMap { NotePlace($0, last, next, change, in: space, ruler) }
-        guard let week = WeekMix(last, next, change) else {
+        // The note is always that of the work, which is the first of them.
+        let place = note.flatMap { note in
+            NotePlace(note, pairs[0].last, pairs[0].next, change, in: space, ruler)
+        }
+        guard let week = WeekMix(pairs, change, in: space) else {
             return WeekDrawing(marks: [], rows: [], note: place)
         }
-        let read = Int(pose.toldWeek.rounded()) == number ? earlier : later
-        let scene = WeekScene(week, in: space)
+        let shown = pairs.first { $0.source == space.source }
+        let formats = strip.texts.formats
+        let event = shown.flatMap { pair in
+            reading.flatMap { ReadEvent($0, in: pair, change, space, formats, clock, ruler) }
+        }
+        let scene = WeekScene(week, reading: event, in: space)
         let distance = abs(pose.toldWeek - Double(strip.present))
         let marks = scene.marks(today: strip.today.weekday, distance)
         return WeekDrawing(
             marks: marks.filter(\.isSeen).map { $0.sharp(on: room.pixels) },
-            rows: read.map { scene.rows($0, today: strip.today) } ?? [],
+            rows: shown?.read.map { scene.rows($0, today: strip.today) } ?? [],
             note: place,
         )
     }

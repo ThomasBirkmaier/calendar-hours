@@ -1,5 +1,3 @@
-import HoursCore
-
 /// Where the week stands above the strip at one moment, whatever its days are.
 struct WeekSpace {
     let room: Room
@@ -19,12 +17,17 @@ struct WeekSpace {
     let seen: Double
     /// How far down the days go with their line when the settings open.
     let way: Double
-    private let pose: Pose
+    let pose: Pose
+    /// Whose events are seen in the rows of the days, if any are.
+    let source: RowSource
 
-    /// The columns without the days on site open, whether they are or not.
-    var columnsAtRest: Columns { room.columns(pose, of: .week, open: 0) }
+    /// The columns of the line of the week without the days on site open, whether they are or not.
+    ///
+    /// The line stands in the column alone, so the days that come loose from it for another
+    /// arrangement leave everything in it as it is.
+    var columnsAtRest: Columns { Columns(in: room.leaf, open: 0, onSite: pose.onSite) }
     /// Where the times of day begin and end in the rows of the days.
-    var times: ClosedRange<Double> { room.times(in: columns) }
+    var times: ClosedRange<Double> { room.times(from: columns.left, to: columns.right) }
     /// The foot of the times of day above the first of them.
     var timesFoot: Double { room.rows(of: 1, pose).top - Design.DayScale.foot * text }
     /// How much larger than by default the device shows text.
@@ -61,6 +64,7 @@ struct WeekSpace {
         way = heights.line - room.rest.line
         filling = pose.filling
         seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
+        source = pose.rowSource
     }
 
     /// Returns the columns of a step of the week at rest.
@@ -68,9 +72,7 @@ struct WeekSpace {
     /// They are there with days on site and without them only while one gives way to the other.
     func columns(of step: WeekSteps.Step, among steps: WeekSteps) -> Columns {
         guard steps.changesDaysOnSite else { return columnsAtRest }
-        var pose = pose
-        pose.onSite = step.column.countsDaysOnSite ? 1 : 0
-        return room.columns(pose, of: .week, open: 0)
+        return Columns(in: room.leaf, open: 0, onSite: step.column.countsDaysOnSite ? 1 : 0)
     }
 
     /// Returns the ways of the days, each with a part of a row from 0 to 1.

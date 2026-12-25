@@ -16,6 +16,7 @@ struct OpenState: Hashable {
         showsReasons: true,
         showsDays: false,
         showsRates: false,
+        standingDays: nil,
     )
 
     /// What is open, or nil at rest.
@@ -38,6 +39,8 @@ struct OpenState: Hashable {
     let showsDays: Bool
     /// Whether the strip shows anything of the days behind an attendance rate.
     let showsRates: Bool
+    /// The days of the week where they always stand, or nil in the column.
+    let standingDays: StandingDays?
 
     /// Whether the settings are open, with a question or without one.
     var isInSettings: Bool { open?.isSettings == true }
@@ -62,5 +65,8 @@ extension OpenState {
         showsReasons = showsNote && seen.standing < Design.WeekChange.reasonsGo.upperBound
         showsDays = max(goal.standing, seen.standing) > 0
         showsRates = max(goal.share, seen.share) > 0
+        standingDays =
+            max(goal.page, seen.page) > 0
+            ? StandingDays(calendar: seen.rowSource.calendar) : nil
     }
 }

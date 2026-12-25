@@ -25,6 +25,9 @@ enum Wording {
     /// Returns how many more there are than those that are named, such as “+3”.
     static func more(_ number: String) -> String { "+\(number)" }
 
+    /// Returns the start of a text whose end has no room, such as “Project m…”.
+    static func cut(_ start: String) -> String { "\(start)…" }
+
     /// Returns names as a list, such as “Office”, “Office and Vacation” or
     /// “Office, Vacation and Holidays”.
     static func list(_ names: [String]) -> String {

@@ -11,7 +11,7 @@ struct EventNamesTests {
     private var names: [[String?]] {
         let scale = TimeScale(hours: 7...19, places: 100...340)
         let days = scenario.times()?.days ?? []
-        return EventNames(days, on: scale, .even).names.map { $0.map { $0?.text } }
+        return EventNames(days, on: scale, .even).names.map { $0.map { $0?.text.text } }
     }
 
     @Test

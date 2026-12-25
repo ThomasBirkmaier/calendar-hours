@@ -176,8 +176,9 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 - **Its events** stand in the days, because these are where a week shows its events. Its blocks are full in
   `soft`, with names in `siteText`, and its hours stand at the right. Its own name, 13 semibold in `ink` and
   at most 78 wide, stands at the left on the foot of the times. All figures keep the hours of work. The rows
-  change in 0.24 s: the old blocks go at once, the new ones fade in. With a month or a year open the days
-  still show the week in the glass. The list of events of the iPhone is for the column only.
+  change together with the strip: the old blocks go in the first half of its way, the new ones come in the
+  second, and a row for a Saturday or an earlier first hour goes with them. With a month or a year open the
+  days still show the week in the glass. The list of events of the iPhone is for the column only.
 - While days on site are open, the same place says what the blocks mean and counts them for the period: a
   full block "On site 3", an outline "Home 2", a dot "Off 0".
 
@@ -267,7 +268,8 @@ the same WITH and WITHOUT:
 - A cause and a notice can stand together. VoiceOver announces each once when it comes, and not again
   until its reason has gone. It reads the cause behind the figures of the week and a notice with the toolbar,
   in the place of "Today".
-- Without a work calendar the figures of work are "–" and the days have no blocks.
+- Without a work calendar the figures of work are "–". The days stand with their times and "–", without
+  blocks, and still show the events of another calendar.
 
 ## What `HoursScreen` has to give
 
@@ -275,9 +277,6 @@ Views for a Mac need these from the package before they can be built. This secti
 
 | Type | Values that it does not give yet |
 | --- | --- |
-| `WeekSpace`, `WeekPicture` | the parts of a week on a leaf; times 7…21; times of one event; the events of another calendar |
-| `EventNames` | a name for each block by itself: in it, on its right, on its left, cut, none; each gap once |
-| `DayOffPlace` | names beside blocks count as taken; before the first event |
 | `NotePlace`, `Room.notices` | the cause on the leaf of the week in two lines; the notices in the toolbar, with the same rule for the week as "Today" |
 | `StripScale` | the zoom of a month apart from its width; room for the glass |
 | `StripPicture` | the picture of what the pointer reads; its label in shorter forms; dates beside an open month; months in a year; fade of a text by its edges |

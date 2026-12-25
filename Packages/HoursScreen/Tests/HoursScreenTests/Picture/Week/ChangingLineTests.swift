@@ -83,9 +83,9 @@ struct ChangingLineTests {
         let picture = try change()
         var pose = Pose.resting(on: Self.monday).with(.renewal, 0)
         pose.tellsOfLastFacts = true
-        #expect(picture.times(of: Self.week, in: pose)?.days[3].blocks.isEmpty == true)
+        #expect(picture.times(of: Self.week, for: nil, in: pose)?.days[3].blocks.isEmpty == true)
         #expect(drawing(picture, pose) == drawing(scenario.picture, pose))
         pose.tellsOfLastFacts = false
-        #expect(picture.times(of: Self.week, in: pose)?.days[3].blocks.count == 1)
+        #expect(picture.times(of: Self.week, for: nil, in: pose)?.days[3].blocks.count == 1)
     }
 }

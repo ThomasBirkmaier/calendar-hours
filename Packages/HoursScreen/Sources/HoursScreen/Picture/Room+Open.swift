@@ -24,7 +24,7 @@ extension Room {
     }
 
     /// Where the times of day begin and end in the rows of the week that is open in the column.
-    var times: ClosedRange<Double> { times(in: Columns(in: leaf, open: 0, onSite: 1)) }
+    var times: ClosedRange<Double> { times(from: leaf.left, to: leaf.right) }
 
     /// The height of the rows of month and year while the week or a list is open.
     private var periodRow: Double { Design.Open.row.value(at: growth) * text }
@@ -65,10 +65,10 @@ extension Room {
         return heights
     }
 
-    /// Returns where the times of day begin and end between the columns of a week.
-    func times(in columns: Columns) -> ClosedRange<Double> {
-        let start = columns.left + Design.DayTime.head * text
-        return start...max(columns.right - Design.DayTime.foot * text, start)
+    /// Returns where the times of day begin and end in rows from one edge to another.
+    func times(from left: Double, to right: Double) -> ClosedRange<Double> {
+        let start = left + Design.DayTime.head * text
+        return start...max(right - Design.DayTime.foot * text, start)
     }
 
     /// Returns the rows of the days of the open week, of which one can be there only in part.

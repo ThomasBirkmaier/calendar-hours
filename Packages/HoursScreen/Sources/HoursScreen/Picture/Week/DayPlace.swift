@@ -13,6 +13,8 @@ public struct DayPlace: Hashable, Sendable, Identifiable {
     public let number: TextAnchor
     /// The hours, or what stands for none.
     public let hours: TextAnchor
+    /// Its events where the days always stand, as soon as more than half of them is seen.
+    let events: [EventPlace]
 }
 
 extension DayPlace {
@@ -24,12 +26,13 @@ extension DayPlace {
         let space = picture.space
         let columns = space.columns
         let clear = Self.clear(picture)
-        let seen = picture.day.rowSeen * space.seen
+        let seen = picture.row.seen * space.seen
         // Now has only one colour, so it is there at once.
         let isThere = picture.side >= max(clear, 1.0.half) && seen > 1.0.half
         let come = seen * picture.side.part(of: clear...1)
         // The hours are larger, but stand on the foot of the others.
         let foot = picture.level + Text.weekday.grown(by: space.text).foot
+        // The hours are those of a calendar, and the name of the day stays when another comes.
         let place = { (left: Double, side: Label.Side, style: TextStyle, tone: Tone) in
             TextAnchor(
                 spot: Spot(left: left, top: foot),
@@ -41,12 +44,12 @@ extension DayPlace {
         }
         id = times.day
         // As wide as the frame around a figure, so that a touch lies below it on the same edges.
-        let side = Design.OpenFigure.side
+        let side = Design.Columns.margin - Design.OpenFigure.side
         box = Box(
-            left: side,
-            top: picture.level - picture.row.half,
-            width: space.room.size.width - side - side,
-            height: picture.row,
+            left: columns.left - side,
+            top: picture.level - picture.row.height.half,
+            width: columns.right - columns.left + side + side,
+            height: picture.row.height,
         )
         weekday = place(columns.left, .leading, isToday ? Text.today : Text.weekday, .ink)
         number = place(
@@ -61,6 +64,20 @@ extension DayPlace {
             Text.hours,
             times.entry.hours > 0 ? .ink : .soft,
         )
+        .faded(to: space.source.seen)
+        events = come * space.source.seen > 1.0.half ? Self.events(of: times, picture) : []
+    }
+
+    /// Returns the events of a day where the days always stand, and none in the column.
+    private static func events(of times: DayTimes, _ picture: DayPicture) -> [EventPlace] {
+        guard picture.space.room.arrangement.isWide else { return [] }
+        return times.events.indices.compactMap { position in
+            times.times(of: position)
+                .map { time in
+                    let event = DayEvent(day: times.day, position: position)
+                    return EventPlace(event: event, span: picture.scale.places(of: time))
+                }
+        }
     }
 
     /// Returns the part of the way sideways after which neither a block nor a dot stands where the
@@ -82,6 +99,8 @@ extension DayPlace {
         let dots = picture.dots.map { dot in
             way(dot.value.line - radius, dot.value.row - radius) * dot.part
         }
-        return (events + dots).reduce(0, max).clamped(to: Design.Spread.nameComes)
+        // On the way to the events of a calendar, those that go take their claim along as well.
+        let most = (events + dots).reduce(0, max) * picture.space.source.seen
+        return most.clamped(to: Design.Spread.nameComes)
     }
 }

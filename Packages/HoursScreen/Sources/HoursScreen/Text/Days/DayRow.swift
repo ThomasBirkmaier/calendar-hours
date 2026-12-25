@@ -20,55 +20,75 @@ public struct DayRow: Hashable, Sendable, Identifiable {
     public let noEvents: String?
     /// The sentence that VoiceOver speaks, with all events of the day.
     public let spoken: String
-    /// What a tap does.
+    /// What a tap on the day does, or a key where the days always stand: it reads the next event
+    /// there, and an event takes a click itself.
     public let step: Step
     /// Whether the events of the day are on show.
     public let isOpen: Bool
 
+    /// What stands in the place of the hours: the hours, a dash for none or while a cause withholds
+    /// them, or nil as long as they are on their way.
+    public var text: String? {
+        if case .withheld = hours { Wording.noFigure } else { hours.text }
+    }
+
     private init(
-        _ record: DayRecord,
+        _ day: Day,
         _ state: OpenState,
         _ facts: Facts,
         _ formats: Formats,
     ) {
-        let day = DayText(record, facts)
-        let worked = facts.hours(of: nil, on: record.day...record.day)
-            .map(formats.hours.hoursOfDay)
-        id = record.day
-        weekday = record.day.weekday.shortName
-        number = formats.dates.number(record.day.numberInMonth)
-        isToday = record.day == facts.moment.today
+        let calendar = state.standingDays?.calendar
+        // Only the work makes a day one on site or off.
+        let record = calendar == nil ? facts.records(of: day...day).content?.first : nil
+        let known = record.map { DayText($0, facts) }
+        let held = facts.events(of: calendar, on: day).content ?? []
+        let worked = facts.hours(of: calendar, on: day...day).map(formats.hours.hoursOfDay)
+        id = day
+        weekday = day.weekday.shortName
+        number = formats.dates.number(day.numberInMonth)
+        isToday = day == facts.moment.today
         hours = worked
         let places = [DayKind.recorded(.onSite), .recorded(.atHome)]
-        kind = day.kind.flatMap { places.contains($0) ? $0.name : nil }
-        dayOff = day.dayOff
-        noEvents = day.noEvents
+        kind = known?.kind.flatMap { places.contains($0) ? $0.name : nil }
+        dayOff = known?.dayOff
+        noEvents = known?.noEvents
+        let nothing = calendar != nil && held.isEmpty ? Wording.Days.noEvents : noEvents
         let statements = [
-            worked.content.map(formats.spoken), kind?.lowercased(), dayOff?.spoken,
-            noEvents?.lowercased(),
+            calendar.flatMap { facts.name(of: $0).content },
+            worked.spoken(formats.spoken, nothing: nil), kind?.lowercased(), dayOff?.spoken,
+            nothing?.lowercased(),
         ]
         let events: [String?] =
-            EventText.all(record.events, on: record.day, facts.moment.clock, formats)
-            .map(\.spoken)
+            EventText.all(held, on: day, facts.moment.clock, formats).map(\.spoken)
         spoken = Wording.sentence(
-            formats.dates.spokenWithWeekday(record.day),
+            formats.dates.spokenWithWeekday(day),
             statements + events,
         )
-        step = .day(record.day)
-        isOpen = record.day == state.shownDay
+        let isRead = state.standingDays != nil && !held.isEmpty
+        step =
+            isRead
+            ? .nextEvent(last: DayEvent(day: day, position: held.count - 1)) : .day(day)
+        isOpen = day == state.shownDay
     }
 
     /// Returns the rows of a week: Monday to Friday, and a day at the weekend when it holds an
     /// event.
+    ///
+    /// Where the days always stand, they do so also while a cause withholds the work.
     static func all(
         in week: Period,
         _ state: OpenState,
         _ facts: Facts,
         _ formats: Formats,
     ) -> Slot<[Self]> {
-        facts.records(of: week.days)
-            .map { records in
-                records.filter(\.hasRow).map { Self($0, state, facts, formats) }
+        let rows = facts.rows(in: week, of: state.standingDays?.calendar)
+        let days: Slot<[Day]> =
+            if case .withheld = rows, state.standingDays != nil {
+                .known(week.days.filter(\.weekday.isWorkingDay))
+            } else {
+                rows
             }
+        return days.map { $0.map { Self($0, state, facts, formats) } }
     }
 }

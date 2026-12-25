@@ -8,15 +8,28 @@ struct EventBlock: Hashable {
     /// How many hours it lasts, which on a day on which the clocks change is not what lies between
     /// the two times.
     let hours: Double
-    /// The title of the first event in ever shorter forms: whole, and up to its first word that
-    /// says something.
+    /// The title of the first event.
+    let title: String
+    /// The number of the others behind it, such as “ +2”, or nothing for a single event.
+    let more: String
+
+    /// The title in ever shorter forms: whole, and up to its first word that says something.
     ///
     /// Of several events each form has the number of the others, and stands alone where this has no
     /// room.
-    let names: [[String]]
+    var names: [[String]] {
+        Self.shortened(title).map { more.isEmpty ? [$0] : [$0 + more, $0] }
+    }
 }
 
 extension EventBlock {
+    /// The time of a block with the title of its first event and the number of the others.
+    private struct Part {
+        let time: DateInterval
+        let title: String
+        let others: Int
+    }
+
     /// Returns the blocks of a day, the earliest one first, from events in their order.
     ///
     /// Time that several events cover counts once. So two blocks never share a part of the day,
@@ -29,7 +42,7 @@ extension EventBlock {
     ) -> [Self] {
         guard !events.isEmpty else { return [] }
         let hours = clock.interval(of: day)
-        var parts: [(time: DateInterval, events: [CountedEvent])] = []
+        var parts: [Part] = []
         for event in events {
             // An event without a duration is in the day, but it is no time.
             guard let time = event.time.intersection(with: hours), time.duration > 0 else {
@@ -40,31 +53,30 @@ extension EventBlock {
                     start: last.time.start,
                     end: max(last.time.end, time.end),
                 )
-                parts[parts.count - 1] = (both, last.events + [event])
+                parts[parts.count - 1] =
+                    Part(time: both, title: last.title, others: last.others + 1)
             } else {
-                parts.append((time, [event]))
+                parts.append(Part(time: time, title: line(event.title.name), others: 0))
             }
         }
         return parts.reduce(into: []) { blocks, part in
-            let start = clock.hour(at: part.time.start)
-            let end = part.time.end == hours.end ? DayClock.midnight : clock.hour(at: part.time.end)
-            let first = max(start, blocks.last?.times.upperBound ?? 0)
+            let times = clock.hours(of: part.time, within: hours)
+            let first = max(times.lowerBound, blocks.last?.times.upperBound ?? 0)
             blocks.append(
                 Self(
-                    times: first...max(first, end),
+                    times: first...max(first, times.upperBound),
                     hours: part.time.duration / DayClock.hour,
-                    names: names(of: part.events, formats),
+                    title: part.title,
+                    more: part.others > 0
+                        ? " " + Wording.more(formats.dates.number(part.others)) : "",
                 )
             )
         }
     }
 
-    private static func names(of events: [CountedEvent], _ formats: Formats) -> [[String]] {
-        let others = events.count - 1
-        let more = others > 0 ? " " + Wording.more(formats.dates.number(others)) : nil
-        return events.prefix(1)
-            .flatMap { shortened($0.title.name) }
-            .map { name in [more.map { name + $0 }, name].compactMap(\.self) }
+    /// Returns a title with a single space between two words, whatever stands there.
+    static func line(_ title: String) -> String {
+        title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
     /// Returns a title and, when it has several words, the beginning up to the first one that says
