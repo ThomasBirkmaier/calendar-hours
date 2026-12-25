@@ -20,11 +20,6 @@ public struct Formats: Hashable, Sendable {
         one = hours.hours(.hours(1))
     }
 
-    /// Returns the figures of a period as they are shown.
-    func report(_ summary: HoursSummary) -> ReportText {
-        ReportText(summary, format: hours)
-    }
-
     /// Returns the hours of a part of a month or a year.
     ///
     /// The months of a year stand side by side in whole hours.

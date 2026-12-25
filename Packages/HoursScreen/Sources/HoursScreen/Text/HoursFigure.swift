@@ -60,16 +60,16 @@ public struct HoursFigure: Hashable, Sendable {
         saying statement: String?,
     ) {
         let summary = facts.summary(of: name.period)
-        let isOff = facts.isOff(name.period)
-        let report: Slot<ReportText> = isOff ? .nothing : summary.map(formats.report)
-        actual = report.flatMap { Slot($0.actual, withheldBy: facts.cause?.ofActualHours) }
-        target = report.flatMap { Slot($0.target, withheldBy: facts.cause) }
+        let shown = facts.isOff(name.period) ? .nothing : summary
+        let (cause, hours) = (facts.cause, formats.hours.hours)
+        actual = shown.flatMap { Slot($0.actual.map(hours), withheldBy: cause?.ofActualHours) }
+        target = shown.flatMap { Slot($0.target.map(hours), withheldBy: cause) }
         actualNumber = summary.content?.actual.map { $0 / .hours(1) }
-        targetNumber = isOff ? nil : summary.content?.target.map { $0 / .hours(1) }
+        targetNumber = shown.content?.target.map { $0 / .hours(1) }
         let statements = [
             actual.spoken(
                 { Wording.Hours.spokenActual(formats.spoken(hours: $0)) },
-                nothing: Wording.Hours.off.lowercased(),
+                nothing: Wording.Hours.spokenOff,
             ),
             target.content.map { Wording.Hours.spokenTarget(formats.spoken(hours: $0)) },
             statement,
