@@ -13,12 +13,23 @@ struct HomeMemoryTests {
         await test.follow()
         var memory = HomeMemory()
         let rest = try test.figures()
-        memory.keep(rest)
+        memory.keep(rest, beside: nil)
         test.finish(.tap(.hours(.week)))
         let open = try test.figures()
         #expect(open.others == nil && rest.others != nil)
-        memory.keep(open)
+        memory.keep(open, beside: .hours(.week))
         #expect(memory.others == rest.others)
+    }
+
+    @Test
+    func `the calendars of another year are forgotten in a year without any`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        var memory = HomeMemory()
+        memory.keep(try test.figures(), beside: nil)
+        test.finish(.move(52))
+        memory.keep(try test.figures(), beside: nil)
+        #expect(memory.others == nil)
     }
 
     @Test
@@ -43,11 +54,10 @@ struct HomeMemoryTests {
     }
 
     @Test
-    func `other calendars leave the figures as they are, but not a month below them`() {
+    func `only one calendar in a week leaves the figures as they are`() {
         let garden = CalendarID("garden")
-        #expect(Place.Open.others(.week).leavesFigures)
         #expect(Place.Open.other(garden, .week).leavesFigures)
-        #expect(!Place.Open.others(.month).leavesFigures)
+        #expect(!Place.Open.others(.week).leavesFigures)
         #expect(!Place.Open.other(garden, .year).leavesFigures)
         #expect(!Place.Open.hours(.week).leavesFigures && !Place.Open.remaining.leavesFigures)
     }

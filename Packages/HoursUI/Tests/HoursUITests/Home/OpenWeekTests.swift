@@ -21,19 +21,7 @@ struct OpenWeekTests {
 
     /// Draws the home screen of a session above its strip.
     private static func drawing(of test: TestSession) throws -> Drawing {
-        let week = try test.drawing()
-        let view = HomeView(
-            figures: try test.figures(),
-            week: week,
-            days: test.session.days(in: week),
-            frames: test.session.frames(at: test.clock.now),
-            open: test.session.screen.place.open,
-            measures: test.measures,
-            meter: nil,
-        ) { _ in
-            Issue.record("Nobody taps.")
-        }
-        return Drawing(of: view, on: ground, width: 440, height: 860)
+        Drawing(of: try test.homeView(), on: ground, width: 440, height: 860)
     }
 
     /// Returns the area between the hours of an open week and its first day.
@@ -120,5 +108,24 @@ struct OpenWeekTests {
         #expect(areas[0] == areas[1])
         // The hours are absent, so there is nothing to compare with the target.
         #expect(try cause.figures().week.difference.content == nil)
+    }
+
+    @Test
+    func `texts without a bar stand in the middle of their row, however high it is`() async throws {
+        let cause = try TestSession { settings in
+            let gone = CalendarDescription(title: "Days off", account: "Cloud")
+            settings.assign(.vacation, to: gone, at: .now)
+        }
+        await cause.follow()
+        let row = try cause.figures().month
+        #expect(row.line == nil)
+        let rest = cause.measures
+        #expect(abs(rest.foot(of: row, in: 0) - rest.heights.rowText - 17.5) < 0.01)
+        for open in [Step.tap(.hours(.week)), .tap(.others(.week))] {
+            cause.finish(open)
+            let narrow = cause.measures
+            #expect(abs(narrow.foot(of: row, in: 0) - narrow.heights.rowText - 6.5) < 0.01)
+            cause.finish(open)
+        }
     }
 }

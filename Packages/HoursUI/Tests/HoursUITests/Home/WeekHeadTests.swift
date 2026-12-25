@@ -22,7 +22,7 @@ struct WeekHeadTests {
     private func measures() -> HomeMeasures {
         let room = Room(size: Size(width: 375, height: 667), text: 1.2)
         test.session.adapt(to: room, reducesMotion: false)
-        return HomeMeasures(of: test.session.screen, at: test.clock.now, text: 1.2, density: 2)
+        return test.session.measures(at: test.clock.now, text: 1.2, density: 2)
     }
 
     /// Draws everything above the strip while the days on site of the week are open or close.
