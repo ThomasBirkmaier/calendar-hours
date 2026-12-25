@@ -5,7 +5,8 @@
 public struct Runner: Hashable, Sendable {
     /// Where the glass is seen, which is larger while a finger holds the strip.
     public let box: Box
-    /// Where the glass lies without a finger, because that of the system grows by itself.
+    /// Where the glass of the system lies, which by itself grows from there to the box under a
+    /// finger.
     public let rest: Box
     /// How round its corners are.
     public let radius: Double

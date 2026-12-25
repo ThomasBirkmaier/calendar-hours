@@ -11,6 +11,7 @@ struct TimeCommands: Commands {
                 Button(step.title) { session.take(step.step) }
                     .keyboardShortcut(step.key)
             }
+            .disabled(!session.hasAccess)
         }
     }
 }

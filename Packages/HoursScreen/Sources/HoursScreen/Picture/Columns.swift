@@ -15,7 +15,7 @@ public struct Columns: Hashable, Sendable {
     /// to 1.
     init(width: Double, open part: Double) {
         typealias Widths = Design.Columns
-        let growth = width.part(of: Design.Strip.screens)
+        let growth = Design.Strip.growth(width)
         left = Widths.margin
         right = width - Widths.margin
         let closed = right - Widths.share.value(at: growth)

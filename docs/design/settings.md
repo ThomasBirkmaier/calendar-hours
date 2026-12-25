@@ -1,0 +1,139 @@
+# Settings
+
+The settings are a text of seven sentences. The words that can be changed are framed. The figures stay in
+sight below them as three plain lines above the year, so every change is seen at once.
+
+```text
+Work is in [ Office ]
+Days off are in [ Vacation ]
+plus [ 9 days ] from [ Holidays ]
+and days called [ Sick ]
+On site when I see [ Train ]
+[ 36 h ] a week since July
+Goal on site is [ 60 % ] a month
+
+This week                37.5 / 36           60 %
+October              152.8 / 151.2           59 %
+2026               1,427.3 / 1,672           63 %
+══════════════════════════════════════════════════
+the strip with a whole year
+```
+
+## Opening and closing
+
+`Pose.settings` leads the way. The figures sink like a curtain and uncover the text behind them.
+
+- The figure of the week gets small below its name, then it rises into the line of the name. `Heights`
+  does this. Hours and target end at `Columns.hours` now, the days on site at `right`.
+- The three lines are 17: names, hours and days on site semibold in `ink`, targets in `soft`. Hours and
+  days on site of the week stay medium as they are at rest, so no weight changes on the way. A hairline in
+  `line` lies above each line; that of the week comes in 0.5…1.
+- Dates, chevrons and the difference go in 0…0.12, the line of the week in 0…0.14, all bars and the
+  upright hairlines in 0…0.3, "On site" in 0…0.4.
+- The text stands where it is and does not move. Its opacity goes from 0 to 1 in 0.05…0.5, and it is cut
+  off 18 above `Heights.headline`, so it is uncovered from the top.
+- "Done" closes the settings: the text fades in 0.12 s where it stands, then the figures rise. What was
+  open before is open again, and the strip goes to the present week.
+
+## Text
+
+The area begins 6 below the safe area, with `left` and `right` as its sides, and ends 8 above the first of
+the three lines. It scrolls. Where it goes on, it fades out: 18 high at the top, 22 at the foot. The upper
+fade never reaches into the word that is open.
+
+- Sentence: 22 in `soft`, tracking −0.012 of the size. A line is 37…52 high: `Design.Settings.sentence` or
+  what the space gives. The space below the last sentence stays free.
+- Word: 22 semibold in `ink`, with a hairline in `edge`, corners 8, 9 free at both sides, 3 above and 4
+  below. Its box is 7 higher at top and foot and 3 wider at both sides.
+- The open word is filled in `site` with its text in `siteText`, over 0.2 s. The words of all other
+  sentences lose their frame and get `soft` meanwhile. A second word in the same sentence stays as it is.
+- A word whose calendar is missing has a frame of `Design.Line.plain` in `home`, and its text is `soft`.
+- Two titles are "Train or Bus", three are "Train or 2 more". Two calendars are "Office and Projects",
+  three are "Office and 2 more".
+
+| Case | Word | What follows |
+| --- | --- | --- |
+| no calendar for vacation or for holidays | "no calendar" | |
+| no title | "nothing" | |
+| no holiday ticked, or a single one | "0 days", "1 day" | " from" and the calendar, as always |
+| the present target is the earliest one | "36 h" | " a week", and no "since July" |
+| no goal | "off" | nothing: " a month" goes |
+
+## Questions
+
+A tap on a word opens its question below the sentence, and the sentences below it move down. It unfolds in
+0.38 s, fast at first, while the choices fade in over 0.25 s. The text scrolls in 0.42 s so that the
+choices are in view with their sentence. If they go on below, the edge cuts a row in its middle, so it is
+seen that there is more. The same word again closes it, and so does a tap beside the choices. One question
+is open at a time. 4 stay free above the choices and 14 below.
+
+**Choice.** A row at least 44 high with a hairline in `line` between two rows, 17 in `ink`.
+
+- At the left, 11 before the name, a calendar has a dot of 8.8 in its own colour.
+- At the right stands what speaks for the choice, 15 in `soft`, and behind it a tick: 20 wide, a line of
+  1.8 with round ends in `ink`. It is drawn in 0.28 s. The room for it is there on every row.
+- A touched row is filled with `press`.
+
+| Word | Choices | What speaks for them |
+| --- | --- | --- |
+| Office | calendars with hours, any number, the most hours first | last week as seven bars, and its hours: "38.5 h" |
+| Vacation | calendars with full days, any number, or "None" | "24 full days" |
+| Holidays | subscribed calendars, any number, or "None" | "13 days, subscribed" |
+| Sick | titles of full days in the work calendar, any number | "3 days this year" |
+| Train | titles in the work calendar, any number | "92 times, from 7:36" |
+
+The bars of last week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
+between them, 2.2 high for an hour and at least 4, corners 1.6. A day without hours is a dot with a radius
+of 1. They are in `rail`, those of a chosen calendar in `site`.
+
+**Holidays.** The word "9 days" opens two columns with 18 between them. A cell is 48 high: a box of 22
+with corners of 6, then 9 behind it the title, 15 in `ink`, and the date with its weekday below it, 13 in
+`soft`: "Thu 1 Jan". A hairline in `line` lies above every cell but the first two. The holidays stand in
+the order of their dates, and only those on a weekday, because no other one lowers a target. An empty box
+has an outline of `Design.Line.plain` in `home`, and its title is `soft`. A ticked one is filled in `site`
+with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 15 semibold.
+
+**Weekly target.** The word "36 h" opens the history: a row for each target, 48 high, 17.
+
+- At the left the month from which it applies, between two chevrons: "‹ Jul 2026 ›". The chevrons go no
+  further than the months of the targets before and after it.
+- At the right "− 36 h +", the figure semibold and 56 wide, and a cross of 14 in `soft` that takes the
+  target away.
+- The earliest target says "At first" in place of month and chevrons and has no cross. The room of the
+  cross stays free, so the figures stand below one another.
+- A tap on "−" or "+" is 0.1 h, from 0 to 168 h.
+- Buttons are 44 × 44 with an icon of 18, a line of 1.6. One that can do nothing has 0.25 of its strength.
+- "−" and "+" that are held for 0.4 s run on, a step every 0.09 s. After ten steps they go from one whole
+  hour to the next, so 4 hours take less than 2 s. The setting changes once, when the finger leaves.
+- The last row says "Add a change", 17 semibold. A new target begins with next month and the same hours.
+  After a target has been taken away, this row says "Undo" for 5 s.
+
+**Goal.** One row: "Days on site", then "− 60 % +" and the switch of the system with `.tint` in
+`switchOn`; the system colours it when it is off. A tap on "−" or "+" is 1 %, from 1 to 100 %, and held
+they go from one 5 % to the next after ten steps. Switched off, there is no figure, no notch and no
+remaining day; the figure comes back as it was.
+
+## What a change does
+
+- A setting that belongs to a week, such as a holiday or a target, shows itself on the strip. The strip
+  goes in about 0.5 s to the first week that it changes, close enough to see its days. On the last 1.5
+  weeks the first of the three lines takes the name of this week. When it arrives, its figures turn once
+  and its target moves. The strip stays there for 1.05 s, then it goes back to the present week and the
+  year in 0.7 s.
+- Every other setting changes the whole year in place: the target line glides, bars grow and shrink,
+  figures roll.
+- A hand on the strip goes first: the figures are right at once and the strip stays until the hand has
+  left.
+- The control has the new value at once, before the strip has arrived.
+
+On this journey the figures do not follow the week under the cursor. It is one of two exceptions in
+[Architecture](../architecture.md#rules-that-keep-the-figures-true); the start is the other one.
+
+## First run
+
+The first start opens the same text, filled with what the app has found.
+
+- Above the first sentence: "Found in your calendars. Tap to change.", 17 in `soft`, 34 high.
+- The sentences come one after another: each from 10 below in 0.5 s, the first after 0.25 s and the next
+  ones 0.09 s apart. The columns of the year grow from the line in 0.57 s meanwhile.
+- "Start" stands in place of "Done". Nothing is set before it is pressed.

@@ -14,7 +14,10 @@ struct Bend {
     private let raised: Double
 
     /// The part of the glass between its rims.
-    private var middle: ClosedRange<Double> { box.left + rim...box.right - rim }
+    private var middle: ClosedRange<Double> {
+        let left = box.left + rim
+        return left...max(box.right - rim, left)
+    }
 
     /// Creates the bend of the glass at the moment of a scale.
     init(_ shape: RunnerShape, on scale: StripScale) {
@@ -35,7 +38,8 @@ struct Bend {
         }
         // In a rim an edge does not go from pixel to pixel, because the rim makes leaps of that.
         let sharp = mark.sharp(on: Pixels(density: pixels.density, sides: middle))
-        return sharp.form.inPieces.flatMap(seen).map { sharp.formed(.outline($0)) }
+        return sharp.form.inPieces.flatMap { seen($0, of: sharp.form) }
+            .map { sharp.formed(.outline($0)) }
     }
 
     /// Returns where a point of the strip is seen, which can be beside the glass.
@@ -63,14 +67,19 @@ struct Bend {
         return (half - (half * half - part * (1 - depth / rim)).squareRoot()) / part
     }
 
-    /// Returns an outline as it is seen, or nil when nothing of it is seen.
-    private func seen(_ outline: Mark.Outline) -> Mark.Outline? {
-        let points = cut(outline).map(seen)
+    /// Returns the outline of a form as it is seen, or nil when nothing of it is seen.
+    ///
+    /// The edge of a block is bent and not the line inside of it. So days at home and days on site
+    /// end at the same places, also where a rim draws everything apart.
+    private func seen(_ outline: Mark.Outline, of form: Mark.Form) -> Mark.Outline? {
         let space = box.grown(by: (outline.width ?? 0).half, atEnds: 0)
-        guard points.contains(where: { space.left < $0.left && $0.left < space.right }) else {
-            return nil
+        let points = cut(outline).map { (spot: seen($0), inset: form.inset(at: $0)) }
+        guard points.contains(where: { space.left < $0.spot.left && $0.spot.left < space.right })
+        else { return nil }
+        let line = points.map { spot, inset in
+            Spot(left: spot.left + inset.across, top: spot.top + inset.down)
         }
-        return Mark.Outline(points: points, isClosed: outline.isClosed, width: outline.width)
+        return Mark.Outline(points: line, isClosed: outline.isClosed, width: outline.width)
     }
 
     private func touches(_ outline: Mark.Outline) -> Bool {

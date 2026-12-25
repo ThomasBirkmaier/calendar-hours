@@ -59,8 +59,8 @@ struct StripPictureTests {
                 .filter { $0.label?.texts.last == "12" }
                 .map(\.tone)
         }
-        #expect(tones(0, zoom: 0) == [.ink] && tones(0.7, zoom: 0) == [.ink])
-        #expect(tones(0.9, zoom: 0) == [.now] && tones(2, zoom: 0) == [.now])
+        #expect(tones(0, zoom: 0) == [.ink] && tones(0.79, zoom: 0) == [.ink])
+        #expect(tones(0.81, zoom: 0) == [.now] && tones(2, zoom: 0) == [.now])
         #expect(tones(2, zoom: 1) == [.ink])
     }
 
@@ -120,6 +120,23 @@ struct StripPictureTests {
             (scale.middle(of: 53) - scale.width / 2)...(scale.middle(of: 105) + scale.width / 2)
         let rooms = marks.compactMap(\.label?.room)
         #expect(rooms.allSatisfy { year.contains($0.left) && year.contains($0.right) })
+    }
+
+    @Test(arguments: [375.0, 390, 402, 440, 1_024, 1_280, 1_728, 2_560], [1.0, 2, 3])
+    func `all bars of a year are equally wide on the pixels of the screen`(
+        width: Double,
+        density: Double,
+    ) {
+        let hours = WeekColumn.of([(8, .onSite), (8, .home)], target: nil)
+        let columns = Dictionary(uniqueKeysWithValues: (0...52).map { ($0, hours) })
+        let strip = Box(left: 0, top: 350, width: width, height: 220)
+        for week in [0.0, 26, 33.4] {
+            let pose = Pose(week: week, zoom: 5, lastWeek: 52)
+            let scale = StripScale(pose, in: strip, on: Pixels(density: density))
+            let bars = picture(columns).marks(on: scale).compactMap(\.block).dropLast()
+            #expect(bars.count == 2 * 53)
+            #expect(Set(bars.map { ($0.width * density * 1_000).rounded() }).count == 1)
+        }
     }
 
     @Test(arguments: [nil, Place.Open.hours(.month), .hours(.year), .attendance(.month)])

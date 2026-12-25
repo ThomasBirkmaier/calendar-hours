@@ -4,7 +4,8 @@ Calendar Hours reads the calendars of an iPhone or a Mac. It shows the worked ho
 target and the share of days on site, for each week, month and year, in one screen and in widgets.
 
 It changes no calendar, has no server and holds no code of third parties. Requirements are in `spec/`,
-terms in `glossary.md`, the gate in `development.md`.
+terms in `glossary.md`, the gate in `development.md`, the look and the movement of every screen in
+[`design.md`](design.md).
 
 The views and the widgets are still being built. What this document says about them is the plan that
 they follow.
@@ -40,6 +41,7 @@ the compiler lets the dependency of a dependency through.
 flowchart LR
     EK[(EventKit)] -->|"Snapshot: access,<br/>calendars, events"| Model[HoursModel]
     Store[SettingsStore] -->|SettingsDocument| Model
+    Store -->|SettingsDocument| Page
     Store <--> Cloud[(UserDefaults, iCloud)]
     Model -->|Reading| Page[HomePage and marks]
     Clock["day, time zone, access"] -->|Moment| Page
@@ -58,8 +60,9 @@ flowchart LR
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
 4. `Screen` is a value with the whole state of the screen. Only steps and touches change it.
-5. `HomePage` holds every text of the screen, `StripPicture` every mark. Both are made from the
-   reading, the screen and the moment, and nothing else is kept.
+5. `HomePage` holds every text of the screen, `StripPicture` every mark. The page is made from the
+   reading, the settings with what `SettingsMemory` remembers, the screen and the moment, the marks
+   from the reading, the screen and the moment. No text and no sum is kept.
 
 `Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
 less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
@@ -104,15 +107,20 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 ## Rules that keep the figures true
 
 1. **The figures tell of the week under the cursor** in every frame. Only the movement knows the goal.
+   Two journeys that no hand has begun are exceptions: the glide at the start, and the way of the strip
+   from the settings to a week and back. There the figures already are those of the goal, and a hand on
+   the strip ends the journey at once.
 2. **No figure without a reason.** A `Slot` holds a figure, nothing to show, `waiting`, or `withheld`
    with its cause. Each slot has its own cause: a missing vacation calendar leaves the actual hours, a
    missing work calendar leaves the hours of the other calendars.
 3. **`Moment` is newer than any reading.** Day, time zone and access are taken at once when the app
    comes back, at midnight and when they change. Without access all figures go at once; in another
    time zone they wait for the next reading.
-4. **A figure that is no longer true is cut, never faded.** Someone still reads a figure that fades.
+4. **A figure that is no longer true is cut, never faded**, and so is a word. Someone still reads a
+   figure that fades. Bars and hairlines may fade, because nobody takes a figure from them.
 5. **One change, one frame.** After a change of a setting, every value and every mark changes in the
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
+   When the strip first goes to the week that changes, this frame is the one in which it arrives.
 6. **A reading is replaced as a whole**, never in parts, and never moves the place or the strip.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
@@ -186,9 +194,11 @@ other. A home day that would have to pass a day on site on its way into the grid
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives one `Canvas` and pauses when everything rests. The canvas is an
-  overlay of the scroll view. A frame has at most about 500 marks.
+  overlay of the scroll view. A frame has about 500 marks at most on a phone, and up to 1,300 in a wide
+  window.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
-- `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
+- `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
+  a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
 - `Room` gives every height, the two columns, the frames around the open figures and the sizes of the
   figures for a size of the window and of the text. On the way from one open figure to another there
   are two frames, so that none goes across the days. When the text is too large for the picture, the
@@ -208,45 +218,17 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
   finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
   the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
 - Under a finger the glass of the system grows by itself. So the glass gets the box `rest`, and
-  everything that the app draws around it and in it follows `box`.
+  everything that the app draws around it and in it follows `box`. Near an edge of the screen `rest`
+  gets narrower by as much as the glass grows, so `box` never leaves the screen.
 
-**`WeekPicture` draws the week above the strip**, in one call for each frame: its marks, the places of
-the rows and that of the note. `WeekTimes` is what it needs of a week and changes only with a reading.
-
-- There is one picture and not one for the line and one for the opened week: the line is the opened
-  week at the beginning of its way. Each day is one block there, falls into its row and only then
-  spreads to its events. `WeekOpening` keeps two days from ever sharing a place on this way.
-- An hour in the line is as wide as one on the strip below it, so the picture is made from the strip
-  and has the same longest week. `DayLine` says where days, target and days off stand in the line.
-- It has no springs and no memory. Between two weeks it is a mix of both by the place of the strip, so
-  a finger can stop and turn round everywhere, and on a week it is that week exactly.
-- `WeekAtRest` decides for each week alone, with nothing else open, what has room: the letters, the
-  titles, all of them long or all short, the hours of the scale, the names of days off, the thin rest
-  up to the target. So nothing changes its mind on the way, and nothing is half seen at rest.
-- `WeekMix` joins two of them. What both weeks have goes evenly from the one to the other, such as the
-  hours of a day, or an event that shares time with one of the other week. What only one has grows out
-  of nothing in the line and fades in the opened week, after what goes has gone. Such an event makes
-  room for those that both weeks have. A week that has not been read shows nothing.
-- A block is the time without a break, so events that overlap count once and two blocks never cover
-  each other. Its times are those of a clock on the wall, also on a day on which the clocks change.
-- Nothing of its widths can be known here. The view hands over a function that measures a text in a
-  `TextStyle`, and keeps the widths, because each frame asks for the same few texts.
-- The weekday, the date, the hours and the note are views, so that a finger and VoiceOver find them.
-  `DayPlace` and `NotePlace` say where their texts stand and how much of them is seen. The whole row
-  of a day is one place to tap: it leads to the page with all of its events.
-- With larger text, first the titles in the blocks get short and go, then the names of days off beside
-  work, and the sentence of a day without events gets short. The scale has fewer hours, and in the line
-  short days lose their letter. The days, their dates, hours and blocks stay as long as the picture
-  has room at all.
-- Nothing jumps, which the tests see for themselves: they lay the marks of two moments on a sheet of
-  squares and look closer wherever both differ.
-- `BlockPicture` alone says how a day on site differs from one at home, for the line and for the rows.
+**`WeekPicture` draws the week above the strip**, in one call for each frame, by its rules in
+[`week.md`](design/week.md).
 
 ## Concurrency
 
 | Where | What | Why |
 | --- | --- | --- |
-| main actor | `Session`, `HoursModel`, `SettingsStore`, pose, page, marks | views read them, a frame costs well below 1 ms |
+| main actor | `Session`, `HoursModel`, `SettingsStore`, pose, page, marks | views read them, and a frame costs 0.7 ms, or 1.6 ms with the rate of a year open (M1 Pro) |
 | actor `EventKitSource` | the event store and its queries | the first query after a restart takes seconds |
 | `@concurrent` function | the evaluation | it takes longer than a frame |
 
@@ -263,10 +245,12 @@ marks, for the week the `WeekLine` of its days. `WidgetSchedule` plans an entry 
 now, for the time from which the figures are old, and for each new day, week and month until the end
 of the next month, so a widget moves on even when the system does not let it read again.
 
-No change of a calendar wakes a widget. It reads every 30 minutes at best, and figures older than two
-hours show their time, with the weekday when it was another day. The app asks for a reload after each
-change that it takes over and when it leaves the foreground. A setting from another device reaches the
-widget once the app has run. Filled and outlined carry the meaning, because the system tints widgets.
+No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on
+the desktop, figures older than two hours show their time, with the weekday when it was another day
+of this week and with the date from the next week on. The Lock Screen has no room for it. The app asks
+for a reload after each change that it takes over and when it leaves the foreground. A setting from
+another device reaches the widget once the app has run. Filled and outlined carry the meaning, because
+the system tints widgets.
 
 ## Accessibility
 

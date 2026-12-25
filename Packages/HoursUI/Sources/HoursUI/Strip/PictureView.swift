@@ -34,7 +34,7 @@ struct PictureView: View {
     }
 
     private func paint(_ marks: [Mark], _ runner: Runner, in context: GraphicsContext) {
-        let palette = TonePalette(scheme)
+        let palette = TonePalette(scheme, contrast)
         MarkPainter(palette: palette).paint(marks, in: context)
         RunnerPainter(palette: palette).paint(runner, in: context)
     }

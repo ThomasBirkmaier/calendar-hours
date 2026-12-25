@@ -74,6 +74,13 @@ struct BentMarkTests {
         #expect(points.map(\.left).max() == 230)
         let level = points.filter { $0.left > 197.5 && $0.left < 226 }.map(\.top)
         #expect(Set(level).isSubset(of: [500, 540 + 1.0 / 3]))
+        // Even a small corner is round.
+        let small = Mark.Outline(
+            around: Box(left: 0, top: 0, width: 5, height: 9),
+            Corners(upper: 1, lower: 0),
+            width: nil,
+        )
+        #expect(small.points.count == 2 * 4 + 2)
         // In the rim its upper edge rises, and its pieces are short.
         let edge = points.filter { $0.left > 188 && $0.left < 197.4 && $0.top < 510 }
         #expect(edge.count >= 6 && longest(edge) <= 1.5)
@@ -99,6 +106,26 @@ struct BentMarkTests {
         let points = line?.points ?? []
         #expect(longest(points.filter { $0.left > 188 && $0.left < 197.5 }) <= 1.5)
         #expect(longest(points.filter { $0.left > 242.5 && $0.left < 252 }) <= 1.5)
+    }
+
+    @Test
+    func `a day at home ends in the rims where a day on site does`() {
+        for left in stride(from: 160.0, through: 246, by: 0.7) {
+            let (filled, outlined) = (
+                seen(block(from: left, to: left + 42)),
+                seen(block(from: left, to: left + 42, outline: 1)),
+            )
+            #expect((filled == nil) == (outlined == nil))
+            guard let area = filled?.points, let line = outlined?.points, !line.isEmpty
+            else { continue }
+            // Half of the line lies outside of its middle. A round corner at the very edge of the
+            // glass is drawn apart so far that the line rises there by a pixel at most.
+            for (edge, nearly) in [(\Spot.left, 1e-6), (\.top, 0.3)] {
+                let (one, other) = (area.map { $0[keyPath: edge] }, line.map { $0[keyPath: edge] })
+                #expect(abs((other.min() ?? 0) - 0.5 - (one.min() ?? 0)) < nearly)
+                #expect(abs((other.max() ?? 0) + 0.5 - (one.max() ?? 0)) < nearly)
+            }
+        }
     }
 
     @Test

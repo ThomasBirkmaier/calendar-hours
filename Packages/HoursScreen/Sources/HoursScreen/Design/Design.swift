@@ -30,6 +30,12 @@ enum Design {
         static let leastHours = 40.0
         /// So many hours more would fit above the longest week.
         static let spareHours = 2.4
+
+        /// Returns how far a screen of a width has grown from a small to a large one, from 0 to 1.
+        static func growth(_ width: Double) -> Double { width.part(of: screens) }
+
+        /// Returns the width of a week while a strip of a width shows a few weeks.
+        static func week(on width: Double) -> Double { week.value(at: growth(width)) }
     }
 
     /// The dates and the names of the months below the strip.

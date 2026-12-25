@@ -26,8 +26,6 @@ public struct HomeFigures: Hashable, Sendable {
     public let shownDay: DayPage?
     /// The rules by which the app counts, above everything else, or nil until somebody asks.
     public let shownRules: RulesPage?
-    /// The strip as VoiceOver offers it.
-    public let strip: StripValue
     /// The way back to today, or nil in the week of today and in the settings.
     public let today: WayToToday?
     /// What shows and hides the rules; an icon stands for the words.
@@ -56,7 +54,6 @@ public struct HomeFigures: Hashable, Sendable {
         opened = OpenedPage(state.open, at: day, settings, facts, formats)
         shownDay = state.shownDay.map { DayPage(of: $0, facts, formats) }
         shownRules = screen.place.showsRules ? RulesPage() : nil
-        strip = StripValue(screen.place, facts, formats)
         today =
             state.isInSettings
             ? nil : WayToToday(from: Period(.week, containing: day), today: facts.moment.today)

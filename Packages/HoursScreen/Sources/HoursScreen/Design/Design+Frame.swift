@@ -47,7 +47,8 @@ extension Design {
         static let dayComes = 24.0...50
         /// The part of the way into a year on which the lines of the months go.
         static let monthGoes = 0.0...0.6
-        /// The line beside a month that is read goes in this part of the way to its frame.
+        /// The line on which a side of the frame of a month stands goes in this part of the way to
+        /// the frame.
         static let monthFramed = 0.0...0.6
     }
 }

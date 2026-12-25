@@ -8,6 +8,16 @@ struct TonePalette {
     /// How bright a grey is on a light and on a dark background.
     private typealias Grey = (light: Double, dark: Double)
 
+    /// The greys that are others for a person who asks for more contrast.
+    private enum Stronger {
+        static let soft: Grey = (0x3A, 0xCC)
+        static let line: Grey = (0x8A, 0x75)
+        static let edge: Grey = (0x6A, 0x96)
+        static let day: Grey = (0x11, 0xF2)
+        static let siteAway: Grey = (0x68, 0x8E)
+        static let homeAway: Grey = (0x4A, 0xBD)
+    }
+
     private static let white = 255.0
 
     private static let ink: Grey = (0x11, 0xF2)
@@ -25,12 +35,18 @@ struct TonePalette {
         Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteText: siteText,
         .siteAway: siteAway, .home: home, .homeAway: homeAway, .rail: rail, .pane: pane,
     ]
+    private static let strongerGreys = [
+        Tone.ink: ink, .soft: Stronger.soft, .line: Stronger.line, .edge: Stronger.edge,
+        .site: Stronger.day, .siteAway: Stronger.siteAway, .home: Stronger.day,
+        .homeAway: Stronger.homeAway, .pane: pane,
+    ]
     /// The only colour that is no grey, on a light background.
     private static let now = (red: 0xE0, green: 0x10, blue: 0x1A)
     /// The same on a dark background.
     private static let nowInDark = (red: 0xFF, green: 0x45, blue: 0x3A)
 
     private let scheme: ColorScheme
+    private let contrast: ColorSchemeContrast
 
     private var now: Color {
         let parts = scheme == .dark ? Self.nowInDark : Self.now
@@ -41,9 +57,11 @@ struct TonePalette {
         )
     }
 
-    /// Creates the palette for a light or a dark background.
-    init(_ scheme: ColorScheme) {
+    /// Creates the palette for a light or a dark background and for the contrast that a person
+    /// asks for.
+    init(_ scheme: ColorScheme, _ contrast: ColorSchemeContrast) {
         self.scheme = scheme
+        self.contrast = contrast
     }
 
     /// Returns the colour of a mark, which can lie on the way from one tone to another.
@@ -57,7 +75,8 @@ struct TonePalette {
     ///
     /// Of an open one, which has no colour, only counts how much it covers.
     func color(of tone: Tone) -> Color {
-        guard let grey = Self.greys[tone] else { return tone == .now ? now : .black }
+        let all = contrast == .increased ? Self.strongerGreys : Self.greys
+        guard let grey = all[tone] else { return tone == .now ? now : .black }
         return Color(white: (scheme == .dark ? grey.dark : grey.light) / Self.white)
     }
 }

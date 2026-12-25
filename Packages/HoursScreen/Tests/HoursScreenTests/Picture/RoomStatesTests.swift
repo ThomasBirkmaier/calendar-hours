@@ -42,7 +42,7 @@ struct RoomStatesTests {
         // The label of the week and its figure stand in one line of text.
         #expect(abs(open.headline - open.figure) < 1e-6 && open.figureSize == 17)
         #expect(open.headline > open.month - open.row && open.headline < open.month)
-        #expect(open.line > open.headline && open.line < open.month)
+        #expect(open.line > open.headline && abs(open.month - open.line - 3) < 1e-6)
     }
 
     @Test(arguments: sizes)

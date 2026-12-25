@@ -56,8 +56,10 @@ A package that needs Apple frameworks stands in `APPLE_ONLY` in `tools/packages/
 builds it and the app; elsewhere the gate names them as skipped, and CI does not build them at all.
 
 `tools/selftest.sh` seeds one mistake for each kind of finding and expects the gate to refuse it.
-The gate of a pull request runs the tools of that pull request, so a person looks at every change to
-`tools/`, `.githooks/`, `.github/` and the configuration of the tools.
+With `1/2` or `2/2` it runs every second case. CI runs both halves side by side, and only when
+something changes that the gate is made of. The gate of a pull request runs the tools of that pull
+request, so a person looks at every change to `tools/`, `.githooks/`, `.github/` and the
+configuration of the tools.
 
 ## Tests
 
@@ -97,7 +99,9 @@ day that cannot be read it is noon of today, still with invented calendars:
 xcrun simctl launch booted com.thomasbirkmaier.calendar-hours -invented 2027-01-13
 ```
 
-`TAKES_START_OPTIONS` in `App/Config/Debug.xcconfig` allows it. In every other build the key in the
+With `-access denied` or `-access undecided` the calendars are out of reach.
+
+`TAKES_START_OPTIONS` in `App/Config/Debug.xcconfig` allows these options. In every other build the key in the
 `Info.plist` stays empty. The check `app` looks for it in the app for the Mac that the user gets and
 in the settings of the one for the iPhone.
 
@@ -116,8 +120,10 @@ template Animation Hitches of Instruments can tell.
 
 ## Release
 
-The command makes the app for the iPhone from the newest state of the main branch, signed for
-TestFlight, and leaves it in `App/.build/release/export`. It uploads the app only with `--upload`.
+The command makes the app for the iPhone and the Mac from the newest state of the main branch, signed
+for TestFlight, and leaves both in `App/.build/release`. It uploads them only with `--upload`. An
+upload that fails does not stop the other one. To repeat only the failed one, name its system at the
+end: `tools/release.sh --upload macOS`.
 
 ```sh
 tools/release.sh --upload
@@ -128,6 +134,9 @@ the count of commits on the main branch: it grows with each change, needs no mem
 state a build holds. `App/Config/ExportOptions.plist` limits a build to the testers of the own team;
 the App Store does not take such a build. The version for users stands in
 `App/Config/Project.xcconfig`.
+
+`App/Config/Mac.entitlements` holds all rights of the app on a Mac. The script gives them to the app
+itself, because Xcode does so only for a Mac that is registered at Apple.
 
 The Mac needs `gh`, signed in to GitHub, and a key for App Store Connect as
 `~/.appstoreconnect/private_keys/AuthKey_<ID of the key>.p8`. The environment names its

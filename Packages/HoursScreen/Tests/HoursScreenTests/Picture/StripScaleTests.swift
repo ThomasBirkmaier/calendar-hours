@@ -92,10 +92,13 @@ struct StripScaleTests {
         #expect(self.scale(week: 26, zoom: 1).visibility(of: 53) == 1)
     }
 
-    @Test(arguments: zooms)
-    func `a window that has no size yet does not stop the app`(zoom: Double) {
+    @Test(arguments: zooms, [0.0, 40, 120, 174])
+    func `a window that has no size yet or is very narrow does not stop the app`(
+        zoom: Double,
+        width: Double,
+    ) {
         let pose = Pose(zoom: zoom, firstWeek: 0, lastWeek: 52)
-        let strip = Room(size: Size(width: 0, height: 0)).strip(pose)
+        let strip = Room(size: Size(width: width, height: 0)).strip(pose)
         let scale = StripScale(pose, in: strip, on: .sharpest)
         #expect(scale.width >= 1 && scale.zoom(forWidth: 1).isFinite)
         let week = WeekColumn.of([(8, .home)])
@@ -104,6 +107,13 @@ struct StripScaleTests {
         let blocks = picture.marks(on: scale).compactMap(\.block)
         #expect(!blocks.isEmpty)
         #expect(blocks.allSatisfy { $0.top.isFinite && $0.height >= 0 })
+        for grasp in [0, 1.13] {
+            let held = StripScale(pose.with(.grasp, grasp), in: strip, on: .sharpest)
+            let runner = picture.runner(on: held)
+            #expect(!runner.marks.isEmpty && runner.box.width > 0 && runner.rest.width > 0)
+            let points = runner.marks.flatMap(\.points)
+            #expect(points.allSatisfy { $0.left.isFinite && $0.top.isFinite })
+        }
     }
 
     @Test(arguments: zooms, [1_300.0, 1_345.4, 1_352.5])

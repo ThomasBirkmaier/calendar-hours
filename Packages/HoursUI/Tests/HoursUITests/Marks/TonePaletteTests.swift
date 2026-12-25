@@ -13,6 +13,13 @@ struct TonePaletteTests {
         (Tone.ink, 4.5), (.soft, 4.5), (.now, 4.5), (.site, 3), (.siteAway, 3), (.home, 3),
         (.homeAway, 3),
     ]
+    /// What the colours for more contrast reach instead.
+    ///
+    /// The red of now stays, because a darker one would look like a grey.
+    private static let more = [
+        (Tone.ink, 5.0), (.soft, 5), (.now, 4.5), (.site, 5), (.siteAway, 5), (.home, 5),
+        (.homeAway, 5),
+    ]
 
     /// Returns how much light a colour gives, from 0 to 1.
     private static func light(of color: Color) -> Double {
@@ -21,17 +28,37 @@ struct TonePaletteTests {
             + 0.072 * Double(parts.linearBlue)
     }
 
+    /// Returns how much a colour stands out from the background, from 1 to 21.
+    private static func contrast(of color: Color, on scheme: ColorScheme) -> Double {
+        let light = light(of: color)
+        let background = scheme == .dark ? 0.0 : 1
+        return (max(light, background) + 0.05) / (min(light, background) + 0.05)
+    }
+
     @Test(arguments: [ColorScheme.light, .dark], least)
     func `every colour stands out from the background`(scheme: ColorScheme, least: (Tone, Double)) {
-        let light = Self.light(of: TonePalette(scheme).color(of: least.0))
-        let background = scheme == .dark ? 0.0 : 1
-        let contrast = (max(light, background) + 0.05) / (min(light, background) + 0.05)
-        #expect(contrast >= least.1)
+        let color = TonePalette(scheme, .standard).color(of: least.0)
+        #expect(Self.contrast(of: color, on: scheme) >= least.1)
+    }
+
+    @Test(arguments: [ColorScheme.light, .dark], more)
+    func `every colour stands out further when a person asks for more contrast`(
+        scheme: ColorScheme,
+        more: (Tone, Double),
+    ) {
+        let color = TonePalette(scheme, .increased).color(of: more.0)
+        #expect(Self.contrast(of: color, on: scheme) >= more.1)
+    }
+
+    @Test(arguments: Tone.allCases, [ColorSchemeContrast.standard, .increased])
+    func `every tone but the open one has a colour`(tone: Tone, contrast: ColorSchemeContrast) {
+        let colors = [ColorScheme.light, .dark].map { TonePalette($0, contrast).color(of: tone) }
+        #expect(colors.allSatisfy { $0 != .black } == (tone != .open))
     }
 
     @Test
     func `a mark on its way to another tone has a colour between both`() {
-        let palette = TonePalette(.light)
+        let palette = TonePalette(.light, .standard)
         let dot = Mark.Form.dot(
             Mark.Dot(middle: Spot(left: 0, top: 0), radius: 1, outline: nil)
         )

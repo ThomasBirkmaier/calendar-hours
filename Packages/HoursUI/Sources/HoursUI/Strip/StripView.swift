@@ -29,16 +29,15 @@ struct StripView: View {
         .contentShape(.rect)
         .gesture(TouchGesture { scroll.follow($0) })
         .accessibilityElement()
-        .accessibilityLabel(strip?.name ?? "")
-        .accessibilityValue(strip?.value ?? "")
+        .accessibilityLabel(strip.name)
+        .accessibilityValue(strip.value)
         .accessibilityAdjustableAction { direction in
             switch direction {
-            case .increment: strip.map { session.take($0.next) }
-            case .decrement: strip.map { session.take($0.previous) }
+            case .increment: session.take(strip.next)
+            case .decrement: session.take(strip.previous)
             @unknown default: break
             }
         }
-        .accessibilityHidden(strip == nil)
         .accessibilityIdentifier("strip")
     }
 

@@ -35,8 +35,6 @@ extension Design {
         /// A way of more weeks than this takes longer, so that the eye can follow it.
         static let farWeek = 6.0
         static let weekFromAfar = 0.78
-        /// The same for months, because a week on such a way passes more than the weeks above.
-        static let farMonth = 1.0
         static let zoom = 0.48
         static let zoomBounce = 0.05
         static let opening = 0.61
@@ -51,15 +49,14 @@ extension Design {
 }
 
 extension Spring {
-    /// Returns the spring for one of the numbers of a pose on a way of some length.
-    static func moving(_ part: Pose.Part, over way: Double) -> Self {
+    /// Returns the spring for one of the numbers of a pose while the strip goes over some weeks.
+    static func moving(_ part: Pose.Part, over weeks: Double) -> Self {
         typealias Movement = Design.Movement
         return switch part {
         case .week, .firstWeek, .lastWeek, .month:
-            // All of them go alike, so on a far way the cursor stays inside the month and the year.
+            // All of them go alike, so the week at the cursor stays inside the month and the year.
             Self(
-                duration: way > (part == .month ? Movement.farMonth : Movement.farWeek)
-                    ? Movement.weekFromAfar : Movement.week,
+                duration: weeks > Movement.farWeek ? Movement.weekFromAfar : Movement.week,
                 bounce: 0,
             )
         case .zoom: Self(duration: Movement.zoom, bounce: Movement.zoomBounce)

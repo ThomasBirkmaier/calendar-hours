@@ -1,9 +1,14 @@
 import Foundation
+import HoursCore
+import HoursDevice
 import HoursScreen
 
 extension Session {
-    /// The strip as VoiceOver offers it, or nil without calendar access.
-    var strip: StripValue? { figures(at: restsFrom)?.strip }
+    /// Whether the app may read the calendars, so that there are weeks to show.
+    var hasAccess: Bool { facts.access == .granted }
+
+    /// The strip as VoiceOver offers it.
+    var strip: StripValue { StripValue(screen.place, facts, formats) }
 
     /// Returns what the home screen says at a moment.
     ///

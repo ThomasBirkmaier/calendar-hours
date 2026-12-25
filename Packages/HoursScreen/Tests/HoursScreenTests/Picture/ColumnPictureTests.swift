@@ -150,6 +150,10 @@ struct ColumnPictureTests {
         // At home a day is only a low outline there, so that the days on site stand out.
         #expect(blocks.compactMap(\.block?.height).map { $0.rounded() } == [14, 34])
         #expect(marks(column, share: 1).compactMap(\.block?.height) == [34, 34])
+        // Their corners take a third of the narrow width.
+        for block in blocks.filter({ $0.block != nil }) {
+            #expect(block.corners?.upper == (block.block?.width ?? 0) * 0.333)
+        }
     }
 
     @Test
@@ -168,7 +172,8 @@ struct ColumnPictureTests {
         #expect(abs(boxes[0].height - 16 * 3.7) < 1e-6 && boxes[0].bottom == 570)
         #expect(abs(boxes[1].top - 570 + 25 * 3.7) < 1e-6)
         #expect(abs(boxes[0].top - boxes[1].bottom - 1) < 1e-6)
-        #expect(boxes.allSatisfy { abs($0.width - 400.0 / 53 + 2) < 1e-6 })
+        // A week is 7.55 points wide there and leaves 2 free, which is nearest to 17 pixels.
+        #expect(boxes.allSatisfy { $0.width * 3 == 17 })
         // On the way both are seen in part, and a week without days on site has one block.
         let half = marks(column, share: 0, zoom: 3).map(\.opacity).filter { $0 > 0 }
         #expect(half.count == 6 && half.allSatisfy { $0 == 0.5 })

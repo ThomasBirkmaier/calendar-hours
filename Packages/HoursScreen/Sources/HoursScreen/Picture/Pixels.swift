@@ -1,5 +1,8 @@
 /// The pixels of a screen, between which straight edges lie so that they are sharp.
 struct Pixels: Hashable, Sendable {
+    /// More than what a place can have lost in its last digits, in pixels.
+    private static let noise = 0.000001
+
     /// How many of them lie side by side in one point.
     let density: Double
     /// The places at which upright edges lie between two of them.
@@ -8,7 +11,12 @@ struct Pixels: Hashable, Sendable {
     var sides = -Double.infinity...Double.infinity
 
     /// Returns the edge between two pixels that lies nearest to a place.
-    func edge(near place: Double) -> Double { (place * density).rounded() / density }
+    ///
+    /// For a place in the middle of a pixel it is always the right one. If the last digits of the
+    /// place decided, things of the same width would differ by a pixel.
+    func edge(near place: Double) -> Double {
+        (place * density + Self.noise).rounded() / density
+    }
 
     /// Returns the same for an upright edge.
     func side(near place: Double) -> Double {
