@@ -46,6 +46,25 @@ struct SettingsMemoryTests {
     }
 
     @Test
+    mutating func `a target that is back does not come back once more when it moves on`() throws {
+        try scenario.apply(scenario.targets.rows.last?.removal.change)
+        try scenario.apply(button(after: 1).change)
+        try scenario.apply(scenario.targets.rows.last?.later.change)
+        #expect(rows == ["Jan 2026: 40\u{202F}h", "Apr 2026: 36\u{202F}h"])
+        #expect(button(after: 2).text == "Add a change" && scenario.memory.undoEnds == nil)
+        // One that is removed after it can come back.
+        try scenario.apply(scenario.targets.rows.last?.removal.change)
+        #expect(button(after: 3).text == "Undo")
+    }
+
+    @Test
+    mutating func `another step leaves the removed target to be brought back`() throws {
+        try scenario.apply(scenario.targets.rows.last?.removal.change)
+        try scenario.apply(scenario.targets.rows.first?.hours.more.change)
+        #expect(button(after: 1).text == "Undo")
+    }
+
+    @Test
     mutating func `the only target can come back as well, but none that has moved`() throws {
         scenario.settings = SettingsDocument()
         try scenario.setTarget(40)
