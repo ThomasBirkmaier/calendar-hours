@@ -10,8 +10,7 @@ public struct CalendarEvidence: Hashable, Sendable {
 
     /// The calendar hours of each day of an average week, from Monday to Sunday.
     ///
-    /// It is the average of the four weeks before this one. Commutes are part of it, because
-    /// nobody has said yet which events they are.
+    /// It is the average of the four weeks before this one.
     public let hoursOfDays: [Duration]
     /// The number of weekdays of this year on which an all-day event of the calendar lies.
     public let fullDays: Int
@@ -54,13 +53,19 @@ public struct CalendarEvidence: Hashable, Sendable {
 
     /// Returns calendars in the order in which they are offered for a role: those for which more
     /// speaks come first, equal ones in the order of their names.
+    ///
+    /// Work and commutes have a time, so hours speak for them. Vacation and holidays take whole
+    /// days.
     public static func sorted(
         _ calendars: [DeviceCalendar],
         for role: CalendarRole,
         by evidence: [CalendarID: Self],
     ) -> [DeviceCalendar] {
         let weights = evidence.mapValues { evidence in
-            role == .work ? evidence.hours / .hours(1) : Double(evidence.fullDays)
+            switch role {
+            case .work, .commute: evidence.hours / .hours(1)
+            case .vacation, .holidays: Double(evidence.fullDays)
+            }
         }
         return calendars.sorted { left, right in
             let (one, other) = (left.description, right.description)

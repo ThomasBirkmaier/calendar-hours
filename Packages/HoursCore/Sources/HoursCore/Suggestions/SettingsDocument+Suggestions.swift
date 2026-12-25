@@ -3,6 +3,7 @@ extension SettingsDocument {
         .work: ["work", "job", "arbeit"],
         .vacation: ["vacation", "urlaub"],
         .holidays: ["holidays", "feiertage"],
+        .commute: ["commute", "commutes", "commuting", "pendeln", "arbeitsweg"],
     ]
 
     /// Returns the roles that the names of the calendars speak for.

@@ -10,7 +10,8 @@ struct SuggestionTests {
         arguments: [
             ("Arbeit", .work), ("Urlaub", .vacation), ("Deutsche Feiertage", .holidays),
             ("Work", .work), ("Vacation", .vacation), ("US Holidays", .holidays),
-            ("My-JOB", .work),
+            ("My-JOB", .work), ("COMMUTES", .commute), ("commuting", .commute),
+            ("Pendeln", .commute),
         ] as [(String, CalendarRole)]
     )
     func `[SR-81baf2dad1e5/AK-cbq4] [SR-81baf2dad1e5/AK-vy2n] a name speaks for a role`(
@@ -18,6 +19,20 @@ struct SuggestionTests {
         role: CalendarRole,
     ) {
         #expect(settings.suggestedRoles(for: [calendar(name)]) == [CalendarID(name): role])
+    }
+
+    @Test
+    func `[SR-81baf2dad1e5/AK-c1ng] a name speaks for commutes, but not beside another role`() {
+        let calendars = ["Commute", "Arbeitsweg", "Work commute"].map(calendar)
+        let expected: [CalendarID: CalendarRole] = [
+            CalendarID("Commute"): .commute, CalendarID("Arbeitsweg"): .commute,
+        ]
+        #expect(settings.suggestedRoles(for: calendars) == expected)
+    }
+
+    @Test(arguments: ["Train", "Zug", "Fahrt", "Commuter club"])
+    func `names that also mean a journey or a hobby speak for no role`(name: String) {
+        #expect(settings.suggestedRoles(for: [calendar(name)]).isEmpty)
     }
 
     @Test(arguments: ["Training", "Workouts", "Work and vacation", ""])

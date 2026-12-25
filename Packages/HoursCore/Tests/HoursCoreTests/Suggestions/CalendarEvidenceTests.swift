@@ -77,6 +77,7 @@ struct CalendarEvidenceTests {
         scenario.add("Project", on: monday, at(8)..<at(12))
         scenario.addAllDay("Camp", on: .monday ... .tuesday, in: Scenario.training)
         #expect(order(for: .work) == ["work", "household", "training"])
+        #expect(order(for: .commute) == order(for: .work))
         #expect(order(for: .vacation) == ["training", "household", "work"])
         #expect(order(for: .holidays) == order(for: .vacation))
     }
