@@ -26,13 +26,12 @@ public struct CalendarsPage: Hashable, Sendable {
         choices = facts.snapshot.map { snapshot in
             CalendarChoices(for: role, settings, snapshot, today: facts.moment.today).all(formats)
         }
-        note =
-            choices.content?.isEmpty == true
-            ? Self.noChoices(facts.snapshot.content?.calendars ?? []) : nil
+        note = choices.content?.isEmpty == true ? Self.noChoices(facts.snapshot.content) : nil
     }
 
     /// Returns why none of the calendars of the device can be chosen.
-    private static func noChoices(_ calendars: [DeviceCalendar]) -> String {
-        calendars.isEmpty ? Wording.Calendars.noCalendars : Wording.Calendars.allInUse
+    private static func noChoices(_ snapshot: Snapshot?) -> String {
+        snapshot?.calendars.isEmpty == true
+            ? Wording.Calendars.noCalendars : Wording.Calendars.allInUse
     }
 }
