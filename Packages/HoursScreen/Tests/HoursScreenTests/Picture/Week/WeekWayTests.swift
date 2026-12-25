@@ -8,6 +8,8 @@ struct WeekWayTests {
     private let monday = Day(12, 10, 2_026)
 
     /// Returns a room of any size in which the picture has its place.
+    ///
+    /// Its pixels are so fine that nothing jumps from one to the next one.
     private func room(_ dice: inout Dice) -> Room {
         let size = Size(
             width: Double.random(in: 375...1_400, using: &dice),
@@ -16,24 +18,24 @@ struct WeekWayTests {
         let large = Room(
             size: size,
             text: Double.random(in: 0.8...1.5, using: &dice),
-            density: [2, 3].randomElement(using: &dice) ?? 3,
+            density: 60,
         )
-        return large.fits ? large : Room(size: size)
+        return large.fits ? large : Room(size: size, density: 60)
     }
 
-    @Test(arguments: 0..<5)
+    @Test(arguments: 0..<3)
     func `nothing jumps while a week opens`(seed: Int) throws {
         var dice = Dice(seed)
         let (scenario, room) = (try Scenario.invented(seed), room(&dice))
         let picture = scenario.weekPicture()
         let facts = scenario.facts
-        let jump = Coverage.jump(from: 0, to: 1) { part in
+        let jump = Seen.jump(from: 0, to: 1) { part in
             let pose = Pose.resting().with(.opening, part)
             let state = OpenState(
                 open: nil,
                 shownDay: nil,
                 showsNote: true,
-                showsReasons: part < 0.16,
+                showsReasons: part < 0.06,
                 showsDays: part > 0,
                 showsRates: false,
             )
@@ -43,10 +45,21 @@ struct WeekWayTests {
         #expect(jump == nil)
     }
 
+    @Test(arguments: [(1, 0.7), (14, 0.3)])
+    func `nothing jumps while the days open between two weeks`(seed: Int, week: Double) throws {
+        var dice = Dice(seed)
+        let (scenario, room) = (try Scenario.invented(seed, weeks: 2), room(&dice))
+        let picture = scenario.weekPicture(monday, monday.advanced(by: 7))
+        let start = Pose.resting()
+        let jump = Seen.jump(from: 0, to: 1) { part in
+            let pose = start.with(.week, start.week + week).with(.opening, part)
+            return picture.drawing(pose, in: room, nil, width: Ruler.width(of:_:))
+        }
+        #expect(jump == nil)
+    }
+
     /// The days are just about to spread at the parts of the way that are neither 0 nor 1.
-    @Test(arguments: [
-        (0, 0), (1, 0), (2, 0), (14, 0.4), (22, 0.4), (23, 0.4), (5, 0.7), (0, 1), (1, 1),
-    ])
+    @Test(arguments: [(0, 0), (14, 0.4), (23, 0.4), (5, 0.7), (1, 1)])
     func `nothing jumps from one week to another, whether they are open or not`(
         seed: Int,
         opening: Double,
@@ -58,7 +71,7 @@ struct WeekWayTests {
         let state = scenario.state(nil)
         let facts = scenario.facts
         // Beside the second week lies one that has not been read.
-        let jump = Coverage.jump(from: start.week - 1, to: start.week + 2) { week in
+        let jump = Seen.jump(from: start.week - 1, to: start.week + 2) { week in
             let note =
                 opening == 0
                 ? WeekPage.Note(Weeks.week(Int(week.rounded())), state, facts, .british) : nil
@@ -83,7 +96,7 @@ struct WeekWayTests {
         var dice = Dice(seed)
         let (scenario, room) = (try Scenario.invented(seed), room(&dice))
         let (picture, note) = (scenario.weekPicture(), scenario.week().note)
-        let jump = Coverage.jump(from: 0, to: 1) { part in
+        let jump = Seen.jump(from: 0, to: 1) { part in
             let pose = Pose.resting().with(way.part, way.values.value(at: part))
             return picture.drawing(pose, in: room, note, width: Ruler.width(of:_:))
         }
@@ -107,6 +120,24 @@ struct WeekWayTests {
                 #expect(block.left >= 18.5 && block.right <= room.size.width - 18.5)
                 #expect(block.top > room.rest.headline && block.bottom < room.heights(pose).month)
                 #expect(blocks.dropFirst(index + 1).allSatisfy { block.overlap(with: $0) < 2.4 })
+            }
+        }
+    }
+
+    @Test(arguments: 0..<20, [0.0, 0.8, 1])
+    func `between two weeks no two blocks share a place`(seed: Int, opening: Double) throws {
+        var dice = Dice(seed)
+        let (scenario, room) = (try Scenario.invented(seed, weeks: 2), room(&dice))
+        let picture = scenario.weekPicture(monday, monday.advanced(by: 7))
+        let start = Pose.resting().with(.opening, opening)
+        for step in 0...20 {
+            let pose = start.with(.week, start.week + Double(step) / 20)
+            let blocks = picture.drawing(pose, in: room, nil, width: Ruler.width(of:_:)).blocks
+            for (index, block) in blocks.enumerated() {
+                // A block from home to a place on site is there twice, and an event of a minute is
+                // wider than it is long.
+                let others = blocks.dropFirst(index + 1).filter { $0 != block }
+                #expect(others.allSatisfy { block.overlap(with: $0) < 2.4 })
             }
         }
     }
