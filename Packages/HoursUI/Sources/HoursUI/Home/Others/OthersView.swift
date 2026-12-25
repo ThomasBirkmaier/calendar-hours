@@ -5,7 +5,7 @@ import SwiftUI
 struct OthersView: View {
     /// The name of the period whose hours they show.
     let name: String
-    /// The calendars, or nil in a year in which the open list has none.
+    /// The calendars, or nil once a list that had none has closed.
     let others: OtherCalendars?
     /// What closes the list, or nil while it is not open.
     let closing: Step?

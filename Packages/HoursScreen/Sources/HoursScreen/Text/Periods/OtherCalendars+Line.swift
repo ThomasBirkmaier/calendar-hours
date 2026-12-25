@@ -3,6 +3,9 @@ import HoursCore
 extension OtherCalendars {
     /// Some of the calendars side by side.
     public struct Line: Hashable, Sendable {
+        /// How many calendars a line has room for in every window, if need be with short names.
+        public static let least = Design.OtherCalendars.leastInLine
+
         /// The calendars that the line names.
         public let figures: [OtherCalendarFigure]
         /// How many calendars it leaves out, such as “+3”, which shows all of them, or nil when it

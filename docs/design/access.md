@@ -38,8 +38,8 @@ The order is that of the meaning, not of the place:
    the week open, each day, then the events of the day that is touched;
 3. the month: hours and target, target up to today, attendance rate, remaining days, split;
 4. the year in the same way;
-5. the other calendars, each with the period, then "2 more calendars" or "Close the list"; behind the open
-   one its events, day by day;
+5. the other calendars, each with the period, and behind the open one its events, day by day; then "Show all
+   calendars", where there are more than the two that the line always names, or "Close the list";
 6. what is open on the strip: the days behind an attendance rate, the weeks of a month, the months of a
    year;
 7. the strip;
@@ -52,6 +52,8 @@ The order is that of the meaning, not of the place:
   Up and down go a week, a month or a year on, whichever is framed. The action to escape is `Step.back`.
 - An attendance rate says "This week, 12 to 18 October: 60 percent on site", and once a rate is open, its
   split follows: "This week, 12 to 18 October: 3 on site, 2 home".
+- Every other calendar is spoken, also those that the line only counts. So what opens the list says no
+  number. It is there for whoever sees the screen but cannot touch it, as with Switch Control.
 - A week or a month that is off as a whole has "–" on the strip, like every one without hours. VoiceOver says
   "off" for it, as beside its own figure.
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says

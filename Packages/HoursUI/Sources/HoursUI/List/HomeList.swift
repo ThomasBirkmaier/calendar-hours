@@ -55,7 +55,7 @@ struct HomeList: View {
             month
             ListLine()
             year
-            if let others = figures.others {
+            if let others = figures.others, !others.all.isEmpty {
                 ListLine()
                 OthersGroup(others: others, opened: figures.opened, take: take)
             }
