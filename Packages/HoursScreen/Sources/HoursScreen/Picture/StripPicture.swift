@@ -129,7 +129,7 @@ public struct StripPicture: Sendable {
         let picture = FramePicture(scale: scale)
         let shape = RunnerShape(on: scale)
         let marks =
-            [hairline(at: scale.frame.top, on: scale)]
+            [hairline(at: scale.frame.top, on: scale), index(on: scale)]
             + weeks(scale.visible, on: scale, isOnGlass: false)
             + [TickPicture(scale: scale).now(present)]
             + labels(on: scale, isOnGlass: false) + picture.fades

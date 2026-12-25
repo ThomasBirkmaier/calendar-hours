@@ -71,6 +71,18 @@ extension StripPicture {
         return Mark(form: .line(line), tone: .line, opacity: 1)
     }
 
+    /// Returns the end of the index line in a year of a wide window: along the top of the strip to
+    /// the glass, which there has left the place where the line comes down.
+    func index(on scale: StripScale) -> Mark {
+        let top = scale.frame.top
+        let line = Mark.Line(
+            start: Spot(left: scale.space.cursor, top: top),
+            end: Spot(left: scale.cursor, top: top),
+            width: Design.Line.hair,
+        )
+        return Mark(form: .line(line), tone: .edge, opacity: scale.year * scale.space.wide)
+    }
+
     /// Returns the dates and hours in the weeks and below them that the glass meets, or all others.
     ///
     /// Each text belongs to one of both as a whole, so the edge of the glass cuts none.
