@@ -25,24 +25,25 @@ the strip
   "+1.5" or "−0.8". It comes in 0.6…1 of `opening`. Without a target there is none.
 - A chevron up stands 15 behind the dates, with its middle 6 above their foot. It comes in 0.6…1.
 - The upright hairline ends at the foot of the figure.
-- The frame of the open figure lies around name, dates, hours and difference.
+- The frame of the open figure lies around name, dates, hours and difference. `Room.frames` draws it.
 
 ## Scale of the day
 
-- The times of day run from 68 behind `left` to 46 before `right`. They go from 7:00 to 19:00, and further
-  to the whole hours around the earliest and the latest event of the week.
+- The times of day run from 68 behind `left` to 58 before `right`, which leaves room for
+  hours such as "12.75". An hour of a usual day is at least 8 wide, or the screen is a list. The times go
+  from 7:00 to 19:00, and further to the whole hours around the earliest and the latest event of the week.
 - "8:00", "12:00" and so on, every four hours, stand 29 below the foot of the figure: 13, `soft`, centred
   on their time, or "8 AM" and "12 PM" when the device has 12 hours. They come in 0.82…1 of `opening`.
-- None stands at the two ends of the scale, neither word nor line.
+  Where they would stand less than 12 apart there is one every six or every twelve hours.
+- None stands at the two ends of the scale, neither word nor line. A week without any event has no scale.
 - From the upper edge of the first day an upright hairline in `line` at 0.8 of its strength goes down from
   each of them to the end of the last day. Every hour has a tick of 3 in `edge` at this upper edge.
 
 ## Days
 
-Five rows, and one more for a Saturday or a Sunday with hours. The first one begins 42 below the foot of
-the figure. `Room.opening(days:)` gives a `WeekOpening`: its `position(of:after:)` at 1 has the middle of
-a row as its `level`, and the distance of two middles is the height of a row. A hairline in `line` lies
-above every row but the first.
+Five rows, and one more for a Saturday or a Sunday with an event. The first one begins 42 below the foot
+of the figure. `WeekPicture` draws the days, and its `rows` give the box of each day and the places of its
+three words. A hairline in `line` lies above every row but the first.
 
 | Element | Place | Text |
 | --- | --- | --- |
@@ -50,27 +51,33 @@ above every row but the first.
 | date | ends 56 behind `left` | 15, `soft`; semibold and `now` for today |
 | hours | end at `right` | 17 semibold, `ink`; "–" in `soft` for a day without hours |
 
-Their feet are 5 below the middle of the row.
+Their feet are 5.3 below the middle of the row.
 
 **Events.** Each is a block from its start to its end, `WeekOpening.block` high, corners 5. All blocks of
 a day are filled when it is on site and outlined when it is at home. A block without a fill covers the
 hairlines of the scale with `ground`.
 
 - Its title is centred in it, 13 medium, with the foot 4.7 below the middle, in `siteText` or `ink`. It
-  stands there when it fits with 4 at both sides, and is left out otherwise.
-- Where some title of the week does not fit in full but its first word does, all titles of the week have
-  only their first word. So equal events read alike.
+  stands there when it fits with 3 at both sides, and is left out otherwise.
+- Where some title of the week does not fit in full but its short form does, all titles of the week are
+  short, so equal events read alike. A short title goes up to its first word with four letters or more:
+  "The Review" and not "The".
+- A single title in a day of blank blocks looks like a mistake. So a day has titles only when they stand
+  for at least a third of its hours, and a week only when they do for half of them.
 - Events that overlap or touch are one block. It has the title of the first one and the number of the
   others: "Focus +1".
-- While blocks are on their way out of the line of the week or back, two that touch have no wall and no
-  corners between them. So a day comes apart only where there is a break.
+- Two blocks that touch have no wall and no corners between them. The wall is whole from 2 apart and the
+  corners from 5. So a day comes apart only where there is a break, on its way and at rest.
 - The way to work and back is a line at the middle of the row, `Design.Line.now` thick, in `site`.
 
 **A day off** has its dot with a radius of 3.5 in `soft`, 5 behind the beginning of the scale, and the
-reason 12 behind it, 15 in `soft`. When there was work on this day, the dot stands beside the date, 65
-behind `left`, and the reason 10 behind the last event if there is room for it.
+reason 12 behind it, 15 in `soft`. When there was work on this day, both stand 10 behind the last event,
+or 10 before the first one if there is only room there. A long reason is shorter then. Without room for
+any form of it the dot stands alone, 62 behind `left`, between the date and the times.
 
-**A weekday without anything** has only its name and "–".
+**A weekday without anything** says so in the same place, without a dot: "No work, no commute", or "No
+events" where this is too long. Who does not use days on site reads "No work". A week that holds nothing
+at all says it once above its rows and not in each of them.
 
 ## One event
 
@@ -94,7 +101,9 @@ of two the shorter one.
 | --- | --- |
 | 0…0.16 | rail, notches and mark of today go |
 | 0…0.18 | the line of other calendars goes |
-| 0…0.2 | the note below the line goes |
+| 0…0.06 | the reasons for days off below the line go, before a day passes them |
+| 0…0.16 | a cause below the line goes |
+| 0…1 | "Nothing recorded" goes up to the height of the times of day and stays |
 | 0…0.22 | the remaining days go |
 | 0…0.3 | chevron down goes |
 | 0…0.4 | bar of the days on site goes |
@@ -104,18 +113,55 @@ of two the shorter one.
 
 While a day goes sideways to its times (`WeekOpening.Position.sideways`), other parts of it follow this
 way: its letter goes in 0…0.25, its events come apart, its corners go from 4 to 5, and the titles come in
-0.8…1. Weekday, date, hours and the hairline above come with it. The name of the day waits until its block
-has left this place. The ways to work come in 0.7…1.
+0.5…0.8. The letter of a day of several events is gone before that, while the day comes clear of the
+others (`Position.loose`). Weekday, date, hours and the hairline above come with it. The name of the day
+waits until its block and its dot have left this place. The ways to work come in 0.7…1.
 
 It closes the same way back: a tap on the figures, a pull up, `Step.back`, or a tap on another figure.
 
 - A pull begins anywhere above the row of the month. The row stays under the finger, so nothing has to be
   aimed at. Where a pull ends and what it takes to open is in `Design.Touch`.
-- A finger that goes across leads to the next week while this one stays open. Its days move to their new
-  times by their springs. A day that has no hours any more fades where it is.
+- A finger that goes across leads to the next week while this one stays open. The picture is a mix of both
+  weeks by the place of the strip, without a spring of its own. What both have moves to its new times.
+  What only this one has is gone at 0.45 of the way, and what only the next one has comes from 0.55 on.
 
 ## Box of the figures
 
 The box of the hours goes from 6 to 14 above the foot of the times, from 8 to `Columns.line`. That of the
 days on site has the same height, on the other side of the line. A tap there closes the week and opens the
 days on site.
+
+## How the package draws it
+
+`WeekPicture` gives everything above the strip in one call for each frame: its marks, the places of the
+rows and that of the note. `WeekTimes` is what it needs of a week and changes only with a reading.
+
+- There is one picture and not one for the line and one for the opened week: the line is the opened
+  week at the beginning of its way. Each day is one block there, falls into its row and only then
+  spreads to its events. `WeekOpening` keeps two days from ever sharing a place on this way.
+- The line has the scale of the strip below it: the hours of the longest week there and
+  `Design.Strip.spareHours` fill its width. So the picture is made from the strip. `DayLine` says where
+  days, target and days off stand in the line.
+- It has no springs and no memory. Between two weeks it is a mix of both by the place of the strip, so
+  a finger can stop and turn round everywhere, and on a week it is that week exactly.
+- `WeekAtRest` decides for each week alone, with nothing else open, what has room: the letters, the
+  titles, all of them long or all short, the hours of the scale, the names of days off, the thin rest
+  up to the target. So nothing changes its mind on the way, and nothing is half seen at rest.
+- `WeekMix` joins two of them. What both weeks have goes evenly from the one to the other, such as the
+  hours of a day, or an event that shares time with one of the other week. What only one has grows out
+  of nothing in the line and fades in the opened week, after what goes has gone. Such an event makes
+  room for those that both weeks have. A week that has not been read shows nothing.
+- A block is the time without a break, so events that overlap count once and two blocks never cover
+  each other. Its times are those of a clock on the wall, also on a day on which the clocks change.
+- Nothing of its widths can be known here. The view hands over a function that measures a text in a
+  `TextStyle`, and keeps the widths, because each frame asks for the same few texts.
+- The weekday, the date, the hours and the note are views, so that a finger and VoiceOver find them.
+  `DayPlace` and `NotePlace` say where their texts stand and how much of them is seen. The whole row
+  of a day is one place to tap: it leads to the page with all of its events.
+- With larger text, first the titles in the blocks get short and go, then the names of days off beside
+  work, and the sentence of a day without events gets short. The scale has fewer hours, and in the line
+  short days lose their letter. The days, their dates, hours and blocks stay as long as the picture
+  has room at all.
+- Nothing jumps, which the tests see for themselves: they lay the marks of two moments on a sheet of
+  squares and look closer wherever both differ.
+- `BlockPicture` alone says how a day on site differs from one at home, for the line and for the rows.

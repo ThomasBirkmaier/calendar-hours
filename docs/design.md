@@ -170,8 +170,9 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 - A touched box is filled with `press`, corners 14. It comes in 0.05 s and goes in 0.35 s. There is none
   while the strip or the rows move.
 - What is open has a frame: a hairline in `edge` with corners of 12 around the whole figure. It is drawn
-  last. When something else opens, it travels there with spring 0.44. It comes and goes with spring 0.39.
-  The strip has the same frame around the same time.
+  last. When another figure of a month, of a year or of the days on site opens, it travels there with the
+  spring of the pose. The open week has a frame of its own that comes and goes in its place, because the
+  days are in the way. The strip has the same frame around the same time. `Room.frames` gives them all.
 
 | Open | Frame from left to right | Frame from top to bottom |
 | --- | --- | --- |
@@ -200,14 +201,12 @@ button of the page without access are not glass. No glass has a tint, not even "
 
 `Pose` has everything that moves the picture and the rows, `Design.Movement` its springs. Views ask for
 the `Heights` and `Columns` of the moment in each frame. They never animate a place of their own that
-depends on them. What only a view knows moves by these springs:
+depends on them. The line of the week and its days follow the strip from week to week and have no springs
+of their own. What only a view knows moves by these springs:
 
 | What | Spring |
 | --- | --- |
 | bars, rails, notches and marks of now go to a new value | 0.41 |
-| a day of the line of the week comes or goes; its row; its kind; its start and end | 0.31; 0.36; 0.39; 0.36 |
-| target of the line of the week | 0.39, bounce 0.2 |
-| scale of the hours of the day | 0.44 |
 | one calendar comes to the strip or leaves it | 0.42 |
 | a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
@@ -251,7 +250,9 @@ Picture and movement:
 
 - the hours of one calendar on the strip, and the height of the strip above a list of all calendars;
 - the short hold of the cursor at each week;
-- the frame around an open figure above the strip, as a box between two of them on its way;
+- the label of a touched event of the open week. Its row has a place, and a tap on it can lead to
+  `DayPage`;
+- the row of a cause with its framed word; `WeekPicture` has only the place of the cause;
 - the journey of the strip from the settings to a week and back, the glide at the start, and the columns
   that grow in the first run.
 
@@ -263,7 +264,6 @@ Places and texts:
 
 Values that are not public:
 
-- `Pose.hours` and `Design.Strip.spareHours` for the scale of the line of the week;
 - `Design.Settings.sentence`;
 - `Design.Runner.swell`, for the light around the glass that comes with a finger. The view repeats the
   number, and a test holds both together;

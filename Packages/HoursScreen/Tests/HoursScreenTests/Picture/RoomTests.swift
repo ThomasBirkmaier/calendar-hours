@@ -65,7 +65,7 @@ struct RoomTests {
         days: Int,
     ) {
         let room = Room(size: size)
-        let opening = room.opening(days: days)
+        let opening = room.opening(.rows(days))
         let end = opening.middle(of: days - 1) + opening.row / 2
         #expect(abs(room.open.month - end - 5) < 0.001)
         #expect(opening.row >= 28 && opening.block <= opening.row - 14)
@@ -82,13 +82,21 @@ struct RoomTests {
     @Test
     func `the rows of the open week share its height and grow with the text`() {
         let size = Size(width: 440, height: 1_000)
-        let openings = [5, 6, 7].map { Room(size: size).opening(days: $0) }
+        let openings = [5, 6, 7].map { Room(size: size).opening(.rows($0)) }
         #expect(openings.map(\.row) == [54, 45, 270 / 7])
         #expect(openings.map(\.block) == [26, 26, 270 / 7 - 14])
         let large = Room(size: size, text: 1.5)
         #expect(large.open.row == 90 && large.open.figureSize == 66)
         // Seven days with the least height need more than five with the usual one.
-        #expect(large.opening(days: 7).row == 42 && large.opening(days: 5).block == 39)
+        #expect(large.opening(.rows(7)).row == 42 && large.opening(.rows(5)).block == 39)
+    }
+
+    @Test
+    func `the hours of a day keep a least width beside its name in a narrow and tall window`() {
+        let size = Size(width: 320, height: 1_000)
+        #expect(Room(size: size, text: 1.46).fits && !Room(size: size, text: 1.47).fits)
+        #expect(Room(size: size, text: 1.46).times.length >= 96)
+        #expect(Room.usual.times == 88...362)
     }
 
     @Test

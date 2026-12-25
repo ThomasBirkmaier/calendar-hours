@@ -66,7 +66,7 @@ public struct DayRow: Hashable, Sendable, Identifiable {
     ) -> Slot<[Self]> {
         facts.records(of: week.days)
             .map { records in
-                records.filter { $0.day.weekday.isWorkingDay || !$0.events.isEmpty }
+                records.filter(\.hasRow)
                     .map { Self($0, state, facts, formats) }
             }
     }

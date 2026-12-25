@@ -42,6 +42,20 @@ extension Room {
 }
 
 extension Heights {
+    /// Returns the heights on the way to the days on site, which change nothing but the figures of
+    /// the week and the strip.
+    ///
+    /// The rows stay where the open week has them, because its days still stand above them. For
+    /// the same reason the strip only comes as far up as they leave room.
+    func mixed(withDays days: Self, from rest: Self, _ part: Double) -> Self {
+        var heights = self
+        heights.figureSize = figureSize.mixed(with: days.figureSize, part)
+        heights.targetSize = targetSize.mixed(with: days.targetSize, part)
+        heights.shareSize = shareSize.mixed(with: days.shareSize, part)
+        heights.strip = max(strip + (days.strip - rest.strip) * part, others)
+        return heights
+    }
+
     /// Returns the heights on the way to the settings, where the figure of the week comes into the
     /// line of its label.
     func mixed(withSettings settings: Self, _ part: Double) -> Self {
