@@ -9,6 +9,8 @@ struct OpenState: Hashable {
     /// The state of a widget, in which nothing opens.
     static let nothing = Self(
         open: nil,
+        below: nil,
+        isOnWay: false,
         shownDay: nil,
         showsNote: true,
         showsReasons: true,
@@ -18,6 +20,10 @@ struct OpenState: Hashable {
 
     /// What is open, or nil at rest.
     let open: Place.Open?
+    /// What is open below the settings, or nil.
+    let below: Place.Open?
+    /// Whether what is open has not all of its room.
+    let isOnWay: Bool
     /// The day whose events are on show, or nil.
     let shownDay: Day?
     /// Whether anything of the note below the line of the week is seen, which the settings cover.
@@ -46,6 +52,8 @@ extension OpenState {
         place.follow(facts)
         let (goal, seen) = (Pose(at: place), screen.pose(at: time))
         open = place.open
+        below = place.below
+        isOnWay = max(seen.opening, seen.share, seen.settings) < 1
         shownDay = place.shownDay
         showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
         showsReasons = showsNote && seen.opening < Design.WeekChange.reasonsGo.upperBound

@@ -17,7 +17,7 @@ struct WithDaysOnSiteTests {
         (.hours(.year), [125, 184_470.58]),
         (.attendance(.week), [192, 291_030.02]),
         (.attendance(.month), [243, 266_585.22]),
-        (.attendance(.year), [326, 485_704.06]),
+        (.attendance(.year), [327, 486_788.06]),
         (.others(.week), [172, 260_396.89]),
         (.others(.year), [125, 179_990.81]),
         (.settings(nil), [111, 185_631.44]),

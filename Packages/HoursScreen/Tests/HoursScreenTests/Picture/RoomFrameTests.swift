@@ -123,6 +123,16 @@ struct RoomFrameTests {
         #expect(room.frames(end).count == (unit == .week ? 0 : 1))
     }
 
+    @Test(arguments: [Period.Unit.week, .month, .year])
+    func `nothing has it while a cause withholds the days on site`(unit: Period.Unit) {
+        let open = Pose.resting(.attendance(unit))
+        let seen = [1, 0.5, 0].map { room.frames(open.with(.daysKnown, $0)) }
+        #expect(seen[0].first?.block == seen[1].first?.block && seen[1].first?.opacity == 0.5)
+        #expect(seen[2].isEmpty)
+        let hours = Pose.resting(.hours(unit))
+        #expect(room.frames(hours.with(.daysKnown, 0)) == room.frames(hours))
+    }
+
     @Test
     func `it comes with the finger that pulls the week down`() {
         let parts = [0.2, 0.6, 0.95].map { Pose.resting().with(.opening, $0) }

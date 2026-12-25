@@ -65,8 +65,15 @@ public struct Place: Hashable, Sendable {
         if case .settings(let question) = cover { .settings(question) } else { opened?.onShow }
     }
 
+    /// What was open before the settings and is open again after them, or nil.
+    var below: Open? { isInSettings ? opened?.onShow : nil }
+
     /// The day whose events are on show, above what is open, or nil.
     public var shownDay: Day? { if case .day(let day) = cover { day } else { nil } }
+
+    /// Whether the list of all other calendars is open, or comes back once the events of one of
+    /// them close, also below the settings.
+    public var hasList: Bool { opened?.hasList == true }
 
     /// The length of the period that the strip frames and that a step in time moves by.
     public var unit: Period.Unit { open?.unit ?? .week }

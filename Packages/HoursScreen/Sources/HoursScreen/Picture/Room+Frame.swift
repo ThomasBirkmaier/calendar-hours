@@ -37,6 +37,8 @@ extension Room {
 
     /// Returns the frame of the hours of a month or a year and of all days on site, or nothing when
     /// none of them is open.
+    ///
+    /// Where a cause withholds the days on site, their place is empty and has none.
     private func others(_ pose: Pose, _ heights: Heights, _ columns: Columns) -> [Mark] {
         let share = pose.share.clamped(to: 0...1)
         let month = pose.monthOpen.clamped(to: 0...1)
@@ -53,7 +55,7 @@ extension Room {
         let hours = month + year
         let frame = { (left: Double, right: Double, seen: Double) in
             let box = Box(left: left, top: top, width: right - left, height: foot - top)
-            return self.frame(around: box, seen: min(seen, 1))
+            return self.frame(around: box, seen: seen)
         }
         let (start, end) = (Figure.side, end(columns))
         guard pose.onSite == 1 else {
@@ -61,12 +63,16 @@ extension Room {
             // When a rate opens or closes within half a second of this change, one that is still
             // on such a way gives way to both at once, or both to one.
             let edge = columns.shareEnd + Design.Columns.margin - Figure.side
-            return [frame(columns.line, edge, rate), frame(start, end, hours * (1 - share))]
+            return [
+                frame(columns.line, edge, rate * pose.daysKnown),
+                frame(start, end, hours * (1 - share)),
+            ]
         }
         let onSite = share / max(share, hours)
         let left = start.mixed(with: columns.line, onSite)
         let right = end.mixed(with: size.width - Figure.side, onSite)
-        return [frame(left, right, rate + hours)]
+        let known = 1.0.mixed(with: pose.daysKnown, onSite)
+        return [frame(left, right, min(rate + hours, 1) * known)]
     }
 
     /// Returns the line whose middle lies on the edges of a box, as every other line there does,

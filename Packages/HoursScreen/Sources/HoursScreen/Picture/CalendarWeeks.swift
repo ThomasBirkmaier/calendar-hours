@@ -7,9 +7,6 @@ struct CalendarWeeks {
     /// How much room they need.
     let sizes: CalendarSizes
 
-    /// Whether no calendar has an event in any week.
-    var isEmpty: Bool { sizes.longest.isEmpty }
-
     /// Creates the hours of some weeks.
     init(_ numbers: Set<Int>, _ facts: Facts) {
         /// Returns the hours of the calendars with an event in a period, as far as they are known.

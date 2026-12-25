@@ -67,7 +67,8 @@ hairlines of the scale with `ground`.
 - Events that overlap or touch are one block. It has the title of the first one and the number of the
   others: "Focus +1". Where the number has no room, the title stands alone.
 - Two blocks that touch have no wall and no corners between them. The wall is whole from 2 apart and the
-  corners from 5. So a day comes apart only where there is a break, on its way and at rest.
+  corners from 5. So a day comes apart only where there is a break, on its way and at rest. In the line of
+  the week, where the last events are narrower than a corner, the one before them has the rest of it.
 - The way to work and back is a line at the middle of the row, `Design.Line.now` thick, in `site`. Who does
   not use days on site has none, and [every block is filled](without-on-site.md#days).
 
@@ -103,6 +104,10 @@ Fri 16     [ Focus ] [    ]                    6.3
   it is, whole and on the sheet, so its weekday and date name the day.
 - The sheet lies above all other days. A day that it covers in part goes as a whole, and so do the times of
   the scale. It never covers the figures of the week or the row of the month.
+- `WeekDrawing` does not know the sheet. With it, the view takes the `DayPlace.box` of each day that meets
+  its frame out of the finished drawing, the hours behind it included, and the room of each time that does.
+  A mask does this and no mark, because open marks still have to take away what lies behind them. The
+  drawing stands once more on the sheet, cut to the box of the day itself.
 - An event is a line `DaySheet.event` high. The title stands at the left of the box, below the beginning of
   the times of day, 13 medium in `ink`, with its foot 4.6 below the middle, and "Commute" 6 behind it, 13 in `soft`, unless the title says so itself.
   The times end at the right of the box, 13 in `soft`.

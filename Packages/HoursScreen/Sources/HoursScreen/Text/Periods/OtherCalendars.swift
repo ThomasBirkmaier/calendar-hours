@@ -4,7 +4,8 @@ import HoursCore
 public struct OtherCalendars: Hashable, Sendable {
     /// The name of the period whose hours these are.
     public let name: PeriodName
-    /// All calendars, the one with the most hours in the year first.
+    /// All calendars, the one with the most hours in the year first, or none in a year without any
+    /// of them, in which their open list can still be closed.
     public let all: [OtherCalendarFigure]
     /// The calendars in ever shorter lines, each with at least one of them.
     ///
@@ -18,10 +19,9 @@ public struct OtherCalendars: Hashable, Sendable {
     /// What closes the list of all calendars, or nil while only a line of them is on show.
     public let closing: TapText?
 
-    /// Creates the calendars beside what is open, or nil when there are none or something else
-    /// stands in their place.
-    init?(beside state: OpenState, at day: Day, _ facts: Facts, _ formats: Formats) {
-        let open = state.open
+    /// Creates the calendars beside what is open, or nil when there are none and no list of them
+    /// is open, or when something else stands in their place.
+    init?(beside open: Place.Open?, at day: Day, _ facts: Facts, _ formats: Formats) {
         guard let unit = Self.unit(beside: open), let evaluation = facts.evaluation.content,
             let calendars = facts.snapshot.content?.calendars
         else { return nil }
@@ -37,13 +37,13 @@ public struct OtherCalendars: Hashable, Sendable {
         let opened = calendars.filter { open == .other($0.id, unit) && !named.contains($0) }
         let figures = (named + opened)
             .map { OtherCalendarFigure($0, in: periodName, beside: open, report, formats) }
-        guard !figures.isEmpty else { return nil }
+        let list = Place.Open.others(unit)
+        guard !figures.isEmpty || open == list else { return nil }
         name = periodName
         all = figures
-        lines = (1...figures.count).reversed()
-            .map { Line(of: $0, among: figures, unit, formats) }
+        lines = figures.indices.reversed()
+            .map { Line(of: $0 + 1, among: figures, unit, formats) }
         widestHours = formats.hours.hours(Design.OtherCalendars.widestHours(in: unit))
-        let list = Place.Open.others(unit)
         closing =
             open == list
             ? TapText(

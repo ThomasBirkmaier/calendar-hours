@@ -45,13 +45,22 @@ struct WeekColumn: Hashable, Sendable {
     /// How much of any full day there is in the column, from 0 to 1.
     var filled: Double { days.reduce(0) { max($0, $1.look.filledInColumn) } }
 
+    /// Returns how much of the block of a day has a height in the column, from which it goes into
+    /// the grid.
+    ///
+    /// In the order of the week nothing lies in its way, so it goes as soon as it has any.
+    func stands(_ entry: Entry) -> Double {
+        isInOrder && entry.hours > 0 ? 1 : entry.look.stands
+    }
+
     /// Returns how far a day has no way of its own into the grid, because it would have to pass a
     /// day on site or has no height in the column.
     func passing(_ entry: Entry) -> Double {
-        guard !isInOrder else { return 0 }
+        let waits = 1 - stands(entry)
+        guard !isInOrder else { return waits }
         let passed = days.prefix { $0.weekday != entry.weekday }
         let site = passed.reduce(0) { max($0, $1.look.filledInColumn) }
-        return max((1 - entry.look.filled) * site, 1 - entry.look.stands)
+        return max((1 - entry.look.filled) * site, waits)
     }
 }
 

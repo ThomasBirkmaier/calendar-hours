@@ -79,8 +79,6 @@ extension Design {
         static let nameAir = 3.0
         /// The end of the date, from the left margin.
         static let date = 56.0
-        /// From the middle of a row to the foot of its texts.
-        static let textFoot = 5.333
     }
 
     /// The scale above the days of the opened week.
@@ -110,8 +108,6 @@ extension Design {
         /// How far something that only one of two weeks has must be there until it is whole, while
         /// it goes to its place: a day in the line, the target or the rest up to it.
         static let comes = 0.0...0.5
-        /// How far an event has to be there until the one beside it in the line makes room for it.
-        static let touches = 0.0...0.3
         /// Up to here hours that go to those of another reading are as good as at rest, and from
         /// here on they are so again, as are hours that fill the line at the start.
         static let setsOut = 0.0...0.1

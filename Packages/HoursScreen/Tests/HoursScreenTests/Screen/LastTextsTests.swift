@@ -77,6 +77,21 @@ struct LastTextsTests {
     }
 
     @Test
+    mutating func `without the work calendar the strip keeps all until it arrives`() throws {
+        change(from: 3, at: start)
+        scenario.removeCalendar(Scenario.work)
+        read(at: start + 0.1)
+        let arrival = try #require(screen.arrival(after: start + 0.1))
+        let week = Weeks.number(of: Day(1, 10, 2_026))
+        let hours = { [picture, screen] (moment: Date) in
+            picture.columns(in: screen.pose(at: moment))[week]?.hours ?? 0
+        }
+        #expect(october(at: arrival - 0.001) == "8" && hours(arrival - 0.001) == 8)
+        #expect(october(at: arrival) == nil && hours(arrival + 0.2) < 8)
+        #expect(hours(arrival + 0.2) > 0 && hours(screen.restsFrom(at: arrival)) == 0)
+    }
+
+    @Test
     mutating func `a journey that has only just begun keeps what the last reading has brought`() {
         read(at: start - 3)
         let target = Journeys.target(30, from: Month(3, of: 2_026))

@@ -18,7 +18,7 @@ extension DayPicture {
     /// From the first block to the last one, of which one that comes or goes has only a part of
     /// its say.
     private var span: ClosedRange<Double> {
-        guard side > 0 else { return whole }
+        guard side > 0, !day.events.isEmpty else { return whole }
         let blocks = zip(blocks, day.events).map { (place: $0, part: presence(of: $1)) }
         let sum = blocks.reduce(0) { $0 + $1.part }
         let middle = blocks.reduce(0) { $0 + $1.place.middle * $1.part } / sum
@@ -40,10 +40,19 @@ extension DayPicture {
             }
     }
 
-    private func marks(of index: Int) -> [Mark] {
-        let radius = Design.DayLine.radius
+    /// The radius of the corners of a day or an event.
+    private var radius: Double {
+        Design.DayLine.radius
             .mixed(with: Design.DayLine.radiusOfDays, space.share)
             .mixed(with: Design.DayTime.radius, side)
+    }
+
+    /// The width of the outline of a day at home.
+    private var outline: Double {
+        space.room.pixels.width(Design.Line.plain.mixed(with: Design.Line.fine, space.share))
+    }
+
+    private func marks(of index: Int) -> [Mark] {
         let height = space.block(to: block)
         let box = Box(
             left: blocks[index].lowerBound,
@@ -56,8 +65,7 @@ extension DayPicture {
             left: end(of: index, to: blocks.indices.prefix(index).reversed(), isLeft: true),
             right: end(of: index, to: blocks.indices.suffix(from: index + 1), isLeft: false),
             radius: radius,
-            outline: space.room.pixels
-                .width(Design.Line.plain.mixed(with: Design.Line.fine, space.share)),
+            outline: outline,
         )
         // Even the smallest block has the width of a pixel, so it does not go by its width alone.
         let isWide = whole.length.part(of: 0...Design.DayLine.least)
@@ -85,27 +93,41 @@ extension DayPicture {
     /// Returns how a block ends towards the others on one side.
     ///
     /// One that is about to go or has just come has little to say: the outline stays closed as far
-    /// as nothing is seen beside it. The nearest of the others is the first one.
+    /// as nothing is seen beside it. In the line of the week, others that are together too narrow
+    /// for the round corners or for the wall of the day leave the rest of them to this block. The
+    /// nearest of the others is the first one.
     private func end(
         of index: Int,
         to others: some Sequence<Int>,
         isLeft: Bool,
     ) -> BlockPicture.End {
         var end = BlockPicture.End.free
+        // How much the nearer ones take of the way to the next one.
+        var taken = 0.0
         for other in others {
-            let gap =
+            let way =
                 isLeft
                 ? blocks[index].lowerBound - blocks[other].upperBound
                 : blocks[other].lowerBound - blocks[index].upperBound
+            let gap = way - taken
             // All others are still further away.
             guard gap < Design.DayTime.rounds.upperBound else { break }
             let event = day.events[other]
-            let touches = event.presence.part(of: Design.WeekChange.touches)
-                .mixed(with: event.seen, side)
-            let seen = presence(of: event).mixed(with: event.seen, side)
+            let presence = presence(of: event)
+            taken += blocks[other].length * presence
+            // How much of a corner or a wall of this size the others take over.
+            let goesOn = { (size: Double) in
+                (presence * taken.part(of: 0...size)).mixed(with: event.seen, side)
+            }
             end = BlockPicture.End(
-                round: min(end.round, max(gap.part(of: Design.DayTime.rounds), 1 - touches)),
-                wall: min(end.wall, max(gap.part(of: Design.DayTime.closes), 1 - seen)),
+                round: min(
+                    end.round,
+                    max(gap.part(of: Design.DayTime.rounds), 1 - goesOn(radius)),
+                ),
+                wall: min(
+                    end.wall,
+                    max(gap.part(of: Design.DayTime.closes), 1 - goesOn(outline)),
+                ),
             )
         }
         return end

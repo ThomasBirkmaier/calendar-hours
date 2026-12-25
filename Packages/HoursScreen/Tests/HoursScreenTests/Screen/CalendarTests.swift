@@ -107,6 +107,22 @@ struct CalendarTests {
         #expect(screen.pose(at: start + 6).calendarHours == 2)
     }
 
+    @Test
+    func `the block of a week grows with its first reading and sinks when it is not known`() {
+        let here = Weeks.number(of: scenario.today)
+        let (facts, scale) = (scenario.facts, scenario.scale(nil))
+        let pictures = [here, here + 9]
+            .map { StripPicture([:], CalendarWeeks([$0], facts), facts, .british) }
+        let change = pictures[1].replacing(pictures[0], on: scale)
+        let hours = [0, 0.5, 1]
+            .map { change.hours(in: scale.pose.with(.renewal, $0))[here]?.hours[Self.study] }
+        #expect(hours == [9, 4.5, nil])
+        let back = pictures[0].replacing(pictures[1], on: scale)
+        let growing = [0, 0.5, 1]
+            .map { back.hours(in: scale.pose.with(.renewal, $0))[here]?.hours[Self.study] ?? 0 }
+        #expect(growing == [0, 4.5, 9])
+    }
+
     @Test(arguments: [Period.Unit.month, .year])
     mutating func `strip and page both leave a calendar that gets a role on another device`(
         unit: Period.Unit

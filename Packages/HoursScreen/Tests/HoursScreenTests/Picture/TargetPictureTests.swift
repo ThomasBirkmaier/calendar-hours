@@ -84,6 +84,22 @@ struct TargetPictureTests {
     }
 
     @Test
+    func `in a year a line comes evenly with its first hours, as after another reading`() {
+        let opacities = [0, 0.125, 0.25, 0.5, 8]
+            .map { hours in
+                let weeks = ChangingWeeks(
+                    now: [1: WeekColumn.of([], target: hours)],
+                    past: [:],
+                    part: 1,
+                    lastPart: 1,
+                )
+                let scale = StripScale(Pose(week: 1, zoom: 5, firstWeek: 0, lastWeek: 52))
+                return TargetPicture(columns: weeks, scale: scale).marks(of: 1)[1].opacity
+            }
+        #expect(opacities == [0, 0.25, 0.5, 1, 1])
+    }
+
+    @Test
     func `the line goes early on the way into days`() {
         let opacities = [0.0, 0.225, 0.44].map { marks(1, share: $0).last?.opacity ?? 0 }
         #expect(zip(opacities, [1, 0.5, 0.02]).allSatisfy { abs($0 - $1) < 0.01 })

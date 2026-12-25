@@ -7,7 +7,22 @@ extension OtherCalendars {
         public let figures: [OtherCalendarFigure]
         /// How many calendars it leaves out, such as “+3”, which shows all of them, or nil when it
         /// names each one.
-        public let rest: TapText?
+        ///
+        /// Its words are made only when somebody asks, because a line is chosen among those of
+        /// every length, in each frame.
+        public var rest: TapText? {
+            guard left > 0 else { return nil }
+            return TapText(
+                text: Wording.more(formats.dates.number(left)),
+                spoken: formats.count(left, Wording.OtherCalendars.spokenMore),
+                tap: .step(.tap(.others(unit))),
+            )
+        }
+
+        /// How many calendars it leaves out.
+        private let left: Int
+        private let unit: Period.Unit
+        private let formats: Formats
 
         /// Creates a line with a number of the calendars.
         ///
@@ -20,19 +35,12 @@ extension OtherCalendars {
             _ formats: Formats,
         ) {
             let first = all.prefix(count)
-            let left = all.dropFirst(count)
-            let hidden = left.first(where: \.isOpen)
+            let others = all.dropFirst(count)
+            let hidden = others.first(where: \.isOpen)
             figures = hidden.map { [$0] + first.dropLast() } ?? Array(first)
-            rest = left.isEmpty ? nil : Self.rest(left.count, unit, formats)
-        }
-
-        /// Returns the number of calendars that a line leaves out.
-        private static func rest(_ count: Int, _ unit: Period.Unit, _ formats: Formats) -> TapText {
-            TapText(
-                text: Wording.more(formats.dates.number(count)),
-                spoken: formats.count(count, Wording.OtherCalendars.spokenMore),
-                tap: .step(.tap(.others(unit))),
-            )
+            left = others.count
+            self.unit = unit
+            self.formats = formats
         }
     }
 }

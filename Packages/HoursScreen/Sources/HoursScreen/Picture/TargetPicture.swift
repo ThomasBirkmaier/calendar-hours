@@ -16,7 +16,7 @@ struct TargetPicture {
         let end = Spot(left: start.left + scale.width, top: level)
         // In a year, 53 steps would look like a fence, and free weeks have no line at all.
         let steps = 1 - scale.year
-        let line = target > Design.Target.leastInYear ? 1 : steps
+        let line = steps.mixed(with: 1, target.part(of: Design.Target.comesInYear))
         // Where all blocks are full, the line is seen without air, which would cut a day into two,
         // and only in its darkest tone.
         let onSite = scale.pose.onSite

@@ -4,6 +4,10 @@ extension Room {
         across(from: rest.line + Design.Note.head * text, height: Design.Note.height * text)
     }
 
+    /// Where the notices stand without access to the calendars: in the place that they have
+    /// at home, although no button is beside them.
+    public var noticesWithoutAccess: Box { notices(Pose()) }
+
     /// Returns where the notices stand at one moment: between the buttons at the foot of the
     /// screen, as high as these are and in the place of the way back to today.
     public func notices(_ pose: Pose) -> Box {

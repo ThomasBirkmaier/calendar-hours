@@ -114,6 +114,36 @@ struct ChangingWeeksTests {
     }
 
     @Test
+    func `a week that is not known any more sinks into its line, and its target fades`() {
+        let other = StripPicture([Self.week + 9: Self.after], today: Self.today)
+        let change = other.replacing(picture(Self.before), on: scale(1))
+        #expect(marks(change, on: scale(0)) == marks(picture(Self.before), on: scale(0)))
+        let half = change.columns(in: scale(0.5).pose)[Self.week]
+        #expect(half?.days.map(\.hours).prefix(3) == [4, 2, 0] && half?.seenTarget == 0.5)
+        #expect(marks(change, on: scale(1)).compactMap(\.block).isEmpty)
+        // It may come back while it is still seen, and after that nothing is left of it.
+        let back = picture(Self.after).replacing(change, on: scale(0.5))
+        #expect(back.past[Self.week]?.last.hours == 0)
+        let still = back.columns(in: scale(0, after: 0.5).pose)[Self.week]
+        #expect(still?.days.map(\.hours) == half?.days.map(\.hours) && still?.seenTarget == 0.5)
+        #expect(other.replacing(change, on: scale(1)).past.isEmpty)
+    }
+
+    @Test
+    func `once a reading does not count any more, nothing of its weeks is left at once`() {
+        var scenario = Scenario()
+        scenario.add("Focus", on: Self.today, at(8)..<at(12))
+        let last = scenario.picture
+        let unread = StripPicture(scenario.unread, .british)
+        #expect(!last.isEmpty && unread.isEmpty)
+        #expect(!unread.replacing(last, on: scale(1)).changes)
+        // A missing work calendar only takes the weeks away.
+        scenario.removeCalendar(Scenario.work)
+        #expect(!scenario.picture.isEmpty && scenario.picture.columns.isEmpty)
+        #expect(scenario.picture.replacing(last, on: scale(1)).changes)
+    }
+
+    @Test
     func `a second change waits while the first one goes on to its end`() {
         let first = picture(Self.after).replacing(picture(Self.before), on: scale(1))
         let last = WeekColumn.of([(2, .home), (8, .onSite), (5, .home)], target: 30)

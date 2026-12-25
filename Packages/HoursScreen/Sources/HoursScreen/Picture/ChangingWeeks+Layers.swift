@@ -26,10 +26,11 @@ extension ChangingWeeks where Week == WeekColumn {
     /// one column can be the last. Then the blocks go to where they lie between them at once, which
     /// takes a hand that turns back twice within half a second.
     func layers(of number: Int) -> [Layer] {
-        guard let week = now[number] else { return [] }
-        guard part < 1, let before = past[number] else { return [(week, 1)] }
+        guard part < 1, let before = past[number] else {
+            return now[number].map { [($0, 1)] } ?? []
+        }
         let last = Self.next([(before.first, 1)], before.last, lastPart)
-        return Self.next(last, week, part)
+        return Self.next(last, now[number] ?? before.last.ungrown, part)
     }
 }
 

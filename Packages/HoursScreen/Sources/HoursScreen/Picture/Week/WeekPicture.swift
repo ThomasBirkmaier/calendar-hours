@@ -25,7 +25,7 @@ public struct WeekPicture: Sendable {
     /// - Parameters:
     ///   - pose: The state of the picture.
     ///   - room: The space of the screen.
-    ///   - note: What the page of the week under the cursor says below the line.
+    ///   - note: What the page of the week says below the line, which is of the same week as it.
     ///   - width: Returns the width of a text on one line. It is asked for the same few texts in
     ///     each frame, so it is worth keeping them.
     /// - Returns: The drawing, which is empty where the text is so large that the screen is a list.

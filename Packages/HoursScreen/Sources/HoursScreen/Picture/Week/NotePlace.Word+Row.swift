@@ -18,7 +18,7 @@ extension NotePlace.Word {
             side: .trailing,
             style: style,
             tone: .ink,
-            opacity: space.rest,
+            opacity: space.beside,
         )
     }
 }

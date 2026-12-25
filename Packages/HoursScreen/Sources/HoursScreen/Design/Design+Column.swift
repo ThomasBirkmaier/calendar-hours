@@ -57,8 +57,9 @@ extension Design {
         static let air = 4.0
         /// How high it stands at least above the line on which the columns stand.
         static let lowest = 1.0
-        /// Weeks with no more hours to work than this have no line in a year.
-        static let leastInYear = 0.5
+        /// The hours to work with which a week begins to have a line in a year and with which it is
+        /// whole.
+        static let comesInYear = 0.0...0.5
     }
 
     /// The widths of lines, in points.

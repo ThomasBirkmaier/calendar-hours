@@ -172,7 +172,6 @@ struct CalendarPictureTests {
         }
         let sizes = scenario.picture.calendars.sizes
         #expect(sizes.longest[Self.training] == 9 && sizes.longest[CalendarID("Study")] == 3)
-        #expect(!scenario.picture.calendars.isEmpty)
         // Two calendars stand beside each other. The last week of 2025 also holds the first days
         // of 2026, and there the list names all three.
         let days = [Day(8, 1, 2_026), Day(1, 1, 2_026), Day(18, 12, 2_025)]

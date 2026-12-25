@@ -60,6 +60,22 @@ struct DaysOnSiteScreenTests {
     }
 
     @Test
+    func `days on site stay open without a calendar, and their frame goes and comes`() {
+        var (scenario, screen) = (Scenario(), Screen.on())
+        screen.take(.tap(.attendance(.month)), at: start)
+        let known = scenario.facts
+        scenario.removeCalendar(Scenario.vacation)
+        screen.follow(scenario.facts, at: start + 5)
+        #expect(screen.place.open == .attendance(.month))
+        #expect(screen.pose(at: start + 5).daysKnown == 1)
+        #expect(screen.pose(at: screen.restsFrom(at: start + 5)).daysKnown == 0)
+        screen.comeBack(on: Day(15, 10, 2_026), at: start + 9)
+        #expect(screen.pose(at: start + 9).daysKnown == 0)
+        screen.follow(known, at: start + 9)
+        #expect(screen.pose(at: screen.restsFrom(at: start + 9)).daysKnown == 1)
+    }
+
+    @Test
     func `news that say the same change nothing`() {
         var screen = Screen.on()
         screen.take(.tap(.attendance(.month)), at: start)

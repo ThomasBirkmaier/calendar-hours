@@ -39,7 +39,19 @@ struct BentMarkTests {
     }
 
     @Test
-    func `a mark below the line of the columns keeps its form at the edge as well`() {
+    func `a block that sinks below the line of the columns keeps its edges upright`() {
+        for top in [500.0, 560, 570, 590] {
+            let box = Box(left: 192, top: top, width: 30, height: 40)
+            let block = Mark.Block(box: box, corners: Corners(upper: 0, lower: 0), outline: nil)
+            let points = seen(.block(block))?.points ?? []
+            let left = points.map(\.left).min() ?? 0
+            let edge = points.filter { $0.left < left + 0.5 }
+            #expect(left < 191 && Set(edge.map(\.left)).count == 1)
+        }
+    }
+
+    @Test
+    func `a small line below the line of the columns keeps its form at the edge as well`() {
         let start = Spot(left: 190.1, top: 570)
         let tick = seen(line(from: start, to: Spot(left: 190.1, top: 576)))
         #expect(tick?.line.map(\.top) == [570, 576] && tick?.line.first?.left != 190.1)

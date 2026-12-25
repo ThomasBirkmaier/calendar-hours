@@ -56,9 +56,11 @@ struct BendTests {
     }
 
     @Test
-    func `nothing is bent below the line of the columns`() {
-        #expect(seen(190, 570.2) == Spot(left: 190, top: 570.2))
-        #expect(seen(190, 580) == Spot(left: 190, top: 580))
+    func `below the line of the columns nothing rises, and all moves outwards as on this line`() {
+        let left = seen(190, 570).left
+        #expect(left < 190)
+        #expect(seen(190, 570.2) == Spot(left: left, top: 570.2))
+        #expect(seen(190, 610) == Spot(left: left, top: 610))
     }
 
     @Test

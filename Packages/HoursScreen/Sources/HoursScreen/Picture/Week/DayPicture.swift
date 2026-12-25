@@ -20,6 +20,8 @@ struct DayPicture {
     /// there at the start.
     let whole: ClosedRange<Double>
     /// Where its events stand now, or the whole day as long as it is in the line.
+    ///
+    /// A day that another reading has left without events is whole until its hours have gone.
     let blocks: [ClosedRange<Double>]
     let dots: [WeekChange.Seen<Dot>]
 
@@ -57,8 +59,7 @@ struct DayPicture {
         let width = max(place.length - Design.DayLine.gap, Design.DayLine.least * day.presence)
         let filled = line.end(filled: space.filling)
         whole = ((place.middle - width.half)...(place.middle + width.half)).prefix(upTo: filled)
-        guard position.sideways > 0 else {
-            // Its hours still go when another reading has taken its last event.
+        guard position.sideways > 0, !day.events.isEmpty else {
             blocks = day.hours > 0 ? [whole] : []
             return
         }
