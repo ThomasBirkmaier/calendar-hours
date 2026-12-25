@@ -16,10 +16,11 @@ extension StripPicture {
         let seen = 1 - scale.pose.calendar
         guard seen > 0 else { return [] }
         let target = TargetPicture(columns: columns(in: scale.pose), scale: scale)
-        return pictures(of: numbers, on: scale, isOnGlass: isOnGlass)
-            .flatMap { week in
-                let part = seen * scale.visibility(of: week.number)
-                return (week.marks() + target.marks(of: week.number)).map { $0.faded(to: part) }
+        return zip(numbers, pictures(of: numbers, on: scale, isOnGlass: isOnGlass))
+            .flatMap { number, layers in
+                let part = seen * scale.visibility(of: number)
+                return (layers.flatMap { $0.marks() } + target.marks(of: number))
+                    .map { $0.faded(to: part) }
             }
     }
 
@@ -37,22 +38,24 @@ extension StripPicture {
         }
     }
 
-    /// Returns the pictures of all of some weeks that have been read.
+    /// Returns the pictures of each of some weeks, what lies behind first, or none for one that has
+    /// not been read.
     private func pictures(
         of weeks: ClosedRange<Int>,
         on scale: StripScale,
         isOnGlass: Bool,
-    ) -> [ColumnPicture] {
+    ) -> [[ColumnPicture]] {
         let nearness = Nearness(scale.pose, isOnGlass: isOnGlass)
         let columns = columns(in: scale.pose)
-        return weeks.compactMap { number in
-            columns[number]
-                .map { column in
+        return weeks.map { number in
+            columns.layers(of: number)
+                .map { column, seen in
                     ColumnPicture(
                         column: column,
                         number: number,
                         scale: scale,
                         nearness: nearness,
+                        seen: seen,
                     )
                 }
         }
@@ -79,9 +82,11 @@ extension StripPicture {
         let said = texts(in: scale.pose)
         let grid = GridLabels(scale: scale, shape: shape, texts: said, today: today)
         let below = WeekLabels(scale: scale, texts: said, present: present)
-        return
-            (grid.dates(in: pictures(of: weeks, on: scale, isOnGlass: false))
-            + below.marks(of: weeks))
+        // Where a column gives way to another one, the dates stand only on the one in front that
+        // is whole. So none stands there twice, and none is seen as both change.
+        let days = pictures(of: weeks, on: scale, isOnGlass: false)
+            .compactMap { layers in layers.last { $0.seen == 1 } }
+        return (grid.dates(in: days) + below.marks(of: weeks))
             .filter { mark in
                 if case .label(let label) = mark.form, shape.share(of: label.room) > 0 {
                     isOnGlass

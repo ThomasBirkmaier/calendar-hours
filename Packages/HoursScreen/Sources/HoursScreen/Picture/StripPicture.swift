@@ -12,6 +12,10 @@ public struct StripPicture: Sendable {
     let texts: StripTexts
     /// The same from what was known when it came out of another picture, or nil.
     private var lastTexts: StripTexts?
+    /// The same from when days on site were in use last, as long as anything of them is seen.
+    private var lastTextsOnSite: StripTexts?
+    /// The hours that filled the height of the strip when it came out of another picture.
+    private(set) var lastMostHours: Double
     /// The weeks that were otherwise before this picture, as they were.
     private(set) var past: [Int: ChangingWeeks<WeekColumn>.Past] = [:]
     /// The same for the hours of the calendars.
@@ -57,6 +61,7 @@ public struct StripPicture: Sendable {
         texts = StripTexts(facts, formats)
         mostHours = columns.values.flatMap { [$0.hours, $0.target ?? 0] }
             .reduce(Design.Strip.leastHours, max)
+        lastMostHours = mostHours
     }
 
     /// Lets the picture come out of another one that is on show.
@@ -72,9 +77,13 @@ public struct StripPicture: Sendable {
     public func replacing(_ other: Self, on scale: StripScale) -> Self {
         guard !isEmpty else { return self }
         var picture = self
-        picture.past = other.columns(in: scale.pose).past(before: columns)
+        let before = other.columns(in: scale.pose).past(before: columns)
+        picture.past = scale.pose.leavesOpenGrid ? before.mapValues(\.inOrder) : before
         picture.pastHours = other.hours(in: scale.pose).past(before: calendars.weeks)
+        picture.lastMostHours = scale.pose.hours
         picture.lastTexts = other.texts(in: scale.pose)
+        picture.lastTextsOnSite =
+            scale.pose.onSite > 0 ? other.textsOnSite(in: scale.pose) : nil
         return picture
     }
 
@@ -85,6 +94,20 @@ public struct StripPicture: Sendable {
     func texts(in pose: Pose) -> StripTexts {
         let waits = pose.tellsOfLastFacts && pose.renewal == 0
         return waits ? lastTexts ?? texts : texts
+    }
+
+    /// Returns the same for what it writes of days on site.
+    ///
+    /// When these go out of use, the rates of the months stay what they were until nothing is seen
+    /// of them.
+    private func textsOnSite(in pose: Pose) -> StripTexts {
+        let now = texts(in: pose)
+        return now.facts.countsDaysOnSite ? now : lastTextsOnSite ?? now
+    }
+
+    /// Returns the texts of the months, which have rates above their names while days are open.
+    private func textsOfMonths(in pose: Pose) -> StripTexts {
+        pose.showsDays ? textsOnSite(in: pose) : texts(in: pose)
     }
 
     /// Returns the weeks as they are in a pose.
@@ -139,7 +162,7 @@ public struct StripPicture: Sendable {
             growth: scale.pose.grasp.clamped(to: 0...1),
             marks: marks + cursor.gaps.filter(\.isSeen),
             labels: labels(on: scale, isOnGlass: true),
-            months: MonthLabels(scale: scale, texts: texts(in: scale.pose)).labels(),
+            months: MonthLabels(scale: scale, texts: textsOfMonths(in: scale.pose)).labels(),
             cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )
     }

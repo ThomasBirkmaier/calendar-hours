@@ -5,13 +5,15 @@ import SwiftUI
 struct TitlesView: View {
     /// The titles.
     let page: TitlesPage
+    /// What a choice does, or nil when nothing stands above the titles.
+    let explanation: String?
     /// Does what a tap asks for.
     let take: (Tap) -> Void
 
     var body: some View {
         let choices = page.choices.content ?? []
         VStack(alignment: .leading, spacing: 0) {
-            if let explanation = page.explanation {
+            if let explanation {
                 QuestionNote(text: explanation, isRow: false)
             }
             if let note = page.note { QuestionNote(text: note, isRow: true) }

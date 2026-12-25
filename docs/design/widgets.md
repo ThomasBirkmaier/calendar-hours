@@ -23,8 +23,9 @@ smaller as a whole, because its rows would touch otherwise.
 
 **Line of the week.** 16 high. Its width stands for the hours or the target, whichever is more, and for 44
 hours at least. Each day has 1 free at both sides and corners of 3: filled in `site`, or an outline of 1
-in `home`. No letters. A rail in `rail` goes on to the target, from 3 behind the last day. The notches in
-`ink` are 3 long and `Design.Line.target` wide, from 2.5 outside the days.
+in `home`. [Without days on site](without-on-site.md#widgets) all are filled. No letters. A rail in `rail`
+goes on to the target, from 3 behind the last day. The notches in `ink` are 3 long and `Design.Line.target`
+wide, from 2.5 outside the days.
 
 ## Medium, 364 × 170
 
@@ -40,6 +41,9 @@ Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133
 | target up to today | on these bars | 11 high, `Design.Line.now` in `now`, with 1.33 of `card` at both sides |
 | bars of the days on site | 268 to 348, on the same middles | bar 4 in `site`, rail in `home`; the month has notches at its goal, 2.5 long, from 2 outside the bar |
 | hairlines | level at 63.5 and 112.5 from 16 to 348, upright at 253 from 18 to 152 | `line` |
+
+[Without days on site](without-on-site.md#widgets) the rows have the whole width, and the line of the week has
+a scale of its own there.
 
 ## Lock Screen, rectangular, 172 × 76
 
@@ -89,7 +93,7 @@ somebody who does not use days on site. `WidgetPage` has the forms `month` and `
 
 | State | Small | Medium | Lock Screen |
 | --- | --- | --- | --- |
-| vacation or holiday calendar missing | "37.5 h", days without target; "Calendar missing" at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column "Calendar" and "missing", 13 `soft`, in two lines that end at 348, feet at 32 and 49 | hours without target |
+| vacation or holiday calendar missing | "37.5 h", days without target; "Calendar missing" at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column "Calendar" and "missing", 13 `soft`, in two lines that end at 348, feet at 32 and 49. [Without days on site](without-on-site.md#widgets) a line at the foot | hours without target |
 | work calendar missing or not chosen, no access | only the cause, in as many lines as it needs | the same over the whole width | the cause in place of the line |
 | nothing planned | "0" in `soft`, empty rail with its notches | the same, days on site "–" | the same |
 | days off alone | "Off" in `soft`; for a week no line, for the month an empty rail | the same for each row, the year like the month | the same |
@@ -106,10 +110,11 @@ The figures of one reading last until the end of the next month. After that "Ope
 there alone.
 
 **Which calendar.** Where the cause stands alone, it tells the role of the calendar: "Work calendar missing",
-or "Calendars missing" where several roles lack one. Beside figures and in the round widget there is no room
-for the role: it is always "Calendar missing" there, or "Calendars missing". VoiceOver speaks the names
-everywhere, and the role as long as it is a single one: "Vacation calendar missing: Trips", but "Calendars
-missing: Office and Trips".
+or "Calendars missing" where several roles lack one. So it does in the medium widget without days on site,
+where it has a line of its own below the figures. Beside figures and in the round widget there is no room for
+the role: it is always "Calendar missing" there, or "Calendars missing". VoiceOver speaks the names everywhere,
+and the role as long as it is a single one: "Vacation calendar missing: Trips", but "Calendars missing: Office
+and Trips".
 
 ## VoiceOver
 

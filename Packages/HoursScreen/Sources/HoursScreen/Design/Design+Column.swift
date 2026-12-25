@@ -35,6 +35,14 @@ extension Design {
         /// before it meets them.
         static let passing = 1.5
 
+        /// From here on the grid is as good as open, so that the order of the days in the column
+        /// has no say in where they are.
+        static let gridIsOpen = 0.99
+        /// When days on site come into use or go out of it, the column with the new days comes in
+        /// front of the last one, which goes only once the new one is there.
+        static let nextComes = 0.0...0.5
+        static let lastGoes = 0.5...1
+
         /// The space on both sides of a bar that stands for a whole week.
         static let barSides = 2.0
         /// The part of the way into days on which the bars go.

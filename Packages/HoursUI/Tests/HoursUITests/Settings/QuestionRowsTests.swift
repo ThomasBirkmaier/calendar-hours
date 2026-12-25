@@ -27,7 +27,11 @@ struct QuestionRowsTests {
 
     /// Returns how high a question is drawn.
     private func height(of question: QuestionPage) -> Double {
-        let view = QuestionView(question: question, formats: test.session.formats) { _ in
+        let view = QuestionView(
+            question: question,
+            explanation: question.explanation,
+            formats: test.session.formats,
+        ) { _ in
             Issue.record("Nobody taps while something is drawn.")
         }
         let renderer = ImageRenderer(content: view.frame(width: Double(Self.width)))
@@ -39,7 +43,7 @@ struct QuestionRowsTests {
     @Test(arguments: [Place.Question.calendars(.work), .titles(.commute), .titles(.holidays)])
     func `the counted rows fill the question`(kind: Place.Question) throws {
         let question = try test.ask(kind)
-        let rows = QuestionRows(question, scale: 1)
+        let rows = QuestionRows(question, explanation: question.explanation, scale: 1)
         let whole = height(of: question)
         let last = rows.start(in: whole) + Double(rows.count) * rows.height + 14
         // Hairlines between the rows are what is left.
@@ -49,7 +53,7 @@ struct QuestionRowsTests {
     @Test
     func `the explanation stands above the first title`() throws {
         let question = try test.ask(.titles(.commute))
-        let rows = QuestionRows(question, scale: 1)
+        let rows = QuestionRows(question, explanation: question.explanation, scale: 1)
         #expect(rows.texts == 1 && rows.height == 44)
         #expect(rows.start(in: height(of: question)) > 4 + 16)
     }
@@ -57,7 +61,9 @@ struct QuestionRowsTests {
     @Test
     func `with small text the rows stay as high as a finger needs`() throws {
         let question = try test.ask(.calendars(.work))
-        #expect(QuestionRows(question, scale: 0.8).height == 44)
-        #expect(QuestionRows(question, scale: 1.2).height == 44 * 1.2)
+        #expect(QuestionRows(question, explanation: question.explanation, scale: 0.8).height == 44)
+        #expect(
+            QuestionRows(question, explanation: question.explanation, scale: 1.2).height == 44 * 1.2
+        )
     }
 }

@@ -6,6 +6,8 @@ import SwiftUI
 struct Fading<Value, Content: View>: View {
     /// What there is to draw, or nil when there is nothing.
     let value: Value?
+    /// Whether it comes and goes at once, because it moves out of sight instead.
+    let isInstant: Bool
     /// Returns the drawing.
     @ViewBuilder
     let content: (Value) -> Content
@@ -14,6 +16,6 @@ struct Fading<Value, Content: View>: View {
         ZStack {
             if let value { content(value).transition(.opacity) }
         }
-        .animation(.calm(Springs.sign), value: value == nil)
+        .animation(isInstant ? nil : .calm(Springs.sign), value: value == nil)
     }
 }

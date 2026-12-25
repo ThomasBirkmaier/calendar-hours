@@ -88,6 +88,41 @@ struct RoomFrameTests {
         #expect(frames.last == room.frames(.resting().with(.share, 1)).first)
     }
 
+    @Test(arguments: [Place.Open.hours(.week), .hours(.month), .hours(.year)])
+    func `without days on site the hours have it over the whole width`(open: Place.Open) {
+        let with = frame(open)?.block
+        let frames = room.frames(.resting(open).with(.onSite, 0))
+        let box = frames.first?.block
+        #expect(frames.count == 1 && frames.first?.opacity == 1)
+        #expect(isNear(box, 8, with?.top ?? 0, 432, with?.bottom ?? 0))
+        // On the way it ends at the hairline as long as this is on the screen.
+        let way = Pose.resting(open).with(.onSite, 0.9)
+        #expect(isNear(room.frames(way)[0].block, 8, box?.top ?? 0, 332.1, box?.bottom ?? 0))
+    }
+
+    @Test(arguments: [Period.Unit.week, .month, .year])
+    func `no side of it runs through a text when days on site end while a rate is open`(
+        unit: Period.Unit
+    ) {
+        let rate = Pose.resting(.attendance(unit))
+        let start = room.frames(rate)
+        for part in stride(from: 0.99, through: 0, by: -0.01) {
+            let pose = rate.with(.onSite, part).with(.share, part)
+            let (columns, frames) = (room.columns(pose), room.frames(pose))
+            for frame in frames {
+                let edges = [frame.block?.left ?? 0, frame.block?.right ?? 0]
+                let isRate = edges[0] > 9
+                #expect(abs(edges[isRate ? 0 : 1] - min(columns.line, 432)) < 0.67 || isRate)
+                #expect(abs(edges[isRate ? 1 : 0] - (isRate ? columns.shareEnd + 12 : 8)) < 0.67)
+                #expect(abs(frame.opacity - (isRate ? part : 1 - part)) < 1e-9)
+                #expect(frame.block?.top == start[0].block?.top)
+            }
+            #expect(frames.count == (unit == .week ? 1 : 2) || part == 0)
+        }
+        let end = rate.with(.onSite, 0).with(.share, 0)
+        #expect(room.frames(end).count == (unit == .week ? 0 : 1))
+    }
+
     @Test(arguments: [Period.Unit.week, .month, .year])
     func `nothing has it while a cause withholds the days on site`(unit: Period.Unit) {
         let open = Pose.resting(.attendance(unit))
@@ -96,6 +131,11 @@ struct RoomFrameTests {
         #expect(seen[2].isEmpty)
         let hours = Pose.resting(.hours(unit))
         #expect(room.frames(hours.with(.daysKnown, 0)) == room.frames(hours))
+        // Nor when they leave for good meanwhile, where only that of the hours comes.
+        let way = open.with(.onSite, 0.5).with(.share, 0.5)
+        let frames = room.frames(way)
+        #expect(frames.count == (unit == .week ? 1 : 2))
+        #expect(room.frames(way.with(.daysKnown, 0)) == Array(frames.dropFirst()))
     }
 
     @Test

@@ -36,6 +36,13 @@ public struct StripScale: Hashable, Sendable {
     }
     /// The height of a row in the grid of days.
     var row: Double { (frame.height - Design.Column.gridHead) / Double(Design.Open.workingDays) }
+    /// The width that a year has in a narrow frame while it shows hours, whatever is open now.
+    ///
+    /// Beside its days the letters of the weekdays need some of it.
+    var yearOfHours: Double {
+        let (left, right) = Self.besideYear(on: frame.width, 0)
+        return frame.width - left - right
+    }
     /// The weeks of which at least a part can be seen.
     var visible: ClosedRange<Int> { weeks(in: frame) }
 
@@ -49,10 +56,7 @@ public struct StripScale: Hashable, Sendable {
         self.frame = frame
         self.pixels = pixels
         let growth = Strip.growth(frame.width)
-        let left = Strip.yearLeft.value(at: growth)
-            .mixed(with: Strip.daysLeft.value(at: growth), pose.share)
-        let right = Strip.yearRight.value(at: growth)
-            .mixed(with: Strip.daysRight.value(at: growth), pose.share)
+        let (left, right) = Self.besideYear(on: frame.width, pose.share)
         let weeks = pose.lastWeek - pose.firstWeek + 1
         let least = ((frame.width - left - right) / weeks).clamped(to: Strip.weekInYear)
         let most = Strip.week(on: frame.width)
@@ -110,6 +114,21 @@ public struct StripScale: Hashable, Sendable {
 }
 
 extension StripScale {
+    /// Returns the space on the left and on the right of a year, in a frame of a width and with a
+    /// part of the days open.
+    private static func besideYear(
+        on width: Double,
+        _ share: Double,
+    ) -> (left: Double, right: Double) {
+        typealias Strip = Design.Strip
+        let growth = Strip.growth(width)
+        let left = Strip.yearLeft.value(at: growth)
+            .mixed(with: Strip.daysLeft.value(at: growth), share)
+        let right = Strip.yearRight.value(at: growth)
+            .mixed(with: Strip.daysRight.value(at: growth), share)
+        return (left, right)
+    }
+
     /// Returns the width of a week for each zoom, as a power.
     ///
     /// - Parameters:

@@ -51,20 +51,14 @@ enum WidgetDesign {
 
     /// The medium widget.
     enum Medium {
-        /// The feet of the three rows.
+        /// The foot of a cause that stands beside the hours or there alone.
         static let first = 32.0
-        static let second = 84.0
-        static let third = 133.0
-        /// The middles of the bars below the feet: the line of the week, and the other ones.
-        static let week = 16.0
-        static let bar = 13.0
         /// The middle of the rail below a cause that stands there alone.
         static let rail = 146.0
-        /// How high a day of the week is.
+        /// How high a day of the week is, beside the days on site and with a letter in it.
         static let day = 10.0
-        /// The level hairlines, and the ends of the upright one.
-        static let upperLevel = 63.5
-        static let lowerLevel = 112.5
+        static let dayAlone = 18.0
+        /// The ends of the upright hairline.
         static let top = 18.0
         static let bottom = 152.0
         /// The edges before the right side of the widget: where the hours and their bars end, the

@@ -14,10 +14,10 @@ struct WeekRateBar: View {
 
     var body: some View {
         let columns = measures.columns
-        Fading(value: part) { part in
+        Fading(value: part, isInstant: measures.movesDaysOnSite) { part in
             RateBar(part: part, goal: nil, thickness: thickness, grid: measures.grid)
         }
         .opacity(measures.opening.rest(of: HomeDesign.Week.barGoes) * measures.strengthOfBars)
-        .fills(measures.bar(at: measures.heights.line, from: columns.share, to: columns.right))
+        .fills(measures.bar(at: measures.heights.line, from: columns.share, to: columns.shareEnd))
     }
 }

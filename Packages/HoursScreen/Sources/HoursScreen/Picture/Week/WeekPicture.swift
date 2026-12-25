@@ -6,8 +6,9 @@ import HoursCore
 /// everywhere, and between two weeks the picture is a mix of both.
 ///
 /// It is made from the strip below it. So both always show the same hours, also on the way to those
-/// of another reading, and the line of the days has the scale of the strip. Only on a way of the
-/// strip that no hand has begun the line shows another week: the one that the figures tell of.
+/// of another reading, and beside days on site the line of the days has the scale of the strip.
+/// Only on a way of the strip that no hand has begun the line shows another week: the one that the
+/// figures tell of.
 public struct WeekPicture: Sendable {
     private let strip: StripPicture
     /// How the hours of the day are written.
@@ -39,13 +40,16 @@ public struct WeekPicture: Sendable {
         let ruler = Ruler(text: room.text, width: width)
         let change = WeekChange(at: pose.toldWeek)
         let number = Int(pose.toldWeek.rounded(.down))
-        let atRest = { (week: WeekTimes) in
-            WeekAtRest(week, in: room, most: strip.mostHours, clock, ruler)
+        let atRest = { (times: WeekTimes?, number: Int) in
+            strip.steps(of: number, in: pose)
+                .flatMap { steps in
+                    times.map { WeekAtRest($0, after: steps, in: space, clock, ruler) }
+                }
         }
         let earlier = strip.times(of: number, in: pose)
         // At rest on a week, nothing of the next one is seen.
         let later = change.part > 0 ? strip.times(of: number + 1, in: pose) : nil
-        let (last, next) = (earlier.map(atRest), later.map(atRest))
+        let (last, next) = (atRest(earlier, number), atRest(later, number + 1))
         let place = note.flatMap { NotePlace($0, last, next, change, in: space, ruler) }
         guard let week = WeekMix(last, next, change) else {
             return WeekDrawing(marks: [], rows: [], note: place)

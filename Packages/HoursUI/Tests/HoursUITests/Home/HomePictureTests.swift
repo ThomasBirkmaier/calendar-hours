@@ -17,11 +17,13 @@ struct HomePictureTests {
 
     /// Draws everything above the strip.
     private func drawing() throws -> Drawing {
+        let figures = try test.figures()
         let picture = HomePicture(
-            figures: try test.figures(),
+            figures: figures,
             week: try test.drawing(),
             frames: test.session.frames(at: test.clock.now),
             isAtRest: test.session.screen.place.open == nil,
+            onSite: test.session.onSite(of: figures, at: test.clock.now),
             daysOnSite: test.session.screen.place.open?.unitOnSite,
             measures: test.measures,
             meter: nil,

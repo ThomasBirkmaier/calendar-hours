@@ -17,11 +17,15 @@ struct TargetPicture {
         // In a year, 53 steps would look like a fence, and free weeks have no line at all.
         let steps = 1 - scale.year
         let line = steps.mixed(with: 1, target.part(of: Design.Target.comesInYear))
+        // Where all blocks are full, the line is seen without air, which would cut a day into two,
+        // and only in its darkest tone.
+        let onSite = scale.pose.onSite
         let marks =
             [
-                mark(from: start, to: end, width: Design.Target.air, .open).faded(to: steps),
+                mark(from: start, to: end, width: Design.Target.air, .open)
+                    .faded(to: steps * onSite),
                 mark(from: start, to: end, width: Design.Line.target, .ink)
-                    .turned(to: .soft, scale.year)
+                    .turned(to: .soft, scale.year * onSite)
                     .faded(to: line),
             ] + [step(to: start, from: number - 1)].compactMap { $0?.faded(to: steps) }
         return marks.map { $0.faded(to: column.targetPart) }

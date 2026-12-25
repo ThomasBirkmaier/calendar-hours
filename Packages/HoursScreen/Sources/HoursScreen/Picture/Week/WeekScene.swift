@@ -20,6 +20,7 @@ struct WeekScene {
             target: week.target,
             in: space.columns,
             most: space.mostHours,
+            room: week.room,
         )
         line = places
         days = week.days.enumerated()

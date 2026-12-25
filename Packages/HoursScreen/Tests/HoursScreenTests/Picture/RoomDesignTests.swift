@@ -59,6 +59,33 @@ struct RoomDesignTests {
         #expect(Room(size: Size(width: 1_000, height: 956)).rest.figureSize == 112)
     }
 
+    @Test(arguments: [
+        (Size(width: 440, height: 956), 1.0, 101.4), (Size(width: 402, height: 874), 1, 100.3),
+        (Size(width: 375, height: 812), 1, 86.4), (Size(width: 375, height: 647), 1, 81.6),
+        (Size(width: 1_000, height: 956), 1, 123.2), (Size(width: 440, height: 956), 1.3, 87.1),
+    ])
+    func `without days on site the hours are a tenth larger, as far as the headline lets them`(
+        size: Size,
+        text: Double,
+        figure: Double,
+    ) {
+        let room = Room(size: size, text: text)
+        let (with, without) = (room.heights(Pose()), room.heights(Pose(onSite: 0)))
+        #expect((without.figureSize * 10).rounded() / 10 == figure)
+        #expect(without.figure - without.figureSize * 0.727 - with.headline >= 15 * text - 1e-6)
+        // Nothing else has another height, and no other state another figure.
+        var same = without
+        same.figureSize = with.figureSize
+        #expect(same == with)
+        // Half way it has half of the difference.
+        let half = room.heights(Pose(onSite: 0.5)).figureSize
+        #expect(abs(half * 2 - with.figureSize - without.figureSize) < 1e-9)
+        for part in [Pose.Part.opening, .share, .settings] {
+            let sizes = [1.0, 0].map { room.heights(Pose(onSite: $0).with(part, 1)).figureSize }
+            #expect(abs(sizes[0] - sizes[1]) < 1e-9)
+        }
+    }
+
     @Test
     func `the days on site become the large figure while they are open`() {
         let small = Room(size: Size(width: 390, height: 640))

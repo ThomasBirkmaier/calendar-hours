@@ -5,20 +5,34 @@ import Testing
 
 @Suite("The room in which a widget is arranged")
 struct WidgetRoomTests {
-    private typealias Medium = WidgetDesign.Medium
-
-    /// From the foot of a text to the lower end of the target on the line below it.
-    private static let marks = Medium.week + Medium.day.half + 5.5
+    /// The arrangements of the medium widget, and how high a day of the week is in them.
+    private static let arrangements = [
+        (MediumPlaces.besideRates, WidgetDesign.Medium.day),
+        (.alone, WidgetDesign.Medium.dayAlone),
+        (.aboveNote, WidgetDesign.Medium.dayAlone),
+    ]
+    /// How far the notches of a target reach beyond the line that they stand at.
+    private static let notches = 5.5
     /// How high the letters of the next row stand above their foot.
     private static let letters = 11.0
 
-    @Test(arguments: [141.0, 148, 155, 158, 170, 182])
-    func `no row touches the marks of the one above it`(height: Double) {
+    @Test(arguments: [141.0, 148, 155, 158, 170, 182], arrangements)
+    func `no row touches the marks of the one above it`(
+        height: Double,
+        arrangement: (places: MediumPlaces, day: Double),
+    ) {
         let room = WidgetRoom(of: CGSize(width: 2 * height, height: height), hasRows: true)
         let measures = WidgetMeasures(size: room.size, grid: PixelGrid(density: 3))
-        let feet = [Medium.first, Medium.second, Medium.third].map(measures.height)
-        for (upper, lower) in zip(feet, feet.dropFirst()) {
-            #expect(lower - Self.letters - (upper + Self.marks) >= 4)
+        let (places, day) = arrangement
+        for index in places.rows.indices.dropLast() {
+            let (row, next) = (places.rows[index], places.rows[index + 1])
+            let line = row.line.map { $0 - row.foot + Self.notches } ?? 0
+            let end = measures.height(of: row.foot) + line + (index == 0 ? day.half : 0)
+            let head = measures.height(of: next.foot) - Self.letters
+            #expect(head - end >= 4)
+            // A hairline can lie half a pixel nearer.
+            let level = measures.height(of: places.levels[index])
+            #expect(level > end - 0.17 && level < head - 4)
         }
     }
 

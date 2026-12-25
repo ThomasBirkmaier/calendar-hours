@@ -7,6 +7,11 @@ extension SettingsSentence {
         public let text: String
         /// Whether it names a calendar that is missing on the device.
         public let isMissing: Bool
+        /// Whether it says that something is not in use, as “not counted” does.
+        ///
+        /// Nothing is missing then and nobody has to answer, so only its frame tells it from the
+        /// words around it. An open one looks like every other.
+        public internal(set) var isQuiet = false
         /// The sentence that VoiceOver speaks, such as “Work is in Office”.
         public let spoken: String
         /// Opens the question behind the word, or closes it when it is open.

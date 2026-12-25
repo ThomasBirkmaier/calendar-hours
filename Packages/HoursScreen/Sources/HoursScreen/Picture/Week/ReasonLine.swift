@@ -10,21 +10,30 @@ struct ReasonLine {
     /// The places of its reasons and then of the number of the others.
     let texts: [Text]
 
-    /// Creates the first line that fits and in which each reason stands below a day of its own, or
+    /// Creates one of the lines.
+    init(
+        _ index: Int,
+        of lines: [WeekPage.DaysOffLine],
+        below dots: DotsInLine,
+        _ ruler: Ruler,
+    ) {
+        self.index = index
+        texts = Self.texts(of: lines[index], below: dots.places, in: dots.room, ruler)
+    }
+
+    /// Returns the first line that fits and in which each reason stands below a day of its own, or
     /// the last one with less room for its reason.
     ///
     /// There is at least one line, and each has fewer reasons than the one before it. The dots are
     /// those of the days from Monday to Sunday.
-    init(
-        _ lines: [WeekPage.DaysOffLine],
-        below dots: [Double?],
-        in room: ClosedRange<Double>,
+    static func choice(
+        of lines: [WeekPage.DaysOffLine],
+        below dots: DotsInLine,
         _ ruler: Ruler,
-    ) {
+    ) -> Int {
         let last = lines.count - 1
-        let choice = lines[..<last].firstIndex { Self.tells($0, below: dots, in: room, ruler) }
-        index = choice ?? last
-        texts = Self.texts(of: lines[index], below: dots, in: room, ruler)
+        return lines[..<last]
+            .firstIndex { tells($0, below: dots.places, in: dots.room, ruler) } ?? last
     }
 
     /// Returns whether a line has room and none of its reasons could be read as that of a day with

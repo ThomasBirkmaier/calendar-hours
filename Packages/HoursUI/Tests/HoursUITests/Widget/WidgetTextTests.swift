@@ -17,12 +17,15 @@ struct WidgetTextTests {
     ]
     private static let today = Day(14, in: Month(10, of: 2_026))
 
-    /// Returns a reader that finds some calendars no longer.
+    /// Returns a reader that finds some calendars no longer, for somebody who uses days on site or
+    /// for somebody who does not.
     private static func reader(
         without roles: [CalendarRole],
         region: String = "en_GB",
+        countsDaysOnSite: Bool = true,
     ) throws -> WidgetReader {
         try WidgetReader(on: today, region: region) { settings in
+            settings.countDaysOnSite(countsDaysOnSite)
             for role in roles {
                 let title = role == .work ? "Office" : "US Holidays of \(role.rawValue)"
                 let gone = CalendarDescription(title: title, account: "Cloud")
@@ -48,19 +51,24 @@ struct WidgetTextTests {
 
     @Test(arguments: ["en_GB", "en_US"], mediumSizes)
     func `the medium widget has room for every age`(region: String, size: (Int, Int)) async throws {
-        let reader = try WidgetReader(on: Self.today, region: region)
-        let entries = await reader.timeline(.medium).entries
-        let pages = Dictionary(grouping: entries.map(\.page), by: \.age?.text)
-        // Without an age, from the same day, from another day of the week, and with a date.
-        #expect(pages.count == 4)
-        for page in pages.values.compactMap(\.first) { #expect(!isCut(page, .medium, size)) }
+        for uses in [true, false] {
+            let reader = try Self.reader(without: [], region: region, countsDaysOnSite: uses)
+            let entries = await reader.timeline(.medium).entries
+            let pages = Dictionary(grouping: entries.map(\.page), by: \.age?.text)
+            // Without an age, from the same day, from another day of the week, and with a date.
+            #expect(pages.count == 4)
+            for page in pages.values.compactMap(\.first) { #expect(!isCut(page, .medium, size)) }
+        }
     }
 
     @Test(arguments: [[], [.vacation], [.vacation, .holidays], [.work]] as [[CalendarRole]])
     func `no missing calendar cuts a text`(roles: [CalendarRole]) async throws {
         let reader = try Self.reader(without: roles)
-        for entry in await reader.timeline(.medium).entries.prefix(4) {
-            for size in Self.mediumSizes { #expect(!isCut(entry.page, .medium, size)) }
+        for uses in [true, false] {
+            let medium = try Self.reader(without: roles, countsDaysOnSite: uses)
+            for entry in await medium.timeline(.medium).entries.prefix(4) {
+                for size in Self.mediumSizes { #expect(!isCut(entry.page, .medium, size)) }
+            }
         }
         for form in [WidgetPage.Form.small, .month] {
             for entry in await reader.timeline(form).entries.prefix(4) {

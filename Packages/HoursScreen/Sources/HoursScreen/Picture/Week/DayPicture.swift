@@ -60,7 +60,7 @@ struct DayPicture {
         let filled = line.end(filled: space.filling)
         whole = ((place.middle - width.half)...(place.middle + width.half)).prefix(upTo: filled)
         guard position.sideways > 0, !day.events.isEmpty else {
-            blocks = day.presence > 0 ? [whole] : []
+            blocks = day.hours > 0 ? [whole] : []
             return
         }
         // In the line the events stand side by side without their breaks.
@@ -98,7 +98,11 @@ extension DayPicture {
                 end: Spot(left: place.upperBound, top: level),
                 width: Design.Line.now,
             )
-            return Mark(form: .line(line), tone: .site, opacity: commute.part * seen)
+            return Mark(
+                form: .line(line),
+                tone: .site,
+                opacity: commute.part * seen * space.commutes,
+            )
         }
     }
 

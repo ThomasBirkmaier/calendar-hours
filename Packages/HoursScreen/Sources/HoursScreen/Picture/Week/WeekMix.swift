@@ -12,6 +12,8 @@ struct WeekMix {
     /// How much is seen of the mark at the target, and of the thin rest up to it.
     let targetSeen: Double
     let restSeen: Double
+    /// For how much the line has room without days on site.
+    let room: LineRoom
     /// The scale of the times, which goes evenly from that of one week to that of the other.
     let scale: TimeScale
     /// The hours of the day that are written above the scale.
@@ -35,6 +37,7 @@ struct WeekMix {
             .part(of: Design.WeekChange.comes)
         restSeen = (last?.restSeen ?? 0).mixed(with: next?.restSeen ?? 0, change.part)
             .part(of: Design.WeekChange.comes)
+        room = start.room.mixed(with: end.room, change.part)
         scale = TimeScale(
             hours: start.scale.hours.lowerBound
                 .mixed(

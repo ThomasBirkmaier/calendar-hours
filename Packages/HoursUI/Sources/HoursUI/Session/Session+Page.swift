@@ -38,6 +38,20 @@ extension Session {
         if case .figures(let figures) = page(at: moment) { figures } else { nil }
     }
 
+    /// Returns the days on site that are seen beside the hours at a moment, or nil without any.
+    ///
+    /// When they are not used any more, the last ones stay as they were until they are out of
+    /// sight, although nothing is known of them any more.
+    ///
+    /// - Parameters:
+    ///   - figures: What the home screen says then.
+    ///   - moment: The moment that the frame shows.
+    /// - Returns: The days on site.
+    func onSite(of figures: HomeFigures, at moment: Date) -> OnSiteColumn? {
+        let isGoing = !screen.place.countsDaysOnSite && screen.pose(at: moment).onSite > 0
+        return isGoing ? lastOnSite : OnSiteColumn(of: figures)
+    }
+
     /// Returns where everything above the strip stands at a moment.
     ///
     /// - Parameters:

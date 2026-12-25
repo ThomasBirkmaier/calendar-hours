@@ -11,12 +11,14 @@ struct DayLook: Hashable {
     /// How much of the block stands in the column, because a day without hours has no height there.
     var stands: Double
     /// How much of the block is filled, as on site, and not only outlined, as at home.
-    var onSite: Double
+    ///
+    /// For somebody who does not use days on site nothing tells days apart, so all are filled.
+    var filled: Double
     /// How much of the block stays in the grid of days.
     ///
-    /// A day off has none there, whatever was done on it, because it counts as a day off. Without
-    /// days on site it counts as nothing, so each weekday with hours has a block, and none vanishes
-    /// from a grid that is still open when they end.
+    /// A day off has none there, whatever was done on it, because it counts as a day off. For
+    /// somebody who does not use days on site it counts as nothing, so each weekday with hours has
+    /// a block, and none vanishes from a grid that is still open when they end.
     var stays: Double
     /// How much of a dot there is, which marks every other weekday in the grid.
     var dot: Double
@@ -27,8 +29,8 @@ struct DayLook: Hashable {
 
     /// How much of a block there is in the column.
     var inColumn: Double { block * stands }
-    /// How much of a block on site there is in the column.
-    var siteInColumn: Double { inColumn * onSite }
+    /// How much of a full block there is in the column.
+    var filledInColumn: Double { inColumn * filled }
 
     /// Returns the look a part of the way to another one.
     ///
@@ -42,7 +44,7 @@ struct DayLook: Hashable {
         return Self(
             block: block.mixed(with: next.block, part),
             stands: form(\.stands, \.block),
-            onSite: form(\.onSite, \.block),
+            filled: form(\.filled, \.block),
             stays: form(\.stays, \.block),
             dot: dot.mixed(with: next.dot, part),
             off: form(\.off, \.dot),
@@ -59,12 +61,14 @@ extension DayLook {
     ///   - hasHours: Whether anything was done on the day.
     ///   - kind: What the day is for the attendance rate, or nil at a weekend, for somebody who
     ///     does not use days on site and as long as it is not certain.
+    ///   - countsDaysOnSite: Whether days on site look different from days at home.
     ///   - isOff: Whether the day is off.
     ///   - isCertain: Whether no calendar is missing that could make it a day off.
     init(
         _ weekday: Weekday,
         hasHours: Bool,
         kind: DayKind?,
+        countsDaysOnSite: Bool,
         isOff: Bool,
         isCertain: Bool,
     ) {
@@ -76,7 +80,7 @@ extension DayLook {
         self.init(
             block: hasHours || stays ? 1 : 0,
             stands: hasHours ? 1 : 0,
-            onSite: isOnSite ? 1 : 0,
+            filled: isOnSite || !countsDaysOnSite ? 1 : 0,
             stays: stays ? 1 : 0,
             dot: hasDot ? 1 : 0,
             off: isOff ? 1 : 0,

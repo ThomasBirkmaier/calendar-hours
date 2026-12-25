@@ -28,9 +28,12 @@ struct NarrowSettingsTests {
 
     /// Returns how wide the filled frame of the open word is.
     private func frame(of sentence: SettingsSentence, in width: Int) -> Int {
-        let view = SentenceView(sentence: sentence, isResting: false) { _ in
-            Issue.record("Nobody taps while something is drawn.")
-        }
+        let view = SentenceView(
+            sentence: sentence,
+            isResting: false,
+            take: { Issue.record("Nobody has asked for \($0).") },
+            place: nil,
+        )
         let drawing = Drawing(
             of: view.frame(width: Double(width), alignment: .leading),
             on: .white,

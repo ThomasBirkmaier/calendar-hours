@@ -14,10 +14,6 @@ struct WeekTimes {
     let workingDay: Double
     /// Whether the calendars hold nothing for the week, which its note says for all days.
     let isEmpty: Bool
-    /// How far its hours still are on their way to those of another reading, from 1 to 0.
-    ///
-    /// What is decided only once for hours at rest waits for that.
-    var settles = 0.0
 
     /// Whether any day holds an event, without which there are no times of day to show.
     var hasEvents: Bool { days.contains { !$0.times.isEmpty } }
@@ -32,20 +28,11 @@ struct WeekTimes {
         let first = times.map { $0.lowerBound.rounded(.down) }.reduce(usual.lowerBound, min)
         let last = times.map { $0.upperBound.rounded(.up) }.reduce(usual.upperBound, max)
         hours = first...last
-        workingDay = Self.workingDay(in: week, facts)
+        let targets = facts.weeklyTargets(in: week)
+        let weeks = targets.count * Design.Open.workingDays
+        workingDay =
+            targets.isEmpty ? Design.DayLine.day : targets.reduce(.zero, +) / .hours(weeks)
         isEmpty = facts.holdNothing(in: records)
-    }
-
-    /// Returns the hours of a day by the weekly target, which a week with days off falls short of.
-    private static func workingDay(in week: Period, _ facts: Facts) -> Double {
-        let workingDays = week.days.filter(\.weekday.isWorkingDay)
-        let targets =
-            workingDays
-            .compactMap { facts.reading.content?.rules.targets.target(on: $0) }
-            .filter { $0 > .zero }
-        guard !targets.isEmpty else { return Design.DayLine.day }
-        // Each of them counts for a whole week, and a new one can begin in the middle of it.
-        return targets.reduce(.zero, +) / .hours(targets.count * workingDays.count)
     }
 }
 
@@ -54,12 +41,7 @@ extension StripPicture {
     /// days are not known.
     func times(of week: Int, in pose: Pose) -> WeekTimes? {
         let texts = texts(in: pose)
-        let columns = columns(in: pose)
-        let days = Weeks.week(week)
-        var times = WeekTimes(days, above: columns[week], texts.facts, texts.formats)
-        if columns.changes(week) {
-            times?.settles = 1 - columns.part.part(of: Design.WeekChange.settled)
-        }
-        return times
+        let column = columns(in: pose)[week]
+        return WeekTimes(Weeks.week(week), above: column, texts.facts, texts.formats)
     }
 }

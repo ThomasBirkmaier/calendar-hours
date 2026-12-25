@@ -32,6 +32,22 @@ struct WeekColumnTests {
     }
 
     @Test
+    mutating func `without days on site every day is full, and later ones lie below earlier ones`()
+        throws
+    {
+        scenario.select("Commute", in: .commute, isSelected: false)
+        let column = try #require(WeekColumn(week, scenario.facts))
+        #expect(!column.countsDaysOnSite && column.stack.allSatisfy { $0.look.filled == 1 })
+        #expect(column.stack.map(\.weekday) == [.saturday, .wednesday, .monday])
+        #expect(column.stack.allSatisfy { column.passing($0) == 0 } && column.idle.isEmpty)
+        // While a calendar is missing, a commute still says which of the days are on site.
+        scenario.select("Commute", in: .commute)
+        scenario.removeCalendar(Scenario.holidays)
+        let certain = try #require(WeekColumn(week, scenario.facts))
+        #expect(certain.countsDaysOnSite && certain.stack.map(\.look.filled) == [1, 0, 0])
+    }
+
+    @Test
     func `a week without a weekly target has no target`() throws {
         let column = try #require(WeekColumn(week, scenario.facts))
         #expect(column.target == nil && column.hours == 14)

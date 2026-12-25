@@ -27,11 +27,13 @@ struct WeekHeadTests {
 
     /// Draws everything above the strip while the days on site of the week are open or close.
     private func drawing() throws -> Drawing {
+        let figures = try test.figures()
         let picture = HomePicture(
-            figures: try test.figures(),
+            figures: figures,
             week: try test.drawing(),
             frames: [],
             isAtRest: false,
+            onSite: test.session.onSite(of: figures, at: test.clock.now),
             daysOnSite: .week,
             measures: test.measures,
             meter: nil,
