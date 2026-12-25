@@ -22,6 +22,7 @@ struct HomePictureTests {
             week: try test.drawing(),
             frames: test.session.frames(at: test.clock.now),
             isAtRest: test.session.screen.place.open == nil,
+            daysOnSite: test.session.screen.place.open?.unitOnSite,
             measures: test.measures,
             meter: nil,
         )

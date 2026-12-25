@@ -34,7 +34,7 @@ and the frame travels with it.
 
 The days on site and the hours change places: the attendance rate becomes the large figure, and the hours
 move into the narrow column on the left. `Pose.share` leads everything and swings a little at the end.
-`Pose.daysOnSite` says to which figure the days belong that are seen, also while they go away.
+The days belong to the figure whose days are open, or were the last ones to be, also while they go away.
 `Columns` moves the hairline between both and `Heights` the sizes.
 
 ```text

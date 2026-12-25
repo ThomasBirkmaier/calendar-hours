@@ -79,6 +79,7 @@ struct HomeView: View {
                 week: week,
                 frames: frames,
                 isAtRest: place.open == nil,
+                daysOnSite: memory.daysOnSite(at: place),
                 measures: measures,
                 meter: meter,
             )

@@ -12,13 +12,15 @@ struct HomePicture: View {
     let frames: [Mark]
     /// Whether nothing is open.
     let isAtRest: Bool
+    /// The length of the period whose days on site are open, or of the last ones that were.
+    let daysOnSite: Period.Unit?
     /// Where everything stands.
     let measures: HomeMeasures
     /// Measures the drawing, or nil.
     let meter: StripMeter?
 
     private var hasRate: Bool { figures.hasDaysOnSite }
-    private var isBesideRate: Bool { measures.daysOnSite == .week }
+    private var isBesideRate: Bool { daysOnSite == .week }
 
     var body: some View {
         Board {
@@ -63,7 +65,7 @@ struct HomePicture: View {
         PeriodRowView(
             row: row,
             onSite: figures.onSite(beside: row),
-            hasSign: measures.daysOnSite == unit,
+            hasSign: daysOnSite == unit,
             top: top,
             measures: measures,
         )

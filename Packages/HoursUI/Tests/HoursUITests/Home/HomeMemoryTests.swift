@@ -36,6 +36,20 @@ struct HomeMemoryTests {
     }
 
     @Test
+    func `the last days on site keep their sign until others open`() {
+        var memory = HomeMemory()
+        #expect(memory.daysOnSite(at: place()) == nil)
+        memory.keep(place(.attendance(.week)))
+        #expect(memory.daysOnSite(at: place()) == .week)
+        memory.keep(place())
+        memory.keep(place(.hours(.year)))
+        #expect(memory.daysOnSite(at: place(.hours(.year))) == .week)
+        // It counts in the same frame, before the view has noted it.
+        #expect(memory.daysOnSite(at: place(.attendance(.year))) == .year)
+        #expect(memory.daysOnSite(at: place(.remaining)) == .month)
+    }
+
+    @Test
     func `the events of a calendar take the place of the list only when it was open before`()
         throws
     {

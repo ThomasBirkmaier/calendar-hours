@@ -32,6 +32,7 @@ struct WeekHeadTests {
             week: try test.drawing(),
             frames: [],
             isAtRest: false,
+            daysOnSite: .week,
             measures: test.measures,
             meter: nil,
         )
@@ -72,6 +73,21 @@ struct WeekHeadTests {
         #expect(try !drawing().isPainted(in: dates))
         test.rest()
         #expect(try drawing().isPainted(in: dates))
+    }
+
+    @Test(arguments: [Place.Open.hours(.month), .hours(.year), .others(.month)])
+    func `a period that was open leaves no dates below the frame of the week`(
+        open: Place.Open
+    ) throws {
+        let foot = test.measures.heights.headline
+        let dates = CGRect(x: 100, y: foot - 11, width: 90, height: 11)
+        test.finish(.tap(open))
+        test.session.take(.tap(.attendance(.week)))
+        test.clock.go(on: 0.12)
+        #expect((HomeDesign.Week.datesGo.upperBound...0.6).contains(test.measures.share))
+        let view = try test.homeView()
+        let drawing = Drawing(of: view, on: .white, width: 440, height: 860)
+        #expect(!drawing.isPainted(in: dates))
     }
 
     @Test
