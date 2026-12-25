@@ -6,7 +6,7 @@ import Testing
 extension TestSession {
     /// The places above the strip on a screen with one pixel in a point.
     var measures: HomeMeasures {
-        session.measures(at: clock.now, text: 1, density: 1)
+        session.measures(at: clock.now, density: 1)
     }
 
     /// Returns what the home screen says now.

@@ -42,10 +42,9 @@ extension Session {
     ///
     /// - Parameters:
     ///   - moment: The moment that the frame shows.
-    ///   - text: How much larger than by default the device shows text.
     ///   - density: How many pixels lie side by side in one point of the screen.
     /// - Returns: The measures.
-    func measures(at moment: Date, text: Double, density: Double) -> HomeMeasures {
-        HomeMeasures(of: screen, at: moment, text: text, density: density)
+    func measures(at moment: Date, density: Double) -> HomeMeasures {
+        HomeMeasures(of: screen, at: moment, density: density)
     }
 }

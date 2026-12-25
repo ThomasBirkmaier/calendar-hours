@@ -47,7 +47,7 @@ struct OpenDayTests {
         test.session.adapt(to: room, reducesMotion: false)
         test.rest()
         try test.touch(.monday)
-        let measures = test.session.measures(at: test.clock.now, text: scale, density: 2)
+        let measures = test.session.measures(at: test.clock.now, density: 2)
         let open = try #require(
             test.session.openDay(of: try test.figures(), in: try test.drawing(), measures)
         )
@@ -93,7 +93,7 @@ struct OpenDayTests {
     ) async throws {
         let test = try await TestSession.opened()
         try test.touch(.thursday)
-        let measures = test.session.measures(at: test.clock.now, text: 1, density: density)
+        let measures = test.session.measures(at: test.clock.now, density: density)
         let open = try #require(
             test.session.openDay(of: try test.figures(), in: try test.drawing(), measures)
         )

@@ -16,8 +16,6 @@ struct PictureView: View {
     private var reducesMotion
     @Environment(\.palette)
     private var plain
-    @Environment(\.textScale)
-    private var text
     @Environment(\.displayScale)
     private var density
 
@@ -120,6 +118,6 @@ struct PictureView: View {
     }
 
     private func measures(at moment: Date) -> HomeMeasures {
-        session.measures(at: moment, text: text, density: density)
+        session.measures(at: moment, density: density)
     }
 }
