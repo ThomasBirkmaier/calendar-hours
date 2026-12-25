@@ -3,13 +3,14 @@ import HoursCore
 
 /// The calendars of the invented source.
 enum InventedCalendar: String, CaseIterable {
-    case work = "Work"
+    case office = "Office"
     case vacation = "Vacation"
     case holidays = "Holidays"
     case training = "Training"
     case study = "Study"
+    case family = "Family"
+    case errands = "Errands"
     case choir = "Choir"
-    case garden = "Garden"
 
     /// How much red, green or blue the colours have.
     private static let (dark, half, bright) = (0.1, 0.55, 0.95)
@@ -28,13 +29,14 @@ enum InventedCalendar: String, CaseIterable {
     var color: CGColor {
         let (red, green, blue) =
             switch self {
-            case .work: (Self.dark, Self.half, Self.bright)
+            case .office: (Self.dark, Self.half, Self.bright)
             case .vacation: (Self.half, Self.bright, Self.dark)
-            case .holidays: (Self.bright, Self.half, Self.bright)
+            case .holidays: (Self.dark, Self.bright, Self.half)
             case .training: (Self.bright, Self.half, Self.dark)
             case .study: (Self.half, Self.dark, Self.bright)
+            case .family: (Self.half, Self.half, Self.dark)
+            case .errands: (Self.half, Self.half, Self.half)
             case .choir: (Self.bright, Self.dark, Self.half)
-            case .garden: (Self.dark, Self.bright, Self.half)
             }
         return CGColor(srgbRed: red, green: green, blue: blue, alpha: 1)
     }

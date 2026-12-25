@@ -46,14 +46,14 @@ final class TestSession {
         _ edit: ((inout SettingsDocument) -> Void)? = nil,
     ) throws {
         let watch = TestClock(today, hour: 9)
-        var document = try InventedSource.settings(today: today)
+        var document = try EvenSource.settings(today: today)
         edit?(&document)
         let settings = SettingsStore(
             device: try InventedStorage(document),
             account: InventedStorage(),
         )
         let model = HoursModel(
-            source: source ?? InventedSource(today: today, access: access),
+            source: source ?? EvenSource(today: today, access: access),
             settings: settings,
             period: Period(.week, containing: today),
             now: { watch.now },

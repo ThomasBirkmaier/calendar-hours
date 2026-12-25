@@ -7,14 +7,14 @@ final class HomeTests: XCTestCase {
     func testFiguresAreSpokenOnceAndAsWholeSentences() {
         let app = InventedApp()
         let sentences: [InventedApp.Figure: String] = [
-            .hoursOfWeek: "This week, 11 to 17 January: actual 41.3 hours, target 40 hours",
+            .hoursOfWeek: "This week, 11 to 17 January: actual 37.5 hours, target 36 hours",
             .attendanceOfWeek: "This week, 11 to 17 January: 60 percent on site",
             .hoursOfMonth:
-                "January: actual 82.5 hours, target 120 hours, target up to today 64 hours",
-            .attendanceOfMonth: "January: 75 percent on site, 1 more day on site needed",
+                "January: actual 130.8 hours, target 129.6 hours, target up to today 50.4 hours",
+            .attendanceOfMonth: "January: 62 percent on site",
             .hoursOfYear:
-                "2027: actual 82.5 hours, target 2,040 hours, target up to today 64 hours",
-            .attendanceOfYear: "2027: 75 percent on site",
+                "2027: actual 167.3 hours, target 1,792.8 hours, target up to today 50.4 hours",
+            .attendanceOfYear: "2027: 71 percent on site",
         ]
         for (figure, sentence) in sentences { XCTAssertTrue(app.says(sentence, for: figure)) }
         XCTAssertTrue(app.hasEachFigureOnce)

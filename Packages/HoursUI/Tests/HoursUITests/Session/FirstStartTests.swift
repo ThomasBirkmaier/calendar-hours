@@ -59,7 +59,7 @@ struct FirstStartTests {
     @Test
     func `the settings of another device take the place of a proposal`() async throws {
         await read()
-        let delivered = try InventedSource.settings(today: .wednesday)
+        let delivered = try EvenSource.settings(today: .wednesday)
         try test.session.desk.store.change { $0 = delivered }
         await test.until { !$0.desk.shown.isProposal }
         #expect(test.session.desk.shown.document == delivered)

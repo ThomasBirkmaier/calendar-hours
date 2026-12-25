@@ -5,7 +5,7 @@ import HoursCore
 struct InventedStore: CalendarStore {
     /// Whether the app may read the events.
     let access: CalendarAccess
-    /// The day around which the vacation and the holiday lie.
+    /// The day around which the weeks lie.
     let today: Day
 
     /// The calendars that hold events.

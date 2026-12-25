@@ -59,6 +59,14 @@ struct InventedApp {
     /// Presses a button.
     func press(_ name: String) { app.buttons[name].tap() }
 
+    /// Presses the button with this value among those that share a name, such as one in each row.
+    func press(_ name: String, of value: String) {
+        app.buttons.matching(identifier: name)
+            .allElementsBoundByIndex
+            .first { $0.valueText == value }?
+            .tap()
+    }
+
     /// Swipes across above the strip, which leads to the next week, month or year on the way.
     func go(_ way: Way) {
         let (left, right, height) = (0.2, 0.8, 0.2)
