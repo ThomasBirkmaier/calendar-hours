@@ -2,7 +2,7 @@ import Foundation
 import HoursCore
 import Testing
 
-@Suite("Suggest what calendars and titles stand for")
+@Suite("Suggest what the calendars hold")
 struct SuggestionTests {
     private var settings = SettingsDocument()
 
@@ -41,48 +41,7 @@ struct SuggestionTests {
         #expect(settings.suggestedRoles(for: ["Vacation", "Work"].map(calendar)).isEmpty)
     }
 
-    @Test
-    func `[SR-295d8f228e62/AK-ndfw] only a title with a commute word is suggested`() {
-        #expect(suggested(among: "Office commute", "Project work") == ["Office commute"])
-    }
-
-    @Test(arguments: [
-        "Commute", "train", "PENDELN", "Fahrt", "Anfahrt", "Heimfahrt", "Zug", "Arbeitsweg",
-    ])
-    func `each commute word is enough for a suggestion`(title: String) {
-        #expect(suggested(among: title, "Project work") == [title])
-    }
-
-    @Test
-    func `[SR-295d8f228e62/AK-xf7z] a commute word can stand beside signs`() {
-        #expect(suggested(among: "Zug: Fahrt ins Büro") == ["Zug: Fahrt ins Büro"])
-    }
-
-    @Test
-    func `[SR-295d8f228e62/AK-sxv8] a part of a word is no commute word`() {
-        #expect(suggested(among: "Training", "Rundfahrten").isEmpty)
-    }
-
-    @Test
-    mutating func `once a commute title is selected nothing is suggested`() {
-        settings.select(EventTitle("Way home"), in: .commute, isSelected: true, at: .now)
-        #expect(suggested(among: "Office commute").isEmpty)
-    }
-
     private func calendar(_ name: String) -> DeviceCalendar {
         DeviceCalendar(id: .init(name), description: .init(title: name, account: "Cloud"))
-    }
-
-    private func suggested(among titles: String...) -> [String] {
-        var scenario = Scenario()
-        for title in titles {
-            scenario.add(title, on: .monday, at(8)..<at(9))
-        }
-        let options = TitleOption.options(
-            for: .commute,
-            in: scenario.events,
-            rules: scenario.rules,
-        )
-        return settings.suggestedCommutes(among: options).map(\.title.text)
     }
 }

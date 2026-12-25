@@ -4,11 +4,8 @@ import Testing
 
 @Suite("The stored form of the settings")
 struct StoredSettingsTests {
-    /// A document as the first version of the app stores it.
-    ///
-    /// Its form must stay readable.
-    private static let firstVersion = document([
-        entry("commute", ["office commute"], changed: 1_000, value: "Office commute"),
+    /// The settings of a document of the first version of the app, but for the titles of commutes.
+    private static let kept = [
         entry("goal", [], changed: 1_000, value: "60"),
         entry("holidays", ["good friday"], changed: 1_000, value: "Good Friday"),
         entry("role", ["Private", "Cloud"], changed: 2_000),
@@ -16,7 +13,18 @@ struct StoredSettingsTests {
         entry("sickness", ["sick"], changed: 1_000, value: "Sick"),
         entry("target", ["2027", "2"], changed: 2_000),
         entry("target", ["2027", "4"], changed: 1_000, value: "135000"),
-    ])
+    ]
+
+    /// A document as the first version of the app stores it, with a selected title of commutes and
+    /// one that was taken back.
+    ///
+    /// Its form must stay readable.
+    private static let firstVersion = document(
+        [
+            entry("commute", ["office commute"], changed: 1_000, value: "Office commute"),
+            entry("commute", ["train"], changed: 2_000),
+        ] + kept
+    )
 
     /// Settings that only a later version of the app knows, or that no version writes.
     private static let foreign = document([
@@ -52,9 +60,8 @@ struct StoredSettingsTests {
     }
 
     @Test
-    func `a document of the first version stays readable`() throws {
+    func `[SR-cd6dacd5b31c/AK-qg5f] a document of the first version stays readable`() throws {
         let settings = try SettingsDocument(stored: Self.firstVersion)
-        #expect(settings.titles(in: .commute) == [EventTitle("Office commute")])
         #expect(settings.titles(in: .holidays) == [EventTitle("Good Friday")])
         #expect(settings.titles(in: .sickness) == [EventTitle("Sick")])
         let calendar = CalendarDescription(title: "Project", account: "Cloud")
@@ -66,8 +73,17 @@ struct StoredSettingsTests {
 
     @Test
     func `the form that is written is the form that is read`() throws {
+        let settings = try SettingsDocument(stored: Self.document(Self.kept))
+        #expect(try settings.stored() == Self.document(Self.kept))
+    }
+
+    @Test
+    func `titles of commutes are left out, also when an earlier version brings them back`() throws {
         let settings = try SettingsDocument(stored: Self.firstVersion)
-        #expect(try settings.stored() == Self.firstVersion)
+        #expect(settings.daysOnSite == nil)
+        #expect(try settings.stored() == Self.document(Self.kept))
+        let own = try SettingsDocument(stored: Self.document(Self.kept))
+        #expect(try own.merged(with: SettingsDocument(stored: Self.firstVersion)) == own)
     }
 
     @Test

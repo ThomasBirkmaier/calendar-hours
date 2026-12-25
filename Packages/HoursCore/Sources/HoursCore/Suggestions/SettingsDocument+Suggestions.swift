@@ -18,13 +18,4 @@ extension SettingsDocument {
             suggested[calendar.id] = roles.count == 1 ? roles.first : nil
         }
     }
-
-    /// Returns those of the titles that speak for a commute.
-    ///
-    /// Nothing is suggested once a commute title is selected. A suggestion counts only after the
-    /// user has confirmed it, which selects the title.
-    public func suggestedCommutes(among options: [TitleOption]) -> [TitleOption] {
-        guard titles(in: .commute).isEmpty else { return [] }
-        return options.filter(\.speaksForCommute)
-    }
 }

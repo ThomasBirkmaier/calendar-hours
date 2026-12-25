@@ -10,7 +10,6 @@ public struct EvaluationRules: Hashable, Sendable {
     /// Whether the user uses days on site.
     let countsDaysOnSite: Bool
 
-    private let commutes: [TitleMeaning: EventTitle]
     private let sicknesses: [TitleMeaning: EventTitle]
     private let holidays: [TitleMeaning: EventTitle]
 
@@ -30,7 +29,6 @@ public struct EvaluationRules: Hashable, Sendable {
         known = calendars.known
         targets = settings.weeklyTargets
         countsDaysOnSite = settings.daysOnSite != nil
-        commutes = Self.byMeaning(settings.titles(in: .commute))
         sicknesses = Self.byMeaning(settings.titles(in: .sickness))
         holidays = Self.byMeaning(settings.titles(in: .holidays))
     }
@@ -42,7 +40,6 @@ public struct EvaluationRules: Hashable, Sendable {
     /// Returns the titles that the user has selected for a list, each by what it means.
     func titles(in list: TitleList) -> [TitleMeaning: EventTitle] {
         switch list {
-        case .commute: commutes
         case .sickness: sicknesses
         case .holidays: holidays
         }
@@ -51,7 +48,6 @@ public struct EvaluationRules: Hashable, Sendable {
     /// Returns whether an event is one of those whose titles a list is made of.
     func isCandidate(_ event: CalendarEvent, for list: TitleList) -> Bool {
         switch (list, roles[event.calendar]) {
-        case (.commute, .work): !event.isAllDay
         case (.sickness, .work), (.holidays, .holidays): event.isAllDay
         default: false
         }
