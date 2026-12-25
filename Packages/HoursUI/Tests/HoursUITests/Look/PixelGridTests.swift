@@ -31,6 +31,12 @@ struct PixelGridTests {
     }
 
     @Test
+    func `both ends of a line lie between two pixels`() {
+        let line = PixelGrid(density: 3).level(10, from: 5.2, to: 20.4, width: LineWidth.hair)
+        #expect(abs(line.minX - 16.0 / 3) < 0.000001 && abs(line.maxX - 61.0 / 3) < 0.000001)
+    }
+
+    @Test
     func `a line keeps its width and has no negative length`() {
         let grid = PixelGrid(density: 3)
         let level = grid.level(10, from: 20, to: 5, width: LineWidth.hair)

@@ -51,6 +51,11 @@ struct InventedApp {
         strip.wait(for: \.valueText, toEqual: name, timeout: Self.patience)
     }
 
+    /// Returns whether a button with this name comes to be there.
+    func offers(_ name: String) -> Bool {
+        app.buttons[name].waitForExistence(timeout: Self.patience)
+    }
+
     /// Presses a button.
     func press(_ name: String) { app.buttons[name].tap() }
 

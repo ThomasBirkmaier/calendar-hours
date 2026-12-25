@@ -13,19 +13,18 @@ struct BottomButtons: View {
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
-    /// Whether the settings are open, so that a word stands on their button.
-    private var isInSettings: Bool {
-        if case .settings = figures.opened { true } else { false }
-    }
-
     var body: some View {
         ZStack {
             HStack(spacing: 0) {
                 rules
                 Spacer(minLength: 0)
-                SettingsButton(text: figures.settings, isOpen: isInSettings, take: take)
-                    .accessibilityIdentifier("settings")
-                    .accessibilitySortPriority(VoiceOrder.settings)
+                SettingsButton(
+                    text: figures.settings,
+                    isOpen: figures.settingsPage != nil,
+                    take: take,
+                )
+                .accessibilityIdentifier("settings")
+                .accessibilitySortPriority(VoiceOrder.settings)
             }
             if let today = figures.today {
                 TodayButton(way: today, take: take)

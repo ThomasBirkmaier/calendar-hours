@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import HoursCore
 import HoursDevice
@@ -28,6 +29,11 @@ final class ThreadSource: CalendarSource {
             at: .now,
             in: FakeStore(access: access, events: []),
         )
+    }
+
+    func colors() -> [CalendarID: CGColor] {
+        looks.withLock { $0.append(Thread.isMainThread) }
+        return [:]
     }
 
     func changes() -> AsyncStream<Void> {

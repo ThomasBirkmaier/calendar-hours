@@ -1,3 +1,4 @@
+import HoursDevice
 import HoursScreen
 import SwiftUI
 
@@ -49,6 +50,7 @@ struct RootView: View {
         }
         .environment(\.palette, palette)
         .environment(\.textScale, text)
+        .environment(\.calendarColors, session.model.colors)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(palette.ground, ignoresSafeAreaEdges: .all)
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
