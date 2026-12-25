@@ -46,11 +46,20 @@ struct OtherCalendarsTests {
     }
 
     @Test
+    mutating func `where nobody turns pages, there is only the first one`() {
+        scenario.addOther("Choir", 18..<19, on: scenario.today)
+        let others = scenario.others(after: .tap(.others(.week)))
+        #expect(others?.page { _ in true } == others?.lines.first)
+        #expect(others?.page { $0.figures.count == 1 } == others?.lines.last)
+    }
+
+    @Test
     func `an open list without any calendar in the year can still be closed`() throws {
         let list = Step.tap(.others(.year))
         let next = Step.visit(week: Weeks.number(of: Day(14, 10, 2_027)))
         let others = try #require(scenario.others(after: list, next))
         #expect(others.all.isEmpty && others.lines.isEmpty && others.closing?.text == "2027")
+        #expect(others.page { _ in true } == nil)
         #expect(scenario.others(after: list, next, others.closing?.step) == nil)
     }
 

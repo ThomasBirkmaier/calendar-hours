@@ -66,13 +66,12 @@ extension NotePlace {
         word = nil
     }
 
-    /// Creates the places of a cause and of the word beside it, or nil when they are not seen.
+    /// Creates the places of a cause and of the word beside it.
     ///
     /// It counts for all weeks, and nobody knows any days on site beside it, so it has the whole
     /// width and stays while they are open. In the opened week the scale of the hours comes to its
     /// place.
-    private init?(_ cause: CauseText, _ space: WeekSpace, _ ruler: Ruler) {
-        guard space.beside > 0 else { return nil }
+    private init(_ cause: CauseText, _ space: WeekSpace, _ ruler: Ruler) {
         let (start, end) = (space.columns.left, space.columns.right)
         let foot = space.heights.line + Design.DayLine.noteFoot * space.text
         let word = Word(

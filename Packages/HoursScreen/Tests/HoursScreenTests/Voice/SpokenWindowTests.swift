@@ -120,6 +120,10 @@ struct SpokenWindowTests {
         let narrow = try elements(in: 440, after: [.tap(.attendance(.month))]).map(\.spoken)
         #expect(narrow.contains("October: 12 on site, 9 home"))
         #expect(!(try elements()).contains { $0.spoken.contains("0 off") })
+        // Without the calendar for days off nobody knows how many there are.
+        scenario.removeCalendar(Scenario.vacation)
+        let unknown = try elements(after: [.tap(.attendance(.month))]).map(\.spoken)
+        #expect(!unknown.contains { $0.hasSuffix(" off") })
     }
 
     @Test(arguments: [440.0, 1_120])
