@@ -91,7 +91,9 @@ Both rows are alike. Their feet are `rowText`, `rowLine` and `rowNote` below the
   1.5 on both sides of it. Only the present month and the present year have it.
 - Without a target the bar goes to 0.94, or only the rail when there are no hours, and there are no
   notches. Without a goal there are no notches and no remaining days.
-- The remaining days go in 0…0.3 of the way when the rows get narrow, for the open week and for the list.
+- `Heights.narrowing` says how far the rows are narrow, for the open week, the list and the events of a
+  calendar alike. The remaining days go in 0…0.3 of it. Where a cause takes the bar away, the texts go with
+  it from their place in a high row to that in a narrow one.
 
 ## Other calendars
 

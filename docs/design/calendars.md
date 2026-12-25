@@ -159,7 +159,7 @@ its text 5 below the middle.
 
 | In this part of `events` | What happens |
 | --- | --- |
-| 0…0.3 | the remaining days of the month go |
+| 0…0.3 | the remaining days of the month go, with `Heights.narrowing` |
 | 0…1 | the chevron comes |
 | 0.3…0.62 | the first row of events comes and falls 8 into its place |
 | 0.05 later each, up to the seventh | the next rows do the same |

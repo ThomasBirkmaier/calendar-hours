@@ -26,7 +26,7 @@ struct HomeMeasures: Equatable {
     let grid: PixelGrid
 
     /// How far the rows of month and year have become narrow, from 0 to 1.
-    var narrowing: Double { opening.part(of: HomeDesign.Row.getsNarrow) }
+    var narrowing: Double { heights.narrowing }
 
     /// Creates the measures of a screen at a moment.
     ///
