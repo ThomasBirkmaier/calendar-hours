@@ -12,6 +12,8 @@ struct ChangingSentenceTests {
     /// The paper that a sentence is drawn on.
     private struct Page: ViewModifier {
         let isList: Bool
+        /// Whether what moves does so at once, so that it is seen.
+        let isAtOnce: Bool
 
         func body(content: Content) -> some View {
             content
@@ -21,8 +23,7 @@ struct ChangingSentenceTests {
                 .background(.white)
                 .environment(\.isList, isList)
                 .environment(\.palette, TonePalette(.light, .standard))
-                // What moves does so at once, so that it is seen.
-                .transaction { $0.disablesAnimations = true }
+                .transaction { $0.disablesAnimations = isAtOnce }
         }
     }
 
@@ -54,9 +55,10 @@ struct ChangingSentenceTests {
         of sentence: SettingsSentence,
         isResting: Bool = false,
         isList: Bool = false,
+        isAtOnce: Bool = true,
     ) -> some View {
         ChangingSentence(sentence: sentence, isResting: isResting, take: Self.isNotTapped)
-            .modifier(Page(isList: isList))
+            .modifier(Page(isList: isList, isAtOnce: isAtOnce))
     }
 
     /// Returns the same sentence with a word that has its own frame.
@@ -71,7 +73,7 @@ struct ChangingSentenceTests {
             take: Self.isNotTapped,
             place: nil,
         )
-        .modifier(Page(isList: isList))
+        .modifier(Page(isList: isList, isAtOnce: true))
     }
 
     private func width(of sentence: SettingsSentence) -> Double {
@@ -103,6 +105,14 @@ struct ChangingSentenceTests {
             // In the list the word stands below the rest.
             #expect(isList ? usual.foot > 42 : usual.foot < 42, "\(usual.foot)")
         }
+    }
+
+    @Test(arguments: [false, true])
+    func `it has its frame from the first moment on`(isCounted: Bool) async throws {
+        let sentence = try await sentence(isCounted)
+        let drawing = try Drawing(of: host(view(of: sentence, isAtOnce: false)), on: .white)
+        let usual = try Drawing(of: host(usual(sentence)), on: .white)
+        #expect(drawing.contents(of: Self.area) == usual.contents(of: Self.area))
     }
 
     @Test
@@ -143,7 +153,7 @@ struct ChangingSentenceTests {
     }
 
     @Test
-    func `the place of the last sentence closes evenly and opens again`() throws {
+    func `the place of the last sentence closes and opens again`() throws {
         let slot = { (isThere: Bool) in
             VStack(spacing: 0) {
                 SentenceSlot(isThere: isThere) { Color.black.frame(height: 20) }
@@ -158,5 +168,25 @@ struct ChangingSentenceTests {
         #expect(try Drawing(of: host, on: .white).foot == 4)
         host.rootView = slot(true)
         #expect(try Drawing(of: host, on: .white).foot == 24)
+    }
+
+    @Test
+    func `on its way the place has the room of the sentence that has gone`() throws {
+        let slot = { (isThere: Bool, part: Double) in
+            VStack(spacing: 0) {
+                Unfolded(part: part, height: nil) {
+                    KeptRoom(isThere: isThere) { Color.black.frame(height: 20) }
+                }
+                Color.black.frame(height: 4)
+            }
+            .frame(width: Self.area.width, height: Self.area.height, alignment: .top)
+        }
+        let host = host(slot(true, 1))
+        #expect(try Drawing(of: host, on: .white).foot == 24)
+        for part in [1, 0.5, 0.25] {
+            host.rootView = slot(false, part)
+            let drawing = try Drawing(of: host, on: .white)
+            #expect(drawing.foot == Int(20 * part) + 4 && drawing.brightness(200, 1) > 250)
+        }
     }
 }

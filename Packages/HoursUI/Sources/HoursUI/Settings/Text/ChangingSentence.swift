@@ -17,18 +17,24 @@ struct ChangingSentence: View {
     /// Where the frame has to stand, or nil until the word has a place.
     @State
     private var place: WordPlace?
+    /// Whether it stood around the other word before.
+    @State
+    private var comesFromOther = false
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
     var body: some View {
         if let word = sentence.words.first {
             ZStack(alignment: .leading) {
-                SentenceView(sentence: sentence, isResting: isResting, take: take) { place = $0 }
-                    .id(word.isQuiet)
-                    .fades(
-                        in: reducesMotion ? .crossing : .even(Change.wordsCome),
-                        out: reducesMotion ? .crossing : .even(Change.wordsGo),
-                    )
+                SentenceView(sentence: sentence, isResting: isResting, take: take) { new in
+                    comesFromOther = place.map { $0.isQuiet != new.isQuiet } ?? false
+                    place = new
+                }
+                .id(word.isQuiet)
+                .fades(
+                    in: reducesMotion ? .crossing : .even(Change.wordsCome),
+                    out: reducesMotion ? .crossing : .even(Change.wordsGo),
+                )
             }
             .background(alignment: .topLeading) { frame(.init(of: word, isResting: isResting)) }
             .coordinateSpace(.named(WordPlace.area))
@@ -47,7 +53,7 @@ struct ChangingSentence: View {
                     .animation(reducesMotion ? nil : .gliding(Change.frame), value: place.isQuiet)
                     // For who wants less motion, a new frame takes the place of the last one.
                     .id(reducesMotion && place.isQuiet)
-                    .fades(in: .crossing, out: .crossing)
+                    .fades(in: comesFromOther ? .crossing : nil, out: .crossing)
             }
         }
     }
