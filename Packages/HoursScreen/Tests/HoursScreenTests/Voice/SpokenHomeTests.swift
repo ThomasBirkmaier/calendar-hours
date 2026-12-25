@@ -120,7 +120,8 @@ struct SpokenHomeTests {
         let page = HomePage(screen, at: start, scenario.shown, unread, .british)
         #expect(SpokenHome(page).elements.map(\.spoken) == buttons)
         screen.take(.day(scenario.today), at: start)
-        let day = HomePage(screen, at: start, scenario.shown, unread, .british)
+        let rest = screen.restsFrom(at: start)
+        let day = HomePage(screen, at: rest, scenario.shown, unread, .british)
         #expect(SpokenHome(day).elements.first?.spoken == "Wednesday, 14 October")
     }
 }
