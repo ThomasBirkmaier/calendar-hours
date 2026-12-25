@@ -1,0 +1,56 @@
+import Foundation
+import HoursCore
+import HoursDevice
+import HoursScreen
+import WidgetKit
+
+/// Looks at the calendars for a widget, because the app may not have run for days.
+struct WidgetReader: Sendable {
+    /// The calendars.
+    let source: any CalendarSource
+    /// Returns the settings as they are now.
+    let settings: @Sendable () -> SettingsDocument
+    /// Returns the time and the clock of the device.
+    let now: @Sendable () -> (time: Date, clock: DayClock)
+    /// How the device writes numbers, dates and times.
+    let formats: Formats
+
+    /// Returns what a widget shows until somebody has looked at the calendars: names and no figure.
+    func placeholder(_ form: WidgetPage.Form) -> HoursEntry {
+        let (time, clock) = now()
+        let moment = Moment(at: time, clock: clock, access: source.access)
+        let facts = Facts(nil, by: settings(), at: moment)
+        return entries(form, of: WidgetSchedule(readingAt: time, clock: clock), facts)[0]
+    }
+
+    /// Looks at the calendars and returns what a widget shows from now on.
+    ///
+    /// The entries reach into the next month, so the widget moves on to a new week even when the
+    /// system does not let it look again.
+    @concurrent
+    func timeline(_ form: WidgetPage.Form) async -> Timeline<HoursEntry> {
+        let (time, clock) = now()
+        let schedule = WidgetSchedule(readingAt: time, clock: clock)
+        let choices = settings()
+        let snapshot = await source.snapshot(of: [schedule.days], clock: clock)
+        let facts = Facts(
+            Reading(snapshot, settings: choices),
+            by: choices,
+            at: Moment(at: time, clock: clock, access: source.access),
+        )
+        return Timeline(
+            entries: entries(form, of: schedule, facts),
+            policy: .after(schedule.nextReading),
+        )
+    }
+
+    private func entries(
+        _ form: WidgetPage.Form,
+        of schedule: WidgetSchedule,
+        _ facts: Facts,
+    ) -> [HoursEntry] {
+        schedule.entries.map { entry in
+            HoursEntry(date: entry.date, page: WidgetPage(form, at: entry, facts, formats))
+        }
+    }
+}

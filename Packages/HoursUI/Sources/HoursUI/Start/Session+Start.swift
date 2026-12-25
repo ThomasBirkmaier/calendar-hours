@@ -1,10 +1,9 @@
 public import Foundation
 import HoursCore
 import HoursDevice
+import WidgetKit
 
 extension Session {
-    /// The storage that the app and its widgets share.
-    private static let group = "group.com.thomasbirkmaier.calendar-hours"
     /// The seconds from the start of a day to its noon.
     private static let noon = 43_200.0
 
@@ -45,10 +44,16 @@ extension Session {
     /// Creates the session with the calendars and the settings of the device.
     private static func onDevice(meter: StripMeter?) -> Session {
         let settings = SettingsStore(
-            device: UserDefaults(suiteName: group) ?? .standard,
+            device: UserDefaults.shared,
             account: NSUbiquitousKeyValueStore.default,
         )
-        return Session(source: EventKitSource.shared, settings: settings, meter: meter) { .now }
+        let session = Session(
+            source: EventKitSource.shared,
+            settings: settings,
+            meter: meter,
+        ) { .now }
+        session.renewWidgets = { WidgetCenter.shared.reloadAllTimelines() }
+        return session
     }
 
     /// Creates a session with invented calendars in which it stays noon of a day.
