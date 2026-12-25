@@ -31,7 +31,7 @@ public struct Heights: Hashable, Sendable {
     /// The upper edge of the space of the other calendars.
     public internal(set) var others: Double
     /// Its lower edge, which in a page is not the strip but the month.
-    public internal(set) var othersEnd: Double
+    var othersEnd: Double
     /// How much of the other calendars is seen, from 0 to 1.
     ///
     /// On the way to another arrangement they go where they stand and come where they will.
