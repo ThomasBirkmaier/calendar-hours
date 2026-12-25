@@ -152,11 +152,13 @@ public final class Session {
     /// looked at anew when the app comes to the front. When it leaves, no finger holds anything any
     /// more, because the system tells its end only once it is lifted, if at all.
     func comes(toFront isInFront: Bool) {
+        let wasInFront = self.isInFront
         self.isInFront = isInFront
         guard isInFront else {
             pinch(.lost)
             drag(.lost)
-            renewWidgets?()
+            // The system tells several times that the app is not in front.
+            if wasInFront { renewWidgets?() }
             return
         }
         model.refresh()

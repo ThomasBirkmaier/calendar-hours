@@ -70,10 +70,14 @@ struct WidgetRenewalTests {
     }
 
     @Test
-    func `they are renewed when the app leaves the front`() {
-        session.comes(toFront: false)
-        #expect(renewals.count == 1)
+    func `they are renewed once when the app leaves the front`() {
         session.comes(toFront: true)
-        #expect(renewals.count == 1)
+        let before = renewals.count
+        // The system tells it first of an app that is inactive and then of one in the background.
+        session.comes(toFront: false)
+        session.comes(toFront: false)
+        #expect(renewals.count == before + 1)
+        session.comes(toFront: true)
+        #expect(renewals.count == before + 1)
     }
 }
