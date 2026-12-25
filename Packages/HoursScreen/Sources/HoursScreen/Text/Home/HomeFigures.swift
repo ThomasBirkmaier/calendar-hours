@@ -23,6 +23,9 @@ public struct HomeFigures: Hashable, Sendable {
     /// They are known while the days of a week, a rate or the settings come into their place or
     /// leave it, tell of the same time as all figures, and fade on this way. Nobody can tap them.
     public let coveredOthers: OtherCalendars?
+    /// All other calendars for a menu, also while something else has their place above the strip,
+    /// or none on a screen without a title bar, which has no menus.
+    public let allOthers: [OtherCalendarFigure]
     /// What the signs of the days mean, in the place of the other calendars, or nil while no days
     /// on site are seen and where the days of the week do not always stand.
     public let dayKey: DayKey?
@@ -60,12 +63,22 @@ public struct HomeFigures: Hashable, Sendable {
         month = PeriodRow(of: Period(.month, containing: day), state, facts, formats)
         year = PeriodRow(of: Period(.year, containing: day), state, facts, formats)
         parts = PeriodPart.all(beside: state.open, at: day, facts, formats)
-        others = OtherCalendars(beside: state.open, at: day, facts, formats)
+        let calendars = { [turns = state.daysStand ? screen.listPage : nil] (unit: Period.Unit) in
+            OtherCalendars(
+                in: unit,
+                beside: state.open,
+                turned: turns,
+                at: day,
+                facts,
+                formats,
+            )
+        }
+        others = state.unitOfOthers.flatMap(calendars)
         coveredOthers =
-            others == nil && state.isOnWay
-            ? OtherCalendars(beside: state.below, at: day, facts, formats) : nil
-        dayKey =
-            screen.room.arrangement.isWide ? DayKey(state, at: day, facts, formats) : nil
+            others == nil && state.isOnWay ? state.unitOfCoveredOthers.flatMap(calendars) : nil
+        let listed = screen.room.hasTitleBar ? others ?? calendars(state.unitOfMenu) : nil
+        allOthers = listed?.all ?? []
+        dayKey = state.daysStand ? DayKey(state, at: day, facts, formats) : nil
         opened = OpenedPage(state.open, at: day, settings, facts, formats)
         shownDay = state.shownDay.map { DayPage(of: $0, facts, formats) }
         shownRules = screen.place.showsRules ? RulesPage(facts) : nil
@@ -75,14 +88,15 @@ public struct HomeFigures: Hashable, Sendable {
         notices =
             today == nil ? Notice.all(settings, facts, isInSettings: state.isInSettings) : []
         rules = TapText(Wording.Home.rules, .step(.rules))
-        self.settings =
-            if let proposal = settings.proposal {
-                TapText(Wording.Home.start, .start(proposal.change))
-            } else {
-                TapText(
-                    state.isInSettings ? Wording.Home.done : Wording.Home.settings,
-                    .step(.tap(.settings(nil))),
-                )
-            }
+        self.settings = Self.button(for: settings, isOpen: state.isInSettings)
+    }
+
+    /// Returns what opens and closes the settings, or confirms what they propose.
+    private static func button(for settings: ShownSettings, isOpen: Bool) -> TapText {
+        if let proposal = settings.proposal {
+            return TapText(Wording.Home.start, .start(proposal.change))
+        }
+        let words = isOpen ? Wording.Home.done : Wording.Home.settings
+        return TapText(words, .step(.tap(.settings(nil))))
     }
 }

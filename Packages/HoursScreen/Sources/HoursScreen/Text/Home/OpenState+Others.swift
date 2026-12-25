@@ -1,0 +1,36 @@
+import HoursCore
+
+extension OpenState {
+    /// The length of the period whose hours the other calendars show, or nil while something else
+    /// has their place.
+    ///
+    /// This is a rate or the settings, and where the days of the week do not always stand also
+    /// the open week.
+    var unitOfOthers: Period.Unit? {
+        guard daysStand else { return Self.unitOfOthers(inColumnWith: open) }
+        return switch open {
+        case .attendance, .remaining, .settings: nil
+        case .hours(let unit), .others(let unit), .other(_, let unit): unit
+        case nil: .week
+        }
+    }
+
+    /// The same for the calendars that something else covers, once it has gone.
+    ///
+    /// Where the days of the week always stand, a rate covers them and tells of the same period,
+    /// so nothing changes while they fade.
+    var unitOfCoveredOthers: Period.Unit? {
+        daysStand ? open?.unit : Self.unitOfOthers(inColumnWith: below)
+    }
+
+    /// The length of the period in which a menu opens one of them.
+    var unitOfMenu: Period.Unit { open?.unit ?? .week }
+
+    private static func unitOfOthers(inColumnWith open: Place.Open?) -> Period.Unit? {
+        switch open {
+        case .hours(.week), .attendance, .settings: nil
+        case .hours(let unit), .others(let unit), .other(_, let unit): unit
+        case .remaining, nil: .week
+        }
+    }
+}

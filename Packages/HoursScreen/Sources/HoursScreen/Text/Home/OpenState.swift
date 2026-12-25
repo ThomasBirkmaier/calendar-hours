@@ -19,9 +19,13 @@ struct OpenState: Hashable {
     )
 
     /// What is open, or nil at rest.
+    ///
+    /// Where the days of the week always stand, the hours of the week are open at rest.
     let open: Place.Open?
     /// What is open below the settings, or nil.
     let below: Place.Open?
+    /// Whether the days of the week always stand, as in a wide window.
+    private(set) var daysStand = false
     /// Whether what is open has not all of its room.
     let isOnWay: Bool
     /// The day whose events are on show, or nil.
@@ -52,8 +56,9 @@ extension OpenState {
         place.follow(facts)
         let goal = Pose(at: place, in: screen.room.arrangement)
         let seen = screen.pose(at: time)
-        open = place.open
+        open = place.open(in: screen.room.arrangement)
         below = place.below
+        daysStand = screen.room.arrangement.isWide
         isOnWay = max(seen.opening, seen.share, seen.settings) < 1
         shownDay = place.shownDay
         showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound

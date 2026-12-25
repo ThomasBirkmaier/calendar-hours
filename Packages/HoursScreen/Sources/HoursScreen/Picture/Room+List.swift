@@ -13,19 +13,45 @@ extension Room {
     /// When there are more of them, the last place leads to the next ones.
     public func calendarCells(_ pose: Pose) -> [Box] {
         let columns = columns(pose)
-        let width = (columns.right - columns.left + List.gap) / Double(List.columns)
-        let top = heights(pose).others + List.head * text
-        let height = lineHeight(pose)
         // On the way to another year, a line that has begun has its calendars.
-        let count = Int(lines(pose).rounded(.up)) * List.columns
-        return (0..<count)
+        let count = Int(lines(pose).rounded(.up))
+        let first = Box(
+            left: columns.left,
+            top: heights(pose).others + List.head * text,
+            width: columns.right - columns.left,
+            height: lineHeight(pose),
+        )
+        return cells(in: count, first)
+    }
+
+    /// Returns where the name of the period, the other calendars and what leads to the next ones
+    /// stand on the sheet, in the order in which one reads them.
+    ///
+    /// The lines between the rows of the days go on between those of the grid. While days on site
+    /// are open, the same places say what the signs of the days mean, see `DayKey`.
+    public func calendarGrid(_ pose: Pose) -> [Box] {
+        typealias Grid = Design.CalendarGrid
+        let place = others(pose)
+        let first = Box(
+            left: place.left,
+            top: place.top,
+            width: place.width,
+            height: place.height / Double(Grid.rows),
+        )
+        return cells(in: Grid.rows, first)
+    }
+
+    /// Returns the cells of a number of rows, of which the first one has a place and a height.
+    private func cells(in rows: Int, _ first: Box) -> [Box] {
+        let width = (first.width + List.gap) / Double(List.columns)
+        return (0..<(rows * List.columns))
             .map { index in
-                let (line, column) = index.quotientAndRemainder(dividingBy: List.columns)
+                let (row, column) = index.quotientAndRemainder(dividingBy: List.columns)
                 return Box(
-                    left: columns.left + Double(column) * width,
-                    top: top + Double(line) * height,
+                    left: first.left + Double(column) * width,
+                    top: first.top + Double(row) * first.height,
                     width: width - List.gap,
-                    height: height,
+                    height: first.height,
                 )
             }
     }
