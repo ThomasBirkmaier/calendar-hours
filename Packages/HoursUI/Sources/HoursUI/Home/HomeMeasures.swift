@@ -63,4 +63,12 @@ struct HomeMeasures: Equatable {
         cells = screen.room.calendarCells(pose)
         grid = PixelGrid(density: density)
     }
+
+    /// Returns what a text can lose of its size where its room does not grow with the text.
+    ///
+    /// So it comes down to the same size on every device.
+    ///
+    /// - Parameter part: What it can lose with the usual size of the text.
+    /// - Returns: The part that is left at the least.
+    func least(_ part: Double) -> Double { part / max(text, 1) }
 }

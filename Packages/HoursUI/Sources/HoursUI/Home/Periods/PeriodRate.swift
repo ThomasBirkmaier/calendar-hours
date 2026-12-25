@@ -39,7 +39,7 @@ struct PeriodRate: View {
         if let remaining = onSite.remaining {
             Text(verbatim: remaining.text)
                 .lettering(HomeDesign.Size.note, .regular, .soft)
-                .minimumScaleFactor(HomeDesign.Row.least)
+                .minimumScaleFactor(measures.least(HomeDesign.Row.least))
                 .opacity(
                     measures.narrowing.rest(of: HomeDesign.Row.remainingGo)
                         * measures.strengthOfNotes
@@ -55,8 +55,7 @@ struct PeriodRate: View {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(verbatim: (isWide ? days.text : days.shortText).text ?? "")
                     .lettering(HomeDesign.Size.small, .regular, .soft)
-                    // Its room does not grow with the text.
-                    .minimumScaleFactor(HomeDesign.Row.leastSplit / max(measures.text, 1))
+                    .minimumScaleFactor(measures.least(HomeDesign.Row.leastSplit))
                 if hasSign {
                     Chevron(isOpen: true, rise: Self.rise * measures.text)
                         .padding(.leading, Self.chevron - Chevron.Size.half)

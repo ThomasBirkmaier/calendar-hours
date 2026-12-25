@@ -11,6 +11,8 @@ struct HoursText: View {
     let size: Double
     @Environment(\.palette)
     private var palette
+    @Environment(\.textScale)
+    private var scale
 
     var body: some View {
         let actual = hours.text ?? ""
@@ -24,6 +26,7 @@ struct HoursText: View {
     private func run(_ words: String, _ weight: Font.Weight, _ tone: Tone) -> AttributedString {
         var run = AttributedString(words)
         run.swiftUI.font = .system(size: size, weight: weight).monospacedDigit()
+        run.swiftUI.tracking = Lettering.mark(of: scale)
         run.swiftUI.foregroundColor = palette.color(of: tone)
         return run
     }

@@ -65,8 +65,9 @@ struct WeekHours: View {
         if let words = week.hours.behindActual {
             FigureText(text: words, number: week.hours.targetNumber)
                 .font(.system(size: heights.targetSize))
+                .tracking(Lettering.mark(of: measures.text))
                 .foregroundStyle(palette.color(of: .soft))
-                .frame(minWidth: SystemFont.width(of: words, size: leastTarget, weight: .regular))
+                .frame(minWidth: room(for: words))
                 .padding(.leading, gap)
         }
     }
@@ -86,5 +87,12 @@ struct WeekHours: View {
             ),
             lean: .part(measures.lining),
         )
+    }
+
+    /// Returns the least room of the target, with a little to spare.
+    ///
+    /// In a space that is exactly as wide as the text, the system cuts it.
+    private func room(for target: String) -> Double {
+        SystemFont.width(of: target, size: leastTarget, weight: .regular).rounded(.up)
     }
 }

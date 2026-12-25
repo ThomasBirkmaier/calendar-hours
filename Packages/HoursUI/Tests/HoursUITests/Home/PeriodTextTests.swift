@@ -21,9 +21,13 @@ struct PeriodTextTests {
     }
 
     /// Returns whether some text of the picture is cut off, which is seen by the place of its “…”.
-    private func isCut() throws -> Bool {
+    ///
+    /// - Parameter foot: How far down the picture counts, or nil for all that is above the strip.
+    /// - Returns: Whether one is.
+    /// - Throws: An error when the settings cannot be read.
+    private func isCut(above foot: Double? = nil) throws -> Bool {
         let measures = test.measures
-        let (width, height) = (Int(measures.width), Int(measures.heights.strip))
+        let (width, height) = (Int(measures.width), Int(foot ?? measures.heights.strip))
         let view = try test.homeView().environment(\.textScale, measures.text)
         let modes = [Text.TruncationMode.head, .tail]
         let drawings = modes.map { mode in
@@ -42,13 +46,15 @@ struct PeriodTextTests {
         Size(width: 375, height: 667), Size(width: 375, height: 812),
         Size(width: 393, height: 852), Size(width: 440, height: 956),
     ])
-    func `no open days on site cut a text`(size: Size) throws {
-        for text in [1, 1.12, 1.24, 1.35] {
+    func `no figure is cut, whatever the size of the text was before`(size: Size) throws {
+        for text in [1.12, 1.24, 1.35, 1] {
             let room = Room(size: size, text: text)
             // A list takes the place of the picture when the text is too large for it.
             guard room.fits else { continue }
             test.session.adapt(to: room, reducesMotion: false)
             #expect(try test.figures().year.hours.behindActual?.contains(".") == true)
+            // Only the name of a calendar may end with “…” in its line.
+            #expect(try !isCut(above: test.measures.heights.others), "at rest at \(text)")
             for unit in [Period.Unit.month, .year] {
                 test.finish(.tap(.attendance(unit)))
                 #expect(try !isCut(), "\(unit) at \(text)")

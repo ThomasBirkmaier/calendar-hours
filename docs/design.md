@@ -46,6 +46,9 @@ The app is a measuring instrument with one screen.
   Only the columns of weekday and date get wider with the text, in the opened week and in `EventGrid` alike,
   because both stand in the first one. What follows them begins further to the right: the times of day, the
   titles of the events and those on the sheet of a day. `DayPlace`, `EventGrid` and `DaySheet` have it.
+- No figure and no name of a period ends with "…". Where the room is too small, the text gets smaller. As the
+  widths do not grow with the text, the least size is divided by the factor too: `HomeMeasures.least(_:)`.
+  At rest that is 0.7 of the size.
 - Two numbers such as 74…86 are for a screen 402 wide and for one 420 wide, and mixed evenly between them.
   A "narrow screen" is less than 410 wide.
 - "Goes in 0…0.3 of `opening`" means: its opacity falls evenly to nothing in this part of the way.

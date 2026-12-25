@@ -41,14 +41,12 @@ struct PeriodHours: View {
     }
 
     /// What the hours can lose of this size so that they fit.
-    ///
-    /// Beside the open days on site they come down to the same size for each size of the text,
-    /// because their room does not grow with it.
     private var least: Double {
         let small = HomeDesign.Row.small
         let part = measures.share.part(of: HomeDesign.Row.getsSmaller)
-        return HomeDesign.Row.least
-            .mixed(with: small.lowerBound / (small.upperBound * max(measures.text, 1)), part)
+        return measures.least(
+            HomeDesign.Row.least.mixed(with: small.lowerBound / small.upperBound, part)
+        )
     }
 
     /// The hours go down below the name before they go to its left edge.

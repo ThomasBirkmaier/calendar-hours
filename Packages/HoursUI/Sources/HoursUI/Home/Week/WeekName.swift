@@ -31,7 +31,7 @@ struct WeekName: View {
                 HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Chevron.Size.half) {
                     Text(verbatim: dates)
                         .lettering(HomeDesign.Size.name, .regular, .soft)
-                        .minimumScaleFactor(HomeDesign.Week.leastDates)
+                        .minimumScaleFactor(measures.least(HomeDesign.Week.leastDates))
                     Chevron(isOpen: true, rise: Self.rise * measures.text)
                         .opacity(measures.opening.part(of: WeekDifference.comes))
                 }
