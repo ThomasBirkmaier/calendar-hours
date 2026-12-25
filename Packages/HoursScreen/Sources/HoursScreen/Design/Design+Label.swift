@@ -47,7 +47,8 @@ extension Design {
         static let hoursFit = 30.0...33
         /// The part of the way into the days on site on which they go.
         static let hoursGo = 0.0...0.4
-        /// How near a week is to the cursor while its text turns from soft to ink.
+        /// How near a week is to the cursor while its text and the line at its target turn from
+        /// soft to ink.
         static let turns = 0.3...0.7
         /// The part of the way into the days on site on which the names rise into this space.
         static let namesRise = 0.4...1

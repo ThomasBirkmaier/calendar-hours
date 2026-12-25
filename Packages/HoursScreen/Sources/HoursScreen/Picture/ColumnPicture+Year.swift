@@ -2,8 +2,7 @@ extension ColumnPicture {
     /// Returns the week as one bar: the days on site as one block and those at home as another one
     /// above it.
     ///
-    /// The bar is as high as the column of the days, so nothing moves when they melt. All bars are
-    /// equally wide on the pixels of the screen, because one more or less is seen among so many.
+    /// The bar is as high as the column of the days, so nothing moves when they melt.
     func barMarks() -> [Mark] {
         let width = scale.barWidth
         var foot = scale.base
