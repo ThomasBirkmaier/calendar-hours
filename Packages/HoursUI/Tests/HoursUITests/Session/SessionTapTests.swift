@@ -37,4 +37,31 @@ struct SessionTapTests {
         test.session.take(.step(.tap(.hours(.month)))) { Issue.record("A step opens no page.") }
         #expect(test.session.screen.place.open == .hours(.month))
     }
+
+    @Test
+    func `one of two fingers that zoom presses no button as it leaves`() throws {
+        let test = try TestSession()
+        func opensRules() -> Bool {
+            test.session.take(.step(.rules)) { Issue.record("The rules open no page.") }
+            return test.session.screen.place.showsRules
+        }
+        test.session.pinch(.begins)
+        test.session.pinch(.moves(0.9))
+        test.clock.go(on: 1)
+        #expect(!opensRules())
+        test.session.pinch(.ends)
+        test.clock.go(on: 0.2)
+        #expect(!opensRules())
+        test.clock.go(on: 0.2)
+        #expect(opensRules())
+    }
+
+    @Test
+    func `a button works at once when the app comes to the front`() throws {
+        let test = try TestSession()
+        test.session.comes(toFront: false)
+        test.session.comes(toFront: true)
+        test.session.take(.step(.rules)) { Issue.record("The rules open no page.") }
+        #expect(test.session.screen.place.showsRules)
+    }
 }

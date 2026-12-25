@@ -8,6 +8,7 @@ extension Session {
     ///   - tap: What the words ask for.
     ///   - open: Opens the page of the system settings with the calendar access.
     func take(_ tap: Tap, open: () -> Void) {
+        guard hold.meansButton(at: now()) else { return }
         switch tap {
         case .step(let step): take(step)
         case .accessQuestion: Task { await self.askForAccess() }
