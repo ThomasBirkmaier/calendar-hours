@@ -43,6 +43,16 @@ struct TargetPictureTests {
     }
 
     @Test
+    func `a step fades with the target of the week from which it leads`() {
+        var columns = Self.columns
+        columns[1]?.targetPart = 0.25
+        let weeks = WeekColumns(now: columns, past: [:], part: 1, lastPart: 1)
+        let picture = TargetPicture(columns: weeks, scale: StripScale(Pose(week: 1)))
+        #expect(picture.marks(of: 2).map(\.opacity) == [1, 1, 0.25])
+        #expect(picture.marks(of: 1).map(\.opacity) == [0.25, 0.25])
+    }
+
+    @Test
     func `a target of no hours stands clear of the line of the columns`() {
         #expect(marks(3)[1].line.map(\.top) == [569, 569])
     }

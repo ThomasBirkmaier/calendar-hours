@@ -185,6 +185,18 @@ struct PlaceTests {
     }
 
     @Test
+    func `the settings stay above a year, and what lies below them stays as it was`() {
+        let before = place(after: [.hours(.week), .settings(nil)])
+        for unit in Self.units {
+            var place = before
+            place.frame(unit)
+            #expect(place == before)
+            place.goBack(today: Self.today)
+            #expect(place == self.place(.hours(.week)))
+        }
+    }
+
+    @Test
     func `the frame of weeks shows the hours at rest and the days on site as they are`() {
         var hours = place(.hours(.month))
         hours.show(Self.today)

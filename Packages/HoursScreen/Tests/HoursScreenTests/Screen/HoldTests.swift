@@ -48,9 +48,10 @@ struct HoldTests {
         #expect(screen.pose(at: screen.restsFrom(at: moment)).pace == 0)
     }
 
-    @Test(arguments: [Scroll.touched(0, finger: Self.finger), .touched(0)])
-    func `the strip rests as soon as the hand does`(touch: Scroll) {
-        var (screen, moment) = scrolled(weeks: 5.3, in: 0.5, after: [touch])
+    /// A trackpad says at once that no finger lies on the strip.
+    @Test(arguments: [[Scroll.touched(0, finger: Self.finger)], [.touched(0), .lifted]])
+    func `the strip rests as soon as the hand does`(touch: [Scroll]) {
+        var (screen, moment) = scrolled(weeks: 5.3, in: 0.5, after: touch)
         let seen = screen.pose(at: moment).week
         #expect(screen.pose(at: moment + 0.05).week == seen)
         screen.scroll(.lifted, at: moment + 1)

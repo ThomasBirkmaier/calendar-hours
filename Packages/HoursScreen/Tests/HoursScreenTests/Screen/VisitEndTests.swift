@@ -38,6 +38,17 @@ struct VisitEndTests {
         #expect(journeys.screen == left)
     }
 
+    @Test(arguments: [0.2, 1.0])
+    mutating func `another day forgets it, and nothing of it is seen`(after: Double) {
+        journeys.change()
+        let tomorrow = journeys.screen.today.advanced(by: 1)
+        journeys.screen.comeBack(on: tomorrow, at: start + after)
+        let screen = journeys.screen
+        #expect(journeys.days(from: start + after, for: 3) == [tomorrow])
+        #expect(!screen.tellsOfLastFacts(at: start + after))
+        #expect(screen.pose(at: start + after) == Pose(at: screen.place, hours: 45))
+    }
+
     @Test
     mutating func `less motion ends it with the next step, and a hand keeps what it holds`() {
         journeys.change()

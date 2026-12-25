@@ -33,6 +33,16 @@ struct VisitTests {
     }
 
     @Test
+    mutating func `it is there only when the days of the week can be seen`() throws {
+        // October began so near that the strip has come to it before it has grown.
+        journeys.change(Journeys.target(30, from: Month(10, of: 2_026)))
+        let arrival = try #require(journeys.arrival(after: start))
+        let seen = journeys.screen.pose(at: arrival)
+        #expect(seen.zoom > 0.1 && seen.zoom < 0.15)
+        #expect(abs(seen.week.rounded() - seen.week) < 0.05)
+    }
+
+    @Test
     mutating func `the figures take the name of the week just before it and turn when it is there`()
         throws
     {
