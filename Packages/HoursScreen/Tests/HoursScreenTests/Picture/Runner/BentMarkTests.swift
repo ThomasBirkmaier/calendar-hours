@@ -80,11 +80,10 @@ struct BentMarkTests {
             .block(Mark.Block(box: edge, corners: .init(upper: 0, lower: 0), outline: nil))
         )
         let ends = target(from: 190.1, to: 235)
-        // It goes as far as the edge of a block does, to the next pixel.
+        // It ends exactly where the edge of a block does, so days that reach it hide all of it.
         let left = block?.points.map(\.left).min() ?? 0
-        #expect(ends.count == 2 && left < 189.5)
-        #expect(ends.allSatisfy { abs($0.top - 460) < 0.5 } && ends.last?.left == 235)
-        #expect(abs((ends.first?.left ?? 0) - left) <= 1.0 / 6 + 1e-9)
+        #expect(ends.map(\.left) == [left, 235] && left < 189.5)
+        #expect(ends.allSatisfy { abs($0.top - 460) < 0.5 })
         #expect((block?.points.map(\.top).min() ?? 460) < 458)
         // The rims bend nothing between them.
         #expect(target(from: 200, to: 235).map(\.left) == [200, 235])
