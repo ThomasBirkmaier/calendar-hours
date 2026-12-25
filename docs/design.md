@@ -278,7 +278,8 @@ after it, turns on all that [Mac](design/mac.md) tells, so it comes with the vie
 | `Place.open(in:)` | `Place.open` in `Session.days(in:)` and wherever the open week is meant |
 | `WeekDrawing.event(at:)`, `Step.event` and `EventReading`, whose `seen` is a fade of 0.24 s | the sheet of a day. For the pointer over an event there is no view yet, nor for a click on one |
 | `PointerReading`, `Screen.pointed`, `StripPicture.read(by:at:)` and `label(on:width:)` | nothing: a pointer over the strip shows nothing yet |
-| `Room.index(_:)`, `Room.besideChevron(_:)`, `Room.title(of:before:_:width:)` | nothing: the index line above the strip, the room of a chevron behind "On site", a month whose short name stands |
+| `Room.index(_:)`, `Room.besideChevron(_:)` | nothing: the index line above the strip and the room of a chevron behind "On site" |
+| `Room.title(of:before:_:width:)`, `Room.size(ofHours:behind:_:width:)`, `Room.text(of:_:width:)` | nothing: the short name of a month, smaller hours behind it and the short form of the days that it still needs |
 | `OtherCalendars.grid` in `Room.calendarGrid(_:)`, and while that is empty `OtherCalendars.page(where:)` in `Room.others(_:)`; `DayKey` in both | the list of all calendars and the chevron behind an open one, below whose name a line stands instead |
 | `Heights.othersSeen` for all that stands there, also the list and the events of a calendar; `Heights.notes` for "Target today" | nothing: both are 1 on an iPhone |
 | `HomeFigures.allOthers` | `others?.all` in the menu, which is empty while something else has their place |

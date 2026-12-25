@@ -5,10 +5,16 @@ extension Design {
         static let places = rows * List.columns
     }
 
-    /// The name of a month on the line of its hours.
+    /// The name of a month on the line of its hours, and the days that it still needs below its
+    /// days on site.
     enum PeriodTitle {
-        /// The least space between both.
+        /// The least space between name and hours.
         static let gap = 28.0
+        /// The part of the way of the days on site on which the hours go below the name.
+        static let hoursGoDown = 0.0...0.42
+        /// The days that are needed, and the least space from the frame to them.
+        static let note = TextStyle(size: Text.small, weight: .regular)
+        static let noteAir = 3.0
     }
 
     /// What stands beside the figure of the week in a wide window, as long as no days on site do.

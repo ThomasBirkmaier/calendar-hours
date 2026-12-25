@@ -3,7 +3,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// The name of a month and of a year before its hours, with letters of 0.6 of their size.
+/// The name and the hours of a month and of a year in one line, with letters of 0.6 of their size.
 struct RoomTitleTests {
     private let scenario = Scenario()
 
@@ -37,5 +37,49 @@ struct RoomTitleTests {
         let column = titles(200, in: .window(440), .resting())
         #expect(column == ["September", "2026"] && titles(200, in: .usual, .resting()) == column)
         #expect(titles(400, in: .window(1_120), .resting(in: .sheet)) == column)
+    }
+
+    @Test
+    func `on the way to the column the whole name comes once the hours stand below it`() {
+        let (room, open) = (Room.window(664), Pose.resting(.attendance(.week)))
+        for page in stride(from: 0, through: 1, by: 0.02) {
+            let isShort = titles(180, in: room, open.with(.page, page))[0] == "Sep"
+            // They stand there from 0.42 of the way of the days on site on.
+            #expect(isShort == (page > 0.58), "\(page)")
+        }
+    }
+
+    @Test(arguments: Array(stride(from: 664.0, through: 1_023, by: 24)), [120.0, 170, 220, 300])
+    func `the hours get smaller where even the short name would come too near`(
+        width: Double,
+        hours: Double,
+    ) {
+        let (room, pose) = (Room.window(width), Pose.resting(in: .page))
+        for unit in [Period.Unit.month, .year] {
+            let row = scenario.row(unit, of: Day(16, 9, 2_026))
+            let size = room.size(ofHours: hours, behind: row, pose, width: Ruler.width(of:_:))
+            let (columns, name) = (room.columns(pose, of: unit), row.name.shortTitle)
+            let style = TextStyle(size: room.heights(pose).month.nameSize, weight: .semibold)
+            let left = columns.hours - hours * size - columns.left - Ruler.width(of: name, style)
+            #expect(size <= 1 && (abs(left - 28) < 1e-9 || (size == 1 && left > 28)))
+        }
+    }
+
+    @Test
+    func `in the column and on the sheet the hours keep their size`() {
+        let row = scenario.row(.year)
+        for pose in [Pose.resting(), .resting(.attendance(.year)), .resting(in: .sheet)] {
+            let room = Room.window(pose.sheet > 0 ? 1_120 : 664)
+            #expect(room.size(ofHours: 900, behind: row, pose, width: Ruler.width(of:_:)) == 1)
+        }
+        // While the days on site open they go below the name, and with that to their size.
+        let sizes = (0...50)
+            .map { step in
+                let pose = Pose.resting(.attendance(.year)).with(.page, Double(step) / 50)
+                return Room.window(664)
+                    .size(ofHours: 280, behind: row, pose, width: Ruler.width(of:_:))
+            }
+        #expect(sizes[0] == 1 && sizes[50] < 0.9)
+        #expect(zip(sizes, sizes.dropFirst()).allSatisfy { $0 >= $1 && $0 - $1 < 0.03 })
     }
 }

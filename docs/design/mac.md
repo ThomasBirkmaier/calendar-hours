@@ -94,7 +94,10 @@ the sheet by `S` 300…540, and one of widths by `W` 680…1040 in the page and 
   908…1348. The figure gets smaller where hours such as 38.8 and 122 for target and difference do not fit.
 - **Page.** The calendars have a line 32…48 high below the days, October and 2026 a band 62…80 high below
   it, down to the strip. Name and figure are 17…20 by `W` 680…1040 on one foot, the bar 13 below it. When
-  less than 28 would stay between the name of the month and its hours, the name is short: "Sep".
+  less than 28 would stay between the name of the month and its hours, the name is short: "Sep". Where even
+  that is not enough, as in a narrow page for a target of 1,672.5, the hours get smaller until 28 stay. The
+  days that October still needs have a short form too, "10 more", when the words would come closer than 3 to
+  the frame around its days on site.
 - **Sheet.** Both leaves share one grid, so the lines of the days go on beyond the index line. A row of the
   right leaf is a day of a week with five days, also when the week on show has more of them. Its lines lie
   above 2026 and above each row of the calendars, none between the two rows of 2026 and none above October.

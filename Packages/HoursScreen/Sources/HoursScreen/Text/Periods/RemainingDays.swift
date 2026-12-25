@@ -4,6 +4,8 @@ import HoursCore
 public struct RemainingDays: Hashable, Sendable {
     /// The number in words, such as “1 more day”.
     public let text: String
+    /// The same without the last word, for `Room.text(of:_:width:)`.
+    let shortText: String
     /// The sentence that VoiceOver speaks.
     public let spoken: String
     /// What a tap does.
@@ -27,6 +29,7 @@ public struct RemainingDays: Hashable, Sendable {
             return nil
         }
         text = formats.count(count, Wording.Periods.moreDays)
+        shortText = formats.count(count, Wording.Periods.more)
         statement = Wording.Periods.spokenMoreDays(text)
         spoken = Wording.sentence(name.spoken, [statement])
         step = .tap(.remaining)
