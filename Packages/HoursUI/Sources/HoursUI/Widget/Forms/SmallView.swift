@@ -5,12 +5,8 @@ import SwiftUI
 struct SmallView: View {
     private typealias Design = WidgetDesign.Small
 
-    /// What it shows, or nil as long as a cause leaves all figures open.
-    let glance: Glance?
-    /// The cause that stands in the place of the figure, or nil.
-    let cause: String?
-    /// The cause or the age below the figure, in ever shorter forms, or nothing.
-    let words: [String]
+    /// The figure and the words.
+    let page: WidgetPage
     /// Where things stand.
     let measures: WidgetMeasures
     @Environment(\.palette)
@@ -18,26 +14,23 @@ struct SmallView: View {
 
     var body: some View {
         Board {
-            if let glance { name(glance) }
-            if let glance, cause == nil {
+            if let glance = page.glance {
+                name(glance)
                 figure(glance)
                 line(glance)
-                if !words.isEmpty {
+                // There is no room for the role of a missing calendar.
+                if let words = page.note?.short ?? page.age?.text {
                     last(words, at: Design.words)
                 } else if let foot = glance.foot {
-                    last([foot], at: Design.foot)
+                    last(foot, at: Design.foot)
                 }
-            } else if let cause {
-                Text(verbatim: cause)
-                    .lineLimit(Design.lines)
-                    .lettering(WidgetDesign.Size.name, .regular, .soft)
-                    .minimumScaleFactor(Design.least)
-                    .stands(measures.text(at: Design.figure))
+            } else if let note = page.note {
+                OnlyNote(note: note, foot: Design.name, rail: Design.week, measures: measures)
             }
         }
     }
 
-    private func name(_ glance: Glance) -> some View {
+    private func name(_ glance: WidgetPage.Glance) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(verbatim: glance.name).lettering(WidgetDesign.Size.name, .semibold, .ink)
             if let subject = glance.subject {
@@ -48,9 +41,9 @@ struct SmallView: View {
         .stands(measures.text(at: Design.name))
     }
 
-    private func figure(_ glance: Glance) -> some View {
+    private func figure(_ glance: WidgetPage.Glance) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(verbatim: glance.figure)
+            Text(verbatim: glance.figure ?? "")
                 .tracking(WidgetDesign.Size.tracking)
                 .lettering(WidgetDesign.Size.figure, .medium, glance.isFaint ? .soft : .ink)
             if let unit = glance.unit {
@@ -73,7 +66,7 @@ struct SmallView: View {
     }
 
     @ViewBuilder
-    private func line(_ glance: Glance) -> some View {
+    private func line(_ glance: WidgetPage.Glance) -> some View {
         switch glance.line {
         case .week(let week):
             WeekLineView(
@@ -106,8 +99,11 @@ struct SmallView: View {
         }
     }
 
-    private func last(_ forms: [String], at foot: Double) -> some View {
-        FittingText(forms: forms).stands(measures.text(at: foot))
+    private func last(_ text: String, at foot: Double) -> some View {
+        Text(verbatim: text)
+            .lettering(WidgetDesign.Size.note, .regular, .soft)
+            .minimumScaleFactor(Design.least)
+            .stands(measures.text(at: foot))
     }
 
     private func line(at drawn: Double, height: Double) -> CGRect {

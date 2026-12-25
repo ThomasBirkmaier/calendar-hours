@@ -37,6 +37,7 @@ struct HomeListTests {
         HomeList(
             figures: figures,
             unit: test.session.screen.place.unit,
+            strip: test.session.strip,
             formats: test.session.formats,
             take: Self.isNotTapped,
         )
@@ -77,6 +78,32 @@ struct HomeListTests {
         let opened = try drawing()
         let top = closed.prefix(index).reduce(0, +)
         #expect((0..<top + 44).allSatisfy { opened.contents(of: $0) == rest.contents(of: $0) })
+    }
+
+    @Test
+    func `the events of a day stand between it and the next one`() async throws {
+        await test.follow()
+        test.finish(.tap(.hours(.week)))
+        let days = try #require(test.figures().week.days.content)
+        let index = try #require(days.firstIndex { !$0.isToday && $0.hours.content != nil })
+        test.finish(days[index].step)
+        let (page, shown) = (try test.figures().week, try test.figures().shownDay)
+        let opened = try #require(page.days.content)
+        #expect(opened[index].isOpen && shown?.events.content?.isEmpty == false)
+        let drawings = try [index + 1, opened.count]
+            .map { count in
+                let part = Array(opened.prefix(count))
+                let view = DayRows(days: part, shownDay: shown, take: Self.isNotTapped)
+                    // Without a list that scrolls, they would spread over the whole picture.
+                    .fixedSize(horizontal: false, vertical: true)
+                return (
+                    height: try Self.height(of: view),
+                    rows: Drawing(of: view, on: .white, width: Self.width, height: Self.height),
+                )
+            }
+        let (first, all, end) = (drawings[0].rows, drawings[1].rows, drawings[0].height)
+        #expect(first.foot > (index + 1) * 44 + 20 && end < drawings[1].height)
+        #expect((0..<end).allSatisfy { first.contents(of: $0) == all.contents(of: $0) })
     }
 
     @Test

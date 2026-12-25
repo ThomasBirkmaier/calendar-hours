@@ -5,10 +5,8 @@ import SwiftUI
 struct CircleView: View {
     private typealias Design = WidgetDesign.Circle
 
-    /// What it shows, or nil as long as a cause leaves all figures open.
-    let glance: Glance?
-    /// The cause that stands in the place of everything, or nil.
-    let cause: String?
+    /// The figure and the words.
+    let page: WidgetPage
     /// The size of the widget, in points.
     let size: CGSize
     /// The pixels of the screen.
@@ -31,22 +29,22 @@ struct CircleView: View {
     var body: some View {
         ZStack {
             CircleGround()
-            if let cause {
-                Text(verbatim: cause)
+            if let glance = page.glance {
+                figures(glance)
+            } else if let note = page.note {
+                Text(verbatim: note.short)
                     .lineLimit(Design.lines)
                     .lettering(WidgetDesign.Size.note, .semibold, .ink)
                     .minimumScaleFactor(Design.least)
                     .multilineTextAlignment(.center)
                     .frame(width: Design.cause)
-            } else if let glance {
-                figures(glance)
             }
         }
     }
 
-    private func figures(_ glance: Glance) -> some View {
+    private func figures(_ glance: WidgetPage.Glance) -> some View {
         Board {
-            Text(verbatim: glance.figure)
+            Text(verbatim: glance.figure ?? "")
                 .tracking(Design.tracking)
                 .lettering(Design.figure, .semibold, glance.isFaint ? .soft : .ink)
                 .minimumScaleFactor(Design.least)

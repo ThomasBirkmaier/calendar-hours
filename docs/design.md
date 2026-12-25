@@ -46,6 +46,9 @@ The app is a measuring instrument with one screen.
   Only the columns of weekday and date get wider with the text, in the opened week and in `EventGrid` alike,
   because both stand in the first one. What follows them begins further to the right: the times of day, the
   titles of the events and those on the sheet of a day. `DayPlace`, `EventGrid` and `DaySheet` have it.
+- No figure and no name of a period ends with "…". Where the room is too small, the text gets smaller. As the
+  widths do not grow with the text, the least size is divided by the factor too: `HomeMeasures.least(_:)`.
+  At rest that is 0.7 of the size.
 - Two numbers such as 74…86 are for a screen 402 wide and for one 420 wide, and mixed evenly between them.
   A "narrow screen" is less than 410 wide.
 - "Goes in 0…0.3 of `opening`" means: its opacity falls evenly to nothing in this part of the way.
@@ -249,32 +252,5 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
-| `Screen.listPage` and `turnList()`, `Place.hasList` | the pages that `Session` counts, and `leadsToList` |
-| `HomeFigures.coveredOthers` | the closed copy of `Screen` in `Session.others(of:at:_:)` |
-| `OtherCalendars.widestHours(of:)`, which gives the open calendar one digit more, in a year with the sign of the region between the thousands | `widestDigit` in `OthersRow` |
-| `Room.text` | the size of the text that `Session.measures(at:text:density:)` takes beside its room |
-| `HomeFigures.shownDay`, which is nil as soon as a finger that closes the week moves the rows of its days | `SheetDesign.stays` and the question for it in `Session.openDay` |
-| `Room.noticesWithoutAccess` | the box in `RootView`, which comes from `Room.notices(_:)`. It is narrower when the settings were open as the access ended |
-| `SpokenHome(_:showing:)`, which takes the line of the other calendars that has room | `HomeMeasures.stops`, which does not give `OthersLineup.line`. So VoiceOver does not come to "2 more calendars" yet, which opens the list |
-| `SpokenHome.figures`, apart from its `foot` | the search for notices and buttons by their words in `HomeMeasures.stops` |
-| `Pose.daysOnSite` | the rate in `HomeMemory` and `Place.Open.rate` |
-| `NotePlace.Word.box` of a cause, which ends where its row does | `cause` and `headOfCause` in `HomeMeasures`, as long as the week is closed |
-| `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it. `PeriodHours` and `PeriodGroup` do not ask for it yet, so the "0" of a month is `ink` there and not `soft` |
-| `actualNumber`, `targetNumber`, `RateFigure.part` and `OtherCalendarFigure.hoursNumber` | `.numericText()` without a value in `Rolling` |
-| `Disclosure.words`, `StripValue.previousName` and `nextName`, `WayToToday.name` | the words in `Disclosure.spoken` and `TimeStep` |
-| `Room.sentenceLine` | `SettingsGeometry.line`, which works out the height of a sentence once more and is up to 7 lower, and `SettingsDesign.Text.sentence` |
-| `ChoiceState.suggested` apart from `evidence` | `ChoiceState.words`, which joins both behind the name. "suggested" belongs below it |
-| `TitlesPage.note` of a missing calendar, which belongs above the titles | its place below them in `TitlesView` |
+| `Pose.daysOnSite`, once it is right on every way: between the days on site of the week and the hours, the list or the events of a month or a year, it names that month or year | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
 | `Design.Choices.week`, how high the bars of an average week can get, which is not public yet | `ChoiceDesign.Week.height`. `WeekShapeTests` holds both together |
-| `WidgetPage` in the forms `month` and `roundMonth` | the page of the medium widget that `OnSiteWidget` asks for, `isOfMonth` and the sentence in `WidgetView` |
-| `WidgetPage.glance` | `Glance` and `WidgetWords`. `foot` is nil while the age has its place, and the round month has whole hours |
-| `WidgetPage.note` without a row: "Only a text" in [Widgets](design/widgets.md#when-something-is-missing), its foot at 31 or 32, its lines 19 apart, above an empty rail | the text at the foot of the figure, 92, without a rail, in `SmallView` and `MediumView` |
-
-This page says more than the views do:
-
-| Page | What the views still do |
-| --- | --- |
-| [Month, year and days on site](design/periods.md) | "Target today" lies over the strip on the way from the open week to a year. The split of a year ends with "…" where it has to be smaller than 0.867, and its hours where they have to be smaller than 0.655 |
-
-`OthersRow.width(of:)` asks each line for the words of its rest only to know whether there is one. They are
-made anew each time, and the number of its calendars says the same.

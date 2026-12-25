@@ -6,12 +6,17 @@ import Testing
 extension TestSession {
     /// The places above the strip on a screen with one pixel in a point.
     var measures: HomeMeasures {
-        session.measures(at: clock.now, text: 1, density: 1)
+        session.measures(at: clock.now, density: 1)
     }
 
     /// Returns what the home screen says now.
     func figures() throws -> HomeFigures {
         try #require(session.figures(at: clock.now))
+    }
+
+    /// Returns the calendars that have room in their line now, or nil without any.
+    func line(of figures: HomeFigures) -> OtherCalendars.Line? {
+        figures.others.flatMap { measures.lineup(of: $0, session.widths) }?.line
     }
 
     /// Returns the days of the week and the places of their texts now.
@@ -22,7 +27,7 @@ extension TestSession {
     /// Returns everything above the strip as it is now, without anybody who taps it.
     func homeView() throws -> HomeView {
         let (week, figures) = (try drawing(), try figures())
-        let others = session.others(of: figures, at: clock.now, measures)
+        let others = figures.seenOthers
         let lineup = others.flatMap { measures.lineup(of: $0, session.widths) }
         return HomeView(
             figures: figures,

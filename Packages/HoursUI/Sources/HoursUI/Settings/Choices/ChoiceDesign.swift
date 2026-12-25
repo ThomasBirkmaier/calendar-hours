@@ -41,11 +41,24 @@ enum ChoiceDesign {
         static let line = 2.3
     }
 
+    /// The name of a choice.
+    enum Name {
+        /// How far its foot lies below the middle of the row, alone and with a note.
+        static let alone = 5.0
+        static let above = -2.0
+        /// From a foot to that of the note below it, and from one line to the next one.
+        static let note = 16.0
+        static let line = 20.0
+        /// How long a mark takes to go, and the name to take its place.
+        static let goes = 0.12
+        static let moves = 0.28
+        /// The least room beside what speaks for the choice.
+        static let least = 120.0
+    }
+
     /// How many columns of holidays there are, and what stays free between them.
     static let pair = 2
     static let columns = 18.0
     /// Between a name and what stands behind it.
     static let gap = 8.0
-    /// The least room for a name beside what speaks for it.
-    static let name = 120.0
 }

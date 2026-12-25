@@ -6,8 +6,6 @@ import WidgetKit
 struct WidgetView: View {
     /// The figures and the words.
     let page: WidgetPage
-    /// Whether it shows the days on site of the month instead of the hours.
-    let isOfMonth: Bool
     /// The size of the widget.
     let shape: WidgetShape
     @Environment(\.colorScheme)
@@ -21,23 +19,6 @@ struct WidgetView: View {
         let tones = TonePalette(scheme, contrast)
         return shape.isOnWallpaper ? tones.onWallpaper() : tones
     }
-    private var glance: Glance? {
-        isOfMonth ? Glance(monthOf: page) : Glance(weekOf: page)
-    }
-
-    /// Why there is no figure at all, or nil.
-    private var cause: WidgetPage.Note? {
-        glance?.isWithheld ?? true ? page.note : nil
-    }
-
-    /// The sentences that VoiceOver speaks.
-    ///
-    /// Those of the page itself tell of the week and the year as well.
-    var spoken: String {
-        guard isOfMonth else { return page.spoken }
-        return [glance?.spoken, page.note?.spoken ?? page.age?.spoken].compactMap(\.self)
-            .joined(separator: ". ")
-    }
 
     var body: some View {
         GeometryReader { space in
@@ -48,7 +29,7 @@ struct WidgetView: View {
         }
         .environment(\.palette, palette)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
+        .accessibilityLabel(page.spoken)
         .containerBackground(shape.isOnWallpaper ? .clear : palette.card, for: .widget)
     }
 
@@ -56,12 +37,10 @@ struct WidgetView: View {
     private func content(in size: CGSize, _ grid: PixelGrid) -> some View {
         let measures = WidgetMeasures(size: size, grid: grid)
         switch shape {
-        case .small:
-            SmallView(glance: glance, cause: cause?.text, words: page.words, measures: measures)
+        case .small: SmallView(page: page, measures: measures)
         case .medium: MediumView(page: page, measures: measures)
         case .rectangle: RectangleView(page: page, size: size, grid: grid)
-        case .circle:
-            CircleView(glance: glance, cause: cause?.short, size: size, grid: grid)
+        case .circle: CircleView(page: page, size: size, grid: grid)
         case .line:
             ViewThatFits {
                 // The cause tells the role of the calendar if there is room for it.

@@ -17,6 +17,8 @@ struct Rolling: ViewModifier {
 
     /// What stands there now.
     let text: String
+    /// This as a number, which tells the digits whether to roll up or down, or nil for a word.
+    let number: Double?
     @Environment(\.rollsDigits)
     private var rollsDigits
     @Environment(\.hasCause)
@@ -26,16 +28,33 @@ struct Rolling: ViewModifier {
 
     /// Whether a figure follows a figure.
     private var staysFigure: Bool {
-        text.contains(where: \.isNumber) && last.text.contains(where: \.isNumber)
+        Self.transition(from: last.text, to: text, number) != .opacity
     }
     private var change: Animation? {
         guard rollsDigits, hasCause == last.hasCause else { return nil }
         return staysFigure ? .smooth(duration: Self.roll) : .easeInOut(duration: Self.fade)
     }
 
+    /// Returns how one text takes the place of another: digits roll, and all else fades.
+    ///
+    /// - Parameters:
+    ///   - last: What stood there before.
+    ///   - text: What stands there now.
+    ///   - number: This as a number, also zero for a word such as “Off”, or nil.
+    /// - Returns: The transition.
+    static func transition(
+        from last: String,
+        to text: String,
+        _ number: Double?,
+    ) -> ContentTransition {
+        guard let number, [last, text].allSatisfy({ $0.contains(where: \.isNumber) })
+        else { return .opacity }
+        return .numericText(value: number)
+    }
+
     func body(content: Content) -> some View {
         content
-            .contentTransition(staysFigure ? .numericText() : .opacity)
+            .contentTransition(Self.transition(from: last.text, to: text, number))
             .animation(change, value: text)
             .onChange(of: Last(text: text, hasCause: hasCause), initial: true) { last = $1 }
     }

@@ -19,11 +19,7 @@ struct RectangleView: View {
                     Text(verbatim: row.name.title)
                         .lettering(WidgetDesign.Size.name, .semibold, .ink)
                     Spacer(minLength: WidgetDesign.Small.gap)
-                    HoursText(
-                        hours: row.hours,
-                        size: WidgetDesign.Size.name,
-                        tone: row.isFaint ? .soft : .ink,
-                    )
+                    HoursText(hours: row.hours, size: WidgetDesign.Size.name)
                 }
                 .minimumScaleFactor(WidgetDesign.Small.least)
                 .stands(place(Design.foot))

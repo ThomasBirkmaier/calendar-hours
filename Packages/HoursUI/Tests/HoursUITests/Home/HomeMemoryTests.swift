@@ -38,15 +38,15 @@ struct HomeMemoryTests {
     @Test
     func `the last days on site keep their sign until others open`() {
         var memory = HomeMemory()
-        #expect(memory.rate(at: place()) == nil)
+        #expect(memory.daysOnSite(at: place()) == nil)
         memory.keep(place(.attendance(.week)))
-        #expect(memory.rate(at: place()) == .tap(.attendance(.week)))
+        #expect(memory.daysOnSite(at: place()) == .week)
         memory.keep(place())
         memory.keep(place(.hours(.year)))
-        #expect(memory.rate(at: place(.hours(.year))) == .tap(.attendance(.week)))
+        #expect(memory.daysOnSite(at: place(.hours(.year))) == .week)
         // It counts in the same frame, before the view has noted it.
-        #expect(memory.rate(at: place(.attendance(.year))) == .tap(.attendance(.year)))
-        #expect(memory.rate(at: place(.remaining)) == .tap(.attendance(.month)))
+        #expect(memory.daysOnSite(at: place(.attendance(.year))) == .year)
+        #expect(memory.daysOnSite(at: place(.remaining)) == .month)
     }
 
     @Test
@@ -70,13 +70,6 @@ struct HomeMemoryTests {
         #expect(memory.stage(at: list) == .listAfterEvents)
         memory.keep(place())
         #expect(memory.stage(at: place(open)) == .line)
-    }
-
-    @Test
-    func `only what stands in their place hides the other calendars`() {
-        #expect(Place.Open.hours(.week).hidesOthers && Place.Open.attendance(.year).hidesOthers)
-        #expect(Place.Open.settings(nil).hidesOthers)
-        #expect(!Place.Open.hours(.year).hidesOthers && !Place.Open.others(.week).hidesOthers)
     }
 
     @Test

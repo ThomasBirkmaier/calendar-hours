@@ -90,6 +90,7 @@ struct WindowStateTests {
         test.finish(.tap(.hours(.year)))
         try await draw()
         #expect(window.place == test.session.screen.place && window.place?.unit == .year)
+        #expect(window.strip == test.session.strip && window.strip?.nextName == "Next Year")
     }
 
     @Test

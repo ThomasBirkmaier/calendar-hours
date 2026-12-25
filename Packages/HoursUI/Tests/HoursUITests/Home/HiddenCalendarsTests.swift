@@ -13,10 +13,7 @@ struct HiddenCalendarsTests {
 
     /// The calendars that are seen now.
     private var seen: OtherCalendars? {
-        get throws {
-            let figures = try test.figures()
-            return test.session.others(of: figures, at: test.clock.now, test.measures)
-        }
+        get throws { try test.figures().seenOthers }
     }
 
     init() async throws {
@@ -88,9 +85,8 @@ struct HiddenCalendarsTests {
         fresh.clock.go(on: 0.03)
         fresh.session.take(.tap(.settings(nil)))
         fresh.clock.go(on: 0.02)
-        let (moment, measures) = (fresh.clock.now, fresh.measures)
-        let others = fresh.session.others(of: try fresh.figures(), at: moment, measures)
-        #expect(measures.strengthOfOthers > 0.2)
+        let others = try fresh.figures().seenOthers
+        #expect(fresh.measures.strengthOfOthers > 0.2)
         #expect(try others != nil && others == test.figures().others)
     }
 

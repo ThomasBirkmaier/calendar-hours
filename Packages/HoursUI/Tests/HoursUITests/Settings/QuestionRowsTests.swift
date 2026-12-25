@@ -50,7 +50,7 @@ struct QuestionRowsTests {
     func `the explanation stands above the first title`() throws {
         let question = try test.ask(.titles(.commute))
         let rows = QuestionRows(question, scale: 1)
-        #expect(rows.hasText && rows.height == 44)
+        #expect(rows.texts == 1 && rows.height == 44)
         #expect(rows.start(in: height(of: question)) > 4 + 16)
     }
 

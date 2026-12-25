@@ -10,8 +10,6 @@ struct RestingVoice: View {
     let session: Session
     /// Does what a tap asks for.
     let take: (Tap) -> Void
-    @Environment(\.textScale)
-    private var text
     @Environment(\.displayScale)
     private var density
     @State
@@ -27,7 +25,7 @@ struct RestingVoice: View {
     /// Returns the stops for the figures at which everything will rest.
     private func stops() -> [HomeMeasures.VoiceStop] {
         let rest = session.moment(ofFrame: session.restsFrom)
-        let measures = session.measures(at: rest, text: text, density: density)
+        let measures = session.measures(at: rest, density: density)
         return session.stops(at: rest, measures)
     }
 }

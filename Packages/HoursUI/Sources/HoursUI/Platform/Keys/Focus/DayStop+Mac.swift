@@ -15,13 +15,11 @@
         private var choice = DayChoice()
         @Environment(\.contentStop)
         private var stop
-        @Environment(\.textScale)
-        private var text
         @Environment(\.displayScale)
         private var density
 
         var body: some View {
-            let rows = session.seenDays(text: text, density: density)
+            let rows = session.seenDays(density: density)
             Board {
                 if let row = choice.row(in: rows, today: session.screen.today) {
                     ring

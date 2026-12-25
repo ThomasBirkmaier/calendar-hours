@@ -17,5 +17,7 @@ struct Tick: View {
             // Without a length, the round end of the line would still be a dot.
             .opacity(isChosen ? 1 : 0)
             .animation(.easeOut(duration: ChoiceDesign.Tick.drawn), value: isChosen)
+            // Only the drawing takes this time, not the way that a row moves meanwhile.
+            .geometryGroup()
     }
 }

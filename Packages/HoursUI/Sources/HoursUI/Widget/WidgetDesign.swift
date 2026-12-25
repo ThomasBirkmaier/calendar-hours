@@ -8,6 +8,8 @@ enum WidgetDesign {
         static let unit = 17.0
         /// The causes, the age and the remaining days.
         static let note = 13.0
+        /// From one line to the next one of a cause that stands there alone.
+        static let line = 19.0
         /// The large figure, and how much closer than usual its digits stand.
         static let figure = 43.0
         static let tracking = -1.8
@@ -45,8 +47,6 @@ enum WidgetDesign {
         static let gap = 5.0
         /// What the figure can lose of its size so that it fits.
         static let least = 0.6
-        /// How many lines a cause can have.
-        static let lines = 4
     }
 
     /// The medium widget.
@@ -58,6 +58,8 @@ enum WidgetDesign {
         /// The middles of the bars below the feet: the line of the week, and the other ones.
         static let week = 16.0
         static let bar = 13.0
+        /// The middle of the rail below a cause that stands there alone.
+        static let rail = 146.0
         /// How high a day of the week is.
         static let day = 10.0
         /// The level hairlines, and the ends of the upright one.

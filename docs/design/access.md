@@ -5,7 +5,8 @@
 `Room.fits` says whether the picture has room for the text. As long as it has, everything above the strip
 grows with the text, and air and the large figure give way first. The labels of the strip keep their size.
 
-Above that the screen is a list that scrolls. It says the same, in the order in which VoiceOver speaks it.
+Above that the screen is a list that scrolls. It says the same, and VoiceOver speaks it from the top to the
+bottom.
 
 - One column from `left` to `right`, with the same hairlines in `line` between its groups. Texts have the
   weights and tones of the picture and the styles of the system, so they grow up to the largest size:
@@ -23,8 +24,10 @@ Above that the screen is a list that scrolls. It says the same, in the order in 
 - The line of the week and the bars stand there as in the picture, over the whole width. The strip does
   not: two buttons lead back and on, as `Step.move` does, with the name of the period between them. They say
   "Previous Week" and "Next Week", or what else the strip would frame.
-- What opens comes out below its figure: days with their events, weeks, months, days on site, calendars
-  with their events.
+- What opens comes out right below its own figure or row, because in one column nobody looks for it further
+  down: days, weeks, months, days on site, calendars with their events. So the events of an open day stand
+  between it and the next day. In the picture the days stand side by side, and there VoiceOver speaks all
+  of them before the events, and what is open on the strip after all figures.
   Each is a row with its name on the left and its figure on the right, or below it when both do not fit.
 - The settings are the same sentences. A sentence may take several lines, its words stay whole.
 - The buttons at the bottom keep their places and their size.
@@ -71,6 +74,8 @@ The order is that of the meaning, not of the place:
 
 - ⌘← and ⌘→ do the same as the arrows. With ⌘T they are the commands under "Go". The focus has the ring of
   the system.
+- Page Up, Page Down, ↑ and ↓ rest while the settings, the panel "How it counts" or the events of a day are
+  on show, and in the list for large text.
 - A click does what a tap does. The touched box is filled while the button is down. Nothing changes when
   the pointer only passes.
 - Two fingers on a trackpad or a wheel move the strip with the momentum of the system. A pinch changes the

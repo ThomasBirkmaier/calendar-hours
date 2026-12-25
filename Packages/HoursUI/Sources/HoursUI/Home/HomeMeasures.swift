@@ -41,10 +41,8 @@ struct HomeMeasures: Equatable {
     /// - Parameters:
     ///   - screen: The state of the screen.
     ///   - moment: The moment that the frame shows.
-    ///   - page: How many pages of the list of all calendars have been turned.
-    ///   - text: How much larger than by default the device shows text.
     ///   - density: How many pixels lie side by side in one point of the screen.
-    init(of screen: Screen, at moment: Date, page: Int, text: Double, density: Double) {
+    init(of screen: Screen, at moment: Date, density: Double) {
         let pose = screen.pose(at: moment)
         heights = screen.room.heights(pose)
         columns = screen.room.columns(pose)
@@ -55,10 +53,18 @@ struct HomeMeasures: Equatable {
         share = pose.share
         settings = pose.settings
         events = pose.events
-        self.page = page
-        self.text = text
+        page = screen.listPage
+        text = screen.room.text
         isListed = screen.place.unitOfList != nil
         cells = screen.room.calendarCells(pose)
         grid = PixelGrid(density: density)
     }
+
+    /// Returns what a text can lose of its size where its room does not grow with the text.
+    ///
+    /// So it comes down to the same size on every device.
+    ///
+    /// - Parameter part: What it can lose with the usual size of the text.
+    /// - Returns: The part that is left at the least.
+    func least(_ part: Double) -> Double { part / max(text, 1) }
 }

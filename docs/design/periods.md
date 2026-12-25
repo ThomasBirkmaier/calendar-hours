@@ -34,7 +34,7 @@ and the frame travels with it.
 
 The days on site and the hours change places: the attendance rate becomes the large figure, and the hours
 move into the narrow column on the left. `Pose.share` leads everything and swings a little at the end.
-`Pose.daysOnSite` says to which figure the days belong that are seen, also while they go away.
+The days belong to the figure whose days are open, or were the last ones to be, also while they go away.
 `Columns` moves the hairline between both and `Heights` the sizes.
 
 ```text
@@ -58,7 +58,7 @@ the grid of days
 | dates | gone, because the frame of the days on site takes their place. This is so for the week only; for month and year they stay | in 0…0.35 |
 | "On site" | 17 further left, and a chevron up behind it, 5 before `right`, its middle 5 above the foot. This is so for the week only; for month and year it stays in place | with the frame |
 | line of the week | 9 high, corners 2.5, outlines of `Design.Line.fine`, no letters, no mark of today, no reasons | letters in 0…0.3 |
-| target of the week | 5 behind the hours | |
+| target of the week | 5 behind the hours. It gets smaller to fit, but not below 11: then the hours get smaller | |
 | bar | from the new `share` to `right`, 7 high | |
 | split | `share`, foot 28 below the middle of the bar, 15 in `soft`: "3 on site, 2 home" | in 0.55…1 |
 
@@ -66,10 +66,10 @@ the grid of days
 
 | Element | Place and look | On the way |
 | --- | --- | --- |
-| hours and target | below the name: 20 further down, from `left`, made smaller to fit up to `Columns.hours`, between 0.59 and 0.74 of their size, so that two decimals fit too. This least size is divided by the factor of the text, because the column does not grow with it | down in 0…0.42, smaller in 0…0.62 |
+| hours and target | below the name: 20 further down, from `left`, made smaller to fit up to `Columns.hours`, between 0.57 and 0.74 of their size, so that two decimals fit too. This least size is divided by the factor of the text, because the column does not grow with it | down in 0…0.42, smaller in 0…0.62 |
 | bar of hours | gone, because its column has become too narrow | in 0…0.3 |
 | bar of days on site | from the new `share` to `right`, with the notches of the goal | |
-| split | `share`, on the foot of the name, 15 in `soft`: "12 on site, 9 home, 1 off". Where it would come closer than 10 to the figure, it gets smaller and never ends with "…": down to 13, and in a year beside its chevron on a narrow screen to 0.79 of its size, both divided by the factor of the text. There "site" stands for "on site" | in 0.6…1 |
+| split | `share`, on the foot of the name, 15 in `soft`: "12 on site, 9 home, 1 off". Where it would come closer than 10 to the figure, it gets smaller, as far as it must and at most to 0.67 of its size divided by the factor of the text, and never ends with "…". On a narrow screen "site" stands for "on site" | in 0.6…1 |
 | chevron up | 12 behind the split, its middle 5.5 above the foot, for the row that is open | in 0.6…1 |
 | remaining days | as at rest | |
 
