@@ -42,8 +42,7 @@ struct RootView: View {
     /// The box for the notices, or nil when a list has them.
     private var boxOfNotices: CGRect? {
         let screen = session.screen
-        guard screen.room.fits else { return nil }
-        return CGRect(screen.room.notices(screen.pose(at: session.restsFrom)))
+        return screen.room.fits ? CGRect(screen.room.noticesWithoutAccess) : nil
     }
 
     var body: some View {
