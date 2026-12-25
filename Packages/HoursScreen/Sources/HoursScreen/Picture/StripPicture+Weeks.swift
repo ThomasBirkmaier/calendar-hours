@@ -1,5 +1,3 @@
-import HoursCore
-
 extension StripPicture {
     /// Returns some weeks with everything that hangs below them, in the glass or beside it.
     func weeks(_ numbers: ClosedRange<Int>, on scale: StripScale, isOnGlass: Bool) -> [Mark] {
