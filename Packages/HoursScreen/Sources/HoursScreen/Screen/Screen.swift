@@ -49,9 +49,6 @@ public struct Screen: Hashable, Sendable {
         return parts.compactMap(\.self) + (pinchedWidth == nil ? [] : Pose.Part.pinched)
     }
 
-    /// Whether the strip goes to a month or can stay there, as two fingers can whatever is open.
-    var showsMonth: Bool { place.unit == .month || pinchedWidth != nil }
-
     /// The pose of the place alone.
     var rest: Pose { Pose(at: place, in: room.arrangement) }
 

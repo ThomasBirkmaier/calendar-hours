@@ -71,10 +71,11 @@ public struct StripScale: Hashable, Sendable {
         let weeks = pose.lastWeek - pose.firstWeek + 1
         let least = ((space.frame.width - sides.left - sides.right) / weeks)
             .clamped(to: space.weekInYear)
-        let (most, quarter) = (space.week, space.weekInQuarter)
-        reach = least...most * Design.Strip.widest
-        restWidths = Self.widths(from: most, to: least, over: quarter, evenly: 0)
-        widths = Self.widths(from: most, to: least, over: quarter, evenly: pose.evenness)
+        // In a wide window no way of the fingers leads to something wider than a week, so they pull
+        // at nothing.
+        reach = least...space.week * Design.Strip.widest.mixed(with: 1, space.wide)
+        restWidths = Self.widths(in: space, to: least, evenly: 0)
+        widths = Self.widths(in: space, to: least, evenly: pose.evenness)
         width = Foundation.exp(widths.value(at: pose.zoom))
         // In weeks and months the strip runs under a cursor at rest; in a year the cursor runs. On
         // the way it goes straight to its place there, and when the week lies in another year, to
@@ -139,33 +140,40 @@ public struct StripScale: Hashable, Sendable {
     func width(at zoom: Double) -> Double { Foundation.exp(restWidths.value(at: zoom)) }
 
     /// Returns the zoom at which a week has a width, or the nearest one that two fingers can reach.
+    ///
+    /// On a part of the way where all weeks are as wide as these, it is the one that is seen.
     func zoom(forWidth width: Double) -> Double {
-        widths.place(of: Foundation.log(width.clamped(to: reach)))
+        let power = Foundation.log(width.clamped(to: reach))
+        guard abs(power - widths.value(at: pose.zoom)) > Steps.noise else { return pose.zoom }
+        return widths.place(of: power)
     }
 }
 
 extension StripScale {
     /// Returns the width of a week for each zoom, as a power.
     ///
+    /// In a wide window a week has one width in a month and alone. Where the strip passes a month
+    /// there, no part of the way is level.
+    ///
     /// - Parameters:
-    ///   - week: The width with a few weeks on show.
-    ///   - year: The width in a year.
-    ///   - quarter: The width in a quarter, where a month is framed.
+    ///   - space: The widths at rest.
+    ///   - year: The width in this year.
     ///   - evenness: How far the way between a few weeks and a year goes evenly, whatever width a
     ///     week has in a quarter, from 0 to 1.
     /// - Returns: The line through the powers of these widths.
     private static func widths(
-        from week: Double,
+        in space: StripSpace,
         to year: Double,
-        over quarter: Double,
         evenly evenness: Double,
     ) -> Steps {
-        let (start, end) = (Foundation.log(week), Foundation.log(year))
-        let evenly = start.mixed(with: end, Pose.quarter.part(of: Pose.zooms))
-        let middle = Foundation.log(quarter).mixed(with: evenly, evenness)
+        let (start, end) = (Foundation.log(space.week), Foundation.log(year))
+        let turn = Pose.quarter * (1 - evenness * space.wide)
+        let evenly = start.mixed(with: end, turn.part(of: Pose.zooms))
+        let middle = Foundation.log(space.weekInQuarter)
+            .mixed(with: evenly, evenness * (1 - space.wide))
         return Steps([
             Steps.Point(place: Pose.zooms.lowerBound, value: start),
-            Steps.Point(place: Pose.quarter, value: middle),
+            Steps.Point(place: turn, value: middle),
             Steps.Point(place: Pose.zooms.upperBound, value: end),
         ])
     }

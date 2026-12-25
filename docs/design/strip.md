@@ -171,6 +171,8 @@ the present week comes under it.
 | two fingers | the zoom follows them; when they leave, the nearest of the three lengths of time is framed |
 
 - What is open stays open for the new length of time: hours, days on site, list or one calendar.
+- In a window with page or sheet a month has weeks as wide as a week alone. So two fingers lead from the one
+  that is framed to a year, or from a year to a week, and what is not framed never shows on the way.
 - Each week holds the cursor for a short moment, as a dial does. The strip is seen at
   `week − depth · sin(2π · week) / 2π`. The depth is 0.5 for a few weeks and 0 once a week is as narrow as
   0.8 of its width in a month. It is divided by 1 + speed / 14, in weeks per second, when the strip
