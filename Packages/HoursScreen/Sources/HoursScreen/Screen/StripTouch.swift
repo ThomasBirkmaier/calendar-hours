@@ -16,7 +16,14 @@ struct StripTouch: Hashable {
     var offset: Double
     /// Whether it has moved the strip, so that it cannot leave as a tap any more.
     var hasScrolled = false
+    /// Whether a second finger has come and zoomed with it.
+    var hasZoomed = false
     private(set) var hand: Hand
+
+    /// Whether the strip would only run on because two fingers have left it.
+    ///
+    /// They have aimed at a length of time, and not at another week.
+    var isMomentumOfPinch: Bool { hasZoomed && hand == .gone }
 
     /// Creates the touch of a finger at a spot of the screen, or of a hand that is not on it.
     init(at offset: Double, finger: Spot?, glass: Box) {

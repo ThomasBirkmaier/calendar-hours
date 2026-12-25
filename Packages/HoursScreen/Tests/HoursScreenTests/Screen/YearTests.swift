@@ -46,8 +46,8 @@ struct YearTests {
     func `two fingers that scroll into another year before they zoom see that one`() {
         var screen = Screen.on(Day(30, 12, 2_026))
         screen.scroll(.touched(0), at: start)
-        screen.pinch(.begins, at: start)
         screen.scroll(.moved(200), at: start)
+        screen.pinch(.begins, at: start)
         screen.pinch(.moves(0.1), at: start)
         let scale = screen.scale(at: start)
         let week = screen.pose(at: start).nearestWeek
@@ -56,20 +56,20 @@ struct YearTests {
     }
 
     @Test
-    func `two fingers lead the strip out of a year as soon as they no longer show it`() {
+    func `a finger leads the strip out of a year as soon as two have zoomed into it`() {
         var screen = Screen.on(Day(30, 12, 2_026))
         screen.take(.tap(.hours(.year)), at: start - 9)
         screen.scroll(.touched(0), at: start)
-        screen.pinch(.begins, at: start)
         screen.scroll(.moved(-500), at: start)
         #expect(screen.day(at: start) == Day(30, 12, 2_026))
+        screen.pinch(.begins, at: start)
         screen.pinch(.moves(7), at: start)
+        let way = leap(&screen, at: start) { $0.pinch(.ends, at: start) }
+        #expect(way < 0.01)
         screen.scroll(.moved(-380), at: start)
         #expect(screen.period(.year, at: start).days.contains(Day(1, 6, 2_027)))
-        let way = leap(&screen, at: start) { $0.pinch(.lost, at: start) }
-        #expect(way < 0.01)
         screen.scroll(.rested, at: start)
-        #expect(screen.place.open == .hours(.year) && screen.rests(soonAfter: start))
+        #expect(screen.place.unit == .week && screen.rests(soonAfter: start))
     }
 
     @Test(arguments: [0.02, 0.06, 0.1, 0.14, 0.2])

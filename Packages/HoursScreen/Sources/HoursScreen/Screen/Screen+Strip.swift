@@ -33,12 +33,7 @@ extension Screen {
             touch?.offset = next
             touch?.hasScrolled = true
             spoilTap()
-            let way = direction(at: moment) * (next - last.offset) / scale(at: moment).width
-            let week = motion.pose(at: moment).week
-            bring(to: withinYear(week + way, from: week, at: moment), at: moment)
-            readWeek(at: moment)
-            // The frame goes to another month as soon as the cursor stands in it.
-            settle(at: moment)
+            go(by: next - last.offset, at: moment)
         case .lifted:
             touch?.lift()
             settle(at: moment)
@@ -54,14 +49,30 @@ extension Screen {
         }
     }
 
+    /// Takes the strip along by a number of points, but not while two fingers zoom it.
+    ///
+    /// The weeks get narrower under them, so their middle would lead far away.
+    private mutating func go(by points: Double, at moment: Date) {
+        guard pinchedWidth == nil, touch?.isMomentumOfPinch != true else { return }
+        let way = direction(at: moment) * points / scale(at: moment).width
+        let week = motion.pose(at: moment).week
+        bring(to: withinYear(week + way, from: week, at: moment), at: moment)
+        readWeek(at: moment)
+        // The frame goes to another month as soon as the cursor stands in it.
+        settle(at: moment)
+    }
+
     /// Returns the offset at which the strip rests on a week, near the one that the momentum of the
     /// system leads to.
     public func landing(near proposed: Double, at moment: Date) -> Double {
-        guard let offset = touch?.offset else { return proposed }
+        guard let touch else { return proposed }
+        let offset = touch.offset
         let week = motion.pose(at: moment).week
         let width = scale(at: moment).width
-        // In a year nothing runs on, because the cursor follows the finger.
-        let goal = unit(at: moment) == .year ? week : week + (proposed - offset) / width
+        // In a year nothing runs on, because the cursor follows the finger, and neither does what
+        // two fingers have zoomed.
+        let isStill = unit(at: moment) == .year || touch.hasZoomed
+        let goal = isStill ? week : week + (proposed - offset) / width
         return offset + direction(at: moment) * (goal.rounded() - week) * width
     }
 
@@ -86,6 +97,7 @@ extension Screen {
         case .begins:
             // They take over what one finger holds above the strip.
             grip = nil
+            touch?.hasZoomed = true
             spoilTap()
             pinchedWidth = scale(at: moment).width
             let seen = pose(at: moment)

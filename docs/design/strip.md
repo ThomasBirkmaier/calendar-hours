@@ -167,7 +167,7 @@ the present week comes under it.
 | tap on a week | the strip goes to this week |
 | tap on a day of the grid | the hours of its week open; in a year the strip only goes to this week |
 | drag in a year | the strip stands still and the cursor follows the finger |
-| two fingers | the zoom follows them; when they leave, the nearest of the three lengths of time is framed |
+| two fingers | the zoom follows them and the week under the cursor stays, however unevenly they move; when they leave, the nearest of the three lengths of time is framed, nothing runs on, and no button is pressed on which one of them came down |
 
 - What is open stays open for the new length of time: hours, days on site, list or one calendar.
 - Each week holds the cursor for a short moment, as a dial does. The strip is seen at
