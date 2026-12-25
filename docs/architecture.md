@@ -57,9 +57,8 @@ flowchart LR
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
-4. `Screen` is a value with the whole state of the screen, but for the page of the list of all
-   calendars, which `Session` counts. Only steps and touches change it, and new facts, which close what
-   they do not know any more.
+4. `Screen` is a value with the whole state of the screen. Only steps, touches and the next page of the list
+   of calendars change it, and new facts, which close what they do not know any more.
 5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
    made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
    the marks from the reading, the screen and the moment. No text and no sum is kept. The texts of
@@ -97,7 +96,7 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
   them. So the goal opens as soon as its sentence is there.
 - The same memory brings back what has just been removed: a weekly target for five seconds, and the
   on-site goal until the app is quit. Nothing of it is stored.
-- The settings open on their own once after the start, when no calendar that is known has a role.
+- The settings open on their own once after the start, as long as no calendar has ever had a role.
 
 ## Rules that keep the figures true
 
@@ -231,8 +230,8 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
   names of the months and the cursor, which all go on beyond it. The weeks have a layer of their own,
   because open marks among them must not take away the sheet.
 - `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
-  finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
-  the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
+  finished outlines. A mark that touches no rim keeps its form, and so do the small lines below the
+  columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
 - Under a finger the glass of the system grows by itself. So the glass gets the box `rest`, and
   everything that the app draws around it and in it follows `box`. Near an edge of the screen `rest`
   gets narrower by as much as the glass grows, so `box` never leaves the screen.

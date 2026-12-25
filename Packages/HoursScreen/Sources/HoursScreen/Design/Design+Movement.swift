@@ -53,6 +53,8 @@ extension Design {
         static let share = 0.48
         static let shareBounce = 0.1
         static let onSite = 0.48
+        /// What goes with a missing calendar and is no figure.
+        static let known = 0.42
         static let settings = 0.51
         static let hours = 0.5
         /// One calendar that comes in place of the work, and one that gives way to another.
@@ -116,7 +118,7 @@ extension Spring {
             // The frame around a figure goes evenly from one to another one only with one spring.
             Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
-        case .onSite, .renewal, .lastRenewal, .filling: news(of: part)
+        case .onSite, .daysKnown, .renewal, .lastRenewal, .filling: news(of: part)
         case .hours, .passing, .evenness, .calendar, .calendarHours, .list, .lines, .events:
             hours(part)
         case .grasp, .pace: hand(part)
@@ -136,6 +138,7 @@ extension Spring {
         let duration =
             switch part {
             case .onSite: Design.Movement.onSite
+            case .daysKnown: Design.Movement.known
             case .filling: Design.Journey.filling
             default: Design.Journey.renewal
             }

@@ -15,7 +15,7 @@ struct HoursText: View {
     private var palette
 
     var body: some View {
-        let actual = hours.actual.text ?? ""
+        let actual = hours.text ?? ""
         let target = hours.behindActual.map { " " + $0 } ?? ""
         Text(run(actual, .semibold, tone) + run(target, .regular, .soft))
             .lineLimit(1)

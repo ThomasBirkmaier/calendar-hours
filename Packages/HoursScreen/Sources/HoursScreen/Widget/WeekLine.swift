@@ -10,9 +10,12 @@ public struct WeekLine: Hashable, Sendable {
     /// Where the target hours end, or nil when there are none to work or a cause withholds them.
     public let target: Double?
 
-    /// Creates the line of a week, or nil as long as nobody knows its days.
+    /// Creates the line of a week, or nil as long as nobody knows its days and when it is off as a
+    /// whole.
     init?(of week: Period, _ facts: Facts) {
-        guard let records = facts.records(of: week.days).content else { return nil }
+        guard !facts.isOff(week), let records = facts.records(of: week.days).content else {
+            return nil
+        }
         let actual = records.map(\.actual).reduce(.zero, +)
         let summary = facts.cause == nil ? facts.summary(of: week).content : nil
         let expected = summary?.target ?? .zero

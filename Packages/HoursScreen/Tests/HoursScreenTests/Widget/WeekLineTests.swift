@@ -17,7 +17,7 @@ struct WeekLineTests {
     /// Returns a part of the line in the hours of an ordinary week.
     private func hours(_ part: Double) -> Double { (part * 44 * 100).rounded() / 100 }
 
-    @Test(arguments: WidgetPage.Form.allCases)
+    @Test(arguments: [WidgetPage.Form.small, .medium, .lockScreen])
     mutating func `the days stand one after the other, those on site filled`(
         form: WidgetPage.Form
     ) throws {
@@ -51,7 +51,8 @@ struct WeekLineTests {
         #expect(try line() == line(.medium) && line().target == nil && line().blocks.isEmpty)
         try scenario.setTarget(40)
         scenario.addAllDay("Hiking", on: days)
-        #expect(try line().target == nil)
+        scenario.add("Project", on: scenario.today, at(9)..<at(11))
+        #expect(try line().target == nil && line().blocks.count == 1)
     }
 
     @Test

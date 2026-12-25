@@ -1,7 +1,7 @@
 extension SpokenHome {
     /// Returns why figures are absent and the way that leads to them.
     static func elements(of cause: CauseText) -> [Element] {
-        [cause.title, cause.detail].compactMap(\.self).map(Element.init) + [Element(cause.button)]
+        [cause.spoken, cause.detail].compactMap(\.self).map(Element.init) + [Element(cause.button)]
     }
 
     /// Returns what needs an answer or has gone wrong.
@@ -48,12 +48,16 @@ extension SpokenHome {
     }
 
     /// Returns all other calendars, also those for which a line has no room, each of them with its
-    /// events as long as they are open.
-    static func elements(of others: OtherCalendars, _ opened: OpenedPage?) -> [Element] {
+    /// events as long as they are open, and then what opens or closes their list.
+    static func elements(
+        of others: OtherCalendars,
+        showing line: OtherCalendars.Line?,
+        _ opened: OpenedPage?,
+    ) -> [Element] {
         let events: [Element] =
             if case .calendar(let page) = opened { elements(of: page) } else { [] }
         return others.all.flatMap { [Element($0)] + ($0.isOpen ? events : []) }
-            + [others.closing].compactMap(\.self).map(Element.init)
+            + [others.closing ?? line?.rest].compactMap(\.self).map(Element.init)
     }
 
     /// Returns the events of an other calendar.

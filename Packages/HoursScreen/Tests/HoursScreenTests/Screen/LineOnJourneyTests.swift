@@ -68,6 +68,29 @@ struct LineOnJourneyTests {
     }
 
     @Test
+    mutating func `the note is that of the line above it, also once a hand has the strip`() {
+        var scenario = Scenario()
+        let monday = Weeks.week(Weeks.number(of: Self.today)).days.lowerBound
+        scenario.addAllDay("Hiking", on: monday...monday.advanced(by: 4))
+        screen.fit(picture, at: start - 20)
+        screen.take(.visit(week: Weeks.number(of: Self.today) - 30), at: start - 15)
+        screen.take(.tap(.settings(nil)), at: start - 9)
+        screen.take(.back, at: start)
+        screen.scroll(.touched(0), at: start + 0.35)
+        let notes = stride(from: 0.35, to: 1.5, by: 3 * frame)
+            .map { time -> WeekPage.Note? in
+                let note = scenario.home(on: screen, at: start + time).figures?.week.note
+                let line = Int(screen.pose(at: start + time).toldWeek.rounded())
+                let state = OpenState(of: screen, at: start + time, scenario.facts)
+                let own = WeekPage.Note(Weeks.week(line), state, scenario.facts, .british)
+                #expect(note == own)
+                return note
+            }
+        // The line still tells of the present week then, and at last of the one under the cursor.
+        #expect(notes.last == .empty("Nothing recorded") && notes.first != notes.last)
+    }
+
+    @Test
     func `on a journey the line tells of the week of which the figures tell`() {
         var pose = Pose(at: screen.place)
         let whole = drawing(pose)

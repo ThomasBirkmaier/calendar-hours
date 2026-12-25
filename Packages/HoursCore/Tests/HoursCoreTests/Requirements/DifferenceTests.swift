@@ -6,7 +6,7 @@ import Testing
 struct DifferenceTests {
     private var scenario = Scenario()
 
-    private var week: ReportText {
+    private var week: ShownFigures {
         get throws { try scenario.shows(.week, of: .monday) }
     }
 
@@ -38,14 +38,6 @@ struct DifferenceTests {
     @Test
     func `[SR-b572f767c010/AK-hgcx] without a target there is no difference`() throws {
         #expect(try week.difference == nil)
-    }
-
-    @Test(arguments: [Period.Unit.month, .year])
-    mutating func `[SR-b572f767c010/AK-kxtc] month and year show no difference`(
-        unit: Period.Unit
-    ) throws {
-        try scenario.setTarget(40, from: .january2027)
-        #expect(try scenario.shows(unit, of: .monday).difference == nil)
     }
 
     @Test

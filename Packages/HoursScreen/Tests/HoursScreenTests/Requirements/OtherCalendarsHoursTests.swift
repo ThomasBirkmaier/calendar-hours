@@ -40,6 +40,7 @@ struct OtherCalendarsHoursTests {
         scenario.add("Run", on: tuesday, at(18)..<at(19), in: "Training")
         scenario.add("Laundry", on: tuesday, at(18)..<at(19), in: "Household")
         #expect(shown() == ["Household 1", "Training 1"])
+        #expect(scenario.others()?.all.map(\.hoursNumber) == [1, 1])
     }
 
     @Test
@@ -48,6 +49,7 @@ struct OtherCalendarsHoursTests {
         #expect(shown().isEmpty)
         scenario.add("Run", on: Day(2, 2, 2_027), at(18)..<at(19), in: "Training")
         #expect(shown() == ["Training –"])
+        #expect(scenario.others()?.all.map(\.hoursNumber) == [nil])
     }
 
     @Test

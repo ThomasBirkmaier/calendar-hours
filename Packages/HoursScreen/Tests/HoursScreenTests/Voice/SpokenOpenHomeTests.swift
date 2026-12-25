@@ -81,7 +81,22 @@ struct SpokenOpenHomeTests {
         )
         let empty = SpokenHome(scenario.home(after: [.tap(calendar), .move(-1)])).elements
         #expect(empty.contains { $0.spoken == "No events" })
-        #expect(scenario.elements(.others(.week)).contains { $0.spoken == "Close the list" })
+    }
+
+    @Test
+    mutating func `what a line of calendars leaves out opens their list, which can be closed`() {
+        for title in ["Training", "Choir", "Study"] {
+            scenario.addOther(title, 18..<20, on: scenario.today)
+        }
+        let list = Step.tap(.others(.week))
+        for (count, words) in [(1, "2 more calendars"), (2, "1 more calendar"), (3, nil)] {
+            let page = scenario.home(after: [])
+            let line = page.figures?.others?.lines.first { $0.figures.count == count }
+            let elements = SpokenHome(page, showing: line).elements.filter { $0.tap == .step(list) }
+            #expect(elements.map(\.spoken) == [words].compactMap(\.self))
+        }
+        let closing = scenario.elements(.others(.week)).filter { $0.tap == .step(list) }
+        #expect(closing.map(\.spoken) == ["Close the list"])
     }
 
     @Test
@@ -113,10 +128,11 @@ struct SpokenOpenHomeTests {
         var scenario = scenario
         scenario.addOther("Training", 18..<20, on: scenario.today)
         let rest = scenario.elements()
-        #expect(rest.count { $0.disclosure == .closed } == 8)
+        #expect(rest.count { $0.disclosure?.words == "Closed" } == 8)
         #expect(rest.filter { $0.disclosure == nil }.map(\.spoken).last == "Calendars and rules")
         let open = { [scenario] (steps: [Step]) in
-            SpokenHome(scenario.home(after: steps)).elements.filter { $0.disclosure == .open }
+            SpokenHome(scenario.home(after: steps)).elements
+                .filter { $0.disclosure?.words == "Open" }
                 .compactMap { $0.spoken.split(separator: ":").first }
         }
         let training = Place.Open.other(CalendarID("Training"), .week)

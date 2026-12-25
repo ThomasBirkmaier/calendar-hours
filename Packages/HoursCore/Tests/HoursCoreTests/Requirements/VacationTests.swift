@@ -46,6 +46,7 @@ struct VacationTests {
     @Test
     mutating func `[SR-7c0d5e8a6b35/AK-jh3b] five days off leave nothing`() throws {
         scenario.addAllDay("Away", on: .monday ... .friday)
+        scenario.addWork(on: [.saturday])
         #expect(try target == "0")
     }
 

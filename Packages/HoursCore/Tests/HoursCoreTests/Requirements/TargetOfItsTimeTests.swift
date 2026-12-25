@@ -28,23 +28,19 @@ struct TargetOfItsTimeTests {
     }
 
     @Test
-    func `[SR-d0bae7c1d078/AK-ts0m] days before the first target add nothing`() throws {
-        #expect(try scenario.shows(.week, of: .newYearsEve).target == "8")
-    }
-
-    @Test
-    func `[SR-1f5b1473ecb8/AK-wkrh] a week before the first target has no target`() throws {
-        #expect(try scenario.shows(.week, of: .init(21, in: .december2026)).target == nil)
-    }
-
-    @Test
-    mutating func `[SR-1f5b1473ecb8/AK-mcbm] a target from a Saturday on gives the week none`()
+    mutating func `[SR-b330488915bd/AK-g9v6] the earliest target also applies before its month`()
         throws
     {
-        scenario = Scenario()
-        try scenario.setTarget(40, from: Month(1, of: 2_028))
-        let monday = Day(27, in: Month(12, of: 2_027))
-        #expect(try scenario.shows(.week, of: monday).target == nil)
-        #expect(try scenario.shows(.week, of: monday).difference == nil)
+        try scenario.setTarget(32, from: .march2027)
+        #expect(try scenario.shows(.week, of: .newYearsEve).target == "40")
+        #expect(try scenario.shows(.month, of: .newYearsEve).target == "184")
+    }
+
+    @Test
+    func `[SR-1f5b1473ecb8/AK-wkrh] without a target a week has neither target nor difference`()
+        throws
+    {
+        let week = try Scenario().shows(.week, of: .init(21, in: .december2026))
+        #expect(week.target == nil && week.difference == nil)
     }
 }

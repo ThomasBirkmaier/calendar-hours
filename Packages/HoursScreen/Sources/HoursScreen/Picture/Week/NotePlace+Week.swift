@@ -1,5 +1,6 @@
 extension NotePlace {
-    /// Creates the place of the note of the week under the cursor, or nil when it is not seen.
+    /// Creates the place of the note of the week whose line is seen, or nil when nothing is seen
+    /// of the note.
     ///
     /// At rest there is no next week.
     init?(
@@ -57,19 +58,16 @@ extension NotePlace {
     /// Creates the places of a cause and of the word beside it, or nil when they are not seen.
     ///
     /// It counts for all weeks, and nobody knows any days on site beside it, so it has the whole
-    /// width. In the opened week the scale of the hours comes to its place.
+    /// width and stays while they are open. In the opened week the scale of the hours comes to its
+    /// place.
     private init?(_ cause: CauseText, _ space: WeekSpace, _ ruler: Ruler) {
-        guard space.rest > 0 else { return nil }
+        guard space.beside > 0 else { return nil }
         let (start, end) = (space.columns.left, space.columns.right)
         let foot = space.heights.line + Design.DayLine.noteFoot * space.text
         let word = Word(cause.button.text, endingAt: Spot(left: end, top: foot), space, ruler)
-        let width = word.frame.left - Design.Note.gap - start
-        // In the last form only names of calendars are cut.
-        let last = cause.titles.count - 1
-        line =
-            cause.titles.firstIndex { ruler.measured($0, Design.Text.note).width <= width } ?? last
-        let place = Self.anchor(at: Spot(left: start, top: foot), space.rest, space)
-        texts = [Text(place: place, width: width)]
+        line = 0
+        let place = Self.anchor(at: Spot(left: start, top: foot), space.beside, space)
+        texts = [Text(place: place, width: word.frame.left - Design.Note.gap - start)]
         self.word = word
     }
 

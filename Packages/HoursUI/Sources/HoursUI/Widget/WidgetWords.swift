@@ -1,4 +1,5 @@
-/// The words of the widgets that the pages of the package do not have yet.
+/// The words of the widget of the month as long as it does not show `WidgetPage.glance`, which has
+/// all of them.
 enum WidgetWords {
     /// Behind the name of a month, and below its attendance rate in a round widget.
     static let onSite = "on site"

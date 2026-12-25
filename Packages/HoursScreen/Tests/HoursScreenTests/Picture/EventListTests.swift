@@ -35,6 +35,27 @@ struct EventListTests {
         #expect(list.top == rows.space.top + 53 && list.height == 3 * 34 + 22)
     }
 
+    @Test(arguments: [0.9, 1, 1.45])
+    func `a row is as high as its lines and stands on the foot of the first one`(text: Double) {
+        let grid = Room(size: Size(width: 440, height: 860), text: text)
+            .eventGrid(Pose(events: 1), in: .week)
+        #expect(abs(grid.height(ofRow: 1) - 34 * text) < 1e-6)
+        #expect(abs(grid.height(ofRow: 3) - (34 + 2 * 19) * text) < 1e-6)
+        #expect(abs(grid.height(of: [1, 3, 2]) - (3 * 34 + 3 * 19) * text) < 1e-6)
+        #expect(grid.height(of: []) == 0)
+        #expect(abs(grid.foot - 22 * text) < 1e-6)
+    }
+
+    @Test
+    func `on the way it is known how high the space becomes`() {
+        let rest = rows.space.height
+        #expect(rows.whole == rest)
+        for way in [0.0, 0.3, 0.8] {
+            let grid = room.eventGrid(Pose(events: way), in: .week)
+            #expect(grid.whole == rest && grid.space.height < rest)
+        }
+    }
+
     @Test
     func `on the way the list is no higher than its space`() {
         let ways = stride(from: 0.0, through: 1, by: 0.01)

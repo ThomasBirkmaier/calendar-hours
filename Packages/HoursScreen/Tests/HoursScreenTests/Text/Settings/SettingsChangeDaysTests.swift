@@ -41,9 +41,31 @@ struct SettingsChangeDaysTests {
 
     @Test
     func `a target that moves by a month changes the earlier one of both`() throws {
-        let row = try #require(scenario.targets.rows.last)
-        #expect(firstDay(try #require(row.earlier.change)) == Day(1, 6, 2_026))
-        #expect(firstDay(try #require(row.later.change)) == Day(1, 7, 2_026))
+        let move = try #require(scenario.targets.rows.last?.move)
+        #expect(firstDay(try #require(move.earlier.change)) == Day(1, 6, 2_026))
+        #expect(firstDay(try #require(move.later.change)) == Day(1, 7, 2_026))
+    }
+
+    @Test
+    mutating func `the only target counts on all days, so this year has it from its start on`()
+        throws
+    {
+        scenario = Scenario()
+        let august = Month(8, of: 2_026)
+        #expect(firstDay(Journeys.target(38, from: august)) == Day(1, 1, 2_026))
+        try scenario.setTarget(38, from: august)
+        #expect(firstDay(Journeys.target(30, from: august)) == Day(1, 1, 2_026))
+        #expect(firstDay(Journeys.target(nil, from: august)) == Day(1, 1, 2_026))
+    }
+
+    @Test
+    mutating func `a change that takes the month of the earliest target begins there`() throws {
+        scenario = Scenario()
+        try scenario.setTarget(36, from: Month(3, of: 2_026))
+        try scenario.setTarget(30, from: Month(4, of: 2_026))
+        let change = try #require(scenario.targets.rows.last?.move?.earlier.change)
+        // The first of March is a Sunday, and before it the earliest target goes on.
+        #expect(firstDay(change) == Day(2, 3, 2_026))
     }
 
     @Test

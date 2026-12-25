@@ -4,16 +4,38 @@ import HoursCore
 ///
 /// They are tapped and spoken as one, because both open the same.
 public struct HoursFigure: Hashable, Sendable {
-    /// The actual hours, such as “37.5”.
+    /// The actual hours, such as “37.5”, or nothing for a period that is off as a whole.
     public let actual: Slot<String>
-    /// The target hours, such as “36”.
+    /// The target hours, such as “36”, or nothing as well.
     public let target: Slot<String>
+    /// The actual hours as a number, by whose value the digits roll, or nil while they are absent.
+    ///
+    /// It is zero for a period that is off as a whole.
+    public let actualNumber: Double?
+    /// The target hours as a number, or nil while they are absent.
+    public let targetNumber: Double?
     /// The sentence that VoiceOver speaks.
     public let spoken: String
     /// What a tap does.
     public let step: Step
     /// Whether what the hours are made of is open.
     public let isOpen: Bool
+
+    /// What stands in the place of the actual hours: the hours, “Off”, a dash while a cause
+    /// withholds them, or nil as long as they are on their way.
+    ///
+    /// Only hours keep their place like this. A withheld attendance rate goes with its title.
+    public var text: String? {
+        switch actual {
+        case .known(let hours): hours
+        case .nothing: Wording.Hours.off
+        case .waiting: nil
+        case .withheld: Wording.noFigure
+        }
+    }
+
+    /// Whether it is certain that nobody worked, so that the figure steps back.
+    public var isZero: Bool { actualNumber == 0 }
 
     /// What stands behind the actual hours, or nil when they are absent: the target hours, such as
     /// “/ 36”, or where there are none the unit.
@@ -37,11 +59,18 @@ public struct HoursFigure: Hashable, Sendable {
         _ formats: Formats,
         saying statement: String?,
     ) {
-        let report = facts.summary(of: name.period).map(formats.report)
-        actual = report.flatMap { Slot($0.actual, withheldBy: facts.cause?.ofActualHours) }
-        target = report.flatMap { Slot($0.target, withheldBy: facts.cause) }
+        let summary = facts.summary(of: name.period)
+        let shown = facts.isOff(name.period) ? .nothing : summary
+        let (cause, hours) = (facts.cause, formats.hours.hours)
+        actual = shown.flatMap { Slot($0.actual.map(hours), withheldBy: cause?.ofActualHours) }
+        target = shown.flatMap { Slot($0.target.map(hours), withheldBy: cause) }
+        actualNumber = summary.content?.actual.map { $0 / .hours(1) }
+        targetNumber = shown.content?.target.map { $0 / .hours(1) }
         let statements = [
-            actual.spoken({ Wording.Hours.spokenActual(formats.spoken(hours: $0)) }, nothing: nil),
+            actual.spoken(
+                { Wording.Hours.spokenActual(formats.spoken(hours: $0)) },
+                nothing: Wording.Hours.spokenOff,
+            ),
             target.content.map { Wording.Hours.spokenTarget(formats.spoken(hours: $0)) },
             statement,
         ]

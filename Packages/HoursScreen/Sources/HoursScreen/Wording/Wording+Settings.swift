@@ -18,19 +18,17 @@ extension Wording {
         /// Marks what the app has found and nobody has confirmed.
         static let suggested = "suggested"
         static let noCalendar = "no calendar"
-        static let noTitle = "choose a title"
+        static let noTitle = "nothing"
         static let notCounted = "not counted"
-        static let noDays = "no days"
         static let days = Counted(one: "day", many: "days")
         /// Stands as long as nobody knows how many days they are.
         static let someDays = "days"
         static let noTarget = "No weekly target"
         static let noGoal = "off"
 
-        static let spokenNoDays = "No days"
         static let spokenSomeDays = "Days"
         static let spokenSickness = "Days off are days called"
-        static let spokenNoSickness = "Choose a title for sick days"
+        static let spokenNoSickness = "No title for sick days"
 
         static let found = "Found in your calendars. Please check."
         static let nothingFound = "Choose your calendars."
@@ -39,7 +37,6 @@ extension Wording {
         static func either(_ one: String, _ other: String) -> String { "\(one) or \(other)" }
         static func more(_ number: String) -> String { "\(number) more" }
         static func since(_ month: String) -> String { "\(aWeek) since \(month)" }
-        static func from(_ month: String) -> String { "\(aWeek) from \(month)" }
 
         static func spoken(_ words: String, _ word: String) -> String { "\(words) \(word)" }
         static func spokenHolidays(_ calendars: String) -> String {

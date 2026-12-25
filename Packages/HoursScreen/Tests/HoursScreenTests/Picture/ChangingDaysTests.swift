@@ -34,17 +34,19 @@ struct ChangingDaysTests {
     private static let way = stride(from: 0.0, through: 1, by: 0.01)
     private static let week = 26
 
+    private func marks(_ column: WeekColumn, _ pose: Pose) -> [Mark] {
+        ColumnPicture(
+            column: column,
+            number: Self.week,
+            scale: StripScale(pose),
+            nearness: Nearness(pose, isOnGlass: true),
+        )
+        .marks()
+    }
+
     /// Returns the days of a week that changes, at each step of its way.
     private func steps(from last: WeekColumn, to now: WeekColumn, _ pose: Pose) -> [[Mark]] {
-        Self.way.map { part in
-            ColumnPicture(
-                column: part < 1 ? last.mixed(with: now, part) : now,
-                number: Self.week,
-                scale: StripScale(pose),
-                nearness: Nearness(pose, isOnGlass: true),
-            )
-            .marks()
-        }
+        Self.way.map { marks($0 < 1 ? last.mixed(with: now, $0) : now, pose) }
     }
 
     @Test(arguments: 0..<12, [0.0, 0.3, 1])
@@ -60,6 +62,16 @@ struct ChangingDaysTests {
                 #expect(next.allSatisfy { $0.isAmong(one) })
             }
         }
+    }
+
+    @Test(arguments: 0..<12, [0.1, 0.5, 0.9])
+    func `nothing in it jumps when the days on site open meanwhile`(seed: Int, part: Double) {
+        let column = WeekColumn.invented(seed).mixed(with: .invented(seed + 40), part)
+        let pose = Pose(week: Double(Self.week), hours: 45)
+        let jump = Seen.jump(from: 0, to: 1) { share in
+            WeekDrawing(marks: marks(column, pose.with(.share, share)), rows: [], note: nil)
+        }
+        #expect(jump == nil)
     }
 
     @Test

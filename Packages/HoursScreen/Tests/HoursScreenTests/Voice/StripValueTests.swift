@@ -16,6 +16,18 @@ struct StripValueTests {
     }
 
     @Test
+    func `the steps are named after what the strip frames`() {
+        var screen = Screen.on()
+        #expect(
+            [screen.strip.previousName, screen.strip.nextName] == ["Previous Week", "Next Week"]
+        )
+        screen.take(.tap(.hours(.month)), at: start)
+        #expect(screen.strip.previousName == "Previous Month")
+        screen.take(.tap(.hours(.year)), at: start)
+        #expect(screen.strip.nextName == "Next Year")
+    }
+
+    @Test
     func `the value is where the strip goes, not where it is on its way`() {
         var screen = Screen.on()
         screen.take(.move(1), at: start)

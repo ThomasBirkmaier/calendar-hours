@@ -75,4 +75,15 @@ struct EventTextTests {
         #expect(events(on: monday).map(\.title) == ["No title"])
         #expect(events(on: monday).map(\.spoken) == ["No title from 08:00 to 12:00"])
     }
+
+    @Test(arguments: ["Review\nTeam", "Review\r\n\r\nTeam", "\nReview \n Team\n"])
+    mutating func `a title in several lines stands in one, wherever it is shown`(title: String) {
+        scenario.add(title, on: monday, at(8)..<at(12))
+        scenario.addAllDay(title, on: monday...monday)
+        #expect(events(on: monday).map(\.title).allSatisfy { $0 == "Review Team" })
+        #expect(events(on: monday).last?.spoken == "Review Team from 08:00 to 12:00")
+        #expect(scenario.page(of: monday).dayOff?.title == "Review Team")
+        let choices = scenario.titles(for: .commute).choices.content
+        #expect(choices?.contains { $0.title == "Review Team" } == true)
+    }
 }

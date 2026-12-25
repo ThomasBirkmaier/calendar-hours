@@ -47,8 +47,8 @@ struct HomeView: View {
 
     /// The name of the period whose hours the other calendars show, or nil when there are none.
     ///
-    /// An open list keeps its name in a year without any, because the name closes it. The name then
-    /// goes after the list has closed.
+    /// An open list has a name in a year without any as well, because the name closes it. The name
+    /// then goes after the list has closed.
     private var nameOfOthers: String? {
         others?.name.title ?? memory.list(at: place).map { figures.name(of: $0).title }
     }

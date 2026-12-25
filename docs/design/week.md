@@ -5,15 +5,15 @@ Month and year stay in sight as two narrower rows, and the strip gets lower.
 
 ```text
 This week  12 – 18 Oct ⌃                  On site
-37.5 / 36                  +1.5   │          60 %
+37.5 / 36                  +1.5   │           60%
           8:00    12:00    16:00    20:00
 Mon 12     [ Focus   ] [ Project ]             8.5
 Tue 13   ──[Workshop ] [Project]──             7.5
 Wed 14   ──[ Focus  ] [ Project ]──     [ ]    8.5
 Thu 15   ──[ Focus ] [Project]──               6.8
 Fri 16     [ Focus ] [    ]                    6.3
-October          152.8 / 151.2    │          59 %
-2026           1,427.3 / 1,672    │          63 %
+October          152.8 / 151.2    │           59%
+2026           1,427.3 / 1,672    │           63%
 the strip
 ```
 
@@ -22,7 +22,8 @@ the strip
 - Hours, target and days on site are smaller now: `Heights` has the sizes. The target stands 8 behind the
   hours. The line of the week and the bar of the days on site have gone, the bars of month and year stay.
 - The difference to the target ends 20 before `Columns.line`, on the foot of the hours: 17 in `soft`,
-  "+1.5" or "−0.8". It comes in 0.6…1 of `opening`. Without a target there is none.
+  "+1.5" or "−0.8". It comes in 0.6…1 of `opening`. Without a target or
+  without hours there is none.
 - A chevron up stands 15 behind the dates, with its middle 6 above their foot. It comes in 0.6…1.
 - The upright hairline ends at the foot of the figure.
 - The frame of the open figure lies around name, dates, hours and difference. `Room.frames` draws it.
@@ -67,7 +68,8 @@ hairlines of the scale with `ground`.
 - Events that overlap or touch are one block. It has the title of the first one and the number of the
   others: "Focus +1". Where the number has no room, the title stands alone.
 - Two blocks that touch have no wall and no corners between them. The wall is whole from 2 apart and the
-  corners from 5. So a day comes apart only where there is a break, on its way and at rest.
+  corners from 5. So a day comes apart only where there is a break, on its way and at rest. In the line of
+  the week, where the last events are narrower than a corner, the one before them has the rest of it.
 - The way to work and back is a line at the middle of the row, `Design.Line.now` thick, in `site`.
 
 **A day off** has its dot with a radius of 3.5 in `soft`, 5 behind the beginning of the scale, and the
@@ -102,9 +104,8 @@ Fri 16     [ Focus ] [    ]                    6.3
   it is, whole and on the sheet, so its weekday and date name the day.
 - The sheet lies above all other days. A day that it covers in part goes as a whole, and so do the times of
   the scale. It never covers the figures of the week or the row of the month.
-- `WeekDrawing` does not know the sheet. The view lays boxes in `ground` over the days and the times that go,
-  with the lines at both ends of them. The blocks of the day itself are drawn once more on the sheet, cut to
-  its box and without the hairlines of the hours. The hairline of the sheet lies on that between two days.
+- With a day go the lines at both of its ends. The blocks of the day itself stay as they are on the sheet,
+  without the hairlines of the hours. The hairline of the sheet lies on that between two days.
 - An event is a line `DaySheet.event` high. The title stands at the left of the box, below the beginning of
   the times of day, 13 medium in `ink`, with its foot 4.6 below the middle, and "Commute" 6 behind it, 13 in `soft`, unless the title says so itself.
   The times end at the right of the box, 13 in `soft`.
@@ -194,7 +195,7 @@ rows and that of the note. It is made from the strip, so both show the same week
   `TextStyle`, and keeps the widths, because each frame asks for the same few texts.
 - The weekday, the date, the hours and the note are views, so that a finger and VoiceOver find them.
   `DayPlace` and `NotePlace` say where their texts stand and how much of them is seen. The whole row
-  of a day is one place to tap: it leads to the page with all of its events.
+  of a day is one place to tap: it opens the sheet with all of its events.
 - With larger text, first the titles in the blocks get short and go, then the names of days off beside
   work, and the sentence of a day without events gets short. The scale has fewer hours, and in the line
   short days lose their letter. The days, their dates, hours and blocks stay as long as the picture

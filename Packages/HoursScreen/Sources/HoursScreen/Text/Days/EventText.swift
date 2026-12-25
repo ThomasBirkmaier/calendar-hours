@@ -7,7 +7,7 @@ public struct EventText: Hashable, Sendable, Identifiable {
 
     /// The place among the events of the day, because two calendars can hold the same event.
     public let id: Int
-    /// The title as the calendar holds it, or what stands for an event without one.
+    /// The title in one line, or what stands for an event without one.
     public let title: String
     /// The start and the end, such as “08:00 – 12:00”, “6:00 – 8:15 PM” or “Mon 22:00 – 02:00”.
     public let times: String

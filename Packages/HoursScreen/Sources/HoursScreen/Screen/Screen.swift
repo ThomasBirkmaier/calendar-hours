@@ -17,11 +17,16 @@ public struct Screen: Hashable, Sendable {
     /// Whether the person wants less motion, so that everything is where it belongs at once.
     public var reducesMotion = false
 
+    /// How many pages of the list of all other calendars have been turned since it was opened.
+    public private(set) var listPage = 0
+
     /// Whether the calendars have been known since the start, so that it is decided whether the
     /// settings open on their own.
     var knowsWhetherFirstStart = false
     /// The hours that fill the height of the strip, or nil before the first picture.
     var hours: Double?
+    /// Whether a cause withholds the days on site.
+    var withholdsDays = false
     var motion: Motion
     /// The way of the strip on which the figures do not follow the cursor, or nil.
     ///
@@ -51,6 +56,7 @@ public struct Screen: Hashable, Sendable {
     var goal: Pose {
         var pose = Pose(at: place)
         pose.hours = hours ?? pose.hours
+        pose.daysKnown = withholdsDays ? 0 : 1
         // A calendar that leaves the strip keeps its heights, and a list that closes its lines.
         pose.calendarHours =
             place.open?.calendar.map(calendars.hours) ?? motion.goal(of: .calendarHours)
@@ -118,13 +124,15 @@ public struct Screen: Hashable, Sendable {
     public mutating func take(_ step: Step, at moment: Date) {
         letGoOfAll()
         if step.goesThroughTime { endJourney(at: moment) }
-        let wasInSettings = place.isInSettings
+        let (wasInSettings, hadList) = (place.isInSettings, place.hasList)
         if step == .rules, !place.showsRules {
             place.showsRules = true
         } else {
             go(step, at: moment)
             place.showsRules = false
         }
+        // A list that closes keeps its page as long as something is seen of it.
+        if place.hasList, !hadList { listPage = 0 }
         if wasInSettings, !place.isInSettings, !step.goesThroughTime {
             // The present week is where every change can be read, so nobody has to wait for it.
             endJourney(at: moment)
@@ -132,6 +140,11 @@ public struct Screen: Hashable, Sendable {
         }
         settle(at: moment)
     }
+
+    /// Shows the next page of the list of all other calendars.
+    ///
+    /// The list keeps its page while the events of one of them or the settings take its place.
+    public mutating func turnList() { listPage += 1 }
 
     /// Goes where a step leads from what lies below the rules, or from the rules back to it.
     private mutating func go(_ step: Step, at moment: Date) {
@@ -159,9 +172,10 @@ public struct Screen: Hashable, Sendable {
     /// below the settings, and those of a day without a row. The strip keeps framing the same week,
     /// month or year, and a finger keeps what it holds.
     public mutating func follow(_ facts: Facts, at moment: Date) {
-        let last = place
+        let last = (place, withholdsDays)
         place.follow(facts)
-        if place != last { settle(at: moment) }
+        withholdsDays = facts.cause != nil
+        if (place, withholdsDays) != last { settle(at: moment) }
     }
 
     /// Comes back to the front on a day.

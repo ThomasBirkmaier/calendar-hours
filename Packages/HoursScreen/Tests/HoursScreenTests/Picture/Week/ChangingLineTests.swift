@@ -45,6 +45,28 @@ struct ChangingLineTests {
     }
 
     @Test
+    func `a day that loses its work shrinks to nothing, also while the week opens`() {
+        var last = scenario
+        last.add("Focus", on: Self.monday.advanced(by: 3), at(8)..<at(16))
+        let scale = StripScale(.resting(on: Self.monday))
+        let picture = scenario.picture.replacing(last.picture, on: scale)
+        let pose = Pose.resting(on: Self.monday)
+        let counts = [0, 0.5, 0.95, 1]
+            .map { drawing(picture, pose.with(.renewal, $0)).blocks.count }
+        #expect(counts == [4, 4, 4, 3])
+        #expect(
+            drawing(picture, pose.with(.renewal, 0)).blocks == drawing(last.picture, pose).blocks
+        )
+        for start in [pose, pose.with(.week, pose.week + 0.02)] {
+            let jump = Seen.jump(from: 0, to: 1) { drawing(picture, start.with(.renewal, $0)) }
+            #expect(jump == nil)
+        }
+        let half = pose.with(.renewal, 0.5)
+        let opening = Seen.jump(from: 0, to: 1) { drawing(picture, half.with(.opening, $0)) }
+        #expect(opening == nil)
+    }
+
+    @Test
     func `on the way to a changed week the line keeps what was known, with the figures`() throws {
         let picture = try change()
         var pose = Pose.resting(on: Self.monday).with(.renewal, 0)

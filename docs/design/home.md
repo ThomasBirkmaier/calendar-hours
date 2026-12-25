@@ -4,13 +4,13 @@ What stands on the screen when nothing is open. From top to bottom:
 
 ```text
 This week  12 – 18 Oct                    On site
-37.5 / 36 ⌄                       │          60 %
+37.5 / 36 ⌄                       │           60%
 [ M ][ T ][ W ][ T ][ F ]         │      ━━━━━────
 ──────────────────────────────────────────────────
-October          152.8 / 151.2    │          59 %
+October          152.8 / 151.2    │           59%
 ━━━━━━━━━|━━━━━━━━━━━━━━━         │      ━━━━╎────
 ──────────────────────────────────       1 more day
-2026           1,427.3 / 1,672    │          63 %
+2026           1,427.3 / 1,672    │           63%
 ━━━━━━━━━━━━━━━|━──────           │      ━━━━━────
 ──────────────────────────────────────────────────
 This week  Training 6.3  Study 3               +2
@@ -147,7 +147,8 @@ under a finger.
 | all days off, with hours | the hours and "/ 0" | the days, then the dots; no rail, no notches | as recorded |
 | no weekly target applies | the hours and "h" | the days, no rail, no notches | as recorded |
 
-A figure for which there is nothing to say is "–", always in `soft` and never in `ink`. The rows and heights never change for this,
+A month or a year that is off as a whole says "Off" as well, above an empty rail. A figure for which there
+is nothing to say is "–", always in `soft` and never in `ink`. The rows and heights never change for this,
 so the strip stays where it is.
 
 ## Start

@@ -21,7 +21,8 @@ Above that the screen is a list that scrolls. It says the same, in the order in 
 - Each figure has a line of its own, below it what belongs to it: target, difference, remaining days. No
   text is shortened, it wraps.
 - The line of the week and the bars stand there as in the picture, over the whole width. The strip does
-  not: two buttons lead back and on, as `Step.move` does, with the name of the period between them.
+  not: two buttons lead back and on, as `Step.move` does, with the name of the period between them. They say
+  "Previous Week" and "Next Week", or what else the strip would frame.
 - What opens comes out below its figure: days with their events, weeks, months, days on site, calendars
   with their events.
   Each is a row with its name on the left and its figure on the right, or below it when both do not fit.
@@ -42,13 +43,17 @@ The order is that of the meaning, not of the place:
 6. what is open on the strip: the days behind an attendance rate, the weeks of a month, the months of a
    year;
 7. the strip;
-8. "Go to today" or the notices, "How it counts", "Calendars and rules".
+8. "Go to Today" or the notices, "How it counts", "Calendars and rules".
 
 - A figure and its target are one button with a full sentence, and it says whether it is open: "This week,
-  37.5 hours of 36 hours". The hairlines, bars and marks are silent, because the sentences say all of it.
-- The strip is one adjustable element. Its value is the week with its dates and figures. Up and down go a
-  week, a month or a year on, whichever is framed. The action to escape is `Step.back`.
-- An attendance rate speaks its split too: "This week on site: 60 percent, 3 on site, 2 home".
+  12 to 18 October: actual 37.5 hours, target 36 hours". The hairlines, bars and marks are silent, because the
+  sentences say all of it.
+- The strip is one adjustable element. Its value is the week with its dates, "This week, 12 to 18 October".
+  Up and down go a week, a month or a year on, whichever is framed. The action to escape is `Step.back`.
+- An attendance rate says "This week, 12 to 18 October: 60 percent on site", and once a rate is open, its
+  split follows: "This week, 12 to 18 October: 3 on site, 2 home".
+- A week or a month that is off as a whole has "–" on the strip, like every one without hours. VoiceOver says
+  "off" for it, as beside its own figure.
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says
   what speaks for it and whether it is selected. A "−" or "+" speaks the new value.
 - The panel "How it counts" takes the focus when it opens and gives it back to its button.

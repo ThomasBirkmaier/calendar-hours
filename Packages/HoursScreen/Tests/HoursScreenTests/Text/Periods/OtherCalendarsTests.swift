@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -35,6 +36,19 @@ struct OtherCalendarsTests {
         #expect(widest == ["8.8", "88.8", "888.8"])
     }
 
+    @Test(arguments: [(Period.Unit.week, "88.8"), (.month, "888.8"), (.year, "8,888.8")])
+    mutating func `the open calendar is measured with one digit more`(
+        unit: Period.Unit,
+        widest: String,
+    ) throws {
+        scenario.addOther("Choir", 18..<21, on: scenario.today)
+        let others = try #require(scenario.others(after: .tap(.other(training, unit))))
+        let room = Dictionary(
+            uniqueKeysWithValues: others.all.map { ($0.name, others.widestHours(of: $0)) }
+        )
+        #expect(room == ["Training": widest, "Choir": others.widestHours])
+    }
+
     @Test
     func `an open calendar stays on show in a year without its events`() throws {
         let open = Step.tap(.other(training, .week))
@@ -42,6 +56,27 @@ struct OtherCalendarsTests {
         #expect(scenario.others(after: next) == nil)
         let others = try #require(scenario.others(after: open, next))
         #expect(others.all.map(\.name) == ["Training"] && others.all.map(\.hours) == [.nothing])
+    }
+
+    @Test(
+        arguments: [
+            ([.hours(.week)], .week), ([.hours(.month), .attendance(.month)], .week),
+            ([.hours(.month), .settings(nil)], .month), ([.others(.year), .settings(nil)], .year),
+            ([.hours(.week), .settings(nil)], nil),
+        ] as [([Place.Open], Period.Unit?)]
+    )
+    func `what is covered is known as long as something comes or goes`(
+        taps: [Place.Open],
+        unit: Period.Unit?,
+    ) throws {
+        var screen = Screen.on(scenario.today)
+        for tap in taps.dropLast() { screen.take(.tap(tap), at: start - 9) }
+        try screen.take(.tap(#require(taps.last)), at: start)
+        let onWay = scenario.home(on: screen, at: start + 0.1).figures
+        #expect(onWay?.others == nil && onWay?.coveredOthers?.name.period.unit == unit)
+        #expect(onWay?.coveredOthers?.all.map(\.id) == unit.map { _ in [training] })
+        let rest = scenario.home(on: screen, at: start + 9).figures
+        #expect(rest?.others == nil && rest?.coveredOthers == nil)
     }
 
     @Test
@@ -56,6 +91,6 @@ struct OtherCalendarsTests {
     @Test
     func `before the first reading no calendar is named`() {
         let unread = scenario.unread
-        #expect(OtherCalendars(beside: .nothing, at: scenario.today, unread, .british) == nil)
+        #expect(OtherCalendars(beside: nil, at: scenario.today, unread, .british) == nil)
     }
 }

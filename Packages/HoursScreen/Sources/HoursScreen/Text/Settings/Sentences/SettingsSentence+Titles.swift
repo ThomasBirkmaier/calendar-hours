@@ -30,7 +30,7 @@ extension SettingsSentence {
 
     /// Returns the titles of a list as they stand in a sentence, or nil when there are none.
     private static func names(_ list: TitleList, _ context: SettingsContext) -> String? {
-        let titles = context.settings.titles(in: list).map(\.name).sorted()
+        let titles = context.facts.titleNames(in: list, by: context.settings)
         return Word.short(titles, Wording.Settings.either, context.formats)
     }
 }

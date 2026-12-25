@@ -4,7 +4,7 @@ public import HoursCore
 public struct TitleChoice: Hashable, Sendable, Identifiable {
     /// The title by which the settings know it.
     public let id: EventTitle
-    /// The title as the calendar holds it.
+    /// The title in one line, or what stands for events without one.
     public let title: String
     /// What the events say about it, such as “12 times, from 07:15”, or nil when a missing calendar
     /// could say more.

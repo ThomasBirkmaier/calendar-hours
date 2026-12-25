@@ -3,8 +3,8 @@ public import HoursCore
 
 /// The settings that the screen shows.
 ///
-/// They are what is set. Only at the first start, when no calendar has a role and the settings are
-/// open, they are what the app proposes.
+/// They are what is set. Only at the first start, when no calendar has ever got a role and the
+/// settings are open, they are what the app proposes.
 public struct ShownSettings: Sendable {
     /// What is shown.
     ///

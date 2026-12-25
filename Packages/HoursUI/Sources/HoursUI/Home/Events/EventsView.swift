@@ -24,9 +24,9 @@ struct EventsView: View {
                 .accessibilityHidden(true)
                 .stands(
                     TextPlace(
-                        foot: grid.space.top + grid.foot(text: measures.text),
+                        foot: grid.space.top + grid.foot,
                         left: grid.space.left,
-                        right: grid.space.left + grid.space.width,
+                        right: grid.space.right,
                         lean: .part(0),
                     )
                 )
@@ -44,7 +44,7 @@ struct EventsView: View {
                 from: 0,
                 to: measures.width,
                 top: measures.grid.edge(near: list.top),
-                foot: grid.space.top + grid.space.height,
+                foot: grid.space.bottom,
             )
         )
     }
