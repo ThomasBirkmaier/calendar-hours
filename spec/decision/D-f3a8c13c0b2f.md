@@ -13,10 +13,10 @@ Decided:
 
 Open:
 
-1. Which calendars does the app name? Assumed: Each one except the work calendar, the vacation calendar and the holiday calendars that has at least one timed event in the selected week or the selected year. Without a timed event in the period it stands there without calendar hours.
+1. Which calendars does the app name? Assumed: Each one except the work calendar, the vacation calendar, the holiday calendars and the commute calendars that has at least one timed event in the selected week or the selected year. Without a timed event in the period it stands there without calendar hours.
 2. Which year decides about the order? Assumed: The selected one, not the current one, because the calendars of an earlier year can be others.
 3. Does time count twice where two events of the same calendar overlap? Assumed: No, it counts once.
-4. Does the app also show the total commute time? Assumed: No.
+4. Does the app also show the total commute time? Assumed: Not alone, only together with the work.
 5. Does the widget show these totals? Assumed: No.
 6. In which order stand calendars with the same calendar hours in the year? Assumed: In the alphabetical order of their names, so that none changes its place without a reason.
 7. What do the calendar hours of an other calendar open? Assumed: Its events with title and times, because the user wants to see the events behind every number, and at the same time its calendar hours of each week on the strip, as in the accepted draft. The events and the strip stand in different places, so nobody has to choose between them.

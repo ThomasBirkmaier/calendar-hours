@@ -6,13 +6,12 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | --- | --- |
 | Actual hours | The time within a period that is covered by at least one work event, whether past or future. |
 | Attendance day | A recorded day that counts as on site for the attendance rate. The requirements state which days these are. |
-| Attendance rate | The share of attendance days in the recorded days of a period, in percent. There is none as long as no title is a commute title. |
+| Attendance rate | The share of attendance days in the recorded days of a period, in percent. There is none as long as no calendar has the calendar role commute. |
 | Calendar access | The permission of the operating system for the app to read the device calendar. |
 | Calendar hours | The time within a period that is covered by at least one event of a calendar. All-day events do not count. |
-| Calendar role | What a calendar holds for the evaluation: work, vacation or holidays. A calendar has at most one calendar role. |
-| Commute event | A timed event in the work calendar for the way to or from work. |
-| Commute title | A title that the user has selected as commute time. |
-| Commute word | One of the words “commute”, “train”, “Pendeln”, “Fahrt”, “Anfahrt”, “Heimfahrt”, “Zug” and “Arbeitsweg” as a whole word, in upper or lower case. |
+| Calendar role | What a calendar holds for the evaluation: work, vacation, holidays or commute. A calendar has at most one calendar role. |
+| Commute calendar | A calendar with the calendar role commute. “The commute calendar” means all of them, if there are several. |
+| Commute event | A timed event in a commute calendar. |
 | Day off | A weekday on which no work has to be done because of vacation, sickness or a non-working holiday. |
 | Device calendar | The calendars that are set up in the Calendar app on the iPhone or Mac, in the state that has reached the device. |
 | Difference | The shown actual hours minus the shown target hours of a week. |
@@ -21,15 +20,15 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Hours summary | The actual hours and the target hours of a period side by side. |
 | Medium widget | The widget in the medium of the sizes that the operating system offers. |
 | Non-working holiday | A holiday whose title the user has selected as non-working. |
-| On-site goal | The attendance rate that the user wants to reach in every month, in whole percent. It counts as long as at least one title is a commute title. |
+| On-site goal | The attendance rate that the user wants to reach in every month, in whole percent. It counts as long as at least one calendar has the calendar role commute. |
 | Open a number | Let the app show in place what the number is made of: the actual hours and the target hours of a week open its days, those of a month its weeks, those of a year its months, an attendance rate its days, and the remaining on-site days the weekdays of the month. The requirements state what the calendar hours of an other calendar open. In a wide window the actual hours and the target hours of the selected week are open as long as the user has opened no other number; there, “no number is open” means that no other one is. |
 | Open day | A weekday from today on that is not a recorded day. |
 | Other calendar | A calendar in the device calendar without a calendar role. |
 | Recorded day | A weekday on which a work event or a commute event starts or that is a day off. |
 | Remaining on-site days | The smallest number of further attendance days with which the attendance rate of a month, rounded to whole percent, reaches the on-site goal when all its open days have become recorded days. |
-| Role word | A whole word in the name of a calendar, in upper or lower case, that points to a calendar role: “work”, “job” or “Arbeit” to work, “vacation” or “Urlaub” to vacation, “holidays” or “Feiertage” to holidays. |
+| Role word | A whole word in the name of a calendar, in upper or lower case, that points to a calendar role: “work”, “job” or “Arbeit” to work, “vacation” or “Urlaub” to vacation, “holidays” or “Feiertage” to holidays, “commute”, “commutes”, “commuting”, “Pendeln” or “Arbeitsweg” to commute. |
 | Round widget | The widget in the round size that the operating system offers for the Lock Screen of the iPhone. |
-| Setting | What the user sets in the app: calendar roles, weekly targets, commute titles, sick titles, non-working holidays and on-site goal. Each calendar, each start month and each title is a setting of its own. |
+| Setting | What the user sets in the app: calendar roles, weekly targets, sick titles, non-working holidays and on-site goal. Each calendar, each start month and each title is a setting of its own. |
 | Sick day | A weekday on which an all-day event with a sick title in the work calendar falls. |
 | Sick title | A title that the user has selected as sickness. |
 | Small widget | The widget in the smallest of the sizes that the operating system offers for the Home Screen of the iPhone and the desktop of the Mac. |
@@ -37,6 +36,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Target hours | The hours to be worked in a period. Each weekday contributes one fifth of the weekly target that applies on that day; days off lower the target hours. |
 | Target hours up to today | The target hours of all days of a period up to and including today. |
 | Text size | The size of the text that the user has set in the operating system, from the smallest to the largest of the sizes for accessibility. |
+| Time with the commute | The time within a period that is covered by at least one work event or commute event, whether past or future. |
 | Timed event | An event with a start time and an end time, so not an all-day event. |
 | Title | The title of an event in the device calendar. Titles that differ only in upper and lower case or in spaces at either end are the same title. |
 | Vacation calendar | A calendar with the calendar role vacation. “The vacation calendar” means all of them, if there are several. |
@@ -47,4 +47,4 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Weekly target | The hours that the user sets as the working time of a week without days off. |
 | Wide window | A window of the app on a Mac that has room for the days of the selected week at all times. The [design](design/mac.md#rule) states from which width on. |
 | Work calendar | A calendar with the calendar role work. “The work calendar” means all of them, if there are several. |
-| Work event | A timed event in the work calendar that is not a commute event. |
+| Work event | A timed event in the work calendar. |
