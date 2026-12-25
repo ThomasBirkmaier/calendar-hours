@@ -35,16 +35,30 @@ struct ComingListTests {
             .background(.white)
     }
 
-    @Test
-    func `no row is seen before its time, so none stands over the line that still goes`() throws {
+    // In the second case the list has been open before, and one of its pages was turned.
+    @Test(arguments: [false, true])
+    func `no row is seen before its time, so none stands over the line that still goes`(
+        opensAnew: Bool
+    ) throws {
         let host = try NSHostingView(rootView: page())
         host.frame = Self.area
-        _ = try Drawing(of: host, on: .white)
+        // Shows how it all is now, and gives the first picture of it.
+        func shown() throws -> Drawing {
+            host.rootView = try page()
+            return try Drawing(of: host, on: .white)
+        }
+        _ = try shown()
+        if opensAnew {
+            for _ in 1...2 {
+                test.finish(.tap(.others(.week)))
+                if test.measures.isListed { test.session.turnList() }
+                _ = try shown()
+            }
+        }
         test.finish(.tap(.others(.week)))
-        host.rootView = try page()
-        let drawing = try Drawing(of: host, on: .white)
+        let drawing = try shown()
         let cells = test.measures.cells.map { CGRect($0) }
-        #expect(cells.count == 4)
+        #expect(cells.count == 4 && test.measures.isListed && test.measures.page == 0)
         for cell in cells {
             let hours = CGRect(x: cell.maxX - 14, y: cell.minY, width: 14, height: cell.height)
             #expect(!drawing.isPainted(in: hours), "\(cell)")

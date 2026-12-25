@@ -31,8 +31,9 @@ struct OthersList: View {
             }
         }
         .fills(measures.whole)
-        // Each page is a view of its own. Only the tap that turns it lets the last one fade.
-        .id(measures.page)
+        // Each page is a view of its own. Only the tap that turns it lets the last one fade. A list
+        // that opens anew begins with the first page and is still the same view.
+        .id(measures.turnedPages)
     }
 
     /// Does what a tap on a cell asks for.

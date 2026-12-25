@@ -26,8 +26,9 @@ struct HomeMeasures: Equatable {
     let text: Double
     /// Whether the list of all calendars is open.
     let isListed: Bool
-    /// How many pages of this list have been turned.
+    /// How many pages of this list have been turned since it was opened, and since the start.
     let page: Int
+    let turnedPages: Int
     /// The places in this list.
     let cells: [Box]
     /// The pixels of the screen.
@@ -53,7 +54,7 @@ struct HomeMeasures: Equatable {
         share = pose.share
         settings = pose.settings
         events = pose.events
-        page = screen.listPage
+        (page, turnedPages) = (screen.listPage, screen.turnedPages)
         text = screen.room.text
         isListed = screen.place.unitOfList != nil
         cells = screen.room.calendarCells(pose)
