@@ -97,13 +97,10 @@ glass. The layers from below:
 
 1. **Strip.** A `Canvas` paints `StripPicture.marks(on:)`. Its last mark is the sheet below the glass in
    `paneBelowGlass`, so nothing of the grey strip is seen through the glass.
-2. **Contour, shadow and rims.** The view draws them at `Runner.box`, because the glass of the system shows
-   none of them on a plain ground. The contour is a hairline in `contour` just outside the box. There are two
+2. **Contour and shadow.** The view draws them around `Runner.box`, because the glass of the system shows
+   neither on a plain ground. The contour is a hairline in `contour` just outside the box. There are two
    shadows below it: the form 1 lower with a Gaussian blur of 1 in `depth`, and the form made 11 smaller
-   on each side, 9 lower, with a blur of 10 in `shadow`. Both lie outside the form only. Inside of it, at
-   the left and at the right, lies a rim as wide as `Runner.rim`, so the glass looks thick: `depth` at the
-   very edge, thinning out evenly to nothing. Between the rims the sheet stays clean, and above and below
-   there is none.
+   on each side, 9 lower, with a blur of 10 in `shadow`. All of this lies outside the form only.
 3. **Glass of the system** on `Runner.rest`, because it grows by itself under a finger:
 
    ```swift
@@ -118,12 +115,16 @@ glass. The layers from below:
 
    On `Color.clear` it never answers a finger. Without `allowsHitTesting(false)` it takes the touch away
    from the strip. It has no tint.
-4. **Weeks.** A second `Canvas` paints `Runner.marks` in a layer of their own, clipped to the box and its
+4. **Rims.** At the left and at the right inside of the form lies a rim as wide as `Runner.rim`, so the
+   glass looks thick: `depth` at the very edge, thinning out evenly to nothing. Above and below there is
+   none, and between the rims the sheet stays clean. They lie above the glass of the system, because that
+   shows its middle at its edges and hides what lies below them.
+5. **Weeks.** A second `Canvas` paints `Runner.marks` in a layer of their own, clipped to the box and its
    corners. The layer is needed because `open` marks must take away weeks only, not the glass.
-5. **Texts.** `Runner.labels` and then `Runner.months`, none of them clipped. The dates and hours that the
+6. **Texts.** `Runner.labels` and then `Runner.months`, none of them clipped. The dates and hours that the
    glass meets go on beyond its edge. The names are 3.5 clear of it at rest, but under a finger it grows
    over them by about as much.
-6. **Cursor.** `Runner.cursor`, not clipped, because its head reaches above the glass.
+7. **Cursor.** `Runner.cursor`, not clipped, because its head reaches above the glass.
 
 - Sheet, contour, shadow, glass and clip have the same `RoundedRectangle`, with `style: .circular`.
 - A block turns from grey to ink exactly at the edge of the glass.
@@ -135,9 +136,9 @@ glass. The layers from below:
   leaves. A finger beside it moves the strip and leaves the glass as it is, because the glass of the system
   answers only a touch on itself. As far as `Runner.growth` says, one more shadow comes: the form made 10
   smaller on each side, 16 lower, with a blur of 15 in `shadow`. An inner shade in `depth` with a blur of 7
-  comes with it. The light under the finger is that of the system.
+  comes with it, in the layer of the rims. The light under the finger is that of the system.
   Where glass is drawn by hand, it is `glow` with a radius of 74 around the finger.
-- With Reduce Transparency or Increase Contrast, layers 2 and 3 are left out. The sheet is `pane` with a
+- With Reduce Transparency or Increase Contrast, layers 2 to 4 are left out. The sheet is `pane` with a
   border of 1 in `soft`, which lies above the weeks and below the cursor. The view asks for
   `runner(on:isBent:)` without bend.
 - The runner never leaves the screen, also when it has grown under a finger. Near the edge it gets
