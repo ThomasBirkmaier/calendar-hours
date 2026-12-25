@@ -14,7 +14,7 @@ struct OpenState: Hashable {
         shownDay: nil,
         showsNote: true,
         showsReasons: true,
-        showsDays: false,
+        openHours: [],
         showsRates: false,
     )
 
@@ -32,10 +32,10 @@ struct OpenState: Hashable {
     ///
     /// They go on the first part of the way into the days, which each say it themselves.
     let showsReasons: Bool
-    /// Whether anything of the days of the week is seen.
+    /// The lengths of the periods of whose open hours anything is seen.
     ///
-    /// A finger that pulls the week down shows them before the week counts as open.
-    let showsDays: Bool
+    /// A finger that pulls the week down shows its days before the week counts as open.
+    let openHours: Set<Period.Unit>
     /// Whether the strip shows anything of the days behind an attendance rate.
     let showsRates: Bool
 
@@ -59,7 +59,11 @@ extension OpenState {
         shownDay = isRowMoving ? nil : place.shownDay
         showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
         showsReasons = showsNote && seen.opening < Design.WeekChange.reasonsGo.upperBound
-        showsDays = max(goal.opening, seen.opening) > 0
+        openHours = Set(
+            Period.Unit.allCases.filter { unit in
+                max(goal.openHours(of: unit), seen.openHours(of: unit)) > 0
+            }
+        )
         showsRates = max(goal.share, seen.share) > 0
     }
 }

@@ -74,7 +74,7 @@ public struct Room: Hashable, Sendable {
     /// the sizes of the figures go with the columns, which know nothing of all this. Without days
     /// on site beside them the hours are larger as long as they are the large figure.
     public func heights(_ pose: Pose) -> Heights {
-        let opened = pose.opening.part(of: 0...Design.Opening.falling)
+        let opened = pose.falling
         let events = min(max(pose.events, 0), 1 - opened)
         let list = min(max(pose.list, 0), 1 - opened - events)
         let share = min(max(pose.share, 0), 1 - opened - events - list)

@@ -14,6 +14,11 @@ public struct HoursFigure: Hashable, Sendable {
     public let actualNumber: Double?
     /// The target hours as a number, or nil while they are absent.
     public let targetNumber: Double?
+    /// The time with the commute, such as “42 with commute”, or nil as long as nothing is seen of
+    /// the open hours and for a period without a commute.
+    ///
+    /// It opens nothing and is compared with nothing, because a commute is no work.
+    public let withCommute: String?
     /// The sentence that VoiceOver speaks.
     public let spoken: String
     /// What a tap does.
@@ -66,16 +71,22 @@ public struct HoursFigure: Hashable, Sendable {
         target = shown.flatMap { Slot($0.target.map(hours), withheldBy: cause?.of(.targetHours)) }
         actualNumber = summary.content?.actual.map { $0 / .hours(1) }
         targetNumber = shown.content?.target.map { $0 / .hours(1) }
+        let whole =
+            state.openHours.contains(name.period.unit)
+            ? shown.content?.withCommute.map(hours) : nil
+        withCommute = whole.map(Wording.Hours.withCommute)
+        isOpen = state.open == .hours(name.period.unit)
         let statements = [
             actual.spoken(
                 { Wording.Hours.spokenActual(formats.spoken(hours: $0)) },
                 nothing: Wording.Hours.spokenOff,
             ),
+            isOpen
+                ? whole.map { Wording.Hours.spokenWithCommute(formats.spoken(hours: $0)) } : nil,
             target.content.map { Wording.Hours.spokenTarget(formats.spoken(hours: $0)) },
             statement,
         ]
         spoken = Wording.sentence(name.spoken, statements)
         step = .tap(.hours(name.period.unit))
-        isOpen = state.open == .hours(name.period.unit)
     }
 }

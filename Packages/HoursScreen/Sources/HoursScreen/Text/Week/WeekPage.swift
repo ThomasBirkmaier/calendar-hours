@@ -46,7 +46,7 @@ public struct WeekPage: Hashable, Sendable {
         name = facts.name(of: week, formats)
         hours = HoursFigure(of: name, state, facts, formats, saying: nil)
         difference =
-            state.showsDays
+            state.openHours.contains(.week)
             ? summary.flatMap { [name] summary in
                 Slot(
                     Self.difference(summary, name, formats),

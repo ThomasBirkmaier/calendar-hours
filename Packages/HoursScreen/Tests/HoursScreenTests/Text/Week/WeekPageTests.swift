@@ -83,7 +83,8 @@ struct WeekPageTests {
         let week = scenario.week(beside: .hours(.week))
         #expect(week.hours.target == .nothing && week.difference == .nothing)
         #expect(week.hours.behindActual == "h")
-        #expect(week.hours.spoken == "This week, 12 to 18 October: actual 37.5 hours")
+        let words = "actual 37.5 hours, with the commute 39.8 hours"
+        #expect(week.hours.spoken == "This week, 12 to 18 October: \(words)")
     }
 
     @Test(arguments: [

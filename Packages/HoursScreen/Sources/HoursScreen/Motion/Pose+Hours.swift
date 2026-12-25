@@ -1,0 +1,21 @@
+import HoursCore
+
+extension Pose {
+    /// How far the rows below an opening week have gone down with the finger, from 0 to 1.
+    var falling: Double { opening.part(of: 0...Design.Opening.falling) }
+
+    /// How far the hours of a week, a month or a year are open and have their place for themselves,
+    /// from 0 to 1.
+    ///
+    /// The hours of a month or a year stay open behind some of what opens next to them, but a rate,
+    /// the days of a week, a list, events and the settings each take the place below them.
+    func openHours(of unit: Period.Unit) -> Double {
+        let (figure, others) =
+            switch unit {
+            case .week: (opening, [settings])
+            case .month: (monthOpen, [share, falling, list, events, settings])
+            case .year: (yearOpen, [share, falling, list, events, settings])
+            }
+        return others.reduce(figure.clamped(to: 0...1)) { $0 * (1 - $1.clamped(to: 0...1)) }
+    }
+}
