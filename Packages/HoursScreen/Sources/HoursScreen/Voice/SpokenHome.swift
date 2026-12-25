@@ -9,23 +9,31 @@ public struct SpokenHome: Hashable, Sendable {
     public let elements: [Element]
 
     /// Creates the elements of the home screen.
-    public init(_ page: HomePage) {
+    ///
+    /// - Parameters:
+    ///   - page: What the home screen says.
+    ///   - line: The line of the other calendars that has room, or nil while none is seen. What it
+    ///     leaves out leads to the list of all.
+    public init(_ page: HomePage, showing line: OtherCalendars.Line? = nil) {
         elements =
             switch page {
             case .noAccess(let page):
                 Self.elements(of: page.cause) + Self.elements(of: page.notices)
-            case .figures(let figures): Self.elements(of: figures)
+            case .figures(let figures): Self.elements(of: figures, showing: line)
             }
     }
 
     /// Returns the elements from the top to the bottom of the screen.
     ///
     /// What is open follows the figure that it belongs to.
-    private static func elements(of page: HomeFigures) -> [Element] {
+    private static func elements(
+        of page: HomeFigures,
+        showing line: OtherCalendars.Line?,
+    ) -> [Element] {
         let figures = [
             elements(of: page.week), page.shownDay.map(elements) ?? [], elements(of: page.month),
             elements(of: page.year),
-            page.others.map { elements(of: $0, page.opened) } ?? [],
+            page.others.map { elements(of: $0, showing: line, page.opened) } ?? [],
         ]
         return figures.flatMap(\.self) + days(behind: page.opened)
             + (page.parts?.content ?? []).map(Element.init) + buttons(of: page)

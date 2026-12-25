@@ -45,6 +45,15 @@ struct OtherCalendarsTests {
     }
 
     @Test
+    func `an open list without any calendar in the year can still be closed`() throws {
+        let list = Step.tap(.others(.year))
+        let next = Step.visit(week: Weeks.number(of: Day(14, 10, 2_027)))
+        let others = try #require(scenario.others(after: list, next))
+        #expect(others.all.isEmpty && others.lines.isEmpty && others.closing?.text == "2027")
+        #expect(scenario.others(after: list, next, others.closing?.step) == nil)
+    }
+
+    @Test
     mutating func `a calendar without a name has the same words wherever it stands`() {
         scenario.addOther("", 8..<10, on: scenario.today)
         #expect(scenario.others()?.all.map(\.name) == ["No name", "Training"])
