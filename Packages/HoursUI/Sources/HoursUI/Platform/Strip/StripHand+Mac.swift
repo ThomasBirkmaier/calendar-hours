@@ -18,6 +18,8 @@
         private var wait: Task<Void, Never>?
         /// Whether a pointer holds the strip.
         private var isPressed = false
+        /// Whether what is left of a swipe still moves the strip.
+        private var hasMomentum = false
 
         /// Creates the hand of a strip.
         ///
@@ -69,17 +71,16 @@
         func follow(_ swipe: Swipe) {
             guard !isPressed else { return }
             switch swipe {
-            case .begins: takeHold()
+            case .begins:
+                hasMomentum = true
+                takeHold()
             case .moves(let way):
-                if phase != .interacting { takeHold() }
-                move(by: way)
-                waitForSilence()
+                hasMomentum = true
+                carry(by: way)
             case .runsOn(let way):
-                // A click or a pointer ends the momentum that still comes.
-                guard phase == .interacting else { return }
+                guard hasMomentum else { return }
                 // In a year the cursor follows the fingers, and nothing runs on.
-                if session.screen.place.unit != .year { move(by: way) }
-                waitForSilence()
+                carry(by: session.screen.place.unit == .year ? 0 : way)
             case .turns(let weeks): session.go(weeks: weeks)
             }
         }
@@ -96,6 +97,7 @@
         /// Takes hold of the strip with the pointer, as a finger does.
         private func press(at spot: Spot, time: TimeInterval) {
             isPressed = true
+            hasMomentum = false
             let delay = ProcessInfo.processInfo.systemUptime - time
             scroll.follow(.lands(delay: delay, spot: spot))
             takeHold()
@@ -125,6 +127,13 @@
         /// Moves the content by a number of points to the right.
         private func move(by way: Double) {
             scroll.move(to: scroll.offset - way)
+        }
+
+        /// Moves the content with two fingers, also when they have paused before.
+        private func carry(by way: Double) {
+            if phase != .interacting { takeHold() }
+            move(by: way)
+            waitForSilence()
         }
 
         private func takeHold() {
@@ -165,8 +174,9 @@
         private func waitForSilence() {
             wait?.cancel()
             wait = Task { [weak self, clock] in
-                guard (try? await clock.sleep(for: .seconds(SwipeReader.silence))) != nil
-                else { return }
+                try? await clock.sleep(for: .seconds(SwipeReader.silence))
+                // A pointer can come down between the end of the wait and here.
+                guard !Task.isCancelled else { return }
                 self?.letGo(0)
             }
         }

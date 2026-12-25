@@ -151,8 +151,8 @@ wheel. Nothing in both can be seen.
 - In a year the strip stands still, the cursor follows the finger, and nothing runs on.
 - A touch is a tap only when it finds the strip at rest and no other finger, and when nothing else
   happens before it leaves: no movement, pinch, pull, swipe or step. A tap would undo it.
-- A mouse reports a click but no touch before it. So a click does not count while the strip runs or
-  zooms, whatever has sent it off, nor within 0.3 s after the scroll view has come to rest.
+- `StripHand` reports a click as a touch that lands and leaves at once, so all this holds for a mouse as
+  well: a click while the strip runs or zooms, whatever has sent it off, only stops it.
 - After a step during its momentum, the scroll view runs on unseen. Nothing stops it, for no click waits.
 - The view reports a finger that ends the momentum before the rest, and the rest only when no finger
   is on the strip any more. Otherwise a finger that has only stopped the strip leaves as a tap.

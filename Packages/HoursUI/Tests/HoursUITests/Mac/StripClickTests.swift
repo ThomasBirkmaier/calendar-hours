@@ -79,6 +79,7 @@ struct StripClickTests {
         let seen = test.week
         hand.click(at: Spot(left: Self.twoWeeksOn, top: 60), time: 1)
         hand.follow(.runsOn(-280))
+        #expect(abs(test.week - seen) <= 0.5)
         frames.run(for: 9)
         #expect(abs(test.week - seen) <= 0.5)
     }
