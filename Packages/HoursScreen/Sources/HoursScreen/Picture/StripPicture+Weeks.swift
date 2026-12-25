@@ -82,9 +82,11 @@ extension StripPicture {
         let said = texts(in: scale.pose)
         let grid = GridLabels(scale: scale, shape: shape, texts: said, today: today)
         let below = WeekLabels(scale: scale, texts: said, present: present)
-        return
-            (grid.dates(in: pictures(of: weeks, on: scale, isOnGlass: false).flatMap(\.self))
-            + below.marks(of: weeks))
+        // Only days on site have a grid. While it closes for good, the columns without them have
+        // their days at other places, where the dates would stand a second time.
+        let days = pictures(of: weeks, on: scale, isOnGlass: false).flatMap(\.self)
+            .filter(\.column.countsDaysOnSite)
+        return (grid.dates(in: days) + below.marks(of: weeks))
             .filter { mark in
                 if case .label(let label) = mark.form, shape.share(of: label.room) > 0 {
                     isOnGlass

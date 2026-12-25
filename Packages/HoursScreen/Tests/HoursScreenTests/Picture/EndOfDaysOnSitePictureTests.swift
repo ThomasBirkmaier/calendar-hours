@@ -92,6 +92,15 @@ struct EndOfDaysOnSitePictureTests {
     }
 
     @Test
+    func `each date stands once while the grid closes`() {
+        let change = ChangeOfDaysOnSite(.attendance(.week), in: scenario)
+        for part in [0, 0.04, 0.08] {
+            let dates = change.strip(after: part).filter { $0.label?.texts == ["13"] }
+            #expect(dates.count == 1)
+        }
+    }
+
+    @Test
     func `the ways to work fade where they stand`() {
         let change = ChangeOfDaysOnSite(.hours(.week), in: scenario)
         let ways = [0.0, 0.2, 0.4, 1]
