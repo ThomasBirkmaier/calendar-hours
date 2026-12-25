@@ -57,6 +57,18 @@ struct FramePictureTests {
         #expect(frames.last?.box == frame(pose.with(.passing, 0)).box)
     }
 
+    @Test
+    func `a frame that has gone from a year to a month comes to rest without a leap`() {
+        let month = Pose.resting(.hours(.month))
+        // A way ends when it is as near as this to its goal.
+        let ends = [0.0005, 0].map { frame(month.with(.passing, $0)).box ?? .zero }
+        #expect(ends[1].width < 200)
+        #expect(abs(ends[0].left - ends[1].left) < 0.05)
+        #expect(abs(ends[0].right - ends[1].right) < 0.05)
+        let middle = frame(month.with(.passing, 0.5)).box ?? .zero
+        #expect(middle.width > 500)
+    }
+
     @Test(arguments: [Place.Open.hours(.month), .attendance(.month)])
     func `frame and fading edges go evenly over every length of time`(open: Place.Open) {
         let pose = Pose.resting(open)

@@ -111,7 +111,9 @@ public struct Pose: Hashable, Sendable {
     var oneMonth: Double { framesMonth * (1 - year) }
 
     /// How far what is framed is a year and no month, from 0 to 1.
-    var framesYear: Double { year.mixed(with: 1, passing) }
+    ///
+    /// A year is so much longer that a trace of it would still be seen, so it goes gently.
+    var framesYear: Double { year.mixed(with: 1, passing.eased) }
 
     /// How far a month or a year is framed and no longer a single week, from 0 to 1.
     ///
