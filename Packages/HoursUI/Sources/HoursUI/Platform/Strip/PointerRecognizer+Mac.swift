@@ -1,5 +1,6 @@
 #if os(macOS)
     import AppKit
+    import HoursScreen
 
     /// Follows a pressed pointer once it has gone a little way.
     ///
@@ -24,9 +25,15 @@
             super.mouseUp(with: event)
         }
 
-        /// Returns a part of the way since the last one, or nil when it says nothing new.
-        func takePart() -> PointerDrag? {
-            Stage(state).map { PointerDrag(stage: $0, way: way.take(), time: way.time) }
+        /// Returns the part of the way since the last one, or nil when it says nothing new.
+        ///
+        /// - Parameter spot: Where the pointer is, from the upper left corner of the strip.
+        /// - Returns: The part.
+        func takePart(at spot: Spot) -> PointerDrag? {
+            Stage(state)
+                .map { stage in
+                    PointerDrag(stage: stage, spot: spot, way: way.take(), time: way.time)
+                }
         }
 
         deinit {

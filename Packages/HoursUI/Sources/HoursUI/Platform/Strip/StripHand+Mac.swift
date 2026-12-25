@@ -36,18 +36,22 @@
             self.clock = clock
         }
 
-        /// Follows a pressed pointer, whose way is counted from where it came down.
+        /// Follows a pressed pointer, which holds the strip as a finger does.
         func follow(_ drag: PointerDrag) {
             switch drag.stage {
             case .begins:
+                scroll.follow(.lands(delay: 0, spot: drag.spot))
                 takeHold()
                 speed = HandSpeed()
                 pull(drag)
             case .goesOn: pull(drag)
             case .ends:
                 pull(drag)
+                scroll.follow(.leaves(tap: nil))
                 letGo(speed.push(at: drag.time))
-            case .isLost: letGo(0)
+            case .isLost:
+                scroll.follow(.leaves(tap: nil))
+                letGo(0)
             }
         }
 

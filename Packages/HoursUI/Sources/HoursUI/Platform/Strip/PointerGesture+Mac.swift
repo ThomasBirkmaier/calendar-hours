@@ -1,5 +1,6 @@
 #if os(macOS)
     import AppKit
+    import HoursScreen
     import SwiftUI
 
     /// Hands on the way of a pressed pointer on the strip.
@@ -11,8 +12,8 @@
             PointerRecognizer()
         }
 
-        func handleNSGestureRecognizerAction(_ recognizer: PointerRecognizer, context _: Context) {
-            recognizer.takePart().map(report)
+        func handleNSGestureRecognizerAction(_ recognizer: PointerRecognizer, context: Context) {
+            recognizer.takePart(at: Spot(context.converter.localLocation)).map(report)
         }
     }
 #endif
