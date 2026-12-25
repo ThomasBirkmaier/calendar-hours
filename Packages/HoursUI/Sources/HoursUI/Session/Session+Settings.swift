@@ -4,7 +4,10 @@ import HoursScreen
 
 extension Session {
     /// Changes a setting, or answers what the app proposes at the first start.
+    ///
+    /// The strip shows the week that it changes, if it is a single one.
     func take(_ change: SettingsChange) {
+        lead(to: change)
         desk.take(change, at: now())
         showSettings()
     }

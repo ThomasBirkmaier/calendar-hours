@@ -13,8 +13,10 @@ public import Observation
 public final class Session {
     /// The state of the screen.
     private(set) var screen: Screen
-    /// What is known of the calendars.
-    private(set) var facts: Facts
+    /// What is known now.
+    private(set) var news: News
+    /// What was known before the last changed setting that nobody has seen on the strip yet.
+    private(set) var lastNews: News
     /// The strip with all weeks that the newest reading knows.
     private(set) var picture: StripPicture
     /// The week above the strip, which is made from it.
@@ -58,7 +60,6 @@ public final class Session {
     /// The first frame after a change can still carry an earlier time.
     private var changed = Date.distantPast
     private var isInFront = false
-    private var hasFigures = false
 
     /// When everything comes to rest after the newest change, or the distant past at rest.
     var restsFrom: Date { screen.restsFrom(at: changed) }
@@ -86,16 +87,17 @@ public final class Session {
         now: @escaping @Sendable () -> Date,
         meter: StripMeter?,
     ) {
-        let unread = Facts(nil, by: settings.document, at: model.moment)
-        let start = Screen(unread, room: Room(size: Size(width: 0, height: 0)))
+        let start = News(of: model)
+        let unread = start.facts
+        let blank = Screen(unread, room: Room(size: Size(width: 0, height: 0)))
         self.model = model
-        desk = SettingsDesk(settings, on: start, unread, at: now())
+        desk = SettingsDesk(settings, on: blank, unread, at: now())
         self.now = now
         self.meter = meter
-        screen = start
+        screen = blank
         formats = Formats(locale: locale)
-        facts = unread
-        landing = StripLanding(screen: start, now: now)
+        (news, lastNews) = (start, start)
+        landing = StripLanding(screen: blank, now: now)
         let strip = StripPicture(unread, formats)
         picture = strip
         weekPicture = WeekPicture(above: strip)
@@ -192,35 +194,51 @@ public final class Session {
             group.addTask { await self.followSettings() }
             group.addTask { await self.followWidgets(on: .continuous) }
             group.addTask { await self.followStore() }
-            for await news in Observations({ News(of: self.model) }) {
-                take(news)
+            for await next in Observations({ News(of: self.model) }) {
+                take(next)
             }
         }
     }
 
     /// Takes over the day and the figures.
-    private func take(_ news: News) {
+    private func take(_ next: News) {
         change { screen, moment in
-            guard news.today != screen.today else { return }
+            let newDay = next.moment.today
+            guard newDay != screen.today else { return }
             if self.isInFront {
-                screen.today = news.today
+                screen.today = newDay
             } else {
                 // The day of the last use is over.
-                screen.comeBack(on: news.today, at: moment)
+                screen.comeBack(on: newDay, at: moment)
             }
         }
-        facts = news.facts
+        news = next
+        lastNews.go(on: next)
         move { screen, moment in
-            screen.follow(news.facts, at: moment)
-            screen.openSettingsAtFirstStart(self.desk.store.document, news.facts, at: moment)
+            screen.follow(next.facts, at: moment)
+            screen.openSettingsAtFirstStart(self.desk.store.document, next.facts, at: moment)
         }
         showSettings()
-        picture = StripPicture(facts, formats)
-        weekPicture = WeekPicture(above: picture)
-        guard !picture.isEmpty else { return }
-        // The first figures are there at once, and later ones go to their new heights.
-        change { $0.fit(self.picture, at: self.hasFigures ? $1 : .distantPast) }
-        hasFigures = true
+        show(StripPicture(facts, formats))
+    }
+
+    /// Lets the columns go from what is on show to a new picture.
+    private func show(_ next: StripPicture) {
+        change { screen, moment in
+            self.picture = next.replacing(self.picture, on: screen.scale(at: moment))
+            self.weekPicture = WeekPicture(above: self.picture)
+            if !next.isEmpty { screen.fit(self.picture, at: moment) }
+        }
+    }
+
+    /// Lets the strip show the week that a setting changes, right before it changes.
+    func lead(to setting: SettingsChange) {
+        let settings = desk.shown.document
+        change { screen, moment in
+            // On such a way nobody has seen the setting before yet, so both are seen at its end.
+            if !screen.tellsOfLastFacts(at: moment) { self.lastNews = self.news }
+            screen.show(setting, in: settings, self.news.facts, at: moment)
+        }
     }
 
     private func followSettings() async {
