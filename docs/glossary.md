@@ -28,9 +28,11 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Recorded day | A weekday on which a work event or a commute event starts or that is a day off. |
 | Remaining on-site days | The smallest number of further attendance days with which the attendance rate of a month, rounded to whole percent, reaches the on-site goal when all its open days have become recorded days. |
 | Role word | A whole word in the name of a calendar, in upper or lower case, that points to a calendar role: “work”, “job” or “Arbeit” to work, “vacation” or “Urlaub” to vacation, “holidays” or “Feiertage” to holidays. |
+| Round widget | The widget in the round size that the operating system offers for the Lock Screen of the iPhone. |
 | Setting | What the user sets in the app: calendar roles, weekly targets, commute titles, sick titles, non-working holidays and on-site goal. Each calendar, each start month and each title is a setting of its own. |
 | Sick day | A weekday on which an all-day event with a sick title in the work calendar falls. |
 | Sick title | A title that the user has selected as sickness. |
+| Small widget | The widget in the smallest of the sizes that the operating system offers for the Home Screen of the iPhone and the desktop of the Mac. |
 | Start month | The month from whose first day a weekly target applies. |
 | Target hours | The hours to be worked in a period. Each weekday contributes one fifth of the weekly target that applies on that day; days off lower the target hours. |
 | Target hours up to today | The target hours of all days of a period up to and including today. |

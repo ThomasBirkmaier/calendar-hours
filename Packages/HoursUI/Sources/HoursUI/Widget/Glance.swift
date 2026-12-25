@@ -2,6 +2,8 @@ import HoursCore
 import HoursScreen
 
 /// What a small or a round widget shows: one figure, a line below it and a few words.
+///
+/// `WidgetPage.glance` has all of it now and takes its place.
 struct Glance: Equatable {
     /// The line below the figure.
     enum Line: Equatable {

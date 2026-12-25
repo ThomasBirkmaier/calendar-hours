@@ -94,7 +94,7 @@ struct WidgetTextTests {
     }
 
     @Test
-    func `the line above the time names the calendar if it has room`() async throws {
+    func `the line above the time tells the role of the calendar if it has room`() async throws {
         let reader = try Self.reader(without: [.work])
         let page = try #require(await reader.timeline(.lockScreen).entries.first).page
         let note = try #require(page.note)
