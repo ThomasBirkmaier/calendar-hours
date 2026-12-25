@@ -30,8 +30,10 @@ each week, see [Month, year and days on site](periods.md).
   days keep half of the width of the line free above them, on their way into the grid as well. So the line
   is thinner above a week that misses its target by less than half an hour, and no day is ever cut.
 - The line is `soft`. Near the cursor it turns to `ink` as the date of its week does, and goes on for
-  `Design.Target.ends` beside the days. So the ring of the cursor stands on it also in a week that has
-  reached its target. Narrow weeks have shorter ends, and those of a year on an iPhone have none.
+  `Design.Target.ends` beside the days, which keep the same space free there. So the ring of the cursor
+  stands on it also in a week that has reached its target. Narrow weeks have shorter ends, and those of a
+  year on an iPhone have none: the ring hides the line of its own week, and one beside the ring belongs to
+  the week beside it.
 - A week without a target, or with nothing to work because every day is off, has no line.
 - A day off has no block. It is seen as a lower target, and as a dot in the grid.
 - The strip fades out at both edges of the screen, because it goes on there. A year does not fade.

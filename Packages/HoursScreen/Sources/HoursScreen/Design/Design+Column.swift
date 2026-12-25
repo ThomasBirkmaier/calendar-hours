@@ -46,7 +46,7 @@ extension Design {
         /// The part of the way into days on which it goes.
         static let goes = 0.0...0.45
         /// How far it goes on beside the days of the week that is read, on each side.
-        static let ends = 2.333
+        static let ends = 3.0
         /// How near a week is to the cursor while these ends come.
         static let endsCome = 0.7...1
         /// How high it stands at least above the line on which the columns stand.

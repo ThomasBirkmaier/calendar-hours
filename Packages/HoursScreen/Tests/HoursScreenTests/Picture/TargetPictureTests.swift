@@ -98,8 +98,10 @@ struct TargetPictureTests {
         let scale = scale(away: 0)
         let marks = marks(50, on: scale)
         #expect(marks[0].tone == .ink && marks[0].blend == nil)
-        #expect(ends(on: scale) == [2_333, 2_333])
-        #expect(marks[1].corners == Corners(upper: scale.columnRadius, lower: 0))
+        #expect(ends(on: scale) == [3_000, 3_000])
+        // The space is round about the same middle as the corners of the days.
+        let clear = Pixels.sharpest.width(Design.Line.target).half
+        #expect(marks[1].corners == Corners(upper: scale.columnRadius + clear, lower: 0))
     }
 
     @Test(arguments: [-1.0, 1])
@@ -108,7 +110,7 @@ struct TargetPictureTests {
         let looks = scales.map { marks(on: $0) }
         #expect(looks.map { $0[0].tone } == [.soft, .soft, .ink, .ink])
         #expect(looks.map { ($0[0].blend?.part ?? 0) }.map { ($0 * 10).rounded() } == [0, 5, 0, 0])
-        #expect(scales.map { ends(on: $0) }.map(\.first) == [0, 0, 389, 1_167])
+        #expect(scales.map { ends(on: $0) }.map(\.first) == [0, 0, 500, 1_500])
     }
 
     @Test(arguments: [Pixels(density: 2), .sharpest], [37.2, 29.84])
@@ -121,6 +123,20 @@ struct TargetPictureTests {
                 #expect(pixels(marks, on: screen) == 0)
             }
             #expect(pixels(marks(shown - 0.25, of: target, on: scale), on: screen) ?? 0 > 0)
+        }
+    }
+
+    @Test(arguments: [Pixels(density: 2), .sharpest], [0.0, 1])
+    func `beside days over the target the line keeps clear of them`(screen: Pixels, zoom: Double) {
+        let scale = scale(away: 0, zoom: zoom, on: screen)
+        for hours in [36.0, 50] {
+            let sharp = marks(hours, on: scale).map { $0.sharp(on: screen) }
+            let days = days(of: hours, on: scale).map { $0.sharp(on: screen) }.compactMap(\.block)
+            let (start, end) = (sharp[0].line[0].left, sharp[0].line[1].left)
+            let (space, day) = (sharp[1].block ?? days[0], days[0])
+            // A pixel at least stays free, and more than one is seen of each end.
+            #expect(day.left - space.left > 0.3 && space.right - day.right > 0.3)
+            #expect(space.left - start > 0.9 && end - space.right > 0.9)
         }
     }
 
@@ -152,6 +168,12 @@ struct TargetPictureTests {
             let space = marks(35.5, on: scale)[1].block?.top ?? .infinity
             #expect(days < scale.base - 35.5 * 3.7 && abs(days - space - 2.0 / 3) < 1e-6)
         }
+    }
+
+    @Test
+    func `narrow weeks have shorter ends`() {
+        // A month has weeks of 38 points, and full ends come with 40.
+        #expect([0, 1, 5.0].map { ends(on: scale(away: 0, zoom: $0))[0] } == [3_000, 2_813, 0])
     }
 
     @Test

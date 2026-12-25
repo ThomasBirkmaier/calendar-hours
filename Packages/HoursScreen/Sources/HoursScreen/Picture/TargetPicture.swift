@@ -32,7 +32,7 @@ struct TargetPicture {
         let near = 1 - abs(Double(number) - scale.pose.week)
         // Where weeks are narrow, there is no room for ends beside the days.
         let ends =
-            near.part(of: Design.Target.endsCome) * scale.width.part(of: Design.Column.sidesGrow)
+            near.part(of: Design.Target.endsCome) * scale.width.part(of: Design.Column.radiusGrows)
         let middle = scale.middle(of: number)
         let (upper, lower) = (level - air, top(of: days) - air)
         let isHidden = column.reachesTarget || lower <= upper
@@ -99,17 +99,18 @@ extension TargetPicture {
 
     /// Returns the space of the days, which takes away what lies behind it.
     ///
-    /// Its corners are as round as those of the days only where the line has a part of its ends,
-    /// which then lead up to them.
+    /// It is as wide as they are. Only where the line goes on beside them with a part of its ends,
+    /// it keeps these clear of the days and is round beside their corners.
     private func space(from upper: Double, around middle: Double, _ ends: Double) -> Mark {
+        let side = min(air, ends * Design.Target.ends.half)
         let block = Mark.Block(
             box: Box(
-                left: middle - half,
+                left: middle - half - side,
                 top: upper,
-                width: half + half,
+                width: half + side + half + side,
                 height: scale.base - upper,
             ),
-            corners: Corners(upper: ends * scale.columnRadius, lower: 0),
+            corners: Corners(upper: ends * scale.columnRadius + side, lower: 0),
             outline: nil,
         )
         // It never fades, otherwise the line would shine through days that do.
