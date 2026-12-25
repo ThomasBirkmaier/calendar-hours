@@ -53,6 +53,9 @@ struct RunnerShapeTests {
                 let held = pose.with(.grasp, grasp)
                 let (shape, scale) = (shape(held, width: width), StripScale(held, width: width))
                 #expect(shape.box.left >= 0 && shape.box.right <= width)
+                // It keeps clear of the edge, unless its own week alone reaches there.
+                let isLeast = shape.rest.width <= 2 * scale.width + 1e-6
+                #expect(isLeast || shape.box.right <= width - 2 + 1e-6)
                 #expect(abs(shape.box.middle - scale.cursor) < 1e-6)
                 // That of the system grows by itself, from its own box to the one that is seen.
                 let growth = grasp * (0.4 + 0.022 * shape.rest.width)
