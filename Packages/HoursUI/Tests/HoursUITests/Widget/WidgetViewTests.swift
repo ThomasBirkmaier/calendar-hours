@@ -83,8 +83,20 @@ struct WidgetViewTests {
         let middle = CGRect(x: 0, y: rail, width: width, height: 1)
         let row = drawing.contents(of: middle)
         #expect(row.firstIndex { $0 < 250 } == 16 && row.lastIndex { $0 < 250 } == width - 17)
-        #expect(drawing.feet(from: 16, to: width - 16).first.map { abs($0 - foot) <= 4 } == true)
+        #expect(drawing.feet(from: 16, to: width - 16).first.map { abs($0 - foot) <= 1 } == true)
         #expect(!drawing.isPainted(in: CGRect(x: 0, y: 80, width: width, height: 40)))
+    }
+
+    @Test
+    func `a cause goes on below in the small widget, one line further down`() async throws {
+        let reader = try WidgetReader(on: Self.today) { settings in
+            let gone = CalendarDescription(title: "Office", account: "Cloud")
+            settings.assign(.work, to: gone, at: .distantFuture)
+        }
+        let size = CGSize(width: 170, height: 170)
+        let drawing = try await drawing(reader, .small, .small, size: size)
+        // The "W" of the first line and the "m" of the second one, whose feet are 19 apart.
+        #expect(drawing.feet(from: 16, to: 27).prefix(2) == [31, 50])
     }
 
     @Test
