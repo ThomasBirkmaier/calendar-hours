@@ -12,15 +12,13 @@ struct HomePicture: View {
     let frames: [Mark]
     /// Whether nothing is open.
     let isAtRest: Bool
-    /// The days on site that are open, or the last ones that were.
-    let openRate: Step?
     /// Where everything stands.
     let measures: HomeMeasures
     /// Measures the drawing, or nil.
     let meter: StripMeter?
 
     private var hasRate: Bool { figures.hasDaysOnSite }
-    private var isBesideRate: Bool { openRate == .tap(.attendance(.week)) }
+    private var isBesideRate: Bool { measures.daysOnSite == .week }
 
     var body: some View {
         Board {
@@ -43,8 +41,8 @@ struct HomePicture: View {
                 )
             }
             WeekRateBar(part: hasRate ? figures.week.onSite?.rate.part : nil, measures: measures)
-            row(figures.month, top: measures.heights.month)
-            row(figures.year, top: measures.heights.month + measures.heights.row)
+            row(figures.month, .month, top: measures.heights.month)
+            row(figures.year, .year, top: measures.heights.month + measures.heights.row)
             WeekMarks(marks: week.marks, frames: frames, meter: meter).fills(measures.whole)
         }
     }
@@ -61,11 +59,11 @@ struct HomePicture: View {
     }
 
     /// Returns the row of the month or the year.
-    private func row(_ row: PeriodRow, top: Double) -> some View {
+    private func row(_ row: PeriodRow, _ unit: Period.Unit, top: Double) -> some View {
         PeriodRowView(
             row: row,
             onSite: figures.onSite(beside: row),
-            openRate: openRate,
+            hasSign: measures.daysOnSite == unit,
             top: top,
             measures: measures,
         )

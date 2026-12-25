@@ -250,7 +250,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
 | `EventGrid.height(ofRow:)`, `height(of:)`, `foot` and `whole`, `Box.right` and `Box.bottom` | `EventGrid+Height.swift`, and the sums of edge and length in the views of the events |
-| `Pose.daysOnSite` | the rate in `HomeMemory` and `Place.Open.rate` |
 | `NotePlace.Word.box` of a cause, which ends where its row does | `cause` and `headOfCause` in `HomeMeasures`, as long as the week is closed |
 | `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it. `PeriodHours` and `PeriodGroup` do not ask for it yet, so the "0" of a month is `ink` there and not `soft` |
 | `actualNumber`, `targetNumber`, `RateFigure.part` and `OtherCalendarFigure.hoursNumber` | `.numericText()` without a value in `Rolling` |

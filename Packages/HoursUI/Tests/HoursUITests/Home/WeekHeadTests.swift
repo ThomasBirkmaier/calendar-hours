@@ -32,7 +32,6 @@ struct WeekHeadTests {
             week: try test.drawing(),
             frames: [],
             isAtRest: false,
-            openRate: .tap(.attendance(.week)),
             measures: test.measures,
             meter: nil,
         )

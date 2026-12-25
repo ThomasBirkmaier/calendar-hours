@@ -79,7 +79,6 @@ struct HomeView: View {
                 week: week,
                 frames: frames,
                 isAtRest: place.open == nil,
-                openRate: memory.rate(at: place),
                 measures: measures,
                 meter: meter,
             )

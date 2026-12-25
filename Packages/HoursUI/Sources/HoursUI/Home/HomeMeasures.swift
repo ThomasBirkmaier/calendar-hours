@@ -1,4 +1,5 @@
 import Foundation
+import HoursCore
 import HoursScreen
 
 /// Where everything above the strip stands at one moment, and how far what is open has opened.
@@ -18,6 +19,8 @@ struct HomeMeasures: Equatable {
     let opening: Double
     /// How far the hours have turned into days on site.
     let share: Double
+    /// The length of the period whose days on site are seen, or nil while the hours are.
+    let daysOnSite: Period.Unit?
     /// How far the settings are open.
     let settings: Double
     /// How far the events of an other calendar are open.
@@ -51,6 +54,7 @@ struct HomeMeasures: Equatable {
         foot = strip.bottom
         opening = pose.opening
         share = pose.share
+        daysOnSite = pose.daysOnSite
         settings = pose.settings
         events = pose.events
         page = screen.listPage

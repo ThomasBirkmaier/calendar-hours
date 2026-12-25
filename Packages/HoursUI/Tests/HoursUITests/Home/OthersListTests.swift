@@ -98,7 +98,7 @@ struct OthersListTests {
             return PeriodRowView(
                 row: figures.month,
                 onSite: figures.onSite(beside: figures.month),
-                openRate: nil,
+                hasSign: false,
                 top: test.measures.heights.month,
                 measures: test.measures,
             )

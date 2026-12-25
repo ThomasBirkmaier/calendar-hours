@@ -6,13 +6,11 @@ import HoursScreen
 /// The page no longer has it then, but the view needs it as long as it fades.
 struct HomeMemory: Equatable {
     private var list: Period.Unit?
-    private var rate: Step?
     private var stage = OthersStage.line
 
     /// Notes what is open now.
     mutating func keep(_ place: Place) {
         list = list(at: place)
-        rate = rate(at: place)
         stage = stage(at: place)
     }
 
@@ -36,10 +34,5 @@ struct HomeMemory: Equatable {
         case .other: stage == .line ? .line : .eventsAfterList
         case .hours, .attendance, .remaining, .settings, nil: .line
         }
-    }
-
-    /// Returns the step of the days on site that are open, or of the last ones that were.
-    func rate(at place: Place) -> Step? {
-        place.open?.rate ?? rate
     }
 }

@@ -11,7 +11,7 @@ struct PeriodRate: View {
 
     /// The days on site.
     let onSite: OnSiteFigures
-    /// Whether these days are open, or were the last ones that were.
+    /// Whether these days are open, or still go.
     let hasSign: Bool
     /// The upper edge of the row.
     let top: Double
