@@ -9,10 +9,12 @@ struct WeekHours: View {
     private static let rise = 0.3
     /// Half of the width of the chevron.
     private static let half = 5.0
+    /// The part of the way into the week on which it goes, also below a finger.
+    private static let signGoes = 0.0...0.3
 
     /// What the week says.
     let week: WeekPage
-    /// Whether nothing is open, so that the sign is there.
+    /// Whether nothing is open above the strip, so that the sign is there.
     let isAtRest: Bool
     /// Where everything stands.
     let measures: HomeMeasures
@@ -46,7 +48,7 @@ struct WeekHours: View {
                     .padding(.leading, -share * (Self.chevron + Self.half))
                     .opacity(isAtRest ? 1 : 0)
                     .animation(.calm(Springs.sign), value: isAtRest)
-                    .opacity(measures.strengthOfNotes)
+                    .opacity(measures.strengthOfNotes * measures.opening.rest(of: Self.signGoes))
             }
         }
         .monospacedDigit()

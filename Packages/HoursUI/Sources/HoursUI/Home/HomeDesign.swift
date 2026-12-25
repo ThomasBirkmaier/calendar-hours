@@ -41,10 +41,8 @@ enum HomeDesign {
         /// chevron before the right edge and above the foot.
         static let titleMoves = 17.0
         static let titleChevron = 5.0
-        /// The feet of the split and of the note below the middle of the line of the week.
+        /// The foot of the split below the middle of the bar.
         static let split = 28.0
-        static let note = 34.0
-        static let noteGoes = 0.0...0.2
     }
 
     /// The rows of month and year.

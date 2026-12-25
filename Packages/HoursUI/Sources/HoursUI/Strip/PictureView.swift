@@ -80,6 +80,8 @@ struct PictureView: View {
     private func home(_ figures: HomeFigures, at moment: Date) -> some View {
         HomeView(
             figures: figures,
+            week: session.week(at: moment, figures.week.note),
+            frames: session.frames(at: moment),
             open: session.screen.place.open,
             measures: measures(at: moment),
             take: take,

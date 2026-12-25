@@ -29,6 +29,6 @@ struct RestingVoice: View {
         let rest = session.moment(ofFrame: session.restsFrom)
         guard let figures = session.figures(at: rest) else { return [] }
         return HomeMeasures(of: session.screen, at: rest, text: text, density: density)
-            .stops(of: figures)
+            .stops(of: figures, session.week(at: rest, figures.week.note).rows)
     }
 }

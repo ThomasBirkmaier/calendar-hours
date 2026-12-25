@@ -1,28 +1,33 @@
 import HoursScreen
 import SwiftUI
 
-/// The words below the line of a week without any events.
+/// The reasons for days off, or the words of a week without any events.
+///
+/// They stand below the line of the week, or above its days while it is open. `CauseRow` has the
+/// note about a cause.
 struct WeekNoteText: View {
-    /// What stands below the line, or nil.
+    /// What the week says.
     let note: WeekPage.Note?
-    /// Where everything stands.
-    let measures: HomeMeasures
+    /// Where it stands, or nil when it is not seen.
+    let place: NotePlace?
+
+    private var texts: [String] {
+        switch note {
+        case .daysOff(let lines):
+            place.map { lines[$0.line] }
+                .map { line in
+                    line.daysOff.map(\.reason.title) + [line.rest?.text].compactMap(\.self)
+                } ?? []
+        case .empty(let text): [text]
+        case .cause, nil: []
+        }
+    }
 
     var body: some View {
-        if case .empty(let text) = note {
-            Text(verbatim: text)
-                .lettering(HomeDesign.Size.small, .regular, .soft)
-                .opacity(
-                    measures.opening.rest(of: HomeDesign.Week.noteGoes) * measures.strengthOfNotes
-                )
-                .stands(
-                    TextPlace(
-                        foot: measures.heights.line + HomeDesign.Week.note * measures.text,
-                        left: measures.columns.left,
-                        right: measures.columns.hours,
-                        lean: .part(0),
-                    )
-                )
+        if let place {
+            ForEach(Array(zip(texts, place.texts).enumerated()), id: \.offset) { _, pair in
+                AnchoredText(text: pair.0, anchor: pair.1.place, width: pair.1.width)
+            }
         }
     }
 }

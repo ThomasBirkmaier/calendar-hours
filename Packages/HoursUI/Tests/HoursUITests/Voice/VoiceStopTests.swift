@@ -18,7 +18,7 @@ struct VoiceStopTests {
         if let step { test.finish(step) }
         let figures = try test.figures()
         let all = SpokenHome(.figures(figures)).elements
-        let stops = test.measures.stops(of: figures)
+        let stops = try test.stops()
         // The way back to today, the rules and the settings are buttons of their own.
         #expect(figures.today != nil)
         #expect(stops.map(\.element) == all.dropLast(3))
@@ -35,7 +35,7 @@ struct VoiceStopTests {
         let test = try TestSession()
         await test.follow()
         func names() throws -> [Tap: VoiceName] {
-            let stops = test.measures.stops(of: try test.figures())
+            let stops = try test.stops()
             return Dictionary(
                 stops.compactMap { stop in stop.element.tap.map { ($0, stop.id) } }
             ) { first, _ in first }
@@ -58,7 +58,7 @@ struct VoiceStopTests {
         }
         await test.follow()
         if let step { test.finish(step) }
-        let boxes = test.measures.stops(of: try test.figures())
+        let boxes = try test.stops()
             .filter { $0.element.tap != nil }
             .map(\.box)
         #expect(boxes.count > 6)
@@ -70,13 +70,13 @@ struct VoiceStopTests {
         }
     }
 
-    @Test
-    func `a figure is spoken where a finger opens it`() async throws {
+    @Test(arguments: [nil, Step.tap(.hours(.week)), .tap(.attendance(.week))])
+    func `everything is spoken where a finger opens it`(step: Step?) async throws {
         let test = try TestSession()
         await test.follow()
-        let figures = try test.figures()
-        let stops = test.measures.stops(of: figures)
-        for figure in test.measures.boxes(of: figures) {
+        if let step { test.finish(step) }
+        let stops = try test.stops()
+        for figure in try test.boxes() {
             let stop = try #require(stops.first { $0.element.tap == .step(figure.id) })
             #expect(stop.box == figure.box)
         }

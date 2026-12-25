@@ -40,11 +40,16 @@ extension HomeMeasures {
         return self.box(from: box.minX, to: box.maxX, top: top, foot: box.maxY)
     }
 
-    /// Returns the boxes of all figures.
+    /// Returns the boxes of all figures and of the days of an opened week.
     ///
     /// The boxes of a column touch one another, so no tap falls between two. Without days on site,
     /// each box has the whole width.
-    func boxes(of figures: HomeFigures) -> [FigureBox] {
+    ///
+    /// - Parameters:
+    ///   - figures: What the home screen says.
+    ///   - days: Where the rows of the days lie.
+    /// - Returns: The boxes, those of the days at the end.
+    func boxes(of figures: HomeFigures, _ days: [DayPlace]) -> [FigureBox] {
         let (week, month, year) = (figures.week, figures.month, figures.year)
         let rate = figures.hasDaysOnSite ? week.onSite?.rate : nil
         let second = heights.month + heights.row
@@ -53,6 +58,7 @@ extension HomeMeasures {
         return row(week.hours, rate, first, foot(of: week))
             + row(month.hours, figures.onSite(beside: month)?.rate, heights.month, second)
             + row(year.hours, figures.onSite(beside: year)?.rate, second, second + heights.row)
+            + days.map { FigureBox(id: .day($0.id), box: CGRect($0.box)) }
     }
 
     /// Returns the lower edge of the boxes of the week.
