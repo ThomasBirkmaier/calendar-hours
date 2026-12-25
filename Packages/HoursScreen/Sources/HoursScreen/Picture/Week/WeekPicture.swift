@@ -39,8 +39,8 @@ public struct WeekPicture: Sendable {
         let space = WeekSpace(pose, in: room)
         let ruler = Ruler(text: room.text, width: width)
         let change = WeekChange(at: pose.toldWeek)
-        let pairs = space.sources.map { source in
-            WeekPair(of: source.calendar, above: strip, in: space, clock, ruler)
+        let pairs = pose.rowSources.map { source in
+            WeekPair(of: source, above: strip, in: space, clock, ruler)
         }
         // The note is always that of the work, which is the first of them.
         let place = note.flatMap { note in
@@ -49,7 +49,7 @@ public struct WeekPicture: Sendable {
         guard let week = WeekMix(pairs, change, in: space) else {
             return WeekDrawing(marks: [], rows: [], note: place)
         }
-        let read = pairs[space.shown].read
+        let read = pairs.first { $0.source == space.source }?.read
         let scene = WeekScene(week, in: space)
         let distance = abs(pose.toldWeek - Double(strip.present))
         let marks = scene.marks(today: strip.today.weekday, distance)

@@ -33,4 +33,10 @@ extension Pose {
         let work = 1 - others.reduce(0) { $0 + $1.part }
         return [RowSource(calendar: nil, part: work.clamped(to: 0...1))] + others
     }
+
+    /// Whose events are seen in the rows of the days, if any are.
+    var rowSource: RowSource {
+        let sources = rowSources
+        return sources.dropFirst().reduce(sources[0]) { $1.part > $0.part ? $1 : $0 }
+    }
 }

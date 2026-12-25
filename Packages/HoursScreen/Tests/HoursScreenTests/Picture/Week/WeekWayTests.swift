@@ -40,6 +40,7 @@ struct WeekWayTests {
                 showsReasons: part < 0.06,
                 showsDays: part > 0,
                 showsRates: false,
+                standingDays: nil,
             )
             let note = WeekPage.Note(Period(.week, containing: monday), state, facts, .british)
             return picture.drawing(pose, in: room, note, width: Ruler.width(of:_:))

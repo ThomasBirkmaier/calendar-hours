@@ -51,13 +51,14 @@ extension WeekMix {
     ///   - change: The way of the strip from week to week.
     ///   - space: Where they stand.
     init?(_ pairs: [WeekPair], _ change: WeekChange, in space: WeekSpace) {
-        let weeks = pairs.map { Self($0.last, $0.next, change) }
-        let frames = zip(weeks, space.sources)
-            .compactMap { week, source in week.map { (frame: $0.frame, part: source.part) } }
-        guard let week = weeks[space.shown], let frame = RowFrame(shared: frames) else {
-            return nil
+        let weeks = pairs.compactMap { pair in
+            Self(pair.last, pair.next, change).map { (source: pair.source, week: $0) }
         }
-        self = week
+        let frames = weeks.map { (frame: $0.week.frame, part: $0.source.part) }
+        guard let shown = weeks.first(where: { $0.source == space.source }),
+            let frame = RowFrame(shared: frames)
+        else { return nil }
+        self = shown.week
         self.frame = frame
     }
 }

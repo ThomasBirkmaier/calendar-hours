@@ -11,8 +11,7 @@ extension WeekTimes {
                     return DayTimes(day, events, hours / .hours(1), facts.moment.clock, formats)
                 }
         }
-        let known = facts.snapshot.content?.calendars.first { $0.id == calendar }
-        self.init(days, of: known?.description.name)
+        self.init(days, of: facts.name(of: calendar).content)
     }
 
     /// Creates a week of whose work a cause says nothing, or nil as long as its days have not been

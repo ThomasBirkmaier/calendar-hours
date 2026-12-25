@@ -34,10 +34,7 @@ public struct OtherCalendarPage: Hashable, Sendable {
         // Only a period that has been read has a summary.
         let evaluation = facts.summary(of: period).flatMap { _ in facts.evaluation }
         let events = evaluation.map { $0.events(of: calendar, in: period) }
-        name = facts.snapshot.flatMap { snapshot in
-            let device = snapshot.calendars.first { $0.id == calendar }
-            return Slot(device?.description.name, withheldBy: nil)
-        }
+        name = facts.name(of: calendar)
         days = events.map { CalendarDay.all(of: $0, in: period, facts.moment, formats) }
         noEvents = events.content?.isEmpty == true ? Wording.Days.noEvents : nil
         let monday = Period(.week, containing: day).days.lowerBound
