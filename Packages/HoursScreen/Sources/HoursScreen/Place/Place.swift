@@ -87,11 +87,23 @@ public struct Place: Hashable, Sendable {
     func period(_ unit: Period.Unit) -> Period {
         Period(unit, containing: day)
     }
+}
+
+extension Place {
+    /// Closes what the calendars or the settings do not know any more, also below the settings.
+    ///
+    /// The person stays in the same week, month or year. As long as nothing is known of the
+    /// calendars, nothing of them closes.
+    mutating func follow(_ facts: Facts) {
+        if facts.countsDaysOnSite != countsDaysOnSite {
+            count(daysOnSite: facts.countsDaysOnSite)
+        }
+        if let others = facts.otherCalendars.content { opened = opened?.among(others) }
+    }
 
     /// Notes whether days on site are counted.
     ///
-    /// When they no longer are, what is open about them closes, also the question for the goal and
-    /// what lies below the settings, and the person stays in the same week, month or year.
+    /// When they no longer are, what is open about them closes, also the question for the goal.
     mutating func count(daysOnSite isCounted: Bool) {
         countsDaysOnSite = isCounted
         guard !isCounted else { return }
@@ -104,7 +116,8 @@ extension Place {
     /// Opens something, or closes it when it is open.
     ///
     /// The settings also close when one of their questions is open. The list of all other calendars
-    /// and one of them do not close one another.
+    /// and one of them do not close one another. What is open for another length of time does not
+    /// close either, but goes over to this one.
     mutating func tap(_ target: Open, today: Day) {
         hideDay()
         if isInSettings, !target.isSettings {
@@ -120,10 +133,11 @@ extension Place {
         case .attendance(let unit): toggle(.attendance(unit))
         case .remaining: toggle(.remaining)
         case .others(let unit):
-            opened = .others(opened?.calendar, showsList: !showsList, in: unit)
+            let closes = showsList && unit == self.unit
+            opened = .others(opened?.calendar, showsList: !closes, in: unit)
         case .other(let calendar, _):
-            let next = opened?.calendar == calendar ? nil : calendar
-            opened = .others(next, showsList: showsList, in: target.unit)
+            let closes = opened?.calendar == calendar && target.unit == unit
+            opened = .others(closes ? nil : calendar, showsList: showsList, in: target.unit)
         }
     }
 
@@ -166,11 +180,6 @@ extension Place {
         } else {
             opened = opened?.behind
         }
-    }
-
-    /// Closes the other calendar whose events are open.
-    mutating func closeCalendar() {
-        opened = opened?.behind
     }
 
     /// Moves by a number of the weeks, months or years that the strip frames.

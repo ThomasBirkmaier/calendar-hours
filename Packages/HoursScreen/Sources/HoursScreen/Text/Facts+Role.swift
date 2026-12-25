@@ -1,8 +1,10 @@
 import HoursCore
 
 extension Facts {
-    /// Returns whether a calendar of the device has a role, as the reading knows it.
-    func hasRole(_ calendar: CalendarID) -> Bool {
-        reading.content?.assignment.roles[calendar] != nil
+    /// The calendars of the device that have no role.
+    var otherCalendars: Slot<Set<CalendarID>> {
+        reading.map { reading in
+            Set(reading.snapshot.calendars.map(\.id)).subtracting(reading.assignment.roles.keys)
+        }
     }
 }

@@ -102,6 +102,15 @@ struct PlaceTests {
     }
 
     @Test
+    func `what is open for another length of time goes over to the one that is tapped`() {
+        let (list, one) = (Place.Open.others(.month), Place.Open.other(Self.training, .month))
+        #expect(place(after: [list, .others(.week)]) == place(.others(.week)))
+        let both = place(after: [list, one, .others(.year)])
+        #expect(both.showsList && both.open == .other(Self.training, .year))
+        #expect(place(after: [one, .other(Self.training, .year)]).open == both.open)
+    }
+
+    @Test
     func `what is open says how much time the strip frames`() {
         #expect(place(nil).unit == .week)
         #expect([.remaining, .settings(nil)].map { place($0).unit } == [.month, .year])

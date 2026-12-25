@@ -73,6 +73,13 @@ enum Opened: Hashable {
         unit == .week ? nil : .hours(unit)
     }
 
+    /// Returns what is left of this when only some calendars are without a role on the device.
+    func among(_ others: Set<CalendarID>) -> Self? {
+        guard case .others(_, let unit) = self else { return self }
+        let left = calendar.flatMap { others.contains($0) ? $0 : nil }
+        return .others(left, showsList: showsList && !others.isEmpty, in: unit)
+    }
+
     /// Returns the same for periods of another length.
     func framing(_ unit: Period.Unit) -> Self? {
         switch self {
