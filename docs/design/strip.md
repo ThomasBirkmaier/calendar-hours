@@ -7,7 +7,8 @@ order in which they are drawn, and a view only paints them. Some texts are still
 
 ## Three lengths of time
 
-`Place.unit` says which one the strip frames. The settings always frame a year.
+`Place.unit` says which one the strip frames. The settings always frame a year, but not on a Mac, where
+they are [a window of their own](mac-window.md#settings-and-first-run).
 
 | | A few weeks | A month | A year |
 | --- | --- | --- | --- |
