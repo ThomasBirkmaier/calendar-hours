@@ -24,11 +24,10 @@ extension Design {
     /// The edges of the screen, at which the strip fades because it goes on beyond them.
     enum Fade {
         static let left = 26.0
-        /// With the letters of the weekdays beside the grid.
-        static let leftOfDays = 31.0
         static let right = 26.0
-        /// The part of its width in which nothing is left of the strip behind these letters.
-        static let letters = 0.6
+        /// Beside the grid, from the middle of the letters of the weekdays to where nothing is
+        /// left of the strip, and to where all of it is.
+        static let besideLetters = 7.6...20
         /// What stays clear of the lines at the top and at the foot of the strip.
         static let top = 1.0
         static let foot = 0.5

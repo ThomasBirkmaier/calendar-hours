@@ -16,20 +16,22 @@ struct WeekdayLabels {
         return Weekday.allCases.filter(\.isWorkingDay)
             .map { weekday in
                 let level = scale.level(of: weekday)
-                let room = scale.room(at: level, from: middle - width.half, width: width)
+                let room = scale.room(at: level, from: scale.letters - width.half, width: width)
                 let label = Label(texts: [weekday.letter], Design.Label.plain, room: room, .center)
                 return Mark(form: .label(label), tone: .soft, opacity: seen)
             }
     }
+}
 
-    /// The middle of the letters.
+extension StripScale {
+    /// The middle of the letters of the weekdays.
     ///
     /// They stand at the left edge of the screen. A year ends there, and in a wide window it begins
     /// further right. So on the way to a year its first week takes them along.
-    private var middle: Double {
-        let year = scale.place(of: scale.pose.firstWeek) - scale.width.half
-        let edge = scale.frame.left
-        let inYear = max(year - Grid.lettersBesideYear, edge + Grid.leastLetters)
-        return (edge + Grid.letters).mixed(with: inYear, scale.year)
+    var letters: Double {
+        typealias Grid = Design.Grid
+        let first = place(of: pose.firstWeek) - width.half
+        let inYear = max(first - Grid.lettersBesideYear, frame.left + Grid.leastLetters)
+        return (frame.left + Grid.letters).mixed(with: inYear, year)
     }
 }

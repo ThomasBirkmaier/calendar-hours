@@ -82,11 +82,12 @@ struct FramePictureTests {
                 #expect(abs(way) < 2.5)
             }
             #expect(abs(following.opacity - frame.opacity) < 0.02)
-            // A fade that is no longer there has the width 0.
+            // A fade that is no longer there has the width 0. The left one goes with the letters of
+            // the weekdays, which the first week of a year takes along.
             let widths = [one, next].map { $0.fades.map { $0.fade?.width ?? 0 } }
             for index in 0..<2 {
                 let (width, other) = (widths[0].dropFirst(index), widths[1].dropFirst(index))
-                #expect(abs((width.first ?? 0) - (other.first ?? 0)) < 0.2)
+                #expect(abs((width.first ?? 0) - (other.first ?? 0)) < 0.7)
             }
         }
     }
@@ -106,6 +107,29 @@ struct FramePictureTests {
         }
     }
 
+    @Test(
+        arguments: [375.0, 402, 440, 1_280],
+        [Place.Open.attendance(.week), .attendance(.month)],
+    )
+    func `nothing of the strip runs over the letters of the weekdays on the way to a year`(
+        width: Double,
+        open: Place.Open,
+    ) throws {
+        let start = Pose.resting(open).with(.passing, open == .attendance(.week) ? 1 : 0)
+        let zooms = stride(from: start.zoom, through: 5, by: 0.05)
+        for zoom in zooms {
+            let scale = StripScale(start.with(.zoom, zoom), width: width)
+            let letter = try #require(WeekdayLabels(scale: scale).marks.first?.label?.room)
+            // The widest letter takes 11 points.
+            let ends = try #require(FramePicture(scale: scale).fades.first?.ends)
+            #expect(ends[0] > letter.middle + 5.5)
+        }
+        // The year itself is seen as a whole.
+        let scale = StripScale(.resting(.attendance(.year)), width: width)
+        let first = scale.middle(of: Int(scale.pose.firstWeek)) - scale.width / 2
+        #expect((FramePicture(scale: scale).fades.first?.ends[1] ?? 0) <= first + 1e-9)
+    }
+
     @Test
     func `the strip fades at both edges, more so behind the letters of the weekdays`() {
         func fades(_ pose: Pose) -> [[Double]] {
@@ -116,7 +140,7 @@ struct FramePictureTests {
         }
         #expect(fades(.resting()) == [[0, 26, 0, 26], [414, 440, 440, 414]])
         let days = fades(.resting(.attendance(.week)))
-        #expect(days == [[0, 31, 31 * 0.6, 31], [414, 440, 440, 414]])
+        #expect(days == [[0, 31, 18.6, 31], [414, 440, 440, 414]])
         // A year ends before it comes to the edges.
         #expect(fades(.resting(.hours(.year))).isEmpty)
     }

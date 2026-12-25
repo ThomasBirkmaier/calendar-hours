@@ -87,7 +87,8 @@ place in the column into its cell; a day at home that would have to pass a day o
 - The letters and the dates are marks of `StripPicture`, as the blocks are.
 - "M T W T F" stand at the left edge, on the middles of the rows: 13 medium in `soft`, foot 4.6 below the
   middle, centred at 11. In a year they stand 16 left of its first week, but no closer than 9 to the edge.
-  They come in 0.5…1. The strip fades away before it reaches them.
+  They come in 0.5…1. The strip fades away before it reaches them, also on the way to a year, until its
+  first week stands beside them.
 - The date stands in its cell, 13 medium, foot 4.6 below the middle. On a day at home it turns from `soft`
   to `ink` as far as it lies in the glass. On a day on site it is `awayText` on the grey block and
   `siteText` on the dark one. There it changes at once when the glass meets it, because every tone between
