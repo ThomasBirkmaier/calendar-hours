@@ -38,4 +38,15 @@ extension Design {
         static let fullNames = 78.0
         static let weeksOfMonth = 4.0
     }
+    /// The frame around a figure that is open in a page and in a sheet.
+    enum WideFrame {
+        /// From the frame of the week to the foot of the words above its days on site, and from
+        /// the middle of its bar to the frame.
+        static let head = 24.0
+        static let foot = 14.0
+        /// How far the frame stays at least above the foot of the times of day.
+        static let times = 15.0
+        /// The space of the chevron behind the words above the days on site.
+        static let chevron = 17.0
+    }
 }
