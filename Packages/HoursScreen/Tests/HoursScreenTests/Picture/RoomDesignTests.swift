@@ -77,6 +77,9 @@ struct RoomDesignTests {
         var same = without
         same.figureSize = with.figureSize
         #expect(same == with)
+        // Half way it has half of the difference.
+        let half = room.heights(Pose(onSite: 0.5)).figureSize
+        #expect(abs(half * 2 - with.figureSize - without.figureSize) < 1e-9)
         for part in [Pose.Part.opening, .share, .settings] {
             let sizes = [1.0, 0].map { room.heights(Pose(onSite: $0).with(part, 1)).figureSize }
             #expect(abs(sizes[0] - sizes[1]) < 1e-9)

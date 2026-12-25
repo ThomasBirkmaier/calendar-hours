@@ -56,6 +56,9 @@ struct WideLineTests {
         // This week has a bit more than its target of four days, so the dot stands behind them.
         let hours = (8.5 + 7.5 + 8 + 7.25) * day / 7.2
         #expect(dots.count == 1 && abs((dots.first ?? 0) - 20 - hours - day / 2) < 0.2)
+        // Its reason is 54 wide and has room in the middle below it.
+        let reason = drawing().note?.texts.first?.place.spot.left ?? 0
+        #expect(abs(reason + 27 - (dots.first ?? 0)) < 0.2)
     }
 
     @Test

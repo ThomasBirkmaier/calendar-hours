@@ -102,6 +102,18 @@ struct ChangingWeeksTests {
     }
 
     @Test
+    func `without days on site it also grows and does not fade over another one`() {
+        var column = WeekColumn.of([(8, .onSite), (4, .onSite)])
+        column.isInOrder = true
+        let past = ChangingWeeks<WeekColumn>(now: [:], past: [:], part: 1, lastPart: 1)
+            .past(before: [1: column])
+        let layers = ChangingWeeks(now: [1: column], past: past, part: 0.5, lastPart: 1)
+            .layers(of: 1)
+        #expect(layers.map(\.seen) == [1])
+        #expect(layers.first?.column.days.map(\.hours) == [4, 2])
+    }
+
+    @Test
     func `a second change waits while the first one goes on to its end`() {
         let first = picture(Self.after).replacing(picture(Self.before), on: scale(1))
         let last = WeekColumn.of([(2, .home), (8, .onSite), (5, .home)], target: 30)
