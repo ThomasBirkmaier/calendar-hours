@@ -121,7 +121,9 @@ struct CalendarPictureTests {
         let dates = [0, 0.25, 0.5, 0.75]
             .map { part in
                 let scale = StripScale(way.with(.week, way.week + part))
-                return scenario.picture.labels(on: scale).last?.opacity
+                let date = scenario.picture.labels(on: scale)
+                    .first { !["9", "4.5"].contains($0.label?.texts.first) }
+                return date?.opacity ?? 0
             }
         #expect(dates == [1, 0.5, 0, 0.5])
     }

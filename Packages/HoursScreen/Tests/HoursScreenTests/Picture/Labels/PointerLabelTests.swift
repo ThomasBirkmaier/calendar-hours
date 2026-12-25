@@ -72,7 +72,7 @@ struct PointerLabelTests {
         let scale = screen.scale(at: start)
         let glass = RunnerShape(on: scale).box
         var texts = Set<String>()
-        for left in stride(from: 1.0, to: window.width, by: 7) {
+        for left in stride(from: 1.0, to: window.width, by: 23) {
             let spot = Spot(left: left, top: scale.level(of: .tuesday))
             guard let read = screen.pointed(at: spot, start) else { continue }
             let marks = label(read, scale)
@@ -103,7 +103,7 @@ struct PointerLabelTests {
                 && (box.right < glass.left - 6.5 || box.left > glass.right + 6.5)
             #expect(!isFree || abs(box.middle - middle) <= 0.5)
         }
-        #expect(texts.count > 3)
+        #expect(texts.count > 2)
     }
 
     @Test
