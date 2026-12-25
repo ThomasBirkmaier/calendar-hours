@@ -19,8 +19,9 @@ extension StripPicture {
         return pictures(of: numbers, on: scale, isOnGlass: isOnGlass)
             .flatMap { week in
                 let part = seen * scale.visibility(of: week.number)
-                return target.marks(of: week.number, seen: part)
-                    + week.marks().map { $0.faded(to: part) }
+                let days = week.marks()
+                return target.marks(of: week.number, behind: days, seen: part)
+                    + days.map { $0.faded(to: part) }
             }
     }
 

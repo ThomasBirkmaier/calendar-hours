@@ -34,8 +34,20 @@ struct TargetPictureTests {
     ) -> [Mark] {
         let column = WeekColumn.of([(hours, .home)], target: target)
         let weeks = ChangingWeeks(now: [Self.week: column], past: [:], part: 1, lastPart: 1)
-        return TargetPicture(columns: weeks, scale: scale ?? self.scale())
-            .marks(of: Self.week, seen: seen)
+        let moment = scale ?? self.scale()
+        return TargetPicture(columns: weeks, scale: moment)
+            .marks(of: Self.week, behind: days(of: hours, on: moment), seen: seen)
+    }
+
+    /// Returns the days of a week with some hours.
+    private func days(of hours: Double, on scale: StripScale) -> [Mark] {
+        ColumnPicture(
+            column: .of([(hours, .home)]),
+            number: Self.week,
+            scale: scale,
+            nearness: Nearness(scale.pose, isOnGlass: false),
+        )
+        .marks()
     }
 
     /// Returns how many pixels of the line are seen above the days.
@@ -47,9 +59,10 @@ struct TargetPictureTests {
         return ((days.top - middle + width / 2).clamped(to: 0...width) * screen.density).rounded()
     }
 
-    /// Returns how far the line reaches beyond the days on both sides.
-    private func ends(_ marks: [Mark]) -> [Double] {
-        guard let line = marks.first?.line, let days = marks.last?.block else { return [] }
+    /// Returns how far the line above a week reaches beyond the days on both sides.
+    private func ends(on scale: StripScale) -> [Double] {
+        guard let line = marks(on: scale).first?.line, let days = days(of: 20, on: scale)[0].block
+        else { return [] }
         return zip(line, [days.left, days.right]).map { (abs($0.left - $1) * 1_000).rounded() }
     }
 
@@ -57,10 +70,10 @@ struct TargetPictureTests {
     func `a week below its target has a quiet line above it, as wide as its days`(away: Double) {
         let marks = marks(on: scale(away: away))
         #expect(marks.map(\.tone) == [.soft, .open] && marks.allSatisfy { $0.opacity == 1 })
-        #expect(marks[0].blend == nil && marks[0].weight == 1.333)
+        #expect(marks[0].blend == nil && marks[0].weight == 4.0 / 3)
         #expect(marks[0].line.map { ($0.left - 56 * away).rounded() } == [199, 241])
         #expect(marks[0].line.allSatisfy { abs(570 - $0.top - 36 * 3.7) < 1e-6 })
-        #expect(ends(marks) == [0, 0])
+        #expect(ends(on: scale(away: away)) == [0, 0])
     }
 
     @Test
@@ -85,16 +98,17 @@ struct TargetPictureTests {
         let scale = scale(away: 0)
         let marks = marks(50, on: scale)
         #expect(marks[0].tone == .ink && marks[0].blend == nil)
-        #expect(ends(marks) == [2_333, 2_333])
+        #expect(ends(on: scale) == [2_333, 2_333])
         #expect(marks[1].corners == Corners(upper: scale.columnRadius, lower: 0))
     }
 
     @Test(arguments: [-1.0, 1])
     func `the line turns to ink as the date does, and its ends come later`(side: Double) {
-        let looks = [0.7, 0.5, 0.25, 0.15].map { marks(on: scale(away: side * $0)) }
+        let scales = [0.7, 0.5, 0.25, 0.15].map { scale(away: side * $0) }
+        let looks = scales.map { marks(on: $0) }
         #expect(looks.map { $0[0].tone } == [.soft, .soft, .ink, .ink])
         #expect(looks.map { ($0[0].blend?.part ?? 0) }.map { ($0 * 10).rounded() } == [0, 5, 0, 0])
-        #expect(looks.map { ends($0)[0] }.map { ($0 / 100).rounded() } == [0, 0, 4, 12])
+        #expect(scales.map { ends(on: $0) }.map(\.first) == [0, 0, 389, 1_167])
     }
 
     @Test(arguments: [Pixels(density: 2), .sharpest], [37.2, 29.84])
@@ -107,6 +121,36 @@ struct TargetPictureTests {
                 #expect(pixels(marks, on: screen) == 0)
             }
             #expect(pixels(marks(shown - 0.25, of: target, on: scale), on: screen) ?? 0 > 0)
+        }
+    }
+
+    @Test(arguments: [Pixels(density: 2), .sharpest], [0.0, 2])
+    func `a line of which less is seen is thinner from end to end`(screen: Pixels, away: Double) {
+        let scale = scale(away: away, on: screen)
+        let whole = marks(on: scale)[0].sharp(on: screen)
+        let widths = [35.6, 35.75, 35.8, 35.9, 35.94]
+            .map { hours -> Double in
+                let marks = marks(hours, on: scale).map { $0.sharp(on: screen) }
+                let (line, width) = (marks[0].line, marks[0].weight ?? 0)
+                let days = days(of: hours, on: scale)[0].sharp(on: screen).block
+                // Its upper edge stays, and the days take nothing from what is left of it.
+                let edge = (whole.line[0].top - (whole.weight ?? 0).half, line[0].top - width.half)
+                #expect(abs(edge.0 - edge.1) < 1e-6 && line.map(\.left) == whole.line.map(\.left))
+                #expect(marks[1].block?.top ?? 0 > line[0].top + width.half - 1e-6)
+                #expect(marks[1].block?.left == days?.left && marks[1].block?.right == days?.right)
+                #expect(marks[1].corners == Corners(upper: 0, lower: 0))
+                return (width * screen.density).rounded()
+            }
+        #expect(widths == (screen == .sharpest ? [4, 3, 3, 2, 1] : [3, 2, 2, 1, 1]))
+    }
+
+    @Test(arguments: [0.0, 1])
+    func `days hide the line also on their way into the grid`(zoom: Double) {
+        for share in stride(from: 0.02, to: 0.45, by: 0.02) {
+            let scale = scale(away: 0, zoom: zoom, share: share)
+            let days = days(of: 35.5, on: scale).compactMap(\.block?.top).min() ?? 0
+            let space = marks(35.5, on: scale)[1].block?.top ?? .infinity
+            #expect(days < scale.base - 35.5 * 3.7 && abs(days - space - 2.0 / 3) < 1e-6)
         }
     }
 
@@ -123,16 +167,10 @@ struct TargetPictureTests {
         for away in [0.0, 1, 7] {
             let scale = scale(away: away, zoom: 5)
             let marks = marks(on: scale).map { $0.sharp(on: .sharpest) }
-            let bars = ColumnPicture(
-                column: .of([(20, .home)]),
-                number: Self.week,
-                scale: scale,
-                nearness: Nearness(scale.pose, isOnGlass: false),
-            )
-            .barMarks().map { $0.sharp(on: .sharpest) }
-            let bar = bars.first?.block
+            let bar = days(of: 20, on: scale)[0].sharp(on: .sharpest).block
             #expect(marks[0].line.map(\.left) == [bar?.left, bar?.right])
-            #expect(ends(marks) == [0, 0] && marks[1].corners == Corners(upper: 0, lower: 0))
+            #expect(marks[1].block?.left == bar?.left && marks[1].block?.right == bar?.right)
+            #expect(marks[1].corners == Corners(upper: 0, lower: 0))
         }
     }
 

@@ -10,15 +10,20 @@ struct TargetPicture {
     var opacity: Double { 1 - scale.share.part(of: Design.Target.goes) }
     /// Half of the width of the days of a week, which are one bar in a year.
     private var half: Double { scale.columnWidth.mixed(with: scale.barWidth, scale.year).half }
+    /// How thick a line is of which all is seen.
+    private var whole: Double { scale.pixels.width(Design.Line.target) }
+    /// What stays free between the days and a line.
+    private var air: Double { whole.half }
 
     /// Returns the marks of the target of a week.
     ///
     /// - Parameters:
     ///   - number: The number of the week.
+    ///   - days: The marks of its days, which can be on their way into the grid.
     ///   - part: How much of the week is seen, from 0 to 1.
     /// - Returns: The line and the space that the days take from it, or nothing when the week has
     ///   no target or no hours to work.
-    func marks(of number: Int, seen part: Double) -> [Mark] {
+    func marks(of number: Int, behind days: [Mark], seen part: Double) -> [Mark] {
         guard let column = columns[number], let target = column.target,
             let level = level(of: number)
         else { return [] }
@@ -28,17 +33,18 @@ struct TargetPicture {
         // Where weeks are narrow, there is no room for ends beside the days.
         let ends =
             near.part(of: Design.Target.endsCome) * scale.width.part(of: Design.Column.sidesGrow)
-        let (middle, way) = (scale.middle(of: number), half + ends * Design.Target.ends)
-        let line = Mark.Line(
-            start: Spot(left: middle - way, top: level),
-            end: Spot(left: middle + way, top: level),
-            width: Design.Line.target,
-        )
+        let middle = scale.middle(of: number)
+        let (upper, lower) = (level - air, top(of: days) - air)
+        let isHidden = column.reachesTarget || lower <= upper
+        let thick = isHidden ? whole : thickness(from: upper, to: lower)
         return [
-            Mark(form: .line(line), tone: .soft, opacity: seen)
-                .turned(to: .ink, near.part(of: Design.Label.turns)),
-            // It never fades, otherwise the line would shine through days that do.
-            Mark(form: .block(space(of: column, around: middle, ends)), tone: .open, opacity: 1),
+            line(from: upper, thick, around: middle, ends)
+                .turned(to: .ink, near.part(of: Design.Label.turns)).faded(to: seen),
+            space(
+                from: isHidden ? min(lower, upper) : max(lower, upper + thick),
+                around: middle,
+                isHidden ? ends : 0,
+            ),
         ]
     }
 
@@ -55,29 +61,58 @@ struct TargetPicture {
                 scale.base - max(scale.height(of: hours), Design.Target.lowest)
             }
     }
+}
 
-    /// Returns the space of the days of a week, and above them half of the width of the line, so
-    /// that it touches them nowhere.
+extension TargetPicture {
+    /// Returns where the highest of some days ends, on its way into the grid as well.
+    private func top(of days: [Mark]) -> Double {
+        days.reduce(scale.base) { top, day in
+            if case .block(let block) = day.form { min(top, block.box.top) } else { top }
+        }
+    }
+
+    /// Returns how thick a line is that has its upper edge at one height, while the space of the
+    /// days begins at another one below it.
     ///
-    /// Its corners are as round as those of the days only where the line has ends, which then
-    /// lead up to them. Elsewhere days that just reach the target leave nothing of it.
-    private func space(
-        of column: WeekColumn,
+    /// A line that this space would cut is thinner from end to end, and always has a pixel.
+    private func thickness(from upper: Double, to lower: Double) -> Double {
+        let pixels = scale.pixels
+        return (pixels.edge(near: lower) - pixels.edge(near: upper))
+            .clamped(to: pixels.width(0)...whole)
+    }
+
+    /// Returns the line below its upper edge, with a part of its ends.
+    private func line(
+        from upper: Double,
+        _ thick: Double,
         around middle: Double,
         _ ends: Double,
-    ) -> Mark.Block {
-        let air = scale.pixels.width(Design.Line.target).half
-        let reached = column.reachesTarget ? column.target ?? 0 : 0
-        let height = scale.height(of: max(column.hours, reached)) + air
-        return Mark.Block(
+    ) -> Mark {
+        let (level, way) = (upper + thick.half, half + ends * Design.Target.ends)
+        let line = Mark.Line(
+            start: Spot(left: middle - way, top: level),
+            end: Spot(left: middle + way, top: level),
+            width: thick,
+        )
+        return Mark(form: .line(line), tone: .soft, opacity: 1)
+    }
+
+    /// Returns the space of the days, which takes away what lies behind it.
+    ///
+    /// Its corners are as round as those of the days only where the line has a part of its ends,
+    /// which then lead up to them.
+    private func space(from upper: Double, around middle: Double, _ ends: Double) -> Mark {
+        let block = Mark.Block(
             box: Box(
                 left: middle - half,
-                top: scale.base - height,
+                top: upper,
                 width: half + half,
-                height: height,
+                height: scale.base - upper,
             ),
             corners: Corners(upper: ends * scale.columnRadius, lower: 0),
             outline: nil,
         )
+        // It never fades, otherwise the line would shine through days that do.
+        return Mark(form: .block(block), tone: .open, opacity: 1)
     }
 }
