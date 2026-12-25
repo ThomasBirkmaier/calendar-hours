@@ -65,6 +65,9 @@ Errands              2    Family               1.5
 
 Closing is the same way back in 0.36 s.
 
+From an open week the rows go straight to their places above the list. They stay clear of the days that
+fold up, and the strip stays clear of the rows. The way back is the same.
+
 ## One calendar on the strip
 
 A tap on a calendar, in the line or in the list, shows its hours on the strip. Everything above the strip
