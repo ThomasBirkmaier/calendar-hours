@@ -12,8 +12,9 @@ struct DayAtRest {
     let entry: WeekColumn.Entry
     /// Whether the day has a row in the opened week.
     let hasRow: Bool
-    /// The letter of the weekday, or nil when its block has no room for it.
-    let letter: MeasuredText?
+    /// The letter of the weekday and how much of it is seen, or nil when its block has no room for
+    /// it.
+    let letter: WeekChange.Seen<MeasuredText>?
     /// The work, from morning to evening.
     let events: [Event]
     /// The ways to work and back.

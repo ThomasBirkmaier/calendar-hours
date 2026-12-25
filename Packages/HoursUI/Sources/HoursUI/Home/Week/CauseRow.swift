@@ -47,6 +47,8 @@ struct CauseRow: View {
                 FramedWordStyle(
                     size: HomeDesign.Size.small,
                     look: .closed,
+                    isLight: false,
+                    isFrameApart: false,
                     reach: CGSize(width: frame.left - box.left, height: frame.top - box.top),
                 )
             )

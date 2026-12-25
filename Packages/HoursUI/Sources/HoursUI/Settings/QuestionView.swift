@@ -5,6 +5,8 @@ import SwiftUI
 struct QuestionView: View {
     /// The choices.
     let question: QuestionPage
+    /// What stands above the titles, also after one has been ticked, or nil.
+    let explanation: String?
     /// How the device writes numbers.
     let formats: Formats
     /// Does what a tap asks for.
@@ -20,7 +22,7 @@ struct QuestionView: View {
             case .calendars(let page): CalendarsView(page: page, take: take)
             case .titles(let page):
                 if page.all == nil {
-                    TitlesView(page: page, take: take)
+                    TitlesView(page: page, explanation: explanation, take: take)
                 } else {
                     HolidaysView(page: page, take: take)
                 }
@@ -31,7 +33,7 @@ struct QuestionView: View {
         // Rows that come and go fade, and the others move.
         .animation(
             reducesMotion ? nil : .easeOut(duration: SettingsDesign.Question.unfolds),
-            value: QuestionRows(question, scale: scale),
+            value: QuestionRows(question, explanation: explanation, scale: scale),
         )
         // The box of a button takes all the height that it is offered.
         .fixedSize(horizontal: false, vertical: true)

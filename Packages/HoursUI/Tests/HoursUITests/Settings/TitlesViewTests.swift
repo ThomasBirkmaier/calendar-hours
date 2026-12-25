@@ -28,7 +28,7 @@ struct TitlesViewTests {
     }
 
     private func drawing(of page: TitlesPage) -> Drawing {
-        let view = TitlesView(page: page) { _ in
+        let view = TitlesView(page: page, explanation: page.explanation) { _ in
             Issue.record("Nobody taps while something is drawn.")
         }
         return Drawing(
@@ -62,7 +62,7 @@ struct TitlesViewTests {
         let page = try await page { $0.assign(.work, to: gone, at: .distantFuture) }
         #expect(page.note == "Calendar missing: Hall")
         let chosen = page.choices.content?.firstIndex { $0.state == .chosen }
-        let rows = QuestionRows(.titles(page), scale: 1)
+        let rows = QuestionRows(.titles(page), explanation: page.explanation, scale: 1)
         #expect(rows.texts == 1 && rows.count == page.choices.content?.count)
         // Without what speaks for them, the foot of the note is that of small text.
         let drawing = drawing(of: page)
@@ -76,16 +76,14 @@ struct TitlesViewTests {
     }
 
     @Test
-    func `the rows move for the explanation also when a note stays above them`() async throws {
+    func `the note stands below the explanation, and both count as texts`() async throws {
         let gone = CalendarDescription(title: "Hall", account: "Cloud")
         let page = try await page { settings in
             settings.assign(.work, to: gone, at: .distantFuture)
             settings.select(Self.commute, in: .commute, isSelected: false, at: .distantFuture)
         }
-        #expect(page.explanation != nil && page.note != nil)
-        let chosen = try await self.page { $0.assign(.work, to: gone, at: .distantFuture) }
-        #expect(chosen.explanation == nil && chosen.note != nil)
-        let rows = [page, chosen].map { QuestionRows(.titles($0), scale: 1) }
-        #expect(rows.map(\.texts) == [2, 1])
+        let texts = [page.explanation, nil]
+            .map { QuestionRows(.titles(page), explanation: $0, scale: 1).texts }
+        #expect(page.explanation != nil && page.note != nil && texts == [2, 1])
     }
 }

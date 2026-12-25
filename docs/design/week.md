@@ -70,7 +70,8 @@ hairlines of the scale with `ground`.
 - Two blocks that touch have no wall and no corners between them. The wall is whole from 2 apart and the
   corners from 5. So a day comes apart only where there is a break, on its way and at rest. In the line of
   the week, where the last events are narrower than a corner, the one before them has the rest of it.
-- The way to work and back is a line at the middle of the row, `Design.Line.now` thick, in `site`.
+- The way to work and back is a line at the middle of the row, `Design.Line.now` thick, in `site`. Who does
+  not use days on site has none, and [every block is filled](without-on-site.md#days).
 
 **A day off** has its dot with a radius of 3.5 in `soft`, 5 behind the beginning of the scale, and the
 reason 12 behind it, 15 in `soft`. When there was work on this day, both stand 10 behind the last event,
@@ -176,8 +177,8 @@ rows and that of the note. It is made from the strip, so both show the same week
   week at the beginning of its way. Each day is one block there, falls into its row and only then
   spreads to its events. `WeekOpening` keeps two days from ever sharing a place on this way.
 - The line has the scale of the strip below it: the hours of the longest week there and
-  `Design.Strip.spareHours` fill its width. `DayLine` says where days, target and days off stand in the
-  line.
+  `Design.Strip.spareHours` fill its width. For somebody [without days on site](without-on-site.md) each
+  week has a scale of its own, `LineRoom`. `DayLine` says where days, target and days off stand in the line.
 - It has no springs and no memory. Between two weeks it is a mix of both by the place of the strip, so
   a finger can stop and turn round everywhere, and on a week it is that week exactly. On a way that no
   hand has begun it shows the week of which the figures tell, `Pose.toldWeek`.
@@ -185,7 +186,9 @@ rows and that of the note. It is made from the strip, so both show the same week
   Events and texts are at once those of the new reading, as the figures are.
 - `WeekAtRest` decides for each week alone, with nothing else open, what has room: the letters, the
   titles, all of them long or all short, the hours of the scale, the names of days off, the thin rest
-  up to the target. So nothing changes its mind on the way, and nothing is half seen at rest.
+  up to the target. So nothing changes its mind on the way, and nothing is half seen at rest. When another
+  reading changes the week, this is decided for what was known and for what is known now. `WeekSteps` lets
+  what only one of them has come in the first tenth of the way and go in the last one.
 - `WeekMix` joins two of them. What both weeks have goes evenly from the one to the other, such as the
   hours of a day, or an event that shares time with one of the other week. What only one has grows out
   of nothing in the line and fades in the opened week, after what goes has gone. Such an event makes

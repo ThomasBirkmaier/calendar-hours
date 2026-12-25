@@ -33,6 +33,8 @@ extension Design {
         /// A day off, and the space between the last one and the end of the hours.
         static let dot = 3.5
         static let dotsFoot = 8.0
+        /// The width that a long week leaves for each dot where the hours have the whole width.
+        static let dotRoom = 14.0
         /// The hours for which a day off has room in a week without a target.
         static let day = 8.0
 
@@ -106,8 +108,9 @@ extension Design {
         /// How far something that only one of two weeks has must be there until it is whole, while
         /// it goes to its place: a day in the line, the target or the rest up to it.
         static let comes = 0.0...0.5
-        /// From here on hours that fill the line at the start, or that go to those of another
-        /// reading, are as good as at rest.
+        /// Up to here hours that go to those of another reading are as good as at rest, and from
+        /// here on they are so again, as are hours that fill the line at the start.
+        static let setsOut = 0.0...0.1
         static let settled = 0.9...1
         /// How soon nothing shines through a block that comes.
         static let covers = 0.0...0.25

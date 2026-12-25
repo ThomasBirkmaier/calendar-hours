@@ -32,22 +32,33 @@ struct TargetPictureTests {
         seen: Double = 1,
         on scale: StripScale? = nil,
     ) -> [Mark] {
-        let column = WeekColumn.of([(hours, .home)], target: target)
-        let weeks = ChangingWeeks(now: [Self.week: column], past: [:], part: 1, lastPart: 1)
         let moment = scale ?? self.scale()
-        return TargetPicture(columns: weeks, scale: moment)
-            .marks(of: Self.week, behind: days(of: hours, on: moment), seen: seen)
+        let picture = picture(of: hours, target, on: moment)
+        let weeks = [Self.week: picture.column]
+        return TargetPicture(
+            columns: ChangingWeeks(now: weeks, past: [:], part: 1, lastPart: 1),
+            scale: moment,
+        )
+        .marks(of: Self.week, behind: [.init(picture)], seen: seen)
     }
 
-    /// Returns the days of a week with some hours.
-    private func days(of hours: Double, on scale: StripScale) -> [Mark] {
+    /// Returns the column of a week with some hours.
+    private func picture(
+        of hours: Double,
+        _ target: Double?,
+        on scale: StripScale,
+    ) -> ColumnPicture {
         ColumnPicture(
-            column: .of([(hours, .home)]),
+            column: .of([(hours, .home)], target: target),
             number: Self.week,
             scale: scale,
             nearness: Nearness(scale.pose, isOnGlass: false),
         )
-        .marks()
+    }
+
+    /// Returns the days of a week with some hours.
+    private func days(of hours: Double, on scale: StripScale) -> [Mark] {
+        picture(of: hours, nil, on: scale).marks()
     }
 
     /// Returns how many pixels of the line are seen above the days.

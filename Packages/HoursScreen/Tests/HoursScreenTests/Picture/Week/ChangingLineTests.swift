@@ -67,6 +67,18 @@ struct ChangingLineTests {
     }
 
     @Test
+    func `the line also stays until then when the next reading has no work calendar`() {
+        var next = scenario
+        next.removeCalendar(Scenario.work)
+        let scale = StripScale(.resting(on: Self.monday))
+        let picture = next.picture.replacing(scenario.picture, on: scale)
+        var pose = Pose.resting(on: Self.monday).with(.renewal, 0)
+        pose.tellsOfLastFacts = true
+        #expect(drawing(picture, pose) == drawing(scenario.picture, pose))
+        #expect(!drawing(picture, pose).blocks.isEmpty)
+    }
+
+    @Test
     func `on the way to a changed week the line keeps what was known, with the figures`() throws {
         let picture = try change()
         var pose = Pose.resting(on: Self.monday).with(.renewal, 0)

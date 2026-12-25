@@ -15,7 +15,7 @@ struct WeekLineViewTests {
 
     private let line: WeekLine
 
-    /// The week with days on site and at home in the invented calendars.
+    /// The week with days on site and at home in the even calendars.
     init() async throws {
         let reader = try WidgetReader(on: Day(14, in: Month(10, of: 2_026)))
         let page = try #require(await reader.timeline(.small).entries.first).page
@@ -39,7 +39,7 @@ struct WeekLineViewTests {
 
     @Test
     func `the letter of a day on site is a hole in its block`() throws {
-        let office = line.blocks.first(where: \.isOnSite)
+        let office = line.blocks.first(where: \.isFilled)
         let block = try #require(office)
         let filled = drawing(hasLetters: false).contents(of: inside(block))
         #expect(filled.allSatisfy { $0 < 100 })
@@ -49,7 +49,7 @@ struct WeekLineViewTests {
 
     @Test
     func `a day at home is an outline around its letter`() throws {
-        let block = try #require(line.blocks.first { !$0.isOnSite })
+        let block = try #require(line.blocks.first { !$0.isFilled })
         #expect(!drawing(hasLetters: false).isPainted(in: inside(block)))
         #expect(drawing(hasLetters: true).isPainted(in: inside(block)))
         let outline = block.box(on: Self.box, Self.grid).insetBy(dx: -1, dy: -1)

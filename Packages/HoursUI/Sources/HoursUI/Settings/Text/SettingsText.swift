@@ -81,7 +81,7 @@ struct SettingsText: View {
         let offset = geometry.offset(
             top: geometry.top(of: place, isIntroduced: page.introduction != nil),
             question: height,
-            rows: QuestionRows(open, scale: geometry.text),
+            rows: QuestionRows(open, explanation: open.explanation, scale: geometry.text),
             now: watch.reach.offset,
         )
         goal = ScrollGoal(offset: offset, room: least)

@@ -20,7 +20,9 @@ struct Nearness {
     /// Returns the nearness of a week.
     func week(_ number: Int) -> Double {
         let place = Double(number)
-        let most = Design.Nearness.inMonth.mixed(with: Design.Nearness.inYear, pose.framesYear)
+        // Among full bars alone it would hide which week is read.
+        let inYear = Design.Nearness.inYear * pose.onSite
+        let most = Design.Nearness.inMonth.mixed(with: inYear, pose.framesYear)
         let beside = framed.weeks.share(of: place) * most * pose.framing
         // In a year several weeks lie below the glass, and only the one at the cursor is read.
         let below = 1.0.mixed(with: max(beside, 1 - abs(place - pose.week)), pose.year)

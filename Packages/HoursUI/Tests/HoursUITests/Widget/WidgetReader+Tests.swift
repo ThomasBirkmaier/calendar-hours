@@ -6,7 +6,7 @@ import HoursScreen
 @testable import HoursUI
 
 extension WidgetReader {
-    /// Creates a reader of invented calendars at noon of a day.
+    /// Creates a reader of even calendars at noon of a day.
     ///
     /// - Parameters:
     ///   - today: The day around which the calendars lie.
@@ -20,13 +20,13 @@ extension WidgetReader {
         region: String = "en_GB",
         _ edit: ((inout SettingsDocument) throws -> Void)? = nil,
     ) throws {
-        var document = try InventedSource.settings(today: today)
+        var document = try EvenSource.settings(today: today)
         try edit?(&document)
         let settings = document
         let clock = DayClock(timeZone: .gmt)
         let noon = clock.start(of: today) + 43_200
         self.init(
-            source: InventedSource(today: today, access: access),
+            source: EvenSource(today: today, access: access),
             settings: { settings },
             now: { (noon, clock) },
             formats: Formats(locale: Locale(identifier: region)),

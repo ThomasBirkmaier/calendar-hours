@@ -94,6 +94,8 @@ public struct Pose: Hashable, Sendable {
     /// Whether all figures still tell of what was known before a changed setting has led the strip
     /// away.
     var tellsOfLastFacts = false
+    /// Whether the days leave a grid that was open when days on site went out of use.
+    var leavesOpenGrid = false
 
     /// All weeks that touch the year.
     var weeksOfYear: Stretch { Stretch(first: firstWeek, last: lastWeek) }

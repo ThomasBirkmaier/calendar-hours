@@ -43,6 +43,18 @@ struct YearLabelsTests {
         }
     }
 
+    @Test(arguments: [320.0, 375, 393, 402, 440])
+    func `the names of a year keep their form while its days open, and have room beside them`(
+        width: Double
+    ) {
+        for share in stride(from: 0.0, through: 1, by: 0.1) {
+            let pose = Pose.resting(.attendance(.year), on: Day(4, 1, 2_026)).with(.share, share)
+            let labels = names(StripScale(pose, width: width)).compactMap(\.label)
+            #expect(labels.first?.texts == [width > 400 ? "Jan" : "J"])
+            #expect(labels.allSatisfy { $0.room.width > (width > 400 ? 26 : 20) })
+        }
+    }
+
     /// Three digits take up to 25.3 points, and up to 21.4 where they are smaller.
     @Test(
         arguments: [320.0, 340, 356, 375, 402, 440, 1_024],

@@ -87,6 +87,8 @@ struct MonthLabels {
         let width = part - Label.between
         let widthAtRest =
             part * scale.width(at: Pose.zooms.upperBound) / scale.width - Label.between
+        // Beside its days a year is narrower, but three letters that fit without them still do.
+        let twelfth = scale.yearOfHours / Double(months.count) - Label.between
         // The figures of the work go before those of days or of a calendar come.
         let turning = scale.share.turning * scale.pose.calendar.turning
         return months.enumerated()
@@ -94,7 +96,7 @@ struct MonthLabels {
                 let month = period.days.lowerBound.month
                 let left = start + Double(index) * part + Label.between.half
                 let letter = String(month.name.prefix(1))
-                let names = widthAtRest < Label.shortMonth ? [letter] : [month.shortName]
+                let names = twelfth < Label.shortMonth ? [letter] : [month.shortName]
                 let name = scale.room(
                     on: Label.secondInYear,
                     Label.plain,

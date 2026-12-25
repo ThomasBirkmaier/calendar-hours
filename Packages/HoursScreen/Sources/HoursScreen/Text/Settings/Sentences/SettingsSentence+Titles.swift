@@ -21,10 +21,11 @@ extension SettingsSentence {
     /// because nothing is missing for somebody who does not need them.
     static func commute(_ context: SettingsContext) -> Self {
         typealias Words = Wording.Settings
-        let (words, text) =
-            names(.commute, context).map { (Words.commute, $0) }
-            ?? (Words.daysOnSite, Words.notCounted)
-        let word = Word(text, .titles(.commute), spoken: Words.spoken(words, text), context)
+        let names = names(.commute, context)
+        let words = names == nil ? Words.daysOnSite : Words.commute
+        let text = names ?? Words.notCounted
+        var word = Word(text, .titles(.commute), spoken: Words.spoken(words, text), context)
+        word.isQuiet = names == nil
         return Self(id: .titles(.commute), parts: [.text(words), .word(word)])
     }
 

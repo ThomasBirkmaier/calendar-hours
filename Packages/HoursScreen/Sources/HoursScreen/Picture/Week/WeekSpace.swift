@@ -3,6 +3,8 @@ struct WeekSpace {
     let room: Room
     /// The columns as they stand now.
     let columns: Columns
+    /// The same without the days on site open, whether they are or not.
+    let columnsAtRest: Columns
     /// Everything as it stands now and with the week open.
     let heights: Heights
     let open: Heights
@@ -37,10 +39,16 @@ struct WeekSpace {
     /// How far the week is closed, for what is gone long before it is open.
     private var closed: Double { 1 - opening.part(of: Design.WeekChange.lineGoes) }
 
+    /// How much is seen of the ways to work, which come with days on site.
+    ///
+    /// When these go out of use each way counts as work and has a block at once.
+    var commutes: Double { columns.onSite }
+
     /// Creates the space for a pose.
     init(_ pose: Pose, in room: Room) {
         self.room = room
         columns = room.columns(pose)
+        columnsAtRest = room.columns(pose, open: 0)
         heights = room.heights(pose)
         open = room.open
         mostHours = pose.hours
@@ -49,6 +57,15 @@ struct WeekSpace {
         way = heights.line - open.line
         filling = pose.filling
         seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
+    }
+
+    /// Returns the columns of a step of the week at rest.
+    ///
+    /// They are there with days on site and without them only while one gives way to the other.
+    func columns(of step: WeekSteps.Step, among steps: WeekSteps) -> Columns {
+        guard steps.changesDaysOnSite else { return columnsAtRest }
+        let onSite = step.column.countsDaysOnSite ? 1.0 : 0
+        return Columns(width: room.size.width, open: 0, onSite: onSite)
     }
 
     /// Returns the height of a block on its way from the line to a height in its row.

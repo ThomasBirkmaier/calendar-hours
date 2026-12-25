@@ -20,7 +20,8 @@ the strip
 ```
 
 `Heights` gives every height and `Columns` every column. The hours stand between `left` and `hours`, the
-days on site between `share` and `right`, and an upright hairline at `line` between them.
+days on site between `share` and `right`, and an upright hairline at `line` between them. For somebody who
+does not use days on site the hours have all the room, see [Without days on site](without-on-site.md).
 
 ## Hairlines
 
@@ -46,9 +47,10 @@ All are in `line`, as wide as `Design.Line.hair`.
 **Line of the week.** `WeekPicture` draws it. Its middle is at `Heights.line`. The days with hours stand
 side by side from Monday on, each as long as its hours.
 
-- The scale is that of the strip, the same for all weeks, so a long week looks long. The width from `left`
-  to `hours` stands for `Pose.hours` and 2.4 hours more (`Design.Strip.spareHours`). `Pose.hours` are the
-  hours of the longest week that has been read, and at least 40.
+- The scale is that of the strip, the same for all weeks, so a long week looks long.
+  [Without days on site](without-on-site.md#above-the-strip) it follows the weekly target. The width from
+  `left` to `hours` stands for `Pose.hours` and 2.4 hours more (`Design.Strip.spareHours`). `Pose.hours` are
+  the hours of the longest week that has been read, and at least 40.
 - A day is 22 high with corners of 4, and 1.25 free at both sides. On site it is filled in `site`, at home
   it has an outline of `Design.Line.plain` in `home`.
 - Its letter is centred in it, 13 semibold, with the foot 4.6 below the middle, in `siteText` or `ink`,

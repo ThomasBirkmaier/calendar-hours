@@ -58,7 +58,7 @@ public struct Room: Hashable, Sendable {
     /// clear of the days on site.
     private static func widestFigure(in width: Double, text: Double) -> Double {
         typealias Figure = Design.Figure
-        let columns = Columns(width: width, open: 0)
+        let columns = Columns(width: width, open: 0, onSite: 1)
         let target = Figure.target.value(at: Design.Strip.growth(width))
         let space = columns.hours + Figure.over - columns.left - target * text
         return max(space, 0) / Figure.hours
@@ -71,7 +71,8 @@ public struct Room: Hashable, Sendable {
     /// leaves, each of the others has the part that those before it leave: the events of a
     /// calendar, the list of all calendars and the days on site. So rows that are alike in two
     /// states stay alike on the way from one to the other, and the strip never covers them. Only
-    /// the sizes of the figures go with the columns, which know nothing of all this.
+    /// the sizes of the figures go with the columns, which know nothing of all this. Without days
+    /// on site beside them the hours are larger as long as they are the large figure.
     public func heights(_ pose: Pose) -> Heights {
         let opened = pose.opening.part(of: 0...Design.Opening.falling)
         let events = min(max(pose.events, 0), 1 - opened)
@@ -80,6 +81,7 @@ public struct Room: Hashable, Sendable {
         return rest.mixed(with: days, share.part(ofRest: 1 - opened - events - list), figure: 0)
             .mixed(with: self.list(pose), list.part(ofRest: 1 - opened - events))
             .mixed(with: self.events, events.part(ofRest: 1 - opened))
+            .mixed(withHoursOf: figureAlone, 1 - pose.onSite)
             .mixed(with: open, opened, figure: opened.eased)
             .mixed(withSizesOf: days, pose.share.clamped(to: 0...1))
             .mixed(withSettings: settings, pose.settings.clamped(to: 0...1))
@@ -87,7 +89,12 @@ public struct Room: Hashable, Sendable {
 
     /// Returns the columns above the strip at one moment.
     public func columns(_ pose: Pose) -> Columns {
-        Columns(width: size.width, open: pose.share.clamped(to: 0...1))
+        columns(pose, open: pose.share.clamped(to: 0...1))
+    }
+
+    /// Returns the same with the days on site open by another part.
+    func columns(_ pose: Pose, open part: Double) -> Columns {
+        Columns(width: size.width, open: part, onSite: pose.onSite)
     }
 
     /// Returns where the strip lies at one moment.

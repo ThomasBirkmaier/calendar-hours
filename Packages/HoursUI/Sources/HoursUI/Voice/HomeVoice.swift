@@ -10,6 +10,8 @@ struct HomeVoice: View {
     let stops: [HomeMeasures.VoiceStop]
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @AccessibilityFocusState
+    private var focus: VoiceName?
 
     var body: some View {
         // Whatever opens, each stop stays the same element, so that VoiceOver does not lose it.
@@ -18,11 +20,13 @@ struct HomeVoice: View {
                 SpokenView(element: stop.element, take: take)
                     .accessibilityIdentifier(stop.identifier ?? "")
                     .accessibilitySortPriority(VoiceOrder.priority(of: stop, in: stops))
+                    .accessibilityFocused($focus, equals: stop.id)
                     .zIndex(stop.layer)
                     .fills(stop.box)
             }
         }
         .allowsHitTesting(false)
+        .onChange(of: stops.map(\.id)) { focus = focus?.next(in: $1) ?? focus }
     }
 }
 

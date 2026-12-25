@@ -59,15 +59,15 @@ extension ColumnPicture {
         from box: Box,
         _ corners: Corners,
     ) -> [DayBlock] {
-        let look = entry.look
+        let (look, stands) = (entry.look, column.stands(entry))
         let passed = Foundation.pow(share.turning, Design.Column.passing)
         // At both ends of the way it has only one place.
         let passing = passed < 1 ? column.passing(entry) : 1
         // A block that comes grows in the column. In the grid it has its height, so it fades there.
         let there = share > look.block ? look.block / share : 1
-        let moving = there * 1.0.mixed(with: look.stays, share) * look.stands
+        let moving = there * 1.0.mixed(with: look.stays, share) * stands
         // One without hours has no way and comes only when the others have come into the grid.
-        let waiting = share.rounded() * look.block * look.stays * (1 - look.stands)
+        let waiting = share.rounded() * look.block * look.stays * (1 - stands)
         let fading = (moving * passing + waiting) * passed
         let end = block(of: entry, from: box, corners, part: share.rounded(), fading)
         guard passing < 1 else { return [end] }
@@ -88,7 +88,7 @@ extension ColumnPicture {
         _ opacity: Double,
     ) -> DayBlock {
         let low = 1.0.mixed(with: Design.Column.homeInYear, scale.year)
-        let height = cell.height * low.mixed(with: 1, entry.look.onSite)
+        let height = cell.height * low.mixed(with: 1, entry.look.filled)
         let round = min(Design.Column.cellRadius, cell.width * Design.Column.roundest)
         let place = Box(
             left: box.left.mixed(with: middle - cell.width.half, part),
@@ -101,8 +101,8 @@ extension ColumnPicture {
             lower: corners.lower.mixed(with: round, part),
         )
         let near = nearness.day(entry.weekday, in: number)
-        let marks = entry.forms.map { isOnSite, part in
-            self.block(place, rounded, isOnSite: isOnSite, near: near).faded(to: opacity * part)
+        let marks = entry.forms.map { isFilled, part in
+            self.block(place, rounded, isFilled: isFilled, near: near).faded(to: opacity * part)
         }
         return DayBlock(entry: entry, box: place, opacity: opacity, marks: marks)
     }
@@ -126,14 +126,14 @@ extension ColumnPicture {
 }
 
 extension WeekColumn.Entry {
-    /// The day as one on site and as one at home, and how much is seen of each, as far as it is
-    /// seen at all.
-    var forms: [(isOnSite: Bool, part: Double)] {
-        [(true, part(isOnSite: true)), (false, part(isOnSite: false))].filter { $0.part > 0 }
+    /// The day in the form of one on site and of one at home, and how much is seen of each, as far
+    /// as it is seen at all.
+    var forms: [(isFilled: Bool, part: Double)] {
+        [(true, part(isFilled: true)), (false, part(isFilled: false))].filter { $0.part > 0 }
     }
 
-    /// Returns how much of the day is seen as one on site or as one at home.
-    func part(isOnSite: Bool) -> Double { isOnSite ? look.onSite : 1 - look.onSite }
+    /// Returns how much of the day is seen in the form of one on site or of one at home.
+    func part(isFilled: Bool) -> Double { isFilled ? look.filled : 1 - look.filled }
 }
 
 extension StripScale {

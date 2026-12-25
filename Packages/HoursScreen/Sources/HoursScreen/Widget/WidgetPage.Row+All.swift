@@ -9,7 +9,7 @@ extension WidgetPage.Row {
         id = period.unit
         self.name = name
         self.hours = hours
-        week = WeekLine(of: period, facts)
+        week = WeekLine(of: period, facts, hasRoomOfRates: showsRate)
         line = nil
         upToToday = nil
         onSite = figures

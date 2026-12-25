@@ -23,7 +23,7 @@ struct DayMix {
     /// How far it has hours, from 0 to 1, whatever their number is.
     let presence: Double
     /// How far it is filled, from 0 for a day at home to 1 for one on site.
-    let onSite: Double
+    let filled: Double
     /// How much of a row the day has, from 0 to 1.
     let row: Double
     /// How much is seen of the lines and texts of its row.
@@ -40,10 +40,10 @@ struct DayMix {
         hours = (last?.entry.hours ?? 0).mixed(with: next?.entry.hours ?? 0, change.part)
         // A day without hours is neither filled nor outlined, so it has no say in this.
         let (look, nextLook) = (last?.entry.look, next?.entry.look)
-        let fills = [look, nextLook].map { $0.flatMap { $0.inColumn > 0 ? $0.onSite : nil } }
+        let fills = [look, nextLook].map { $0.flatMap { $0.inColumn > 0 ? $0.filled : nil } }
         presence = (look?.inColumn ?? 0).mixed(with: nextLook?.inColumn ?? 0, change.part)
         let fill = fills[0] ?? fills[1] ?? 0
-        onSite = fill.mixed(with: fills[1] ?? fill, change.part)
+        filled = fill.mixed(with: fills[1] ?? fill, change.part)
         // Without a week the rows stay where they are.
         row = change.presence(
             last?.hasRow ?? weekday.isWorkingDay,
@@ -51,11 +51,27 @@ struct DayMix {
         )
         rowSeen = change.seen(last?.hasRow, next?.hasRow) { $0 && $1 ? true : nil }
             .reduce(0) { $1.value ? max($0, $1.part) : $0 }
-        letters = change.seen(last?.letter, next?.letter)
+        letters = Self.letters(last?.letter, next?.letter, change)
         events = Self.events(last?.events ?? [], next?.events ?? [], change)
         commutes = Self.commutes(last?.commutes ?? [], next?.commutes ?? [], change)
         dots = change.seen(last?.dot, next?.dot) { $0.mixed(with: $1, change.part) }
         notes = change.seen(last?.note, next?.note) { $0.mixed(with: $1, change.part) }
+    }
+
+    /// Returns the letter that is the same in both weeks and may itself come or go with another
+    /// reading.
+    private static func letters(
+        _ last: WeekChange.Seen<MeasuredText>?,
+        _ next: WeekChange.Seen<MeasuredText>?,
+        _ change: WeekChange,
+    ) -> [WeekChange.Seen<MeasuredText>] {
+        change.seen(last, next) { last, next in
+            WeekChange.Seen(
+                value: last.value,
+                part: last.part.mixed(with: next.part, change.part),
+            )
+        }
+        .map { WeekChange.Seen(value: $0.value.value, part: $0.part * $0.value.part) }
     }
 
     private static func commutes(

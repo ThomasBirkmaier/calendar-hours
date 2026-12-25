@@ -4,30 +4,30 @@ import XCTest
 @MainActor
 final class SettingsTests: XCTestCase {
     /// A step changes the target at once, and the figures have it when the settings close.
-    func testTargetChangesTheFigures() {
+    func testTargetChangesTheFigures() throws {
         let app = InventedApp()
         app.press("settings")
-        XCTAssertTrue(app.offers("40 hours a week"))
-        app.press("40 hours a week")
+        XCTAssertTrue(app.offers("36 hours a week since October 2026"))
+        app.press("36 hours a week since October 2026")
         XCTAssertTrue(app.offers("More"))
-        app.press("More")
-        XCTAssertTrue(app.offers("40.1 hours a week"))
+        try XCTUnwrap(app.button("More", of: "36 hours a week from October 2026")).tap()
+        XCTAssertTrue(app.offers("36.1 hours a week since October 2026"))
         app.press("settings")
-        let sentence = "This week, 11 to 17 January: actual 41.3 hours, target 40.1 hours"
+        let sentence = "This week, 11 to 17 January: actual 37.5 hours, target 36.1 hours"
         XCTAssertTrue(app.says(sentence, for: .hoursOfWeek))
-        XCTAssertFalse(app.app.buttons["40.1 hours a week"].exists)
+        XCTAssertFalse(app.app.buttons["36.1 hours a week since October 2026"].exists)
     }
 
     /// A choice is selected by a tap, and its word says so.
     func testSecondWorkCalendarCounts() {
         let app = InventedApp()
         app.press("settings")
-        XCTAssertTrue(app.offers("Work is in Work"))
-        app.press("Work is in Work")
-        XCTAssertTrue(app.offers("Training, 3.5 hours a week"))
-        app.press("Training, 3.5 hours a week")
-        XCTAssertTrue(app.app.buttons["Training, 3.5 hours a week"].isSelected)
-        XCTAssertTrue(app.offers("Work is in Work and Training"))
+        XCTAssertTrue(app.offers("Work is in Office"))
+        app.press("Work is in Office")
+        XCTAssertTrue(app.offers("Training, 4 hours a week"))
+        app.press("Training, 4 hours a week")
+        XCTAssertTrue(app.app.buttons["Training, 4 hours a week"].isSelected)
+        XCTAssertTrue(app.offers("Work is in Office and Training"))
     }
 
     deinit {

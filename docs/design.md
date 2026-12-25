@@ -9,6 +9,7 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Strip](design/strip.md) | weeks, scale, dates, months, cursor and what a hand does with them |
 | [Week open](design/week.md) | the days of the week by time of day |
 | [Month, year and days on site](design/periods.md) | the other figures that open |
+| [Without days on site](design/without-on-site.md) | what is different for somebody without a commute title, and the way between both |
 | [Other calendars](design/calendars.md) | the line, the list, one calendar on the strip and its events |
 | [Settings](design/settings.md) | sentences, their questions, first run |
 | [Causes, notices and rules](design/states.md) | a calendar is missing, a change is not saved, no access, how the app counts |
@@ -26,6 +27,7 @@ The app is a measuring instrument with one screen.
 - **A figure opens in place.** What it is made of comes out of it, and the rest of the screen makes room.
 - **Nothing jumps.** What comes or goes moves or fades with the pose, also when it is turned round.
 - **Filled is on site, outlined is at home**, in every size from the block of a day to a line of the year.
+  Without days on site every day is filled.
 - No cards, no plates, and no shadows but those of glass.
 
 ## How to read the numbers
@@ -197,6 +199,8 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 | days on site of the week | `Columns.line` to `W` − 8 | 21 above `Heights.headline` to `Heights.month` |
 | days on site of a month or a year | `Columns.line` to `W` − 8 | the row |
 
+[Without days on site](design/without-on-site.md) the frames of the hours end at `W` − 8.
+
 The frame of the open week comes with the finger, in 0.3…0.9 of `opening`. The settings have none. The
 list and one calendar on the strip bring no frame of their own, but an open month or year keeps its frame.
 
@@ -253,4 +257,3 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
 | `Pose.daysOnSite`, once it is right on every way: between the days on site of the week and the hours, the list or the events of a month or a year, it names that month or year | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
-| `Design.Choices.week`, how high the bars of an average week can get, which is not public yet | `ChoiceDesign.Week.height`. `WeekShapeTests` holds both together |

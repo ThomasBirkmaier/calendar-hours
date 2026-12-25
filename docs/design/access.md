@@ -60,6 +60,7 @@ The order is that of the meaning, not of the place:
   Up and down go a week, a month or a year on, whichever is framed. The action to escape is `Step.back`.
 - An attendance rate says "This week, 12 to 18 October: 60 percent on site", and once a rate is open, its
   split follows: "This week, 12 to 18 October: 3 on site, 2 home".
+  [Without days on site](without-on-site.md) no element says anything about them.
 - A week or a month that is off as a whole has "–" on the strip, like every one without hours. VoiceOver says
   "off" for it, as beside its own figure.
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says

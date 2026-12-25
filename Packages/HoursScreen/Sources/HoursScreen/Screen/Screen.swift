@@ -31,6 +31,8 @@ public struct Screen: Hashable, Sendable {
     var hours: Double?
     /// Whether a cause withholds the days on site.
     var withholdsDays = false
+    /// Whether days on site have gone out of use while the grid of days was open.
+    private var hadOpenGrid = false
     var motion: Motion
     /// The way of the strip on which the figures do not follow the cursor, or nil.
     ///
@@ -97,6 +99,7 @@ public struct Screen: Hashable, Sendable {
         let speed = abs(motion.speed(of: .week, at: moment)) + pose.pace
         pose.week = dial(at: moment, speed: speed).seen(from: pose.week)
         pose.tellsOfLastFacts = tellsOfLastFacts(at: moment)
+        pose.leavesOpenGrid = hadOpenGrid && pose.share > 0
         if let day = dayOfJourney(at: moment) {
             pose.lead = Double(Weeks.number(of: day)) - pose.week
         }
@@ -182,7 +185,13 @@ public struct Screen: Hashable, Sendable {
         let last = (place, withholdsDays)
         place.follow(facts)
         withholdsDays = facts.cause != nil
-        if (place, withholdsDays) != last { settle(at: moment) }
+        guard (place, withholdsDays) != last else { return }
+        if last.0.countsDaysOnSite != place.countsDaysOnSite {
+            // The new picture comes later, when the grid is already about to close.
+            let isOpen = pose(at: moment).share >= Design.Column.gridIsOpen
+            hadOpenGrid = isOpen && !place.countsDaysOnSite
+        }
+        settle(at: moment)
     }
 
     /// Comes back to the front on a day.

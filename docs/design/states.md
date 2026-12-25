@@ -127,7 +127,8 @@ gets dark.
 | two weeks side by side, 12 wide, 4 apart, corners 2, `site`: one 8 high with a level line 4 above it, as wide, `Design.Line.target`, `soft`, and one 16 high without a line | A line above a week: below target. |
 | a [bar of hours](home.md#month-and-year), 30 long, with the mark of today in its middle | Where the target stands today. |
 
-Without days on site there are four rows. Those with a block and an outline are missing, and the dot says
+[Without days on site](without-on-site.md) there are four rows. Those with a block and an outline are
+missing, and the dot says
 "Vacation, sick days and holidays off: less target."
 
 - The glass leaves its button, rises and widens in 0.45 s and swings a little at the end. The text comes

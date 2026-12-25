@@ -3,6 +3,18 @@
 /// Days that reach the target hide its line. So one look tells which weeks do not reach it: only
 /// above them a line is seen.
 struct TargetPicture {
+    /// A column in front of a line.
+    struct Layer {
+        let week: ColumnPicture
+        /// The marks of its days.
+        let days: [Mark]
+
+        init(_ week: ColumnPicture) {
+            self.week = week
+            days = week.marks()
+        }
+    }
+
     let columns: ChangingWeeks<WeekColumn>
     let scale: StripScale
 
@@ -17,35 +29,23 @@ struct TargetPicture {
 
     /// Returns the marks of the target of a week.
     ///
+    /// Where a column gives way to another one, each has its own line and hides those of both as
+    /// far as it is seen. So the line comes or goes as evenly as they do.
+    ///
     /// - Parameters:
     ///   - number: The number of the week.
-    ///   - days: The marks of its days, which can be on their way into the grid.
+    ///   - layers: Its columns, whose days can be on their way into the grid.
     ///   - part: How much of the week is seen, from 0 to 1.
     /// - Returns: The line and the space that the days take from it, or nothing when the week has
     ///   no target or no hours to work.
-    func marks(of number: Int, behind days: [Mark], seen part: Double) -> [Mark] {
+    func marks(of number: Int, behind layers: [Layer], seen part: Double) -> [Mark] {
         guard let column = columns[number], let target = column.target,
             let level = level(of: number)
         else { return [] }
         let seen = part * opacity * column.targetPart * target.part(of: Design.Target.comes)
         guard seen > 0 else { return [] }
-        let near = 1 - abs(Double(number) - scale.pose.week)
-        // Where weeks are narrow, there is no room for ends beside the days.
-        let ends =
-            near.part(of: Design.Target.endsCome) * scale.width.part(of: Design.Column.radiusGrows)
-        let middle = scale.middle(of: number)
-        let (upper, lower) = (level - air, top(of: days) - air)
-        let isHidden = column.reachesTarget || lower <= upper
-        let thick = isHidden ? whole : thickness(from: upper, to: lower)
-        return [
-            line(from: upper, thick, around: middle, ends)
-                .turned(to: .ink, near.part(of: Design.Label.turns)).faded(to: seen),
-            space(
-                from: isHidden ? min(lower, upper) : max(lower, upper + thick),
-                around: middle,
-                isHidden ? ends : 0,
-            ),
-        ]
+        let marks = layers.map { marks(at: level, behind: $0) }
+        return marks.map { $0.line.faded(to: seen) } + marks.map(\.space)
     }
 
     /// Returns how much a week has a target, from 0 to 1.
@@ -64,6 +64,26 @@ struct TargetPicture {
 }
 
 extension TargetPicture {
+    /// Returns the line at a height behind a column, and the space that its days take from it.
+    private func marks(at level: Double, behind layer: Layer) -> (line: Mark, space: Mark) {
+        let near = 1 - abs(Double(layer.week.number) - scale.pose.week)
+        // Where weeks are narrow, there is no room for ends beside the days.
+        let ends =
+            near.part(of: Design.Target.endsCome) * scale.width.part(of: Design.Column.radiusGrows)
+        let middle = layer.week.middle
+        let (upper, lower) = (level - air, top(of: layer.days) - air)
+        let isHidden = layer.week.column.reachesTarget || lower <= upper
+        let thick = isHidden ? whole : thickness(from: upper, to: lower)
+        let line = line(from: upper, thick, around: middle, ends)
+            .turned(to: .ink, near.part(of: Design.Label.turns))
+        let space = space(
+            from: isHidden ? min(lower, upper) : max(lower, upper + thick),
+            around: middle,
+            isHidden ? ends : 0,
+        )
+        return (line.faded(to: layer.week.seen), space.faded(to: layer.week.seen))
+    }
+
     /// Returns where the highest of some days ends, on its way into the grid as well.
     private func top(of days: [Mark]) -> Double {
         days.reduce(scale.base) { top, day in
@@ -113,7 +133,7 @@ extension TargetPicture {
             corners: Corners(upper: ends * scale.columnRadius + side, lower: 0),
             outline: nil,
         )
-        // It never fades, otherwise the line would shine through days that do.
+        // It does not fade with the week, otherwise the line would shine through its days.
         return Mark(form: .block(block), tone: .open, opacity: 1)
     }
 }

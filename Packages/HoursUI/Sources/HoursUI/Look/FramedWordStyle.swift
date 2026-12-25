@@ -7,6 +7,8 @@ struct FramedWordStyle: ButtonStyle {
     enum Look {
         /// A tap opens its question.
         case closed
+        /// The same, but it says that something is not used, and nobody has to answer.
+        case quiet
         /// Its question is open.
         case open
         /// The question of another word is open, so this one steps back.
@@ -22,39 +24,36 @@ struct FramedWordStyle: ButtonStyle {
     let size: Double
     /// How the word stands among the others.
     let look: Look
+    /// Whether its letters are as light as those of the words around it.
+    let isLight: Bool
+    /// Whether the sentence draws its frame, because it goes from one word to another.
+    let isFrameApart: Bool
     /// How much wider and higher than its line the box for a finger is, at each side.
     let reach: CGSize
     @Environment(\.palette)
     private var palette
-    @Environment(\.displayScale)
-    private var density
 
     private var color: Color {
         switch look {
         case .closed: palette.color(of: .ink)
         case .open: palette.color(of: .siteText)
-        case .resting, .missing: palette.color(of: .soft)
+        case .quiet, .resting, .missing: palette.color(of: .soft)
         }
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        let line = RoundedRectangle(cornerRadius: HairFrame.corner, style: .circular)
-        let grid = PixelGrid(density: density)
         configuration.label
-            .lettering(size, .semibold)
+            .lettering(size, isLight ? .regular : .semibold)
             .foregroundStyle(color)
             .padding(.horizontal, HairFrame.side)
             .padding(.top, HairFrame.head)
             .padding(.bottom, Self.foot)
-            .background { line.fill(palette.press).opacity(configuration.isPressed ? 1 : 0) }
-            .background { line.fill(palette.color(of: .site)).opacity(look == .open ? 1 : 0) }
-            .overlay {
-                line.strokeBorder(palette.color(of: .edge), lineWidth: grid.width(LineWidth.hair))
-                    .opacity(look == .closed ? 1 : 0)
-            }
-            .overlay {
-                line.strokeBorder(palette.color(of: .home), lineWidth: grid.width(LineWidth.plain))
-                    .opacity(look == .missing ? 1 : 0)
+            .background {
+                // Where the sentence draws the frame, only the finger is seen here.
+                WordFrame(
+                    look: isFrameApart ? .resting : look,
+                    isPressed: configuration.isPressed,
+                )
             }
             .animation(.easeInOut(duration: SettingsDesign.Sentence.fill), value: look)
             // Only its look takes this time, not the way that it moves meanwhile.
