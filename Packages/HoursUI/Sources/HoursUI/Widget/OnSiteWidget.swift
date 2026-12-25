@@ -1,4 +1,3 @@
-import HoursScreen
 public import SwiftUI
 import WidgetKit
 

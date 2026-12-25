@@ -25,4 +25,12 @@ struct SpokenFiguresTests {
         #expect(stops.prefix(6).allSatisfy { $0.element.disclosure == .closed })
         #expect(try test.boxes().count == Self.sentences.count)
     }
+
+    @Test
+    func `the days on site of each period are spoken once`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        let spoken = test.stops().map(\.element.spoken).filter { $0.contains("on site") }
+        #expect(spoken == [Self.sentences[1], Self.sentences[3], Self.sentences[5]])
+    }
 }

@@ -39,7 +39,9 @@ struct HomeList: View {
         }
         // The settings stand at the top, so the list begins anew when they open or close.
         .id(figures.settingsPage != nil)
-        .contentMargins(.bottom, ListDesign.foot, for: .scrollContent)
+        .safeAreaBar(edge: .bottom) { ListEdge() }
+        .scrollEdgeEffectStyle(.soft, for: .bottom)
+        .contentMargins(.bottom, ListDesign.foot - ListDesign.edge, for: .scrollContent)
     }
 
     /// Everything in the list from the top to the bottom.

@@ -46,8 +46,10 @@ enum ChoiceDesign {
         /// How far its foot lies below the middle of the row, alone and with a note.
         static let alone = 5.0
         static let above = -2.0
-        /// From a foot to that of the note below it, and from one line to the next one.
+        /// From a foot to that of the note below it, to that of the larger words that speak for the
+        /// choice, and from one line to the next one.
         static let note = 16.0
+        static let evidence = 20.0
         static let line = 20.0
         /// How long a mark takes to go, and the name to take its place.
         static let goes = 0.12

@@ -7,13 +7,16 @@ public struct EvaluationRules: Hashable, Sendable {
     /// The weekly targets.
     public let targets: WeeklyTargets
 
-    /// Whether days have a meaning for the attendance rate: the user uses days on site, and no
-    /// missing calendar could make days off.
-    let countsAttendance: Bool
+    /// Whether the user uses days on site.
+    let countsDaysOnSite: Bool
 
     private let commutes: [TitleMeaning: EventTitle]
     private let sicknesses: [TitleMeaning: EventTitle]
     private let holidays: [TitleMeaning: EventTitle]
+
+    /// Whether there can be an attendance rate: the user uses days on site, and no missing calendar
+    /// could make days off.
+    var countsAttendance: Bool { countsDaysOnSite && known == .everything }
 
     /// Whether there is a holiday calendar but no holiday is selected as non-working yet, so that
     /// no holiday lowers the target hours.
@@ -26,7 +29,7 @@ public struct EvaluationRules: Hashable, Sendable {
         roles = calendars.roles
         known = calendars.known
         targets = settings.weeklyTargets
-        countsAttendance = settings.daysOnSite != nil && calendars.known == .everything
+        countsDaysOnSite = settings.daysOnSite != nil
         commutes = Self.byMeaning(settings.titles(in: .commute))
         sicknesses = Self.byMeaning(settings.titles(in: .sickness))
         holidays = Self.byMeaning(settings.titles(in: .holidays))

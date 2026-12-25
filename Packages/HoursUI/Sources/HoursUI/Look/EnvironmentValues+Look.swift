@@ -9,6 +9,11 @@ extension EnvironmentValues {
     /// How much larger than by default the device shows text.
     @Entry
     var textScale = 1.0
+    /// How much larger than by default the small signs beside the texts are.
+    ///
+    /// They grow only in the list for large text, because the picture has no room for that.
+    @Entry
+    var signScale = 1.0
     /// Whether the texts stand in the list for large text, where they wrap.
     @Entry
     var isList = false

@@ -7,6 +7,8 @@ struct OthersList: View {
 
     /// The calendars.
     let others: OtherCalendars
+    /// Whether the list is open or still goes.
+    let isShown: Bool
     /// What stands in the row of the other calendars.
     let stage: OthersStage
     /// Where everything stands.
@@ -20,14 +22,18 @@ struct OthersList: View {
 
     var body: some View {
         Board {
-            ForEach(
-                CalendarCell.page(measures.page, of: others, in: measures.cells.count),
-                content: view,
-            )
+            // Only what comes by itself moves to its place, nothing in a list that comes as one.
+            if isShown {
+                ForEach(
+                    CalendarCell.page(measures.page, of: others, in: measures.cells.count),
+                    content: view,
+                )
+            }
         }
         .fills(measures.whole)
-        // Each page is a view of its own. Only the tap that turns it lets the last one fade.
-        .id(measures.page)
+        // Each page is a view of its own. Only the tap that turns it lets the last one fade. A list
+        // that opens anew begins with the first page and is still the same view.
+        .id(measures.turnedPages)
     }
 
     /// Does what a tap on a cell asks for.

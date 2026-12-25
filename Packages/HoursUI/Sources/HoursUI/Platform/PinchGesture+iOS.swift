@@ -2,7 +2,7 @@
     import HoursScreen
     import SwiftUI
 
-    /// Hands on what two fingers do, while the strip can go on scrolling under them.
+    /// Hands on what two fingers do, while the scroll view of the strip goes on following them.
     struct PinchGesture: UIGestureRecognizerRepresentable {
         /// Lets every other recogniser go on.
         final class Neighbour: NSObject, UIGestureRecognizerDelegate {

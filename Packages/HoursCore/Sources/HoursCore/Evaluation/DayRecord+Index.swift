@@ -7,7 +7,7 @@ extension DayRecord {
             actual: index.actual(on: day),
             target: Self.target(on: day, isOff: dayOff != nil, rules: rules),
             dayOff: dayOff,
-            attendance: rules.countsAttendance ? index.attendance(on: day) : nil,
+            attendance: Self.attendance(on: day, in: index, rules: rules),
             events: index.events(on: day),
         )
     }
@@ -17,5 +17,16 @@ extension DayRecord {
             let weekly = rules.targets.target(on: day)
         else { return nil }
         return isOff ? .zero : weekly / Weekday.workingDayCount
+    }
+
+    private static func attendance(
+        on day: Day,
+        in index: EventIndex,
+        rules: EvaluationRules,
+    ) -> Attendance? {
+        guard rules.countsDaysOnSite else { return nil }
+        let attendance = index.attendance(on: day)
+        // A commute makes a day one on site even when it is off, so no calendar can change that.
+        return rules.countsAttendance || attendance == .onSite ? attendance : nil
     }
 }

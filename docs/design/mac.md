@@ -46,7 +46,8 @@ Only the width of the window chooses the arrangement. The height only chooses si
   spring. Another arrangement comes by the spring of the opened week, 0.61 s, also while the edge is held.
 - A new width changes no meaning. What is open stays open, and the strip keeps its week.
 - The rule is for windows with a title bar. `Room` gets this from outside, like the size, so `HoursScreen`
-  still knows no platform. An iPhone is always a column, also when it is held sideways.
+  still knows no platform. An iPhone is always a column and does not turn its
+  picture when it is held sideways.
 
 ## Column
 

@@ -147,8 +147,9 @@ public final class Session {
         }
     }
 
-    /// Shows the next page of the list of all calendars.
+    /// Shows the next page of the list of all calendars, unless the tap belongs to a zoom.
     func turnList() {
+        guard hold.meansButton(at: now()) else { return }
         move { screen, _ in screen.turnList() }
     }
 

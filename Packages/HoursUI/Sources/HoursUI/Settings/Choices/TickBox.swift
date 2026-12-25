@@ -9,17 +9,19 @@ struct TickBox: View {
     let isChosen: Bool
     @Environment(\.palette)
     private var palette
+    @Environment(\.signScale)
+    private var scale
 
     var body: some View {
-        let box = RoundedRectangle(cornerRadius: Design.corner, style: .circular)
+        let box = RoundedRectangle(cornerRadius: Design.corner * scale, style: .circular)
         ZStack {
             box.strokeBorder(palette.color(of: .home), lineWidth: LineWidth.plain)
                 .opacity(isChosen ? 0 : 1)
             box.fill(palette.color(of: .site)).opacity(isChosen ? 1 : 0)
-            Tick(isChosen: isChosen, size: Design.tick, line: Design.line)
+            Tick(isChosen: isChosen, size: Design.tick * scale, line: Design.line * scale)
                 .foregroundStyle(palette.color(of: .siteText))
         }
         .animation(.easeInOut(duration: SettingsDesign.Sentence.fill), value: isChosen)
-        .frame(width: Design.size, height: Design.size)
+        .frame(width: Design.size * scale, height: Design.size * scale)
     }
 }

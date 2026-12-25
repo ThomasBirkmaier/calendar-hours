@@ -40,11 +40,11 @@ struct WeekColumnTests {
         #expect(!column.countsDaysOnSite && column.stack.allSatisfy { $0.look.filled == 1 })
         #expect(column.stack.map(\.weekday) == [.saturday, .wednesday, .monday])
         #expect(column.stack.allSatisfy { column.passing($0) == 0 } && column.idle.isEmpty)
-        // As long as a calendar is missing, nobody knows which of the days are on site.
+        // While a calendar is missing, a commute still says which of the days are on site.
         scenario.select("Commute", in: .commute)
         scenario.removeCalendar(Scenario.holidays)
-        let unknown = try #require(WeekColumn(week, scenario.facts))
-        #expect(unknown.countsDaysOnSite && unknown.stack.allSatisfy { $0.look.filled == 0 })
+        let certain = try #require(WeekColumn(week, scenario.facts))
+        #expect(certain.countsDaysOnSite && certain.stack.map(\.look.filled) == [1, 0, 0])
     }
 
     @Test

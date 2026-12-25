@@ -159,6 +159,7 @@ public struct StripPicture: Sendable {
             box: scale.pixels.box(shape.box),
             rest: scale.pixels.box(shape.rest),
             radius: shape.radius,
+            rim: shape.rim,
             growth: scale.pose.grasp.clamped(to: 0...1),
             marks: marks + cursor.gaps.filter(\.isSeen),
             labels: labels(on: scale, isOnGlass: true),

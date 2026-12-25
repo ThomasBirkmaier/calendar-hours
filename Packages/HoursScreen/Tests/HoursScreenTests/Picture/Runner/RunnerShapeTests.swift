@@ -53,13 +53,24 @@ struct RunnerShapeTests {
                 let held = pose.with(.grasp, grasp)
                 let (shape, scale) = (shape(held, width: width), StripScale(held, width: width))
                 #expect(shape.box.left >= 0 && shape.box.right <= width)
+                // It keeps clear of the edge, unless its own week alone reaches there.
+                let isLeast = shape.rest.width <= 2 * scale.width + 1e-6
+                #expect(isLeast || shape.box.right <= width - 2 + 1e-6)
                 #expect(abs(shape.box.middle - scale.cursor) < 1e-6)
                 // That of the system grows by itself, from its own box to the one that is seen.
-                #expect(abs(shape.rest.left - shape.box.left - 3 * grasp) < 1e-6)
+                let growth = grasp * (0.4 + 0.022 * shape.rest.width)
+                #expect(abs(shape.rest.left - shape.box.left - growth) < 1e-6)
                 #expect(shape.rest.width >= 2 * scale.width - 1e-6)
                 #expect(shape.box.width >= self.shape(pose, width: width).box.width - 1e-6)
             }
         }
+    }
+
+    @Test
+    func `the view gets the rims and the corners of the glass`() {
+        let scale = StripScale(.resting(.hours(.month)), width: 440)
+        let runner = Scenario().picture.runner(on: scale)
+        #expect(runner.rim == 7 && runner.radius == 8)
     }
 
     @Test
@@ -73,13 +84,16 @@ struct RunnerShapeTests {
         }
     }
 
+    // How much wider it gets on each side was measured in pictures of a phone 440 wide.
     @Test
     func `a finger lets the glass grow as that of the system does`() {
-        for open in [nil, Place.Open.hours(.month), .hours(.year)] {
+        for (open, side) in [(nil, 1.83), (Place.Open.hours(.month), 1.33), (.hours(.year), 1)] {
             let pose = Pose.resting(open)
-            let shapes = [0, 0.5, 1].map { shape(pose.with(.grasp, $0)) }
+            let shapes = [0, 0.5, 1].map { shape(pose.with(.grasp, $0), width: 440) }
             #expect(shapes.allSatisfy { $0.rest == shapes[0].box })
-            #expect(shapes.map { shapes[0].box.left - $0.box.left } == [0, 1.5, 3])
+            let sides = shapes.map { shapes[0].box.left - $0.box.left }
+            #expect(sides[0] == 0 && abs(sides[1] - side / 2) < 0.05)
+            #expect(abs(sides[2] - side) < 0.1)
             #expect(shapes.map { shapes[0].box.top - $0.box.top } == [0, 3.5, 7])
             #expect(shapes.map { $0.box.bottom - shapes[0].box.bottom } == [0, 3.5, 7])
             #expect(shapes.allSatisfy { abs($0.box.middle - shapes[0].box.middle) < 1e-6 })
