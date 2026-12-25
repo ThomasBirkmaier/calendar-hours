@@ -50,9 +50,9 @@ extension SettingsSentence {
         _ spoken: (String) -> String,
     ) -> Word {
         let settings = context.settings
-        let calendars = settings.assignedCalendars.filter { $0.value == role }.keys
+        let calendars = context.facts.calendarNames(for: role, by: settings)
         let names =
-            Word.short(calendars.names, Wording.Settings.both, context.formats)
+            Word.short(calendars, Wording.Settings.both, context.formats)
             ?? Wording.Settings.noCalendar
         let missing = context.facts.missingCalendars(for: role, by: settings)
         return Word(

@@ -27,7 +27,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(app.offers("Training, 3.5 hours a week"))
         app.press("Training, 3.5 hours a week")
         XCTAssertTrue(app.app.buttons["Training, 3.5 hours a week"].isSelected)
-        XCTAssertTrue(app.offers("Work is in Training and Work"))
+        XCTAssertTrue(app.offers("Work is in Work and Training"))
     }
 
     deinit {

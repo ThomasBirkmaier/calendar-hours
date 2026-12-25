@@ -100,7 +100,7 @@ struct FirstStartTests {
     mutating func `[SR-12ff0158f242/AK-dphn] another calendar can take the place`() throws {
         scenario.calendars = ["Work", "Office"]
         try answer("Office", for: .work)
-        #expect(sentences.first == "Work is in [Office and Work]")
+        #expect(sentences.first == "Work is in [Work and Office]")
         try answer("Work", for: .work)
         #expect(sentences.first == "Work is in [Office]")
         #expect(scenario.settings == SettingsDocument())

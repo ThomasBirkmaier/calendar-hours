@@ -49,7 +49,9 @@ is open.
   sentences lose their frame and get `soft` meanwhile. A second word in the same sentence stays as it is.
 - A word whose calendar is missing has a frame of `Design.Line.plain` in `home`, and its text is `soft`.
 - Two titles are "Train or Bus", three are "Train or 2 more". Two calendars are "Office and Projects",
-  three are "Office and 2 more".
+  three are "Office and 2 more". They stand in the order of the calendar app: calendars as the device lists
+  them, titles by their first event in this year. Without a calendar on the device or an event they come
+  last.
 
 | Case | Word | What follows |
 | --- | --- | --- |

@@ -21,6 +21,10 @@ public struct TitleEvidence: Hashable, Sendable {
     /// The start of one of the timed events that begins at the usual time of day, or nil without
     /// one.
     public let usualStart: Date?
+    /// When the first event with the title begins in this year, or nil without one.
+    ///
+    /// It gives several titles an order that no new event changes.
+    public let firstStart: Date?
 
     /// The weekdays among the days, because on the others nothing is off.
     public var weekdays: [Day] {
@@ -38,6 +42,7 @@ public struct TitleEvidence: Hashable, Sendable {
         let starts = events.compactMap(\.start).filter { year.contains(clock.day(of: $0)) }
         timedCount = starts.count
         usualStart = Self.usual(starts, clock: clock)
+        firstStart = (starts + days.prefix(1).map(clock.start)).min()
     }
 
     /// Asks the events what they say about the titles that the user can select for a list.

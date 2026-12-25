@@ -6,7 +6,7 @@ import HoursCore
 /// these are made from the settings themselves and not taken from the reading.
 extension Facts {
     /// Returns the calendars of the device that have a role in some settings.
-    private func assignment(by settings: SettingsDocument) -> Slot<CalendarAssignment> {
+    func assignment(by settings: SettingsDocument) -> Slot<CalendarAssignment> {
         snapshot.map { CalendarAssignment(settings, calendars: $0.calendars) }
     }
 

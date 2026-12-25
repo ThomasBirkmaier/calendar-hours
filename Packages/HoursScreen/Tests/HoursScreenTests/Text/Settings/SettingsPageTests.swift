@@ -95,6 +95,37 @@ struct SettingsPageTests {
     }
 
     @Test
+    mutating func `calendars stand in the order of the device, those that are missing at last`() {
+        scenario.calendars = ["Projects", "Office", "Archive", Scenario.vacation]
+        scenario.assign(.work, to: "Projects")
+        #expect(words(0).first?.text == "Projects and Office")
+        scenario.assign(.work, to: "Archive")
+        #expect(words(0).first?.text == "Projects and 2 more")
+        scenario.removeCalendar("Projects")
+        #expect(words(0).first?.text == "Office and 2 more")
+        scenario.assign(nil, to: "Archive")
+        #expect(words(0).first?.text == "Office and Projects")
+        // Before the first reading nobody knows the order.
+        let unread = SettingsPage(scenario.shown, nil, scenario.unread, .british)
+        #expect(unread.sentences[0].words.first?.text == "Office and Projects")
+    }
+
+    @Test
+    mutating func `titles stand in the order in which the calendar has them`() {
+        scenario.select("Bus", in: .commute)
+        scenario.select("Unwell", in: .sickness)
+        #expect([words(3), words(4)].map(\.first?.text) == ["Sick or Unwell", "Bus or Commute"])
+        let monday = Day(12, 10, 2_026)
+        scenario.add("Bus", on: monday, at(17)..<at(18))
+        scenario.add("Commute", on: monday, at(7)..<at(8))
+        scenario.add("Bus", on: monday.advanced(by: 1), at(6)..<at(7))
+        scenario.addAllDay("Unwell", on: monday...monday, in: Scenario.work)
+        #expect([words(3), words(4)].map(\.first?.text) == ["Unwell or Sick", "Commute or Bus"])
+        scenario.add("Bus", on: Day(5, 1, 2_026), at(17)..<at(18))
+        #expect(words(4).first?.text == "Bus or Commute")
+    }
+
+    @Test
     mutating func `calendars with one name are named once, and one without a name is told`() {
         for account in ["Cloud", "Mail"] {
             let calendar = CalendarDescription(title: "Office", account: account)
@@ -102,7 +133,7 @@ struct SettingsPageTests {
         }
         #expect(words(0).first?.text == "Office")
         scenario.assign(.vacation, to: " ")
-        #expect(words(1).first?.text == "No name and Vacation")
+        #expect(words(1).first?.text == "Vacation and No name")
     }
 
     @Test

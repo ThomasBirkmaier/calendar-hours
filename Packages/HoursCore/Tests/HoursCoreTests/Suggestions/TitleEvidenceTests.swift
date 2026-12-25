@@ -84,6 +84,21 @@ struct TitleEvidenceTests {
     }
 
     @Test
+    mutating func `the first start is that of the first event in this year`() {
+        scenario.add("Train", on: .newYearsEve, at(5)..<at(6))
+        scenario.add("Train", on: .friday, at(6)..<at(7))
+        scenario.add("Train", on: .monday, at(7)..<at(8))
+        scenario.addAllDay("Sick", on: .newYearsEve ... .newYearsEve, in: Scenario.work)
+        scenario.addAllDay("Sick", on: .tuesday ... .wednesday, in: Scenario.work)
+        let midnight = scenario.clock.start(of: .monday)
+        #expect(evidence(for: .commute).first?.firstStart == midnight + 7 * 3_600)
+        let sick = evidence(for: .sickness).first
+        #expect(sick?.firstStart == scenario.clock.start(of: .tuesday))
+        scenario.select("Bus", in: .commute)
+        #expect(evidence(for: .commute).last?.firstStart == nil)
+    }
+
+    @Test
     mutating func `days are those of this year, each one once and the first one first`() {
         scenario.addAllDay("Sick", on: .friday ... .sunday, in: Scenario.work)
         scenario.addAllDay("sick", on: .monday ... .monday, in: Scenario.work)
