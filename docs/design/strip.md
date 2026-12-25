@@ -144,7 +144,8 @@ the present week comes under it.
 - What is open stays open for the new length of time: hours, days on site, list or one calendar.
 - Each week holds the cursor for a short moment, as a dial does. The strip is seen at
   `week − depth · sin(2π · week) / 2π`. The depth is 0.5 for a few weeks and 0 once a week is as narrow as
-  0.8 of its width in a month. It is divided by 1 + speed / 14, in weeks per second.
+  0.8 of its width in a month. It is divided by 1 + speed / 14, in weeks per second. Under a finger this is
+  the speed of the last tenth of a second, so a slow finger feels each week and a quick one none.
 - A way to a far week is one glide of `Design.Movement.weekFromAfar`, not a run through all weeks.
 - While the settings are open, a hand on the strip goes first: what a changed setting shows there ends.
 - The hand touches the strip from its top to the foot of the months. `Screen` decides what a touch means,

@@ -123,11 +123,15 @@ remaining day; the figure comes back as it was.
 - Every other setting changes the whole year in place: the target line glides, bars grow and shrink,
   figures roll.
 - A hand on the strip goes first: the figures are right at once and the strip stays until the hand has
-  left.
+  left, and 1.05 s longer. While a hand holds it, a change is only seen in place.
+- A second change on the way sends the strip on to its own week. Both are seen when it arrives there.
+- The first week is looked for from January of the present year to the end of the next one. A change that
+  counts for none of these weeks is seen in place.
 - The control has the new value at once, before the strip has arrived.
+- With Reduce Motion the strip stays where it is.
 
-On this journey the figures do not follow the week under the cursor. It is one of two exceptions in
-[Architecture](../architecture.md#rules-that-keep-the-figures-true); the start is the other one.
+On this journey the figures do not follow the week under the cursor. It is one of the exceptions in
+[Architecture](../architecture.md#rules-that-keep-the-figures-true), like the start.
 
 ## First run
 

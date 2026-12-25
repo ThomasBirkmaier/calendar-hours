@@ -245,16 +245,7 @@ Texts of the strip:
 Picture and movement:
 
 - the hours of one calendar on the strip, and the height of the strip above a list of all calendars;
-- the short hold of the cursor at each week;
-- the frame around an open figure above the strip, as a box between two of them on its way;
-- the journey of the strip from the settings to a week and back, the glide at the start, and the columns
-  that grow in the first run.
-
-Places and texts:
-
-- `Page` with all sentences;
-- the rules beside what is open. `Place.open` is one value, so now they close a month or the settings;
-- what was open before the settings, and whether the list is open below one calendar.
+- the frame around an open figure above the strip, as a box between two of them on its way.
 
 ## Still open
 
