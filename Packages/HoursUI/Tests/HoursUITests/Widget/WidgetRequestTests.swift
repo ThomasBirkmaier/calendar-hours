@@ -20,42 +20,49 @@ struct WidgetRequestTests {
 
     init() throws {
         test = try TestSession(source: office, OfficeSource.choose)
-        test.session.renewWidgets = renewals.add
+        let (counter, model) = (renewals, test.session.model)
+        test.session.renewWidgets = { counter.add(after: model.changes) }
+    }
+
+    /// Reads the calendars and waits until everything that belongs to the start is over.
+    private func start() async {
+        await test.follow { $0.model.reading != nil }
+        // The app comes to the front, and both signals of the clock say that they listen.
+        await renewals.reach(changes: 3)
+        #expect(test.session.model.changes == 3)
     }
 
     @Test
     func `[SR-541399e1b16e/AK-zjms] an event is created while the app is in front`() async {
-        await test.follow { $0.model.reading != nil }
-        await renewals.reach(1)
-        #expect(renewals.count == 1)
+        await start()
         office.createEvent(at: test.clock.now, isReported: true)
-        await renewals.reach(2)
+        await renewals.reach(changes: 4)
         await test.until { _ in hours == "1" }
+        #expect(test.session.model.changes == 4)
     }
 
     @Test
     func `[SR-541399e1b16e/AK-pk3p] the app opens after an event was created`() async {
-        await test.follow { $0.model.reading != nil }
-        await renewals.reach(1)
+        await start()
+        let before = renewals.count
         test.session.comes(toFront: false)
-        #expect(renewals.count == 2)
+        #expect(renewals.count == before + 1)
         office.createEvent(at: test.clock.now, isReported: false)
         test.session.comes(toFront: true)
-        await renewals.reach(3)
+        await renewals.reach(changes: 4)
         await test.until { _ in hours == "1" }
     }
 
     @Test
     func `[SR-541399e1b16e/AK-gqq2] the user sets a weekly target`() async throws {
-        await test.follow { $0.model.reading != nil }
-        await renewals.reach(1)
-        let before = test.session.desk.store.document
+        await start()
+        let before = (test.session.desk.store.document, renewals.count)
         guard case .targets(let page) = try test.ask(.targets) else {
             Issue.record("The question for the targets is not open.")
             return
         }
         try test.press(page.addition)
-        await renewals.reach(2)
-        #expect(test.session.desk.store.document != before)
+        await renewals.reach(before.1 + 1)
+        #expect(test.session.desk.store.document != before.0)
     }
 }
