@@ -252,7 +252,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `Screen.listPage` and `turnList()`, `Place.hasList` | the pages that `Session` counts, and `leadsToList` |
 | `HomeFigures.coveredOthers` | the closed copy of `Screen` in `Session.others(of:at:_:)` |
 | `OtherCalendars.widestHours(of:)`, which gives the open calendar one digit more, in a year with the sign of the region between the thousands | `widestDigit` in `OthersRow` |
-| `EventGrid.height(ofRow:)`, `height(of:)`, `foot` and `whole`, `Box.right` and `Box.bottom` | `EventGrid+Height.swift`, and the sums of edge and length in the views of the events |
 | `Room.text` | the size of the text that `Session.measures(at:text:density:)` takes beside its room |
 | `HomeFigures.shownDay`, which is nil as soon as a finger that closes the week moves the rows of its days | `SheetDesign.stays` and the question for it in `Session.openDay` |
 | `Room.noticesWithoutAccess` | the box in `RootView`, which comes from `Room.notices(_:)`. It is narrower when the settings were open as the access ended |
