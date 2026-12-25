@@ -33,7 +33,10 @@ struct Bend {
     ///
     /// A mark that touches no rim keeps its form.
     func seen(_ mark: Mark, on pixels: Pixels) -> Mark? {
-        guard let outline = mark.form.inPieces, touches(outline), !hangs(mark) else {
+        if case .line(let line) = mark.form {
+            return seen(line).map { mark.formed(.line($0)).sharp(on: pixels) }
+        }
+        guard let outline = mark.form.inPieces, touches(outline) else {
             return mark.sharp(on: pixels)
         }
         // In a rim an edge does not go from pixel to pixel, because the rim makes leaps of that.
@@ -89,10 +92,19 @@ struct Bend {
         !outline.points.allSatisfy { middle.contains($0.left) }
     }
 
-    /// Returns whether a mark is a small line below the columns, which is never bent.
-    private func hangs(_ mark: Mark) -> Bool {
-        guard case .line(let line) = mark.form else { return false }
-        return min(line.start.top, line.end.top) >= base
+    /// Returns a line as it is seen, or nil when nothing of it is seen.
+    ///
+    /// Only the places of its ends go with a rim. How high it stands is a value, so that is never
+    /// bent, and neither is a small line below the columns.
+    private func seen(_ line: Mark.Line) -> Mark.Line? {
+        guard min(line.start.top, line.end.top) < base else { return line }
+        let places = [line.start, line.end].map { seen(Spot(left: $0.left, top: base)).left }
+        guard places[1] > box.left, places[0] < box.right else { return nil }
+        return Mark.Line(
+            start: Spot(left: places[0], top: line.start.top),
+            end: Spot(left: places[1], top: line.end.top),
+            width: line.width,
+        )
     }
 
     /// Returns the points of an outline, and one more wherever a piece goes over one of the places

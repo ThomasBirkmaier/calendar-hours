@@ -156,8 +156,8 @@ struct StripPictureTests {
         let scale = scale(.resting(.hours(.month), on: today))
         let bent = picture.runner(on: scale)
         let plain = picture.runner(on: scale, isBent: false)
-        // Both days, their space and the line of the target.
-        #expect(bent.marks.count { !$0.points.isEmpty } == 4)
+        // Both days and their space, but not the line of the target.
+        #expect(bent.marks.count { !$0.points.isEmpty } == 3)
         #expect(plain.marks.allSatisfy(\.points.isEmpty) && plain.marks.count == bent.marks.count)
         #expect(plain.box == bent.box)
         #expect(bent.labels == plain.labels && bent.cursor == plain.cursor)

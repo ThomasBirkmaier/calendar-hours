@@ -21,6 +21,11 @@ struct BentMarkTests {
         .line(Mark.Line(start: start, end: end, width: 1))
     }
 
+    /// Returns the ends of a line at 460 as they are seen in the glass.
+    private func target(from left: Double, to right: Double) -> [Spot] {
+        seen(line(from: Spot(left: left, top: 460), to: Spot(left: right, top: 460)))?.line ?? []
+    }
+
     private func outline(_ mark: Mark?) -> Mark.Outline? {
         if case .outline(let outline) = mark?.form { outline } else { nil }
     }
@@ -69,11 +74,28 @@ struct BentMarkTests {
     }
 
     @Test
-    func `an upright line in a rim stays upright and moves outwards`() {
-        let start = Spot(left: 195.1, top: 470)
-        let points = seen(line(from: start, to: Spot(left: 195.1, top: 400)))?.points ?? []
-        #expect(points.count == 2 && points.first?.left == points.last?.left)
-        #expect((points.first?.left ?? 0) < 195.1 && (points.first?.top ?? 0) < 470)
+    func `a line over the columns moves outwards in a rim and stays at its height`() {
+        let edge = Box(left: 190.1, top: 460, width: 45, height: 40)
+        let block = seen(
+            .block(Mark.Block(box: edge, corners: .init(upper: 0, lower: 0), outline: nil))
+        )
+        let ends = target(from: 190.1, to: 235)
+        // It goes as far as the edge of a block does, to the next pixel.
+        let left = block?.points.map(\.left).min() ?? 0
+        #expect(ends.count == 2 && left < 189.5)
+        #expect(ends.allSatisfy { abs($0.top - 460) < 0.5 } && ends.last?.left == 235)
+        #expect(abs((ends.first?.left ?? 0) - left) <= 1.0 / 6 + 1e-9)
+        #expect((block?.points.map(\.top).min() ?? 460) < 458)
+        // The rims bend nothing between them.
+        #expect(target(from: 200, to: 235).map(\.left) == [200, 235])
+    }
+
+    @Test
+    func `a line over the columns has one height all over the glass and vanishes beside it`() {
+        let lines = stride(from: 150.0, to: 290, by: 0.7).map { target(from: $0, to: $0 + 20) }
+        #expect(lines.count { !$0.isEmpty } > 100)
+        #expect(Set(lines.joined().map(\.top)).count == 1)
+        #expect(target(from: 160, to: 187).isEmpty && target(from: 253, to: 280).isEmpty)
     }
 
     @Test
@@ -108,16 +130,12 @@ struct BentMarkTests {
     }
 
     @Test
-    func `an outline and a line keep their width, and an outline stays inside`() {
+    func `an outline keeps its width and stays inside`() {
         let block = seen(block(from: 210, to: 246, outline: 1))
         #expect(outline(block)?.isClosed == true && outline(block)?.width == 1)
         #expect(block?.points.map(\.left).min() == 210.5)
-        let target = Spot(left: 180, top: 460)
-        let line = seen(line(from: target, to: Spot(left: 270, top: 460)))
-        #expect(outline(line)?.isClosed == false && outline(line)?.width == 1)
-        let points = line?.points ?? []
-        #expect(longest(points.filter { $0.left > 188 && $0.left < 197.5 }) <= 1.5)
-        #expect(longest(points.filter { $0.left > 242.5 && $0.left < 252 }) <= 1.5)
+        let edge = (block?.points ?? []).filter { $0.left > 242.5 && $0.left < 251 && $0.top < 510 }
+        #expect(edge.count >= 4 && longest(edge) <= 1.5)
     }
 
     @Test
