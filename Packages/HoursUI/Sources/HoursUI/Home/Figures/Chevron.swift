@@ -10,6 +10,8 @@ struct Chevron: View {
         static let height = 5.0
         /// The one that points up, as a part of the other one.
         static let small = 0.92
+        /// Half of its width.
+        static let half = (width * small).half
         static let line = 1.5
     }
 

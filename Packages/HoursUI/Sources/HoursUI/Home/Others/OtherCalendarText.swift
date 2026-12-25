@@ -8,12 +8,10 @@ struct OtherCalendarText: View {
     /// Between the name and the hours.
     static let gap = 6.0
     /// From the end of the hours to the end of the sign.
-    static let sign = chevron + half
+    static let sign = chevron + Chevron.Size.half
     /// From the end of the hours to the middle of the sign, and how far this stands above the foot.
-    nonisolated private static let chevron = 14.0
-    private static let rise = 5.0
-    /// Half of the width of the sign.
-    private static let half = 4.6
+    nonisolated static let chevron = 14.0
+    static let rise = 5.0
 
     /// The calendar.
     let figure: OtherCalendarFigure

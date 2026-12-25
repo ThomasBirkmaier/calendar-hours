@@ -7,8 +7,6 @@ struct PeriodTitle: View {
     /// foot.
     private static let chevron = 14.0
     private static let rise = 6.5
-    /// Half of the width of the chevron.
-    private static let half = 4.6
 
     /// What the row says.
     let row: PeriodRow
@@ -18,7 +16,7 @@ struct PeriodTitle: View {
     let measures: HomeMeasures
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Self.half) {
+        HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Chevron.Size.half) {
             Text(verbatim: row.name.title)
                 .lettering(measures.rowSize, .semibold, .ink)
                 .minimumScaleFactor(HomeDesign.Row.least)
@@ -37,7 +35,7 @@ struct PeriodTitle: View {
         return TextPlace(
             foot: measures.foot(of: row, in: top),
             left: left,
-            right: left + (right - left) * part + Self.chevron + Self.half,
+            right: left + (right - left) * part + Self.chevron + Chevron.Size.half,
             lean: .part(0),
         )
     }

@@ -15,11 +15,8 @@ struct FramedWordStyle: ButtonStyle {
         case missing
     }
 
-    /// Between the word and its line.
-    private static let head = 3.0
+    /// Between the word and its line below it.
     private static let foot = 4.0
-    private static let side = 9.0
-    private static let corner = 8.0
 
     /// The size of the word, in points.
     let size: Double
@@ -41,13 +38,13 @@ struct FramedWordStyle: ButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        let line = RoundedRectangle(cornerRadius: Self.corner, style: .circular)
+        let line = RoundedRectangle(cornerRadius: HairFrame.corner, style: .circular)
         let grid = PixelGrid(density: density)
         configuration.label
             .lettering(size, .semibold)
             .foregroundStyle(color)
-            .padding(.horizontal, Self.side)
-            .padding(.top, Self.head)
+            .padding(.horizontal, HairFrame.side)
+            .padding(.top, HairFrame.head)
             .padding(.bottom, Self.foot)
             .background { line.fill(palette.press).opacity(configuration.isPressed ? 1 : 0) }
             .background { line.fill(palette.color(of: .site)).opacity(look == .open ? 1 : 0) }
