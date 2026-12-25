@@ -5,7 +5,8 @@ in a list, and one of them on the strip.
 
 ## Line
 
-The line stands in the middle between `Heights.others` and `Heights.strip`, its foot 5 below this middle.
+The line stands in the middle between `Heights.others` and `Heights.strip`. `Heights.calendars` is its foot,
+5 below this middle.
 
 | Element | Place | Text |
 | --- | --- | --- |

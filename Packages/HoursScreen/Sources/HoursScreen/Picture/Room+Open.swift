@@ -6,6 +6,7 @@ extension Room {
         heights.figureSize = Design.Open.figure * text
         heights.targetSize = Design.Open.target * text
         heights.strip = heights.others
+        heights.centerCalendars()
         return heights
     }
 

@@ -57,6 +57,23 @@ struct RoomListTests {
         }
     }
 
+    @Test(arguments: sizes)
+    func `the line of the calendars stands in the middle of its row and rises to be the header`(
+        size: Size
+    ) {
+        let room = Room(size: size)
+        for state in [Pose(), Pose(opening: 1), Pose(share: 1), Pose(settings: 1)] {
+            let heights = room.heights(state)
+            let middle = (heights.others + heights.strip) / 2
+            #expect(abs(heights.calendars - middle - 5) < 1e-6)
+        }
+        for lines in [1.0, 4] {
+            let open = room.heights(pose(lines))
+            #expect(abs(open.calendars - open.others - 25) < 1e-6)
+            #expect(open.calendars < room.calendarCells(pose(lines))[0].top)
+        }
+    }
+
     @Test
     func `two calendars stand beside one another in each line`() {
         let room = Room(size: Size(width: 440, height: 860))

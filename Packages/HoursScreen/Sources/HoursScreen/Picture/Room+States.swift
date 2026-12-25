@@ -8,6 +8,7 @@ extension Room {
         let space = columns.right - columns.share
         var heights = rest
         heights.strip = rest.others + Days.stripHead
+        heights.centerCalendars()
         heights.figureSize = Days.figure * text
         heights.targetSize = Days.target * text
         heights.shareSize = min(rest.figureSize, space / Design.Figure.share)
@@ -28,6 +29,7 @@ extension Room {
         var heights = rest
         heights.strip = base - room.clamped(to: Settings.leastStrip...most)
         heights.others = heights.strip
+        heights.centerCalendars()
         heights.row = row
         heights.rowText = row.half + Settings.rowText * text
         heights.month = heights.strip - row - row

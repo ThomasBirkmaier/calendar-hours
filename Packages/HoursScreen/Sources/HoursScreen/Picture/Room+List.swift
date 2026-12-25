@@ -36,6 +36,7 @@ extension Room {
     /// runs through it.
     func list(_ pose: Pose) -> Heights {
         var heights = narrowed(from: rest.month)
+        heights.calendars = heights.others + Design.OtherCalendars.head * text
         heights.strip = heights.others + List.head * text + lines(pose) * lineHeight(pose)
         heights.strip += List.foot
         return heights
