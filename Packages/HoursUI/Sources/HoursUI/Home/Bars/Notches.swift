@@ -2,15 +2,15 @@ import SwiftUI
 
 /// Two short upright lines above and below a bar, at a target or a goal.
 struct Notches: Shape {
-    /// The space between a bar and a notch.
-    private static let gap = 2.0
+    /// The space between the bars of the home screen and a notch.
+    static let gap = 2.0
 
     /// Where they stand, as a part of the width.
     var place: Double
-    /// How long each of them is, in points.
+    /// How far from the middle of the bar they begin, in points.
+    let start: Double
+    /// How long each of them is.
     let length: Double
-    /// How thick the bar between them is.
-    let bar: Double
     /// The pixels of the screen.
     let grid: PixelGrid
 
@@ -20,7 +20,6 @@ struct Notches: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        let start = bar.half + Self.gap
         let line = { (top: Double, foot: Double) in
             grid.upright(
                 rect.minX + rect.width * place,

@@ -41,6 +41,9 @@ public final class Session {
 
     /// Returns the time of the device.
     let now: @Sendable () -> Date
+    /// Asks the system to show the widgets anew, or nil when they show other calendars.
+    @ObservationIgnored
+    var renewWidgets: (() -> Void)?
 
     private let turns = Turns()
     /// When the screen changed last.
@@ -153,6 +156,7 @@ public final class Session {
         guard isInFront else {
             pinch(.lost)
             drag(.lost)
+            renewWidgets?()
             return
         }
         model.refresh()
@@ -167,6 +171,7 @@ public final class Session {
         await withDiscardingTaskGroup { group in
             group.addTask { await self.model.follow() }
             group.addTask { await self.followSettings() }
+            group.addTask { await self.followWidgets(on: .continuous) }
             for await news in Observations({ News(of: self.model) }) {
                 take(news)
             }

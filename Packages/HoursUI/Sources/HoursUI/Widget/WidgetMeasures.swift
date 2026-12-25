@@ -1,0 +1,47 @@
+import CoreGraphics
+
+/// Where things stand in a widget of any size, by their places in the one that was drawn.
+///
+/// What stands at an edge keeps its distance from it, and what stands between moves in proportion.
+struct WidgetMeasures {
+    /// The height of the drawn widget, and what of it belongs to the upper and to the lower edge.
+    private static let height = 170.0
+    private static let head = 32.0
+    private static let foot = 37.0
+    /// Between a text and the side.
+    private static let side = 16.0
+
+    /// The size of the widget, in points.
+    let size: CGSize
+    /// The pixels of the screen.
+    let grid: PixelGrid
+
+    /// The left edge of the texts and lines.
+    var left: Double { Self.side }
+    /// Their right edge.
+    var right: Double { size.width - Self.side }
+
+    /// Returns the height at which something stands that is drawn at this one.
+    func height(of drawn: Double) -> Double {
+        let end = Self.height - Self.foot
+        if drawn <= Self.head { return drawn }
+        if drawn >= end { return size.height - (Self.height - drawn) }
+        let part = (drawn - Self.head) / (end - Self.head)
+        return Self.head.mixed(with: size.height - Self.foot, part)
+    }
+
+    /// Returns the place of a text between both sides that begins at the left one.
+    func text(at foot: Double) -> TextPlace {
+        TextPlace(foot: height(of: foot), left: left, right: right, lean: .part(0))
+    }
+
+    /// Returns the box of a line with a height around its middle.
+    func line(at middle: Double, height: Double, from left: Double, to right: Double) -> CGRect {
+        CGRect(
+            x: left,
+            y: grid.edge(near: middle) - height.half,
+            width: max(right - left, 0),
+            height: height,
+        )
+    }
+}

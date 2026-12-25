@@ -26,6 +26,12 @@ struct TonePalette: Equatable {
         static let dark = 0.08
     }
 
+    /// How strong the tones are on a wallpaper, for which the system gives the colour.
+    private enum OnWallpaper {
+        static let soft = 0.85
+        static let rail = 0.55
+    }
+
     private static let white = 255.0
 
     private static let ground: Grey = (0xF8, 0x07)
@@ -40,6 +46,7 @@ struct TonePalette: Equatable {
     private static let pane: Grey = (0xFF, 0x12)
     private static let rail: Grey = (0x7C, 0x7A)
     private static let siteText: Grey = (0xFF, 0x0B)
+    private static let card: Grey = (0xFF, 0x18)
     private static let switchOn: Grey = (0x2B, 0x8C)
     private static let greys = [
         Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteAway: siteAway,
@@ -59,12 +66,17 @@ struct TonePalette: Equatable {
     private let contrast: ColorSchemeContrast
     /// Whether glass lies on the sheet.
     private var hasGlass = false
+    /// Whether everything stands on the wallpaper of the Lock Screen.
+    private var isOnWallpaper = false
 
     /// The background of everything.
     var ground: Color { color(of: Self.ground) }
+    /// The background of a widget.
+    var card: Color { color(of: Self.card) }
     /// The thin rest of a bar up to its target.
     var rail: Color {
-        color(of: contrast == .increased ? Stronger.rail : Self.rail)
+        if isOnWallpaper { return .primary.opacity(OnWallpaper.rail) }
+        return color(of: contrast == .increased ? Stronger.rail : Self.rail)
     }
     /// A text on the tone of a day on site.
     var siteText: Color { color(of: Self.siteText) }
@@ -100,6 +112,13 @@ struct TonePalette: Equatable {
         return palette
     }
 
+    /// Returns the tones for the Lock Screen: one colour of the system in several strengths.
+    func onWallpaper() -> Self {
+        var palette = self
+        palette.isOnWallpaper = true
+        return palette
+    }
+
     /// Returns the colour of a mark, which can lie on the way from one tone to another.
     func color(of mark: Mark) -> Color {
         let color = color(of: mark.tone)
@@ -111,6 +130,7 @@ struct TonePalette: Equatable {
     ///
     /// Of an open one, which has no colour, only counts how much it covers.
     func color(of tone: Tone) -> Color {
+        if isOnWallpaper { return .primary.opacity(tone == .soft ? OnWallpaper.soft : 1) }
         if hasGlass, tone == .pane { return scheme == .dark ? .black : .white }
         let all = contrast == .increased ? Self.strongerGreys : Self.greys
         guard let grey = all[tone] else { return tone == .now ? now : .black }
