@@ -29,14 +29,16 @@ final class OfficeSource: CalendarSource {
 
     /// Creates the calendars.
     ///
-    /// - Parameter clubs: How many clubs there are, each with an event at noon.
+    /// - Parameter clubs: How many clubs there are, each with an event at noon. The first one has a
+    ///   long name.
     init(clubs: Int = 0) {
         let start = TestClock(.wednesday, hour: 12).now
         let others = (0..<clubs)
             .map { number in
-                DeviceCalendar(
+                let title = number == 0 ? "Club of all who sing and play" : "Club \(number)"
+                return DeviceCalendar(
                     id: CalendarID("club \(number)"),
-                    description: CalendarDescription(title: "Club \(number)", account: "Cloud"),
+                    description: CalendarDescription(title: title, account: "Cloud"),
                 )
             }
         let events = others.map { Self.event("Match", in: $0, at: start) }
