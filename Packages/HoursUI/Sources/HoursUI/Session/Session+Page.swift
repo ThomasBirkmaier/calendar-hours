@@ -3,6 +3,9 @@ import HoursCore
 import HoursScreen
 
 extension Session {
+    /// What is known of the calendars.
+    var facts: Facts { news.facts }
+
     /// Whether the app may read the calendars, so that there are weeks to show.
     var hasAccess: Bool { facts.access == .granted }
 
@@ -19,7 +22,15 @@ extension Session {
     ///
     /// While the strip runs, it tells of the week that is then under the cursor.
     func page(at moment: Date) -> HomePage {
-        HomePage(screen, at: moment, desk.shown, facts, formats)
+        HomePage(screen, at: moment, desk.shown, facts(at: moment), formats)
+    }
+
+    /// Returns what the figures tell of at a moment.
+    ///
+    /// On the way of the strip to the week that a changed setting changes, this is what was known
+    /// before. All figures and marks then turn in the frame in which the strip arrives.
+    private func facts(at moment: Date) -> Facts {
+        screen.tellsOfLastFacts(at: moment) ? lastNews.facts : facts
     }
 
     /// Returns the figures of the home screen at a moment, or nil without calendar access.
@@ -47,13 +58,13 @@ extension Session {
         var closed = screen
         if open.isOfSettings {
             // A question closes together with the settings. They lead to the present week, but the
-            // figures still tell of the one under the cursor.
+            // figures can still tell of the one under the cursor.
             closed.take(.tap(.settings(nil)), at: moment)
-            closed.take(.today, at: moment)
+            if closed.day(at: moment) != screen.day(at: moment) { closed.take(.today, at: moment) }
         } else {
             closed.take(.tap(open), at: moment)
         }
-        let page = HomePage(closed, at: moment, desk.shown, facts, formats)
+        let page = HomePage(closed, at: moment, desk.shown, facts(at: moment), formats)
         return if case .figures(let behind) = page { behind.others } else { nil }
     }
 

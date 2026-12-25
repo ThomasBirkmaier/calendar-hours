@@ -80,6 +80,21 @@ struct HiddenCalendarsTests {
     }
 
     @Test
+    func `they are those of this week when the settings open while the strip glides in`()
+        async throws
+    {
+        let fresh = try TestSession()
+        await fresh.follow { $0.hasColumns }
+        fresh.clock.go(on: 0.03)
+        fresh.session.take(.tap(.settings(nil)))
+        fresh.clock.go(on: 0.02)
+        let (moment, measures) = (fresh.clock.now, fresh.measures)
+        let others = fresh.session.others(of: try fresh.figures(), at: moment, measures)
+        #expect(measures.strengthOfOthers > 0.2)
+        #expect(try others != nil && others == test.figures().others)
+    }
+
+    @Test
     func `the name of a year without any goes once nothing is open`() {
         test.finish(.tap(.others(.week)))
         test.finish(.move(52))
