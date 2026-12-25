@@ -28,11 +28,6 @@ extension WeekChange {
         )
     }
 
-    /// Returns how far there is something that a week can have or not, from 0 to 1.
-    func presence(_ last: Bool, _ next: Bool) -> Double {
-        (last ? 1.0 : 0).mixed(with: next ? 1 : 0, part)
-    }
-
     /// Returns how much is seen of something that is alike in both weeks, from how much of it is
     /// seen in each.
     ///

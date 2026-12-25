@@ -2,14 +2,15 @@ import HoursCore
 
 /// Draws the scale of the hours above the opened week, and its lines behind the days.
 struct HoursPicture {
-    let week: WeekMix
+    let frame: RowFrame
+    let scale: TimeScale
     let space: WeekSpace
     /// The upper edge of the first day and the lower one of the last.
     let days: ClosedRange<Double>
 
     /// How much of the scale is seen, from 0 to 1.
     private var seen: Double {
-        space.opening.part(of: Design.WeekChange.scaleComes) * week.scaleSeen
+        space.opening.part(of: Design.WeekChange.scaleComes) * frame.seen
     }
 
     /// A short line at each hour.
@@ -25,24 +26,24 @@ struct HoursPicture {
         guard seen > 0 else { return [] }
         let come = space.opening.part(of: Design.WeekChange.timesCome)
         return ticks
-            + week.times.map { hour in
+            + frame.times.map { hour in
                 line(at: hour.value.hour, to: days.upperBound, .line)
                     .faded(to: hour.part * Design.DayScale.line)
             }
-            + week.times.map { hour in label(hour.value).faded(to: hour.part * come) }
+            + frame.times.map { hour in label(hour.value).faded(to: hour.part * come) }
     }
 
     /// Returns how much is seen of an hour, which comes in and goes out at the ends of the scale.
     private func nearness(of hour: Double) -> Double {
         let way = min(
-            hour - week.scale.hours.lowerBound,
-            week.scale.hours.upperBound - hour,
+            hour - scale.hours.lowerBound,
+            scale.hours.upperBound - hour,
         )
-        return (way * week.scale.hour).part(of: Design.DayScale.edge)
+        return (way * scale.hour).part(of: Design.DayScale.edge)
     }
 
     private func line(at hour: Double, to end: Double, _ tone: Tone) -> Mark {
-        let place = week.scale.place(of: hour)
+        let place = scale.place(of: hour)
         let line = Mark.Line(
             start: Spot(left: place, top: days.lowerBound),
             end: Spot(left: place, top: end),
@@ -60,7 +61,7 @@ struct HoursPicture {
             texts: [time.text.text],
             style,
             room: Box(
-                left: week.scale.place(of: time.hour) - width.half,
+                left: scale.place(of: time.hour) - width.half,
                 top: foot - style.foot - style.line.half,
                 width: width,
                 height: style.line,

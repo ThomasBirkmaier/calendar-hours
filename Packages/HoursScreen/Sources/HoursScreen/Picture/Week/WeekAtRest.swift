@@ -22,11 +22,8 @@ struct WeekAtRest {
     /// How much is seen of the thin rest between the hours and the target, which at rest is a line
     /// when it is long enough and otherwise nothing.
     let restSeen: Double
-    /// The scale of the times of day.
-    let scale: TimeScale
-    /// The hours of the day that are written above the scale, and how much is seen of all of it.
-    let times: [WeekChange.Seen<WrittenHour>]
-    let scaleSeen: Double
+    /// The room of its rows.
+    let frame: RowFrame
     /// Whether the calendars hold nothing for the week.
     let isEmpty: Bool
 
@@ -61,7 +58,6 @@ struct WeekAtRest {
             let row = rows.days[number]
             return DayAtRest(
                 entry: day.entry,
-                hasRow: day.hasRow,
                 letter: Self.letter(of: number, in: lines, after: steps, ruler),
                 events: zip(day.blocks, row.names)
                     .map { DayAtRest.Event(times: $0.times, hours: $0.hours, names: $1) },
@@ -73,9 +69,7 @@ struct WeekAtRest {
         room = week.column.room
         let needed = Design.DayLine.railComes.upperBound
         restSeen = targetSeen * steps.seen(lines.map { $0.target - $0.end >= needed })
-        scale = TimeScale(hours: rows.hours, places: space.times)
-        times = rows.times
-        scaleSeen = rows.seen
+        frame = rows.frame
         isEmpty = week.isEmpty
     }
 }

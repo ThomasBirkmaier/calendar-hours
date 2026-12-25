@@ -88,7 +88,7 @@ struct OpenWeekTests {
                 )
             }
         #expect(
-            hours?.times.map { Int($0.value.hour) }
+            hours?.frame.times.map { Int($0.value.hour) }
                 == (step == 0 ? [] : Array(stride(from: 0, to: 24, by: step)))
         )
     }

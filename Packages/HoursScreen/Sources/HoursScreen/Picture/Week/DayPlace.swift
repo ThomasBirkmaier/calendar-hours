@@ -24,7 +24,7 @@ extension DayPlace {
         let space = picture.space
         let columns = space.columns
         let clear = Self.clear(picture)
-        let seen = picture.day.rowSeen * space.seen
+        let seen = picture.row.seen * space.seen
         // Now has only one colour, so it is there at once.
         let isThere = picture.side >= max(clear, 1.0.half) && seen > 1.0.half
         let come = seen * picture.side.part(of: clear...1)
@@ -44,9 +44,9 @@ extension DayPlace {
         let side = Design.Columns.margin - Design.OpenFigure.side
         box = Box(
             left: columns.left - side,
-            top: picture.level - picture.row.half,
+            top: picture.level - picture.row.height.half,
             width: columns.right - columns.left + side + side,
-            height: picture.row,
+            height: picture.row.height,
         )
         weekday = place(columns.left, .leading, isToday ? Text.today : Text.weekday, .ink)
         number = place(

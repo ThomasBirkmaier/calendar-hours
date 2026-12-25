@@ -40,7 +40,7 @@ extension DayPicture {
     }
 
     private func marks(of index: Int) -> [Mark] {
-        let height = space.block(to: block)
+        let height = space.block(to: row.block)
         let box = Box(
             left: blocks[index].lowerBound,
             top: level - height.half,

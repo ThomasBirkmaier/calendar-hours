@@ -7,20 +7,13 @@ import HoursCore
 struct WeekRows {
     /// The days from Monday to Sunday.
     let days: [WeekRow]
-    /// From when to when the times of day go.
-    let hours: ClosedRange<Double>
-    /// The hours that are written above them.
-    let times: [WeekChange.Seen<WrittenHour>]
-    /// How much is seen of all times of day.
-    let seen: Double
+    let frame: RowFrame
 
     /// Returns the rows on the way to those of the next arrangement.
     func mixed(with next: Self, _ change: WeekChange) -> Self {
         Self(
             days: zip(days, next.days).map { $0.mixed(with: $1, change) },
-            hours: hours.mixed(with: next.hours, change.part),
-            times: change.seen(times, next.times),
-            seen: change.seen(seen, next.seen),
+            frame: frame.mixed(with: next.frame, change),
         )
     }
 }
@@ -55,9 +48,14 @@ extension WeekRows {
                     ruler,
                 )
             }
-        hours = scale.hours
-        times = hasTimes ? WeekChange.Seen.all(Self.times(on: scale, clock, ruler)) : []
-        seen = hasTimes ? 1 : 0
+        frame = RowFrame(
+            rows: week.days.map { day in
+                RowFrame.Row(height: day.hasRow ? 1 : 0, seen: day.hasRow ? 1 : 0)
+            },
+            hours: scale.hours,
+            times: hasTimes ? WeekChange.Seen.all(Self.times(on: scale, clock, ruler)) : [],
+            seen: hasTimes ? 1 : 0,
+        )
     }
 
     /// Returns the hours that are written above the scale: as many as leave space between them.

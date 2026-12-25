@@ -4,6 +4,14 @@ struct DayPicture {
     /// The middle of the dot of a day off in the line and in the row.
     typealias Dot = (line: Double, row: Double)
 
+    /// The heights of the row of the day and of a block there, and how much is seen of its lines
+    /// and texts.
+    struct Row {
+        let height: Double
+        let block: Double
+        let seen: Double
+    }
+
     let day: DayMix
     let space: WeekSpace
     let scale: TimeScale
@@ -13,9 +21,7 @@ struct DayPicture {
     let loose: Double
     /// How far it has gone from the line to its times of day, from 0 to 1.
     let side: Double
-    /// The heights of its row and of a block there.
-    let row: Double
-    let block: Double
+    let row: Row
     /// The block that it is in the line, or an empty place when it has no hours or none that are
     /// there at the start.
     let whole: ClosedRange<Double>
@@ -36,8 +42,7 @@ struct DayPicture {
         _ number: Int,
         in line: DayLine,
         _ position: WeekOpening.Position,
-        row: Double,
-        block: Double,
+        _ row: Row,
         _ scale: TimeScale,
         _ space: WeekSpace,
     ) {
@@ -48,7 +53,6 @@ struct DayPicture {
         loose = position.loose
         level = position.level + space.way
         self.row = row
-        self.block = block
         dots = day.dots.map { dot in
             // Between two weeks one that goes may have less room than in its own.
             let end = space.columns.hours - Design.DayLine.dot
@@ -78,13 +82,13 @@ struct DayPicture {
 extension DayPicture {
     /// The line above its row.
     var hairline: Mark {
-        let top = level - row.half
+        let top = level - row.height.half
         let line = Mark.Line(
             start: Spot(left: space.columns.left, top: top),
             end: Spot(left: space.columns.right, top: top),
             width: Design.Line.hair,
         )
-        return Mark(form: .line(line), tone: .line, opacity: side * day.rowSeen)
+        return Mark(form: .line(line), tone: .line, opacity: side * row.seen)
     }
 
     /// The ways to work and back.
@@ -116,7 +120,7 @@ extension DayPicture {
             return Mark(
                 form: .dot(Mark.Dot(middle: middle, radius: Design.DayLine.dot, outline: nil)),
                 tone: .soft,
-                opacity: dot.part * 1.0.mixed(with: day.rowSeen, side),
+                opacity: dot.part * 1.0.mixed(with: row.seen, side),
             )
         }
     }

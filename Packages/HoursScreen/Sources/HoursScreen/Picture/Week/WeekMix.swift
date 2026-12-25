@@ -14,12 +14,7 @@ struct WeekMix {
     let restSeen: Double
     /// For how much the line has room without days on site.
     let room: LineRoom
-    /// The scale of the times, which goes evenly from that of one week to that of the other.
-    let scale: TimeScale
-    /// The hours of the day that are written above the scale.
-    let times: [WeekChange.Seen<WrittenHour>]
-    /// How much is seen of all of it, which a week without an event does not have.
-    let scaleSeen: Double
+    let frame: RowFrame
 
     /// Creates the week, or nil when none of the two has been read.
     ///
@@ -28,21 +23,15 @@ struct WeekMix {
     init?(_ last: WeekAtRest?, _ next: WeekAtRest?, _ change: WeekChange) {
         guard let start = last ?? next, let end = next ?? last else { return nil }
         self.change = change
-        days = Weekday.allCases.map { weekday in
-            let number = weekday.rawValue
-            return DayMix(last?.days[number], next?.days[number], weekday, change)
-        }
+        days = Weekday.allCases.map(\.rawValue)
+            .map { DayMix(last?.days[$0], next?.days[$0], change) }
         target = (last?.target ?? 0).mixed(with: next?.target ?? 0, change.part)
         targetSeen = (last?.targetSeen ?? 0).mixed(with: next?.targetSeen ?? 0, change.part)
             .part(of: Design.WeekChange.comes)
         restSeen = (last?.restSeen ?? 0).mixed(with: next?.restSeen ?? 0, change.part)
             .part(of: Design.WeekChange.comes)
         room = start.room.mixed(with: end.room, change.part)
-        scale = TimeScale(
-            hours: start.scale.hours.mixed(with: end.scale.hours, change.part),
-            places: start.scale.places,
-        )
-        times = change.seen(last?.times ?? [], next?.times ?? [])
-        scaleSeen = change.seen(last?.scaleSeen ?? 0, next?.scaleSeen ?? 0)
+        frame = (last?.frame ?? end.frame.unread)
+            .mixed(with: next?.frame ?? start.frame.unread, change)
     }
 }
