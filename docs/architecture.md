@@ -182,12 +182,6 @@ pinch changes the zoom and frames the nearest period. Two touches never hold the
 last one takes it over from where it is seen. When the app leaves the front, no finger holds anything
 any more, because the system tells the end of a pinch only once the fingers are lifted.
 
-The days of a week come loose from the last to the first and spread only when they are clear of each
-other. A home day that would have to pass a day on site on its way into the grid fades over instead.
-
-When days on site end while a rate is open, the first frame still shows every day where and as it was. Then
-each day goes from its row to its place in the new column and fills up on the way.
-
 ## Drawing
 
 - A `Mark` has a form, such as a block, a line or a label, and a `Tone` that names a meaning and not a

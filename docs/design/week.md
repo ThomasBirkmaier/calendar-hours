@@ -149,8 +149,9 @@ Fri 16     [ Focus ] [    ]                    6.3
 While a day goes sideways to its times (`WeekOpening.Position.sideways`), other parts of it follow this
 way: its letter goes in 0…0.25, its events come apart, its corners go from 4 to 5, and the titles come in
 0.5…0.8. The letter of a day of several events is gone before that, while the day comes clear of the
-others (`Position.loose`). Weekday, date, hours and the hairline above come with it. The name of the day
-waits until its block and its dot have left this place. The ways to work come in 0.7…1.
+others (`Position.loose`): from the last to the first, and it spreads only when it is clear. Weekday, date,
+hours and the hairline above come with it. The name of the day waits until its block and its dot have left
+this place. The ways to work come in 0.7…1.
 
 It closes the same way back: a tap on the figures, a pull up, `Step.back`, or a tap on another figure.
 
