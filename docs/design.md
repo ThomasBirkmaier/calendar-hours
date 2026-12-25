@@ -250,9 +250,3 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
 | `Design.Choices.week`, how high the bars of an average week can get, which is not public yet | `ChoiceDesign.Week.height`. `WeekShapeTests` holds both together |
-
-This page says more than the views do:
-
-| Page | What the views still do |
-| --- | --- |
-| [An iPhone with a keyboard](design/access.md#an-iphone-with-a-keyboard-or-a-pointer) | Page Up and Page Down do nothing, nor do ↑ and ↓ on the strip |
