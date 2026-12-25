@@ -25,7 +25,8 @@ struct OpenState: Hashable {
     let open: Place.Open?
     /// What is open below the settings, or nil.
     let below: Place.Open?
-    /// Whether the days of the week always stand, as in a wide window.
+    /// Whether the days of the week always stand, as in a wide window, so a tap means what it does
+    /// there.
     private(set) var daysStand = false
     /// The event that is read in these days, or nil.
     private(set) var event: DayEvent?
@@ -45,7 +46,8 @@ struct OpenState: Hashable {
     let showsDays: Bool
     /// Whether the strip shows anything of the days behind an attendance rate.
     let showsRates: Bool
-    /// The days of the week where they always stand, or nil in the column.
+    /// The days of the week where they always stand and as long as a window that gets narrow still
+    /// shows them so, or nil in the column.
     let standingDays: StandingDays?
 
     /// Whether the settings are open, with a question or without one.

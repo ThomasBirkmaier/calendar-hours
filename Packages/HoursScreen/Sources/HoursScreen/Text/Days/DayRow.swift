@@ -65,7 +65,7 @@ public struct DayRow: Hashable, Sendable, Identifiable {
             formats.dates.spokenWithWeekday(day),
             statements + events,
         )
-        let isRead = state.standingDays != nil && !held.isEmpty
+        let isRead = state.daysStand && !held.isEmpty
         step =
             isRead
             ? .nextEvent(last: DayEvent(day: day, position: held.count - 1)) : .day(day)

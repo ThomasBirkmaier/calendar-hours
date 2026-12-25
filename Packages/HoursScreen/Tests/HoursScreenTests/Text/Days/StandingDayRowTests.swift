@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -47,6 +48,18 @@ struct StandingDayRowTests {
         #expect(days[0].step == .nextEvent(last: DayEvent(day: monday, position: 1)))
         #expect(days[1].step == .day(monday.advanced(by: 1)))
         #expect(self.days(440)[0].step == .day(monday))
+    }
+
+    @Test
+    func `a key means what it does in the column as soon as the window is one`() {
+        var screen = Screen.on(scenario.today)
+        screen.adapt(to: .window(1_120), at: start - 9)
+        screen.adapt(to: .window(440), at: start)
+        let state = OpenState(of: screen, at: start + 0.1, scenario.facts)
+        let week = Period(.week, containing: monday)
+        let days = DayRow.all(in: week, state, scenario.facts, .british).content
+        #expect(state.standingDays != nil)
+        #expect(days?.first?.step == .day(monday))
     }
 
     @Test
