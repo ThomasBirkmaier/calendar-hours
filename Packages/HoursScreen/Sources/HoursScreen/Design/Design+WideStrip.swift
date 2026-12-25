@@ -57,5 +57,8 @@ extension Design {
         static let times = 15.0
         /// The space of the chevron behind the words above the days on site.
         static let chevron = 17.0
+        /// The part of the way of the days on site on which the words above those of the week go in
+        /// the column of a window.
+        static let titleGoes = 0.0...0.3
     }
 }

@@ -47,6 +47,14 @@ extension Room {
         Wide.chevron * daysOnSite(pose).ofWeek * arrangementWay(pose).rows
     }
 
+    /// Returns how much is seen of these words, from 0 to 1.
+    ///
+    /// The column of a window has no headline above the figure of the week, so there the large
+    /// figure of the open days on site takes their place.
+    public func rateTitle(_ pose: Pose) -> Double {
+        hasTitleBar ? 1 - pose.shareAbove.part(of: Wide.titleGoes) : 1
+    }
+
     /// Returns the frame of the open week, which comes with the finger that pulls it open.
     ///
     /// Where its days always stand, no hours of a week are open and it has none.

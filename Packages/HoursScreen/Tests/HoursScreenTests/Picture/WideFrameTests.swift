@@ -151,4 +151,20 @@ struct WideFrameTests {
             #expect(room.besideChevron(.resting(in: room.arrangement)) == 0)
         }
     }
+
+    @Test(arguments: [400.0, 440, 664])
+    func `in the column of a window open days on site take the place of the words above them`(
+        width: Double
+    ) {
+        let room = Room.window(width)
+        let open = Pose.resting(.attendance(.week))
+        let heights = room.heights(open)
+        // A digit is 0.727 of its size high.
+        #expect(heights.figure - 0.727 * heights.shareSize < heights.headline)
+        #expect(room.rateTitle(.resting()) == 1 && room.rateTitle(open.with(.share, 0.3)) == 0)
+        #expect(room.rateTitle(open) == 0 && room.rateTitle(open.with(.page, 1)) == 1)
+        let phone = Room.usual.heights(open)
+        #expect(phone.figure - 0.727 * phone.shareSize > phone.headline)
+        #expect(Room.usual.rateTitle(open) == 1)
+    }
 }
