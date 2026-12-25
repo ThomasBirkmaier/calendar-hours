@@ -3,8 +3,6 @@ import SwiftUI
 
 /// The rules by which the app counts, for a panel of glass.
 struct RulesPanel: View {
-    private typealias Design = GlassDesign.Panel
-
     /// The rules.
     let page: RulesPage
     /// Hides the panel.
