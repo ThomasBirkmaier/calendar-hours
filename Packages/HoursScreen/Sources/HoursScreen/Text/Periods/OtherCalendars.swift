@@ -43,12 +43,13 @@ public struct OtherCalendars: Hashable, Sendable {
         lines = (1...figures.count).reversed()
             .map { Line(of: $0, among: figures, unit, formats) }
         widestHours = formats.hours.hours(Design.OtherCalendars.widestHours(in: unit))
+        let list = Place.Open.others(unit)
         closing =
-            state.showsList
+            open == list
             ? TapText(
                 text: periodName.title,
                 spoken: Wording.OtherCalendars.closeList,
-                tap: .step(.tap(.others(unit))),
+                tap: .step(.tap(list)),
             )
             : nil
     }

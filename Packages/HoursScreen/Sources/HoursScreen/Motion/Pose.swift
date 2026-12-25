@@ -157,8 +157,6 @@ extension Pose {
             case .month: Self.quarter
             case .year: Self.zooms.upperBound
             }
-        // It stays open below one of its calendars.
-        list = place.showsList ? 1 : 0
         show(place.open)
         show(place.period(.year))
     }
@@ -173,11 +171,12 @@ extension Pose {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
         case .settings: settings = 1
+        case .others: list = 1
         case .other(let shown, _):
             events = 1
             calendar = 1
             calendars = CalendarMix(of: shown)
-        default: break
+        case .hours, nil: break
         }
     }
 

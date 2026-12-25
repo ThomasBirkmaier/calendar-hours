@@ -67,7 +67,7 @@ Errands              2    Family               1.5
 
 Closing is the same way back in 0.36 s. The strip takes its room back once the rows have gone, 0.216 s
 after the tap. `Pose.list` waits for that, also when the settings open, but not for rows that have not
-come yet.
+come yet, and not for events: they need the same room, so with them the strip sets out at once.
 
 From an open week the rows go straight to their places above the list. They stay clear of the days that
 fold up, and the strip stays clear of the rows. The way back is the same.
@@ -92,7 +92,8 @@ A tap on a calendar, in the line or in the list, shows its hours on the strip an
 - A calendar on the strip always stands in the line. If there is no place for it, it takes the first one.
 
 The same calendar touched again closes it, and so does `Step.back`. Both lead to what was there before: to
-the list when it was open, otherwise to the line.
+the list when it came from there, otherwise to the line. A tap on "+2" brings the list in place of the
+events and closes the calendar for good.
 
 ## Its events
 
@@ -168,7 +169,8 @@ stays where it is.
 
 **From the list of all calendars.** The events take the place of the list, and the list comes back when they
 close. Its cells and the chevron behind the time fade in the first 0.08 s. The time and the rows of month and
-year stand alike in both, so they stay where they are. The calendars of the line come behind the time in
-0.6…0.9 of `events`, with the chevron behind the open one. The strip goes from one height to the other with
-spring 0.48, and the events come in the parts of `events` above. Back it is the same: the events and the
-calendars of the line fade in 0.08 s, then the cells and the chevron come as they do when the list opens.
+year stand alike in both, and `Pose.list` and `Pose.events` are 1 together on the whole way, so they stay
+where they are. The calendars of the line come behind the time in 0.6…0.9 of `events`, with the chevron behind
+the open one. The strip goes from one height to the other with spring 0.48, and the events come in the parts
+of `events` above. Back it is the same: the events and the calendars of the line fade in 0.08 s, then the
+cells and the chevron come as they do when the list opens.

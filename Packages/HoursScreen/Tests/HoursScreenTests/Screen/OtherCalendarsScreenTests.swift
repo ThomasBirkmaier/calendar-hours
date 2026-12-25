@@ -43,11 +43,11 @@ struct OtherCalendarsScreenTests {
         var screen = screen(after: .others(.month), .other(Self.training, .month))
         scenario.removeCalendar("Training")
         screen.follow(scenario.facts, at: start)
-        #expect(screen.place.open == .others(.month) && screen.place.showsList)
+        #expect(screen.place.open == .others(.month))
         // Without any other calendar there is no list either, and the month stays on show.
         scenario.removeCalendar("Study")
         screen.follow(scenario.facts, at: start)
-        #expect(screen.place.open == .hours(.month) && !screen.place.showsList)
+        #expect(screen.place.open == .hours(.month))
         screen.take(.back, at: start)
         #expect(screen.place == Place(today: scenario.today))
     }

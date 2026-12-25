@@ -56,7 +56,7 @@ struct PlaceTests {
         for closing in [Step.tap(.settings(nil)), .back] {
             var place = before
             place.tap(.settings(nil), today: Self.today)
-            #expect(place.open == .settings(nil) && place.unit == .year && !place.showsList)
+            #expect(place.open == .settings(nil) && place.unit == .year)
             place.move(by: 2, today: Self.today)
             if closing == .back {
                 place.goBack(today: Self.today)
@@ -88,26 +88,33 @@ struct PlaceTests {
     }
 
     @Test
-    func `the list of all calendars and one of them do not close one another`() {
+    func `the events of a calendar take the place of the list, which comes back after them`() {
         let (list, one) = (Place.Open.others(.month), Place.Open.other(Self.training, .month))
         let other = Place.Open.other(CalendarID("Study"), .month)
-        #expect(place(list).showsList && !place(one).showsList)
-        for both in [place(after: [list, one]), place(after: [one, list])] {
-            #expect(both.showsList && both.open == one)
-        }
+        #expect(
+            place(after: [list, one]).open == one && place(after: [list, other]).open == other
+        )
         #expect(place(after: [list, one, one]) == place(list))
-        #expect(place(after: [list, one, list]) == place(one))
-        #expect(place(after: [list, one, other]) == place(after: [list, other]))
+        #expect(place(after: [list, one, other, other]) == place(list))
         #expect(place(after: [one, one]) == place(.hours(.month)))
+    }
+
+    @Test
+    func `the list takes the place of a calendar for good`() {
+        let (list, one) = (Place.Open.others(.month), Place.Open.other(Self.training, .month))
+        #expect(place(after: [one, list]) == place(list))
+        #expect(place(after: [list, one, list]) == place(list))
+        #expect(place(after: [one, list, list]) == place(.hours(.month)))
     }
 
     @Test
     func `what is open for another length of time goes over to the one that is tapped`() {
         let (list, one) = (Place.Open.others(.month), Place.Open.other(Self.training, .month))
         #expect(place(after: [list, .others(.week)]) == place(.others(.week)))
-        let both = place(after: [list, one, .others(.year)])
-        #expect(both.showsList && both.open == .other(Self.training, .year))
-        #expect(place(after: [one, .other(Self.training, .year)]).open == both.open)
+        #expect(place(after: [list, one, .others(.year)]) == place(.others(.year)))
+        let inYear = Place.Open.other(Self.training, .year)
+        #expect(place(after: [one, inYear]) == place(inYear))
+        #expect(place(after: [list, one, inYear, inYear]) == place(.others(.year)))
     }
 
     @Test
@@ -137,7 +144,7 @@ struct PlaceTests {
         place.goBack(today: Self.today)
         #expect(place.shownDay == Self.today && !place.showsRules)
         place.goBack(today: Self.today)
-        #expect(place.shownDay == nil && place.showsList)
+        #expect(place.shownDay == nil && place.open == one)
         let opens = (0..<4)
             .map { _ in
                 place.goBack(today: Self.today)

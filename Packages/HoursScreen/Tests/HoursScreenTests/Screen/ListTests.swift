@@ -41,20 +41,30 @@ struct ListTests {
     func `the events of a calendar take the place of the list and come back from the settings`() {
         var screen = screen()
         screen.take(.tap(.others(.month)), at: start - 9)
-        let open = screen.room.heights(screen.pose(at: start))
-        screen.take(.tap(.other(CalendarID("Study"), .month)), at: start)
-        for seconds in stride(from: 0, through: 2, by: frame) {
-            let pose = screen.pose(at: start + seconds)
-            let heights = screen.room.heights(pose)
-            #expect(pose.list == 1 && pose.lines == 3)
-            #expect(abs(heights.row - open.row) < 1e-6 && abs(heights.others - open.others) < 1e-6)
+        let study = Step.tap(.other(CalendarID("Study"), .month))
+        for (step, time) in [(study, start), (.back, start + 2), (study, start + 4)] {
+            screen.take(step, at: time)
+            let poses = (0...120).map { screen.pose(at: time + Double($0) * frame) }
+            #expect(poses.allSatisfy { abs($0.list + $0.events - 1) < 1e-9 && $0.lines == 3 })
+            #expect(poses.last?.events == (step == .back ? 0 : 1))
         }
-        #expect(screen.pose(at: start + 2).calendar == 1)
-        #expect(screen.pose(at: start + 2).events == 1)
-        screen.take(.tap(.settings(nil)), at: start + 2)
-        #expect(screen.pose(at: start + 4).list == 0)
-        screen.take(.back, at: start + 4)
-        #expect(screen.pose(at: start + 6).list == 1 && screen.pose(at: start + 6).calendar == 1)
+        screen.take(.tap(.settings(nil)), at: start + 6)
+        #expect(screen.pose(at: start + 8).events == 0)
+        screen.take(.back, at: start + 8)
+        #expect(screen.pose(at: start + 10).events == 1 && screen.pose(at: start + 10).list == 0)
+        screen.take(.back, at: start + 10)
+        #expect(screen.pose(at: start + 12).list == 1)
+    }
+
+    @Test
+    func `the rows stay narrow when a calendar is asked for while the list still opens`() {
+        var screen = screen()
+        screen.take(.tap(.others(.week)), at: start)
+        screen.take(.tap(.other(CalendarID("Study"), .week)), at: start + 0.2)
+        let rows = (0...120)
+            .map { screen.room.heights(screen.pose(at: start + 0.2 + Double($0) * frame)).row }
+        // One of the two comes to rest a frame before the other one.
+        #expect(zip(rows, rows.dropFirst()).allSatisfy { $0 > $1 - 0.05 })
     }
 
     @Test
