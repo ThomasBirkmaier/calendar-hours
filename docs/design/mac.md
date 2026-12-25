@@ -271,7 +271,6 @@ Views for a Mac need these from the package before they can be built. This secti
 
 | Type | Values that it does not give yet |
 | --- | --- |
-| `Arrangement` (new) | column, page or sheet from a width and the one before |
 | `Place` | nil read like `.hours(.week)` where days stand; settings that are open beside `open`, so that `open`, `unit` and `Pose.settings` stay as they are; the way back without the list of all calendars where it does not show; the event that is read |
 | `Step`, `Screen` | frame a length without closing; next event; next calendars; the pointer |
 | `WeekSpace`, `WeekPicture` | the parts of a week on a leaf; times 7…21; times of one event; the events of another calendar |

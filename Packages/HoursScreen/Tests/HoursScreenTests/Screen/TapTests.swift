@@ -42,7 +42,7 @@ struct TapTests {
     @Test(arguments: [440.0, 1_280, 2_560])
     func `a tap beside a year means no week`(width: Double) {
         var screen = Screen.on()
-        screen.room = Room(size: Size(width: width, height: 860))
+        screen.adapt(to: Room(size: Size(width: width, height: 860)), at: start)
         let weeks = Weeks.touching(screen.place.period(.year))
         #expect(screen.tappedWeek(at: 4, start) != nil)
         screen.take(.tap(.hours(.year)), at: start - 9)

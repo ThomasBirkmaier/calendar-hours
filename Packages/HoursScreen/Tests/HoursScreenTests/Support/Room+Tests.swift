@@ -3,6 +3,12 @@ import HoursCore
 @testable import HoursScreen
 
 extension Room {
+    /// The space of a window before its first layout.
+    static let unknown = Self(size: Size(width: 0, height: 0), hasTitleBar: true)
+
+    /// Creates the space of a window with a width and a height of 720, as a new one has.
+    static func window(_ width: Double) -> Self { window(Size(width: width, height: 720)) }
+
     /// Creates the space of a window with a toolbar of 52, on a display of two pixels in a point.
     static func window(_ size: Size) -> Self {
         Self(

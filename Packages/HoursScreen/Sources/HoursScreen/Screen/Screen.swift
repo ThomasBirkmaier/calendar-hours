@@ -13,7 +13,7 @@ public struct Screen: Hashable, Sendable {
         didSet { anchor() }
     }
     /// The space, which changes with the window and with the size of the text.
-    public var room: Room
+    public internal(set) var room: Room
     /// Whether the person wants less motion, so that everything is where it belongs at once.
     public var reducesMotion = false
 
@@ -135,7 +135,7 @@ public struct Screen: Hashable, Sendable {
             place.showsRules = false
         }
         // A list that closes keeps its page as long as something is seen of it.
-        if place.hasList, !hadList { listPage = 0 }
+        if place.hasList, !hadList { turnListBack() }
         if wasInSettings, !place.isInSettings, !step.goesThroughTime {
             // The present week is where every change can be read, so nobody has to wait for it.
             endJourney(at: moment)
@@ -148,6 +148,9 @@ public struct Screen: Hashable, Sendable {
     ///
     /// The list keeps its page while the events of one of them or the settings take its place.
     public mutating func turnList() { listPage += 1 }
+
+    /// Shows the first page of the list again.
+    mutating func turnListBack() { listPage = 0 }
 
     /// Goes where a step leads from what lies below the rules, or from the rules back to it.
     private mutating func go(_ step: Step, at moment: Date) {

@@ -97,6 +97,14 @@ extension Room {
         return column.mixed(with: StripSpace(in: frame, on: index, grown: breadth), way.rows)
     }
 
+    /// Returns the space with the arrangement that a window has after another size.
+    func following(_ last: Self) -> Self {
+        guard hasTitleBar else { return self }
+        var room = self
+        room.arrangement = Arrangement(width: size.width, after: last.arrangement)
+        return room
+    }
+
     /// Returns how far each part is on the way from one arrangement to the next.
     func arrangementWay(_ pose: Pose) -> ArrangementWay {
         ArrangementWay(pose, across: size.width)
