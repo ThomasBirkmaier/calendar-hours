@@ -52,6 +52,7 @@ struct SumsTests {
             let direct = DirectSums(over: period, of: scenario)
             let summary = try #require(evaluation.summary(of: period))
             #expect(summary.actual == direct.actual)
+            #expect(summary.withCommute == direct.withCommute)
             #expect(summary.target == direct.target(Self.weekly))
             #expect(summary.attendance?.attendanceDays ?? 0 == direct.attendance[0])
             #expect(summary.attendance?.recordedDays ?? 0 == direct.attendance[1])

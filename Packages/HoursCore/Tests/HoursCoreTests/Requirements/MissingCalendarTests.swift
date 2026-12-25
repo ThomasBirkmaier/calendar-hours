@@ -76,12 +76,11 @@ struct MissingCalendarTests {
     mutating func `[SR-fa15447615b1/AK-cszh] without a commute calendar only the rate goes`()
         throws
     {
-        scenario.calendars.append(Scenario.training)
-        scenario.assign(.commute, to: Scenario.training)
+        scenario.addCalendar(Scenario.secondCommute, as: .commute)
         scenario.addWork(on: [.tuesday])
         scenario.addCommute(on: [.tuesday])
-        scenario.removeCalendar(Scenario.training)
-        #expect(scenario.assignment.missing.map(\.key.title) == ["training"])
+        scenario.removeCalendar(Scenario.secondCommute)
+        #expect(scenario.assignment.missing.map(\.key.title) == ["commute 2"])
         #expect(try week.actual == "16")
         #expect(try week.target == "40")
         #expect(try week.attendance == nil)

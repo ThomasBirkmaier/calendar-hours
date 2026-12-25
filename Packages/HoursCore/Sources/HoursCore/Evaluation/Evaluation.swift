@@ -34,6 +34,16 @@ public struct Evaluation: Sendable {
         self.clock = clock
     }
 
+    /// Returns the sum of the time with the commute, or nil without a commute event.
+    ///
+    /// One is enough, also when work covers all of it: the figure then says that it adds nothing.
+    private static func withCommute(of records: [DayRecord]) -> Duration? {
+        guard records.contains(where: { $0.events.contains(where: \.isCommute) }) else {
+            return nil
+        }
+        return records.map(\.withCommute).reduce(.zero, +)
+    }
+
     /// Returns the sum of the target hours, or nil when no weekly target applies on any weekday.
     private static func target(of records: [DayRecord]) -> Duration? {
         let targets = records.compactMap(\.target)
@@ -60,6 +70,7 @@ public struct Evaluation: Sendable {
             period: period,
             actual: rules.knows(.actualHours)
                 ? found.map(\.actual).reduce(.zero, +) : nil,
+            withCommute: rules.knows(.timeWithCommute) ? Self.withCommute(of: found) : nil,
             target: Self.target(of: found),
             attendance: rules.countsAttendance
                 ? AttendanceRate(of: found.compactMap(\.attendance)) : nil,

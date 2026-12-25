@@ -14,6 +14,10 @@ public struct DayRecord: Hashable, Sendable {
     public let day: Day
     /// The time on the day that at least one work event covers.
     public let actual: Duration
+    /// The time on the day that at least one of its events covers.
+    ///
+    /// It never says that a commute calendar is missing. Only the sum of a period does.
+    public let withCommute: Duration
     /// The part of the weekly target that falls on the day, or nil at a weekend, when no weekly
     /// target applies or when a missing calendar could make it a day off.
     public let target: Duration?

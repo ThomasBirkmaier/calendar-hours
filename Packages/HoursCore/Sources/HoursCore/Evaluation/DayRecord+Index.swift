@@ -5,6 +5,7 @@ extension DayRecord {
         self.init(
             day: day,
             actual: index.actual(on: day),
+            withCommute: index.withCommute(on: day),
             target: Self.target(on: day, isOff: dayOff != nil, rules: rules),
             dayOff: dayOff,
             attendance: Self.attendance(on: day, in: index, rules: rules),

@@ -8,6 +8,9 @@ struct Scenario {
     static let vacation = CalendarID("vacation")
     static let holidays = CalendarID("holidays")
     static let commute = CalendarID("commute")
+    /// Further calendars for the roles of the first ones.
+    static let secondWork = CalendarID("work 2")
+    static let secondCommute = CalendarID("commute 2")
     static let training = CalendarID("training")
     static let household = CalendarID("household")
 
@@ -45,6 +48,12 @@ struct Scenario {
     /// Gives a calendar a role, or takes its role away.
     mutating func assign(_ role: CalendarRole?, to calendar: CalendarID) {
         settings.assign(role, to: Self.description(of: calendar), at: .now)
+    }
+
+    /// Adds a calendar with a role to the device.
+    mutating func addCalendar(_ calendar: CalendarID, as role: CalendarRole) {
+        calendars.append(calendar)
+        assign(role, to: calendar)
     }
 
     /// Removes a calendar and its events from the device.

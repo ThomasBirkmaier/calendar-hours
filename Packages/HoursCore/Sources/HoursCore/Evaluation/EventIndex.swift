@@ -56,6 +56,11 @@ struct EventIndex {
         return CoveredTime.duration(of: shares.compactMap(\.time))
     }
 
+    /// Returns the time on a day that at least one work event or commute event covers.
+    func withCommute(on day: Day) -> Duration {
+        CoveredTime.duration(of: work[day, default: []].compactMap(\.time))
+    }
+
     /// Returns what a day is for the attendance rate, or nil when it is no recorded day.
     func attendance(on day: Day) -> DayRecord.Attendance? {
         guard day.weekday.isWorkingDay else { return nil }

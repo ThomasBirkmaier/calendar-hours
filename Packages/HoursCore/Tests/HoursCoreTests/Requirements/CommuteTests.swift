@@ -39,8 +39,7 @@ struct CommuteTests {
 
     @Test
     mutating func `every calendar with the role holds commutes`() throws {
-        scenario.calendars.append(Scenario.household)
-        scenario.assign(.commute, to: Scenario.household)
+        scenario.addCalendar(Scenario.household, as: .commute)
         scenario.addWork(on: .monday ... .thursday)
         scenario.addCommute(on: [.monday])
         scenario.add("Car", on: .tuesday, at(7)..<at(8), in: Scenario.household)
