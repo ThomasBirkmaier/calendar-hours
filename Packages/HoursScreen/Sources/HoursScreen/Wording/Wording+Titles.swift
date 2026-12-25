@@ -11,6 +11,11 @@ extension Wording {
         static let tickAll = "Tick all"
         static let clearAll = "Clear all"
 
+        /// Tells what a commute title does, as long as none is chosen.
+        static let commutes =
+            "Choose the titles of your commute. They don’t count as work, and a day with one is on "
+            + "site."
+
         static let workFirst = "Choose your work calendar first."
         static let holidaysFirst = "Choose your holiday calendar first."
         static let noTimedEvents = "Your work calendar has no events with a time yet."

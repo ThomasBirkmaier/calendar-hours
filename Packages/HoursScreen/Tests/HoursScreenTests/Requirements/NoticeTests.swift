@@ -83,7 +83,7 @@ struct NoticeTests {
 
     @Test
     mutating func `before the first reading only the settings speak`() {
-        let facts = Facts(nil, at: scenario.moment)
+        let facts = scenario.unread
         #expect(Notice.current(scenario.shown, facts, isInSettings: false) == nil)
         scenario.memory.isStored = false
         #expect(Notice.current(scenario.shown, facts, isInSettings: false) == .notStored)

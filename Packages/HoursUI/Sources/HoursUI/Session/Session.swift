@@ -69,14 +69,15 @@ public final class Session {
         meter: StripMeter?,
     ) {
         let today = model.moment.today
-        let start = Screen(today: today, room: Room(size: Size(width: 0, height: 0)))
+        let unread = Facts(nil, by: settings.document, at: model.moment)
+        let start = Screen(unread, room: Room(size: Size(width: 0, height: 0)))
         self.model = model
         self.settings = settings
         self.now = now
         self.meter = meter
         screen = start
         formats = Formats(locale: locale)
-        facts = Facts(nil, at: model.moment)
+        facts = unread
         landing = StripLanding(screen: start, now: now)
         picture = StripPicture([:], today: today, formats: formats)
     }
@@ -135,7 +136,7 @@ public final class Session {
         model.refresh()
         change { $0.comeBack(on: self.model.moment.today, at: $1) }
         // The first frame already tells of this day.
-        take(News(of: model))
+        take(News(of: model, settings.document))
         exchangeSettings()
     }
 
@@ -144,7 +145,9 @@ public final class Session {
         await withDiscardingTaskGroup { group in
             group.addTask { await self.model.follow() }
             group.addTask { await self.followSettings() }
-            for await news in Observations({ News(of: self.model) }) { take(news) }
+            for await news in Observations({ News(of: self.model, self.settings.document) }) {
+                take(news)
+            }
         }
     }
 
@@ -160,6 +163,7 @@ public final class Session {
             }
         }
         facts = news.facts
+        change { $0.follow(news.facts, at: $1) }
         let columns = news.columns
         picture = StripPicture(columns, today: news.today, formats: formats)
         guard !columns.isEmpty else { return }

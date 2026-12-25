@@ -18,9 +18,10 @@ struct HomePageCauseTests {
 
     /// Checks that a cause withholds everything but the actual hours of a row.
     private func onlyActualHoursStay(in row: PeriodRow, withheldBy cause: Cause) {
-        #expect(row.hours.target == .withheld(cause) && row.rate.percent == .withheld(cause))
+        #expect(row.hours.target == .withheld(cause))
+        #expect(row.onSite?.rate.percent == .withheld(cause))
         #expect(row.line == nil && row.upToToday == nil)
-        #expect(row.goal == nil && row.remaining == nil)
+        #expect(row.onSite?.goal == nil && row.onSite?.remaining == nil)
     }
 
     @Test(
@@ -52,7 +53,7 @@ struct HomePageCauseTests {
             onlyActualHoursStay(in: row, withheldBy: cause)
             #expect(row.hours.actual == .withheld(cause) && row.hours.behindActual == nil)
             #expect(row.hours.spoken == "\(row.name.title): Calendar missing: Office")
-            #expect(row.rate.spoken == "\(row.name.title): Calendar missing: Office")
+            #expect(row.onSite?.rate.spoken == "\(row.name.title): Calendar missing: Office")
         }
     }
 
@@ -71,6 +72,6 @@ struct HomePageCauseTests {
         let page = scenario.home(after: []).figures
         #expect(page?.week.note == .cause(CauseText(.noWorkCalendar)))
         #expect(page?.month.hours.actual == .withheld(.noWorkCalendar))
-        #expect(page?.year.rate.percent == .withheld(.noWorkCalendar))
+        #expect(page?.year.onSite?.rate.percent == .withheld(.noWorkCalendar))
     }
 }

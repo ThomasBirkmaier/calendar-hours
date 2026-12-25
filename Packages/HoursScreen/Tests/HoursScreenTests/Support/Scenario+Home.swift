@@ -6,10 +6,16 @@ import HoursCore
 extension Scenario {
     /// Returns the home screen once the person has done some steps and everything rests.
     ///
-    /// A tap without a step changes nothing.
+    /// A tap without a step changes nothing. The reading follows the settings on show at once;
+    /// `GoalQuestionTests` look at one that is still behind them.
     func home(after steps: [Step?], _ formats: Formats = .british) -> HomePage {
-        var screen = Screen.on(today)
-        for step in steps.compactMap(\.self) { screen.take(step, at: start) }
+        var screen = Screen.on(today, settings)
+        let facts = facts
+        for step in steps.compactMap(\.self) {
+            screen.take(step, at: start)
+            let shown = ShownSettings(settings, memory, on: screen, facts, at: start)
+            screen.follow(Facts(nil, by: shown.document, at: moment), at: start)
+        }
         return home(on: screen, at: screen.restsFrom(at: start), formats)
     }
 

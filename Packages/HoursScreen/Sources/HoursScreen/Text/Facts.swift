@@ -9,9 +9,17 @@ public struct Facts: Sendable {
     let moment: Moment
     /// The newest reading, as long as it counts.
     let reading: Slot<Reading>
+    /// What the user has set about days on site, or nil for somebody who does not use them.
+    ///
+    /// It belongs to the newest reading, also when that one no longer counts, so it changes in the
+    /// same frame as the figures.
+    let daysOnSite: DaysOnSite?
 
     /// Whether the app may read the calendars.
     public var access: CalendarAccess { moment.access }
+
+    /// Whether anything is said about days on site.
+    var countsDaysOnSite: Bool { daysOnSite != nil }
 
     /// Why figures are absent, or nil when no cause is known.
     var cause: Cause? {
@@ -39,9 +47,18 @@ public struct Facts: Sendable {
     ///
     /// - Parameters:
     ///   - reading: The newest reading, or nil before the first one.
+    ///   - settings: What the user has set. Before the first reading it says whether days on site
+    ///     are used, so nothing about them comes and goes at the start.
     ///   - moment: What is true right now.
-    public init(_ reading: Reading?, at moment: Moment) {
+    public init(_ reading: Reading?, by settings: SettingsDocument, at moment: Moment) {
+        let known = if let reading { reading.daysOnSite } else { settings.daysOnSite }
+        self.init(reading, known, at: moment)
+    }
+
+    /// Creates the facts with what is known about days on site.
+    init(_ reading: Reading?, _ daysOnSite: DaysOnSite?, at moment: Moment) {
         self.moment = moment
+        self.daysOnSite = daysOnSite
         self.reading =
             if let missingAccess = moment.missingAccess {
                 .withheld(missingAccess)

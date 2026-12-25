@@ -93,7 +93,7 @@ struct SpokenHomeTests {
         ] as [Place.Open]
     )
     func `before the first reading only the buttons speak`(open: Place.Open) {
-        let unread = Facts(nil, at: scenario.moment)
+        let unread = scenario.unread
         var screen = Screen.on(scenario.today)
         screen.take(.tap(open), at: start)
         let page = HomePage(screen, at: start, scenario.shown, unread, .british)

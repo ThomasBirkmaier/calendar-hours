@@ -135,7 +135,7 @@ struct FirstStartTests {
         scenario.calendars = ["Work"]
         scenario.add("Office commute", on: monday, at(7)..<at(8), in: "Work")
         #expect(sentences.contains("On site when I see [Office commute]"))
-        #expect(home.figures?.month.rate.percent == .known("100\u{202F}%"))
+        #expect(home.figures?.month.onSite?.rate.percent == .known("100\u{202F}%"))
         var closed = screen
         closed.take(.back, at: start)
         let left = scenario.home(on: closed, at: closed.restsFrom(at: start)).figures
@@ -150,7 +150,7 @@ struct FirstStartTests {
         #expect(sentences.contains("On site when I see [Train]"))
         guard case .titles(let page) = choices(for: .titles(.commute)) else { return }
         keep(try #require(page.choices.content?.first).change)
-        #expect(sentences.contains("On site when I see [choose a title]"))
+        #expect(sentences.contains("Days on site are [not counted]"))
         try confirm()
         #expect(scenario.settings.titles(in: .commute).isEmpty)
     }
@@ -174,7 +174,7 @@ struct FirstStartTests {
             ShownSettings(document, SettingsMemory(), on: screen, facts, at: start).isProposal
         }
         #expect(isProposal(open, scenario.facts) && !isProposal(closed, scenario.facts))
-        #expect(!isProposal(open, Facts(nil, at: scenario.moment)))
+        #expect(!isProposal(open, scenario.unread))
         scenario.access = .undecided
         #expect(!isProposal(open, scenario.facts))
     }

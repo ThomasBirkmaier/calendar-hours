@@ -64,7 +64,8 @@ struct TitleChoiceTests {
             at: scenario.time,
             in: scenario.store,
         )
-        let facts = Facts(Reading(snapshot, settings: scenario.settings), at: scenario.moment)
+        let reading = Reading(snapshot, settings: scenario.settings)
+        let facts = Facts(reading, by: scenario.settings, at: scenario.moment)
         let texts = [TitleList.commute, .sickness]
             .flatMap { list in
                 TitlesPage(for: list, scenario.settings, facts, .british).choices.content ?? []
@@ -161,7 +162,7 @@ struct TitleChoiceTests {
 
     @Test
     mutating func `nothing is offered before the events are known`() {
-        let waiting = Facts(nil, at: scenario.moment)
+        let waiting = scenario.unread
         let page = TitlesPage(for: .commute, scenario.settings, waiting, .british)
         #expect(page.choices == .waiting && page.note == nil && page.all == nil)
     }

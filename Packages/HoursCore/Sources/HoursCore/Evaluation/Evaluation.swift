@@ -12,6 +12,7 @@ public struct Evaluation: Sendable {
     /// The calendars without a role that have a timed event.
     private let others: [CalendarID: OtherCalendar]
     private let known: CalendarAssignment.Known
+    private let countsAttendance: Bool
     private let clock: DayClock
 
     /// Creates an evaluation.
@@ -31,6 +32,7 @@ public struct Evaluation: Sendable {
         records = days.reduce(into: [:]) { $0[$1] = DayRecord(of: $1, in: index, rules: rules) }
         others = index.others
         known = rules.known
+        countsAttendance = rules.countsAttendance
         self.clock = clock
     }
 
@@ -93,12 +95,13 @@ public struct Evaluation: Sendable {
     }
 
     /// Returns the smallest number of further attendance days with which a month reaches the goal,
-    /// 0 when it has reached the goal, or nil when it is over or none of its days counts.
+    /// 0 when it has reached the goal, or nil when it is over, none of its days counts or the user
+    /// does not use days on site.
     ///
     /// The number can be higher than that of the open days, because the event of a past day can
     /// still be entered.
     public func remainingDays(in month: Month, goal: OnSiteGoal, today: Day) -> Int? {
-        guard month.days.upperBound >= today, known == .everything else { return nil }
+        guard month.days.upperBound >= today, countsAttendance else { return nil }
         let counting = evaluated(month.days)
             .compactMap { DayKind($0, today: today) }
             .filter { $0 != .notRecorded }

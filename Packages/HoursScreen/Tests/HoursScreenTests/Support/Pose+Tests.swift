@@ -6,7 +6,7 @@ extension Pose {
     /// Returns the pose at rest with something open, by default on Wednesday, 14 October 2026.
     static func resting(_ open: Place.Open? = nil, on day: Day = Day(14, 10, 2_026)) -> Self {
         var place = Place(today: day)
-        place.open = open
+        if let open { place.tap(open) }
         return Self(at: place)
     }
 

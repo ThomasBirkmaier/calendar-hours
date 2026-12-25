@@ -22,10 +22,22 @@ final class TestSession {
     var days: ClosedRange<Day> { session.screen.period(.week, at: clock.now).days }
 
     /// Creates a session at rest that reads nothing yet.
-    init(on today: Day = .wednesday, access: CalendarAccess = .granted) throws {
+    ///
+    /// - Parameters:
+    ///   - today: The day of the clock.
+    ///   - access: Whether the calendars may be read.
+    ///   - edit: Changes what the person has set, or nil.
+    /// - Throws: `EncodingError` when the settings cannot be written.
+    init(
+        on today: Day = .wednesday,
+        access: CalendarAccess = .granted,
+        _ edit: ((inout SettingsDocument) -> Void)? = nil,
+    ) throws {
         let watch = TestClock(today, hour: 9)
+        var document = try InventedSource.settings(today: today)
+        edit?(&document)
         let settings = SettingsStore(
-            device: try InventedStorage(InventedSource.settings(today: today)),
+            device: try InventedStorage(document),
             account: InventedStorage(),
         )
         let model = HoursModel(

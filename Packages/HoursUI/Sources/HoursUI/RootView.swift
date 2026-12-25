@@ -23,6 +23,10 @@ struct RootView: View {
     private var text = 1.0
     @Environment(\.displayScale)
     private var density
+    @Environment(\.colorScheme)
+    private var scheme
+    @Environment(\.colorSchemeContrast)
+    private var contrast
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
     @Environment(\.scenePhase)
@@ -40,6 +44,8 @@ struct RootView: View {
                 AccessView(access: session.facts.access)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(TonePalette(scheme, contrast).ground, ignoresSafeAreaEdges: .all)
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
         .onChange(of: surroundings, initial: true) { _, new in
             session.adapt(to: new.room, reducesMotion: new.reducesMotion)

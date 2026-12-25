@@ -241,7 +241,8 @@ Texts of the strip:
 - the names of the months on the second foot and 8 behind their line, in a year 1 higher, in the month of
   the days on site 24 below the line. Now they stand so high that the glass covers the top of a name in
   the first week of a month;
-- these names above the glass, in a layer of their own;
+- these names as a part of `Runner`. The view finds them among the marks of the strip by their height and
+  paints them once more above the glass;
 - dates that go on the way to a month and to the days on site. Now they go only on the way to a year.
 
 Picture and movement:
@@ -262,4 +263,6 @@ Values that are not public:
 
 - `Pose.hours` and `Design.Strip.spareHours` for the scale of the line of the week;
 - `Design.Settings.sentence`;
+- `Design.Runner.swell`, for the light around the glass that comes with a finger. The view repeats the
+  number, and a test holds both together;
 - the rounding of `Pixels`.

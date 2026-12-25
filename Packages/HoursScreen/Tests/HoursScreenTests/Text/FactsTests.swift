@@ -17,23 +17,23 @@ struct FactsTests {
 
     @Test
     func `figures wait for the first reading`() {
-        #expect(areWaiting(Facts(nil, at: scenario.moment)))
+        #expect(areWaiting(scenario.unread))
     }
 
     @Test
     mutating func `figures of another time zone make room for the next reading`() throws {
         let reading = scenario.reading
-        #expect(!areWaiting(Facts(reading, at: scenario.moment)))
+        #expect(!areWaiting(Facts(reading, by: scenario.settings, at: scenario.moment)))
         let offset = scenario.clock.timeZone.secondsFromGMT() == 0 ? 3_600 : 0
         scenario.clock = DayClock(timeZone: try #require(TimeZone(secondsFromGMT: offset)))
-        #expect(areWaiting(Facts(reading, at: scenario.moment)))
+        #expect(areWaiting(Facts(reading, by: scenario.settings, at: scenario.moment)))
     }
 
     @Test
     mutating func `figures go as soon as the access ends`() {
         let reading = scenario.reading
         scenario.access = .denied
-        let facts = Facts(reading, at: scenario.moment)
+        let facts = Facts(reading, by: scenario.settings, at: scenario.moment)
         #expect(facts.access == .denied && facts.cause == .accessDenied)
         #expect(facts.summary(of: week) == .withheld(.accessDenied))
         #expect(facts.records(of: week.days) == .withheld(.accessDenied))
@@ -44,7 +44,24 @@ struct FactsTests {
         scenario.access = .undecided
         let reading = scenario.reading
         scenario.access = .granted
-        #expect(areWaiting(Facts(reading, at: scenario.moment)))
+        #expect(areWaiting(Facts(reading, by: scenario.settings, at: scenario.moment)))
+    }
+
+    @Test
+    mutating func `days on site follow the settings only until the first reading`() {
+        scenario.setGoal(60)
+        let used = DaysOnSite(goal: OnSiteGoal(percent: 60))
+        let reading = scenario.reading
+        #expect(scenario.unread.daysOnSite == used)
+        scenario.select("Commute", in: .commute, isSelected: false)
+        #expect(scenario.unread.daysOnSite == nil)
+        // The figures are still those of the reading, so all of it goes with the next one.
+        let facts = { (scenario: Scenario) in
+            Facts(reading, by: scenario.settings, at: scenario.moment)
+        }
+        #expect(facts(scenario).daysOnSite == used && scenario.facts.daysOnSite == nil)
+        scenario.access = .denied
+        #expect(facts(scenario).daysOnSite == used)
     }
 
     @Test

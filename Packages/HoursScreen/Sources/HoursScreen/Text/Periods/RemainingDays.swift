@@ -13,13 +13,19 @@ public struct RemainingDays: Hashable, Sendable {
     /// What VoiceOver says about the days, behind the attendance rate.
     let statement: String
 
-    /// Creates the days of a month with a name, or nil for a year and when the month needs none or
-    /// nothing says how many.
-    init?(in name: PeriodName, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
-        guard name.period.unit == .month,
-            let count = facts.remainingDays(in: name.period.days.lowerBound.month).content,
-            count > 0
-        else { return nil }
+    /// Creates the days of a month with a name, or nil when the month needs none or nothing says
+    /// how many.
+    init?(
+        until goal: OnSiteGoal,
+        in name: PeriodName,
+        _ state: OpenState,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
+        let month = name.period.days.lowerBound.month
+        guard let count = facts.remainingDays(until: goal, in: month).content, count > 0 else {
+            return nil
+        }
         text = formats.count(count, Wording.Periods.moreDays)
         statement = Wording.Periods.spokenMoreDays(text)
         spoken = Wording.sentence(name.spoken, [statement])

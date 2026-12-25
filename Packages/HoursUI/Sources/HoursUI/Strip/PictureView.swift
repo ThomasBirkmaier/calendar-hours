@@ -12,30 +12,35 @@ struct PictureView: View {
     @Environment(\.accessibilityReduceTransparency)
     private var reducesTransparency
 
-    /// Whether the rims of the glass bend the weeks, which makes them harder to read.
-    private var isBent: Bool { !reducesTransparency && contrast == .standard }
+    private var isGlass: Bool {
+        RunnerView.isGlass(reducesTransparency: reducesTransparency, contrast: contrast)
+    }
+
+    private var palette: TonePalette {
+        let plain = TonePalette(scheme, contrast)
+        return isGlass ? plain.belowGlass() : plain
+    }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: nil, paused: !session.isMoving)) { frame in
             let moment = session.moment(ofFrame: frame.date)
             let scale = session.screen.scale(at: moment)
             let marks = session.picture.marks(on: scale)
-            let runner = session.picture.runner(on: scale, isBent: isBent)
-            Canvas { context, _ in
-                if let meter = session.meter {
-                    meter.measure { paint(marks, runner, in: context) }
-                } else {
-                    paint(marks, runner, in: context)
-                }
+            let runner = session.picture.runner(on: scale, isBent: isGlass)
+            MeasuredCanvas(meter: session.meter) { context in
+                MarkPainter(palette: palette).paint(marks, in: context)
+            }
+            .overlay(alignment: .topLeading) {
+                RunnerView(
+                    runner: runner,
+                    names: runner.names(among: marks),
+                    palette: palette,
+                    isGlass: isGlass,
+                    meter: session.meter,
+                )
             }
             .overlay(alignment: .topLeading) { NamesView(session: session, moment: moment) }
         }
         .task(id: session.restsFrom) { await session.waitForRest() }
-    }
-
-    private func paint(_ marks: [Mark], _ runner: Runner, in context: GraphicsContext) {
-        let palette = TonePalette(scheme, contrast)
-        MarkPainter(palette: palette).paint(marks, in: context)
-        RunnerPainter(palette: palette).paint(runner, in: context)
     }
 }
