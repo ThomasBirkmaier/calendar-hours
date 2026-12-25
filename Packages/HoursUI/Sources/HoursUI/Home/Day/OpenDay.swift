@@ -16,7 +16,7 @@ struct OpenDay: Equatable {
     let outline: CGRect
     /// The same outline around the row alone, from which the sheet comes.
     let origin: CGRect
-    /// What the sheet covers, at least in part.
+    /// What goes because the sheet covers it, at least in part.
     let covered: [CoveredBox]
 
     /// Whether not all events have room, so that they scroll.
@@ -84,17 +84,26 @@ extension OpenDay {
             .map { SheetLine($0, in: width, scale: measures.text, widths) }
         let sheet = room.sheet(around: place.box, lines: lines.map(\.lines))
         let frame = CGRect(sheet.frame)
-        let boxes =
-            [(Day?.none, measures.boxOfTimes(above: first))]
-            + rows.filter { $0.id != row.id }.map { ($0.id, CGRect($0.box)) }
+        let times = measures.boxOfTimes(above: first)
+        let isClear = times.intersection(frame).height <= SheetDesign.line
         self.row = row
         self.place = place
         self.lines = lines
         self.sheet = sheet
         outline = measures.grid.frame(around: frame, width: LineWidth.hair)
         origin = measures.grid.frame(around: CGRect(place.box), width: LineWidth.hair)
-        // The row beside the one of the day touches the sheet, but is not below it.
-        covered = boxes.filter { $1.intersection(frame).height > SheetDesign.line }
-            .map(CoveredBox.init)
+        covered =
+            (isClear ? [] : [CoveredBox(id: nil, times)])
+            + rows.filter { $0.id != row.id && Self.reaches(frame, $0) }
+            .map { CoveredBox(id: $0.id, CGRect($0.box)) }
+    }
+
+    /// Returns whether a sheet comes so close to the events of a day that they cannot stay beside
+    /// it.
+    ///
+    /// The sheet can lie on the air at the end of a row, because nothing is seen there.
+    private static func reaches(_ sheet: CGRect, _ row: DayPlace) -> Bool {
+        let air = (row.box.height - row.block).half - SheetDesign.air
+        return CGRect(row.box).intersection(sheet).height > max(air, SheetDesign.line)
     }
 }

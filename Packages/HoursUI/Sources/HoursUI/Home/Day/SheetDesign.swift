@@ -5,6 +5,8 @@ enum SheetDesign {
     static let corner = 12.0
     /// How far the line between two days goes over the edge of a row at most.
     static let line = 1.0
+    /// The least space between the sheet and the events of a day that stays beside it.
+    static let air = 4.0
     /// From the middle of a line of 13 points to the foot of its text.
     static let foot = 4.6
     /// Between a title and the word that marks a commute.

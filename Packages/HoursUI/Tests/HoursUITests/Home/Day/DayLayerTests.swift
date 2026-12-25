@@ -32,6 +32,9 @@ struct DayLayerTests {
     @Test
     func `the sheet lies above the days, and what it covers in part is not seen`() async throws {
         let test = try await TestSession.opened()
+        let room = Room(size: Size(width: 440, height: 700), text: 1, density: 2)
+        test.session.adapt(to: room, reducesMotion: false)
+        test.rest()
         try test.touch(.tuesday)
         let day = try #require(try test.openDay())
         let drawing = try Self.drawing(of: test)
@@ -42,7 +45,7 @@ struct DayLayerTests {
         #expect(drawing.brightness(Int(frame.midX), Int(frame.minY) - 3) == 0)
         // Of the last day only the head is below the sheet, and still all of it is gone.
         let last = try #require(day.covered.last).box
-        #expect(last.maxY > frame.maxY + 40)
+        #expect(last.maxY > frame.maxY + 30)
         let below = Int(frame.maxY) + 2..<Int(last.maxY) - 1
         #expect(below.allSatisfy { (240...250).contains(drawing.brightness(220, $0)) })
         #expect(drawing.brightness(220, Int(last.maxY) + 2) == 0)
@@ -116,12 +119,13 @@ struct DayLayerTests {
         try test.touch(.tuesday)
         let day = try #require(try test.openDay())
         let left = try test.boxes().filter { if case .day = $0.id { true } else { false } }
-        #expect(days.count == 5 && left.map(\.id) == days.prefix(2).map(\.id))
+        // The sheet covers two days and lies on the air of the last one, which stays.
+        #expect(days.count == 5 && left.map(\.id) == [0, 1, 4].map { days[$0].id })
         let whole = Drawing(of: try test.homeView(), on: .black, width: 440, height: 860)
         let frame = CGRect(day.sheet.frame)
         #expect(whole.brightness(Int(frame.minX) + 4, Int(frame.midY)) == 255)
-        let last = try #require(day.covered.last).box
-        #expect((240...250).contains(whole.brightness(220, Int(last.maxY) - 4)))
+        let last = try #require(left.last).box
+        #expect(last.minY < frame.maxY && whole.brightness(220, Int(last.maxY) - 4) == 0)
     }
 
     @Test

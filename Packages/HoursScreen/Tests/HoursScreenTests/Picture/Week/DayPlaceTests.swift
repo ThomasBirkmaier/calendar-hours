@@ -30,6 +30,17 @@ struct DayPlaceTests {
     }
 
     @Test
+    func `a row says how high its blocks are`() {
+        let drawing = scenario.drawing(opening: 1)
+        for row in drawing.rows {
+            let blocks = drawing.blocks.filter { abs($0.level - row.box.level) < 1 }
+            #expect(!blocks.isEmpty)
+            #expect(blocks.allSatisfy { abs($0.height - row.block) < 0.001 })
+            #expect(row.block < row.box.height)
+        }
+    }
+
+    @Test
     func `the date of today is red, and both of its texts are bolder`() {
         let rows = scenario.drawing(opening: 1).rows
         #expect(rows.map(\.number.tone) == [.soft, .soft, .now, .soft, .soft])
