@@ -38,9 +38,8 @@ The app is a measuring instrument with one screen.
 - Numbers of the package are not repeated. `Heights`, `Columns`, `EventGrid`, `StripPicture`, `Runner` and
   `WeekPicture` give them, for the `Pose` of the moment. `Room` has the boxes that stand still, such as
   that of the sentences of the settings or of the sheet of a day. `Design` holds their sources.
-- The package has all that the views for an iPhone need, and [Not in the views yet](#not-in-the-views-yet)
-  tells what they do not take from it. What those for a Mac need besides is listed at the end of
-  [Mac](design/mac.md#what-hoursscreen-has-to-give).
+- The package has all that the views need, for an iPhone and for a Mac.
+  [Not in the views yet](#not-in-the-views-yet) tells what they do not take from it.
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
