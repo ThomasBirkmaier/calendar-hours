@@ -72,7 +72,7 @@ struct SpokenHomeTests {
     @Test
     func `in another week the way back to today comes before the other buttons`() {
         let elements = SpokenHome(scenario.home(after: [.move(1)])).elements
-        #expect(elements.suffix(3).map(\.spoken) == ["Go to today"] + buttons)
+        #expect(elements.suffix(3).map(\.spoken) == ["Go to Today"] + buttons)
         #expect(elements.dropLast(2).last?.tap == .step(.today))
     }
 
