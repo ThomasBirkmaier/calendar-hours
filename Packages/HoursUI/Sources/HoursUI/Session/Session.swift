@@ -90,7 +90,7 @@ public final class Session {
         formats = Formats(locale: locale)
         facts = unread
         landing = StripLanding(screen: start, now: now)
-        picture = StripPicture(facts, formats)
+        picture = StripPicture(unread, formats)
     }
 
     /// Returns the moment that a frame shows.
