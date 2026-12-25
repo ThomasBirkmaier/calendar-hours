@@ -19,6 +19,7 @@ struct WeeksView: View {
         }
         .background { StepKeys { session.take($0) } }
         .task(id: session.restsFrom) { await session.waitForRest() }
+        .task(id: session.desk.undoEnds) { await session.waitForUndo() }
     }
 
     private var picture: some View {

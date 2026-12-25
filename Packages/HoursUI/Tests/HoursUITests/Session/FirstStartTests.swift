@@ -1,0 +1,76 @@
+import HoursCore
+import HoursDevice
+import HoursScreen
+import Testing
+
+@testable import HoursUI
+
+@MainActor
+@Suite("The first start in a session", .timeLimit(.minutes(1)))
+struct FirstStartTests {
+    private let test: TestSession
+
+    init() throws {
+        test = try TestSession(asFirstStart: ())
+    }
+
+    /// Reads the calendars and waits for the figures by what the app proposes.
+    private func read() async {
+        await test.follow { $0.figures(at: $0.restsFrom)?.year.hours.actual.content != nil }
+        test.rest()
+    }
+
+    @Test
+    func `the settings open by themselves with a proposal, and nothing is set`() async {
+        await read()
+        #expect(test.page?.introduction != nil)
+        #expect(test.session.desk.shown.isProposal)
+        #expect(test.session.desk.store.document == SettingsDocument())
+    }
+
+    @Test
+    func `the figures follow an answer that is not stored`() async throws {
+        await read()
+        guard case .calendars(let page) = try test.ask(.calendars(.work)) else {
+            Issue.record("The question for the work calendar is not open.")
+            return
+        }
+        let work = try #require(page.choices.content?.first { $0.state == .chosen })
+        test.set(work.change)
+        #expect(test.session.desk.shown.isProposal)
+        await test.until { $0.figures(at: $0.restsFrom)?.year.hours.actual.content == nil }
+        #expect(test.session.desk.store.document == SettingsDocument())
+    }
+
+    @Test
+    func `“Start” sets the proposal and closes the settings`() async throws {
+        await read()
+        let hours = test.hoursOfYear
+        try test.press(test.figures().settings)
+        test.rest()
+        #expect(test.page == nil)
+        #expect(!test.session.desk.shown.isProposal)
+        #expect(test.session.model.proposal == nil)
+        #expect(!test.session.desk.store.document.assignedCalendars.isEmpty)
+        await test.until { $0.model.reading?.cause == nil }
+        #expect(test.hoursOfYear == hours)
+    }
+
+    @Test
+    func `leaving the settings sets nothing and keeps the answers`() async throws {
+        await read()
+        guard case .calendars(let page) = try test.ask(.calendars(.vacation)) else {
+            Issue.record("The question for the vacation calendar is not open.")
+            return
+        }
+        let vacation = try #require(page.choices.content?.first { $0.state == .chosen })
+        test.set(vacation.change)
+        let answered = test.session.desk.shown.document
+        test.finish(.back)
+        test.finish(.back)
+        #expect(test.page == nil)
+        #expect(test.session.desk.store.document == SettingsDocument())
+        test.finish(.tap(.settings(nil)))
+        #expect(test.session.desk.shown.document == answered)
+    }
+}

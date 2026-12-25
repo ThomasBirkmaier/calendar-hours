@@ -20,14 +20,7 @@ extension Session {
     ///
     /// While the strip runs, it tells of the week that is then under the cursor.
     func page(at moment: Date) -> HomePage {
-        let shown = ShownSettings(
-            settings.document,
-            SettingsMemory(),
-            on: screen,
-            facts,
-            at: moment,
-        )
-        return HomePage(screen, at: moment, shown, facts, formats)
+        HomePage(screen, at: moment, desk.shown, facts, formats)
     }
 
     /// Returns the figures of the home screen at a moment, or nil without calendar access.
