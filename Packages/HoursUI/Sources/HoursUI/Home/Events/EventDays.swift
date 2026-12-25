@@ -39,9 +39,9 @@ struct EventDays: View {
                     .lettering(HomeDesign.Size.small, .regular, .soft)
                     .stands(
                         TextPlace(
-                            foot: grid.foot(text: measures.text),
+                            foot: grid.foot,
                             left: grid.space.left,
-                            right: grid.space.left + grid.space.width,
+                            right: grid.space.right,
                             lean: .part(0),
                         )
                     )

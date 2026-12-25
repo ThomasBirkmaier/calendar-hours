@@ -56,7 +56,7 @@ struct CauseRow: View {
                 TextPlace(
                     foot: word.place.spot.top,
                     left: frame.left,
-                    right: frame.left + frame.width,
+                    right: frame.right,
                     lean: .part(1),
                 )
             )
