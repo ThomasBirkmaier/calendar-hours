@@ -14,8 +14,9 @@ struct TargetPicture {
         else { return [] }
         let start = Spot(left: scale.middle(of: number) - scale.width.half, top: level)
         let end = Spot(left: start.left + scale.width, top: level)
-        // In a year, 53 steps would look like a fence, and free weeks have no line at all.
-        let steps = 1 - scale.year
+        // Over the bars of a year, 53 steps would look like a fence, and free weeks have no line at
+        // all.
+        let steps = 1 - scale.melting
         let line = steps.mixed(with: 1, target.part(of: Design.Target.comesInYear))
         // Where all blocks are full, the line is seen without air, which would cut a day into two,
         // and only in its darkest tone.
@@ -25,7 +26,7 @@ struct TargetPicture {
                 mark(from: start, to: end, width: Design.Target.air, .open)
                     .faded(to: steps * onSite),
                 mark(from: start, to: end, width: Design.Line.target, .ink)
-                    .turned(to: .soft, scale.year * onSite)
+                    .turned(to: .soft, scale.melting * onSite)
                     .faded(to: line),
             ] + [step(to: start, from: number - 1)].compactMap { $0?.faded(to: steps) }
         return marks.map { $0.faded(to: column.targetPart) }
@@ -46,11 +47,14 @@ struct TargetPicture {
 
     /// Returns the line that leads up or down to where the line over a week begins, or nil when the
     /// week before has the same height or no target.
+    ///
+    /// A year of a wide window keeps these lines, but none that comes from the year before.
     private func step(to start: Spot, from last: Int) -> Mark? {
         guard let level = level(of: last), level != start.top else { return nil }
         let corner = Spot(left: start.left, top: level)
         return mark(from: corner, to: start, width: Design.Line.hair, .ink)
             .faded(to: part(of: last))
+            .faded(to: 1.0.mixed(with: scale.visibility(of: last), scale.space.wide))
     }
 
     private func mark(from start: Spot, to end: Spot, width: Double, _ tone: Tone) -> Mark {

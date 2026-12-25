@@ -68,6 +68,13 @@ extension StripScale {
     }
 }
 
+extension Nearness {
+    /// Creates the nearness on the strip of a phone.
+    init(_ pose: Pose, isOnGlass: Bool) {
+        self.init(on: StripScale(pose), isOnGlass: isOnGlass)
+    }
+}
+
 extension Pixels {
     /// The pixels of a screen with three of them in a point.
     static let sharpest = Self(density: 3)

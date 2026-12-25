@@ -31,7 +31,7 @@ extension StripPicture {
         isOnGlass: Bool,
     ) -> [Mark] {
         guard scale.pose.calendar > 0 else { return [] }
-        let nearness = Nearness(scale.pose, isOnGlass: isOnGlass)
+        let nearness = Nearness(on: scale, isOnGlass: isOnGlass)
         let picture = CalendarPicture(weeks: hours(in: scale.pose), scale: scale)
         return numbers.compactMap { number in
             picture.block(of: number, nearness)?.faded(to: scale.visibility(of: number))
@@ -45,7 +45,7 @@ extension StripPicture {
         on scale: StripScale,
         isOnGlass: Bool,
     ) -> [[ColumnPicture]] {
-        let nearness = Nearness(scale.pose, isOnGlass: isOnGlass)
+        let nearness = Nearness(on: scale, isOnGlass: isOnGlass)
         let columns = columns(in: scale.pose)
         return weeks.map { number in
             columns.layers(of: number)

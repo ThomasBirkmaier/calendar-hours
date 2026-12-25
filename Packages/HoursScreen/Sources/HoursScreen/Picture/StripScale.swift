@@ -15,6 +15,13 @@ public struct StripScale: Hashable, Sendable {
     let day: Day
     /// The pixels of the screen.
     let pixels: Pixels
+    /// How far the days of each week have melted into one bar, from 0 to 1.
+    ///
+    /// They do so in a year. In a wide window they stay as long as they have room at its end.
+    let melting: Double
+    /// How far the weeks beside the one at the cursor move away from it, because the glass of a
+    /// wide window covers no other week, not even in a year.
+    let aside: Double
     /// The width of a week for each zoom, as a power, so that a pinch feels the same everywhere.
     private let widths: Steps
     /// The same at rest, whether the strip passes the month now or not.
@@ -34,8 +41,12 @@ public struct StripScale: Hashable, Sendable {
     /// The line on which the columns stand.
     var base: Double { frame.bottom }
     /// The width of the column of a week, with some space beside it.
+    ///
+    /// A year in a wide window keeps its days, and among so many columns one pixel more or less
+    /// would be seen.
     var columnWidth: Double {
-        width - grown(Design.Column.sides, over: Design.Column.sidesGrow)
+        let column = width - grown(Design.Column.sides, over: Design.Column.sidesGrow)
+        return column.mixed(with: pixels.width(column), space.wide)
     }
     /// The height of a row in the grid of days.
     var row: Double { (frame.height - space.gridHead) / Double(Design.Open.workingDays) }
@@ -72,6 +83,10 @@ public struct StripScale: Hashable, Sendable {
         let week = max(min(pose.week, pose.lastWeek), pose.firstWeek)
         let place = middle + (week - (pose.firstWeek + pose.lastWeek).half) * least
         cursor = space.cursor.mixed(with: place, pose.year)
+        let keepsDays = least.part(of: Design.WideYear.keepsDays) * space.wide
+        melting = pose.year * (1 - keepsDays)
+        let shrinks = width.part(of: Design.WideYear.asideShrinks)
+        aside = Design.WideYear.aside.value(at: 1 - shrinks) * space.wide * pose.year
     }
 
     /// Returns how high some hours are in a column.
@@ -89,11 +104,27 @@ public struct StripScale: Hashable, Sendable {
     func middle(of number: Int) -> Double { place(of: Double(number)) }
 
     /// Returns where a place in time lies, at which a whole number is the middle of a week.
-    func place(of week: Double) -> Double { cursor + (week - pose.week) * width }
+    func place(of week: Double) -> Double {
+        let way = week - pose.week
+        return cursor + way * width + aside(way)
+    }
 
-    /// Returns the week whose column lies at a point.
+    /// Returns the week whose middle lies nearest to a point.
     func week(at point: Double) -> Int {
-        Int((pose.week + (point - cursor) / width).rounded())
+        let week = Int((pose.week + (point - cursor) / width).rounded())
+        guard aside > 0 else { return week }
+        // Where the weeks have moved for the glass, it can be the one beside this.
+        let way = point - middle(of: week)
+        let next = week + (way < 0 ? -1 : 1)
+        return abs(point - middle(of: next)) < abs(way) ? next : week
+    }
+
+    /// Returns how far a week a number of weeks after the one at the cursor has moved for the
+    /// glass.
+    private func aside(_ way: Double) -> Double {
+        let weeks = Design.WideYear.weeksAside
+        let part = ((weeks + 1 - abs(way)) / weeks).clamped(to: 0...1)
+        return aside * way.clamped(to: -1...1) * part
     }
 
     /// Returns the weeks of which at least a part lies in a box.

@@ -7,12 +7,14 @@ import HoursCore
 /// the glass everything has its full tone.
 struct Nearness {
     private let pose: Pose
+    private let melting: Double
     private let framed: Framed
     private let isOnGlass: Bool
 
     /// Creates the nearness for the drawing below the glass or for the one beside it.
-    init(_ pose: Pose, isOnGlass: Bool) {
-        self.pose = pose
+    init(on scale: StripScale, isOnGlass: Bool) {
+        pose = scale.pose
+        melting = scale.melting
         self.isOnGlass = isOnGlass
         framed = Framed(pose)
     }
@@ -24,8 +26,9 @@ struct Nearness {
         let inYear = Design.Nearness.inYear * pose.onSite
         let most = Design.Nearness.inMonth.mixed(with: inYear, pose.framesYear)
         let beside = framed.weeks.share(of: place) * most * pose.framing
-        // In a year several weeks lie below the glass, and only the one at the cursor is read.
-        let below = 1.0.mixed(with: max(beside, 1 - abs(place - pose.week)), pose.year)
+        // Among the bars of a year several weeks lie below the glass, and only the one at the
+        // cursor is read.
+        let below = 1.0.mixed(with: max(beside, 1 - abs(place - pose.week)), melting)
         return isOnGlass ? below : beside
     }
 
