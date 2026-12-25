@@ -1,5 +1,4 @@
 public import Foundation
-import HoursCore
 
 extension StripPicture {
     private typealias Pointer = Design.Pointer
