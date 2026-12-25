@@ -47,6 +47,28 @@ struct SettingsChangeDaysTests {
     }
 
     @Test
+    mutating func `the only target counts on all days, so this year has it from its start on`()
+        throws
+    {
+        scenario = Scenario()
+        let august = Month(8, of: 2_026)
+        #expect(firstDay(Journeys.target(38, from: august)) == Day(1, 1, 2_026))
+        try scenario.setTarget(38, from: august)
+        #expect(firstDay(Journeys.target(30, from: august)) == Day(1, 1, 2_026))
+        #expect(firstDay(Journeys.target(nil, from: august)) == Day(1, 1, 2_026))
+    }
+
+    @Test
+    mutating func `a change that takes the month of the earliest target begins there`() throws {
+        scenario = Scenario()
+        try scenario.setTarget(36, from: Month(3, of: 2_026))
+        try scenario.setTarget(30, from: Month(4, of: 2_026))
+        let change = try #require(scenario.targets.rows.last?.move?.earlier.change)
+        // The first of March is a Sunday, and before it the earliest target goes on.
+        #expect(firstDay(change) == Day(2, 3, 2_026))
+    }
+
+    @Test
     mutating func `a holiday that nothing else is on belongs to its first weekday in this year`() {
         let days = [
             Day(26, 12, 2_025)...Day(26, 12, 2_025), Day(25, 12, 2_026)...Day(28, 12, 2_026),
