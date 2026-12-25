@@ -7,6 +7,8 @@ import SwiftUI
 struct TargetRowView: View {
     /// The target.
     let row: TargetRow
+    /// Whether the hours stand beside the month and not below it.
+    let hasOneLine: Bool
     /// How the device writes numbers.
     let formats: Formats
     /// Does what a tap asks for.
@@ -15,20 +17,23 @@ struct TargetRowView: View {
     private var scale
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
-                month
-                Spacer(minLength: 0)
-                hours
-                removal
-            }
-            VStack(alignment: .leading, spacing: 0) {
+        Group {
+            if hasOneLine {
                 HStack(spacing: 0) {
                     month
                     Spacer(minLength: 0)
+                    hours
                     removal
                 }
-                hours.padding(.leading, -StepDesign.left)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 0) {
+                        month
+                        Spacer(minLength: 0)
+                        removal
+                    }
+                    hours.padding(.leading, -StepDesign.left)
+                }
             }
         }
         .buttonStyle(StepStyle())
