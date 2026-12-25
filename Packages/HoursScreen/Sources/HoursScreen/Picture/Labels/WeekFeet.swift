@@ -13,6 +13,9 @@ struct WeekFeet {
 
     private var pose: Pose { scale.pose }
     private var wide: Double { scale.space.wide }
+    /// How far what stands below the weeks in a wide window has come, for which the names of the
+    /// months first make room.
+    private var comes: Double { wide.part(of: Design.WideLabel.feetCome) }
     /// How much is seen of all texts that belong to weeks in a wide window, because a year has
     /// other ones, and on the way there the weeks get too narrow for hours.
     private var beforeYear: Double {
@@ -33,7 +36,7 @@ struct WeekFeet {
     func inWeek(_ week: Int) -> Double {
         let alone = pose.oneWeek.part(of: Label.datesCome)
         let beside = (1 - wayToHours(week)).part(of: Label.datesCome) * beforeYear
-        return alone.mixed(with: beside, wide) * pose.calendar.turning
+        return alone.mixed(with: beside, comes) * pose.calendar.turning
     }
 
     /// Returns how much is seen of the hours of a week while its month is read, from 0 to 1.
@@ -45,7 +48,7 @@ struct WeekFeet {
             * scale.width.part(of: Label.hoursFit) * (1 - scale.share.part(of: Label.hoursGo))
             * month.share(of: Double(week))
         let instead = wayToHours(week).part(of: Label.hoursCome) * beforeYear
-        return framed.mixed(with: instead, wide) * pose.calendar.turning
+        return framed.mixed(with: instead, comes) * pose.calendar.turning
     }
 
     /// Returns how far a week belongs to the month that is read in a wide window, where its date

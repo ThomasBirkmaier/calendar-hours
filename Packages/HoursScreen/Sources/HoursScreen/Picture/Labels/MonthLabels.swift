@@ -49,7 +49,7 @@ struct MonthLabels {
         // dates before the month. In a wide window these dates stand there again.
         let rise =
             scale.share.part(of: Label.namesRise) * scale.pose.oneMonth.part(of: Label.hoursCome)
-            * (1 - scale.space.wide)
+            * (1 - scale.space.wide.part(of: Design.WideLabel.namesFall))
         let foot = Label.second.mixed(with: Label.secondOfDays, rise)
         return scale.room(on: foot, Label.plain, from: left, width: right - left)
     }

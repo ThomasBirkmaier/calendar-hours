@@ -40,6 +40,10 @@ extension Design {
         /// The months of a year have their full names when four weeks are wider than this.
         static let fullNames = 78.0
         static let weeksOfMonth = 4.0
+        /// The parts of the way to a wide window in which the names of the months go down from
+        /// where the dates of the weeks will stand, and in which these dates come.
+        static let namesFall = 0.0...0.5
+        static let feetCome = 0.5...1
     }
     /// The frame around a figure that is open in a page and in a sheet.
     enum WideFrame {
