@@ -9,12 +9,21 @@ extension SpokenHome {
         notices.map { Element($0.words) }
     }
 
-    /// Returns the week with its days, as long as it is open.
-    static func elements(of week: WeekPage) -> [Element] {
+    /// Returns the week with its days, as long as these are on show.
+    ///
+    /// - Parameters:
+    ///   - week: The week.
+    ///   - key: What says the days of a rate in place of each rate itself, or nil.
+    /// - Returns: The elements, the figures before the days.
+    static func elements(of week: WeekPage, _ key: DayKey?) -> [Element] {
         let hours = [Element(week.hours), week.difference.content.map { Element($0.spoken) }]
-        let days = week.hours.isOpen ? week.days.content ?? [] : []
-        return hours.compactMap(\.self) + elements(of: week.onSite)
-            + (week.note.map(elements) ?? []) + days.map(Element.init)
+        let days = week.showsDays ? week.days.content ?? [] : []
+        let rows = days.flatMap { day in
+            let read = week.event.flatMap { $0.day == day.id ? Element($0.spoken) : nil }
+            return [week.daysStand ? Element(day.spoken) : Element(day)] + [read].compactMap(\.self)
+        }
+        return hours.compactMap(\.self) + elements(of: week.onSite, key)
+            + (week.note.map(elements) ?? []) + rows
     }
 
     /// Returns what stands below the line of the week.
@@ -27,17 +36,18 @@ extension SpokenHome {
     }
 
     /// Returns the month or the year.
-    static func elements(of row: PeriodRow) -> [Element] {
-        [Element(row.hours)].compactMap(\.self) + elements(of: row.onSite)
+    static func elements(of row: PeriodRow, _ key: DayKey?) -> [Element] {
+        [Element(row.hours)].compactMap(\.self) + elements(of: row.onSite, key)
     }
 
     /// Returns the attendance rate and the days that it is made of, or nothing for somebody who
     /// does not use days on site.
     ///
     /// The rate says how many days the goal still needs, and opens the same days as they do.
-    private static func elements(of onSite: OnSiteFigures?) -> [Element] {
+    private static func elements(of onSite: OnSiteFigures?, _ key: DayKey?) -> [Element] {
         guard let onSite else { return [] }
-        return [Element(onSite.rate), onSite.split.flatMap(Element.init)].compactMap(\.self)
+        let split = key == nil ? onSite.split.flatMap(Element.init) : nil
+        return [Element(onSite.rate), split].compactMap(\.self)
     }
 
     /// Returns a day whose events are on show.
@@ -49,6 +59,8 @@ extension SpokenHome {
 
     /// Returns all other calendars, also those for which a line has no room, each of them with its
     /// events as long as they are open, and then what opens or closes their list.
+    ///
+    /// Where the person turns their pages, only those of the page are there.
     static func elements(
         of others: OtherCalendars,
         showing line: OtherCalendars.Line?,
@@ -56,7 +68,8 @@ extension SpokenHome {
     ) -> [Element] {
         let events: [Element] =
             if case .calendar(let page) = opened { elements(of: page) } else { [] }
-        return others.all.flatMap { [Element($0)] + ($0.isOpen ? events : []) }
+        let shown = others.turns == nil ? others.all : line?.figures ?? others.all
+        return shown.flatMap { [Element($0)] + ($0.isOpen ? events : []) }
             + [others.closing ?? line?.rest].compactMap(\.self).map(Element.init)
     }
 

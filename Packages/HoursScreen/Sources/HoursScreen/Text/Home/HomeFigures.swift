@@ -56,6 +56,8 @@ public struct HomeFigures: Hashable, Sendable {
     ///
     /// An icon stands for the words until the settings are open.
     public let settings: TapText
+    /// Whether all of this stands in a window, whose menu leads to the settings.
+    let hasTitleBar: Bool
 
     /// Creates the figures that a screen shows at a moment.
     init(
@@ -99,6 +101,7 @@ public struct HomeFigures: Hashable, Sendable {
             today == nil ? Notice.all(settings, facts, isInSettings: state.isInSettings) : []
         rules = TapText(Wording.Home.rules, .step(.rules))
         self.settings = Self.button(for: settings, isOpen: screen.place.hasSettings)
+        hasTitleBar = screen.room.hasTitleBar
     }
 
     /// Returns what opens and closes the settings, or confirms what they propose.

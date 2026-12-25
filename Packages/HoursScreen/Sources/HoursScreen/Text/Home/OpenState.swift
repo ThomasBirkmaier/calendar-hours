@@ -26,6 +26,8 @@ struct OpenState: Hashable {
     let below: Place.Open?
     /// Whether the days of the week always stand, as in a wide window.
     private(set) var daysStand = false
+    /// The event that is read in these days, or nil.
+    private(set) var event: DayEvent?
     /// Whether what is open has not all of its room.
     let isOnWay: Bool
     /// The day whose events are on show, or nil.
@@ -59,6 +61,7 @@ extension OpenState {
         open = place.open(in: screen.room.arrangement)
         below = place.below
         daysStand = screen.room.arrangement.isWide
+        event = daysStand ? place.event : nil
         isOnWay = max(seen.opening, seen.share, seen.settings) < 1
         shownDay = place.shownDay
         showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
