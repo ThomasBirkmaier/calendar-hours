@@ -29,7 +29,7 @@ struct CursorPicture {
         let start = first ?? second ?? scale.base
         let has = target.part(of: last).mixed(with: target.part(of: last + 1), step)
         let level = start.mixed(with: second ?? start, step)
-        return (scale.pixels.middle(near: level, width: Design.Line.target), has)
+        return (scale.pixels.middle(near: level, width: scale.space.canvas.targetLine), has)
     }
     /// How much of the ring is seen, from 0 to 1.
     private var ring: Double { goal.part * target.opacity * (1 - scale.pose.calendar) }

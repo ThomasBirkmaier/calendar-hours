@@ -77,7 +77,7 @@ public struct Room: Hashable, Sendable {
         )
     }
 
-    private static func canvas(_ hasTitleBar: Bool) -> any Design.Canvas.Type {
+    static func canvas(_ hasTitleBar: Bool) -> any Design.Canvas.Type {
         hasTitleBar ? Design.Window.self : Design.Screen.self
     }
 

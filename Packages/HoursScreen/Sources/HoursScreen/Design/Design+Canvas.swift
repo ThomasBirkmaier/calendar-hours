@@ -1,5 +1,5 @@
 extension Design {
-    /// What the column stands in, with the numbers that differ for this reason.
+    /// What the column and the strip stand in, with the numbers that differ for this reason.
     protocol Canvas {
         /// The heights and the widths of a small and of a large one.
         static var heights: ClosedRange<Double> { get }
@@ -16,6 +16,13 @@ extension Design {
         static var strip: ClosedRange<Double> { get }
         /// What lies below the dates and months under the strip.
         static var bottom: ClosedRange<Double> { get }
+        /// The space above the grid of days, in which the pointer of a window has its label.
+        static var gridHead: Double { get }
+        /// How many times as high as its corner a day of this grid is at least, or 0 where it is
+        /// never so low that it would turn into a pill.
+        static var cellOverRadius: Double { get }
+        /// The width of the target line on the strip.
+        static var targetLine: Double { get }
 
         /// The parts of the space left over that go above each of these, and into each row.
         static var airOfHeadline: Double { get }
@@ -48,6 +55,9 @@ extension Design {
         static let others = 44.0
         static let strip = 164.0...226
         static let bottom = 62.0...70
+        static let gridHead = 10.0
+        static let cellOverRadius = 0.0
+        static let targetLine = Line.target
         static let airOfHeadline = 0.06
         static let airOfFigure = 0.09
         static let airOfLine = 0.1
@@ -72,6 +82,10 @@ extension Design {
         static let others = 42.0
         static let strip = 164.0...244
         static let bottom = 9.0...14
+        static let gridHead = 20.0
+        static let cellOverRadius = 2.8
+        /// Two pixels where a point has two of them, and the one of a phone would have three.
+        static let targetLine = 1.2
         static let airOfHeadline = 0.12
         static let airOfFigure = 0.0
         static let airOfLine = 0.1

@@ -49,7 +49,7 @@ public struct StripScale: Hashable, Sendable {
         return column.mixed(with: pixels.width(column), space.wide)
     }
     /// The height of a row in the grid of days.
-    var row: Double { (frame.height - space.gridHead) / Double(Design.Open.workingDays) }
+    var row: Double { (frame.height - space.canvas.gridHead) / Double(Design.Open.workingDays) }
     /// The width that a year has in a narrow frame while it shows hours, whatever is open now.
     ///
     /// Beside its days the letters of the weekdays need some of it.

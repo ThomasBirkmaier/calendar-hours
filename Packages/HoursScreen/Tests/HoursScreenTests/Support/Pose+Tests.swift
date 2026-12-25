@@ -58,11 +58,7 @@ extension StripScale {
         self.init(
             pose,
             telling: day,
-            in: StripSpace(
-                across: frame,
-                grown: growth,
-                above: Design.Column.gridHead.phone,
-            ),
+            in: StripSpace(across: frame, grown: growth, hasTitleBar: false),
             on: pixels,
         )
     }

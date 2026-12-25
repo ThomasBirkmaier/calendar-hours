@@ -169,7 +169,10 @@ is the width of a week there. The last column is the figure WITHOUT days on site
   week: it has gone before it touches the edge of the window. A name of a month has gone, without a fade,
   when the next one reaches it.
 - The grid of days begins 20 below the top of the strip in every arrangement, 10 lower than on the iPhone,
-  so the label of the pointer covers no box.
+  so the label of the pointer covers no box. In a low window its days are low as well, so their corner is at
+  most their height divided by 2.8, else they would be pills.
+- The target line is 1.2 wide in every arrangement, which is two pixels here. Its ring keeps the 1.333 of the
+  iPhone, which has four pixels for both.
 - In page and sheet the letters of the weekdays are centred 14 from the left edge of the window, in a year 20
   before its first week.
 

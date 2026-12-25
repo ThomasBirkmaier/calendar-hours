@@ -89,7 +89,7 @@ extension ColumnPicture {
     ) -> DayBlock {
         let low = 1.0.mixed(with: Design.Column.homeInYear, scale.melting)
         let height = cell.height * low.mixed(with: 1, entry.look.filled)
-        let round = min(Design.Column.cellRadius, cell.width * Design.Column.roundest)
+        let round = corner(of: height)
         let place = Box(
             left: box.left.mixed(with: middle - cell.width.half, part),
             top: box.top.mixed(with: scale.level(of: entry.weekday) - height.half, part),
@@ -105,6 +105,13 @@ extension ColumnPicture {
             self.block(place, rounded, isFilled: isFilled, near: near).faded(to: opacity * part)
         }
         return DayBlock(entry: entry, box: place, opacity: opacity, marks: marks)
+    }
+
+    /// Returns the corner of a day in the grid with a height.
+    private func corner(of height: Double) -> Double {
+        let widest = min(Design.Column.cellRadius, cell.width * Design.Column.roundest)
+        let ratio = scale.space.canvas.cellOverRadius
+        return ratio > 0 ? min(widest, height / ratio) : widest
     }
 
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.

@@ -25,7 +25,7 @@ struct TargetPicture {
             [
                 mark(from: start, to: end, width: Design.Target.air, .open)
                     .faded(to: steps * onSite),
-                mark(from: start, to: end, width: Design.Line.target, .ink)
+                mark(from: start, to: end, width: scale.space.canvas.targetLine, .ink)
                     .turned(to: .soft, scale.melting * onSite)
                     .faded(to: line),
             ] + [step(to: start, from: number - 1)].compactMap { $0?.faded(to: steps) }
