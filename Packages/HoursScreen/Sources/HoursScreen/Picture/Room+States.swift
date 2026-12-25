@@ -4,7 +4,7 @@ extension Room {
     /// The strip takes the space of the other calendars, and the days on site are the large figure.
     var days: Heights {
         typealias Days = Design.Days
-        let columns = Columns(width: size.width, open: 1, onSite: 1)
+        let columns = Columns(in: leaf, open: 1, onSite: 1)
         let space = columns.right - columns.share
         var heights = rest
         heights.strip = rest.others + Days.stripHead

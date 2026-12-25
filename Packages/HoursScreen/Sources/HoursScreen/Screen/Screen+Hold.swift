@@ -5,7 +5,12 @@ extension Screen {
     /// second.
     func dial(at moment: Date, speed: Double) -> Dial {
         let pose = motion.pose(at: moment)
-        let scale = StripScale(pose, telling: place.day, in: room.strip(pose), on: room.pixels)
+        let scale = StripScale(
+            pose,
+            telling: place.day,
+            in: room.stripSpace(pose),
+            on: room.pixels,
+        )
         return scale.dial(at: speed)
     }
 
@@ -45,11 +50,9 @@ extension StripScale {
     /// Weeks that are too narrow to be counted do not hold the cursor, and those that run past hold
     /// it less, otherwise the strip would shake.
     func dial(at speed: Double) -> Dial {
-        typealias Strip = Design.Strip
         typealias Hold = Design.Hold
-        let growth = Strip.growth(frame.width)
-        let narrowest = Strip.weekInQuarter.value(at: growth) * Hold.narrowest
-        let part = width.part(of: narrowest...Strip.week.value(at: growth))
+        let narrowest = space.weekInQuarter * Hold.narrowest
+        let part = width.part(of: narrowest...space.week)
         return Dial(depth: Hold.depth * part / (1 + speed / Hold.speed))
     }
 }

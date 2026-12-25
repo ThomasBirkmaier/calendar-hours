@@ -43,6 +43,17 @@ extension StripScale {
             on: .sharpest,
         )
     }
+
+    /// Creates the scale on a strip of a phone.
+    init(_ pose: Pose, telling day: Day, in frame: Box, on pixels: Pixels) {
+        let growth = frame.width.part(of: Design.Strip.screens)
+        self.init(
+            pose,
+            telling: day,
+            in: StripSpace(across: frame, grown: growth),
+            on: pixels,
+        )
+    }
 }
 
 extension Pixels {

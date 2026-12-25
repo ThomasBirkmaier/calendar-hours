@@ -15,30 +15,27 @@ public struct Columns: Hashable, Sendable {
     /// How much room the days on site have beside the hours, from 0 to 1.
     let onSite: Double
 
-    /// Creates the columns in a width.
+    /// Creates the columns of a leaf.
     ///
-    /// For somebody who does not use days on site, theirs lies beyond the right edge together with
-    /// the hairline, and the hours have all the room up to the margin.
+    /// For somebody who does not use days on site, theirs lies beyond the edge of the screen
+    /// together with the hairline, and the hours have all the room up to the margin.
     ///
     /// - Parameters:
-    ///   - width: The width of the screen.
+    ///   - leaf: Where they stand.
     ///   - part: How far the days on site are open, from 0 to 1.
     ///   - onSite: How much room they have.
-    init(width: Double, open part: Double, onSite: Double) {
-        typealias Widths = Design.Columns
+    init(in leaf: Leaf, open part: Double, onSite: Double) {
         self.onSite = onSite
-        let growth = Design.Strip.growth(width)
-        left = Widths.margin
-        right = width - Widths.margin
-        let closed = right - Widths.share.value(at: growth)
-        let open = left + Widths.hoursOfDays.value(at: growth)
-        let gap = Widths.gap.value(at: growth)
+        left = leaf.left
+        right = leaf.right
+        let closed = right - leaf.share
+        let open = left + leaf.opened.share
         let start = closed.mixed(with: open, part)
-        let end = start - gap.mixed(with: Widths.gapOfDays.value(at: growth), part)
-        let away = (width + Widths.beyond - closed + gap.half) * (1 - onSite)
+        let end = start - leaf.gap.mixed(with: leaf.opened.gap, part)
+        let away = (leaf.edge - closed + leaf.gap.half) * (1 - onSite)
         // Beside open days on site the hairline has less far to go: the hours stay before it.
         hours = min(right.mixed(with: end, onSite), end + away)
-        line = (closed - gap.half).mixed(with: open - Widths.lineOfDays, part) + away
+        line = (closed - leaf.gap.half).mixed(with: open - leaf.opened.line, part) + away
         share = start + away
         shareEnd = right + away
     }

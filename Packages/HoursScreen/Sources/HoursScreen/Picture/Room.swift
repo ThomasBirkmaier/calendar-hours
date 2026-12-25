@@ -8,8 +8,10 @@ public struct Room: Hashable, Sendable {
     let text: Double
     /// The pixels of the screen.
     let pixels: Pixels
-    /// How far the screen has grown from a small to a large one, from 0 to 1.
+    /// How far the screen has grown from a low to a high one, and from a narrow to a wide one, each
+    /// from 0 to 1.
     let growth: Double
+    let breadth: Double
     /// The line on which the columns of the strip stand.
     let base: Double
     /// Everything as it stands when nothing is open.
@@ -20,7 +22,9 @@ public struct Room: Hashable, Sendable {
     private let spare: Double
 
     /// The width of a week while the strip shows a few weeks.
-    var week: Double { Design.Strip.week(on: size.width) }
+    var week: Double { Design.Strip.week.value(at: breadth) }
+    /// The leaf that takes the whole width.
+    var leaf: Leaf { Leaf(across: size.width, grown: breadth) }
 
     /// Whether the picture fits with text of this size.
     ///
@@ -38,13 +42,14 @@ public struct Room: Hashable, Sendable {
         self.text = text
         pixels = Pixels(density: density)
         growth = size.height.part(of: Design.Rest.screens)
+        breadth = size.width.part(of: Design.Strip.screens)
         let foot = Design.Rest.bottom.value(at: growth) + Design.Rest.foot
         // On a whole point, so that the columns stand sharp on every screen.
         base = (size.height - foot).rounded()
         let strip = base - Design.Rest.strip.value(at: growth)
         let figure = min(
             Design.Rest.figure.value(at: growth) * text,
-            Self.widestFigure(in: size.width, text: text),
+            Self.widestFigure(in: size.width, grown: breadth, text: text),
         )
         spare = strip - Design.Rest.texts * text - figure * Design.Rest.digit
         // In a very tall window the strip takes the rest.
@@ -56,10 +61,14 @@ public struct Room: Hashable, Sendable {
 
     /// Returns the largest size of the text of the hours with which they and their target stay
     /// clear of the days on site.
-    private static func widestFigure(in width: Double, text: Double) -> Double {
+    private static func widestFigure(
+        in width: Double,
+        grown breadth: Double,
+        text: Double,
+    ) -> Double {
         typealias Figure = Design.Figure
-        let columns = Columns(width: width, open: 0, onSite: 1)
-        let target = Figure.target.value(at: Design.Strip.growth(width))
+        let columns = Columns(in: Leaf(across: width, grown: breadth), open: 0, onSite: 1)
+        let target = Figure.target.value(at: breadth)
         let space = columns.hours + Figure.over - columns.left - target * text
         return max(space, 0) / Figure.hours
     }
@@ -94,12 +103,17 @@ public struct Room: Hashable, Sendable {
 
     /// Returns the same with the days on site open by another part.
     func columns(_ pose: Pose, open part: Double) -> Columns {
-        Columns(width: size.width, open: part, onSite: pose.onSite)
+        Columns(in: leaf, open: part, onSite: pose.onSite)
     }
 
     /// Returns where the strip lies at one moment.
     public func strip(_ pose: Pose) -> Box {
         let top = heights(pose).strip
         return Box(left: 0, top: top, width: size.width, height: base - top)
+    }
+
+    /// Returns the same with the widths of its weeks.
+    func stripSpace(_ pose: Pose) -> StripSpace {
+        StripSpace(across: strip(pose), grown: breadth)
     }
 }

@@ -6,7 +6,7 @@ extension Screen {
     public func scale(at moment: Date) -> StripScale {
         let pose = pose(at: moment)
         let day = day(at: moment, seen: pose)
-        return StripScale(pose, telling: day, in: room.strip(pose), on: room.pixels)
+        return StripScale(pose, telling: day, in: room.stripSpace(pose), on: room.pixels)
     }
 
     /// Follows the scroll view of the strip.

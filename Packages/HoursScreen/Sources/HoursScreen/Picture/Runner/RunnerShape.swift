@@ -20,7 +20,7 @@ struct RunnerShape {
     init(on scale: StripScale) {
         typealias Runner = Design.Runner
         let (pose, year) = (scale.pose, scale.year)
-        let besideWeek = Runner.besideWeek.value(at: Design.Strip.growth(scale.frame.width))
+        let besideWeek = Runner.besideWeek.value(at: scale.space.growth)
         let weeks = scale.width.half + Runner.besideMonth.mixed(with: besideWeek, pose.oneWeek)
         let swell = pose.grasp * Runner.swell.side
         // It gets narrow rather than leave the screen, also when it grows under a finger. So the

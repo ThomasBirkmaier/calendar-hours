@@ -3,8 +3,8 @@ import HoursCore
 
 /// Where weeks and days lie on the strip at one moment.
 public struct StripScale: Hashable, Sendable {
-    /// Where the strip lies.
-    let frame: Box
+    /// Where the strip lies, and how wide its weeks are at rest.
+    let space: StripSpace
     /// The width of a week.
     let width: Double
     /// The place of the cursor.
@@ -21,6 +21,9 @@ public struct StripScale: Hashable, Sendable {
     private let restWidths: Steps
     /// The widths that two fingers can give a week.
     private let reach: ClosedRange<Double>
+
+    /// Where the strip lies.
+    var frame: Box { space.frame }
 
     /// How far a whole year has the strip for itself, from 0 to 1.
     var year: Double { pose.year }
@@ -40,8 +43,7 @@ public struct StripScale: Hashable, Sendable {
     ///
     /// Beside its days the letters of the weekdays need some of it.
     var yearOfHours: Double {
-        let (left, right) = Self.besideYear(on: frame.width, 0)
-        return frame.width - left - right
+        frame.width - space.besideYear.left - space.besideYear.right
     }
     /// The weeks of which at least a part can be seen.
     var visible: ClosedRange<Int> { weeks(in: frame) }
@@ -49,29 +51,27 @@ public struct StripScale: Hashable, Sendable {
     /// Creates the scale.
     ///
     /// The weeks of a whole year lie between the margins of the strip.
-    init(_ pose: Pose, telling day: Day, in frame: Box, on pixels: Pixels) {
-        typealias Strip = Design.Strip
+    init(_ pose: Pose, telling day: Day, in space: StripSpace, on pixels: Pixels) {
         self.pose = pose
         self.day = day
-        self.frame = frame
+        self.space = space
         self.pixels = pixels
-        let growth = Strip.growth(frame.width)
-        let (left, right) = Self.besideYear(on: frame.width, pose.share)
+        let sides = space.besideYear.mixed(with: space.besideDays, pose.share)
         let weeks = pose.lastWeek - pose.firstWeek + 1
-        let least = ((frame.width - left - right) / weeks).clamped(to: Strip.weekInYear)
-        let most = Strip.week(on: frame.width)
-        reach = least...most * Strip.widest
-        let quarter = Strip.weekInQuarter.value(at: growth)
+        let least = ((space.frame.width - sides.left - sides.right) / weeks)
+            .clamped(to: space.weekInYear)
+        let (most, quarter) = (space.week, space.weekInQuarter)
+        reach = least...most * Design.Strip.widest
         restWidths = Self.widths(from: most, to: least, over: quarter, evenly: 0)
         widths = Self.widths(from: most, to: least, over: quarter, evenly: pose.evenness)
         width = Foundation.exp(widths.value(at: pose.zoom))
         // In weeks and months the strip runs under a cursor at rest; in a year the cursor runs. On
         // the way it goes straight to its place there, and when the week lies in another year, to
         // the end of this one. So it never leaves the screen.
-        let middle = frame.middle + (left - right).half
+        let middle = space.frame.middle + (sides.left - sides.right).half
         let week = max(min(pose.week, pose.lastWeek), pose.firstWeek)
         let place = middle + (week - (pose.firstWeek + pose.lastWeek).half) * least
-        cursor = frame.middle.mixed(with: place, pose.year)
+        cursor = space.cursor.mixed(with: place, pose.year)
     }
 
     /// Returns how high some hours are in a column.
@@ -114,21 +114,6 @@ public struct StripScale: Hashable, Sendable {
 }
 
 extension StripScale {
-    /// Returns the space on the left and on the right of a year, in a frame of a width and with a
-    /// part of the days open.
-    private static func besideYear(
-        on width: Double,
-        _ share: Double,
-    ) -> (left: Double, right: Double) {
-        typealias Strip = Design.Strip
-        let growth = Strip.growth(width)
-        let left = Strip.yearLeft.value(at: growth)
-            .mixed(with: Strip.daysLeft.value(at: growth), share)
-        let right = Strip.yearRight.value(at: growth)
-            .mixed(with: Strip.daysRight.value(at: growth), share)
-        return (left, right)
-    }
-
     /// Returns the width of a week for each zoom, as a power.
     ///
     /// - Parameters:

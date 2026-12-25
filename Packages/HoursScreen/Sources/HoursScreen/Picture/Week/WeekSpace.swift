@@ -65,7 +65,7 @@ struct WeekSpace {
     func columns(of step: WeekSteps.Step, among steps: WeekSteps) -> Columns {
         guard steps.changesDaysOnSite else { return columnsAtRest }
         let onSite = step.column.countsDaysOnSite ? 1.0 : 0
-        return Columns(width: room.size.width, open: 0, onSite: onSite)
+        return Columns(in: room.leaf, open: 0, onSite: onSite)
     }
 
     /// Returns the height of a block on its way from the line to a height in its row.
