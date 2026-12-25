@@ -9,6 +9,8 @@ struct RuleSign: View {
     let sign: RuleLine.Sign
     @Environment(\.palette)
     private var palette
+    @Environment(\.displayScale)
+    private var density
 
     var body: some View {
         content.frame(width: Design.width, height: Design.height)
@@ -34,13 +36,14 @@ struct RuleSign: View {
     }
 
     private var mark: some View {
-        ZStack {
+        let grid = PixelGrid(density: density)
+        return ZStack {
             Rectangle()
                 .fill(palette.color(of: .ink))
-                .frame(width: Design.line, height: LineWidth.target)
+                .frame(width: Design.line, height: grid.width(LineWidth.target))
             Rectangle()
                 .fill(palette.color(of: .now))
-                .frame(width: LineWidth.now, height: Design.mark)
+                .frame(width: grid.width(LineWidth.now), height: Design.mark)
         }
     }
 

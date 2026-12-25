@@ -9,6 +9,8 @@ struct SettingsButton: View {
     let isOpen: Bool
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.accessibilityReduceMotion)
+    private var reducesMotion
     @Environment(\.palette)
     private var palette
 
@@ -27,6 +29,6 @@ struct SettingsButton: View {
             }
             .animation(.easeInOut(duration: GlassDesign.fade), value: isOpen)
         }
-        .animation(.spring(duration: GlassDesign.widening, bounce: 0), value: isOpen)
+        .animation(reducesMotion ? nil : .calm(GlassDesign.widening), value: isOpen)
     }
 }

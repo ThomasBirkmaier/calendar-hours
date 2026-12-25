@@ -51,14 +51,19 @@ enum GlassDesign {
         static let sign = 12.0
         /// What a line has more than by default, for a height of 1.25 of the size.
         static let leading = 0.9
+        /// How long the glass takes to come out of its button, how much it swings at the end, and
+        /// how long it takes to go back.
+        static let opens = 0.45
+        static let swing = 0.15
+        static let closes = 0.3
         /// When the texts come, how long they take, and how much lower they begin.
         static let delay = 0.17
         static let comes = 0.2
         static let lower = 10.0
+        /// How long the texts take to go.
+        static let goes = 0.05
     }
 
-    /// The name that the panel shares with its button, out of which it grows.
-    static let rules = "rules"
     /// The height of a button and the width of a round one.
     static let button = 48.0
     /// The width of the button that closes the settings.
