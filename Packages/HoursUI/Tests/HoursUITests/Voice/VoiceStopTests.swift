@@ -17,11 +17,11 @@ struct VoiceStopTests {
         test.finish(.move(-1))
         if let step { test.finish(step) }
         let figures = try test.figures()
-        let all = SpokenHome(.figures(figures)).elements
         let stops = test.stops()
         // The way back to today, the rules and the settings are buttons of their own.
         #expect(figures.today != nil)
-        #expect(stops.map(\.element) == all.dropLast(3))
+        let spoken = SpokenHome(.figures(figures), showing: test.line(of: figures))
+        #expect(stops.map(\.element) == spoken.figures)
         #expect(stops.map(\.order) == Array(stops.indices))
         #expect(Set(stops.map(\.id)).count == stops.count)
         #expect(stops.allSatisfy { !$0.box.isEmpty })
@@ -33,13 +33,14 @@ struct VoiceStopTests {
         await test.follow()
         let calendar = try #require(try test.figures().others?.all.dropFirst().first)
         test.finish(calendar.step)
-        let all = SpokenHome(.figures(try test.figures())).elements.map(\.spoken).dropLast(2)
+        let figures = try test.figures()
+        let all = SpokenHome(.figures(figures), showing: test.line(of: figures)).figures
         let days = (try test.events().page.days.content ?? []).map(\.spoken)
         let stops = test.stops()
         let before = stops.filter { !$0.isBehindEvents }.map(\.element)
         let behind = stops.filter(\.isBehindEvents).map(\.element)
         #expect(!days.isEmpty)
-        #expect(before.map(\.spoken) + days + behind.map(\.spoken) == Array(all))
+        #expect(before.map(\.spoken) + days + behind.map(\.spoken) == all.map(\.spoken))
         #expect(behind.first?.tap?.isOfOthers == true)
         #expect(before.last?.tap == .step(calendar.step))
         let order = stops.map { VoiceOrder.priority(of: $0, in: stops) }

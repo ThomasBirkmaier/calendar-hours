@@ -18,7 +18,9 @@ struct EventsView: View {
         line(at: grid.space.top)
         if let name = events.name {
             Text(verbatim: name)
-                .modifier(WrappedLettering(tone: .soft, line: grid.line))
+                .modifier(
+                    WrappedLettering(size: HomeDesign.Size.small, tone: .soft, line: grid.line)
+                )
                 .modifier(EventFall(strength: measures.strengthOfEvent(0)))
                 // The calendar has just been spoken with its whole name.
                 .accessibilityHidden(true)

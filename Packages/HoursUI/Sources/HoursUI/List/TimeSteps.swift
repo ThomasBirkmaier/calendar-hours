@@ -7,6 +7,8 @@ struct TimeSteps: View {
 
     /// The name of the period.
     let name: String
+    /// What the strip would go on by.
+    let strip: StripValue
     /// Does what a tap asks for.
     let take: (Tap) -> Void
 
@@ -29,6 +31,6 @@ struct TimeSteps: View {
                 .frame(width: ListDesign.box, height: ListDesign.box)
         }
         .buttonStyle(PressStyle())
-        .accessibilityLabel(Text(verbatim: step.title))
+        .accessibilityLabel(Text(verbatim: step.name(on: strip)))
     }
 }

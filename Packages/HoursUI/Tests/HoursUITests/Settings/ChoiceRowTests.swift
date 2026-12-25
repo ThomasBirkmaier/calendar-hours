@@ -1,0 +1,73 @@
+import CoreGraphics
+import SwiftUI
+import Testing
+
+@testable import HoursUI
+
+@MainActor
+@Suite("The row of a choice")
+struct ChoiceRowTests {
+    private static let long = "Office of the regional planning commission and its guests"
+
+    /// Draws a row without a dot in front of its name.
+    private func drawing(
+        _ name: String,
+        mark: String? = nil,
+        week: [Double] = [],
+        width: Int = 362,
+    ) -> Drawing {
+        let row = ChoiceRow(
+            name: name,
+            mark: mark,
+            week: week,
+            evidence: "41.6\u{202F}h",
+            widest: "24 full days",
+            isChosen: true,
+        ) {
+            // Nothing stands in front of the name.
+            EmptyView()
+        }
+        return Drawing(
+            of: row.frame(width: Double(width)).fixedSize(horizontal: false, vertical: true),
+            on: .white,
+            width: width,
+            height: 200,
+        )
+    }
+
+    @Test
+    func `a name stands on the middle of its row, and above a mark both fit into it`() {
+        #expect(drawing("Train").feet(from: 0, to: 60) == [27])
+        #expect(drawing("Train", mark: "iCloud").feet(from: 0, to: 60) == [20, 36])
+        // What speaks for the choice stands on the line of a name without a mark, up to a pixel.
+        let evidence = drawing("Train").feet(from: 260, to: 325)
+        #expect(evidence == [27] || evidence == [28])
+    }
+
+    @Test(arguments: [nil, "iCloud"])
+    func `a long name goes on in further lines and its foot stays`(mark: String?) {
+        let name = "Hall in the old mill at the end of the field behind the farm of the miller"
+        let feet = drawing(name, mark: mark).feet(from: 0, to: 60)
+        let first = mark == nil ? 27 : 20
+        #expect(feet.count > (mark == nil ? 1 : 2) && feet.first == first)
+        let names = mark == nil ? feet : feet.dropLast()
+        for (index, foot) in names.enumerated() { #expect(abs(foot - first - 20 * index) <= 1) }
+        #expect(mark == nil || feet.last == (names.last ?? 0) + 16)
+    }
+
+    @Test(arguments: [280, 362])
+    func `a row keeps the shape of the week, whatever its name`(width: Int) {
+        let drawing = drawing(Self.long, week: [1, 1, 1, 1, 1, 0, 0], width: width)
+        // The strokes of the letters are thinner than the bars.
+        let bars = (0..<width - 3)
+            .filter { left in
+                (0..<150)
+                    .contains { top in
+                        drawing.contents(of: CGRect(x: left, y: top, width: 3, height: 10))
+                            .allSatisfy { $0 < 60 }
+                    }
+            }
+        #expect(!bars.isEmpty)
+        #expect(drawing.feet(from: 0, to: 60).count > 1)
+    }
+}

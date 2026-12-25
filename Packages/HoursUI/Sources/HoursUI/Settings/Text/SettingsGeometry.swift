@@ -7,16 +7,10 @@ struct SettingsGeometry: Equatable {
     let area: Double
     /// How much larger than by default the device shows text.
     let text: Double
-
     /// The height of a sentence.
     ///
     /// All of them fit into the area as long as no question is open.
-    var line: Double {
-        let least = Design.sentence.lowerBound
-        let most = max(Design.sentence.upperBound * text, least)
-        let given = (area - Design.rest * text) / Design.sentences
-        return min(max(given, least), most)
-    }
+    let line: Double
 
     /// Returns the upper edge of a sentence in the text while no other question is open.
     ///

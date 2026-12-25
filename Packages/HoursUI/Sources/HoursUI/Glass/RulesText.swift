@@ -16,10 +16,13 @@ struct RulesText: View {
                 HStack(spacing: Design.sign) {
                     RuleSign(sign: line.sign)
                     Text(verbatim: line.text)
-                        .lettering(HomeDesign.Size.small, .regular, .ink)
-                        .lineLimit(nil)
-                        .lineSpacing(Design.leading * scale)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .modifier(
+                            WrappedLettering(
+                                size: HomeDesign.Size.small,
+                                tone: .ink,
+                                line: Design.line * scale,
+                            )
+                        )
                 }
                 .frame(minHeight: Design.row)
             }

@@ -17,9 +17,6 @@ extension HomeMeasures {
     private static let footOfOpen = 15.0
     /// How far they reach below the line of the week when a cause stands there.
     private static let footOfCause = 14.0
-    /// The height of the row of a cause, which begins below the middle of the line.
-    private static let cause = 44.0
-    private static let headOfCause = 8.0
 
     private var footOfOpenWeek: Double { heights.figure + Self.footOfOpen * text }
 
@@ -27,13 +24,18 @@ extension HomeMeasures {
     ///
     /// No figure and no day reaches into it. While the week is open, nothing is seen of the cause,
     /// but it is still spoken between the figures and the first day.
-    func boxOfCause(above days: [DayPlace]) -> CGRect {
+    ///
+    /// - Parameters:
+    ///   - word: The word that leads to them, as long as it is seen.
+    ///   - days: The rows of the days that take a finger.
+    /// - Returns: The box.
+    func boxOfCause(with word: NotePlace.Word?, above days: [DayPlace]) -> CGRect {
         guard let first = days.first else {
             return box(
                 from: columns.left,
                 to: columns.right,
                 top: heights.line + Self.footOfCause,
-                foot: heights.line + Self.headOfCause + Self.cause * text,
+                foot: word?.box.bottom ?? heights.month.top,
             )
         }
         return boxOfTimes(above: first)

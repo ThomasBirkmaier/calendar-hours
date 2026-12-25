@@ -20,7 +20,9 @@ struct TargetToday: View {
             }
         }
         .animation(.calm(Springs.sign), value: today.text == nil)
-        .opacity(measures.strengthOfNotes)
+        .opacity(
+            measures.narrowing.rest(of: HomeDesign.Row.todayGoes) * measures.strengthOfNotes
+        )
         .stands(
             TextPlace(
                 foot: top + measures.heights.month.note,

@@ -1,22 +1,29 @@
+import HoursScreen
 import Testing
 
 @testable import HoursUI
 
 @Suite("How far the text of the settings scrolls")
 struct SettingsGeometryTests {
-    private static let rows = QuestionRows(count: 12, height: 44, hasText: false)
+    private static let rows = QuestionRows(count: 12, height: 44, texts: 0)
 
-    private let geometry = SettingsGeometry(area: 360, text: 1)
-
-    @Test(arguments: [(260.0, 37.0), (360.0, 40.0), (700.0, 52.0)])
-    func `the sentences share the area within bounds`(area: Double, height: Double) {
-        #expect(SettingsGeometry(area: area, text: 1).line == height)
-    }
+    private let geometry = SettingsGeometry(area: 360, text: 1, line: 40)
 
     @Test
     func `seven sentences fit without a question`() {
         let foot = geometry.top(of: 7, isIntroduced: true)
         #expect(foot < geometry.area)
+    }
+
+    @Test(arguments: [
+        Size(width: 375, height: 667), Size(width: 402, height: 874),
+        Size(width: 440, height: 860),
+    ])
+    func `an introduction and all sentences fit into the room that a screen has`(size: Size) {
+        let room = Room(size: size, text: 1.2)
+        let area = room.sentences.height
+        let fitted = SettingsGeometry(area: area, text: 1.2, line: room.sentenceLine)
+        #expect(fitted.top(of: 7, isIntroduced: true) <= area)
     }
 
     @Test
@@ -47,7 +54,7 @@ struct SettingsGeometryTests {
         place: Int,
         row: (height: Double, text: Double),
     ) {
-        let choices = QuestionRows(count: 12, height: row.height, hasText: row.text > 0)
+        let choices = QuestionRows(count: 12, height: row.height, texts: row.text > 0 ? 1 : 0)
         let top = geometry.top(of: place, isIntroduced: false)
         let question = 4 + row.text + 12 * row.height + 14
         let offset = geometry.offset(top: top, question: question, rows: choices, now: 0)

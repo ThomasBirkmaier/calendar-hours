@@ -10,7 +10,7 @@ struct CalendarsView: View {
 
     var body: some View {
         let choices = page.choices.content ?? []
-        let evidence = choices.map { $0.state.words($0.evidence) }
+        let evidence = choices.map { $0.evidence?.text ?? "" }
         let widest = evidence.max { $0.count < $1.count } ?? ""
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(zip(choices, evidence)), id: \.0.id) { choice, evidence in
@@ -23,7 +23,7 @@ struct CalendarsView: View {
                 ) {
                     ChoiceRow(
                         name: choice.name,
-                        account: choice.account,
+                        mark: choice.state.mark ?? choice.account,
                         week: choice.week,
                         evidence: evidence,
                         widest: widest,
@@ -34,7 +34,7 @@ struct CalendarsView: View {
                     }
                 }
             }
-            if let note = page.note { QuestionNote(text: note) }
+            if let note = page.note { QuestionNote(text: note, isRow: true) }
         }
     }
 }

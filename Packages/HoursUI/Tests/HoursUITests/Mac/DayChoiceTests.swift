@@ -16,7 +16,7 @@ struct DayChoiceTests {
     @Test
     func `the keys begin at today, go one row each, and stay at the ends`() async throws {
         let test = try await TestSession.office(["Review"], daysLater: 0)
-        let rows = test.session.seenDays(text: 1, density: 3)
+        let rows = test.session.seenDays(density: 3)
         var choice = DayChoice()
         func go(_ count: Int) throws -> Weekday? {
             choice.go(
@@ -39,7 +39,7 @@ struct DayChoiceTests {
     func `the weekday stays in another week, which has no today`() async throws {
         let test = try await TestSession.office(["Review"], daysLater: 0)
         test.finish(.move(1))
-        let rows = test.session.seenDays(text: 1, density: 3)
+        let rows = test.session.seenDays(density: 3)
         var choice = DayChoice()
         #expect(rows.count == 5 && rows.allSatisfy { $0.id > .wednesday })
         #expect(weekday(choice, rows) == .monday)
@@ -54,7 +54,7 @@ struct DayChoiceTests {
         let test = try await TestSession.office(["Review"], daysLater: 0)
         test.session.take(.move(1))
         #expect(test.session.isMoving)
-        let rows = test.session.seenDays(text: 1, density: 3)
+        let rows = test.session.seenDays(density: 3)
         #expect(rows.count == 5 && rows.allSatisfy { $0.id > .wednesday })
     }
 
@@ -63,12 +63,12 @@ struct DayChoiceTests {
     {
         let test = try await TestSession.office(["Review", "Workshop", "Call"], daysLater: 0)
         try test.touch(.wednesday)
-        let rows = test.session.seenDays(text: 1, density: 3)
+        let rows = test.session.seenDays(density: 3)
         let sheet = try #require(try test.openDay())
         #expect(rows.count < 5 && rows.allSatisfy { !sheet.hides($0) })
         #expect(weekday(DayChoice(), rows) == .wednesday)
         test.finish(.back)
         test.finish(.tap(.hours(.month)))
-        #expect(test.session.seenDays(text: 1, density: 3).isEmpty)
+        #expect(test.session.seenDays(density: 3).isEmpty)
     }
 }

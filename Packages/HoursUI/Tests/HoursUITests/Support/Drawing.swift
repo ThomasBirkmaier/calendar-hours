@@ -91,6 +91,12 @@ struct Drawing {
         contents(of: box).contains { $0 < 200 }
     }
 
+    /// Returns the feet of the lines of text in some columns, from the top to the bottom.
+    func feet(from left: Int, to right: Int) -> [Int] {
+        let isDark = (0..<height).map { row in (left..<right).contains { isPainted($0, row) } }
+        return isDark.indices.dropFirst().filter { isDark[$0 - 1] && !isDark[$0] }
+    }
+
     /// Returns how bright the points of a row are.
     func contents(of row: Int) -> ArraySlice<UInt8> {
         pixels[row * width..<(row + 1) * width]

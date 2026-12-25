@@ -49,38 +49,4 @@ struct NarrowSettingsTests {
         #expect(whole > 60)
         #expect(Double(frame(of: sentence, in: Self.least)) >= 0.7 * Double(whole))
     }
-
-    @Test(arguments: [(280, 2), (362, 1)])
-    func `a row keeps the shape of the week, whatever its name`(width: Int, lines: Int) {
-        let row = ChoiceRow(
-            name: "Office of the regional planning commission and its guests",
-            account: nil,
-            week: [1, 1, 1, 1, 1, 0, 0],
-            evidence: "41.6\u{202F}h",
-            widest: "24 full days",
-            isChosen: true,
-        ) {
-            // Nothing stands in front of the name.
-            EmptyView()
-        }
-        let drawing = Drawing(
-            of: row.frame(width: Double(width)),
-            on: .white,
-            width: width,
-            height: 44,
-        )
-        // The strokes of the letters are thinner than the bars.
-        let bars = (0..<width - 3)
-            .filter { left in
-                (0..<34)
-                    .contains { top in
-                        drawing.contents(of: CGRect(x: left, y: top, width: 3, height: 10))
-                            .allSatisfy { $0 < 60 }
-                    }
-            }
-        #expect(!bars.isEmpty)
-        // Only in two lines something is painted near the lower edge.
-        let foot = CGRect(x: 0, y: 32, width: 60, height: 12)
-        #expect(drawing.isPainted(in: foot) == (lines == 2))
-    }
 }

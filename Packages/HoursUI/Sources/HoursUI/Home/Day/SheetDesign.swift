@@ -9,8 +9,6 @@ enum SheetDesign {
     static let foot = 4.6
     /// Between a title and the word that marks a commute.
     static let kind = 6.0
-    /// How far the week has to be open, as a part of the whole way, so that its rows rest.
-    static let stays = 0.9
     /// When the closing sheet begins to dissolve and how long it takes, as parts of its way back.
     static let goes = 0.5
 }

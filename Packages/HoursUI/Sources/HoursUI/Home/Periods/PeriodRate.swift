@@ -11,7 +11,7 @@ struct PeriodRate: View {
 
     /// The days on site.
     let onSite: OnSiteFigures
-    /// Whether these days are open, or were the last ones that were.
+    /// Whether these days are open, or still go.
     let hasSign: Bool
     /// The upper edge of the row.
     let top: Double
@@ -26,7 +26,7 @@ struct PeriodRate: View {
             split
             Spacer(minLength: HomeDesign.Row.split)
             if let rate = onSite.rate.percent.text {
-                FigureText(text: rate)
+                FigureText(text: rate, number: onSite.rate.part)
                     .lettering(
                         measures.rowSize,
                         .semibold,
@@ -39,7 +39,7 @@ struct PeriodRate: View {
         if let remaining = onSite.remaining {
             Text(verbatim: remaining.text)
                 .lettering(HomeDesign.Size.note, .regular, .soft)
-                .minimumScaleFactor(HomeDesign.Row.least)
+                .minimumScaleFactor(measures.least(HomeDesign.Row.least))
                 .opacity(
                     measures.narrowing.rest(of: HomeDesign.Row.remainingGo)
                         * measures.strengthOfNotes
@@ -55,7 +55,7 @@ struct PeriodRate: View {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(verbatim: (isWide ? days.text : days.shortText).text ?? "")
                     .lettering(HomeDesign.Size.small, .regular, .soft)
-                    .minimumScaleFactor(HomeDesign.Row.leastSplit)
+                    .minimumScaleFactor(measures.least(HomeDesign.Row.leastSplit))
                 if hasSign {
                     Chevron(isOpen: true, rise: Self.rise * measures.text)
                         .padding(.leading, Self.chevron - Chevron.Size.half)

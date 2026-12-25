@@ -2,6 +2,9 @@ import HoursScreen
 
 /// What a bar of a widget shows, in parts of its width.
 struct Lane: Equatable {
+    /// A rail over the whole width, without anything on it.
+    static let empty = Self(filled: 0, rail: 1, target: nil, today: nil)
+
     /// How far the bar goes.
     let filled: Double
     /// How far the rail goes on behind it.

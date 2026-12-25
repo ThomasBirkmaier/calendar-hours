@@ -116,12 +116,12 @@ struct ListPageTests {
         test.finish(.tap(.others(.week)))
         test.session.turnList()
         test.finish(.move(1))
-        #expect(test.session.listPage == 1)
+        #expect(test.session.screen.listPage == 1)
         let garden = try #require(try test.figures().others?.all.last)
         test.finish(garden.step)
         test.finish(.back)
         #expect(test.session.screen.place.open == .others(.week))
-        #expect(test.session.listPage == 1)
+        #expect(test.session.screen.listPage == 1)
     }
 
     @Test
@@ -130,7 +130,7 @@ struct ListPageTests {
         test.session.turnList()
         test.finish(.tap(.settings(nil)))
         test.finish(.tap(.settings(nil)))
-        #expect(test.session.screen.place.unitOfList == .week && test.session.listPage == 1)
+        #expect(test.session.screen.place.unitOfList == .week && test.session.screen.listPage == 1)
     }
 
     @Test
@@ -140,7 +140,7 @@ struct ListPageTests {
             test.session.turnList()
             test.finish(.tap(.hours(.month)))
             test.finish(opening)
-            #expect(test.session.listPage == 0)
+            #expect(test.session.screen.listPage == 0)
             test.finish(.back)
         }
     }

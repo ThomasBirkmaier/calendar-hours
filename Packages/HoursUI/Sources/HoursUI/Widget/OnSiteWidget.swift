@@ -1,4 +1,3 @@
-import HoursScreen
 public import SwiftUI
 import WidgetKit
 
@@ -8,10 +7,9 @@ public struct OnSiteWidget: Widget {
     public var body: some WidgetConfiguration {
         StaticConfiguration(
             kind: "month",
-            // Only the page of the medium widget has the month.
-            provider: HoursProvider(reader: .device, form: .medium),
+            provider: HoursProvider(reader: .device, isOfMonth: true),
         ) { entry in
-            WidgetFrame(page: entry.page, isOfMonth: true)
+            WidgetFrame(page: entry.page)
         }
         .configurationDisplayName("This month")
         .description("The figures of this month.")
