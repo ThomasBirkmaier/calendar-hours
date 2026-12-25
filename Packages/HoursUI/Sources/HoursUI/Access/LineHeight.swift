@@ -1,3 +1,4 @@
+import CoreGraphics
 import SwiftUI
 
 /// Gives the lines of a text a height, half of whose air lies above and half below a line.
@@ -7,7 +8,7 @@ struct LineHeight: ViewModifier {
     /// The height of a line as a part of the size.
     let line: Double
 
-    private var air: Double { size * (line - AccessDesign.ordinaryLine) }
+    private var air: Double { size * line - SystemFont.height(ofLine: size) }
 
     func body(content: Content) -> some View {
         content
