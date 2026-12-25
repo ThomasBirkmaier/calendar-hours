@@ -13,7 +13,7 @@ extension Scenario {
     }
 
     /// Returns what such a window says when everything rests.
-    func figures(in width: Double, after steps: Step?...) -> HomeFigures? {
+    func figures(in width: Double = 1_120, after steps: [Step?] = []) -> HomeFigures? {
         let screen = window(width, after: steps)
         return home(on: screen, at: max(screen.restsFrom(at: start), start)).figures
     }

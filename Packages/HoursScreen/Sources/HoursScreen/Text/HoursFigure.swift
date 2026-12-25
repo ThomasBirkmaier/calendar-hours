@@ -14,6 +14,11 @@ public struct HoursFigure: Hashable, Sendable {
     public let step: Step
     /// Whether what the hours are made of is open.
     public let isOpen: Bool
+    /// Whether a tap does something.
+    ///
+    /// Where the days of the week always stand, the hours of the week have nothing to open. A tap
+    /// only leads back to them while something else is open.
+    public let isButton: Bool
 
     /// What stands behind the actual hours, or nil when they are absent: the target hours, such as
     /// “/ 36”, or where there are none the unit.
@@ -48,5 +53,6 @@ public struct HoursFigure: Hashable, Sendable {
         spoken = Wording.sentence(name.spoken, statements)
         step = .tap(.hours(name.period.unit))
         isOpen = state.open == .hours(name.period.unit)
+        isButton = !(state.daysStand && name.period.unit == .week && isOpen)
     }
 }

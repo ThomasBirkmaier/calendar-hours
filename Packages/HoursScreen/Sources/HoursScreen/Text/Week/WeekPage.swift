@@ -2,7 +2,7 @@ import HoursCore
 
 /// What the home screen says about a week.
 public struct WeekPage: Hashable, Sendable {
-    /// The name of the week with its dates.
+    /// The name of the week with its dates, which a window has as its title and its subtitle.
     public let name: PeriodName
     /// The actual hours and the target hours.
     public let hours: HoursFigure
@@ -25,6 +25,8 @@ public struct WeekPage: Hashable, Sendable {
     ///
     /// They are always there, because a finger can pull the week open at any time.
     public let days: Slot<[DayRow]>
+    /// Whether the days are on show, because the week is open or because they always stand there.
+    public let showsDays: Bool
 
     /// Creates the page of the week that a day lies in.
     ///
@@ -47,8 +49,10 @@ public struct WeekPage: Hashable, Sendable {
         name = facts.name(of: week, formats)
         hours = HoursFigure(of: name, state, facts, formats, saying: nil)
         isEmpty = summary.content?.actual == .zero
+        // Where the days always stand, an empty week has its reason in this place.
+        let hasPlace = state.showsDays && !(state.daysStand && isEmpty)
         difference =
-            state.showsDays
+            hasPlace
             ? summary.flatMap { [name] summary in
                 Slot(Self.difference(summary, name, formats), withheldBy: facts.cause)
             } : .nothing
@@ -59,6 +63,7 @@ public struct WeekPage: Hashable, Sendable {
         }
         note = Note(line, state, facts, formats)
         days = DayRow.all(in: week, state, facts, formats)
+        showsDays = hours.isOpen || state.daysStand
     }
 
     /// Returns the difference of a week with a name, or nil when one of its parts is absent.

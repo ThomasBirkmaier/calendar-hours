@@ -26,6 +26,9 @@ extension OpenState {
     /// The length of the period in which a menu opens one of them.
     var unitOfMenu: Period.Unit { open?.unit ?? .week }
 
+    /// What is open on a page of its own or on the strip, or nil.
+    var openOnPage: Place.Open? { daysStand && open?.calendar != nil ? nil : open }
+
     private static func unitOfOthers(inColumnWith open: Place.Open?) -> Period.Unit? {
         switch open {
         case .hours(.week), .attendance, .settings: nil

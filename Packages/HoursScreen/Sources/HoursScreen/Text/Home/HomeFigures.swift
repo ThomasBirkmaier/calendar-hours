@@ -30,8 +30,13 @@ public struct HomeFigures: Hashable, Sendable {
     /// on site are seen and where the days of the week do not always stand.
     public let dayKey: DayKey?
     /// What stands on the screen only because the person has opened it, or nil.
+    ///
+    /// Where the days of the week always stand, they show the events of a calendar themselves.
     public let opened: OpenedPage?
-    /// The day whose events are on show, or nil.
+    /// The settings in a window of their own, which cover nothing here, or nil while it is closed.
+    public let settingsBeside: SettingsPage?
+    /// The day whose events are on show, or nil, as always where the rows of the days say all of
+    /// them.
     public let shownDay: DayPage?
     /// The rules by which the app counts, above everything else, or nil until somebody asks.
     public let shownRules: RulesPage?
@@ -39,7 +44,11 @@ public struct HomeFigures: Hashable, Sendable {
     ///
     /// It belongs to no week, so it gives way to the way back to today, which has the same place.
     public let notices: [Notice]
-    /// The way back to today, or nil in the week of today and in the settings.
+    /// The way back to today, or nil while the person reads the week of today, and in the settings
+    /// above the figures.
+    ///
+    /// A week to which a changed setting leads the strip is not read, because the strip goes home
+    /// by itself.
     public let today: WayToToday?
     /// What shows and hides the rules; an icon stands for the words.
     public let rules: TapText
@@ -79,16 +88,17 @@ public struct HomeFigures: Hashable, Sendable {
         let listed = screen.room.hasTitleBar ? others ?? calendars(state.unitOfMenu) : nil
         allOthers = listed?.all ?? []
         dayKey = state.daysStand ? DayKey(state, at: day, facts, formats) : nil
-        opened = OpenedPage(state.open, at: day, settings, facts, formats)
-        shownDay = state.shownDay.map { DayPage(of: $0, facts, formats) }
+        opened = OpenedPage(state.openOnPage, at: day, settings, facts, formats)
+        settingsBeside = SettingsPage(beside: screen.place, settings, facts, formats)
+        let shown = state.daysStand ? nil : state.shownDay
+        shownDay = shown.map { DayPage(of: $0, facts, formats) }
         shownRules = screen.place.showsRules ? RulesPage(facts) : nil
-        today =
-            state.isInSettings
-            ? nil : WayToToday(from: Period(.week, containing: day), today: facts.moment.today)
+        let read = Period(.week, containing: screen.isAway(at: time) ? screen.place.day : day)
+        today = state.isInSettings ? nil : WayToToday(from: read, today: facts.moment.today)
         notices =
             today == nil ? Notice.all(settings, facts, isInSettings: state.isInSettings) : []
         rules = TapText(Wording.Home.rules, .step(.rules))
-        self.settings = Self.button(for: settings, isOpen: state.isInSettings)
+        self.settings = Self.button(for: settings, isOpen: screen.place.hasSettings)
     }
 
     /// Returns what opens and closes the settings, or confirms what they propose.

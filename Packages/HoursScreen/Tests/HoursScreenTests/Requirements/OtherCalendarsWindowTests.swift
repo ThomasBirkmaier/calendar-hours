@@ -33,16 +33,14 @@ struct OtherCalendarsWindowTests {
 
     /// Returns the calendars that stand on the sheet, with the number of the others.
     private func grid(_ scenario: Scenario, after steps: Step...) -> [String] {
-        let others = scenario.home(on: scenario.window(after: steps), at: start + 9).figures?.others
-        let line = others?.grid
+        let line = scenario.figures(after: steps)?.others?.grid
         return (line?.figures.map(\.name) ?? []) + [line?.rest?.text].compactMap(\.self)
     }
 
     /// Returns those that stand in the line of a page in which a number of them has room.
     private func line(_ count: Int, after steps: Step...) -> [String] {
-        let window = scenario.window(756, after: steps)
-        let others = scenario.home(on: window, at: start + 9).figures?.others
-        let line = others?.page { $0.figures.count <= count }
+        let line = scenario.figures(in: 756, after: steps)?.others?
+            .page { $0.figures.count <= count }
         return (line?.figures.map(\.name) ?? []) + [line?.rest?.text].compactMap(\.self)
     }
 
@@ -56,7 +54,7 @@ struct OtherCalendarsWindowTests {
     @Test
     func `their number leads to the next ones, and behind the last to the first again`() throws {
         let nine = calendars(9)
-        let next = try #require(nine.figures(in: Self.sheet)?.others?.grid?.rest)
+        let next = try #require(nine.figures()?.others?.grid?.rest)
         #expect(next.step == .tap(.others(.week)) && next.spoken == "More calendars")
         let step = try #require(next.step)
         #expect(grid(nine, after: step) == ["Errands", "Family", "Music", "Books", "+5"])
@@ -95,9 +93,7 @@ struct OtherCalendarsWindowTests {
         width: Double
     ) {
         let hours = { [scenario] (steps: Step...) -> String? in
-            let window = scenario.window(width, after: steps)
-            let others = scenario.home(on: window, at: start + 9).figures?.others
-            return others?.all.first?.hours.content
+            scenario.figures(in: width, after: steps)?.others?.all.first?.hours.content
         }
         let (month, back) = (Step.tap(.hours(.month)), Step.tap(.hours(.week)))
         #expect(hours() == "1" && hours(.tap(.settings(nil))) == "1")
@@ -109,9 +105,9 @@ struct OtherCalendarsWindowTests {
     func `[SR-a12787a3bdfc/AK-bzcg] the opened days take their place in a narrow window`() {
         let hours = Step.tap(.hours(.week))
         #expect(scenario.figures(in: 440)?.others != nil)
-        #expect(scenario.figures(in: 440, after: hours)?.others == nil)
-        #expect(scenario.figures(in: 440, after: hours, hours)?.others != nil)
-        #expect(scenario.figures(in: 440, after: .tap(.settings(nil)))?.others != nil)
+        #expect(scenario.figures(in: 440, after: [hours])?.others == nil)
+        #expect(scenario.figures(in: 440, after: [hours, hours])?.others != nil)
+        #expect(scenario.figures(in: 440, after: [.tap(.settings(nil))])?.others != nil)
         // A window that gets wide shows both.
         var screen = scenario.window(440, after: [hours])
         screen.adapt(to: .window(Self.sheet), at: start)
@@ -147,13 +143,13 @@ struct OtherCalendarsWindowTests {
         unit: Period.Unit,
     ) {
         for width in [440, 756, Self.sheet] {
-            let page = scenario.figures(in: width, after: open.map(Step.tap))
+            let page = scenario.figures(in: width, after: [open.map(Step.tap)])
             #expect(page?.allOthers.map(\.name) == Self.titles.prefix(5).map(\.self))
             let garden = Step.tap(.other(CalendarID("Garden"), unit))
             #expect(page?.allOthers.first?.step == garden)
             #expect(page?.allOthers.contains(where: \.isOpen) == false)
         }
-        let choir = scenario.figures(in: 440, after: week("Choir"))?.allOthers
+        let choir = scenario.figures(in: 440, after: [week("Choir")])?.allOthers
         #expect(choir?.map(\.isOpen) == [false, true, false, false, false])
         #expect(scenario.home(after: []).figures?.allOthers.isEmpty == true)
     }
