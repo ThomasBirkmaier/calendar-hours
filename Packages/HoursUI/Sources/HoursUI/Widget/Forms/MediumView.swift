@@ -26,7 +26,9 @@ struct MediumView: View {
     var body: some View {
         Board {
             if page.rows.isEmpty {
-                if let note = page.note { cause(note) }
+                if let note = page.note {
+                    OnlyNote(note: note, foot: Design.first, rail: Design.rail, measures: measures)
+                }
             } else {
                 ForEach(rows, id: \.row.id) { row, foot in
                     MediumRow(
@@ -86,14 +88,5 @@ struct MediumView: View {
                     lean: .part(1),
                 )
             )
-    }
-
-    /// The words that stand there alone.
-    private func cause(_ note: WidgetPage.Note) -> some View {
-        Text(verbatim: note.text)
-            .lineLimit(WidgetDesign.Small.lines)
-            .lettering(WidgetDesign.Size.name, .regular, .soft)
-            .minimumScaleFactor(WidgetDesign.Small.least)
-            .stands(measures.text(at: WidgetDesign.Small.figure))
     }
 }

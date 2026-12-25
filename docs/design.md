@@ -249,11 +249,7 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
-| `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it |
 | `Design.Choices.week`, how high the bars of an average week can get, which is not public yet | `ChoiceDesign.Week.height`. `WeekShapeTests` holds both together |
-| `WidgetPage` in the forms `month` and `roundMonth` | the page of the medium widget that `OnSiteWidget` asks for, `isOfMonth` and the sentence in `WidgetView` |
-| `WidgetPage.glance` | `Glance` and `WidgetWords`. `foot` is nil while the age has its place, and the round month has whole hours |
-| `WidgetPage.note` without a row: "Only a text" in [Widgets](design/widgets.md#when-something-is-missing), its foot at 31 or 32, its lines 19 apart, above an empty rail | the text at the foot of the figure, 92, without a rail, in `SmallView` and `MediumView` |
 
 This page says more than the views do:
 

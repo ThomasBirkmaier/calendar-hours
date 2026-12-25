@@ -18,11 +18,10 @@ struct WidgetViewTests {
         _ shape: WidgetShape,
         _ form: WidgetPage.Form,
         size: CGSize,
-        isOfMonth: Bool = false,
     ) async throws -> Drawing {
         let page = try #require(await reader.timeline(form).entries.first).page
         return Drawing(
-            of: WidgetView(page: page, isOfMonth: isOfMonth, shape: shape),
+            of: WidgetView(page: page, shape: shape),
             on: .white,
             width: Int(size.width),
             height: Int(size.height),
@@ -48,9 +47,8 @@ struct WidgetViewTests {
     ) async throws {
         let reader = try WidgetReader(on: Self.today, access: access)
         let size = CGSize(width: side, height: side)
-        for isOfMonth in [false, true] {
-            let form = isOfMonth ? WidgetPage.Form.medium : .small
-            let drawing = try await drawing(reader, .small, form, size: size, isOfMonth: isOfMonth)
+        for form in [WidgetPage.Form.small, .month] {
+            let drawing = try await drawing(reader, .small, form, size: size)
             #expect(drawing.foot > 0 && !touchesEdge(drawing, 10))
         }
     }
@@ -65,5 +63,42 @@ struct WidgetViewTests {
         let size = CGSize(width: width, height: height)
         let drawing = try await drawing(reader, .medium, .medium, size: size)
         #expect(drawing.foot > 0 && !touchesEdge(drawing, 10))
+    }
+
+    @Test(arguments: [
+        (WidgetShape.small, WidgetPage.Form.small, 170, 31, 133), (.small, .month, 170, 31, 133),
+        (.medium, .medium, 364, 32, 146),
+    ])
+    func `a cause alone stands in the place of the name above an empty rail`(
+        shape: WidgetShape,
+        form: WidgetPage.Form,
+        width: Int,
+        foot: Int,
+        rail: Int,
+    ) async throws {
+        let reader = try WidgetReader(on: Self.today, access: .denied)
+        let size = CGSize(width: width, height: 170)
+        let drawing = try await drawing(reader, shape, form, size: size)
+        // The rail is light, so everything that is not white counts.
+        let middle = CGRect(x: 0, y: rail, width: width, height: 1)
+        let row = drawing.contents(of: middle)
+        #expect(row.firstIndex { $0 < 250 } == 16 && row.lastIndex { $0 < 250 } == width - 17)
+        #expect(drawing.feet(from: 16, to: width - 16).first.map { abs($0 - foot) <= 4 } == true)
+        #expect(!drawing.isPainted(in: CGRect(x: 0, y: 80, width: width, height: 40)))
+    }
+
+    @Test
+    func `without a vacation calendar the month has its hours above the cause`() async throws {
+        let reader = try WidgetReader(on: Self.today) { settings in
+            let gone = CalendarDescription(title: "Days off", account: "Cloud")
+            settings.assign(.vacation, to: gone, at: .distantFuture)
+        }
+        let size = CGSize(width: 170, height: 170)
+        let drawing = try await drawing(reader, .small, .month, size: size)
+        #expect(drawing.isPainted(in: CGRect(x: 14, y: 62, width: 60, height: 30)))
+        #expect(drawing.isPainted(in: CGRect(x: 16, y: 148, width: 60, height: 10)))
+        // Neither a bar nor a rail.
+        let bar = drawing.contents(of: CGRect(x: 0, y: 115, width: 170, height: 25))
+        #expect(bar.allSatisfy { $0 > 250 })
     }
 }
