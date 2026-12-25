@@ -24,8 +24,13 @@ struct RateBar: View {
             Bar(part: 1, thickness: LineWidth.fine, grid: grid).fill(palette.color(of: .home))
             Bar(part: part, thickness: thickness, grid: grid).fill(palette.color(of: .site))
             if let goal {
-                Notches(place: goal, length: Self.notch, bar: thickness, grid: grid)
-                    .fill(palette.color(of: .ink))
+                Notches(
+                    place: goal,
+                    start: thickness.half + Notches.gap,
+                    length: Self.notch,
+                    grid: grid,
+                )
+                .fill(palette.color(of: .ink))
             }
         }
         .animation(.calm(Springs.bar), value: part)
