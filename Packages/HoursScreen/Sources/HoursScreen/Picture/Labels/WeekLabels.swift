@@ -7,6 +7,8 @@ struct WeekLabels {
     let texts: StripTexts
     /// The number of the present week.
     let present: Int
+    /// How far a pointer reads weeks and days.
+    var pointed: [Pointed: Double] = [:]
 
     private var pose: Pose { scale.pose }
 
@@ -30,7 +32,7 @@ struct WeekLabels {
         let hours = texts.hours(of: calendar, in: week, of: Weeks.week(week))
         guard hours.isEmpty else {
             let room = room(below: week, width: scale.width(at: Pose.zooms.lowerBound))
-            return mark(hours, below: week, in: room)
+            return mark(hours, below: week, in: room, read: 0)
                 .faded(to: seen * opacity(of: room, half: Design.WideLabel.hours))
         }
         guard week == pose.nearestWeek else { return nil }
@@ -88,20 +90,21 @@ struct WeekLabels {
 
     /// Returns a text below a week while a few weeks are seen.
     ///
-    /// It stands out more and more as it goes into the glass or as its month is read, and is bold
-    /// when its week is the one at the cursor or when most of it stands out.
+    /// It stands out more and more as it goes into the glass or as its month or a pointer reads it,
+    /// and is bold when its week is the one at the cursor or when most of it stands out.
     private func mark(
         _ texts: [String],
         below week: Int,
         in room: Box,
-        read: Double = 0,
+        read: Double,
     ) -> Mark {
+        let part = max(read, pointed[.week(week)] ?? 0)
         let near = (1 - abs(Double(week) - pose.week)).part(of: Design.Label.turns)
-        let isBold = week == pose.nearestWeek || read > 1.0.half
+        let isBold = week == pose.nearestWeek || part > 1.0.half
         let style = isBold ? Design.Label.read : Design.Label.plain
         let label = Label(texts: texts, style, room: room, .center)
         return Mark(form: .label(label), tone: .soft, opacity: 1)
-            .turned(to: .ink, max(near, read))
+            .turned(to: .ink, max(near, part))
     }
 
     /// Returns the room of a text below a week, or so far right of its middle.

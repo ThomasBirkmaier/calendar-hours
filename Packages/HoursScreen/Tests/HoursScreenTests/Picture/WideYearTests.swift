@@ -28,7 +28,7 @@ struct WideYearTests {
             column: Self.days,
             number: week,
             scale: scale,
-            nearness: Nearness(on: scale, isOnGlass: false),
+            nearness: Nearness(on: scale, isOnGlass: false, pointed: [:]),
         )
         .marks()
         .filter { $0.opacity > 0 }

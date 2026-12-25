@@ -31,7 +31,7 @@ extension StripPicture {
         isOnGlass: Bool,
     ) -> [Mark] {
         guard scale.pose.calendar > 0 else { return [] }
-        let nearness = Nearness(on: scale, isOnGlass: isOnGlass)
+        let nearness = Nearness(on: scale, isOnGlass: isOnGlass, pointed: pointer.parts)
         let picture = CalendarPicture(weeks: hours(in: scale.pose), scale: scale)
         return numbers.compactMap { number in
             picture.block(of: number, nearness)?.faded(to: scale.visibility(of: number))
@@ -45,7 +45,7 @@ extension StripPicture {
         on scale: StripScale,
         isOnGlass: Bool,
     ) -> [[ColumnPicture]] {
-        let nearness = Nearness(on: scale, isOnGlass: isOnGlass)
+        let nearness = Nearness(on: scale, isOnGlass: isOnGlass, pointed: pointer.parts)
         let columns = columns(in: scale.pose)
         return weeks.map { number in
             columns.layers(of: number)
@@ -92,8 +92,14 @@ extension StripPicture {
         let near = scale.weeks(in: shape.box.grown(by: scale.width, atEnds: 0))
         let weeks = isOnGlass ? near : scale.visible
         let said = texts(in: scale.pose)
-        let grid = GridLabels(scale: scale, shape: shape, texts: said, today: today)
-        let below = WeekLabels(scale: scale, texts: said, present: present)
+        let grid = GridLabels(
+            scale: scale,
+            shape: shape,
+            texts: said,
+            today: today,
+            pointed: pointer.parts,
+        )
+        let below = WeekLabels(scale: scale, texts: said, present: present, pointed: pointer.parts)
         // Where a column gives way to another one, the dates stand only on the one in front that
         // is whole. So none stands there twice, and none is seen as both change.
         let days = pictures(of: weeks, on: scale, isOnGlass: false)

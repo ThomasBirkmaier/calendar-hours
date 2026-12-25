@@ -8,6 +8,8 @@ struct GridLabels {
     let shape: RunnerShape
     let texts: StripTexts
     let today: Day
+    /// How far a pointer reads weeks and days.
+    var pointed: [Pointed: Double] = [:]
 
     /// Returns the dates in some weeks.
     func dates(in weeks: [ColumnPicture]) -> [Mark] {
@@ -16,7 +18,7 @@ struct GridLabels {
             (1 - scale.pose.calendar) * scale.share.part(of: Grid.datesCome)
             * scale.width.part(of: Grid.datesFit) * (1 - scale.datesGo)
         guard seen > 0 else { return [] }
-        let glass = Nearness(on: scale, isOnGlass: true)
+        let glass = Nearness(on: scale, isOnGlass: true, pointed: pointed)
         return weeks.flatMap { week in
             let opacity = seen * scale.visibility(of: week.number)
             return dates(of: week, glass).map { $0.faded(to: opacity) }

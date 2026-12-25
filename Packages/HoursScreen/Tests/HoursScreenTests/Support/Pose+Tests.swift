@@ -71,7 +71,7 @@ extension StripScale {
 extension Nearness {
     /// Creates the nearness on the strip of a phone.
     init(_ pose: Pose, isOnGlass: Bool) {
-        self.init(on: StripScale(pose), isOnGlass: isOnGlass)
+        self.init(on: StripScale(pose), isOnGlass: isOnGlass, pointed: [:])
     }
 }
 

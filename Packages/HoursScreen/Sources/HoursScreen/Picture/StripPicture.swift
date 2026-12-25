@@ -20,6 +20,8 @@ public struct StripPicture: Sendable {
     private(set) var past: [Int: ChangingWeeks<WeekColumn>.Past] = [:]
     /// The same for the hours of the calendars.
     private var pastHours: [Int: ChangingWeeks<CalendarHours>.Past] = [:]
+    /// What a pointer reads at the moment of the drawing.
+    var pointer = PointerReading.Seen()
 
     /// Whether no reading counts, so that nothing is known of any week.
     ///

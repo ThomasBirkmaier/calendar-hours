@@ -89,6 +89,13 @@ changes, and back:
   on `ground`, over the middle of its week, 6 clear of the glass and 8 of the window. In the glass is none.
 - Where a side of the glass has no room for it, the label first says less: without the share, without the
   target; a day without its hours. Then it goes to the other side of the glass. It is never cut by the window.
+  A long reason of a day off gives way to its kind, such as "Holiday". For a day of the week in the glass the
+  label stands on the left of the glass.
+- The label says "Off" for a week without a working day and "h" behind the hours of one without a target. With
+  a calendar on the strip it says "Training 1.5", then the hours alone. A day without anything has none.
+- The view keeps a `PointerReading`. It gives it what `Screen.pointed` answers after each move of the pointer
+  and each change of the screen, or nil for a window behind, and draws as long as `restsFrom` says:
+  `StripPicture.read(by:at:)`, then `marks(on:)` and above them `label(on:width:)`.
 - The two hairlines of an event lie over those of the times and end at the upper edge of its block, those of
   a way to work at its line. Times of the scale beside those of the event fade.
 - The name of the event stands 12 behind the times, or 12 before them without room there, when its block does
