@@ -50,6 +50,26 @@ struct PeriodPartListTests {
     }
 
     @Test
+    mutating func `a week or a month off is spoken as beside its own figure`() {
+        scenario.addAllDay("Hiking", on: Period(.week, containing: scenario.today).days)
+        scenario.addAllDay("Hiking", on: Month(9, of: 2_026).days)
+        let week = scenario.parts(of: .hours(.month))[2]
+        #expect(week.spoken == "This week, 12 to 18 October: off" && week.value == .nothing)
+        #expect(week.spoken == scenario.week().hours.spoken)
+        let month = scenario.parts(of: .hours(.year))[8]
+        #expect(month.spoken == "September: off" && month.value == .nothing)
+        #expect(month.spoken == scenario.row(.month, of: Day(9, 9, 2_026)).hours.spoken)
+    }
+
+    @Test
+    mutating func `a week with work in another month is not off`() {
+        scenario.addOrdinaryDays(Day(28, 9, 2_026)...Day(30, 9, 2_026))
+        scenario.addAllDay("Hiking", on: Day(1, 10, 2_026)...Day(2, 10, 2_026))
+        let week = scenario.parts(of: .hours(.month))[0]
+        #expect(week.spoken == "Week 40, 28 September to 4 October: actual 0 hours")
+    }
+
+    @Test
     mutating func `only a missing work calendar withholds the hours of the parts`() throws {
         scenario.addOrdinaryDays(scenario.today...scenario.today)
         scenario.removeCalendar(Scenario.vacation)

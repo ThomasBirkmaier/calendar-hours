@@ -5,6 +5,7 @@ extension Wording {
         static let unit = "h"
         /// Stands in the place of the hours of a period that is off as a whole.
         static let off = "Off"
+        static let spokenOff = "off"
         static let counted = Counted(one: "hour", many: "hours")
         static let spokenEven = "as many hours as the target"
 

@@ -25,7 +25,8 @@ extension PeriodPart {
 
     /// Returns the actual hours of the parts of a month or a year.
     ///
-    /// A week counts only its days in the month.
+    /// A week counts only its days in the month. The strip has a dash for each part without hours,
+    /// and only VoiceOver says that one is off as a whole, as beside its own figure.
     private static func hours(
         of period: Period,
         at day: Day,
@@ -41,7 +42,9 @@ extension PeriodPart {
                     let text = formats.hours(ofPartOf: period, hours)
                     let figure = (
                         value: hours == .zero ? Slot.nothing : .known(text),
-                        spoken: Wording.Hours.spokenActual(formats.spoken(hours: text)),
+                        spoken: facts.isOff(part)
+                            ? Wording.Hours.spokenOff
+                            : Wording.Hours.spokenActual(formats.spoken(hours: text)),
                     )
                     return Self(part, figure, at: day, facts, formats)
                 }
