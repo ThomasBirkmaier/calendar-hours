@@ -15,7 +15,8 @@ extension WidgetPage {
         /// The line below the hours of a month or a year, or nil for a week and while a cause
         /// withholds the target hours.
         public let line: HoursLine?
-        /// Where the target hours up to today end on this line, or nil without any.
+        /// Where the target hours up to today end on this line, or nil without any and in a widget
+        /// of the month alone.
         public let upToToday: Double?
         /// The attendance rate with the goal of a month, or nil where the widget has no room for it
         /// and for somebody who does not use days on site.

@@ -67,7 +67,8 @@ Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133
 ## This month, small and round
 
 A widget of its own for the present month, in the same two sizes. It shows the days on site, or the hours for
-somebody who does not use days on site.
+somebody who does not use days on site. `WidgetPage` has the forms `month` and `roundMonth` for it, and
+`WidgetPage.glance` has all that a small and a round widget show, of the week as well as of the month.
 
 - **Small, days on site:** "October" 15 semibold with " on site" regular in `soft`; the attendance rate, which
   looks like the hours; a bar from 16 to 154 with its middle at 128, 7 high in `site` on a rail in `home`,
@@ -75,9 +76,11 @@ somebody who does not use days on site.
   "1 more day".
 - **Small, hours:** "October"; the hours with "h" behind them, because the target of a month is too long for
   this place; a bar from 16 to 154 with its middle at 128, which looks like that of October in the medium
-  widget; "Target 151.2", 13 in `soft`, foot at 154.
+  widget but has no mark of today; "Target 151.2", 13 in `soft`, foot at 154.
 - **Round, days on site:** "59%", the line with the notches at the goal, and "on site".
-- **Round, hours:** whole hours, "153", the line with the notches at the target, at 0.94, and "Oct".
+- **Round, hours:** whole hours, "153", and below 10 hours a decimal place, "9.5"; the line with the notches
+  at the target, at 0.94, and "Oct".
+- **Old figures:** the age takes the place of the last line, "1 more day" or "Target 151.2".
 - **A vacation or holiday calendar missing:** the small widget shows the hours with "h" instead of the
   attendance rate, without " on site" and without a bar, and the cause below them. The round one has room only
   for the cause, and without days on site for the hours.
@@ -86,10 +89,10 @@ somebody who does not use days on site.
 
 | State | Small | Medium | Lock Screen |
 | --- | --- | --- | --- |
-| vacation or holiday calendar missing | "37.5 h", days without target; the cause at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column the cause, 13 `soft`, in two lines that end at 348, feet at 32 and 49 | hours without target |
+| vacation or holiday calendar missing | "37.5 h", days without target; "Calendar missing" at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column "Calendar" and "missing", 13 `soft`, in two lines that end at 348, feet at 32 and 49 | hours without target |
 | work calendar missing or not chosen, no access | only the cause, in as many lines as it needs | the same over the whole width | the cause in place of the line |
 | nothing planned | "0" in `soft`, empty rail with its notches | the same, days on site "–" | the same |
-| days off alone | "Off" in `soft`, no line | the same | the same |
+| days off alone | "Off" in `soft`; for a week no line, for the month an empty rail | the same for each row, the year like the month | the same |
 
 **Only a text.** Without a single figure there is no name either. The text stands in its place: at 16, foot
 at 31 in the small and at 32 in the medium widget, 15 in `soft`, its lines 19 apart. An empty rail in `rail`
@@ -102,11 +105,15 @@ stands 8 behind "This week", and alone where both do not fit. The Lock Screen ha
 The figures of one reading last until the end of the next month. After that "Open the app to refresh" stands
 there alone.
 
-**Which calendar.** The cause tells the role of the calendar: "Work calendar missing". Where this does not
-fit, and in the round widget, it is "Calendar missing". VoiceOver also speaks the name of the calendar.
+**Which calendar.** Where the cause stands alone, it tells the role of the calendar: "Work calendar missing".
+Beside figures and in the round widget there is no room for the role: it is always "Calendar missing" there,
+or "Calendars missing". VoiceOver speaks the role and the name of the calendar everywhere.
 
 ## VoiceOver
 
 Each widget is one element. It speaks the period with its hours and its target, in the medium widget one
-sentence for each row with the days on site, then the cause or the age. The widget of the month speaks only
-what it shows: its days on site or its hours.
+sentence for each row with the days on site, then the cause or the age.
+
+The widget of the month speaks one sentence, the same in both sizes: the attendance rate with the days that
+the goal still needs, or the hours of the month with their target. This is more than its words show, because
+nobody hears the bar and its notches. So it stays the same when the age has taken the place of the last line.

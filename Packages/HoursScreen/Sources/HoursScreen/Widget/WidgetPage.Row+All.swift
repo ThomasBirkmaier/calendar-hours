@@ -48,7 +48,7 @@ extension WidgetPage.Row {
         self.name = name
         self.hours = hours
         week = nil
-        line = facts.isOff(period) ? nil : HoursLine(of: period, facts)
+        line = HoursLine(of: period, facts)
         upToToday = nil
         onSite = figures
         sentences = [figures?.rate.spoken ?? hours.spoken]

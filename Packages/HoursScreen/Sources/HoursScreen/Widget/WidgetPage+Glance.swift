@@ -13,11 +13,11 @@ extension WidgetPage {
         public let isFaint: Bool
         /// What stands behind the figure, such as “/ 36”, or nil.
         public let unit: String?
-        /// The line, or nil for a period that is off as a whole and while a cause leaves it open.
+        /// The line, or nil for a week that is off as a whole and for a month while a cause leaves
+        /// its target open.
         public let line: Line?
-        /// The last words of the small widget, such as “1 more day”, or nil.
-        ///
-        /// A cause and the age of the figures take their place.
+        /// The last words of the small widget, such as “1 more day”, or nil without any and while a
+        /// cause or the age of the figures stands in their place.
         public let foot: String?
         /// The word at the foot of the round widget, such as “/ 36”, or nil.
         public let label: String?
@@ -37,7 +37,13 @@ extension WidgetPage.Glance {
 
     /// Creates the figure of a widget from its first row, or nil without one and for the medium
     /// widget, which has several.
-    init?(_ row: WidgetPage.Row?, in form: WidgetPage.Form, _ facts: Facts, _ formats: Formats) {
+    init?(
+        _ row: WidgetPage.Row?,
+        in form: WidgetPage.Form,
+        showsAge: Bool,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
         guard let row else { return nil }
         switch form {
         case .small, .lockScreen:
@@ -46,10 +52,10 @@ extension WidgetPage.Glance {
             return nil
         case .month, .roundMonth:
             if let onSite = row.onSite {
-                self.init(row, onSite)
+                self.init(row, onSite, showsAge: showsAge)
             } else {
-                let hours = form == .month ? row.hours.text : Self.wholeHours(row, facts, formats)
-                self.init(ofMonth: row, hours)
+                let hours = form == .month ? row.hours.text : Self.shortHours(row, facts, formats)
+                self.init(ofMonth: row, hours, showsAge: showsAge)
             }
         }
     }
@@ -65,37 +71,40 @@ extension WidgetPage.Glance {
         label = row.hours.behindActual
     }
 
-    private init(_ row: WidgetPage.Row, _ onSite: OnSiteFigures) {
+    private init(_ row: WidgetPage.Row, _ onSite: OnSiteFigures, showsAge: Bool) {
         name = row.name.title
         subject = Wording.Widgets.onSite
         figure = onSite.rate.percent.text
         isFaint = onSite.rate.percent == .nothing
         unit = nil
         line = .onSite(onSite)
-        foot = onSite.remaining?.text
+        foot = showsAge ? nil : onSite.remaining?.text
         label = Wording.Widgets.onSite
     }
 
     /// The target hours stand at the foot, because the number of a month is too long to have them
     /// behind it.
-    private init(ofMonth row: WidgetPage.Row, _ hours: String?) {
+    private init(ofMonth row: WidgetPage.Row, _ hours: String?, showsAge: Bool) {
         name = row.name.title
         subject = nil
         figure = hours
         isFaint = row.hours.isZero
         unit = row.hours.behindActual.map { _ in Wording.Hours.unit }
         line = row.line.map(Line.hours)
-        foot = row.hours.target.content.map(Wording.Widgets.target)
+        foot = showsAge ? nil : row.hours.target.content.map(Wording.Widgets.target)
         label = row.name.period.days.lowerBound.month.shortName
     }
 
-    /// Returns the actual hours of a row without a decimal place, or what stands in their place.
-    private static func wholeHours(
+    /// Returns the actual hours of a row as the round widget has room for them, or what stands in
+    /// their place.
+    private static func shortHours(
         _ row: WidgetPage.Row,
         _ facts: Facts,
         _ formats: Formats,
     ) -> String? {
-        guard row.hours.actual.content != nil else { return row.hours.text }
-        return facts.summary(of: row.name.period).content?.actual.map(formats.hours.wholeHours)
+        guard let hours = facts.summary(of: row.name.period).content?.actual,
+            hours >= .hours(Design.RoundWidget.leastWholeHours)
+        else { return row.hours.text }
+        return formats.hours.wholeHours(hours)
     }
 }

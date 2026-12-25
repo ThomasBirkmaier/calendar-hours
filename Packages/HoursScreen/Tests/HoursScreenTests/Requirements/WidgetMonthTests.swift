@@ -40,8 +40,18 @@ struct WidgetMonthTests {
         scenario.setGoal(60)
         scenario.record(october, onSite: 13, atHome: 7)
         #expect(try glance(.month).foot == "1 more day")
-        let spoken = try scenario.widget(.month).spoken
-        #expect(spoken == "October: 65 percent on site, 1 more day on site needed")
+    }
+
+    @Test(arguments: forms)
+    mutating func `the days that remain are always spoken, also when the age stands there`(
+        form: WidgetPage.Form
+    ) throws {
+        scenario.setGoal(60)
+        scenario.record(october, onSite: 13, atHome: 7)
+        let sentence = "October: 65 percent on site, 1 more day on site needed"
+        #expect(try scenario.widget(form).spoken == sentence)
+        let old = try scenario.widget(form, seen: scenario.time(on: scenario.today, at(17)))
+        #expect(old.spoken == sentence + (form == .month ? ". As of 12:00" : ""))
     }
 
     @Test
@@ -63,6 +73,19 @@ struct WidgetMonthTests {
         #expect(glance.figure == "153" && glance.label == "Oct")
     }
 
+    @Test(arguments: [
+        (at(0, 25), "0.4"), (at(9, 54), "9.9"), (at(9, 58), "10"), (at(10, 24), "10"),
+    ])
+    mutating func `[SR-cc5ab188a503/AK-bgfd] below ten hours the round widget has a decimal place`(
+        minutes: Int,
+        text: String,
+    ) throws {
+        scenario.addWork(lasting: minutes, on: [scenario.today])
+        scenario.select("Commute", in: .commute, isSelected: false)
+        let glance = try glance(.roundMonth)
+        #expect(glance.figure == text && !glance.isFaint)
+    }
+
     @Test
     mutating func `[SR-cc5ab188a503/AK-p87r] without a vacation calendar the hours stay`() throws {
         try addHours()
@@ -70,7 +93,7 @@ struct WidgetMonthTests {
         let widget = try scenario.widget(.month)
         #expect(widget.glance?.figure == "152.8" && widget.glance?.unit == "h")
         #expect(widget.glance?.subject == nil && widget.glance?.line == nil)
-        #expect(widget.glance?.foot == nil && widget.note?.text == "Vacation calendar missing")
+        #expect(widget.glance?.foot == nil && widget.note?.short == "Calendar missing")
         let words = "October: actual 152.8 hours. Vacation calendar missing: Vacation"
         #expect(widget.spoken == words)
     }

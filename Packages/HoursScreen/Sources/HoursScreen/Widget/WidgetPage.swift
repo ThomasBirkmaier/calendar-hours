@@ -41,13 +41,13 @@ public struct WidgetPage: Hashable, Sendable {
         let day = later.cause?.ofActualHours == nil ? entry.day : nil
         let shown = day.map { Row.all(in: form, around: $0, later, formats) } ?? []
         rows = shown
-        glance = Glance(shown.first, in: form, later, formats)
         let cause = entry.day == nil ? nil : later.cause
         let absence = cause.map(Note.init) ?? .outdated
         let words = entry.day == nil || cause != nil ? absence : nil
         note = words
         text = shown.first?.text ?? absence.short
         let isAged = entry.isOld && day != nil && form.showsAge(beside: words)
+        glance = Glance(shown.first, in: form, showsAge: isAged, later, formats)
         let reading = isAged ? later.reading.content : nil
         age = reading.map { Self.age(of: $0.snapshot, later, formats) }
         spoken = Wording.Voice.sentences(
