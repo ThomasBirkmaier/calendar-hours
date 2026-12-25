@@ -11,14 +11,15 @@ struct SumsTests {
     /// Returns 400 events with any title and length in any calendar.
     private static func scenario(_ dice: inout Dice) throws -> Scenario {
         var scenario = Scenario()
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.select("Sick", in: .sickness)
         scenario.select("Epiphany", in: .holidays)
         for (month, hours) in weekly {
             try scenario.setTarget(hours, from: month)
         }
         let calendars =
-            [Scenario.work, Scenario.work, Scenario.vacation, Scenario.holidays] + others
+            [Scenario.work, Scenario.work, Scenario.commute, Scenario.vacation, Scenario.holidays]
+            + others
         for _ in 1...400 {
             let day = days.lowerBound.advanced(by: .random(in: -3...399, using: &dice))
             let title = ["Project", "Commute", "Sick", "Epiphany"][

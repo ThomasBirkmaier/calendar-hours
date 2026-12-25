@@ -10,7 +10,7 @@ struct AttendanceTests {
     }
 
     init() {
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.select("Sick", in: .sickness)
     }
 

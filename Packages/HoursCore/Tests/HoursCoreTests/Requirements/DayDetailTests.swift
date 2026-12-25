@@ -7,7 +7,7 @@ struct DayDetailTests {
     private var scenario = Scenario()
 
     init() {
-        scenario.select("Office commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
     }
 
     @Test
@@ -109,7 +109,7 @@ struct DayDetailTests {
 
     @Test
     mutating func `[SR-2c058470ca47/AK-hd2j] a commute is among the events and marked`() throws {
-        scenario.add("Office commute", on: .monday, at(7)..<at(8))
+        scenario.add("Train", on: .monday, at(7)..<at(8), in: Scenario.commute)
         scenario.add("Project work", on: .monday, at(8)..<at(12))
         #expect(try scenario.record(of: .monday).events.map(\.isCommute) == [true, false])
     }

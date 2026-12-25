@@ -124,7 +124,7 @@ struct ActualHoursTests {
 
     @Test
     mutating func `[SR-b2fd07b05821/AK-bgky] work during a commute counts`() throws {
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.addCommute(on: [.monday])
         scenario.add("Project", on: .monday, at(7, 30)..<at(9))
         #expect(try week.actual == "1.5")

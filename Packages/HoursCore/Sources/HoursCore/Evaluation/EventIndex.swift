@@ -82,20 +82,20 @@ struct EventIndex {
     }
 
     private mutating func addTimed(_ event: CalendarEvent, _ interval: DateInterval) {
-        switch rules.roles[event.calendar] {
-        case .work:
-            let counted = CountedEvent(
-                title: event.title,
-                time: interval,
-                isCommute: rules.isCommute(event),
-            )
+        let role = rules.roles[event.calendar]
+        let counted = CountedEvent(
+            title: event.title,
+            time: interval,
+            isCommute: role == .commute,
+        )
+        switch role {
+        case .work, .commute:
             let start = clock.day(of: interval.start)
             if counted.isCommute { commuteStarts.insert(start) } else { workStarts.insert(start) }
             for (day, share) in shares(of: counted) {
                 work[day, default: []].append(share)
             }
         case nil:
-            let counted = CountedEvent(title: event.title, time: interval, isCommute: false)
             for (day, share) in shares(of: counted) {
                 other[event.calendar, default: [:]][day, default: []].append(share)
             }

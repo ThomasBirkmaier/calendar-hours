@@ -3,8 +3,8 @@ import HoursCore
 
 /// The sums over a period, made straight from the events of a scenario and never from single days.
 ///
-/// It knows nothing of the rules of the package: “Commute” is a commute title, “Sick” a sick title
-/// and “Epiphany” a non-working holiday.
+/// It knows nothing of the rules of the package: “Sick” is a sick title, “Epiphany” a non-working
+/// holiday, and each calendar of a scenario has the role of its name.
 struct DirectSums {
     private let period: Period
     private let scenario: Scenario
@@ -18,16 +18,14 @@ struct DirectSums {
 
     /// The time that the work events cover.
     var actual: Duration {
-        covered(by: timed(in: Scenario.work).filter { $0.title != "Commute" }.map(\.time))
+        covered(by: timed(in: Scenario.work))
     }
 
     /// The attendance days and the recorded days.
     var attendance: [Int] {
-        let work = timed(in: Scenario.work)
-        let starts = [true, false]
-            .map { isCommute in
-                let events = work.filter { ($0.title == "Commute") == isCommute }
-                return Set(events.map { scenario.clock.day(of: $0.time.start) })
+        let starts = [Scenario.commute, Scenario.work]
+            .map { calendar in
+                Set(timed(in: calendar).map { scenario.clock.day(of: $0.start) })
             }
         let attended = weekdays.filter { starts[0].contains($0) || daysOff.contains($0) }
         let atHome = weekdays.filter { starts[1].contains($0) && !attended.contains($0) }
@@ -68,15 +66,15 @@ struct DirectSums {
 
     /// The times of the events of a calendar that touch the period, the earliest one first.
     func events(of calendar: CalendarID) -> [DateInterval] {
-        timed(in: calendar).map(\.time)
+        timed(in: calendar)
             .filter { $0.start < whole.end && ($0.end > whole.start || $0.start == whole.start) }
             .sorted()
     }
 
-    private func timed(in calendar: CalendarID) -> [(title: String, time: DateInterval)] {
+    private func timed(in calendar: CalendarID) -> [DateInterval] {
         scenario.events.compactMap { event in
             guard event.calendar == calendar, case .timed(let time) = event.time else { return nil }
-            return (event.title.text, time)
+            return time
         }
     }
 

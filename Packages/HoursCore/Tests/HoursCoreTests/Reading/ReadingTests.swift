@@ -121,7 +121,7 @@ struct ReadingTests {
         let goal = try #require(OnSiteGoal(percent: 60))
         settings.setOnSiteGoal(goal, at: .now)
         #expect(read().daysOnSite == nil)
-        settings.select(EventTitle("Commute"), in: .commute, isSelected: true, at: .now)
+        settings.assign(.commute, to: .init(title: "Commute", account: "Home"), at: .now)
         #expect(read().daysOnSite == DaysOnSite(goal: goal))
     }
 

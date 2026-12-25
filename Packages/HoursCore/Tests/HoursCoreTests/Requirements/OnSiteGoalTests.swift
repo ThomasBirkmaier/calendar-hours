@@ -9,7 +9,7 @@ struct OnSiteGoalTests {
     init() throws {
         let goal = OnSiteGoal(percent: 60)
         settings.setOnSiteGoal(try #require(goal), at: .now)
-        settings.select(EventTitle("Office commute"), in: .commute, isSelected: true, at: .now)
+        settings.assign(.commute, to: .init(title: "Commute", account: "Cloud"), at: .now)
     }
 
     @Test

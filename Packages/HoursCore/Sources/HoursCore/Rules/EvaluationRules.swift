@@ -57,11 +57,6 @@ public struct EvaluationRules: Hashable, Sendable {
         }
     }
 
-    /// Returns whether an event is a commute.
-    func isCommute(_ event: CalendarEvent) -> Bool {
-        isSelected(event, in: .commute)
-    }
-
     /// Returns why the days of an all-day event are off, or nil when they are not.
     func dayOff(for event: CalendarEvent) -> DayOff? {
         let reason: DayOff.Reason? =

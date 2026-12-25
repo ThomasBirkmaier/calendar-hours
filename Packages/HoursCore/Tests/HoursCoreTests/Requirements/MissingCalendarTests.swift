@@ -11,14 +11,14 @@ struct MissingCalendarTests {
 
     init() throws {
         try scenario.setTarget(40, from: .january2027)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.addWork(on: [.monday])
         scenario.add("Bookkeeping", on: .tuesday, at(9)..<at(11), in: Scenario.household)
     }
 
     @Test
     mutating func `[SR-fa15447615b1/AK-pks4] without the work calendar there is no number`() {
-        scenario.calendars = [Scenario.vacation, Scenario.holidays]
+        scenario.calendars = [Scenario.vacation, Scenario.holidays, Scenario.commute]
         #expect(scenario.assignment.known == .nothing)
         #expect(scenario.assignment.hasChosenWork)
         #expect(scenario.assignment.missing.map(\.key.title) == ["work"])
@@ -37,7 +37,7 @@ struct MissingCalendarTests {
     mutating func `[SR-fa15447615b1/AK-x3mt] a month without the work calendar has no number`()
         throws
     {
-        scenario.calendars = [Scenario.vacation, Scenario.holidays]
+        scenario.calendars = [Scenario.vacation, Scenario.holidays, Scenario.commute]
         hasNoNumber(in: .month)
         let month = Month.january2027
         let evaluation = scenario.evaluation(of: month.days)
@@ -94,7 +94,7 @@ struct MissingCalendarTests {
     mutating func `[SR-fa15447615b1/AK-s395] calendars that nobody chose are not missing`() throws {
         scenario.assign(nil, to: Scenario.vacation)
         scenario.assign(nil, to: Scenario.holidays)
-        scenario.calendars = [Scenario.work]
+        scenario.calendars = [Scenario.work, Scenario.commute]
         #expect(scenario.assignment.known == .everything)
         #expect(try week.target == "40")
     }
@@ -104,7 +104,7 @@ struct MissingCalendarTests {
         throws
     {
         scenario.assign(.work, to: Scenario.household)
-        scenario.calendars = [Scenario.household, Scenario.vacation, Scenario.holidays]
+        scenario.calendars = [Scenario.household] + scenario.calendars.dropFirst()
         hasNoNumber(in: .week)
         scenario.assign(nil, to: Scenario.work)
         #expect(try week.actual == "2")
