@@ -33,12 +33,13 @@ struct WidgetCauseTests {
         #expect(try onlyText(form) == "Work calendar missing")
     }
 
-    @Test
-    mutating func `[SR-fa15447615b1/AK-rhd4] the round widget has room for fewer words`() throws {
+    @Test(arguments: [WidgetPage.Form.lockScreen, .roundMonth])
+    mutating func `[SR-fa15447615b1/AK-rhd4] the round widget has room for fewer words`(
+        form: WidgetPage.Form
+    ) throws {
         scenario.removeCalendar(Scenario.work)
-        #expect(
-            try onlyText(.small) != nil && scenario.widget(.small).note?.short == "Calendar missing"
-        )
+        #expect(try onlyText(form) != nil)
+        #expect(try scenario.widget(form).note?.short == "Calendar missing")
     }
 
     @Test
