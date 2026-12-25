@@ -9,7 +9,7 @@ Above the strip almost nothing moves. The figure that is open gets its frame, th
 
 - A chevron up stands 14 behind the name, with its middle 6.5 above the foot. While a list or the events of
   a calendar are open below, it is away, because these have the way back at their own head.
-- "Target today 72" comes below the mark in `now`: 13 semibold in `soft`, foot at `Heights.rowNote`. It is
+- "Target today 72" comes below the mark in `now`: 13 semibold in `soft`, foot at `RowHeights.note`. It is
   centred on the mark but stays between `left` and `hours`. It is there only for the present month or
   year. On the way from an open week it comes while `Heights.narrowing` goes from 0.5 to 0, because until
   then the strip is still in its place.
