@@ -271,8 +271,6 @@ Views for a Mac need these from the package before they can be built. This secti
 
 | Type | Values that it does not give yet |
 | --- | --- |
-| `Place` | nil read like `.hours(.week)` where days stand; settings that are open beside `open`, so that `open`, `unit` and `Pose.settings` stay as they are; the way back without the list of all calendars where it does not show; the event that is read |
-| `Step`, `Screen` | frame a length without closing; next event; next calendars; the pointer |
 | `WeekSpace`, `WeekPicture` | the parts of a week on a leaf; times 7…21; times of one event; the events of another calendar |
 | `EventNames` | a name for each block by itself: in it, on its right, on its left, cut, none; each gap once |
 | `DayOffPlace` | names beside blocks count as taken; before the first event |
@@ -282,4 +280,4 @@ Views for a Mac need these from the package before they can be built. This secti
 | `Runner`, `Room.frames` | corners 14 and 9, foot 26 in a month; frame on a leaf; index line in a year |
 | `OtherCalendars` | places and pages of the grid, pages of the line, the open one always shown, number of the others |
 | `DayKey` (new) | names, signs and counts of on site, home and off; `RateSplit` has the counts |
-| `HomePage`, `SpokenHome` | title and subtitle; which figures are buttons now; the days always; `DayKey` |
+| `HomePage`, `SpokenHome` | title and subtitle; which figures are buttons now; the days always; `DayKey`; the page of the settings beside |

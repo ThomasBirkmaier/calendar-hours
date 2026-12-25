@@ -4,7 +4,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// What a click on the strip means, which a mouse reports without a touch before it.
+/// When a click on the strip means a week, whatever has happened before it.
 struct ClickTests {
     /// A wheel or a trackpad takes hold of the strip while it rests, so this touch could be a tap.
     @Test
@@ -46,7 +46,8 @@ struct ClickTests {
         )
     }
 
-    /// A mouse sends no touch before its click, so nothing but the time tells the two apart.
+    /// The finger that has stopped the strip can be reported to leave after the rest, so nothing
+    /// but the time tells it from the next one.
     @Test
     func `a click counts again soon after a strip that was stopped has come to rest`() {
         var screen = Screen.on()
@@ -73,7 +74,7 @@ struct ClickTests {
         #expect(screen.tappedWeek(at: 300, start + 3) != nil)
     }
 
-    /// The system may not have reported that the finger has left, and a mouse sends no touch.
+    /// The system may not have reported that the finger has left.
     @Test
     func `a click counts again when the app comes back`() {
         var screen = Screen.on()

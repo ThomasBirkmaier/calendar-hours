@@ -29,6 +29,19 @@ picture to it, see [Architecture](architecture.md).
 - What is open for a week, a month or a year and is tapped for another length of time does not close, but
   goes over to this one.
 
+## In a window on a Mac
+
+- In every window with a title bar the settings have a window of their own. `Place.beside` says so, and `open`
+  stays as it was. A tap on `beside` closes its question first and then the settings. `Step.back` and another
+  day leave them open.
+- Where the days of the week always stand, `Place.open(in:)` says what the person reads: nil is read like the
+  open hours of the week, and the list of all calendars like the hours that lie behind it. `Step.back` passes
+  over the list. Both are open again in the column. A tap on the hours of the week closes only what else is
+  open, and one that would open the list turns to its next page.
+- There a click reads one event, `Place.event`, in the row of its day. It stays while something else opens.
+  `Step.back` ends it before all else. Another week, another calendar in the days, a row without it and the
+  column end it as well. The events of a day have no sheet there.
+
 ## The day that is read
 
 - When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.

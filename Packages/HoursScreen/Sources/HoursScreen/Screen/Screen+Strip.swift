@@ -43,9 +43,8 @@ extension Screen {
             touch?.lift()
             settle(at: moment)
         case .rested:
-            // The finger that has stopped the strip leaves about now. A mouse may click soon after,
-            // and it does not report that it touches the strip. The wait also has a beginning, so
-            // that a clock which is set back ends it.
+            // The finger that has stopped the strip leaves about now, and this may be reported
+            // later. The wait also has a beginning, so that a clock which is set back ends it.
             let leaving = moment - Design.Touch.leaving..<moment + Design.Touch.leaving
             noTaps = noTaps?.clamped(to: leaving)
             guard touch != nil else { return }
@@ -71,8 +70,13 @@ extension Screen {
     /// It is asked for a click and for a finger that leaves without having scrolled. A finger that
     /// has scrolled is forgotten with the next step.
     func tappedWeek(at point: Double, _ moment: Date) -> Int? {
-        // A touch has stopped the strip before it is asked about, but a click has not.
-        guard noTaps?.contains(moment) != true, !runs(at: moment) else { return nil }
+        noTaps?.contains(moment) == true ? nil : restingWeek(at: point, moment)
+    }
+
+    /// Returns the week that lies at a point of the strip, or nil when the strip runs or the point
+    /// lies beside the year that stands alone.
+    func restingWeek(at point: Double, _ moment: Date) -> Int? {
+        guard !runs(at: moment) else { return nil }
         let scale = scale(at: moment)
         let week = scale.week(at: point)
         return scale.visibility(of: week) == 0 ? nil : week

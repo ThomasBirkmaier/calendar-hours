@@ -5,8 +5,8 @@ import HoursCore
 public struct StripScale: Hashable, Sendable {
     /// Where the strip lies, and how wide its weeks are at rest.
     let space: StripSpace
-    /// The width of a week.
-    let width: Double
+    /// The width of a week, which turns the way of a hand into one through time.
+    public let width: Double
     /// The place of the cursor.
     public let cursor: Double
     /// The state of the picture that the scale belongs to.

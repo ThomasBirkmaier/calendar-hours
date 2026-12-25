@@ -221,7 +221,10 @@ extension Screen {
     }
 
     /// Returns the length of the period that the strip frames at a moment.
-    func unit(at moment: Date) -> Period.Unit { isAway(at: moment) ? .week : place.unit }
+    ///
+    /// Unlike that of the place, it knows the weeks to which a changed setting has led the strip.
+    /// In a year the cursor follows a hand, and no momentum counts.
+    public func unit(at moment: Date) -> Period.Unit { isAway(at: moment) ? .week : place.unit }
 
     /// Lets a week that no month and no year frames tell of the month and the year of today or of
     /// its Thursday.
