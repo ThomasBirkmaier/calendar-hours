@@ -8,11 +8,11 @@ public struct DayPlace: Hashable, Sendable, Identifiable {
     /// The whole row, which is what a tap on the day has to hit and what answers to it.
     public let box: Box
     /// The weekday.
-    public let weekday: TextPlace
+    public let weekday: TextAnchor
     /// The number of the day in its month.
-    public let number: TextPlace
+    public let number: TextAnchor
     /// The hours, or what stands for none.
-    public let hours: TextPlace
+    public let hours: TextAnchor
 }
 
 extension DayPlace {
@@ -30,7 +30,7 @@ extension DayPlace {
         let come = seen * picture.side.part(of: clear...1)
         let foot = picture.level + Design.DayTime.textFoot * space.text
         let place = { (left: Double, side: Label.Side, style: TextStyle, tone: Tone) in
-            TextPlace(
+            TextAnchor(
                 spot: Spot(left: left, top: foot),
                 side: side,
                 style: style.grown(by: space.text),

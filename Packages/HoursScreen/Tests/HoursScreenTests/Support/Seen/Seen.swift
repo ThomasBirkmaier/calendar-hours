@@ -59,7 +59,7 @@ struct Seen {
                 left: label.room.middle - width / 2,
                 top: label.room.level + label.style.size * Design.Text.foot,
             )
-            let place = TextPlace(
+            let place = TextAnchor(
                 spot: spot,
                 side: .leading,
                 style: label.style,

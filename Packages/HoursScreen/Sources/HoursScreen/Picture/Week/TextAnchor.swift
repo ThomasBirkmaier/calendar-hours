@@ -1,5 +1,5 @@
 /// Where a text stands that is a view of its own, because a person can tap it or have it read.
-public struct TextPlace: Hashable, Sendable {
+public struct TextAnchor: Hashable, Sendable {
     /// The place of its first or its last letter, or of its middle, on the line that it stands on.
     public let spot: Spot
     /// Which of these stands there.

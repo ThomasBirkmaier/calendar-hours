@@ -6,7 +6,7 @@ extension WeekDrawing {
     /// A text beside the marks, with a name for what it stands for.
     struct Text {
         let name: String
-        let place: TextPlace
+        let place: TextAnchor
         let width: Double
 
         /// The space that its letters take.

@@ -3,7 +3,7 @@ public struct NotePlace: Hashable, Sendable {
     /// A text of the note, which is cut or goes on in another line where its room ends.
     public struct Text: Hashable, Sendable {
         /// Where its first line stands.
-        public let place: TextPlace
+        public let place: TextAnchor
         /// The room for a line of it.
         public let width: Double
     }

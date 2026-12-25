@@ -64,7 +64,7 @@ extension NotePlace {
         _ opacity: Double,
         _ space: WeekSpace,
     ) -> Text {
-        let place = TextPlace(
+        let place = TextAnchor(
             spot: spot,
             side: .leading,
             style: Design.Text.note.grown(by: space.text),
