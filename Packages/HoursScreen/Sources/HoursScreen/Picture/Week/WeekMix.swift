@@ -26,7 +26,10 @@ struct WeekMix {
     init?(_ last: WeekAtRest?, _ next: WeekAtRest?, _ change: WeekChange) {
         guard let start = last ?? next, let end = next ?? last else { return nil }
         self.change = change
-        days = Weekday.allCases.indices.map { DayMix(last?.days[$0], next?.days[$0], $0, change) }
+        days = Weekday.allCases.map { weekday in
+            let number = weekday.rawValue
+            return DayMix(last?.days[number], next?.days[number], weekday, change)
+        }
         targets = change.seen(last?.target, next?.target) { $0.mixed(with: $1, change.part) }
         scale = TimeScale(
             hours: start.scale.hours.lowerBound

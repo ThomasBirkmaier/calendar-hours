@@ -1,10 +1,15 @@
+import HoursCore
+
 /// One day of the week while the strip goes from one week to the next one.
 struct DayMix {
     /// An event that both weeks have, or that comes or goes.
     struct Event {
         /// The hours that it takes in the line, which grow out of nothing or shrink to nothing.
         let hours: Double
-        /// Its times, which one that comes or goes keeps.
+        /// Its times.
+        ///
+        /// One that comes or goes keeps its own, but for what another one covers that goes from the
+        /// one week to the other.
         let times: ClosedRange<Double>
         /// How far both weeks have it, from 0 when the week that is seen does not to 1.
         let presence: Double
@@ -31,16 +36,18 @@ struct DayMix {
 
     /// Creates the day from the same weekday of both weeks, each of them nil when its week has not
     /// been read.
-    init(_ last: DayAtRest?, _ next: DayAtRest?, _ weekday: Int, _ change: WeekChange) {
+    init(_ last: DayAtRest?, _ next: DayAtRest?, _ weekday: Weekday, _ change: WeekChange) {
         hours = (last?.hours ?? 0).mixed(with: next?.hours ?? 0, change.part)
         // A day without hours is neither filled nor outlined, so it has no say in this.
         let fills = [last, next].map { $0.flatMap { $0.hours > 0 ? $0.isOnSite ? 1.0 : 0 : nil } }
-        presence = (fills[0] == nil ? 0 : 1.0).mixed(with: fills[1] == nil ? 0 : 1, change.part)
+        presence = change.presence(fills[0] != nil, fills[1] != nil)
         let fill = fills[0] ?? fills[1] ?? 0
         onSite = fill.mixed(with: fills[1] ?? fill, change.part)
         // Without a week the rows stay where they are.
-        let rows = [last, next].map { $0?.hasRow ?? (weekday < Design.Open.workingDays) }
-        row = (rows[0] ? 1.0 : 0).mixed(with: rows[1] ? 1 : 0, change.part)
+        row = change.presence(
+            last?.hasRow ?? weekday.isWorkingDay,
+            next?.hasRow ?? weekday.isWorkingDay,
+        )
         rowSeen = change.seen(last?.hasRow, next?.hasRow) { $0 && $1 ? true : nil }
             .reduce(0) { $1.value ? max($0, $1.part) : $0 }
         letters = change.seen(last?.letter, next?.letter)
@@ -48,41 +55,6 @@ struct DayMix {
         commutes = Self.commutes(last?.commutes ?? [], next?.commutes ?? [], change)
         dots = change.seen(last?.dot, next?.dot) { $0.mixed(with: $1, change.part) }
         notes = change.seen(last?.note, next?.note) { $0.mixed(with: $1, change.part) }
-    }
-
-    private static func events(
-        _ last: [DayAtRest.Event],
-        _ next: [DayAtRest.Event],
-        _ change: WeekChange,
-    ) -> [Event] {
-        EventPair.pairs(last, next, by: \.times)
-            .map { pair in
-                switch pair {
-                case .both(let both):
-                    Event(
-                        hours: both.last.hours.mixed(with: both.next.hours, change.part),
-                        times: both.last.times.mixed(with: both.next.times, change.part),
-                        presence: 1,
-                        seen: 1,
-                        names: change.seen(both.last.name, both.next.name),
-                    )
-                case .last(let event): Self.event(event, 1 - change.part, seen: change.last)
-                case .next(let event): Self.event(event, change.part, seen: change.next)
-                }
-            }
-            // Just before the next week, nothing at all may be left of one.
-            .filter { $0.presence > 0 }
-    }
-
-    /// Returns an event that only one of the weeks has, whose name comes and goes with it.
-    private static func event(_ event: DayAtRest.Event, _ part: Double, seen: Double) -> Event {
-        Event(
-            hours: event.hours * part,
-            times: event.times,
-            presence: part,
-            seen: seen,
-            names: [event.name].compactMap(\.self).map { WeekChange.Seen(value: $0, part: 1) },
-        )
     }
 
     private static func commutes(

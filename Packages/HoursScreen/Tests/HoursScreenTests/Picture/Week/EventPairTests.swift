@@ -28,7 +28,8 @@ struct EventPairTests {
     @Test
     func `an event without one at its time comes or goes alone`() {
         #expect(pairs([8...12, 20...21], [8...12]) == [[0, 0], [1, nil]])
-        #expect(pairs([20...21], [8...12, 13...14]) == [[0, nil], [nil, 0], [nil, 1]])
+        // They stand in the order of the day, whichever week has them.
+        #expect(pairs([9...10, 20...21], [11...12, 13...14]).map(\.[0]) == [0, nil, nil, 1])
         #expect(pairs([], [8...12]) == [[nil, 0]] && pairs([], []).isEmpty)
         // Events that only touch share no time.
         #expect(pairs([8...12], [12...13]) == [[0, nil], [nil, 0]])

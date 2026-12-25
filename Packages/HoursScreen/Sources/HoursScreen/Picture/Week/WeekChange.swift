@@ -22,6 +22,11 @@ struct WeekChange: Hashable {
         next = way.part(of: Design.WeekChange.nextComes)
     }
 
+    /// Returns how far there is something that a week can have or not, from 0 to 1.
+    func presence(_ last: Bool, _ next: Bool) -> Double {
+        (last ? 1.0 : 0).mixed(with: next ? 1 : 0, part)
+    }
+
     /// Finds what is seen of something that a week can have or not.
     ///
     /// - Parameters:

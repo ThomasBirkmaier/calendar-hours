@@ -109,4 +109,21 @@ struct WeekToWeekTests {
         #expect(drawings.map(\.rows.count) == [0, 0, 5, 5])
         #expect((drawings[2].rows.first?.hours.opacity ?? 1) < 1)
     }
+
+    @Test
+    mutating func `an event that goes makes room for one that gets longer`() {
+        scenario.add("Focus", on: monday, at(9)..<at(11))
+        scenario.add("Review", on: monday, at(11, 30)..<at(14))
+        scenario.add("Focus", on: next, at(9)..<at(18))
+        var opacities: [Double] = []
+        for step in 0...40 {
+            let drawing = drawing(at: Double(step) / 40, opening: 1)
+            let blocks = drawing.blocks
+            #expect(zip(blocks, blocks.dropFirst()).allSatisfy { $1.left - $0.right > -0.34 })
+            let review = drawing.marks.last { $0.tone == .home && $0.space == blocks.last }
+            if blocks.count == 2 { opacities.append(review?.opacity ?? 1) }
+        }
+        #expect(opacities.first == 1 && opacities == opacities.sorted(by: >))
+        #expect((opacities.last ?? 1) < 0.3)
+    }
 }

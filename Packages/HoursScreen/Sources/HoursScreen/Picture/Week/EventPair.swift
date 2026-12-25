@@ -22,20 +22,25 @@ extension EventPair {
         by times: (Event) -> ClosedRange<Double>,
     ) -> [Self] {
         var pairs: [Self] = []
+        // Those behind the last pair that only one of the weeks has.
+        var single: [(start: Double, event: Self)] = []
         var others = ArraySlice(next)
         for event in last {
             let shared = others.indices
                 .map { (index: $0, time: Self.shared(times(others[$0]), times(event))) }
                 .max { $0.time < $1.time }
             guard let shared, shared.time > 0 else {
-                pairs.append(.last(event))
+                single.append((times(event).lowerBound, .last(event)))
                 continue
             }
-            pairs += others.prefix(upTo: shared.index).map(Self.next)
+            single += others.prefix(upTo: shared.index).map { (times($0).lowerBound, .next($0)) }
+            pairs += single.sorted { $0.start < $1.start }.map(\.event)
             pairs.append(.both((event, others[shared.index])))
+            single = []
             others = others.suffix(from: shared.index + 1)
         }
-        return pairs + others.map(Self.next)
+        single += others.map { (times($0).lowerBound, .next($0)) }
+        return pairs + single.sorted { $0.start < $1.start }.map(\.event)
     }
 
     private static func shared(_ one: ClosedRange<Double>, _ other: ClosedRange<Double>) -> Double {
