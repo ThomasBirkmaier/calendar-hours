@@ -53,7 +53,7 @@ public struct TitlesPage: Hashable, Sendable {
         all = list == .holidays ? Self.all(options) : nil
         note =
             if !missing.isEmpty {
-                Wording.Causes.missing(missing)
+                Wording.Causes.missing(missing.count, missing.names)
             } else if titles.content?.isEmpty == true {
                 Self.noTitles(for: list, settings)
             } else {

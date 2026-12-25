@@ -14,8 +14,10 @@ extension Wording {
         static func missing(_ count: Int) -> String {
             count == 1 ? "Calendar missing" : "Calendars missing"
         }
-        static func missing(_ calendars: [String]) -> String {
-            "\(missing(calendars.count)): \(list(calendars))"
+
+        /// Tells that calendars are missing, with their names, of which two can be the same.
+        static func missing(_ count: Int, _ names: [String]) -> String {
+            "\(missing(count)): \(list(names))"
         }
 
         /// Tells that calendars are missing, by the role that each of them has, and names the role
