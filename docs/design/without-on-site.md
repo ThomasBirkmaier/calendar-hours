@@ -88,7 +88,7 @@ widgets `WeekLine.Block.isFilled` says so.
 ## Widgets
 
 All blocks are full, and nothing is kept free. The small widget and those of the Lock Screen keep all their
-places. In the medium widget, 364 × 170:
+places and the scale of the line. In the medium widget, 364 × 170:
 
 | Element | WITH | WITHOUT | a calendar of days off is missing |
 | --- | --- | --- | --- |
@@ -101,7 +101,9 @@ places. In the medium widget, 364 × 170:
 | upright hairline | 253 | none | none |
 | cause | right column | – | 16, foot at 157, 13 in `soft`, one line of 332, cut at its end |
 
-`WeekLine` has the scale of the line of the week in the app, so its target stands at 0.94 as well.
+Only here three targets stand one below the other, so in a full week that of `WeekLine` is at 0.94 as well. A
+week with more hours than this width holds fills all of it. Without a weekly target it has the scale of the
+other widgets, at least 44 hours.
 
 ## From one to the other
 

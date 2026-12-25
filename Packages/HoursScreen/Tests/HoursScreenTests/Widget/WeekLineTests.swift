@@ -64,7 +64,7 @@ struct WeekLineTests {
     }
 
     @Test(arguments: WidgetPage.Form.allCases)
-    mutating func `without days on site all are filled, and the target stands as in a month`(
+    mutating func `without days on site all are filled, and only a wide line has another scale`(
         form: WidgetPage.Form
     ) throws {
         try scenario.setTarget(36)
@@ -73,7 +73,9 @@ struct WeekLineTests {
         scenario.select("Commute", in: .commute, isSelected: false)
         let whole = try line(form)
         #expect(whole.blocks.map(\.isFilled) == Array(repeating: true, count: 5))
-        #expect(try abs(#require(whole.target) - Design.HoursLine.target) < 1e-9)
+        // Below it stand a month and a year with their targets.
+        let place = form == .medium ? Design.HoursLine.target : 36.0 / 44
+        #expect(try abs(#require(whole.target) - place) < 1e-9)
         // A missing calendar changes nothing but the target.
         scenario.removeCalendar(Scenario.vacation)
         #expect(try line(form).blocks == whole.blocks && line(form).target == nil)

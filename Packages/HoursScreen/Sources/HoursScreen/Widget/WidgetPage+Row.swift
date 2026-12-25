@@ -41,7 +41,7 @@ extension WidgetPage.Row {
         id = period.unit
         name = facts.name(of: period, formats)
         hours = HoursFigure(of: name, .nothing, facts, formats, saying: nil)
-        week = WeekLine(of: period, facts)
+        week = WeekLine(of: period, in: form, facts)
         line = nil
         upToToday = nil
         onSite = form.showsRate ? OnSiteFigures(of: name, .nothing, facts, formats) : nil

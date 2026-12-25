@@ -23,7 +23,7 @@ smaller as a whole, because its rows would touch otherwise.
 
 **Line of the week.** 16 high. Its width stands for the hours or the target, whichever is more, and for 44
 hours at least. Each day has 1 free at both sides and corners of 3: filled in `site`, or an outline of 1
-in `home`. No letters. A rail in `rail` goes on to the target, from 3 behind the last day. The notches in
+in `home`. [Without days on site](without-on-site.md#widgets) all are filled. No letters. A rail in `rail` goes on to the target, from 3 behind the last day. The notches in
 `ink` are 3 long and `Design.Line.target` wide, from 2.5 outside the days.
 
 ## Medium, 364 × 170
@@ -41,7 +41,8 @@ Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133
 | bars of the days on site | 268 to 348, on the same middles | bar 4 in `site`, rail in `home`; the month has notches at its goal, 2.5 long, from 2 outside the bar |
 | hairlines | level at 63.5 and 112.5 from 16 to 348, upright at 253 from 18 to 152 | `line` |
 
-[Without days on site](without-on-site.md#widgets) all days are filled, and the rows have the whole width.
+[Without days on site](without-on-site.md#widgets) the rows have the whole width, and the line of the week has
+a scale of its own there.
 
 ## Lock Screen, rectangular, 172 × 76
 
