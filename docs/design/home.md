@@ -40,7 +40,7 @@ All are in `line`, as wide as `Design.Line.hair`.
 | "On site" | ends at `right`, same foot | 15, `soft` |
 | hours | `left`, foot at `figure` | `figureSize` medium, `ink` |
 | target | 10 behind the hours, same foot | `targetSize`, `soft`: "/ 36". A longer one such as "/ 37.6" gets smaller, so that it ends 14 before `hours` |
-| chevron down | 14 behind the target, 0.3 of `targetSize` above the foot; behind "Off" 14 as well, 10 above the foot | the hint that figures open |
+| chevron down | 14 behind the target, 0.3 of `targetSize` above the foot; behind "Off" 14 as well, 10 above the foot | the hint at rest that figures open |
 | days on site | ends at `right`, foot at `figure` | `shareSize` medium, `ink`; "–" in `soft` |
 
 **Line of the week.** `WeekPicture` draws it. Its middle is at `Heights.line`. The days with hours stand
@@ -51,7 +51,7 @@ side by side from Monday on, each as long as its hours.
   hours of the longest week that has been read, and at least 40.
 - A day is 22 high with corners of 4, and 1.25 free at both sides. On site it is filled in `site`, at home
   it has an outline of `Design.Line.plain` in `home`.
-- Its letter is centred in it, 13 semibold, with the foot 4.7 below the middle, in `siteText` or `ink`,
+- Its letter is centred in it, 13 semibold, with the foot 4.6 below the middle, in `siteText` or `ink`,
   where at least 3 is free on both sides of it. While the day changes from home to on site it is away.
 - Where the hours end before the target and at least 7 is left, a rail as wide as `Design.Line.fine` in
   `rail` goes on to the target. It begins 4 behind the last day.
@@ -91,7 +91,9 @@ Both rows are alike. Their feet are `rowText`, `rowLine` and `rowNote` below the
   1.5 on both sides of it. Only the present month and the present year have it.
 - Without a target the bar goes to 0.94, or only the rail when there are no hours, and there are no
   notches. Without a goal there are no notches and no remaining days.
-- The remaining days go in 0…0.3 of the way when the rows get narrow, for the open week and for the list.
+- `Heights.narrowing` says how far the rows are narrow, for the open week, the list and the events of a
+  calendar alike. The remaining days go in 0…0.3 of it. Where a cause takes the bar away, the texts go with
+  it from their place in a high row to that in a narrow one.
 
 ## Other calendars
 
@@ -156,5 +158,7 @@ strip and the buttons stand there meanwhile. There is no "–", no rail and no s
 of them would say something that nobody knows yet. Mostly this is shorter than a glance.
 
 Then all figures stand there in one frame and stay those of the present week. The strip glides in by one
-week in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. A finger ends both
-at once, and with Reduce Motion there is neither.
+week in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. `Pose.filling` is how
+much of it is there. The thin rest up to the target goes before the hours, and the target and the days off
+have their places from the first frame on. A finger stops the strip at once, but the line fills to its end,
+because a line that is full from one frame to the next is a jump. With Reduce Motion there is neither.

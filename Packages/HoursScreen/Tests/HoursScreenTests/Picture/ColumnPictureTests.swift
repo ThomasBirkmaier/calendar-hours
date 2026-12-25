@@ -11,7 +11,12 @@ struct ColumnPictureTests {
         // An hour is 3.7 points high.
         var pose = Pose(week: 26, zoom: zoom, share: share, hours: 202 / 3.7 - 2.4)
         pose.lastWeek = 52
-        let scale = StripScale(pose, in: Self.frame, on: .sharpest)
+        let scale = StripScale(
+            pose,
+            telling: Weeks.thursday(of: 26),
+            in: Self.frame,
+            on: .sharpest,
+        )
         return ColumnPicture(
             column: column,
             number: 26,
@@ -27,9 +32,9 @@ struct ColumnPictureTests {
         for step in 0...50 {
             let marks = marks(column, share: Double(step) / 50, zoom: Double(seed % 2))
             // Those that pass others come first.
-            let days = column.stack.filter { !column.passes($0) }
+            let days = column.stack.filter { column.passing($0) == 0 }
             let blocks = zip(days, marks.dropFirst(column.stack.count - days.count))
-                .filter { entry, _ in [.onSite, .home].contains(entry.kind) }
+                .filter { entry, _ in entry.look.stays == 1 }
                 .compactMap(\.1.block)
             for (below, above) in zip(blocks, blocks.dropFirst()) {
                 #expect(above.bottom <= below.top + 0.001)
@@ -64,6 +69,21 @@ struct ColumnPictureTests {
             #expect(blocks.map(\.outline) == [nil, 1].reversed())
         }
         #expect(marks(column, share: 0).filter { $0.opacity > 0 }.count == 2)
+    }
+
+    @Test
+    func `a day on site without hours is seen only in the grid and comes there without a jump`() {
+        let column = WeekColumn.of([(8, .home), (0, .onSite), (8, .home)])
+        func opacity(_ share: Double) -> Double {
+            let row = Self.frame.bottom - 3.5 * 42
+            let commute = marks(column, share: share)
+                .first { abs(($0.block?.level ?? 0) - row) < 1 && $0.tone == .site }
+            return commute?.opacity ?? 0
+        }
+        #expect(marks(column, share: 0).filter { $0.opacity > 0 }.count == 2)
+        #expect(opacity(1) == 1 && opacity(0.45) == 0 && opacity(0.5) == 0)
+        let steps = (0...100).map { opacity(Double($0) / 100) }
+        #expect(zip(steps, steps.dropFirst()).allSatisfy { abs($0 - $1) < 0.04 })
     }
 
     @Test
@@ -102,7 +122,7 @@ struct ColumnPictureTests {
     @Test(arguments: 0..<60)
     func `what passes a day on site lies behind it`(seed: Int) {
         let column = WeekColumn.invented(seed)
-        let passing = column.stack.count(where: column.passes)
+        let passing = column.stack.count { column.passing($0) == 1 }
         let blocks = marks(column, share: 0.3).filter { $0.block != nil }
         #expect(blocks.count == column.stack.count)
         #expect(blocks.prefix(passing).allSatisfy { !$0.isOnSite })

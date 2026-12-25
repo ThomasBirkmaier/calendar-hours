@@ -1,7 +1,7 @@
 extension Design {
     /// The texts of the week above the strip in the default size.
     enum Text {
-        private static let small = 13.0
+        static let small = 13.0
         private static let usual = 15.0
         private static let large = 17.0
 
@@ -11,6 +11,8 @@ extension Design {
         static let time = TextStyle(size: small, weight: .regular)
         /// Reasons for days off, and what stands for a day or a week without an event.
         static let note = TextStyle(size: usual, weight: .regular)
+        /// The framed word beside a cause.
+        static let word = TextStyle(size: usual, weight: .semibold)
         static let weekday = TextStyle(size: usual, weight: .medium)
         static let date = TextStyle(size: usual, weight: .regular)
         static let hours = TextStyle(size: large, weight: .semibold)

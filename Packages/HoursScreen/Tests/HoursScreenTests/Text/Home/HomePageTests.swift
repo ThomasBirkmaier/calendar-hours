@@ -42,7 +42,8 @@ struct HomePageTests {
             (.settings(.goal), "goal"),
         ] as [Opened]
     )
-    func `what is open stands there beside the figures`(opened: Opened) throws {
+    mutating func `what is open stands there beside the figures`(opened: Opened) throws {
+        scenario.addOther("Training", 18..<20, on: scenario.today)
         #expect(scenario.home(after: []).figures?.opened == nil)
         let page = try #require(scenario.home(after: [.tap(opened.open)]).figures)
         #expect(name(of: page.opened) == opened.page)

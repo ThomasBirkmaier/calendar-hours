@@ -19,8 +19,16 @@ struct CursorPictureTests {
     private func cursor(_ open: Place.Open? = nil, after weeks: Double = 0) -> CursorPicture {
         var pose = Pose.resting(open).with(.hours, 202 / 3.7 - 2.4)
         pose.week += weeks
-        let target = TargetPicture(columns: Self.columns, scale: StripScale(pose))
-        return CursorPicture(target: target, present: Self.present)
+        let scale = StripScale(pose)
+        let known = ChangingWeeks(now: Self.columns, past: [:], part: 1, lastPart: 1)
+        return CursorPicture(
+            target: TargetPicture(columns: known, scale: scale),
+            calendar: CalendarPicture(
+                weeks: ChangingWeeks(now: [:], past: [:], part: 1, lastPart: 1),
+                scale: scale,
+            ),
+            present: Self.present,
+        )
     }
 
     private func seen(_ cursor: CursorPicture) -> [Mark] { cursor.marks.filter(\.isSeen) }

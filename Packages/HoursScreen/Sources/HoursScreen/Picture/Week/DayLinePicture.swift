@@ -6,16 +6,21 @@ struct DayLinePicture {
     let space: WeekSpace
 
     /// The thin rest from the hours to the target, or from the start when there are none yet.
+    ///
+    /// While the line fills at the start, it goes before the hours up to the target.
     private var rest: Mark {
-        let hours = week.days.reduce(0) { $0 + $1.hours }
+        let hours = week.days.reduce(0) { $0 + $1.hours } * space.filling
+        let end = line.end(filled: space.filling)
         let head = Design.DayLine.railHead.value(at: hours.clamped(to: 0...1))
         let form = Mark.Line(
-            start: Spot(left: min(line.end + head, line.target), top: space.heights.line),
+            start: Spot(left: min(end + head, line.target), top: space.heights.line),
             end: Spot(left: line.target, top: space.heights.line),
             width: Design.Line.fine,
         )
-        let seen = (line.target - line.end).part(of: Design.DayLine.railComes)
-        return Mark(form: .line(form), tone: .rail, opacity: week.restSeen * seen * space.beside)
+        let seen = (line.target - end).part(of: Design.DayLine.railComes)
+        let settled = space.filling.part(of: Design.WeekChange.settled)
+        let isThere = week.targetSeen.mixed(with: week.restSeen, settled)
+        return Mark(form: .line(form), tone: .rail, opacity: isThere * seen * space.beside)
     }
 
     /// The marks above and below the line at the target.

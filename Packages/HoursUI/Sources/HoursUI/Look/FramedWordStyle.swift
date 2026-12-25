@@ -35,7 +35,7 @@ struct FramedWordStyle: ButtonStyle {
     private var color: Color {
         switch look {
         case .closed: palette.color(of: .ink)
-        case .open: palette.siteText
+        case .open: palette.color(of: .siteText)
         case .resting, .missing: palette.color(of: .soft)
         }
     }

@@ -37,10 +37,11 @@ struct DayMix {
     /// Creates the day from the same weekday of both weeks, each of them nil when its week has not
     /// been read.
     init(_ last: DayAtRest?, _ next: DayAtRest?, _ weekday: Weekday, _ change: WeekChange) {
-        hours = (last?.hours ?? 0).mixed(with: next?.hours ?? 0, change.part)
+        hours = (last?.entry.hours ?? 0).mixed(with: next?.entry.hours ?? 0, change.part)
         // A day without hours is neither filled nor outlined, so it has no say in this.
-        let fills = [last, next].map { $0.flatMap { $0.hours > 0 ? $0.isOnSite ? 1.0 : 0 : nil } }
-        presence = change.presence(fills[0] != nil, fills[1] != nil)
+        let (look, nextLook) = (last?.entry.look, next?.entry.look)
+        let fills = [look, nextLook].map { $0.flatMap { $0.inColumn > 0 ? $0.onSite : nil } }
+        presence = (look?.inColumn ?? 0).mixed(with: nextLook?.inColumn ?? 0, change.part)
         let fill = fills[0] ?? fills[1] ?? 0
         onSite = fill.mixed(with: fills[1] ?? fill, change.part)
         // Without a week the rows stay where they are.

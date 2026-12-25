@@ -68,7 +68,7 @@ struct MediumRow: View {
                 lane: Lane(hours, today: row.upToToday),
                 look: .hours,
                 bar: palette.color(of: .ink),
-                rail: palette.rail,
+                rail: palette.color(of: .rail),
                 grid: measures.grid,
             )
             .fills(box(.hours, from: measures.left, to: right))

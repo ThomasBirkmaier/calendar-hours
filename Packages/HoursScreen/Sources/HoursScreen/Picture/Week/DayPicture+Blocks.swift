@@ -61,7 +61,8 @@ extension DayPicture {
         let event = day.events[index]
         let seen = side > 0 ? presence(of: event).mixed(with: event.seen, side) : 1
         // Even the smallest block has the width of a pixel, so it does not go by its width alone.
-        let isThere = day.presence.part(of: Design.WeekChange.comes)
+        let isWide = whole.length.part(of: 0...Design.DayLine.least)
+        let isThere = day.presence.part(of: Design.WeekChange.comes) * max(isWide, side)
         return picture.marks(onSite: day.onSite, seen: seen * isThere)
     }
 
@@ -112,15 +113,15 @@ extension DayPicture {
         _ sides: ClosedRange<Double>,
     ) -> Mark {
         let side = (place.length - text.value.width).half
-        let height = style.size * space.text * Design.Text.line
+        let grown = style.grown(by: space.text)
         let label = Label(
             texts: [text.value.text],
-            style.grown(by: space.text),
+            grown,
             room: Box(
                 left: place.lowerBound,
-                top: level - height.half,
+                top: level - grown.line.half,
                 width: place.length,
-                height: height,
+                height: grown.line,
             ),
             .center,
         )

@@ -48,7 +48,7 @@ struct WeekLineView: View {
     @ViewBuilder
     private var target: some View {
         if let place = line.target {
-            Rectangle().fill(palette.rail).fills(rail(to: box.minX + box.width * place))
+            Rectangle().fill(palette.color(of: .rail)).fills(rail(to: box.minX + box.width * place))
             Notches(
                 place: place,
                 start: Double(box.height).half + Self.start,

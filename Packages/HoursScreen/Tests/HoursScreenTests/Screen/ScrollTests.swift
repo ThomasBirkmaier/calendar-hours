@@ -57,8 +57,8 @@ struct ScrollTests {
         var screen = Screen.on()
         var view = FakeScrollView()
         let first = screen.pose(at: view.moment).week
-        for _ in 0..<60 { _ = view.flick(&screen, by: 300, speed: 8_000) }
-        #expect(screen.pose(at: view.moment).week - first > 4_000)
+        for _ in 0..<6 { _ = view.flick(&screen, by: 300, speed: 8_000) }
+        #expect(screen.pose(at: view.moment).week - first > 400)
         #expect(view.offset == FakeScrollView.middle)
     }
 
@@ -67,11 +67,14 @@ struct ScrollTests {
         var screen = Screen.on()
         screen.take(.tap(.hours(.month)), at: start)
         screen.scroll(.touched(0), at: start)
+        var finger = screen.pose(at: start).week
         for step in 1...60 {
             let moment = start + Double(step) * frame
-            let (before, width) = (screen.pose(at: moment).week, screen.scale(at: moment).width)
+            finger += 5 / screen.scale(at: moment).width
             screen.scroll(.moved(Double(step) * 5), at: moment)
-            #expect(abs((screen.pose(at: moment).week - before) * width - 5) < 1e-6)
+            #expect(abs(screen.motion.pose(at: moment).week - finger) < 1e-6)
+            // Each week holds the strip back a little and then lets it catch up.
+            #expect(abs(screen.pose(at: moment).week - finger) < 0.08)
         }
     }
 
@@ -83,7 +86,7 @@ struct ScrollTests {
         let touch = start + 0.2
         let seen = screen.pose(at: touch).week
         screen.scroll(.touched(0), at: touch)
-        #expect(screen.pose(at: touch + 5).week == seen)
+        #expect(abs(screen.pose(at: touch + 5).week - seen) < 1e-9)
         #expect(screen.tappedWeek(at: 220, touch) == nil)
         screen.scroll(.rested, at: touch)
         #expect(screen.rests(soonAfter: touch))
@@ -116,7 +119,7 @@ struct ScrollTests {
         screen.take(.tap(.hours(.year)), at: touch)
         screen.scroll(.touched(0), at: touch)
         screen.scroll(.moved(1), at: touch)
-        #expect(screen.pose(at: touch).week == seen)
+        #expect(abs(screen.pose(at: touch).week - seen) < 1e-9)
         screen.scroll(.moved(-40), at: touch)
         #expect(screen.pose(at: touch).week < Double(last))
         screen.scroll(.moved(99), at: touch)

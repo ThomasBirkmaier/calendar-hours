@@ -34,9 +34,9 @@ extension Scenario {
     /// Sets the goal on site, or removes it.
     mutating func setGoal(_ percent: Int?) {
         if let goal = percent.flatMap(OnSiteGoal.init) {
-            settings.setOnSiteGoal(goal, at: .now)
+            settings.setOnSiteGoal(goal, at: start)
         } else {
-            settings.removeOnSiteGoal(at: .now)
+            settings.removeOnSiteGoal(at: start)
         }
     }
 }

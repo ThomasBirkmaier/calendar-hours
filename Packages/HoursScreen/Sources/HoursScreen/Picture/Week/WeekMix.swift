@@ -31,9 +31,9 @@ struct WeekMix {
             return DayMix(last?.days[number], next?.days[number], weekday, change)
         }
         target = (last?.target ?? 0).mixed(with: next?.target ?? 0, change.part)
-        targetSeen = change.presence(last?.target != nil, next?.target != nil)
+        targetSeen = (last?.targetSeen ?? 0).mixed(with: next?.targetSeen ?? 0, change.part)
             .part(of: Design.WeekChange.comes)
-        restSeen = change.presence(last?.hasRest == true, next?.hasRest == true)
+        restSeen = (last?.restSeen ?? 0).mixed(with: next?.restSeen ?? 0, change.part)
             .part(of: Design.WeekChange.comes)
         scale = TimeScale(
             hours: start.scale.hours.lowerBound

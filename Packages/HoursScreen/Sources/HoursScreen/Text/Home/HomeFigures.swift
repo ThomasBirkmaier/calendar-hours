@@ -51,7 +51,7 @@ public struct HomeFigures: Hashable, Sendable {
         month = PeriodRow(of: Period(.month, containing: day), state, facts, formats)
         year = PeriodRow(of: Period(.year, containing: day), state, facts, formats)
         parts = PeriodPart.all(beside: state.open, at: day, facts, formats)
-        others = OtherCalendars(beside: state.open, at: day, facts, formats)
+        others = OtherCalendars(beside: state, at: day, facts, formats)
         opened = OpenedPage(state.open, at: day, settings, facts, formats)
         shownDay = state.shownDay.map { DayPage(of: $0, facts, formats) }
         shownRules = screen.place.showsRules ? RulesPage(facts) : nil

@@ -1,4 +1,6 @@
 extension Double {
+    /// A whole turn, as an angle.
+    static let turn = pi + pi
     private static let pair = 2.0
     private static let smoothness = (square: 3.0, cube: 2.0)
 
@@ -9,6 +11,10 @@ extension Double {
     var eased: Self {
         self * self * (Self.smoothness.square - Self.smoothness.cube * self)
     }
+
+    /// How much is seen of two things on this way from one to the other, when each has gone before
+    /// the other one comes: nothing in the middle and all at both ends.
+    var turning: Self { abs(self + self - 1) }
 
     /// Returns the number that lies a part of the way from this one to another one.
     func mixed(with other: Self, _ part: Self) -> Self {

@@ -1,27 +1,22 @@
-public import HoursCore
+import HoursCore
 
 /// Draws the week above the strip: a line of its days, which open into rows with their events.
 ///
 /// It knows no time. All that moves follows from the pose, so a finger can stop and turn round
 /// everywhere, and between two weeks the picture is a mix of both.
+///
+/// It is made from the strip below it. So both always show the same hours, also on the way to those
+/// of another reading, and the line of the days has the scale of the strip. Only on a way of the
+/// strip that no hand has begun the line shows another week: the one that the figures tell of.
 public struct WeekPicture: Sendable {
-    private let weeks: [Int: WeekTimes]
-    private let today: Day
-    private let mostHours: Double
+    private let strip: StripPicture
     /// How the hours of the day are written.
     private let clock: [String]
 
-    /// Creates the picture.
-    ///
-    /// - Parameters:
-    ///   - weeks: The weeks by their numbers. A week that is missing has not been read yet.
-    ///   - strip: The strip below it with the same weeks, whose scale is also that of the line.
-    ///   - formats: How the device writes times of day.
-    public init(_ weeks: [Int: WeekTimes], above strip: StripPicture, formats: Formats) {
-        self.weeks = weeks
-        today = strip.today
-        mostHours = strip.mostHours
-        clock = formats.wholeHours
+    /// Creates the picture above a strip.
+    public init(above strip: StripPicture) {
+        self.strip = strip
+        clock = strip.texts.formats.wholeHours
     }
 
     /// Draws everything of the week above the strip at one moment.
@@ -42,24 +37,26 @@ public struct WeekPicture: Sendable {
         guard room.fits else { return WeekDrawing(marks: [], rows: [], note: nil) }
         let space = WeekSpace(pose, in: room)
         let ruler = Ruler(text: room.text, width: width)
-        let change = WeekChange(at: pose.week)
-        let number = Int(pose.week.rounded(.down))
+        let change = WeekChange(at: pose.toldWeek)
+        let number = Int(pose.toldWeek.rounded(.down))
         let atRest = { (week: WeekTimes) in
-            WeekAtRest(week, in: room, most: mostHours, clock, ruler)
+            WeekAtRest(week, in: room, most: strip.mostHours, clock, ruler)
         }
-        let last = weeks[number].map(atRest)
+        let earlier = strip.times(of: number, in: pose)
         // At rest on a week, nothing of the next one is seen.
-        let next = change.part > 0 ? weeks[number + 1].map(atRest) : nil
+        let later = change.part > 0 ? strip.times(of: number + 1, in: pose) : nil
+        let (last, next) = (earlier.map(atRest), later.map(atRest))
         let place = note.flatMap { NotePlace($0, last, next, change, in: space, ruler) }
         guard let week = WeekMix(last, next, change) else {
             return WeekDrawing(marks: [], rows: [], note: place)
         }
+        let read = Int(pose.toldWeek.rounded()) == number ? earlier : later
         let scene = WeekScene(week, in: space)
-        let distance = abs(pose.week - Double(Weeks.number(of: today)))
-        let marks = scene.marks(today: today.weekday, distance)
+        let distance = abs(pose.toldWeek - Double(strip.present))
+        let marks = scene.marks(today: strip.today.weekday, distance)
         return WeekDrawing(
             marks: marks.filter(\.isSeen).map { $0.sharp(on: room.pixels) },
-            rows: weeks[pose.nearestWeek].map { scene.rows($0, today: today) } ?? [],
+            rows: read.map { scene.rows($0, today: strip.today) } ?? [],
             note: place,
         )
     }

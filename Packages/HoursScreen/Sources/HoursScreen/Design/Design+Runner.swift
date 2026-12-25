@@ -3,8 +3,10 @@ extension Design {
     enum Runner {
         /// From the upper edge of the strip to its own.
         static let top = 4.5
-        /// What it covers beside the week, on each side: in a month and for a single week.
-        static let sides = 1.5...4
+        /// What it covers on each side of the week in a month, and of a single week on a small and
+        /// on a large screen, where it stays clear of the longest dates beside it.
+        static let besideMonth = 1.5
+        static let besideWeek = 2.0...4
         /// Half of its width in a year, in weeks.
         static let weeksInYear = 1.75
         /// The least space between it and the edge of the screen.
@@ -22,8 +24,6 @@ extension Design {
         static let rimInYear = 5.0
         /// How much wider a rim gets under a finger, as a part of what the glass grows on a side.
         static let swellOfRim = 0.6
-        /// The part of a rim in which no text stands, because text is never bent.
-        static let clear = 0.6
     }
 
     /// How the rims of the glass bend what lies below them.

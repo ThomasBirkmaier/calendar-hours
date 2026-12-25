@@ -29,7 +29,7 @@ acceptance-criteria:
   - key: s3gt
     text: Given five other calendars hold timed events in this week and the app shows two of them and that there are 3 more, when the user taps the number of the others outside a wide window, then the app shows all five with their calendar hours in this week.
   - key: x5mk
-    text: Given five other calendars hold timed events in this week, there is room for two of them and the calendar hours of the one with the fewest calendar hours in the year are open, when the user closes the list of all five outside a wide window, then this calendar stands in the first place.
+    text: Given five other calendars hold timed events in this week and there is room for two of them, when the user opens the calendar hours of the one with the fewest calendar hours in the year in the list of all five outside a wide window, then this calendar stands in the first place.
   - key: tdwg
     text: Given a wide window that shows two of five other calendars, those with the most calendar hours in the year, when the user opens the calendar hours of the one with the fewest in the menu bar, then this calendar stands in the first place.
   - key: vvr8

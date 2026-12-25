@@ -28,6 +28,18 @@ extension Design {
         static let leaving = 0.3
     }
 
+    /// The short hold of the cursor at each week.
+    enum Hold {
+        /// How much slower the strip goes in the middle of a week, as a part of its speed.
+        static let depth = 0.5
+        /// As narrow as this, as a part of its width in a quarter, a week does not hold the cursor.
+        static let narrowest = 0.8
+        /// At this speed, in weeks per second, the hold is half as deep.
+        static let speed = 14.0
+        /// How long the strip remembers the speed of its momentum, in seconds.
+        static let memory = 0.1
+    }
+
     /// How long the numbers of the picture take to their goals, in seconds, and how far some of
     /// them swing.
     enum Movement {
@@ -40,22 +52,59 @@ extension Design {
         static let opening = 0.61
         static let share = 0.48
         static let shareBounce = 0.1
-        /// The room that days on site have beside the hours, and that for the events of a calendar.
-        static let room = 0.48
+        static let onSite = 0.48
         static let settings = 0.51
         static let hours = 0.5
+        /// One calendar that comes in place of the work, and one that gives way to another.
+        static let calendar = 0.42
+        static let betweenCalendars = 0.57
+        /// The list of all calendars, its lines from year to year, and the events of one of them.
+        ///
+        /// The list and the events make room in the same way, so one takes the place of the other
+        /// without a change of the rows above both.
+        static let list = 0.48
         /// The glass under a finger.
         static let grasp = 0.307
         static let graspBounce = 0.45
     }
 }
 
+extension Design {
+    /// The ways of the strip that no hand has begun.
+    enum Journey {
+        /// At the start the strip comes from so many weeks before the present one.
+        static let startWeeks = 1.0
+        static let start = 0.37
+        /// How long the line of the week takes to fill at the start, and the speed at which it
+        /// begins, in whole lines per second.
+        static let filling = 0.42
+        static let fillingSpeed = 7.1
+        /// To a week that a changed setting changes.
+        static let visit = 0.48
+        /// So many weeks before it, the figures take its name.
+        static let near = 1.5
+        /// So near to the week, and to the width of a week in the zoom, the strip has arrived.
+        static let arrivalWeeks = 0.12
+        static let arrivalZoom = 0.15
+        /// How long the strip stays there.
+        static let look = 1.05
+        static let home = 0.7
+        /// How long the columns take to their new heights.
+        static let renewal = 0.573
+    }
+}
+
 extension Spring {
+    /// The glass under a finger for a person who wants less motion.
+    static let calmGrasp = Self(duration: Design.Movement.grasp, bounce: 0)
+    /// The spring with which one calendar on the strip gives way to another.
+    static let betweenCalendars = Self(duration: Design.Movement.betweenCalendars, bounce: 0)
+
     /// Returns the spring for one of the numbers of a pose while the strip goes over some weeks.
     static func moving(_ part: Pose.Part, over weeks: Double) -> Self {
         typealias Movement = Design.Movement
         return switch part {
-        case .week, .firstWeek, .lastWeek, .month:
+        case .week, .lead, .firstWeek, .lastWeek, .month:
             // All of them go alike, so the week at the cursor stays inside the month and the year.
             Self(
                 duration: weeks > Movement.farWeek ? Movement.weekFromAfar : Movement.week,
@@ -66,10 +115,43 @@ extension Spring {
         case .share, .monthOpen, .yearOpen:
             // The frame around a figure goes evenly from one to another one only with one spring.
             Self(duration: Movement.share, bounce: Movement.shareBounce)
-        case .onSite, .events: Self(duration: Movement.room, bounce: 0)
         case .settings: Self(duration: Movement.settings, bounce: 0)
-        case .hours: Self(duration: Movement.hours, bounce: 0)
-        case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
+        case .onSite, .renewal, .lastRenewal, .filling: news(of: part)
+        case .hours, .passing, .evenness, .calendar, .calendarHours, .list, .lines, .events:
+            hours(part)
+        case .grasp, .pace: hand(part)
+        }
+    }
+
+    /// Returns the spring for one of the numbers of a pose that say what a hand does to the strip.
+    private static func hand(_ part: Pose.Part) -> Self {
+        typealias Movement = Design.Movement
+        return part == .grasp
+            ? Self(duration: Movement.grasp, bounce: Movement.graspBounce)
+            : Self(memory: Design.Hold.memory)
+    }
+
+    /// Returns the spring for what changes with the figures and not with the place.
+    private static func news(of part: Pose.Part) -> Self {
+        let duration =
+            switch part {
+            case .onSite: Design.Movement.onSite
+            case .filling: Design.Journey.filling
+            default: Design.Journey.renewal
+            }
+        return Self(duration: duration, bounce: 0)
+    }
+
+    /// Returns the spring for one of the numbers of a pose that say which hours are seen and how
+    /// much room they have: those of the work, of one calendar with its events or of all in a list.
+    private static func hours(_ part: Pose.Part) -> Self {
+        typealias Movement = Design.Movement
+        return switch part {
+        case .hours, .passing, .evenness: Self(duration: Movement.hours, bounce: 0)
+        case .calendar: Self(duration: Movement.calendar, bounce: 0)
+        // The height of the longest block goes with the blocks of two calendars.
+        case .calendarHours: .betweenCalendars
+        default: Self(duration: Movement.list, bounce: 0)
         }
     }
 }

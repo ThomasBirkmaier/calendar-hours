@@ -8,9 +8,21 @@ public struct NotePlace: Hashable, Sendable {
         public let width: Double
     }
 
+    /// The framed word at the end of the row of a cause, which leads to what is missing.
+    public struct Word: Hashable, Sendable {
+        /// Where it stands.
+        public let place: TextAnchor
+        /// The line around it.
+        public let frame: Box
+        /// What a finger has to hit.
+        public let box: Box
+    }
+
     /// Which of the lines with reasons for days off fits, or 0 for another note.
     public let line: Int
     /// The places of the reasons in this line and then of the number of the others, or the place of
     /// the only text of another note.
     public let texts: [Text]
+    /// The word beside a cause, or nil for another note.
+    public let word: Word?
 }

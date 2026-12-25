@@ -20,7 +20,8 @@ public struct OtherCalendars: Hashable, Sendable {
 
     /// Creates the calendars beside what is open, or nil when there are none or something else
     /// stands in their place.
-    init?(beside open: Place.Open?, at day: Day, _ facts: Facts, _ formats: Formats) {
+    init?(beside state: OpenState, at day: Day, _ facts: Facts, _ formats: Formats) {
+        let open = state.open
         guard let unit = Self.unit(beside: open), let evaluation = facts.evaluation.content,
             let calendars = facts.snapshot.content?.calendars
         else { return nil }
@@ -42,12 +43,13 @@ public struct OtherCalendars: Hashable, Sendable {
         lines = (1...figures.count).reversed()
             .map { Line(of: $0, among: figures, unit, formats) }
         widestHours = formats.hours.hours(Design.OtherCalendars.widestHours(in: unit))
+        let list = Place.Open.others(unit)
         closing =
-            open == .others(unit)
+            open == list
             ? TapText(
                 text: periodName.title,
                 spoken: Wording.OtherCalendars.closeList,
-                tap: .step(.tap(.others(unit))),
+                tap: .step(.tap(list)),
             )
             : nil
     }

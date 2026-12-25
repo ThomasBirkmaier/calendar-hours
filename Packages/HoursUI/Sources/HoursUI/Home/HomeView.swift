@@ -7,60 +7,89 @@ import SwiftUI
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
-    /// What is open, or nil.
-    let open: Place.Open?
+    /// The calendars without a role, or nil when nothing is seen of them.
+    let others: OtherCalendars?
+    /// The days of the week and the places of their texts.
+    let week: WeekDrawing
+    /// The rows of the days that take a finger.
+    let days: [DayPlace]
+    /// The lines around what is open.
+    let frames: [Mark]
+    /// Where the person is, which says what is open.
+    let place: Place
     /// Where everything stands.
     let measures: HomeMeasures
+    /// Measures the drawing, or nil.
+    let meter: StripMeter?
+    /// Shows the next page of the list of all calendars.
+    let turn: () -> Void
     /// Does what a tap asks for.
     let take: (Tap) -> Void
-    @State
-    private var trail = FrameTrail()
+    @Environment(\.isAtRest)
+    private var isAtRest
     @State
     private var memory = HomeMemory()
 
-    /// The other calendars, which still fade when something has just opened in their place.
-    private var others: OtherCalendars? {
-        let isHidden = open?.hidesOthers == true || measures.strengthOfOthers < 1
-        return figures.others ?? (isHidden ? memory.others : nil)
+    /// What closes the list of all calendars, or nil while it is not open.
+    var closing: Step? { place.unitOfList.map { .tap(.others($0)) } }
+
+    /// The name of the period whose hours the other calendars show, or nil when there are none.
+    ///
+    /// An open list keeps its name in a year without any, because the name closes it. The name then
+    /// goes after the list has closed.
+    private var nameOfOthers: String? {
+        others?.name.title ?? memory.list(at: place).map { figures.name(of: $0).title }
     }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Board {
-                // A finger can pull everywhere above the strip, also between the boxes.
-                Color.clear
-                    .contentShape(.rect)
-                    .fills(
-                        CGRect(x: 0, y: 0, width: measures.width, height: measures.heights.strip)
-                    )
-                ForEach(measures.boxes(of: figures)) { figure in
-                    Button {
-                        take(.step(figure.id))
-                    } label: {
-                        Color.clear
-                    }
-                    .fills(figure.box)
-                }
-            }
-            .buttonStyle(PressStyle())
+            boxes
             HomePicture(
                 figures: figures,
-                note: figures.week.note,
-                trail: trail.followed(by: open?.framedFigure),
+                week: week,
+                frames: frames,
+                isAtRest: place.open == nil,
+                openRate: memory.rate(at: place),
                 measures: measures,
+                meter: meter,
             )
             .allowsHitTesting(false)
             Board {
-                CauseRow(note: figures.week.note, measures: measures, take: take)
-                if let others {
-                    OthersLine(others: others, measures: measures) { take(.step($0)) }
+                CauseRow(note: figures.week.note, place: week.note, take: take)
+                    .fills(measures.whole)
+                if let nameOfOthers {
+                    OthersView(
+                        name: nameOfOthers,
+                        others: others,
+                        closing: closing,
+                        measures: measures,
+                        turn: turn,
+                    ) { take(.step($0)) }
                 }
             }
         }
         .environment(\.hasCause, hasCause)
         .accessibilityHidden(true)
-        .onChange(of: open?.framedFigure, initial: true) { trail = trail.followed(by: $1) }
-        .onChange(of: figures, initial: true) { memory.keep($1) }
+        .onChange(of: place, initial: true) { memory.keep($1) }
+        .onChange(of: isAtRest) { if isAtRest { memory.rest(at: place) } }
+    }
+
+    private var boxes: some View {
+        Board {
+            // A finger can pull everywhere above the strip, also between the boxes.
+            Color.clear
+                .contentShape(.rect)
+                .fills(measures.whole)
+            ForEach(measures.boxes(of: figures, days)) { figure in
+                Button {
+                    take(.step(figure.id))
+                } label: {
+                    Color.clear
+                }
+                .fills(figure.box)
+            }
+        }
+        .buttonStyle(PressStyle())
     }
 }

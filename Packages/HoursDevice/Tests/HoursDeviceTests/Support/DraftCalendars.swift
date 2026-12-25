@@ -58,9 +58,8 @@ struct DraftCalendars {
     }
 
     /// Returns the figures that the week view shows for events.
-    func week(of events: [EKEvent]) throws -> ReportText {
-        let summary = try #require(evaluation(of: events).summary(of: .week))
-        return ReportText(summary, format: HoursFormat(locale: Locale(identifier: "en")))
+    func week(of events: [EKEvent]) throws -> ShownFigures {
+        ShownFigures(try #require(evaluation(of: events).summary(of: .week)))
     }
 }
 

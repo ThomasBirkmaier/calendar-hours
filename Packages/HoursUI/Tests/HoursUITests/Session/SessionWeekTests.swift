@@ -1,0 +1,58 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+@testable import HoursUI
+
+@MainActor
+@Suite("The week above the strip in the session", .timeLimit(.minutes(1)))
+struct SessionWeekTests {
+    private let test: TestSession
+
+    init() throws {
+        test = try TestSession()
+    }
+
+    @Test
+    func `a week far away has its days as soon as it is under the cursor`() async throws {
+        await test.follow()
+        test.finish(.tap(.hours(.week)))
+        #expect(try test.drawing().rows.count == 5)
+        for _ in 0..<20 { test.finish(.move(-1)) }
+        #expect(try test.drawing().rows.map(\.id) == Array(test.days.prefix(5)))
+        #expect(try test.drawing().marks.isEmpty == false)
+    }
+
+    @Test
+    func `a new reading takes the place of the old one`() async throws {
+        let source = OfficeSource()
+        let office = try TestSession(source: source) { OfficeSource.choose(in: &$0) }
+        await office.follow { !$0.picture.isEmpty }
+        office.finish(.tap(.hours(.week)))
+        let empty = try office.drawing().marks
+        let clock = office.clock
+        source.createEvent(at: clock.now, isReported: true)
+        await office.until { ($0.figures(at: clock.now)?.week.hours.actualNumber ?? 0) > 0 }
+        #expect(try office.drawing().marks != empty)
+        // The hours of the week and its days come from the same strip.
+        let session = office.session
+        let pose = session.screen.pose(at: clock.now)
+        let above = WeekPicture(above: session.picture)
+            .drawing(pose, in: session.screen.room, nil, width: session.widths.width(of:in:))
+        #expect(try office.drawing().marks == above.marks)
+    }
+
+    @Test
+    func `after midnight another day is today`() async throws {
+        await test.follow()
+        test.finish(.tap(.hours(.week)))
+        let red = {
+            try test.drawing().rows.filter { $0.number.tone == .now }.map(\.id)
+        }
+        #expect(try red() == [.wednesday])
+        test.clock.go(on: 24 * 3_600)
+        test.reportNewDay()
+        await test.until { $0.screen.today == .january(14) }
+        #expect(try red() == [.january(14)])
+    }
+}

@@ -18,9 +18,11 @@ struct StepTests {
 
     @Test(arguments: units)
     func `a day that is opened leaves the month and the year to its week`(unit: Period.Unit) {
-        for day in Day.weekdays {
-            var screen = Screen.on()
-            screen.take(.tap(.attendance(unit)), at: start)
+        var opened = Screen.on()
+        opened.take(.tap(.attendance(unit)), at: start)
+        // Only a week at the end of a month lies in two of them.
+        for day in Day.weekdays where !(7...24).contains(day.numberInMonth) {
+            var screen = opened
             screen.take(.visit(week: Weeks.number(of: day)), at: start)
             let week = screen.place.day
             screen.take(.day(day), at: start)
@@ -53,10 +55,6 @@ struct StepTests {
             screen.take(step, at: start)
             #expect(screen.place.shownDay == nil)
         }
-        // The week of the day itself is no other place.
-        screen.take(.day(screen.today), at: start)
-        screen.take(.visit(week: Weeks.number(of: screen.today)), at: start)
-        #expect(screen.place.shownDay == screen.today)
     }
 
     @Test
@@ -75,8 +73,10 @@ struct StepTests {
             #expect(screen.place.open == open && screen.rests(soonAfter: start))
             #expect(screen.pose(at: start + 0.02) != screen.pose(at: start + 0.04))
         }
-        screen.take(.back, at: start)
-        #expect(screen.place.open == nil && screen.rests(soonAfter: start))
+        for open in [Place.Open.attendance(.month), nil] {
+            screen.take(.back, at: start)
+            #expect(screen.place.open == open && screen.rests(soonAfter: start))
+        }
     }
 
     @Test

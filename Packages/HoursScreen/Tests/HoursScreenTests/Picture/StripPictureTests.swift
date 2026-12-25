@@ -16,7 +16,7 @@ struct StripPictureTests {
     }
 
     private func picture(_ columns: [Int: WeekColumn]) -> StripPicture {
-        StripPicture(columns, today: today, formats: .british)
+        StripPicture(columns, today: today)
     }
 
     @Test(arguments: zooms)
@@ -50,21 +50,6 @@ struct StripPictureTests {
     }
 
     @Test
-    func `the date of the present week is red only when it is clear of the cursor`() {
-        let week = Double(Weeks.number(of: today))
-        func tones(_ away: Double, zoom: Double) -> [Tone] {
-            let pose = Pose(week: week + away, zoom: zoom, lastWeek: 52)
-            return picture([:])
-                .marks(on: scale(pose))
-                .filter { $0.label?.texts.last == "12" }
-                .map(\.tone)
-        }
-        #expect(tones(0, zoom: 0) == [.ink] && tones(0.79, zoom: 0) == [.ink])
-        #expect(tones(0.81, zoom: 0) == [.now] && tones(2, zoom: 0) == [.now])
-        #expect(tones(2, zoom: 1) == [.ink])
-    }
-
-    @Test
     func `the longest week or target of all years fills the height below the head`() {
         let long = WeekColumn.of([(30, .home), (30, .home)], target: nil)
         let short = WeekColumn.of([(8, .home)], target: 20)
@@ -87,6 +72,7 @@ struct StripPictureTests {
         let short = WeekColumn.of([(8, .home)])
         let long = WeekColumn.of([(30, .home), (30, .home)], target: nil)
         let next = picture([week: short, week + 100: long])
+        screen.fit(picture([week: short]), at: start - 9)
         func height(_ picture: StripPicture, at moment: Date) -> Double {
             let marks = picture.marks(on: screen.scale(at: moment))
             return marks.compactMap(\.block?.height).first ?? 0
@@ -115,11 +101,12 @@ struct StripPictureTests {
         let scale = scale(pose, width: width)
         let marks = picture(columns).marks(on: scale)
         #expect(marks.compactMap(\.block).count == 53 + 1)
-        #expect(marks.compactMap(\.label?.texts.last) == "JFMAMJJASOND".map(String.init))
+        #expect(marks.allSatisfy { $0.label == nil })
+        let names = picture(columns).runner(on: scale).months.compactMap(\.name.label)
+        #expect(names.compactMap(\.texts.last?.first) == Array("JFMAMJJASOND"))
         let year =
             (scale.middle(of: 53) - scale.width / 2)...(scale.middle(of: 105) + scale.width / 2)
-        let rooms = marks.compactMap(\.label?.room)
-        #expect(rooms.allSatisfy { year.contains($0.left) && year.contains($0.right) })
+        #expect(names.map(\.room).allSatisfy { year.contains($0.left) && year.contains($0.right) })
     }
 
     @Test(arguments: [375.0, 390, 402, 440, 1_024, 1_280, 1_728, 2_560], [1.0, 2, 3])
@@ -132,7 +119,7 @@ struct StripPictureTests {
         let strip = Box(left: 0, top: 350, width: width, height: 220)
         for week in [0.0, 26, 33.4] {
             let pose = Pose(week: week, zoom: 5, lastWeek: 52)
-            let scale = StripScale(pose, in: strip, on: Pixels(density: density))
+            let scale = StripScale(pose, telling: today, in: strip, on: Pixels(density: density))
             let bars = picture(columns).marks(on: scale).compactMap(\.block).dropLast()
             #expect(bars.count == 2 * 53)
             #expect(Set(bars.map { ($0.width * density * 1_000).rounded() }).count == 1)
@@ -163,7 +150,7 @@ struct StripPictureTests {
     }
 
     @Test
-    func `the rims bend the weeks and leave no text, or do neither of both`() {
+    func `the rims bend the weeks and no text, or do neither of both`() {
         let present = Weeks.number(of: today)
         let picture = picture([present: .of([(8, .onSite), (8, .onSite)], target: 36)])
         let scale = scale(.resting(.hours(.month), on: today))
@@ -172,29 +159,68 @@ struct StripPictureTests {
         // Both days, and the line of the target with the space around it.
         #expect(bent.marks.count { !$0.points.isEmpty } == 4)
         #expect(plain.marks.allSatisfy(\.points.isEmpty) && plain.marks.count == bent.marks.count)
-        #expect(plain.labelBox == RunnerShape(on: scale).box && plain.box == bent.box)
-        #expect(bent.labelBox == plain.labelBox.grown(by: -0.6 * 7, atEnds: 0))
-        #expect(bent.cursor == plain.cursor)
+        #expect(plain.box == bent.box)
+        #expect(bent.labels == plain.labels && bent.cursor == plain.cursor)
+    }
+
+    @Test
+    func `the names of the months lie in front of the glass, whole and unbent`() {
+        let scale = scale(.resting(.hours(.month), on: today))
+        let runner = picture([:]).runner(on: scale)
+        #expect(runner.months == picture([:]).runner(on: scale, isBent: false).months)
+        let texts = (runner.labels + picture([:]).marks(on: scale)).compactMap(\.label?.texts)
+        #expect(!texts.contains(["October", "Oct"]))
+        #expect(runner.months.contains { $0.name.label?.texts == ["October", "Oct"] })
     }
 
     @Test
     func `the glass shows the date of its week in ink, but neither its month nor a frame`() {
         let week = picture([:]).runner(on: scale(.resting(on: today)))
-        #expect(week.labels.map(\.label?.texts.last) == ["12"])
-        #expect(week.labels.map(\.tone) == [.ink])
-        // They end before the rims, which would bend them.
-        #expect((week.labelBox.left - week.box.left).rounded() == 6)
-        #expect((week.box.right - week.labelBox.right).rounded() == 6)
-        #expect(week.labelBox.bottom == week.box.bottom)
+        // It also reaches a little into the room of the dates beside it.
+        #expect(week.labels.map(\.label?.texts.last) == ["5", "12", "19"])
+        #expect(week.labels.map(\.tone) == [.soft, .ink, .soft])
         #expect(week.marks.allSatisfy { $0.label == nil && $0.frame == nil && $0.fade == nil })
         #expect(picture([:]).runner(on: scale(.resting(.hours(.year)))).labels.isEmpty)
     }
 
+    /// The glass cuts no text into two tones, neither while the strip runs nor under a finger.
+    @Test(
+        arguments: [nil, Place.Open.hours(.month), .attendance(.week), .attendance(.month)],
+        [0.0, 1],
+    )
+    func `each text lies as a whole in front of the glass or beside it`(
+        open: Place.Open?,
+        grasp: Double,
+    ) {
+        var scenario = Scenario()
+        scenario.addOrdinaryDays(Day(28, 9, 2_026)...Day(30, 10, 2_026))
+        let picture = scenario.picture
+        let rest = Pose.resting(open, on: today).with(.grasp, grasp)
+        for step in 0...30 {
+            let width = [320.0, 390, 440][step % 3]
+            let scale = scale(rest.with(.week, rest.week + Double(step) / 30), width: width)
+            let glass = RunnerShape(on: scale).box
+            let runner = picture.runner(on: scale)
+            let beside = picture.marks(on: scale).compactMap(\.label)
+            let inFront = runner.labels.compactMap(\.label)
+            #expect(!inFront.isEmpty && inFront.count == runner.labels.count)
+            #expect(inFront.allSatisfy { $0.room.overlap(with: glass) > 0 })
+            #expect(beside.allSatisfy { $0.room.overlap(with: glass) <= 0 })
+            #expect(Set(beside).isDisjoint(with: inFront))
+            // None is missing.
+            let letters = WeekdayLabels(scale: scale).marks.count
+            #expect(beside.count - letters + inFront.count == picture.labels(on: scale).count)
+        }
+    }
+
     @Test
     func `under a finger the glass is larger, but that of the system grows by itself`() {
-        let pose = Pose.resting(on: today).with(.grasp, 1)
-        let runner = picture([:]).runner(on: scale(pose))
-        #expect(runner.rest == picture([:]).runner(on: scale(.resting(on: today))).box)
+        let pose = Pose.resting(on: today)
+        let runner = picture([:]).runner(on: scale(pose.with(.grasp, 1)))
+        #expect(runner.rest == picture([:]).runner(on: scale(pose)).box)
         #expect(runner.box.width == runner.rest.width + 6)
+        let growth = [0, 0.5, 1, 1.1]
+            .map { picture([:]).runner(on: scale(pose.with(.grasp, $0))).growth }
+        #expect(growth == [0, 0.5, 1, 1])
     }
 }

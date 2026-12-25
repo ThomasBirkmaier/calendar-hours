@@ -55,6 +55,31 @@ struct RoomStatesTests {
         #expect(lines >= 7 * 42 + 80 + 8 || Room(size: size).base - open.strip == 80)
     }
 
+    @Test(arguments: [
+        (Size(width: 375, height: 667), 42.0), (Size(width: 390, height: 640), 40.0),
+        (Size(width: 402, height: 874), 52.0), (Size(width: 440, height: 700), 42.5),
+        (Size(width: 440, height: 860), 52.0), (Size(width: 440, height: 560), 37.0),
+    ])
+    func `a line of the sentences takes the space that there is, within limits`(
+        size: Size,
+        expected: Double,
+    ) {
+        #expect(Room(size: size).sentenceLine == expected)
+    }
+
+    @Test(arguments: [1.0, 1.2, 1.35])
+    func `seven lines of the sentences and the links fit above the lines at every size of text`(
+        text: Double
+    ) {
+        for size in Self.sizes {
+            let room = Room(size: size, text: text)
+            guard room.fits else { continue }
+            let open = room.heights(Pose(settings: 1))
+            #expect(7 * room.sentenceLine + 80 * text + 8 <= open.month - open.row + 1e-6)
+            #expect(room.sentenceLine >= 37 * text - 0.5)
+        }
+    }
+
     @Test
     func `the lines of the settings grow with the text`() {
         let size = Size(width: 900, height: 1_600)
@@ -75,10 +100,23 @@ struct RoomStatesTests {
         #expect(below[3] < below[2] && below[3] > 0 && abs(below[4]) < 1e-6)
     }
 
+    @Test(arguments: [Pose.Part.opening, .list, .events])
+    func `the rows get narrow for all that needs room below them`(part: Pose.Part) {
+        let room = Room(size: Self.sizes[3])
+        let way = [0, 0.1, 0.5, 1].map { room.heights(Pose().with(part, $0)) }
+        #expect(way.first?.narrowing == 0 && way.last?.narrowing == 1)
+        for heights in way {
+            let row = room.rest.row.mixed(with: room.open.row, heights.narrowing)
+            #expect(abs(heights.row - row) < 1e-9)
+        }
+        let others = [Pose(share: 1), Pose(settings: 1)].map { room.heights($0).narrowing }
+        #expect(others == [0, 0])
+    }
+
     @Test(arguments: sizes)
     func `nothing leaps on the way to any state`(size: Size) {
         let room = Room(size: size)
-        for part in [Pose.Part.opening, .share, .settings, .events] {
+        for part in [Pose.Part.opening, .share, .list, .events, .settings] {
             let ways = stride(from: 0.0, through: 1, by: 0.01)
                 .map { room.heights(Pose().with(part, $0)) }
             for (one, next) in zip(ways, ways.dropFirst()) {

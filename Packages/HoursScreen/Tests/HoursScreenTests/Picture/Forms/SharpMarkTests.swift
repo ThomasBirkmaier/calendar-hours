@@ -73,7 +73,9 @@ struct SharpMarkTests {
             sharp(.dot(Mark.Dot(middle: spot, radius: 3.4, outline: 1.333)))
                 == .dot(Mark.Dot(middle: spot, radius: 3.4, outline: 1.5))
         )
-        let label = Mark.Form.label(Label(texts: ["12"], room: Self.box, .center))
+        let label = Mark.Form.label(
+            Label(texts: ["12"], Design.Label.plain, room: Self.box, .center)
+        )
         let outline = Mark.Form.outline(
             Mark.Outline(points: [spot], isClosed: true, width: nil)
         )

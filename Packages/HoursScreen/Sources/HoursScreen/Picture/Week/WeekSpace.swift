@@ -12,6 +12,8 @@ struct WeekSpace {
     let opening: Double
     /// How far the days on site are open, from 0 to 1.
     let share: Double
+    /// How much of the line of the week is there, because it fills at the start.
+    let filling: Double
     /// How much of the week is seen, because it goes when the settings open.
     let seen: Double
     /// How far down the days go with their line when the settings open.
@@ -45,6 +47,7 @@ struct WeekSpace {
         opening = pose.opening.clamped(to: 0...1)
         share = pose.share.clamped(to: 0...1)
         way = heights.line - open.line
+        filling = pose.filling
         seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
     }
 

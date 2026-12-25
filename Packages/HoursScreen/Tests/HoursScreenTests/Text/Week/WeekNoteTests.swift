@@ -91,15 +91,16 @@ struct WeekNoteTests {
     @Test(arguments: [.hours(.week), .settings(nil)] as [Place.Open])
     mutating func `a note stays as long as the picture shows something of it`(open: Place.Open) {
         scenario.addAllDay("Hiking", on: days(0...1))
+        let facts = scenario.facts
         var screen = Screen.on(scenario.today)
         screen.take(.tap(open), at: scenario.time)
         let week = Period(.week, containing: scenario.today)
         for step in 0...100 {
             let time = scenario.time + Double(step) / 100
-            let state = OpenState(of: screen, at: time, scenario.facts)
+            let state = OpenState(of: screen, at: time, facts)
             let pose = screen.pose(at: time)
             let isSeen = pose.opening < 0.06 && pose.settings < 0.14
-            #expect((WeekPage.Note(week, state, scenario.facts, .british) != nil) == isSeen)
+            #expect((WeekPage.Note(week, state, facts, .british) != nil) == isSeen)
         }
     }
 
