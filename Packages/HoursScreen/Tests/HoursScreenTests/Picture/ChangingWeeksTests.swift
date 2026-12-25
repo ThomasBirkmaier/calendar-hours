@@ -23,10 +23,14 @@ struct ChangingWeeksTests {
     }
 
     /// Returns a scale in the middle of a change, in a few weeks or in a year.
-    private func scale(_ renewal: Double, zoom: Double = 0, share: Double = 0) -> StripScale {
-        StripScale(
-            Pose.resting().with(.renewal, renewal).with(.zoom, zoom).with(.share, share)
-        )
+    private func scale(
+        _ renewal: Double,
+        after last: Double = 1,
+        zoom: Double = 0,
+        share: Double = 0,
+    ) -> StripScale {
+        let pose = Pose.resting().with(.renewal, renewal).with(.lastRenewal, last)
+        return StripScale(pose.with(.zoom, zoom).with(.share, share))
     }
 
     /// Returns the marks of the week and of its target that are seen.
@@ -100,15 +104,23 @@ struct ChangingWeeksTests {
     }
 
     @Test
-    func `a second change goes on from what is seen of the first`() {
+    func `a second change waits while the first one goes on to its end`() {
         let first = picture(Self.after).replacing(picture(Self.before), on: scale(1))
-        let second = picture(Self.before).replacing(first, on: scale(0.5))
-        let seen = second.columns(on: scale(0))[Self.week]
-        #expect(
-            seen?.days.map(\.hours) == first.columns(on: scale(0.5))[Self.week]?.days.map(\.hours)
-        )
+        let last = WeekColumn.of([(2, .home), (8, .onSite), (5, .home)], target: 30)
+        let second = picture(last).replacing(first, on: scale(0.5))
+        let hours = { (part: Double, lastPart: Double) in
+            second.columns(on: scale(part, after: lastPart))[Self.week]?.days.map(\.hours)
+        }
+        #expect(hours(0, 0.5) == [7, 6, 2.5] && hours(0, 1) == [6, 8, 5])
+        #expect(hours(0.5, 1) == [4, 8, 5] && hours(1, 1) == [2, 8, 5])
+        // As long as nobody has seen anything of it, a third one takes its place.
+        let third = picture(Self.after).replacing(second, on: scale(0, after: 0.75))
+        #expect(third.past[Self.week] == second.past[Self.week])
+        // Later it goes on from what is seen of both.
+        let late = picture(Self.after).replacing(second, on: scale(0.5, after: 1))
+        #expect(late.past[Self.week]?.first == Self.after && late.past[Self.week]?.last == last)
         // Without any change there is nothing to go to.
-        #expect(first.replacing(first, on: scale(1)).last.isEmpty)
+        #expect(first.replacing(first, on: scale(1)).past.isEmpty)
     }
 
     @Test

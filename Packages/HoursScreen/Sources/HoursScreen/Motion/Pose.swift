@@ -46,6 +46,8 @@ public struct Pose: Hashable, Sendable {
     var filling = 1.0
     /// How far the columns have gone from what was known before to what is known now, from 0 to 1.
     var renewal = 1.0
+    /// The same for the change before, which may still be on its way when the next one waits.
+    var lastRenewal = 1.0
 
     /// All weeks that touch the year.
     var weeksOfYear: Stretch { Stretch(first: firstWeek, last: lastWeek) }
@@ -118,6 +120,7 @@ extension Pose {
         case pace
         case filling
         case renewal
+        case lastRenewal
 
         /// The numbers that say which year the strip shows.
         static let year = [Self.firstWeek, .lastWeek]
@@ -141,6 +144,7 @@ extension Pose {
             case .pace: \.pace
             case .filling: \.filling
             case .renewal: \.renewal
+            case .lastRenewal: \.lastRenewal
             }
         }
     }

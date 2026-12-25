@@ -38,6 +38,7 @@ It never replaces the columns at once.
 
 1. `StripPicture(…).replacing(last, on: screen.scale(at: now))` takes over the columns that are seen.
 2. `screen.fit(picture, at: now)` lets them go evenly to the new ones. On the way to a changed week they
-   set out when the strip arrives there.
+   set out when the strip arrives there. Columns that are on their way from the change before go on to
+   its end meanwhile, because the figures already tell of it.
 3. As long as `screen.tellsOfLastFacts(at:)` is true, `HomePage` is made of the facts from before the
    change. Then all figures turn in one frame.

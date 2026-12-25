@@ -19,7 +19,7 @@ struct CursorPictureTests {
     private func cursor(_ open: Place.Open? = nil, after weeks: Double = 0) -> CursorPicture {
         var pose = Pose.resting(open).with(.hours, 202 / 3.7 - 2.4)
         pose.week += weeks
-        let targets = WeekColumns(now: Self.columns, last: [:], part: 1)
+        let targets = WeekColumns(now: Self.columns, past: [:], part: 1, lastPart: 1)
         let target = TargetPicture(columns: targets, scale: StripScale(pose))
         return CursorPicture(target: target, present: Self.present)
     }

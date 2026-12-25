@@ -8,7 +8,7 @@ public struct StripPicture: Sendable {
     let today: Day
     let dates: DateFormat
     /// The weeks that were otherwise before this picture, as they were.
-    private(set) var last: [Int: WeekColumn] = [:]
+    private(set) var past: [Int: WeekColumns.Past] = [:]
 
     /// The number of the present week.
     var present: Int { Weeks.number(of: today) }
@@ -34,20 +34,27 @@ public struct StripPicture: Sendable {
     ///   - scale: The scale of this moment.
     /// - Returns: The same picture, in which each week goes evenly from what it is on the screen to
     ///   what it is now, and one that has not been read before grows from its line. `Screen.fit`
-    ///   says when they set out.
+    ///   says when they set out. A way on which a week already is goes on meanwhile.
     public func replacing(_ other: Self, on scale: StripScale) -> Self {
         let seen = other.columns(on: scale)
         var picture = self
-        picture.last = columns.reduce(into: [:]) { last, week in
-            let before = seen[week.key] ?? week.value.ungrown
-            if before != week.value { last[week.key] = before }
+        picture.past = columns.reduce(into: [:]) { past, week in
+            let ungrown = week.value.ungrown
+            let before = seen.past(of: week.key) ?? .init(first: ungrown, last: ungrown)
+            let rests = before.first == week.value && before.last == week.value
+            if !rests { past[week.key] = before }
         }
         return picture
     }
 
     /// Returns the weeks as they are at the moment of a scale.
     func columns(on scale: StripScale) -> WeekColumns {
-        WeekColumns(now: columns, last: last, part: scale.pose.renewal)
+        WeekColumns(
+            now: columns,
+            past: past,
+            part: scale.pose.renewal,
+            lastPart: scale.pose.lastRenewal,
+        )
     }
 
     /// Returns everything that is drawn beside the glass at the moment of a scale, what lies behind

@@ -15,13 +15,21 @@ extension Screen {
         let isFirst = hours == nil
         hours = picture.mostHours
         if isFirst { motion.hold(.hours, at: picture.mostHours) }
-        if !picture.last.isEmpty, !isFirst || place.isInSettings { motion.hold(.renewal, at: 0) }
+        if !picture.past.isEmpty, !isFirst || place.isInSettings { setOut(at: moment) }
         if isFirst { glideIn(at: moment) }
         if let arrival = arrival(after: moment) {
             renew(at: arrival, after: moment)
         } else {
             settle(at: moment)
         }
+    }
+
+    /// Puts the columns at the beginning of a new way.
+    ///
+    /// What the figures already tell of goes on to its end, also when the newest change waits.
+    private mutating func setOut(at moment: Date) {
+        if motion.pose(at: moment).renewal > 0 { motion.pass(.renewal, to: .lastRenewal) }
+        motion.hold(.renewal, at: 0)
     }
 
     /// Lets the strip come from the week before, while all figures already tell of the present one.

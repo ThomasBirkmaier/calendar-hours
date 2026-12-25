@@ -18,7 +18,7 @@ struct TargetPictureTests {
             lastWeek: 52,
         )
         let scale = StripScale(pose)
-        let weeks = WeekColumns(now: Self.columns, last: [:], part: 1)
+        let weeks = WeekColumns(now: Self.columns, past: [:], part: 1, lastPart: 1)
         return TargetPicture(columns: weeks, scale: scale).marks(of: week)
     }
 

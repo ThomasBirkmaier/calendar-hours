@@ -66,6 +66,11 @@ struct Motion: Hashable {
         self[part].plan(goal, by: spring, at: start, after: now)
     }
 
+    /// Lets a number go on the way of another one, from where that one is.
+    mutating func pass(_ part: Pose.Part, to other: Pose.Part) {
+        self[other] = self[part]
+    }
+
     /// Forgets all ways that have not begun yet.
     mutating func forgetPlans(at moment: Date) {
         for part in Pose.Part.allCases { self[part].forgetPlan(at: moment) }

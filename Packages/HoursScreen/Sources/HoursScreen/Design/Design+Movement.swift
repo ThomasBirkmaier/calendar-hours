@@ -104,7 +104,7 @@ extension Spring {
         case .opening: Self(duration: Movement.opening, bounce: 0)
         case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
-        case .onSite, .hours, .renewal, .filling: news(of: part)
+        case .onSite, .hours, .renewal, .lastRenewal, .filling: news(of: part)
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
         case .pace: Self(memory: Design.Hold.memory)
         }
@@ -116,7 +116,7 @@ extension Spring {
             switch part {
             case .onSite: Design.Movement.onSite
             case .filling: Design.Journey.filling
-            case .renewal: Design.Journey.renewal
+            case .renewal, .lastRenewal: Design.Journey.renewal
             default: Design.Movement.hours
             }
         return Self(duration: duration, bounce: 0)
