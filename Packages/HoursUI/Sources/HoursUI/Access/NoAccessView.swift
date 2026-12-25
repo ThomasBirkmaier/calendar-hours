@@ -30,12 +30,12 @@ struct NoAccessView: View {
         VStack(alignment: .leading, spacing: 0) {
             EmptyWeek()
             AccessText(cause: page.cause)
-                .padding(.leading, AccessDesign.left)
+                .padding(.horizontal, AccessDesign.left)
             if let tap = page.cause.button.tap {
                 Button(page.cause.button.text) { take(tap) }
                     .buttonStyle(FilledButtonStyle())
                     .accessibilityIdentifier("access")
-                    .padding(.leading, AccessDesign.left)
+                    .padding(.horizontal, AccessDesign.left)
                     .padding(.top, AccessDesign.Button.head)
             }
         }

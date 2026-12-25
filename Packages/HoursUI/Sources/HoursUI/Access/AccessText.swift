@@ -25,7 +25,7 @@ struct AccessText: View {
                     .font(.system(size: Detail.size * scale))
                     .foregroundStyle(palette.color(of: .soft))
                     .modifier(LineHeight(size: Detail.size * scale, line: Detail.line))
-                    .frame(maxWidth: Detail.widest * scale, alignment: .leading)
+                    .frame(maxWidth: Detail.widest, alignment: .leading)
             }
         }
         .padding(.top, Title.head)
