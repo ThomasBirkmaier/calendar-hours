@@ -5,11 +5,13 @@ public struct StripPicture: Sendable {
     /// The hours that the longest of all weeks needs, or a few more when all are short.
     let mostHours: Double
     let columns: [Int: WeekColumn]
+    /// The hours of the calendars without a role.
+    let calendars: CalendarWeeks
     let today: Day
     let texts: StripTexts
 
     /// Whether no week has been read or something withholds all of them.
-    public var isEmpty: Bool { columns.isEmpty }
+    public var isEmpty: Bool { columns.isEmpty && calendars.isEmpty }
     /// The number of the present week.
     var present: Int { Weeks.number(of: today) }
 
@@ -23,12 +25,23 @@ public struct StripPicture: Sendable {
         let found = weeks.compactMap { week in
             WeekColumn(Weeks.week(week), facts).map { (week, $0) }
         }
-        self.init(Dictionary(uniqueKeysWithValues: found), facts, formats)
+        self.init(
+            Dictionary(uniqueKeysWithValues: found),
+            CalendarWeeks(weeks, facts),
+            facts,
+            formats,
+        )
     }
 
     /// Creates the picture of some weeks by their numbers.
-    init(_ columns: [Int: WeekColumn], _ facts: Facts, _ formats: Formats) {
+    init(
+        _ columns: [Int: WeekColumn],
+        _ calendars: CalendarWeeks,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
         self.columns = columns
+        self.calendars = calendars
         today = facts.moment.today
         texts = StripTexts(facts, formats)
         mostHours = columns.values.flatMap { [$0.hours, $0.target ?? 0] }
@@ -61,6 +74,7 @@ public struct StripPicture: Sendable {
         let weeks = scale.weeks(in: shape.box)
         let cursor = CursorPicture(
             target: TargetPicture(columns: columns, scale: scale),
+            calendar: CalendarPicture(weeks: calendars, scale: scale),
             present: present,
         )
         let marks = self.weeks(weeks, on: scale, isOnGlass: true)

@@ -129,6 +129,9 @@ extension Place.Open {
     /// Whether the settings are open, with a question or without one.
     var isSettings: Bool { if case .settings = self { true } else { false } }
 
+    /// The calendar whose hours the strip shows in place of the work, or nil.
+    var calendar: CalendarID? { if case .other(let calendar, _) = self { calendar } else { nil } }
+
     /// The length of the period that the strip frames meanwhile.
     var unit: Period.Unit {
         switch self {

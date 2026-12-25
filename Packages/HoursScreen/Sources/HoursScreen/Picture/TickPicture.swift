@@ -18,19 +18,21 @@ struct TickPicture {
         weeks.flatMap { [week($0)] + days($0) + month($0) }
     }
 
-    /// Returns the mark of the present week while another one is read and a month is on show, whose
-    /// hours stand where the dates would.
+    /// Returns the mark of the present week while another one is read and hours stand where the
+    /// dates would, but not in a year.
     ///
     /// It has the colour of now, so it is there or not and never pale. It takes over at once from
     /// the cursor that leaves the week, and from the red date of the week.
     func now(_ present: Int) -> Mark {
-        line(
+        let isAway = scale.pose.nearestWeek != present
+        let isMarked = isAway && !scale.pose.hasDates && scale.pose.unit != .year
+        return line(
             at: scale.middle(of: present),
             Design.Tick.week,
             width: Design.Line.now,
             tone: .now,
         )
-        .faded(to: scale.pose.nearestWeek != present && scale.pose.unit == .month ? 1 : 0)
+        .faded(to: isMarked ? 1 : 0)
     }
 
     /// Returns the line at the left edge of a week.

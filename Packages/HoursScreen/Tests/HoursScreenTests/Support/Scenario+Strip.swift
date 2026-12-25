@@ -43,6 +43,7 @@ extension Facts {
 extension StripPicture {
     /// Creates the picture of some weeks on a day, without any figure below them.
     init(_ columns: [Int: WeekColumn], today: Day) {
-        self.init(columns, .none(on: today), .british)
+        let facts = Facts.none(on: today)
+        self.init(columns, CalendarWeeks([], facts), facts, .british)
     }
 }

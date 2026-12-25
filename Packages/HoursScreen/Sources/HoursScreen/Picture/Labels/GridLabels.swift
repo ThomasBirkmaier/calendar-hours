@@ -9,11 +9,14 @@ struct GridLabels {
     let texts: StripTexts
     let today: Day
 
+    /// How much of the grid is there, because it goes when a calendar takes the strip.
+    private var part: Double { 1 - scale.pose.calendar }
+
     /// The first letters of the weekdays on the middles of their rows.
     ///
     /// The strip fades away before it reaches them.
     var letters: [Mark] {
-        let seen = scale.share.part(of: Grid.lettersCome)
+        let seen = part * scale.share.part(of: Grid.lettersCome)
         guard seen > 0 else { return [] }
         let inYear = Grid.lettersInYear.value(at: Design.Strip.growth(scale.frame.width))
         let middle = Grid.letters.mixed(with: inYear, scale.year)
@@ -28,11 +31,11 @@ struct GridLabels {
 
     /// Returns the dates in some weeks.
     func dates(in weeks: [ColumnPicture]) -> [Mark] {
-        let seen = scale.share.part(of: Grid.datesCome) * scale.width.part(of: Grid.datesFit)
+        let seen = part * scale.share.part(of: Grid.datesCome) * scale.width.part(of: Grid.datesFit)
         guard seen > 0 else { return [] }
         return weeks.flatMap { week in
-            let part = seen * scale.visibility(of: week.number)
-            return dates(of: week).map { $0.faded(to: part) }
+            let opacity = seen * scale.visibility(of: week.number)
+            return dates(of: week).map { $0.faded(to: opacity) }
         }
     }
 

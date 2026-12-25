@@ -5,9 +5,7 @@ extension ColumnPicture {
     /// How far the hours have turned into days, from 0 to 1.
     private var share: Double { scale.share }
     /// The width of every block in the column.
-    private var width: Double {
-        scale.width - scale.grown(Design.Column.sides, over: Design.Column.sidesGrow)
-    }
+    private var width: Double { scale.columnWidth }
     /// The size of a day on site in the grid.
     private var cell: (width: Double, height: Double) {
         let most = Design.Column.largestCell
@@ -83,7 +81,7 @@ extension ColumnPicture {
             near: nearness.day(entry.weekday, in: number),
         )
         let seen =
-            (passes ? Foundation.pow(abs(share + share - 1), Design.Column.passing) : 1)
+            (passes ? Foundation.pow(share.turning, Design.Column.passing) : 1)
             * (entry.isWorked ? 1 : 1 - share)
         return DayBlock(entry: entry, box: place, mark: mark.faded(to: seen))
     }

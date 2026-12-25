@@ -1,0 +1,180 @@
+import HoursCore
+import Testing
+
+@testable import HoursScreen
+
+/// The hours of one calendar on the strip.
+struct CalendarPictureTests {
+    private static let training = CalendarID("Training")
+
+    private var scenario = Scenario()
+    private var present: Int { Weeks.number(of: scenario.today) }
+
+    /// Creates work, 4.5 hours of training in the present week and 9 in the one before.
+    init() {
+        scenario.calendars.append("Training")
+        scenario.addOrdinaryDays(Day(28, 9, 2_026)...Day(30, 10, 2_026))
+        scenario.add("Run", on: Day(13, 10, 2_026), at(18)..<at(19, 30), in: "Training")
+        scenario.add("Ride", on: Day(17, 10, 2_026), at(9)..<at(12), in: "Training")
+        scenario.add("Ride", on: Day(10, 10, 2_026), at(9)..<at(18), in: "Training")
+    }
+
+    /// Returns the scale with the calendar open, whose longest week has 9 hours.
+    private func scale(_ unit: Period.Unit = .week, at day: Day? = nil) -> StripScale {
+        let read = day ?? scenario.today
+        let pose = Pose.resting(.other(Self.training, unit), on: read).with(.calendarHours, 9)
+        return StripScale(pose, telling: read)
+    }
+
+    private func blocks(_ scale: StripScale) -> [Mark] {
+        scenario.picture.marks(on: scale).dropLast().filter { $0.block != nil }
+    }
+
+    @Test
+    func `each week with hours has one block that stands on the line of the columns`() {
+        let marks = blocks(scale())
+        let boxes = marks.compactMap(\.block)
+        #expect(boxes.count == 2 && boxes.allSatisfy { $0.bottom == 570 })
+        // The longest week leaves room for the head of the cursor.
+        #expect(abs(boxes[0].height - (220 - 14) / 1.45) < 0.4)
+        #expect(abs(boxes[1].height - boxes[0].height / 2) < 0.4)
+        #expect(boxes.allSatisfy { abs($0.width - 42) < 0.4 })
+        #expect(marks.allSatisfy { $0.corners == Corners(upper: 3, lower: 0) })
+        #expect(marks.allSatisfy { $0.outline == nil && $0.tone == .siteAway && $0.blend == nil })
+        let glass = scenario.picture.runner(on: scale(), isBent: false).marks
+        #expect(Set(glass.filter { $0.block != nil }.map(\.tone)) == [.soft])
+    }
+
+    @Test
+    func `the work, its target and the ring are gone, and come back as the calendar goes`() {
+        let picture = scenario.picture
+        func marks(_ part: Double) -> [Mark] {
+            let scale = StripScale(scale().pose.with(.calendar, part))
+            return picture.marks(on: scale) + picture.runner(on: scale, isBent: false).marks
+        }
+        let work: Set<Tone> = [.home, .homeAway, .site]
+        #expect(marks(1).allSatisfy { !work.contains($0.tone) })
+        #expect(marks(0).contains { work.contains($0.tone) })
+        let half = marks(0.5).filter { work.contains($0.tone) }
+        #expect(!half.isEmpty && half.allSatisfy { $0.opacity <= 0.5 })
+        #expect(picture.runner(on: scale()).cursor.allSatisfy { $0.dot == nil })
+    }
+
+    @Test
+    func `the hairline of the cursor ends above the block and goes to the next one evenly`() {
+        func end(_ weeks: Double) -> Double {
+            let scale = StripScale(scale().pose.with(.week, Double(present) + weeks))
+            return scenario.picture.runner(on: scale).cursor
+                .compactMap { $0.line.last?.top }
+                .max() ?? 0
+        }
+        let picture = CalendarPicture(weeks: scenario.picture.calendars, scale: scale())
+        #expect(abs(570 - end(0) - picture.height(of: present) - 3) < 0.2)
+        #expect(abs(570 - end(-1) - picture.height(of: present - 1) - 3) < 0.2)
+        // A week without hours has no block, and the hairline ends above the line of the columns.
+        #expect(abs(end(1) - 567) < 0.2)
+        let ends = (0...200).map { end(Double($0) / 100 - 1) }
+        #expect(zip(ends, ends.dropFirst()).allSatisfy { $0 <= $1 + 1e-9 && $1 - $0 < 5 })
+    }
+
+    @Test(arguments: [375.0, 402, 440, 1_024])
+    mutating func `in a year all blocks are equally wide on the pixels of the screen`(width: Double)
+    {
+        for week in 1...50 {
+            scenario.add(
+                "Run",
+                on: Day(1, 1, 2_026).advanced(by: week * 7),
+                at(18)..<at(20),
+                in: "Training",
+            )
+        }
+        let marks = scenario.picture.marks(
+            on: StripScale(.resting(.other(Self.training, .year)), width: width)
+        )
+        let widths = marks.dropLast().compactMap(\.block).map { ($0.width * 3_000).rounded() }
+        #expect(widths.count >= 50 && Set(widths).count == 1)
+    }
+
+    @Test
+    func `the hours stand in place of the dates, and only the read week without any has its date`()
+    {
+        func texts(_ scale: StripScale) -> [String?] {
+            scenario.picture.labels(of: scale.visible, on: scale, isOnGlass: false)
+                .map(\.label?.texts.first)
+        }
+        #expect(texts(scale()) == ["9", "4.5"])
+        let marks = scenario.picture.labels(
+            of: present - 1...present,
+            on: scale(),
+            isOnGlass: false,
+        )
+        #expect(marks.map(\.tone) == [.soft, .ink])
+        #expect(marks.map(\.label?.style) == [Design.Label.plain, Design.Label.read])
+        #expect(texts(scale(at: Day(22, 10, 2_026))) == ["9", "4.5", "19"])
+        // On the way to the next week, this date goes before that of the next one comes.
+        let way = scale(at: Day(22, 10, 2_026)).pose
+        let dates = [0, 0.25, 0.5, 0.75]
+            .map { part in
+                let scale = StripScale(way.with(.week, way.week + part))
+                return scenario.picture.labels(of: scale.visible, on: scale, isOnGlass: false)
+                    .last?
+                    .opacity
+            }
+        #expect(dates == [1, 0.5, 0, 0.5])
+    }
+
+    @Test
+    mutating func `in a month only its days count, and in a year each month has its hours`() {
+        scenario.add("Ride", on: Day(30, 9, 2_026), at(9)..<at(12), in: "Training")
+        scenario.add("Ride", on: Day(1, 10, 2_026), at(9)..<at(11), in: "Training")
+        let october = scenario.textsOfWeeks(.other(Self.training, .month), at: scenario.today)
+        #expect(october == ["2", "9", "4.5", nil, nil])
+        let year = scenario.textsOfMonths(.other(Self.training, .year), at: scenario.today)
+        #expect(year == Array(repeating: "–", count: 8) + ["3", "16", "–", "–"])
+    }
+
+    @Test
+    func `the figures of the work go before those of the calendar come`() {
+        let picture = scenario.picture
+        for unit in Period.Unit.allCases {
+            let pose = scale(unit).pose
+            func seen(_ part: Double) -> [String: Double] {
+                let scale = StripScale(pose.with(.calendar, part))
+                let below = picture.labels(of: present...present, on: scale, isOnGlass: false)
+                let figures = picture.runner(on: scale).months.compactMap(\.figure)
+                let labels = (below + figures).map { ($0.label?.texts.first ?? "", $0.opacity) }
+                return Dictionary(labels) { max($0, $1) }
+            }
+            #expect(seen(0).keys != seen(1).keys && seen(0.5).values.allSatisfy { $0 == 0 })
+            #expect(seen(0.25).keys == seen(0).keys && seen(0.75).keys == seen(1).keys)
+            #expect(seen(0.25).values.max() == 0.5 && seen(0.75).values.max() == 0.5)
+        }
+    }
+
+    @Test
+    func `the present week has its tick while the hours of a calendar stand below the weeks`() {
+        func tick(_ part: Double) -> Mark {
+            let pose = scale().pose.with(.week, Double(present) - 2).with(.calendar, part)
+            return TickPicture(scale: StripScale(pose)).now(present)
+        }
+        #expect([0, 0.5, 0.51, 1].map { tick($0).opacity } == [0, 0, 1, 1])
+        #expect(tick(1).tone == .now)
+    }
+
+    @Test
+    mutating func `the calendars that have hours are counted for each year`() {
+        scenario.calendars.append("Study")
+        scenario.add("Course", on: Day(30, 12, 2_025), at(9)..<at(12), in: "Study")
+        let sizes = scenario.picture.calendars.sizes
+        #expect(sizes.longest == [Self.training: 9, CalendarID("Study"): 3])
+        // The last week of 2025 also holds the first days of 2026.
+        #expect(sizes.counts[2_025] == 1 && sizes.counts[2_026] == 2)
+        #expect(sizes.counts[2_027] == 0 && !scenario.picture.calendars.isEmpty)
+    }
+
+    @Test
+    mutating func `a missing work calendar leaves a calendar its hours`() {
+        scenario.removeCalendar(Scenario.work)
+        #expect(blocks(scale()).count == 2 && !scenario.picture.isEmpty)
+    }
+}

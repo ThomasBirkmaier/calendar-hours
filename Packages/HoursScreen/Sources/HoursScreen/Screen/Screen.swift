@@ -21,6 +21,8 @@ public struct Screen: Hashable, Sendable {
     /// settings open on their own.
     var knowsWhetherFirstStart = false
     var motion: Motion
+    /// How large the calendars without a role are in the newest picture.
+    private var calendars = CalendarSizes.empty
     /// The touch that moves the strip or can still do so.
     var touch: StripTouch?
     /// When a touch or a click on the strip is no tap, or nil when each of them can be one.
@@ -42,6 +44,9 @@ public struct Screen: Hashable, Sendable {
     private var goal: Pose {
         var pose = Pose(at: place)
         pose.hours = motion.goal(of: .hours)
+        // A calendar that leaves the strip keeps its heights.
+        pose.calendarHours =
+            place.open?.calendar.map(hoursOfLongestWeek) ?? motion.goal(of: .calendarHours)
         pose.grasp = touch?.isDown == true ? 1 : 0
         // Two fingers can stay at a month whatever is open.
         if pinchedWidth != nil { pose.weekHours = 1 }
@@ -113,6 +118,13 @@ public struct Screen: Hashable, Sendable {
     /// week or miss the longest one. All columns then go to their new heights evenly.
     public mutating func fit(_ picture: StripPicture, at moment: Date) {
         motion.go(.hours, to: picture.mostHours, at: moment, atOnce: reducesMotion)
+        calendars = picture.calendars.sizes
+        motion.go(.calendarHours, to: goal.calendarHours, at: moment, atOnce: reducesMotion)
+    }
+
+    /// Returns the hours of the longest week of a calendar, or a few when it has less.
+    private func hoursOfLongestWeek(of calendar: CalendarID) -> Double {
+        max(calendars.longest[calendar] ?? 0, Design.Calendar.leastHours)
     }
 
     /// Comes back to the front on a day.
@@ -157,6 +169,13 @@ extension Screen {
             if seen.year == 0 {
                 seen.show(period(.year, at: moment))
                 for part in Pose.Part.year { motion.hold(part, at: seen[part]) }
+            }
+        }
+        if let calendar = place.open?.calendar {
+            motion.show(calendar, at: moment, atOnce: reducesMotion)
+            // Where no calendar has been seen, no block goes to a new height.
+            if motion.goal(of: .calendar) == 0, pose(at: moment).calendar == 0 {
+                atOnce.append(.calendarHours)
             }
         }
         for part in Pose.Part.allCases where !held.contains(part) {

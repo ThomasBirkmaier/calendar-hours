@@ -33,6 +33,7 @@ struct RandomTouchesTests {
     private static let opens: [Place.Open] = [
         .hours(.week), .hours(.month), .hours(.year), .attendance(.week), .attendance(.month),
         .attendance(.year), .settings(nil), .others(.week), .remaining,
+        .other(CalendarID("Training"), .week), .other(CalendarID("Study"), .month),
     ]
 
     @Test(arguments: 0..<100)
@@ -60,6 +61,9 @@ struct RandomTouchesTests {
             #expect(abs(after.share - before.share) <= Leap.trace)
             #expect(abs(after.grasp - before.grasp) <= Leap.trace)
             #expect(abs(after.settings - before.settings) <= Leap.trace)
+            #expect(abs(after.calendar - before.calendar) <= Leap.trace)
+            let parts = after.calendars.parts.merging(before.calendars.parts) { abs($0 - $1) }
+            #expect(before.calendar == 0 || parts.values.allSatisfy { $0 <= Leap.trace })
             #expect(screen.tellsOfWeekUnderCursor(at: moment))
         }
         screen.drag(.lost, at: moment)

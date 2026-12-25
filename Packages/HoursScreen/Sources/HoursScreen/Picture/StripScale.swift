@@ -28,6 +28,10 @@ public struct StripScale: Hashable, Sendable {
 
     /// The line on which the columns stand.
     var base: Double { frame.bottom }
+    /// The width of the column of a week, with some space beside it.
+    var columnWidth: Double {
+        width - grown(Design.Column.sides, over: Design.Column.sidesGrow)
+    }
     /// The height of a row in the grid of days.
     var row: Double { (frame.height - Design.Column.gridHead) / Double(Design.Open.workingDays) }
     /// The weeks of which at least a part can be seen.

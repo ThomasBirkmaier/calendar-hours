@@ -1,7 +1,8 @@
 /// Draws the cursor: a head at the upper edge of the strip and a hairline from there down to a ring
-/// on the target of the week.
+/// on the target of the week, or to the block of a calendar.
 struct CursorPicture {
     let target: TargetPicture
+    let calendar: CalendarPicture
     /// The number of the present week.
     let present: Int
 
@@ -27,14 +28,25 @@ struct CursorPicture {
         return (scale.pixels.middle(near: level, width: Design.Line.target), has)
     }
     /// How much of the ring is seen, from 0 to 1.
-    private var ring: Double { goal.part * target.opacity }
+    private var ring: Double { goal.part * target.opacity * (1 - scale.pose.calendar) }
 
     /// Where the hairline ends, which is the middle of the ring when there is one.
     private var end: Double {
         let (level, part) = goal
         return (top + Design.Cursor.end)
             .mixed(with: level, part)
+            .mixed(with: endOverCalendar, scale.pose.calendar)
             .mixed(with: top + Design.Cursor.endOfDays, scale.share)
+    }
+    /// Where the hairline ends above the block of a calendar.
+    ///
+    /// It goes from one height to the next while it stands between two blocks.
+    private var endOverCalendar: Double {
+        let week = scale.pose.week.rounded(.down)
+        let part = (scale.pose.week - week).part(of: Design.Cursor.steps).eased
+        let height = calendar.height(of: Int(week))
+            .mixed(with: calendar.height(of: Int(week) + 1), part)
+        return scale.base - height - Design.Calendar.clear
     }
 
     /// What stays open around the cursor in the drawing of the weeks in the glass, so that no line

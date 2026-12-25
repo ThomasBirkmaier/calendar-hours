@@ -24,6 +24,15 @@ public struct Pose: Hashable, Sendable {
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
 
+    /// How far one calendar has the strip in place of the work, from 0 to 1.
+    var calendar = 0.0
+    /// Which one that is, or several while one gives way to another.
+    ///
+    /// There is none while none is seen.
+    var calendars = CalendarMix.empty
+    /// The hours of the longest week of this calendar.
+    var calendarHours = Design.Calendar.leastHours
+
     /// The hours that fill the height of the strip.
     var hours = Design.Strip.leastHours
     /// The first and the last week that touch the year which the strip shows when it frames one.
@@ -56,8 +65,11 @@ public struct Pose: Hashable, Sendable {
     /// Whether the figures below the strip tell of days on site and no longer of hours.
     var showsDays: Bool { share > 1.0.half }
 
+    /// The calendar of which the figures below the strip tell, or nil while they tell of the work.
+    var shownCalendar: CalendarID? { calendar > 1.0.half ? calendars.named : nil }
+
     /// Whether dates stand below the weeks and no hours.
-    var hasDates: Bool { unit == .week }
+    var hasDates: Bool { unit == .week && shownCalendar == nil }
 
     /// The number of the week under the cursor.
     var nearestWeek: Int { Int(week.rounded()) }
@@ -88,6 +100,9 @@ extension Pose {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
         case .settings: settings = 1
+        case .other(let shown, _):
+            calendar = 1
+            calendars = CalendarMix(of: shown)
         default: break
         }
         show(place.period(.year))
@@ -109,6 +124,8 @@ extension Pose {
         case opening
         case share
         case settings
+        case calendar
+        case calendarHours
         case hours
         case firstWeek
         case lastWeek
@@ -129,6 +146,8 @@ extension Pose {
             case .opening: \.opening
             case .share: \.share
             case .settings: \.settings
+            case .calendar: \.calendar
+            case .calendarHours: \.calendarHours
             case .hours: \.hours
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek

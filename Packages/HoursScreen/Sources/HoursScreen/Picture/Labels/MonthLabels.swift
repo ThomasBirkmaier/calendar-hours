@@ -58,6 +58,8 @@ struct MonthLabels {
         let end = scale.place(of: scale.pose.lastWeek) + scale.width.half
         let part = (end - start) / Double(months.count)
         let width = part - Label.between
+        // The figures of the work go before those of days or of a calendar come.
+        let turning = scale.share.turning * scale.pose.calendar.turning
         return months.enumerated()
             .map { index, period in
                 let month = period.days.lowerBound.month
@@ -70,16 +72,17 @@ struct MonthLabels {
                     id: Months.number(of: month),
                     name: mark(of: month, names, name, .center).faded(to: opacity),
                     figure: self.figure(of: period)
-                        .map { mark(of: month, [$0], figure, .center).faded(to: opacity) },
+                        .map { mark(of: month, [$0], figure, .center) }
+                        .map { $0.faded(to: opacity * turning) },
                 )
             }
     }
 
     /// Returns the hours of a month, or its attendance rate once the days on site are open.
     private func figure(of month: Period) -> String? {
-        scale.pose.showsDays
-            ? texts.rate(of: month)
-            : texts.hours(of: month, in: Period(.year, containing: scale.day))
+        guard !scale.pose.showsDays else { return texts.rate(of: month) }
+        let year = Period(.year, containing: scale.day)
+        return texts.hours(of: scale.pose.shownCalendar, in: month, of: year)
     }
 
     /// Returns where the line of a month stands.

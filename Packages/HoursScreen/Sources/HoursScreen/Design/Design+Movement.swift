@@ -42,6 +42,9 @@ extension Design {
         static let shareBounce = 0.1
         static let settings = 0.51
         static let hours = 0.5
+        /// One calendar that comes in place of the work, and one that gives way to another.
+        static let calendar = 0.42
+        static let betweenCalendars = 0.57
         /// The glass under a finger.
         static let grasp = 0.307
         static let graspBounce = 0.45
@@ -49,6 +52,9 @@ extension Design {
 }
 
 extension Spring {
+    /// The spring with which one calendar on the strip gives way to another.
+    static let betweenCalendars = Self(duration: Design.Movement.betweenCalendars, bounce: 0)
+
     /// Returns the spring for one of the numbers of a pose while the strip goes over some weeks.
     static func moving(_ part: Pose.Part, over weeks: Double) -> Self {
         typealias Movement = Design.Movement
@@ -64,6 +70,10 @@ extension Spring {
         case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
         case .hours, .weekHours: Self(duration: Movement.hours, bounce: 0)
+        case .calendar, .calendarHours:
+            // The height of the longest block goes with the blocks of two calendars.
+            part == .calendar
+                ? Self(duration: Movement.calendar, bounce: 0) : .betweenCalendars
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
         }
     }

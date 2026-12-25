@@ -32,18 +32,29 @@ struct StripTexts {
         return (isInMonth ? [] : [formats.dates.date(monday)]) + [number(of: monday)]
     }
 
-    /// Returns the hours of a week on its days in a month, from the longest to the shortest form,
-    /// or nothing when it has none.
+    /// Returns the hours of a week on its days in a period.
     ///
     /// Only more than 100 hours need the shorter form, without a part of an hour.
-    func hours(of week: Int, in month: Period) -> [String] {
-        facts.hours(of: nil, in: Weeks.week(week), of: month).content
-            .map { [formats.hours(ofPartOf: month, $0), formats.hours.wholeHours($0)] } ?? []
+    ///
+    /// - Parameters:
+    ///   - calendar: A calendar without a role, or nil for the work.
+    ///   - week: The number of the week.
+    ///   - period: The month, or the whole week.
+    /// - Returns: The hours from the longest to the shortest form, or nothing when there are none.
+    func hours(of calendar: CalendarID?, in week: Int, of period: Period) -> [String] {
+        facts.hours(of: calendar, in: Weeks.week(week), of: period).content
+            .map { [formats.hours(ofPartOf: period, $0), formats.hours.wholeHours($0)] } ?? []
     }
 
-    /// Returns the hours of a month in its year, or nil as long as they are not known.
-    func hours(of month: Period, in year: Period) -> String? {
-        facts.hours(of: nil, in: month, of: year)
+    /// Returns the hours of a month in its year.
+    ///
+    /// - Parameters:
+    ///   - calendar: A calendar without a role, or nil for the work.
+    ///   - month: The month.
+    ///   - year: Its year.
+    /// - Returns: The hours, or nil as long as they are not known.
+    func hours(of calendar: CalendarID?, in month: Period, of year: Period) -> String? {
+        facts.hours(of: calendar, in: month, of: year)
             .map { formats.hours(ofPartOf: year, $0) }
             .text
     }
