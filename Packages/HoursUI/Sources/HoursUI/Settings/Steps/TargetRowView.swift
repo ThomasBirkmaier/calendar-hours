@@ -2,6 +2,8 @@ import HoursScreen
 import SwiftUI
 
 /// A weekly target with the month from which it applies, and the button that takes it away.
+///
+/// The earliest one has words in place of the month, and no button but those for its hours.
 struct TargetRowView: View {
     /// The target.
     let row: TargetRow
@@ -36,28 +38,43 @@ struct TargetRowView: View {
 
     private var hours: some View { StepperView(figure: row.hours, formats: formats, take: take) }
 
+    @ViewBuilder
     private var month: some View {
-        HStack(spacing: 0) {
-            step(row.earlier, .earlier)
-            Text(verbatim: row.month)
-                .lettering(HomeDesign.Size.name, .regular, .ink)
-                .frame(minWidth: StepDesign.month * scale)
-                // The chevrons speak the month as their value.
-                .accessibilityHidden(true)
-            step(row.later, .later)
+        if let buttons = row.buttons {
+            HStack(spacing: 0) {
+                step(buttons.earlier, .earlier)
+                start.frame(minWidth: StepDesign.month * scale)
+                step(buttons.later, .later)
+            }
+            .padding(.leading, -StepDesign.left)
+        } else {
+            start
         }
-        .padding(.leading, -StepDesign.left)
+    }
+
+    private var start: some View {
+        Text(verbatim: row.start)
+            .lettering(HomeDesign.Size.name, .regular, .ink)
+            // The buttons speak it with their values.
+            .accessibilityHidden(true)
     }
 
     private var removal: some View {
-        StepButton(text: row.removal, value: "", isAtEnd: false, take: take) {
-            StepIcon(sign: .cross)
+        Group {
+            if let buttons = row.buttons {
+                StepButton(text: buttons.removal, value: "", isAtEnd: false, take: take) {
+                    StepIcon(sign: .cross)
+                }
+            } else {
+                // The hours stand below each other in all rows.
+                Color.clear.frame(width: StepDesign.box, height: StepDesign.box)
+            }
         }
         .padding(.trailing, -StepDesign.right)
     }
 
     private func step(_ text: TapText, _ sign: StepSign) -> some View {
-        StepButton(text: text, value: row.month, isAtEnd: text.tap == nil, take: take) {
+        StepButton(text: text, value: row.start, isAtEnd: text.tap == nil, take: take) {
             StepIcon(sign: sign)
         }
     }

@@ -129,8 +129,9 @@ with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 
   further than the months of the targets before and after it.
 - At the right "− 36 h +", the figure semibold and 56 wide, and a cross of 14 in `soft` that takes the
   target away.
-- The earliest target has its month, chevrons and cross like all others. Before this month there is no
-  target.
+- The earliest target says "At first" at the left edge, in place of its month, and has neither chevrons nor
+  cross. Where its cross would be, 44 wide, nothing stands, so the hours of all rows stand below each other.
+  It applies from January of the year in which it was set, and before that month there is no target.
 - A tap on "−" or "+" is 0.1 h, from 0 to 168 h.
 - Buttons are 44 × 44 with an icon of 18, a line of 1.6. One that can do nothing has 0.25 of its strength.
 - "−" and "+" that are held for 0.4 s run on, a step every 0.09 s. After ten steps they go from one whole

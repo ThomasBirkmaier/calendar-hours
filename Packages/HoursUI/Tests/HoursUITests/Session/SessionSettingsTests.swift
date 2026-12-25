@@ -46,11 +46,12 @@ struct SessionSettingsTests {
     func `a target that is taken away can come back for five seconds`() async throws {
         await test.follow()
         _ = try test.ask(.targets)
-        try test.press(targets().rows[0].removal)
+        try test.press(targets().addition)
+        try test.press(try #require(targets().rows.last?.buttons).removal)
         #expect(try targets().addition.text == "Undo")
         test.clock.go(on: 5)
         await test.session.waitForUndo()
-        #expect(try targets().addition.text == "Set a weekly target")
+        #expect(try targets().addition.text == "Add a change")
     }
 
     @Test

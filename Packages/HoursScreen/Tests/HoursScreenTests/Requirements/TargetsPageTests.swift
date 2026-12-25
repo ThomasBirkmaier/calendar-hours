@@ -7,9 +7,9 @@ import Testing
 struct TargetsPageTests {
     private var scenario = Scenario()
 
-    /// Each target as one reads it, such as “Jan 2027: 40 h”.
+    /// Each target as one reads it, such as “Apr 2027: 32 h”.
     private var rows: [String] {
-        scenario.targets.rows.map { "\($0.month): \($0.hours.text)" }
+        scenario.targets.rows.map { "\($0.start): \($0.hours.text)" }
     }
 
     init() {
@@ -28,36 +28,47 @@ struct TargetsPageTests {
         try scenario.apply(scenario.targets.addition.change)
         try hold(-17)
         for _ in 0..<monthsEarlier {
-            try scenario.apply(scenario.targets.rows.last?.earlier.change)
+            try scenario.apply(scenario.targets.rows.last?.buttons?.earlier.change)
         }
+    }
+
+    @Test
+    mutating func `[SR-b330488915bd/AK-fwtv] the first target applies from January`() throws {
+        #expect(rows.isEmpty && scenario.targets.addition.text == "Set a weekly target")
+        try scenario.apply(scenario.targets.addition.change)
+        #expect(rows == ["At first: 40\u{202F}h"])
+        let january = Month(1, of: 2_027)
+        #expect(scenario.settings.weeklyTargets.byStartMonth == [january: .hours(40)])
     }
 
     @Test
     mutating func `[SR-279b4275022b/AK-nfjq] a target can change in the next month`() throws {
         try change(monthsEarlier: 0)
-        #expect(rows == ["Jan 2027: 40\u{202F}h", "Apr 2027: 32\u{202F}h"])
+        #expect(rows == ["At first: 40\u{202F}h", "Apr 2027: 32\u{202F}h"])
         #expect(scenario.targetHours(of: Month(4, of: 2_027)) == .known("140.8"))
     }
 
     @Test
     mutating func `[SR-279b4275022b/AK-fq54] a target can change in this month`() throws {
         try change(monthsEarlier: 1)
-        #expect(rows == ["Jan 2027: 40\u{202F}h", "Mar 2027: 32\u{202F}h"])
+        #expect(rows == ["At first: 40\u{202F}h", "Mar 2027: 32\u{202F}h"])
         #expect(scenario.targetHours(of: Month(3, of: 2_027)) == .known("147.2"))
     }
 
     @Test
     mutating func `[SR-279b4275022b/AK-k959] a target can change in a past month`() throws {
         try change(monthsEarlier: 2)
-        #expect(rows == ["Jan 2027: 40\u{202F}h", "Feb 2027: 32\u{202F}h"])
+        #expect(rows == ["At first: 40\u{202F}h", "Feb 2027: 32\u{202F}h"])
         #expect(scenario.targetHours(of: Month(2, of: 2_027)) == .known("128"))
     }
 
     @Test
     mutating func `[SR-279b4275022b/AK-qzg5] another value replaces the first`() throws {
-        try scenario.setTarget(40, from: Month(1, of: 2_027))
+        let january = Month(1, of: 2_027)
+        try scenario.setTarget(40, from: january)
         try hold(-17)
-        #expect(rows == ["Jan 2027: 32\u{202F}h"])
+        #expect(rows == ["At first: 32\u{202F}h"])
+        #expect(scenario.settings.weeklyTargets.byStartMonth == [january: .hours(32)])
     }
 
     @Test(arguments: [(0, -500), (168, 500)])
@@ -67,7 +78,7 @@ struct TargetsPageTests {
     ) throws {
         try scenario.apply(scenario.targets.addition.change)
         try hold(steps)
-        #expect(rows == ["Jan 2027: \(hours)\u{202F}h"])
+        #expect(rows == ["At first: \(hours)\u{202F}h"])
         let row = try #require(scenario.targets.rows.first)
         #expect((row.hours.less.change == nil) == (hours == 0))
         #expect((row.hours.more.change == nil) == (hours == 168))
@@ -83,7 +94,7 @@ struct TargetsPageTests {
         #expect(throws: WeeklyTargetError.notAllowed) {
             try scenario.apply(.target(TargetChange(target: .hours(hours), month: january)))
         }
-        #expect(rows == ["Jan 2027: 40\u{202F}h"])
+        #expect(rows == ["At first: 40\u{202F}h"])
     }
 
     @Test
@@ -91,7 +102,7 @@ struct TargetsPageTests {
         scenario.today = Day(13, 1, 2_027)
         try scenario.apply(scenario.targets.addition.change)
         for _ in 0..<15 { try scenario.apply(scenario.targets.rows.first?.hours.less.change) }
-        #expect(rows == ["Jan 2027: 38.5\u{202F}h"])
+        #expect(rows == ["At first: 38.5\u{202F}h"])
         scenario.addAllDay("Hiking", on: scenario.today...scenario.today)
         #expect(scenario.week().hours.target == .known("30.8"))
     }

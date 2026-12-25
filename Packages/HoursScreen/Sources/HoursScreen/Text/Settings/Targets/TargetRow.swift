@@ -4,16 +4,15 @@ import HoursCore
 public struct TargetRow: Hashable, Sendable, Identifiable {
     /// The place among all targets, which stays when another month is set.
     public let id: Int
-    /// The month, such as “Jul 2026”.
-    public let month: String
+    /// The month from which it applies, such as “Jul 2026”, or “At first” for the earliest target.
+    public let start: String
     /// The hours.
     public let hours: SteppedFigure
-    /// Lets the target apply one month earlier.
-    public let earlier: TapText
-    /// Lets the target apply one month later.
-    public let later: TapText
-    /// Removes the target, so the one before it applies longer.
-    public let removal: TapText
+    /// The buttons for its month, or nil for the earliest target.
+    ///
+    /// All others are changes of that one. It has no month to choose and cannot go, so no day loses
+    /// its target by mistake.
+    public let buttons: Buttons?
 
     /// Creates the row of a target.
     ///
@@ -23,20 +22,14 @@ public struct TargetRow: Hashable, Sendable, Identifiable {
     ///   - target: The target.
     ///   - formats: How the device writes numbers and dates.
     init(at position: Int, in months: [Month], _ target: Duration, _ formats: Formats) {
-        typealias Words = Wording.Targets
-        let start = months[position]
+        let (month, isFirst) = (months[position], position == months.startIndex)
         id = position
-        month = formats.dates.shortMonthAndYear(start)
-        let steps = SteppedFigure.Setting.steps(in: target)
-        hours = SteppedFigure(.target(from: start), steps: steps, formats)
-        let end = SettingsChange.target(TargetChange(target: nil, month: start))
-        let move = { (count: Int) -> Tap? in
-            let other = start.advanced(by: count)
-            guard !months.contains(other) else { return nil }
-            return .change(.all([end, .target(TargetChange(target: target, month: other))]))
-        }
-        earlier = TapText(Words.earlier, move(-1))
-        later = TapText(Words.later, move(1))
-        removal = TapText(Words.remove(formats.dates.monthAndYear(start)), .change(end))
+        start = isFirst ? Wording.Targets.first : formats.dates.shortMonthAndYear(month)
+        hours = SteppedFigure(
+            isFirst ? .firstTarget(from: month) : .target(from: month),
+            steps: SteppedFigure.Setting.steps(in: target),
+            formats,
+        )
+        buttons = isFirst ? nil : Buttons(at: position, in: months, target, formats)
     }
 }
