@@ -7,7 +7,10 @@ struct GregorianYear: Hashable, Sendable {
     private static let monthLengths = [
         long, february, long, short, long, short, long, long, short, long, short, long,
     ]
-    private static let commonLength = monthLengths.reduce(0, +)
+    /// The days before each month in such a year, and before the next year.
+    private static let daysBefore = monthLengths.reduce(into: [0]) { days, length in
+        days.append((days.last ?? 0) + length)
+    }
     private static let monthsUpToLeapDay = 2
     private static let leapCycle = 4
     private static let centuryCycle = 100
@@ -22,8 +25,9 @@ struct GregorianYear: Hashable, Sendable {
 
     private var first: Day {
         let before = number - 1
+        let length = Self.daysBefore[Self.monthLengths.count]
         return Day(
-            number: before * Self.commonLength
+            number: before * length
                 + before / Self.leapCycle
                 - before / Self.centuryCycle
                 + before / Self.fullCycle
@@ -37,7 +41,6 @@ struct GregorianYear: Hashable, Sendable {
     func firstDay(ofMonth month: Int) -> Day {
         let monthsBefore = month - 1
         let leapDays = isLeap && monthsBefore >= Self.monthsUpToLeapDay ? 1 : 0
-        let days = Self.monthLengths.prefix(monthsBefore).reduce(leapDays, +)
-        return first.advanced(by: days)
+        return first.advanced(by: Self.daysBefore[monthsBefore] + leapDays)
     }
 }
