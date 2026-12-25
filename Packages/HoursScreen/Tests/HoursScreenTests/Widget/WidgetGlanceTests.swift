@@ -123,4 +123,18 @@ struct WidgetGlanceTests {
         }
         #expect(try scenario.widget(.medium).rows[1].upToToday != nil)
     }
+
+    @Test
+    mutating func `without days on site all targets below each other stand in one place`() throws {
+        scenario.addWork(lasting: at(8), on: [scenario.today])
+        scenario.select("Commute", in: .commute, isSelected: false)
+        let rows = try scenario.widget(.medium).rows
+        let targets = [rows.first?.week?.target] + rows.dropFirst().map { $0.line?.target }
+        #expect(targets == Array(repeating: Design.HoursLine.target, count: 3))
+        // The month has the same line in a widget of its own.
+        for form in [WidgetPage.Form.month, .roundMonth] {
+            let line = try #require(rows.last { $0.id == .month }?.line)
+            #expect(try scenario.widget(form).glance?.line == .hours(line))
+        }
+    }
 }

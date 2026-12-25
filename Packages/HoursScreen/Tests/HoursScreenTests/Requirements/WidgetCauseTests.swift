@@ -66,4 +66,15 @@ struct WidgetCauseTests {
         let rates = widget.rows.compactMap(\.onSite?.rate.percent)
         #expect(rates.count == 3 && rates.allSatisfy { $0.content == nil })
     }
+
+    @Test
+    mutating func `without days on site as well, and the cause has a line for the role`() throws {
+        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.removeCalendar(Scenario.vacation)
+        let widget = try scenario.widget(.medium)
+        #expect(widget.note?.text == "Vacation calendar missing")
+        #expect(widget.rows.map(\.hours.behindActual) == ["h", "h", "h"])
+        #expect(widget.rows.allSatisfy { $0.onSite == nil && $0.line == nil })
+        #expect(widget.rows.first?.week?.target == nil && widget.rows.first?.week?.filled != nil)
+    }
 }
