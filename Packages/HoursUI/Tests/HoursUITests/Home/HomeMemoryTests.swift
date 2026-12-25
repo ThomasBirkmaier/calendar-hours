@@ -13,12 +13,23 @@ struct HomeMemoryTests {
         await test.follow()
         var memory = HomeMemory()
         let rest = try test.figures()
-        memory.keep(rest)
+        memory.keep(rest, beside: nil)
         test.finish(.tap(.hours(.week)))
         let open = try test.figures()
         #expect(open.others == nil && rest.others != nil)
-        memory.keep(open)
+        memory.keep(open, beside: .hours(.week))
         #expect(memory.others == rest.others)
+    }
+
+    @Test
+    func `the calendars of another year are forgotten in a year without any`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        var memory = HomeMemory()
+        memory.keep(try test.figures(), beside: nil)
+        test.finish(.move(52))
+        memory.keep(try test.figures(), beside: nil)
+        #expect(memory.others == nil)
     }
 
     @Test

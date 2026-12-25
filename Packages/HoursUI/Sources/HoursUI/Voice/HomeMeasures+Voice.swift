@@ -75,16 +75,17 @@ extension HomeMeasures {
         if case .cause(let cause) = figures.week.note, let tap = cause.button.tap {
             found.append((tap, boxOfCause(above: rows)))
         }
+        if isListed {
+            found += figures.others.map(boxesOfList) ?? []
+        } else {
+            let calendars = taps.filter(\.isOfOthers)
+            found += zip(calendars, line.columns(calendars.count))
+        }
         let known = Set(found.map(\.0))
-        let others = taps.filter { !known.contains($0) && $0.isOfOthers }
         // What is open on the strip stands there one behind the other: the weeks of a month, the
         // months of a year, or the days behind a rate.
-        let parts = taps.filter { !known.contains($0) && !$0.isOfOthers }
+        let parts = taps.filter { !known.contains($0) }
         let strip = CGRect(x: 0, y: heights.strip, width: width, height: foot - heights.strip)
-        found += zip(
-            others,
-            isListed ? boxesOfList(for: others.count) : line.columns(others.count),
-        )
         found += zip(parts, strip.columns(parts.count))
         return Dictionary(found) { first, _ in first }
     }

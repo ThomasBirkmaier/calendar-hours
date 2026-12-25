@@ -1,20 +1,28 @@
 import CoreGraphics
 import HoursScreen
 
-/// The list of all calendars below the rows of month and year.
+/// The other calendars below the rows of month and year, in a line or in a list.
 extension HomeMeasures {
-    /// How much wider than its texts the box of a calendar is on both sides.
+    /// How much wider than its texts the box of a calendar in the list is on both sides.
     static let besideCell = 8.0
-    /// The box that closes the list: how far it begins above the row of the other calendars, and
-    /// how high it is.
+    /// How far the box that closes the list begins above the row of the other calendars.
     private static let aboveList = 9.0
-    private static let header = 44.0
+    /// The parts of a row above the strip at which it begins to be seen, and at which all of it is.
+    private static let isSeen = 0.2...1.0
 
-    /// The box that closes the list, across the whole window.
-    var headOfList: CGRect {
-        let top = heights.others - Self.aboveList
-        return box(from: Self.side, to: width - Self.side, top: top, foot: top + Self.header)
+    /// The box of the line, whose texts stand on the same foot as the name of the period.
+    var boxOfLine: CGRect {
+        let half = heights.calendars - OnMiddle.foot * text - heights.others
+        return box(
+            from: columns.left,
+            to: width - Self.side,
+            top: heights.others,
+            foot: heights.others + half + half,
+        )
     }
+
+    /// The box that closes the list, across the whole window and down to the first calendars.
+    var headOfList: CGRect { headOfList(from: heights.others - Self.aboveList * text) }
 
     /// Returns the box of a place in the list, or an empty one where there is none.
     func boxOfCell(_ index: Int) -> CGRect {
@@ -22,20 +30,33 @@ extension HomeMeasures {
         return CGRect(cells[index]).insetBy(dx: -Self.besideCell, dy: 0)
     }
 
+    /// Returns how much is seen of a place in the list, from 0 to 1.
+    ///
+    /// On the way into a year with fewer calendars the strip rises over the last rows before they
+    /// go.
+    func strengthOfCell(_ index: Int) -> Double {
+        guard cells.indices.contains(index) else { return 0 }
+        let cell = cells[index]
+        let part = (heights.strip - cell.top) / cell.height
+        return part.part(of: Self.isSeen) * strengthOfOthers
+    }
+
     /// Returns the boxes in which VoiceOver finds the calendars of the list and what closes it.
     ///
-    /// It finds all calendars, so those without a place share the last one.
-    ///
-    /// - Parameter count: How many calendars there are, and one more for what closes the list.
-    /// - Returns: The boxes, the one that closes the list at the end.
-    func boxesOfList(for count: Int) -> [CGRect] {
-        let calendars = count - 1
-        let whole = cells.indices.map(boxOfCell)
-        let foot = whole.first.map { Double($0.minY) } ?? heights.strip
-        let head = box(from: Self.side, to: width - Self.side, top: heights.others, foot: foot)
-        guard calendars > whole.count, let last = whole.last else {
-            return whole.prefix(calendars) + [head]
-        }
-        return whole.dropLast() + last.columns(calendars - whole.count + 1) + [head]
+    /// It finds all calendars, so those of the other pages share the last place.
+    func boxesOfList(_ others: OtherCalendars) -> [(Tap, CGRect)] {
+        let places = CalendarCell.page(page, of: others, in: cells.count).map(\.id)
+        let known = Set(places.compactMap(\.calendar))
+        let hidden = others.all.filter { !known.contains($0.id) }
+        let rest = boxOfCell(cells.count - 1).columns(hidden.count)
+        let calendars = others.all.filter { known.contains($0.id) } + hidden
+        let boxes = places.filter { $0.calendar != nil }.map { boxOfCell($0.place) } + rest
+        let closing = others.closing?.tap.map { ($0, headOfList(from: heights.others)) }
+        return zip(calendars.map { .step($0.step) }, boxes) + [closing].compactMap(\.self)
+    }
+
+    private func headOfList(from top: Double) -> CGRect {
+        let foot = cells.first?.top ?? heights.strip
+        return box(from: Self.side, to: width - Self.side, top: top, foot: foot)
     }
 }

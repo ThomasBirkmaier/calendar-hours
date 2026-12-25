@@ -11,7 +11,7 @@ struct OthersLineTests {
     /// Draws the line of the other calendars in a window of a width.
     private static func drawing(_ test: TestSession, width: Int) throws -> Drawing {
         let line = OthersLine(
-            others: try #require(try test.figures().others),
+            others: try test.figures().others,
             measures: test.measures,
         ) { step in
             Issue.record("Nobody has asked for \(step).")

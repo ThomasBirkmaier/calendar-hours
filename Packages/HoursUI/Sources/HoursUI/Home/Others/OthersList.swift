@@ -3,35 +3,27 @@ import SwiftUI
 
 /// All other calendars with their hours, two in a row.
 struct OthersList: View {
-    /// How long the calendars of the next page take to come.
-    private static let turns = 0.2
     private static let inRow = 2
 
     /// The calendars.
     let others: OtherCalendars
     /// Where everything stands.
     let measures: HomeMeasures
+    /// Shows the next page.
+    let turn: () -> Void
     /// Does what a tap asks for.
     let take: (Step) -> Void
 
-    /// How many calendars have been on the pages before this one.
-    @State
-    private var first = 0
-
     private var isListed: Bool { measures.isListed }
-    private var cells: [CalendarCell] {
-        CalendarCell.page(
-            of: others,
-            after: first < others.all.count ? first : 0,
-            in: measures.cells.count,
-        )
-    }
 
     var body: some View {
-        ForEach(cells) { cell in
-            let time = ListTime.row(cell.id / Self.inRow)
+        ForEach(CalendarCell.page(measures.page, of: others, in: measures.cells.count)) { cell in
+            let time = ListTime.row(cell.id.place / Self.inRow)
             Button {
-                tap(cell.content)
+                switch cell.content {
+                case .calendar(let figure): take(figure.step)
+                case .more: turn()
+                }
             } label: {
                 CalendarCellView(content: cell.content)
                     .padding(.horizontal, HomeMeasures.besideCell)
@@ -40,18 +32,16 @@ struct OthersList: View {
             .modifier(ListedBy(time: time, isListed: isListed, belongsToList: true))
             .offset(y: isListed ? 0 : -Falling.way)
             .animation(time.animation(opens: isListed), value: isListed)
-            .opacity(measures.strengthOfOthers)
+            .opacity(measures.strengthOfCell(cell.id.place))
             .allowsHitTesting(isListed)
-            .fills(measures.boxOfCell(cell.id))
-            .transition(Falling().animation(time.animation(opens: true)))
-        }
-        .animation(.easeOut(duration: Self.turns), value: first)
-    }
-
-    private func tap(_ content: CalendarCell.Content) {
-        switch content {
-        case .calendar(let figure): take(figure.step)
-        case .more: first += measures.cells.count - 1
+            .fills(measures.boxOfCell(cell.id.place))
+            .transition(
+                // Another page comes as the list does, once the last one has gone like the line.
+                AsymmetricTransition(
+                    insertion: Falling().animation(time.animation(opens: true)),
+                    removal: Falling().animation(ListTime.line.animation(opens: true)),
+                )
+            )
         }
     }
 }

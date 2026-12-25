@@ -86,6 +86,7 @@ struct PictureView: View {
             open: session.screen.place.open,
             measures: measures(at: moment),
             meter: session.meter,
+            turn: session.turnList,
             take: take,
         )
         .modifier(Pulling(report: session.drag))
@@ -103,6 +104,6 @@ struct PictureView: View {
     }
 
     private func measures(at moment: Date) -> HomeMeasures {
-        HomeMeasures(of: session.screen, at: moment, text: text, density: density)
+        session.measures(at: moment, text: text, density: density)
     }
 }

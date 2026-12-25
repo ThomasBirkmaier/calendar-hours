@@ -1,3 +1,4 @@
+import HoursCore
 import HoursScreen
 
 /// What stands in a place of the list of all calendars.
@@ -6,30 +7,42 @@ struct CalendarCell: Identifiable, Equatable {
     enum Content: Equatable {
         /// A calendar with its hours.
         case calendar(OtherCalendarFigure)
-        /// How many calendars have no place yet, such as “+3”. It leads to them.
+        /// How many calendars are on other pages, such as “+3”. It leads to the next page.
         case more(String)
     }
+    /// What tells a cell from what stood in its place before.
+    struct Name: Hashable {
+        /// The place in the order in which one reads them, from 0 on.
+        let place: Int
+        /// The calendar, or nil for the way to the next page.
+        let calendar: CalendarID?
+    }
 
-    /// The place in the order in which one reads them, from 0 on.
-    let id: Int
+    /// Where it stands and whose it is.
+    let id: Name
     /// What stands there.
     let content: Content
 
-    /// Returns what stands in the places of the list.
+    /// Returns what stands on a page of the list.
+    ///
+    /// Behind the last page the first one comes again.
     ///
     /// - Parameters:
+    ///   - number: How many pages have been turned.
     ///   - others: All calendars.
-    ///   - first: How many of them have been on the pages before this one.
     ///   - places: How many places there are.
-    /// - Returns: The calendars of this page. When there are more, the last place counts them.
-    static func page(of others: OtherCalendars, after first: Int, in places: Int) -> [Self] {
-        let left = others.all.dropFirst(first)
-        let isWhole = left.count <= places
-        let shown = isWhole ? left : left.prefix(max(places - 1, 0))
-        let calendars = shown.map(Content.calendar)
-        // The line with as many calendars as have been shown says how many it leaves out.
-        let rest = others.lines.first { $0.figures.count == first + shown.count }?.rest
-        let more = isWhole ? [] : [rest.map { Content.more($0.text) }].compactMap(\.self)
-        return (calendars + more).enumerated().map { Self(id: $0, content: $1) }
+    /// - Returns: The calendars of the page. When there are more, the last place counts them.
+    static func page(_ number: Int, of others: OtherCalendars, in places: Int) -> [Self] {
+        let isWhole = others.all.count <= places
+        let most = max(isWhole ? places : places - 1, 1)
+        let pages = (others.all.count - 1) / most + 1
+        let shown = others.all.dropFirst(number % pages * most).prefix(most)
+        let calendars = shown.enumerated()
+            .map { Self(id: Name(place: $0, calendar: $1.id), content: .calendar($1)) }
+        // The line with as many calendars as the page says how many it leaves out.
+        let line = others.lines.first { $0.figures.count == shown.count }
+        guard !isWhole, let rest = line?.rest else { return calendars }
+        let way = Self(id: Name(place: places - 1, calendar: nil), content: .more(rest.text))
+        return calendars + [way]
     }
 }

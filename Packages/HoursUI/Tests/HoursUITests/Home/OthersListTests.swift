@@ -19,9 +19,14 @@ struct OthersListTests {
     /// Draws the other calendars as the home screen has them now.
     private func drawing() throws -> Drawing {
         let others = try #require(try test.figures().others)
-        let view = OthersView(others: others, measures: test.measures) { step in
-            Issue.record("Nobody has asked for \(step).")
-        }
+        let view = OthersView(
+            name: others.name.title,
+            others: others,
+            closing: test.measures.isListed ? .tap(.others(.week)) : nil,
+            measures: test.measures,
+            turn: { Issue.record("Nobody has turned a page.") },
+            take: { Issue.record("Nobody has asked for \($0).") },
+        )
         return Drawing(of: Board { view }, on: .white, width: 440, height: 860)
     }
 
@@ -94,27 +99,6 @@ struct OthersListTests {
     }
 
     @Test
-    func `calendars without a place are counted in the last one, which leads to them`() throws {
-        let others = try #require(try test.figures().others)
-        let names = others.all.map(\.name)
-        let page = { first, places in
-            CalendarCell.page(of: others, after: first, in: places)
-                .map { cell in
-                    switch cell.content {
-                    case .calendar(let figure): figure.name
-                    case .more(let count): count
-                    }
-                }
-        }
-        #expect(names.count == 4)
-        #expect(page(0, 4) == names)
-        #expect(page(0, 6) == names)
-        #expect(page(0, 2) == [names[0], "+3"])
-        #expect(page(1, 2) == [names[1], "+2"])
-        #expect(page(2, 2) == Array(names.suffix(2)))
-    }
-
-    @Test
     func `the rows come one after another and go the same way back`() {
         let rows = (0..<7).map { ListTime.row($0) }
         for (row, next) in zip(rows, rows.dropFirst()) {
@@ -144,16 +128,58 @@ struct OthersListTests {
         }
     }
 
-    @Test(arguments: [3, 4, 5, 9])
-    func `every calendar is found by VoiceOver at a place of its own`(count: Int) {
+    @Test(arguments: [0.85, 1, 1.3])
+    func `the header can be tapped down to the first row`(text: Double) {
+        let room = Room(size: Size(width: 440, height: 860), text: text, density: 2)
+        test.session.adapt(to: room, reducesMotion: false)
         test.finish(.tap(.others(.week)))
-        let boxes = test.measures.boxesOfList(for: count)
-        #expect(boxes.count == count)
-        #expect(boxes.allSatisfy { $0.width >= 24 && $0.height >= 24 })
-        for (index, box) in boxes.enumerated() {
-            for other in boxes.dropFirst(index + 1) {
-                #expect(box.insetBy(dx: 0.01, dy: 0.01).intersects(other) == false)
-            }
+        let measures = test.session.measures(at: test.clock.now, text: text, density: 2)
+        let head = measures.headOfList
+        #expect(head.maxY == measures.boxOfCell(0).minY)
+        #expect(head.minY < measures.heights.calendars - 15 * text)
+        #expect(abs(head.height - 43 * text) < 0.01)
+    }
+
+    @Test
+    func `the line stands on the foot of its name in every frame`() {
+        test.finish(.tap(.others(.week)))
+        test.session.take(.tap(.others(.week)))
+        for _ in 0..<12 {
+            let measures = test.measures
+            #expect(abs(measures.boxOfLine.midY + 5 - measures.heights.calendars) < 0.001)
+            #expect(measures.boxOfLine.minY >= measures.heights.others)
+            test.clock.go(on: 0.05)
         }
+        test.rest()
+        #expect(abs(test.measures.boxOfLine.maxY - test.measures.heights.strip) < 0.001)
+    }
+
+    @Test
+    func `the last row fades while the strip rises over it`() {
+        test.finish(.tap(.others(.week)))
+        #expect((0..<4).map(test.measures.strengthOfCell) == [1, 1, 1, 1])
+        // In the next year no calendar has an event yet, so a single row is left.
+        test.session.take(.move(52))
+        test.clock.go(on: 0.4)
+        let strengths = (0..<5).map(test.measures.strengthOfCell)
+        #expect(strengths[..<2] == [1, 1])
+        #expect(strengths[2...].allSatisfy { $0 < 0.1 })
+    }
+
+    @Test
+    func `a row falls when it comes and fades when it goes`() {
+        let row = CGRect(x: 0, y: 0, width: 20, height: 10)
+        let drawing = { phase in
+            let bar = Color.black.frame(width: 20, height: 10)
+            return Drawing(
+                of: Falling().apply(content: bar, phase: phase),
+                on: .white,
+                width: 20,
+                height: 10,
+            )
+        }
+        #expect(drawing(.identity).isPainted(in: row))
+        #expect(!drawing(.willAppear).isPainted(in: row))
+        #expect(!drawing(.didDisappear).isPainted(in: row))
     }
 }

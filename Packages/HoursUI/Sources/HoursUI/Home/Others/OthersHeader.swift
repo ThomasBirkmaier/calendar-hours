@@ -12,15 +12,17 @@ struct OthersHeader: View {
     /// Half of the width of the chevron.
     private static let half = 4.6
 
-    /// The calendars with the name of the period.
-    let others: OtherCalendars
+    /// The name of the period.
+    let name: String
+    /// What closes the list, or nil while it is not open.
+    let closing: Step?
     /// Where everything stands.
     let measures: HomeMeasures
     /// Does what a tap asks for.
     let take: (Step) -> Void
 
     var body: some View {
-        if measures.isListed, case .step(let closing) = others.closing?.tap {
+        if let closing {
             Button {
                 take(closing)
             } label: {
@@ -30,7 +32,7 @@ struct OthersHeader: View {
             .fills(measures.headOfList)
         }
         HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Self.half) {
-            Text(verbatim: others.name.title)
+            Text(verbatim: name)
                 .lettering(HomeDesign.Size.small, .regular, .soft)
                 .fixedSize()
             Chevron(isOpen: true, rise: Self.rise * measures.text)
