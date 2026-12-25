@@ -13,7 +13,7 @@ struct HoursLines: View {
     let isQuiet: Bool
 
     var body: some View {
-        if let actual = hours.actual.text {
+        if let actual = hours.text {
             Text(verbatim: actual).listText(style, weight, isQuiet ? .soft : .ink)
         }
         if let target = hours.behindActual {

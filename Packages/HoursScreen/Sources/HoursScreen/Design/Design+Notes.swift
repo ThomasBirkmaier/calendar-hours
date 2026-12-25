@@ -1,9 +1,6 @@
 extension Design {
-    /// The row for a cause.
+    /// The row for a cause, which stands on the foot of the reasons for days off.
     enum Note {
-        static let height = 44.0
-        /// From the line of the week to the row.
-        static let head = 8.0
         /// From the cause to the frame of the word that leads to what is missing.
         static let gap = 14.0
         /// How much wider and higher than its frame the box of this word is, at each side.

@@ -107,11 +107,11 @@ struct Scenario {
         try #require(evaluation(of: day...day).record(of: day))
     }
 
-    /// Returns the figures that the view of the period with the day shows.
-    func shows(_ unit: Period.Unit, of day: Day) throws -> ReportText {
+    /// Returns the figures of the period with the day.
+    func shows(_ unit: Period.Unit, of day: Day) throws -> ShownFigures {
         let period = Period(unit, containing: day)
         let summary = try #require(evaluation(of: period.days).summary(of: period))
-        return ReportText(summary, format: .english)
+        return ShownFigures(summary)
     }
 
     /// Evaluates a range of days.

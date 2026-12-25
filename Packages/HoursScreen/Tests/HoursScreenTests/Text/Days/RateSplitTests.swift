@@ -40,7 +40,8 @@ struct RateSplitTests {
         scenario.addOrdinaryDays(week.days)
         scenario.removeCalendar(Scenario.vacation)
         #expect(split?.text.content == nil && split?.shortText.content == nil)
-        #expect(split?.spoken == "This week, 12 to 18 October: Calendar missing: Vacation")
+        let cause = "Vacation calendar missing: Vacation"
+        #expect(split?.spoken == "This week, 12 to 18 October: \(cause)")
     }
 
     @Test(

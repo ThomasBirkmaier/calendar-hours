@@ -32,6 +32,7 @@ public struct SettingsMemory: Hashable, Sendable {
     ///   - time: When the person asks for it.
     public mutating func keep(_ change: SettingsChange, in shown: ShownSettings, at time: Date) {
         if shown.isProposal { answers.append(change) }
+        forgetReplaced(in: shown.document)
         switch change {
         case .target(let removal) where removal.target == nil:
             let target = shown.document.weeklyTargets.byStartMonth[removal.month]
@@ -40,6 +41,15 @@ public struct SettingsMemory: Hashable, Sendable {
         case .goal(nil): goal = shown.document.onSiteGoal
         default: break
         }
+    }
+
+    /// Forgets the weekly target that has been removed when its month has one again.
+    ///
+    /// Otherwise it could come back a second time as soon as that one moves on to another month.
+    private mutating func forgetReplaced(in settings: SettingsDocument) {
+        guard let removed, settings.weeklyTargets.byStartMonth[removed.month] != nil else { return }
+        self.removed = nil
+        undoEnds = nil
     }
 
     /// Returns what brings the weekly target back that has just been removed, or nil when it is too

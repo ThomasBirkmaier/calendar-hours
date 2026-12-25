@@ -10,7 +10,9 @@ struct CauseLines: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: ListDesign.air) {
-            Text(verbatim: cause.title).listText(.subheadline, .regular, .soft)
+            Text(verbatim: cause.title)
+                .listText(.subheadline, .regular, .soft)
+                .accessibilityLabel(Text(verbatim: cause.spoken))
             if let tap = cause.button.tap {
                 Button(cause.button.text) { take(tap) }
                     .buttonStyle(ListWordStyle(style: .subheadline))

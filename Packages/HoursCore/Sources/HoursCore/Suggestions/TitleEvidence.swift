@@ -22,9 +22,9 @@ public struct TitleEvidence: Hashable, Sendable {
     /// one.
     public let usualStart: Date?
 
-    /// The number of weekdays among the days.
-    public var weekdayCount: Int {
-        days.count(where: \.weekday.isWorkingDay)
+    /// The weekdays among the days, because on the others nothing is off.
+    public var weekdays: [Day] {
+        days.filter(\.weekday.isWorkingDay)
     }
 
     private init(
@@ -71,7 +71,7 @@ public struct TitleEvidence: Hashable, Sendable {
             return frequent.filter(\.option.speaksForCommute)
                 + frequent.filter { !$0.option.speaksForCommute }
         case .sickness:
-            return mostFrequentFirst(titles, by: \.weekdayCount)
+            return mostFrequentFirst(titles, by: \.weekdays.count)
         case .holidays:
             let never = year.upperBound.advanced(by: 1)
             return titles.sorted { left, right in

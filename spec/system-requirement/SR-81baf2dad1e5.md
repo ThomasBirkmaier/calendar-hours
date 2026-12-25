@@ -7,13 +7,17 @@ rationale: The user should only have to confirm what is already clear from the n
 requirement-type: functional
 acceptance-criteria:
   - key: cbq4
-    text: Given no calendar has a calendar role and the device calendar holds “Arbeit”, “Urlaub”, “Deutsche Feiertage” and “Training”, when the app is started, then it suggests work for “Arbeit”, vacation for “Urlaub”, holidays for “Deutsche Feiertage” and nothing for “Training”.
+    text: Given no calendar has ever had a calendar role and the device calendar holds “Arbeit”, “Urlaub”, “Deutsche Feiertage” and “Training”, when the app is started, then it suggests work for “Arbeit”, vacation for “Urlaub”, holidays for “Deutsche Feiertage” and nothing for “Training”.
   - key: vy2n
-    text: Given no calendar has a calendar role and the device calendar holds “Work”, “Vacation” and “US Holidays”, when the app is started, then it suggests work for “Work”, vacation for “Vacation” and holidays for “US Holidays”.
+    text: Given no calendar has ever had a calendar role and the device calendar holds “Work”, “Vacation” and “US Holidays”, when the app is started, then it suggests work for “Work”, vacation for “Vacation” and holidays for “US Holidays”.
   - key: fz7t
-    text: Given no calendar has a calendar role and the device calendar holds only “Training”, when the app is started, then it suggests no calendar role.
+    text: Given no calendar has ever had a calendar role and the device calendar holds only “Training”, when the app is started, then it suggests no calendar role.
   - key: ry7v
-    text: Given no calendar has a calendar role and the device calendar holds “Workouts” and “Work and vacation”, when the app is started, then it suggests nothing for both calendars.
+    text: Given no calendar has ever had a calendar role and the device calendar holds “Workouts” and “Work and vacation”, when the app is started, then it suggests nothing for both calendars.
+  - key: d5hn
+    text: Given “Vacation” is the only calendar with a calendar role, when the user takes this calendar role away, then the app suggests no calendar role.
+  - key: gj3v
+    text: Given “Vacation” was the only calendar with a calendar role and the user has taken this calendar role away, when the app is started again, then it opens with the week view, suggests no calendar role and asks for the work calendar.
 verification-method: test
 refines:
   - { id: ad3a6c66-5858-42b1-b959-662d0757b02d, version: n2:3474b6956dbc7783, title: Choose my calendars with little effort }
@@ -21,4 +25,4 @@ based-on:
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
 ---
 
-As long as no calendar has a calendar role, the system shall suggest a calendar role for each calendar whose name contains role words of only this calendar role.
+As long as no calendar has ever had a calendar role, the system shall suggest a calendar role for each calendar whose name contains role words of only this calendar role.

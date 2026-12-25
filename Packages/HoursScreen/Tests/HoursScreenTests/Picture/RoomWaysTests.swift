@@ -56,6 +56,7 @@ struct RoomWaysTests {
         for pose in poses(way) {
             let heights = room.heights(pose)
             #expect(heights.others <= heights.strip + 1e-6)
+            #expect(heights.others < heights.calendars)
             #expect(room.eventGrid(pose, in: .week).space.height >= 0)
             guard narrow.contains(way.start), narrow.contains(way.goal) else { continue }
             // The week is a little slower than the list and the events, so with it the rows

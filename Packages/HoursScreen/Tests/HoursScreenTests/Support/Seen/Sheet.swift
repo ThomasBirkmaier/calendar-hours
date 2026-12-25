@@ -29,10 +29,11 @@ struct Sheet {
         var most = 0.0
         for start in stride(from: 0, to: rows.count, by: side) {
             var sums: [Int: Double] = [:]
-            for row in start..<min(start + side, rows.count) where rows[row] != other.rows[row] {
-                for (column, (own, others)) in zip(rows[row], other.rows[row]).enumerated()
-                where own != others {
-                    sums[column / side, default: 0] += own - others
+            for row in start..<min(start + side, rows.count) {
+                // The build of the tests goes over numbers ten times as fast as over pairs.
+                let (own, others) = (rows[row], other.rows[row])
+                for column in own.indices where own[column] != others[column] {
+                    sums[column / side, default: 0] += own[column] - others[column]
                 }
             }
             most = sums.values.reduce(most) { max($0, abs($1)) }

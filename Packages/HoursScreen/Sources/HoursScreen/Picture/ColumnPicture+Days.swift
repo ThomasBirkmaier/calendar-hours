@@ -27,13 +27,13 @@ extension ColumnPicture {
         let foot = Box(left: middle - width.half, top: scale.base, width: width, height: 0)
         return stackedBlocks()
             + (share.rounded() > 0 ? column.idle : [])
-            .map { block(of: $0, from: foot, Corners(upper: radius, lower: 0)) }
+            .flatMap { blocks(of: $0, from: foot, Corners(upper: radius, lower: 0)) }
     }
 
     /// Returns the blocks of the days with hours from the foot of the column to its top.
     private func stackedBlocks() -> [DayBlock] {
         let gap = scale.grown(Design.Column.gap, over: Design.Column.gapGrows)
-        return column.stack.map { entry in
+        return column.stack.flatMap { entry in
             let height = scale.height(of: entry.hours)
             let top = scale.base - scale.height(of: column.hours(below: entry)) - height
             // Only between two days there is a gap, and a short day gives less to it.
@@ -46,20 +46,47 @@ extension ColumnPicture {
                 width: width,
                 height: height - above - side * below,
             )
-            return block(of: entry, from: box, Corners(upper: radius, lower: radius * below))
+            return blocks(of: entry, from: box, Corners(upper: radius, lower: radius * below))
         }
     }
 
     /// Returns the block of a day that has a place in the column.
+    ///
+    /// A day that has a way of its own only in part, because it is turning into another one, is
+    /// there twice: on this way, and fading over at its beginning or its end.
+    private func blocks(
+        of entry: WeekColumn.Entry,
+        from box: Box,
+        _ corners: Corners,
+    ) -> [DayBlock] {
+        let look = entry.look
+        let passed = Foundation.pow(share.turning, Design.Column.passing)
+        // At both ends of the way it has only one place.
+        let passing = passed < 1 ? column.passing(entry) : 1
+        // A block that comes grows in the column. In the grid it has its height, so it fades there.
+        let there = share > look.block ? look.block / share : 1
+        let moving = there * 1.0.mixed(with: look.stays, share) * look.stands
+        // One without hours has no way and comes only when the others have come into the grid.
+        let waiting = share.rounded() * look.block * look.stays * (1 - look.stands)
+        let fading = (moving * passing + waiting) * passed
+        let end = block(of: entry, from: box, corners, part: share.rounded(), fading)
+        guard passing < 1 else { return [end] }
+        // Where both lie on one another, as much is seen as of one.
+        let way = moving * (1 - passing) / (1 - fading)
+        return [block(of: entry, from: box, corners, part: share, way)]
+            + (passing > 0 ? [end] : [])
+    }
+
+    /// Returns the block of a day a part of the way from its place in the column into the grid.
     ///
     /// While the day turns from home to on site it is there twice, in both forms.
     private func block(
         of entry: WeekColumn.Entry,
         from box: Box,
         _ corners: Corners,
+        part: Double,
+        _ opacity: Double,
     ) -> DayBlock {
-        // Such a day fades over instead, and changes its place while it cannot be seen.
-        let part = share.mixed(with: share.rounded(), column.passing(entry))
         let low = 1.0.mixed(with: Design.Column.homeInYear, scale.year)
         let height = cell.height * low.mixed(with: 1, entry.look.onSite)
         let round = min(Design.Column.cellRadius, cell.width * Design.Column.roundest)
@@ -74,25 +101,10 @@ extension ColumnPicture {
             lower: corners.lower.mixed(with: round, part),
         )
         let near = nearness.day(entry.weekday, in: number)
-        let opacity = opacity(of: entry)
         let marks = entry.forms.map { isOnSite, part in
-            block(place, rounded, isOnSite: isOnSite, near: near).faded(to: opacity * part)
+            self.block(place, rounded, isOnSite: isOnSite, near: near).faded(to: opacity * part)
         }
         return DayBlock(entry: entry, box: place, opacity: opacity, marks: marks)
-    }
-
-    /// Returns how much is seen of the block of a day.
-    private func opacity(of entry: WeekColumn.Entry) -> Double {
-        let look = entry.look
-        let passed = Foundation.pow(share.turning, Design.Column.passing)
-        // A block that comes grows in the column. In the grid it has its height, so it fades there.
-        let there = share > look.block ? look.block / share : 1
-        let moving =
-            there * 1.0.mixed(with: look.stays, share)
-            * 1.0.mixed(with: passed, column.passing(entry))
-        // One without hours has no way and comes only when the others have come into the grid.
-        let waiting = share.rounded() * passed * look.block * look.stays
-        return waiting.mixed(with: moving, look.stands)
     }
 
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.

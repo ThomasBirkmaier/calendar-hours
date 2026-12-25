@@ -11,26 +11,25 @@ struct EventRow: View {
     let shape: EventShape
     /// Where the texts of all events stand.
     let grid: EventGrid
-    @Environment(\.textScale)
-    private var text
 
-    private var right: Double { grid.space.left + grid.space.width }
-    private var foot: Double { grid.foot(text: text) }
-    private var lastFoot: Double { foot + Double(shape.lines - 1) * grid.line }
+    private var right: Double { grid.space.right }
+    private var lastFoot: Double { grid.foot + Double(shape.lines - 1) * grid.line }
 
     var body: some View {
         Board {
             if event.id == 0 { date }
             Text(verbatim: event.title)
                 .modifier(WrappedLettering(tone: .ink, line: grid.line))
-                .stands(place(from: grid.titles, to: grid.titles + shape.title, foot, lean: 0))
+                .stands(
+                    place(from: grid.titles, to: grid.titles + shape.title, grid.foot, lean: 0)
+                )
             Text(verbatim: event.times)
                 .lettering(HomeDesign.Size.small, .regular, .soft)
                 .fixedSize()
                 .stands(
                     shape.hasTimesBelow
                         ? place(from: grid.titles, to: right, lastFoot, lean: 0)
-                        : place(from: grid.titles, to: right, foot, lean: 1)
+                        : place(from: grid.titles, to: right, grid.foot, lean: 1)
                 )
         }
         .frame(height: grid.height(ofRow: shape.lines))
@@ -41,7 +40,7 @@ struct EventRow: View {
         Text(verbatim: day.weekday)
             .lettering(HomeDesign.Size.small, day.isToday ? .bold : .medium, .ink)
             .fixedSize()
-            .stands(place(from: grid.space.left, to: grid.dates, foot, lean: 0))
+            .stands(place(from: grid.space.left, to: grid.dates, grid.foot, lean: 0))
         Text(verbatim: day.date)
             .lettering(
                 HomeDesign.Size.small,
@@ -49,7 +48,7 @@ struct EventRow: View {
                 day.isToday ? .now : .soft,
             )
             .fixedSize()
-            .stands(place(from: grid.space.left, to: grid.dates, foot, lean: 1))
+            .stands(place(from: grid.space.left, to: grid.dates, grid.foot, lean: 1))
     }
 
     private func place(

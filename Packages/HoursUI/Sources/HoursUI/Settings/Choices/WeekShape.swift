@@ -11,7 +11,7 @@ struct WeekShape: Shape {
         Double(ChoiceDesign.Week.days) * (ChoiceDesign.Week.bar + ChoiceDesign.Week.gap)
         - ChoiceDesign.Week.gap
 
-    /// The hours of each day, as parts of the most hours of a day.
+    /// How high the bar of each day is, as a part of the height of all.
     let days: [Double]
 
     func path(in rect: CGRect) -> Path {

@@ -2,8 +2,8 @@ public import Foundation
 public import HoursCore
 
 extension Screen {
-    /// Opens the settings when no calendar has a role yet, so that the person sees what the app
-    /// has found in the calendars.
+    /// Opens the settings when no calendar has ever had a role, so that the person sees what the
+    /// app has found in the calendars.
     ///
     /// The app calls it with everything new that it knows. It decides once, as soon as the
     /// calendars are known: whoever closes the settings is not asked again before the next start.
@@ -14,7 +14,7 @@ extension Screen {
     ) {
         guard !knowsWhetherFirstStart, facts.snapshot.content != nil else { return }
         knowsWhetherFirstStart = true
-        guard settings.assignedCalendars.isEmpty, place.open == nil else { return }
+        guard settings.decidedCalendars.isEmpty, place.open == nil else { return }
         take(.tap(.settings(nil)), at: moment)
     }
 }

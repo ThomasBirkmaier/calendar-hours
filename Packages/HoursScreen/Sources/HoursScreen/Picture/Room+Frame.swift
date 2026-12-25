@@ -29,6 +29,8 @@ extension Room {
 
     /// Returns the frame of the hours of a month or a year and of all days on site, or nil when
     /// none of them is open.
+    ///
+    /// Where a cause withholds the days on site, their place is empty and has none.
     private func other(_ pose: Pose, _ heights: Heights, _ columns: Columns) -> Mark? {
         let share = pose.share.clamped(to: 0...1)
         let month = pose.monthOpen.clamped(to: 0...1)
@@ -37,6 +39,7 @@ extension Room {
         let all = week + month + year
         guard all > 0 else { return nil }
         let onSite = share / max(share, month + year)
+        let known = 1.0.mixed(with: pose.daysKnown, onSite)
         let yearTop = heights.month + heights.row
         let head = heights.headline - Figure.head * text
         let top = (week * head + month * heights.month + year * yearTop) / all
@@ -47,7 +50,7 @@ extension Room {
         let clear = 1 - pose.opening.part(of: Figure.daysReturn)
         return frame(
             around: Box(left: left, top: top, width: right - left, height: foot - top),
-            seen: min(share * clear + month + year, 1),
+            seen: min(share * clear + month + year, 1) * known,
         )
     }
 

@@ -46,7 +46,8 @@ struct CalendarCell: Identifiable, Equatable {
     static func page(_ number: Int, of others: OtherCalendars, in places: Int) -> [Self] {
         let isWhole = others.all.count <= places
         let most = max(isWhole ? places : places - 1, 1)
-        let pages = (others.all.count - 1) / most + 1
+        // The open list has no calendar in a year without any, and then its page is empty.
+        let pages = max(others.all.count - 1, 0) / most + 1
         let shown = others.all.dropFirst(number % pages * most).prefix(most)
         let calendars = shown.enumerated()
             .map { Self(id: Name(place: $0, leadsOn: false), content: .calendar($1)) }

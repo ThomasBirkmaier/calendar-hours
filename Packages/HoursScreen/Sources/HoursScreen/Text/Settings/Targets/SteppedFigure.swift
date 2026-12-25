@@ -39,10 +39,15 @@ public struct SteppedFigure: Hashable, Sendable {
     /// Returns the figure that a held button has reached after a number of steps, down for a
     /// negative number.
     ///
-    /// The first steps are small and the following ones larger. At the end of what is allowed the
-    /// figure stays.
+    /// The first steps are small, and the following ones go from one whole hour to the next, or by
+    /// five percent. At the end of what is allowed the figure stays.
     public func stepped(by count: Int, _ formats: Formats) -> Self {
-        let reached = HeldSteps.value(from: steps, by: count, in: setting.range)
+        let reached = HeldSteps.value(
+            from: steps,
+            by: count,
+            round: setting.round,
+            in: setting.range,
+        )
         return Self(setting, steps: reached, formats)
     }
 }

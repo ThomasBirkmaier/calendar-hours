@@ -18,6 +18,14 @@ extension SpokenHome.Element {
         /// It is not there, and a tap opens it.
         case closed
 
+        /// What VoiceOver speaks for it: “Open” or “Closed”.
+        public var words: String {
+            switch self {
+            case .open: Wording.Voice.open
+            case .closed: Wording.Voice.closed
+            }
+        }
+
         /// Creates the state.
         init(isOpen: Bool) {
             self = isOpen ? .open : .closed

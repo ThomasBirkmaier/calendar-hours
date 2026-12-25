@@ -4,6 +4,10 @@ extension Wording {
         static let setTarget = "Set a weekly target"
         static let addChange = "Add a change"
         static let undo = "Undo"
+        /// Stands for the month of the earliest target.
+        static let first = "At first"
+        /// Takes the target away when there is no other one.
+        static let removeOnly = "Remove the weekly target"
         static let earlier = "One month earlier"
         static let later = "One month later"
         static let less = "Less"
@@ -17,6 +21,7 @@ extension Wording {
         static func spokenTarget(_ hours: String, _ month: String) -> String {
             "\(hours) a week from \(month)"
         }
+        static func spokenFirst(_ hours: String) -> String { "\(hours) a week at first" }
         static func spokenGoal(_ percent: String) -> String { "\(percent) percent a month" }
     }
 }

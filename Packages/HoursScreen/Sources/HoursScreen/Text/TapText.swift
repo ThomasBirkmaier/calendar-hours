@@ -4,7 +4,7 @@ public struct TapText: Hashable, Sendable {
     ///
     /// A sign may stand for them where they need too much room.
     public let text: String
-    /// What VoiceOver speaks, such as “Go to today”.
+    /// What VoiceOver speaks, such as “Go to Today”.
     public let spoken: String
     /// What a tap does, or nil as long as there is nothing to do.
     public let tap: Tap?

@@ -13,8 +13,9 @@ public struct TargetsPage: Hashable, Sendable {
 
     /// Creates the page.
     ///
-    /// The first target applies from January, so that the whole year has its target hours. Another
-    /// one starts with the next month, because a change is mostly known before it applies.
+    /// The first target applies on all days, whatever its month is. With January it is the same one
+    /// on two devices that set it in the same year. Another one starts with the next month, because
+    /// a change is mostly known before it applies.
     ///
     /// - Parameters:
     ///   - shown: What is set.
@@ -23,9 +24,7 @@ public struct TargetsPage: Hashable, Sendable {
     init(_ shown: ShownSettings, _ facts: Facts, _ formats: Formats) {
         let targets = shown.document.weeklyTargets.byStartMonth.sorted { $0.key < $1.key }
         let thisMonth = facts.moment.today.month
-        let months = targets.map(\.key)
-        rows = targets.enumerated()
-            .map { position, target in TargetRow(at: position, in: months, target.value, formats) }
+        rows = targets.indices.map { TargetRow(at: $0, among: targets, formats) }
         addition =
             if let undo = shown.undo {
                 TapText(Wording.Targets.undo, .change(.target(undo)))

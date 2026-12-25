@@ -20,7 +20,8 @@ The line stands in the middle between `Heights.others` and `Heights.strip`. `Hei
 - A calendar without hours in this period keeps its place with "–".
 - When a figure changes its width, what stands behind it follows by spring 0.36 and never overlaps.
 - The line has gone while the week is open, the days on site are open or the settings are open. It goes in
-  0…0.18 of `opening`, in 0…0.25 of `settings` and in 0…0.4 of `share`.
+  0…0.18 of `opening`, in 0…0.25 of `settings` and in 0…0.4 of `share`. Meanwhile
+  `HomeFigures.coveredOthers` has its texts.
 - When every calendar has a part in the evaluation, there is no line and no hairline above it. The space
   stays, so a calendar that comes later moves nothing.
 
@@ -34,8 +35,8 @@ open, and the strip begins below the last line. `Heights` and `Room.calendarCell
 is.
 
 ```text
-October          152.8 / 151.2    │          59 %
-2026           1,427.3 / 1,672    │          63 %
+October          152.8 / 151.2    │           59%
+2026           1,427.3 / 1,672    │           63%
 ──────────────────────────────────────────────────
 This week ⌃
 ──────────────────────    ────────────────────────
@@ -58,8 +59,9 @@ Errands              2    Family               1.5
   the middle of the row. The box of a cell is 8 wider at both sides.
 - 6 stay free between the last row and the strip, and the strip stays at least 80 high. When there are
   more calendars than cells, the last cell says "+3", which are all that are not on this page, and leads to
-  the next ones. After the last page comes the first one. A page goes as the calendars of the line do, and
-  the next one comes as the list does. The hours of another week change at once.
+  the next ones. After the last page comes the first one, and `Screen.listPage` counts them. A page goes as
+  the calendars of the line do, and the next one comes as the list does. The hours of another week change
+  at once.
 - A row that is no longer needed fades while the strip rises over it.
 
 | Time | Opening, 0.5 s |
@@ -106,8 +108,8 @@ The rows of month and year get as narrow as with the week open and the strip get
 period that the strip frames stand between them. `OtherCalendarPage` has the texts.
 
 ```text
-October          152.8 / 151.2    │          59 %
-2026           1,427.3 / 1,672    │          63 %
+October          152.8 / 151.2    │           59%
+2026           1,427.3 / 1,672    │           63%
 ──────────────────────────────────────────────────
 This week  Training 6.3 ⌃  Study 3             +2
 ──────────────────────────────────────────────────
@@ -129,12 +131,12 @@ the strip with the hours of Training
   there, the rows of month and year have none, also when one of them is open. It keeps its frame.
 - The open calendar has its whole name. Where the name needs more room, the calendars behind it leave the
   line first and the time goes next. Only a name that is too long for the line alone ends with "…", at the
-  same letter for all hours, as these count with `OtherCalendars.widestHours` and one digit more. It stands in
+  same letter for all hours, because `OtherCalendars.widestHours(of:)` gives them one digit more. It stands in
   full in a row of its own above the list then, at `left`, 15 in `soft`, and does not scroll.
 
 **Rows.** `Room.eventGrid(_:in:)` gives an `EventGrid`. Its `space` begins below the foot of the line, on the
 whole way as well, and ends at the strip. A row holds one event. It is `EventGrid.row` high, with the foot of
-its text 5 below the middle.
+its text 5 below the middle, `EventGrid.foot` below its top.
 
 | Element | Place | Text |
 | --- | --- | --- |

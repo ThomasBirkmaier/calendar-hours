@@ -57,6 +57,19 @@ struct FirstStartScreenTests {
     }
 
     @Test
+    mutating func `[SR-81baf2dad1e5/AK-gj3v] who has taken the last role away is not asked anew`() {
+        scenario.calendars = ["Work", "Vacation"]
+        scenario.assign(.vacation, to: "Vacation")
+        scenario.assign(nil, to: "Vacation")
+        var screen = Screen.on(scenario.today)
+        tell(&screen)
+        #expect(screen.place.open == nil && screen.place.unit == .week)
+        let home = scenario.home(on: screen, at: screen.restsFrom(at: start))
+        #expect(home.settings == nil)
+        #expect(home.figures?.week.note == .cause(CauseText(.noWorkCalendar)))
+    }
+
+    @Test
     func `they do not take the place of what is open`() {
         var screen = Screen.on(scenario.today)
         screen.take(.tap(.settings(.calendars(.work))), at: start)

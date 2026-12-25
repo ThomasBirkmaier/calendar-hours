@@ -72,6 +72,22 @@ struct PullTests {
         #expect(screen.place == Place(today: screen.today))
     }
 
+    @Test
+    func `the events of a day go before a finger moves its row, and come back with it`() throws {
+        let scenario = Scenario()
+        var screen = Screen.on(scenario.today)
+        screen.take(.tap(.hours(.week)), at: start - 9)
+        screen.take(.day(scenario.today), at: start - 9)
+        screen.drag(.begins(.down), at: start)
+        for (part, isSeen) in [(0.95, true), (0.85, false), (0.4, false), (0.95, true)] {
+            screen.drag(.moves((part - 1) * screen.room.way), at: start)
+            let figures = try #require(scenario.home(on: screen, at: start).figures)
+            #expect((figures.shownDay != nil) == isSeen)
+            #expect(figures.week.days.content?.contains(where: \.isOpen) == isSeen)
+            #expect(screen.place.shownDay == scenario.today)
+        }
+    }
+
     @Test(arguments: [0.05, 0.1, 0.2, 0.4])
     func `a week that is still opening is caught where it is seen`(after: Double) {
         var screen = Screen.on()

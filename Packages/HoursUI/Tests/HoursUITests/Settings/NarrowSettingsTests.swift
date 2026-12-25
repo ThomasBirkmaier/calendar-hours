@@ -56,8 +56,8 @@ struct NarrowSettingsTests {
             name: "Office of the regional planning commission and its guests",
             account: nil,
             week: [1, 1, 1, 1, 1, 0, 0],
-            evidence: "41.6 h a week",
-            widest: "used for vacation",
+            evidence: "41.6\u{202F}h",
+            widest: "24 full days",
             isChosen: true,
         ) {
             // Nothing stands in front of the name.

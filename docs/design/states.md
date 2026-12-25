@@ -10,7 +10,7 @@ place, see [Mac](mac.md#states).
 This week  12 – 18 Oct
 37.5 h ⌄
 [ M ][ T ][ W ][ T ][ F ]
-Calendar missing: Vacation              [ Choose ]
+Vacation calendar missing               [ Choose ]
 ──────────────────────────────────────────────────
 October                  152.8 h
 
@@ -29,21 +29,24 @@ October                  152.8 h
 | other calendars | as always | as always |
 
 Figures and words that are no longer true are cut in the same frame, because someone still reads a figure
-that fades. Bars, rails, notches, hairlines and the ring fade with spring 0.42. No figure of a missing
-calendar rolls down to nothing.
+that fades. Bars, rails, notches, hairlines, the ring and the frame around the days on site fade with
+spring 0.42. What was open stays open, but no frame stands around a place that has become empty. The columns
+of a missing work calendar sink into their line, as those of every week that has changed go to their new
+height. No figure of a missing calendar rolls down to nothing.
 
 **Row of the cause.** It stands below the line of the week, and `NotePlace` has its places. At the left the
 cause, 15 in `soft`, on the foot that the reasons for days off have. At the right a framed word, 15 semibold:
 "Choose". It has the form of a word in the settings, its line ends at `right`, and its box is 10 higher and 4
-wider at each side. It opens the settings with the question for this calendar. `Room.note` is the whole row.
+wider at each side. It opens the settings with the question for this calendar.
 
-- The cause has one line that ends 14 before the line around the word. Of `CauseText.titles` the first one
-  that fits stands there: "Calendars missing: Vacation and Holidays" or "Missing: Vacation and Holidays". Only
-  when the names are too long even for the last one, it ends with "…". A text of the app is never cut.
-  VoiceOver speaks the whole title, and the settings mark each calendar.
+- The cause has one line that ends 14 before the line around the word. It tells the role of the calendar: "Work
+  calendar missing", "Vacation calendar missing" or "Holiday calendar missing", in the plural where one role
+  lacks several, "Vacation calendars missing", and "Calendars missing" where several roles lack one. So it is
+  never cut. The name of the calendar stands behind the tap, where the settings mark it, and VoiceOver speaks
+  it: "Vacation calendar missing: Trips".
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
 - It is not there with the week open and in the settings, where the word of the calendar says it. It goes in
-  0…0.16 of `opening`.
+  0…0.16 of `opening`. While days on site are open it stays, because nothing else says why the rate is gone.
 - The box of the hours covers the whole width, but ends 14 below the line of the week. The rows of month
   and year are one box each. The word lies above all of them.
 
@@ -78,7 +81,8 @@ the strip
   present one. Both fade in 0.25 s.
 - Beside whatever is open they stay. In the settings the box is narrower, because "Done" is wider than the
   icon, and the holidays are not asked for, because their sentence does it.
-- Without access to the calendars they have the same place. No button stands beside them there.
+- Without access to the calendars they have the same place, `Room.noticesWithoutAccess`. No button stands
+  beside them there.
 
 ## No access
 

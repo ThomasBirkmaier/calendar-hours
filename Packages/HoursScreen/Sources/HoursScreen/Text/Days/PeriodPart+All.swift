@@ -38,14 +38,32 @@ extension PeriodPart {
                 period.parts.map { part in
                     let hours = facts.hours(of: calendar, in: part, of: period)
                     let text = hours.map { formats.hours(ofPartOf: period, $0) }
-                    let actual = text.content ?? formats.hours(ofPartOf: period, .zero)
                     let spoken =
                         calendar == nil
-                        ? Wording.Hours.spokenActual(formats.spoken(hours: actual))
+                        ? spokenActual(text.content, in: part, of: period, facts, formats)
                         : text.content.map(formats.spoken) ?? Wording.OtherCalendars.spokenNoHours
                     return Self(part, (value: text, spoken: spoken), at: day, facts, formats)
                 }
             }
+    }
+
+    /// Returns what VoiceOver says for the actual hours of a part, or for a part without any.
+    ///
+    /// The strip has a dash for each part without hours. Only VoiceOver says that one is off as a
+    /// whole, as it does for the figure of this week or month.
+    private static func spokenActual(
+        _ hours: String?,
+        in part: Period,
+        of period: Period,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) -> String {
+        // With hours it cannot be off, and most parts of a year have some.
+        guard hours == nil, facts.isOff(part) else {
+            let text = hours ?? formats.hours(ofPartOf: period, .zero)
+            return Wording.Hours.spokenActual(formats.spoken(hours: text))
+        }
+        return Wording.Hours.spokenOff
     }
 
     /// Returns the attendance rates of the months of a year, without the sign behind the number.

@@ -64,17 +64,8 @@ struct WeekHoursTests {
     }
 
     @Test
-    mutating func `[SR-1f5b1473ecb8/AK-wkrh] a week before the first target has no target hours`()
-        throws
-    {
-        try scenario.setTarget(40, from: january2027)
+    func `[SR-1f5b1473ecb8/AK-wkrh] without a target a week has no target hours`() {
         #expect(scenario.week(of: Day(21, 12, 2_026)).hours.target == .nothing)
-    }
-
-    @Test
-    mutating func `[SR-1f5b1473ecb8/AK-mcbm] a target from a Saturday on gives none`() throws {
-        try scenario.setTarget(40, from: Month(1, of: 2_028))
-        #expect(scenario.week(of: Day(27, 12, 2_027)).hours.target == .nothing)
     }
 
     @Test
@@ -85,9 +76,10 @@ struct WeekHoursTests {
     }
 
     @Test
-    mutating func `[SR-7c0d5e8a6b35/AK-jh3b] a week off has 0 target hours`() throws {
+    mutating func `[SR-7c0d5e8a6b35/AK-jh3b] five days off leave no target hours`() throws {
         try scenario.setTarget(40, from: january2027)
         scenario.addAllDay("Hiking", on: days)
+        scenario.add("Project", on: monday.advanced(by: 5), at(9)..<at(12))
         #expect(week.hours.target == .known("0"))
     }
 
@@ -122,6 +114,15 @@ struct WeekHoursTests {
     mutating func `[SR-b572f767c010/AK-hgcx] without a target there is no difference`() {
         addWork(38)
         #expect(openWeek?.difference == .nothing)
+    }
+
+    @Test
+    mutating func `[SR-b572f767c010/AK-rfdh] without hours there is no difference`() throws {
+        try scenario.setTarget(40, from: january2027)
+        #expect(openWeek?.hours.text == "0" && openWeek?.hours.behindActual == "/ 40")
+        #expect(openWeek?.difference == .nothing)
+        scenario.addAllDay("Hiking", on: days)
+        #expect(openWeek?.hours.text == "Off" && openWeek?.difference == .nothing)
     }
 
     @Test

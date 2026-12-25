@@ -7,10 +7,11 @@ extension SettingsDocument {
 
     /// Returns the roles that the names of the calendars speak for.
     ///
-    /// Nothing is suggested once a calendar has a role. A suggestion counts only after the user has
-    /// confirmed it, which sets the role.
+    /// Nothing is suggested once the user has given a calendar a role, even if none has one any
+    /// more: whoever takes the last one away does not want it back. A suggestion counts only after
+    /// the user has confirmed it, which sets the role.
     public func suggestedRoles(for calendars: [DeviceCalendar]) -> [CalendarID: CalendarRole] {
-        guard assignedCalendars.isEmpty else { return [:] }
+        guard decidedCalendars.isEmpty else { return [:] }
         return calendars.reduce(into: [:]) { suggested, calendar in
             let words = Words(of: calendar.description.title)
             let roles = Self.roleWords.filter { words.contain(anyOf: $0.value) }.keys

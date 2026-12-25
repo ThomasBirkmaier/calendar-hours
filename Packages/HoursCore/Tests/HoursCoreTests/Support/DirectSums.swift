@@ -51,11 +51,12 @@ struct DirectSums {
         }
     }
 
-    /// The target hours by weekly targets of whole hours.
+    /// The target hours by weekly targets of whole hours, the earliest of which has always applied.
     func target(_ weekly: [Month: Int]) -> Duration? {
         let targets = weekdays.compactMap { day in
-            let applying = weekly.filter { $0.key.first <= day }.max { $0.key < $1.key }
-            return applying.map { daysOff.contains(day) ? 0 : $0.value * 3_600 / 5 }
+            let begun = weekly.filter { $0.key.first <= day }.max { $0.key < $1.key }
+            return (begun ?? weekly.min { $0.key < $1.key })
+                .map { daysOff.contains(day) ? 0 : $0.value * 3_600 / 5 }
         }
         return targets.isEmpty ? nil : .seconds(targets.reduce(0, +))
     }

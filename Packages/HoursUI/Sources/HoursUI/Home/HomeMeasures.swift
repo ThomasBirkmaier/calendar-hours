@@ -50,7 +50,7 @@ struct HomeMeasures: Equatable {
         columns = screen.room.columns(pose)
         let strip = screen.room.strip(pose)
         width = strip.width
-        foot = strip.top + strip.height
+        foot = strip.bottom
         opening = pose.opening
         share = pose.share
         settings = pose.settings

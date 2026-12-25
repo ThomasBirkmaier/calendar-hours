@@ -16,7 +16,7 @@ struct TargetPicture {
         let end = Spot(left: start.left + scale.width, top: level)
         // In a year, 53 steps would look like a fence, and free weeks have no line at all.
         let steps = 1 - scale.year
-        let line = target > Design.Target.leastInYear ? 1 : steps
+        let line = steps.mixed(with: 1, target.part(of: Design.Target.comesInYear))
         let marks =
             [
                 mark(from: start, to: end, width: Design.Target.air, .open).faded(to: steps),

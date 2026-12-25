@@ -25,13 +25,21 @@ struct WeekRateTests {
     @Test
     mutating func `[SR-34259204ccc7/AK-g2bm] two of five days on site`() {
         addWork(on: 5, withCommute: 2)
-        #expect(rate?.percent == .known("40\u{202F}%") && rate?.part == 0.4)
+        #expect(rate?.percent == .known("40%") && rate?.part == 0.4)
+    }
+
+    @Test
+    mutating func `a rate has the digits of the region, also where it is spoken`() {
+        addWork(on: 5, withCommute: 2)
+        let egyptian = scenario.week(of: monday, .egyptian).onSite?.rate
+        #expect(egyptian?.percent == .known("٤٠\u{66A}\u{61C}"))
+        #expect(egyptian?.spoken.hasSuffix(": ٤٠ percent on site") == true)
     }
 
     @Test
     mutating func `[SR-34259204ccc7/AK-z5w2] days without a record do not count`() {
         addWork(on: 3, withCommute: 1)
-        #expect(rate?.percent == .known("33\u{202F}%"))
+        #expect(rate?.percent == .known("33%"))
     }
 
     @Test
@@ -42,6 +50,6 @@ struct WeekRateTests {
     @Test
     mutating func `[SR-ea75e3b55960/AK-j64z] a week off counts as on site`() {
         scenario.addAllDay("Hiking", on: monday...monday.advanced(by: 4))
-        #expect(rate?.percent == .known("100\u{202F}%") && rate?.part == 1)
+        #expect(rate?.percent == .known("100%") && rate?.part == 1)
     }
 }

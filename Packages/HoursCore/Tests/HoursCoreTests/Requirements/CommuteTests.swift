@@ -5,7 +5,7 @@ import Testing
 struct CommuteTests {
     private var scenario = Scenario()
 
-    private var week: ReportText {
+    private var week: ShownFigures {
         get throws { try scenario.shows(.week, of: .monday) }
     }
 

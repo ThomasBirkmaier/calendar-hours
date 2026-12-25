@@ -15,7 +15,7 @@ struct WidgetTimeTests {
         scenario.add("Project", on: Day(15, 1, 2_027), at(9)..<at(17))
         scenario.add("Project", on: monday, at(9)..<at(12))
         let seen = scenario.time(on: monday, at(8))
-        for form in WidgetPage.Form.allCases {
+        for form in [WidgetPage.Form.small, .medium, .lockScreen] {
             let before = try #require(try scenario.widget(form).rows.first)
             #expect(before.name.dates == "11 – 17 Jan" && before.hours.actual == .known("8"))
             let after = try #require(try scenario.widget(form, seen: seen).rows.first)
@@ -57,5 +57,18 @@ struct WidgetTimeTests {
         }
         #expect(try age(at: at(17, 5)) == "As of 14:20")
         #expect(try age(at: at(15, 5)) == nil)
+    }
+
+    @Test(arguments: [WidgetPage.Form.small, .month])
+    mutating func `[SR-cb242e3203aa/AK-tqkq] a cause takes the place of the age`(
+        form: WidgetPage.Form
+    ) throws {
+        scenario.removeCalendar(Scenario.vacation)
+        let read = scenario.time(on: scenario.today, at(14, 20))
+        let seen = scenario.time(on: scenario.today, at(17, 5))
+        let small = try scenario.widget(form, read: read, seen: seen)
+        #expect(small.note?.short == "Calendar missing" && small.age == nil)
+        #expect(small.spoken.hasSuffix("Vacation calendar missing: Vacation"))
+        #expect(try scenario.widget(.medium, read: read, seen: seen).age?.text == "As of 14:20")
     }
 }

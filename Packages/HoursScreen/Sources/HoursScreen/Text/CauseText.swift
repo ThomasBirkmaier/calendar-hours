@@ -2,13 +2,13 @@ import HoursCore
 
 /// What is said instead of figures, and the way that leads to them.
 public struct CauseText: Hashable, Sendable {
-    /// What is wrong, such as “Calendar missing: Vacation”, as VoiceOver always speaks it.
-    public let title: String
-    /// The title and, if there is one, the same in fewer words, such as “Missing: Vacation”.
+    /// What is wrong, such as “Vacation calendar missing”.
     ///
-    /// The first one that fits stands in the row of the cause, see `NotePlace.line`. Only names of
-    /// calendars can be too long even for the last one, so only they end with “…”.
-    public let titles: [String]
+    /// It has no name of a calendar, so it fits into a line and is never cut. The name stands
+    /// where the button leads to.
+    public let title: String
+    /// What VoiceOver speaks for it, with the names of the calendars.
+    public let spoken: String
     /// Why the app needs the access, or nil when it has it.
     public let detail: String?
     /// The button that leads to the figures.
@@ -16,31 +16,31 @@ public struct CauseText: Hashable, Sendable {
 
     /// Creates the text for a cause.
     ///
-    /// Of several missing calendars it names all, and the button leads to the choice for the first
-    /// one: work before vacation, vacation before holidays.
+    /// With several missing calendars the button leads to the choice for the first one: work before
+    /// vacation, vacation before holidays.
     init(_ cause: Cause) {
         typealias Words = Wording.Causes
         switch cause {
         case .accessUndecided:
             title = Words.noAccess
-            titles = [title]
+            spoken = title
             detail = Words.whyAccess
             button = TapText(Words.askForAccess, .accessQuestion)
         case .accessDenied:
             title = Words.noAccess
-            titles = [title]
+            spoken = title
             detail = Words.whyAccess
             button = TapText(Words.openSettings, .systemSettings)
         case .noWorkCalendar:
             title = Words.noWorkCalendar
-            titles = [title]
+            spoken = title
             detail = nil
             button = TapText(Words.choose, .step(.tap(.settings(.calendars(.work)))))
         case .missingCalendars(let calendars):
             let roles = CalendarRole.allCases.filter(calendars.values.contains)
             let names = roles.flatMap { role in calendars.filter { $0.value == role }.keys.names }
-            title = Words.missing(names)
-            titles = [title, Words.missingShort(names)]
+            title = Words.missing(Array(calendars.values))
+            spoken = Wording.sentence(title, [Wording.list(names)])
             detail = nil
             let question = roles.first.map(Place.Question.calendars)
             button = TapText(Words.choose, .step(.tap(.settings(question))))

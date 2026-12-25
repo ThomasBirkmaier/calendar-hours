@@ -83,7 +83,7 @@ changes, and back:
 | Over | What it shows | Shape |
 | --- | --- | --- |
 | a figure that opens | `press` behind it, and the chevron down | arrow |
-| a week on the strip | the week in `ink`, date semibold; label "5 – 11 Oct  38.8 / 36  40 %" | open hand |
+| a week on the strip | the week in `ink`, date semibold; label "5 – 11 Oct  38.8 / 36  40%" | open hand |
 | a day of the grid | the day in full tone; label "Tue 13 Oct  On site  7.5" | open hand |
 | an event in page and sheet | its begin and end in `ink` on the line of the times, a hairline from each to the row | arrow |
 
