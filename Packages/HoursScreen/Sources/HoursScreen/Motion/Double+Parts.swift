@@ -1,4 +1,6 @@
 extension Double {
+    /// A whole turn, as an angle.
+    static let turn = pi + pi
     private static let pair = 2.0
     private static let smoothness = (square: 3.0, cube: 2.0)
 

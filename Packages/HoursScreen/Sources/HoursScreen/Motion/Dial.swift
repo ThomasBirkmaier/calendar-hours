@@ -6,8 +6,6 @@ import Foundation
 /// goes slower around the middle of a week and faster between two weeks. In the middle and
 /// halfway to the next one both places are the same, so the week under the cursor is the same too.
 struct Dial: Hashable {
-    /// A whole week, as an angle.
-    private static let turn = Double.pi + Double.pi
     /// After so many rounds the place is as exact as a number can be.
     private static let rounds = 6
 
@@ -16,7 +14,7 @@ struct Dial: Hashable {
 
     /// Returns where the strip is seen that has been brought to a place.
     func seen(from place: Double) -> Double {
-        place - depth * Foundation.sin(angle(place)) / Self.turn
+        place - depth * Foundation.sin(angle(place)) / .turn
     }
 
     /// Returns the place to which the strip has been brought when it is seen somewhere.
@@ -29,6 +27,7 @@ struct Dial: Hashable {
             }
     }
 
-    /// Returns how far a place is away from the middle of the nearest week.
-    private func angle(_ place: Double) -> Double { Self.turn * (place - place.rounded()) }
+    /// Returns how far a place is away from the middle of the nearest week, when a whole week is a
+    /// turn.
+    private func angle(_ place: Double) -> Double { .turn * (place - place.rounded()) }
 }

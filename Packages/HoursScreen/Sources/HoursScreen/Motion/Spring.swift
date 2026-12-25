@@ -7,8 +7,6 @@ import Foundation
 struct Spring: Hashable {
     /// What is too small to be seen, in weeks or in parts of a way.
     private static let nothing = 0.0005
-    /// A whole turn, as an angle.
-    private static let turn = Double.pi + Double.pi
     /// After so many rounds the time to rest changes no more.
     private static let rounds = 8
 
@@ -26,7 +24,7 @@ struct Spring: Hashable {
     ///   - duration: About how long the way takes.
     ///   - bounce: From 0 for a spring that does not swing up to, but not including, 1.
     init(duration: TimeInterval, bounce: Double) {
-        pace = Self.turn / duration
+        pace = .turn / duration
         friction = 1 - bounce
     }
 
