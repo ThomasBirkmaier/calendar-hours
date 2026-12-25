@@ -3,7 +3,7 @@ extension Room {
 
     /// The height for all lines together above the lowest strip.
     private var listSpace: Double {
-        let top = narrowed(from: rest.month).others + List.head * text
+        let top = narrowed(from: rest.month.top).others + List.head * text
         return base - List.strip - List.foot - top
     }
 
@@ -35,7 +35,7 @@ extension Room {
     /// It depends on how many calendars have events in the year, so nothing moves while the strip
     /// runs through it.
     func list(_ pose: Pose) -> Heights {
-        var heights = narrowed(from: rest.month)
+        var heights = narrowed(from: rest.month.top)
         heights.calendars = heights.others + Design.OtherCalendars.head * text
         heights.strip = heights.others + List.head * text + lines(pose) * lineHeight(pose)
         heights.strip += List.foot

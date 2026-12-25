@@ -22,16 +22,13 @@ struct Hairlines: View {
 
     var body: some View {
         level(measures.headOfLines).opacity(measures.strengthOfHead)
-        level(heights.month)
-        level(heights.month + heights.row)
+        level(heights.month.top)
+        level(heights.year.top)
         // It goes with the line below it, because the strip comes to its place.
         level(heights.others).opacity(measures.strengthOfOthers)
         upright(from: heights.headline + Self.head * measures.text, to: footOfWeek)
-        upright(from: heights.month + Self.air, to: heights.month + heights.row - Self.air)
-        upright(
-            from: heights.month + heights.row + Self.air,
-            to: heights.month + heights.row + heights.row - Self.air,
-        )
+        upright(from: heights.month.top + Self.air, to: heights.month.bottom - Self.air)
+        upright(from: heights.year.top + Self.air, to: heights.year.bottom - Self.air)
     }
 
     /// With the week open, the line ends beside the figures.

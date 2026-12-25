@@ -46,7 +46,10 @@ extension Heights {
     /// line of its label.
     func mixed(withSettings settings: Self, _ part: Double) -> Self {
         typealias Settings = Design.Settings
-        var heights = mixed(with: settings, part, figure: part.part(of: Settings.shrinks).eased)
+        let shrinks = part.part(of: Settings.shrinks)
+        var heights = mixed(with: settings, part, figure: shrinks.eased)
+        heights.month = month.mixed(with: settings.month, part, sizes: shrinks)
+        heights.year = year.mixed(with: settings.year, part, sizes: shrinks)
         let rises = part.part(of: Settings.rises).eased
         // Until it rises, it keeps its distance from the label.
         let way = heights.headline - headline - (figure - headline) * rises

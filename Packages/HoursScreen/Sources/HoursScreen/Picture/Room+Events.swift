@@ -6,7 +6,7 @@ extension Room {
     /// Their space is the same for every number of events. So nothing moves when a week with more
     /// of them comes under the cursor.
     var events: Heights {
-        var heights = narrowed(from: rest.month)
+        var heights = narrowed(from: rest.month.top)
         heights.calendars = heights.others + Design.OtherCalendars.head * text
         heights.strip = base - Design.Events.strip.value(at: growth)
         return heights

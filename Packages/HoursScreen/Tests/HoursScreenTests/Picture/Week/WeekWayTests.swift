@@ -167,7 +167,9 @@ struct WeekWayTests {
             for (index, block) in blocks.enumerated() {
                 // An event of a minute is wider than it is long, so it takes a point of the margin.
                 #expect(block.left >= 18.5 && block.right <= room.size.width - 18.5)
-                #expect(block.top > room.rest.headline && block.bottom < room.heights(pose).month)
+                #expect(
+                    block.top > room.rest.headline && block.bottom < room.heights(pose).month.top
+                )
                 #expect(blocks.dropFirst(index + 1).allSatisfy { block.overlap(with: $0) < 2.4 })
             }
         }

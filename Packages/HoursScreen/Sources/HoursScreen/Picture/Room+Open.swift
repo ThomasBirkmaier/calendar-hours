@@ -13,7 +13,7 @@ extension Room {
     /// How far a finger moves until the week is open.
     ///
     /// The row of the month stays under the finger on the first part of this way.
-    var way: Double { (open.month - rest.month) / Design.Opening.falling }
+    var way: Double { (open.month.top - rest.month.top) / Design.Opening.falling }
 
     /// Whether each day of a week has its least height when all seven have a row, and its hours
     /// their least width beside its name.
@@ -57,11 +57,16 @@ extension Room {
     /// so narrow that a list has room below them.
     func narrowed(from month: Double) -> Heights {
         var heights = rest
-        heights.month = month
-        heights.row = periodRow
-        heights.rowText = periodRow.half + Design.Open.rowText * text
+        heights.month = RowHeights(
+            from: month,
+            height: periodRow,
+            foot: periodRow.half + Design.Open.rowText * text,
+            size: Design.Rest.rowSize,
+            text: text,
+        )
+        heights.year = heights.month.next
         heights.narrowing = 1
-        heights.others = month + periodRow + periodRow
+        heights.others = heights.year.bottom
         return heights
     }
 

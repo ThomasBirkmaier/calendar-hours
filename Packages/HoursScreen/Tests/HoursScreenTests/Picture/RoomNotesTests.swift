@@ -20,7 +20,7 @@ struct RoomNotesTests {
         #expect(abs(note.top - rest.line - 8 * text) < 1e-6)
         #expect(abs(note.height - 44 * text) < 1e-6)
         // Its text and its button are lower than the row and end above the month.
-        #expect(note.top + note.height / 2 + 15 * text <= rest.month + 1e-6)
+        #expect(note.top + note.height / 2 + 15 * text <= rest.month.top + 1e-6)
     }
 
     @Test(arguments: sizes)
@@ -28,7 +28,7 @@ struct RoomNotesTests {
         let room = Room(size: size)
         let text = room.sentences
         #expect(text.top == 6 && text.left == 20 && text.right == size.width - 20)
-        #expect(abs(room.settings.month - room.settings.row - text.bottom - 8) < 1e-6)
+        #expect(abs(room.settings.month.top - room.settings.month.height - text.bottom - 8) < 1e-6)
     }
 
     @Test(arguments: sizes)

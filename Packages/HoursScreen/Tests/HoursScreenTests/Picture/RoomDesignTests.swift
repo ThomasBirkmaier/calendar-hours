@@ -25,7 +25,7 @@ struct RoomDesignTests {
     ) {
         let rest = Room(size: size).heights(Pose())
         let heights = [
-            rest.headline, rest.figure, rest.line, rest.month, rest.row, rest.others,
+            rest.headline, rest.figure, rest.line, rest.month.top, rest.month.height, rest.others,
         ]
         #expect(zip(heights, expected).allSatisfy { abs($0 - $1) < 0.02 })
         #expect(sizes(rest) == [figure, 28, 26])
@@ -41,7 +41,7 @@ struct RoomDesignTests {
         expected: [Double],
     ) {
         let open = Room(size: size).heights(Pose(events: 1))
-        let heights = [open.row, open.others, open.calendars, open.strip]
+        let heights = [open.month.height, open.others, open.calendars, open.strip]
         #expect(zip(heights, expected).allSatisfy { abs($0 - $1) < 0.02 })
     }
 
@@ -103,15 +103,18 @@ struct RoomDesignTests {
     func `the text of a row, its line and the note below it stand below one another`() {
         let room = Room(size: Size(width: 440, height: 860))
         let rest = room.heights(Pose())
-        #expect(abs(rest.rowText - ((rest.row - 54) / 2 + 15.5)) < 1e-6)
-        #expect(rest.rowLine == rest.rowText + 13 && rest.rowNote == rest.rowText + 36)
-        #expect(rest.rowNote < rest.row)
+        #expect(abs(rest.month.name - ((rest.month.height - 54) / 2 + 15.5)) < 1e-6)
+        #expect(rest.month.bar == rest.month.name + 13 && rest.month.note == rest.month.name + 36)
+        #expect(rest.month.note < rest.month.height)
         let open = room.heights(Pose(opening: 1))
-        #expect(open.row == 60 && open.rowText == 29.5 && open.rowNote < open.row + 6)
+        #expect(
+            open.month.height == 60 && open.month.name == 29.5
+                && open.month.note < open.month.height + 6
+        )
         let settings = room.heights(Pose(settings: 1))
-        #expect(settings.rowText == settings.row / 2 + 6)
+        #expect(settings.month.name == settings.month.height / 2 + 6)
         let large = Room(size: Size(width: 1_000, height: 1_600), text: 2).rest
-        #expect(abs(large.rowText - ((large.row - 108) / 2 + 31)) < 1e-6)
-        #expect(large.rowNote == large.rowText + 72)
+        #expect(abs(large.month.name - ((large.month.height - 108) / 2 + 31)) < 1e-6)
+        #expect(large.month.note == large.month.name + 72)
     }
 }

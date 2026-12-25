@@ -19,6 +19,8 @@ extension Design {
         static let row = 62.0
         /// From the middle of such a row to the foot of its text.
         static let rowText = -11.5
+        /// The size of its text.
+        static let rowSize = 20.0
         /// The sizes of the text of the target and of the days on site.
         static let target = 28.0
         static let share = 26.0

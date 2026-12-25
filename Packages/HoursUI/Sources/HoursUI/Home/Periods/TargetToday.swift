@@ -23,7 +23,7 @@ struct TargetToday: View {
         .opacity(measures.strengthOfNotes)
         .stands(
             TextPlace(
-                foot: top + measures.heights.rowNote,
+                foot: top + measures.heights.month.note,
                 left: columns.left,
                 right: columns.hours,
                 lean: .around(columns.left + (columns.hours - columns.left) * today.place),

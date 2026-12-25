@@ -13,12 +13,10 @@ public struct Heights: Hashable, Sendable {
     public internal(set) var shareSize: Double
     /// The middle of the line of the week.
     public internal(set) var line: Double
-    /// The upper edge of the row of the month.
-    public internal(set) var month: Double
-    /// The height of the rows of month and year.
-    public internal(set) var row: Double
-    /// From the upper edge of such a row to the foot of its text.
-    public internal(set) var rowText: Double
+    /// The row of the month.
+    public internal(set) var month: RowHeights
+    /// The row of the year.
+    public internal(set) var year: RowHeights
     /// How far the rows of month and year are narrow, from 0 to 1.
     ///
     /// They are with the week, the list of the other calendars or the events of one of them open.
@@ -32,11 +30,6 @@ public struct Heights: Hashable, Sendable {
     public internal(set) var strip: Double
     /// How much larger than by default the device shows text.
     let text: Double
-
-    /// From the upper edge of a row to the middle of the line that shows its hours.
-    public var rowLine: Double { rowText + Design.Row.line * text }
-    /// From the upper edge of a row to the foot of the small text below this line.
-    public var rowNote: Double { rowText + Design.Row.note * text }
 
     /// Returns the heights on the way to another state.
     func mixed(with other: Self, _ part: Double) -> Self {
@@ -53,9 +46,8 @@ public struct Heights: Hashable, Sendable {
             targetSize: targetSize.mixed(with: other.targetSize, figurePart),
             shareSize: shareSize.mixed(with: other.shareSize, figurePart),
             line: line.mixed(with: other.line, part),
-            month: month.mixed(with: other.month, part),
-            row: row.mixed(with: other.row, part),
-            rowText: rowText.mixed(with: other.rowText, part),
+            month: month.mixed(with: other.month, part, sizes: part),
+            year: year.mixed(with: other.year, part, sizes: part),
             narrowing: narrowing.mixed(with: other.narrowing, part),
             others: others.mixed(with: other.others, part),
             calendars: calendars.mixed(with: other.calendars, part),
@@ -76,10 +68,16 @@ extension Heights {
         shareSize = Rest.share * text
         figure = head + size * Rest.digit
         line = figure + Rest.lineHead * text + air * Rest.air.line
-        month = line + Rest.monthHead * text + air * Rest.air.month
-        row = Rest.row * text + air * Rest.air.row
-        rowText = row.half + Rest.rowText * text
-        others = month + row + row
+        let row = Rest.row * text + air * Rest.air.row
+        month = RowHeights(
+            from: line + Rest.monthHead * text + air * Rest.air.month,
+            height: row,
+            foot: row.half + Rest.rowText * text,
+            size: Rest.rowSize,
+            text: text,
+        )
+        year = month.next
+        others = year.bottom
         calendars = others
         self.strip = strip
         self.text = text

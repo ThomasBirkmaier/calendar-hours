@@ -46,10 +46,10 @@ extension Room {
         let week = pose.weekOfDays
         let all = week + month + year
         guard all > 0 else { return [] }
-        let yearTop = heights.month + heights.row
         let head = heights.headline - Figure.head * text
-        let top = (week * head + month * heights.month + year * yearTop) / all
-        let foot = (week * heights.month + month * yearTop + year * (yearTop + heights.row)) / all
+        let (first, second) = (heights.month, heights.year)
+        let top = (week * head + month * first.top + year * second.top) / all
+        let foot = (week * first.top + month * first.bottom + year * second.bottom) / all
         // That of the week reaches down beside the line, so it waits until the days are back there.
         let rate = share * (1 - pose.opening.part(of: Figure.daysReturn))
         let hours = month + year

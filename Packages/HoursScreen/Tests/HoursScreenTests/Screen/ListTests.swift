@@ -62,7 +62,10 @@ struct ListTests {
         screen.take(.tap(.others(.week)), at: start)
         screen.take(.tap(.other(CalendarID("Study"), .week)), at: start + 0.2)
         let rows = (0...120)
-            .map { screen.room.heights(screen.pose(at: start + 0.2 + Double($0) * frame)).row }
+            .map { number in
+                let pose = screen.pose(at: start + 0.2 + Double(number) * frame)
+                return screen.room.heights(pose).month.height
+            }
         // One of the two comes to rest a frame before the other one.
         #expect(zip(rows, rows.dropFirst()).allSatisfy { $0 > $1 - 0.05 })
     }

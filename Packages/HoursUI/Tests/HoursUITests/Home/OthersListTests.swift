@@ -88,7 +88,7 @@ struct OthersListTests {
     func `the days that a month still needs make room for the row below`() throws {
         let columns = test.measures.columns
         let place = { [test] in
-            let foot = test.measures.heights.month + test.measures.heights.rowNote
+            let foot = test.measures.heights.month.top + test.measures.heights.month.note
             return CGRect(x: columns.right - 60, y: foot - 9, width: 60, height: 9)
         }
         let row = { [test] in

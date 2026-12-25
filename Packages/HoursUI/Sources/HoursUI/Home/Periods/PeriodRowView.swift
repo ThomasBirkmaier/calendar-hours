@@ -36,7 +36,7 @@ struct PeriodRowView: View {
         .opacity(measures.strengthOfBars)
         .fills(
             measures.bar(
-                at: top + measures.heights.rowLine,
+                at: top + measures.heights.month.bar,
                 from: measures.columns.share,
                 to: measures.columns.shareEnd,
             )

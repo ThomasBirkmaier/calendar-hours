@@ -28,7 +28,7 @@ struct PeriodHours: View {
         .opacity(measures.share.rest(of: HomeDesign.Row.barGoes) * measures.strengthOfBars)
         .fills(
             measures.bar(
-                at: top + measures.heights.rowLine,
+                at: top + measures.heights.month.bar,
                 from: columns.left,
                 to: columns.hours,
             )

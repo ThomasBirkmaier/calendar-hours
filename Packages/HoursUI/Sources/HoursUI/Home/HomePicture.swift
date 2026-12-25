@@ -43,8 +43,8 @@ struct HomePicture: View {
                 )
             }
             WeekRateBar(part: hasRate ? figures.week.onSite?.rate.part : nil, measures: measures)
-            row(figures.month, top: measures.heights.month)
-            row(figures.year, top: measures.heights.month + measures.heights.row)
+            row(figures.month, top: measures.heights.month.top)
+            row(figures.year, top: measures.heights.year.top)
             WeekMarks(marks: week.marks, frames: frames, meter: meter).fills(measures.whole)
         }
     }

@@ -44,7 +44,9 @@ struct RoomWaysTests {
             for pose in poses(way) {
                 let middles = (0..<days)
                     .map { opening.position(of: $0, after: pose.opening).level }
-                #expect(middles.allSatisfy { $0 + opening.block / 2 <= room.heights(pose).month })
+                #expect(
+                    middles.allSatisfy { $0 + opening.block / 2 <= room.heights(pose).month.top }
+                )
             }
         }
     }
@@ -61,7 +63,7 @@ struct RoomWaysTests {
             // The week is a little slower than the list and the events, so with it the rows
             // breathe by a point. Between those two they stay as they are.
             let isAlike = ![way.start, way.goal].contains(.hours(.week))
-            #expect(heights.row < room.open.row + (isAlike ? 0.1 : 3))
+            #expect(heights.month.height < room.open.month.height + (isAlike ? 0.1 : 3))
         }
     }
 }
