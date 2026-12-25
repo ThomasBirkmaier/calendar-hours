@@ -53,7 +53,9 @@ final class TextWidths {
             sum + width(of: run.text, size: size, weight: run.weight)
                 + Double(run.text.count) * run.kern
         }
-        let count = width <= space ? 1 : SystemFont.lines(of: runs, size: size, in: space)
+        let isBroken = runs.contains { $0.text.contains(where: \.isNewline) }
+        let count =
+            width <= space && !isBroken ? 1 : SystemFont.lines(of: runs, size: size, in: space)
         lines[paragraph] = count
         return count
     }

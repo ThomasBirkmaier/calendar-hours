@@ -25,12 +25,7 @@ struct DayLayer: View {
             .allowsHitTesting(false)
             if let day {
                 DaySheetView(day: day, marks: marks, take: take)
-                    .transition(
-                        SheetTransition(
-                            row: CGRect(day.place.box),
-                            sheet: CGRect(day.sheet.frame),
-                        )
-                    )
+                    .transition(SheetTransition(row: day.origin, sheet: day.outline))
             }
         }
         .animation(.calm(Springs.sheet), value: day?.row.id)

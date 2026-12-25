@@ -9,18 +9,13 @@ struct SheetRow: View {
     let sheet: DaySheet
     /// The height of this one, in points.
     let height: Double
-    @Environment(\.palette)
-    private var palette
     @Environment(\.textScale)
     private var scale
-
-    private var size: Double { HomeDesign.Size.note * scale }
 
     var body: some View {
         let foot = sheet.event.half + SheetDesign.foot * scale
         Board {
-            Text(line.runs.reduce(into: AttributedString()) { $0 += written($1) })
-                .modifier(LineHeight(size: size, line: sheet.line / size))
+            SheetTitle(runs: line.runs, line: sheet.line)
                 .stands(TextPlace(foot: foot, left: 0, right: line.title, lean: .part(0)))
             if let times = line.text.times {
                 Text(verbatim: times)
@@ -32,14 +27,5 @@ struct SheetRow: View {
             }
         }
         .frame(height: height)
-    }
-
-    /// Returns a part of the title: that of an event is strong, and everything else is not.
-    private func written(_ run: TextRun) -> AttributedString {
-        var text = AttributedString(run.text)
-        text.font = .system(size: size, weight: Font.Weight(run.weight)).monospacedDigit()
-        text.foregroundColor = palette.color(of: run.weight == .regular ? .soft : .ink)
-        text.kern = run.kern
-        return text
     }
 }

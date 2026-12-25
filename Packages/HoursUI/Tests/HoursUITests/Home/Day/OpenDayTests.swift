@@ -10,8 +10,9 @@ import Testing
 struct OpenDayTests {
     @Test
     func `a day is open only from one touch of its row to the next`() async throws {
-        let test = try TestSession()
-        await test.follow()
+        let test = try await TestSession.opened()
+        #expect(try test.openDay() == nil)
+        test.finish(.tap(.hours(.week)))
         #expect(try test.openDay() == nil)
         test.finish(.tap(.hours(.week)))
         #expect(try test.openDay() == nil)
@@ -33,6 +34,76 @@ struct OpenDayTests {
         let many = try await TestSession.office("Review", and: 14)
         try many.touch(.wednesday)
         #expect(try #require(try many.openDay()).goesOn)
+    }
+
+    // The sums of the heights differ in their last digits in some of these sizes. The sheet of a
+    // Monday has the most room.
+    @Test(arguments: [16.0, 17, 19, 20, 21])
+    func `no event dissolves when all of them have room`(body: Double) async throws {
+        let scale = body / 17
+        let long = "Preparation of the review with all four teams"
+        let test = try await TestSession.office(["Review", "Review", long, long], daysLater: -2)
+        let room = Room(size: Size(width: 440, height: 860), text: scale, density: 2)
+        test.session.adapt(to: room, reducesMotion: false)
+        test.rest()
+        try test.touch(.monday)
+        let measures = test.session.measures(at: test.clock.now, text: scale, density: 2)
+        let open = try #require(
+            test.session.openDay(of: try test.figures(), in: try test.drawing(), measures)
+        )
+        #expect(open.lines.map(\.lines) == [1, 1, 2, 2] && !open.goesOn)
+    }
+
+    @Test
+    func `a Saturday with work has a sheet like every other day`() async throws {
+        let test = try await TestSession.office(["Review"], daysLater: 3)
+        #expect(try test.drawing().rows.count == 6)
+        try test.touch(.saturday)
+        let day = try #require(try test.openDay())
+        #expect(day.lines.map(\.text.title) == ["Review"])
+        #expect(CGRect(day.sheet.events).maxY <= day.place.box.top)
+    }
+
+    @Test(arguments: [Weekday.monday, .tuesday, .wednesday, .thursday, .friday])
+    func `while a finger closes the week, the sheet goes before its row moves`(
+        day: Weekday
+    ) async throws {
+        let test = try await TestSession.opened()
+        try test.touch(day)
+        let rest = try #require(try test.openDay())
+        test.session.drag(.begins(.down))
+        var isThere: [Bool] = []
+        for way in stride(from: 0.0, through: 160, by: 4) {
+            test.session.drag(.moves(-way))
+            let open = try test.openDay()
+            #expect(open == nil || open?.sheet == rest.sheet)
+            isThere.append(open != nil)
+        }
+        #expect(isThere.first == true && isThere.last == false)
+        // It stays with the finger that comes back.
+        test.session.drag(.moves(0))
+        test.session.drag(.ends(speed: 0))
+        test.rest()
+        #expect(try test.openDay() == rest)
+    }
+
+    @Test(arguments: [2.0, 3])
+    func `the outline lies on whole pixels, in the place of the lines between the days`(
+        density: Double
+    ) async throws {
+        let test = try await TestSession.opened()
+        try test.touch(.thursday)
+        let measures = test.session.measures(at: test.clock.now, text: 1, density: density)
+        let open = try #require(
+            test.session.openDay(of: try test.figures(), in: try test.drawing(), measures)
+        )
+        for edge in [open.outline.minY, open.outline.maxY, open.origin.minY, open.outline.minX] {
+            #expect(abs((edge * density).rounded() - edge * density) < 0.001)
+        }
+        #expect(open.outline.maxY == open.origin.maxY && open.outline.minX == open.origin.minX)
+        let foot = CGRect(open.place.box).maxY
+        let line = measures.grid.width(LineWidth.hair)
+        #expect(open.outline.maxY - line == measures.grid.edge(around: foot, width: line))
     }
 
     @Test
@@ -76,9 +147,7 @@ struct OpenDayTests {
 
     @Test
     func `the lines between the days go with a day that is covered`() async throws {
-        let test = try TestSession()
-        await test.follow()
-        test.finish(.tap(.hours(.week)))
+        let test = try await TestSession.opened()
         try test.touch(.tuesday)
         let open = try #require(try test.openDay())
         #expect(open.covered.map(\.id) == [.january(13), .january(14), .january(15)])

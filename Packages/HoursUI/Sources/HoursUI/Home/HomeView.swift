@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Everything above the strip: what is seen and what a finger touches.
 ///
-/// `HomeVoice` speaks for it, except for the events of an other calendar, which scroll.
+/// `HomeVoice` speaks for it, also for the events of a day. Only those of an other calendar speak
+/// for themselves.
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
@@ -51,7 +52,6 @@ struct HomeView: View {
     private var nameOfOthers: String? {
         others?.name.title ?? memory.list(at: place).map { figures.name(of: $0).title }
     }
-    private var seenDays: [DayPlace] { days.filter { openDay?.hides($0) != true } }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
     var body: some View {
@@ -119,7 +119,7 @@ struct HomeView: View {
                 .buttonStyle(.plain)
                 .fills(measures.whole)
             }
-            ForEach(measures.boxes(of: figures, seenDays)) { figure in
+            ForEach(measures.boxes(of: figures, days, openDay)) { figure in
                 Button {
                     take(.step(figure.id))
                 } label: {

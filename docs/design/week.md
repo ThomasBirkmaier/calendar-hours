@@ -102,6 +102,9 @@ Fri 16     [ Focus ] [    ]                    6.3
   it is, whole and on the sheet, so its weekday and date name the day.
 - The sheet lies above all other days. A day that it covers in part goes as a whole, and so do the times of
   the scale. It never covers the figures of the week or the row of the month.
+- `WeekDrawing` does not know the sheet. The view lays boxes in `ground` over the days and the times that go,
+  with the lines at both ends of them. The blocks of the day itself are drawn once more on the sheet, cut to
+  its box and without the hairlines of the hours. The hairline of the sheet lies on that between two days.
 - An event is a line `DaySheet.event` high. The title stands at the left of the box, below the beginning of
   the times of day, 13 medium in `ink`, with its foot 4.6 below the middle, and "Commute" 6 behind it, 13 in `soft`, unless the title says so itself.
   The times end at the right of the box, 13 in `soft`.
@@ -111,9 +114,12 @@ Fri 16     [ Focus ] [    ]                    6.3
   commute", or only "No work" without days on site.
 - Events that have no room for all of them scroll in their box. It ends with a whole line then, which
   dissolves in `pane` over 14, so it is seen that more follow.
-- It comes and goes with spring 0.28. The same row touched again closes it, and so do a tap beside it, every
-  way to another week and `Step.back`. A tap on another row takes the sheet there in the same time. When the
-  row itself goes, because a Saturday has lost its last event, the sheet goes with it.
+- It comes and goes with spring 0.28, out of its row and back into it. It dissolves on the second half of
+  the way back, because the row can have left meanwhile. While a finger closes the week, the sheet goes as
+  soon as a tenth of the way is done, before the rows move, and comes back with a finger that turns round.
+  The same row touched again closes it, and so do a tap beside it, every way to another week and
+  `Step.back`. A tap on another row takes the sheet there in the same time. When the row itself goes,
+  because a Saturday has lost its last event, the sheet goes with it.
 - A tap beside the sheet does nothing else, so the week stays open. `Place` sees to it for every figure, and
   only a tap on another week of the strip leads there as well. Where nothing can be tapped, the view takes
   `Step.back`.

@@ -45,7 +45,7 @@ extension TestSession {
 
     /// Returns where a finger opens something now.
     func boxes() throws -> [HomeMeasures.FigureBox] {
-        measures.boxes(of: try figures(), session.days(in: try drawing()))
+        measures.boxes(of: try figures(), session.days(in: try drawing()), try openDay())
     }
 
     /// Returns where VoiceOver stops now.

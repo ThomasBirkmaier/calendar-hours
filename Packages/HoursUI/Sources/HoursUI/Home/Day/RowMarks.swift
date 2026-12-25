@@ -13,9 +13,9 @@ struct RowMarks: View {
     private var palette
 
     var body: some View {
-        Canvas { context, size in
-            context.clip(to: Path(CGRect(origin: .zero, size: size)))
-            context.translateBy(x: -box.minX, y: -box.minY)
+        // The marks lie on whole pixels of the screen, and the row does not begin on one.
+        Canvas { context, _ in
+            context.clip(to: Path(box))
             MarkPainter(palette: palette)
                 .paint(marks.filter { ![.line, .edge].contains($0.tone) }, in: context)
         }
