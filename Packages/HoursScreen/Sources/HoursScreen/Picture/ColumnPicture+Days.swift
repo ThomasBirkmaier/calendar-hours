@@ -92,7 +92,9 @@ extension ColumnPicture {
             * 1.0.mixed(with: passed, column.passing(entry))
         // One without hours has no way and comes only when the others have come into the grid.
         let waiting = share.rounded() * passed * look.block * look.stays
-        return waiting.mixed(with: moving, look.stands)
+        // In the order of the week nothing lies in its way, so it goes as soon as it has any.
+        let goes = column.isInOrder && entry.hours > 0
+        return waiting.mixed(with: moving, goes ? 1 : look.stands)
     }
 
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.

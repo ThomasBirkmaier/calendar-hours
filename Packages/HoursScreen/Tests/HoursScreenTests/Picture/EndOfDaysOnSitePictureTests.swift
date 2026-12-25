@@ -78,6 +78,22 @@ struct EndOfDaysOnSitePictureTests {
         }
     }
 
+    @Test(arguments: [.week, .month] as [Period.Unit])
+    func `from an open grid each day goes to its place alone and runs through no other one`(
+        unit: Period.Unit
+    ) {
+        let change = ChangeOfDaysOnSite(.attendance(unit), in: scenario)
+        for part in stride(from: 0.0, through: 1, by: 1 / 32) {
+            // On its way a day is an outline that fills up, in one and the same place.
+            let days = Set(
+                change.days(after: part).filter { $0.opacity > 0.001 }.compactMap(\.block)
+            )
+            .sorted { $0.top < $1.top }
+            #expect(days.count <= 6 && days.allSatisfy { $0.height > 1 })
+            #expect(zip(days, days.dropFirst()).allSatisfy { $0.bottom < $1.top })
+        }
+    }
+
     @Test
     func `the months keep their rates until the days on site have closed`() {
         let change = ChangeOfDaysOnSite(.attendance(.year), in: scenario)

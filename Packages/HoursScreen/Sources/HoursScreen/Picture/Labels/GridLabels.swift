@@ -18,7 +18,7 @@ struct GridLabels {
         guard seen > 0 else { return [] }
         let glass = Nearness(scale.pose, isOnGlass: true)
         return weeks.flatMap { week in
-            let opacity = seen * scale.visibility(of: week.number) * week.seen
+            let opacity = seen * scale.visibility(of: week.number)
             return dates(of: week, glass).map { $0.faded(to: opacity) }
         }
     }

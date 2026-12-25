@@ -187,7 +187,7 @@ The days of a week come loose from the last to the first and spread only when th
 other. A home day that would have to pass a day on site on its way into the grid fades over instead.
 
 When days on site end while a rate is open, the first frame still shows every day where and as it was. Then
-the days glide from the grid into their columns, while the new columns come over the last ones.
+each day goes from its row to its place in the new column and fills up on the way.
 
 ## Drawing
 
@@ -203,7 +203,7 @@ the days glide from the grid into their columns, while the new columns come over
 - `WeekPicture` is made from the strip and draws the week above it, by the rules in
   [`week.md`](design/week.md).
 - `Pose.onSite` gives the hours the room of the days on site, see [the page](design/without-on-site.md).
-  Every day has another place then, so `ChangingWeeks.layers(of:)` draws both columns of a week meanwhile.
+  Most days have another place then, so `ChangingWeeks.layers(of:)` draws both columns of a week meanwhile.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives four `Canvas` and pauses when everything rests: the strip, the contour

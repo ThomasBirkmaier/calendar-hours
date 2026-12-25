@@ -158,7 +158,7 @@ struct ChangingWeeksTests {
     func `while days on site go out of use the new column covers the last one`() {
         let last = WeekColumn.of([(8, .home), (4, .onSite)])
         var now = WeekColumn.of([(8, .onSite), (4, .onSite)])
-        now.countsDaysOnSite = false
+        now.isInOrder = true
         let past = [1: ChangingWeeks<WeekColumn>.Past(first: last, last: last)]
         let layers = [0, 0.25, 0.5, 0.75, 1]
             .map { ChangingWeeks(now: [1: now], past: past, part: $0, lastPart: 1).layers(of: 1) }
@@ -171,7 +171,7 @@ struct ChangingWeeksTests {
     func `when they come back on the way, what is seen goes on from there`() {
         let with = WeekColumn.of([(8, .home), (4, .onSite)])
         var without = WeekColumn.of([(8, .onSite), (4, .onSite)])
-        without.countsDaysOnSite = false
+        without.isInOrder = true
         let past = [1: ChangingWeeks<WeekColumn>.Past(first: with, last: without)]
         let layers = { (part: Double, lastPart: Double) in
             ChangingWeeks(now: [1: with], past: past, part: part, lastPart: lastPart).layers(of: 1)

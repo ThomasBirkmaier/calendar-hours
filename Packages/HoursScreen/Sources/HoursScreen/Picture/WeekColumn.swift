@@ -18,6 +18,8 @@ struct WeekColumn: Hashable, Sendable {
     var targetPart = 1.0
     /// Whether it tells days on site from days at home.
     var countsDaysOnSite = true
+    /// Whether the days lie in their order, whatever they are, and not those on site below.
+    var isInOrder = false
 
     /// How much of the target is seen, or 0 without one.
     var seenTarget: Double { target == nil ? 0 : targetPart }
@@ -29,6 +31,7 @@ struct WeekColumn: Hashable, Sendable {
     /// on site is among them from the beginning.
     var stack: [Entry] {
         let worked = days.reversed().filter { $0.hours > 0 }
+        guard !isInOrder else { return worked }
         return worked.filter { $0.look.filled > 0 } + worked.filter { $0.look.filled <= 0 }
     }
 
@@ -43,6 +46,7 @@ struct WeekColumn: Hashable, Sendable {
     /// Returns how far a day has no way of its own into the grid, because it would have to pass a
     /// day on site or has no height in the column.
     func passing(_ entry: Entry) -> Double {
+        guard !isInOrder else { return 0 }
         let passed = days.prefix { $0.weekday != entry.weekday }
         let site = passed.reduce(0) { max($0, $1.look.filledInColumn) }
         return max((1 - entry.look.filled) * site, 1 - entry.look.stands)
@@ -77,6 +81,7 @@ extension WeekColumn {
         guard let records = facts.records(of: week.days).content else { return nil }
         let targets = records.compactMap(\.target)
         countsDaysOnSite = facts.countsDaysOnSite
+        isInOrder = !facts.countsDaysOnSite
         target = targets.isEmpty ? nil : targets.reduce(.zero, +) / .hours(1)
         days = records.map { record in
             Entry(

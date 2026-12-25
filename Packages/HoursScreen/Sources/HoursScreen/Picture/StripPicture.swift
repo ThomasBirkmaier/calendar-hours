@@ -69,7 +69,9 @@ public struct StripPicture: Sendable {
     ///   says when they set out. A way on which a week already is goes on meanwhile.
     public func replacing(_ other: Self, on scale: StripScale) -> Self {
         var picture = self
-        picture.past = other.columns(in: scale.pose).past(before: columns)
+        let before = other.columns(in: scale.pose).past(before: columns)
+        let isInOrder = !texts.facts.countsDaysOnSite && scale.share >= Design.Column.gridIsOpen
+        picture.past = isInOrder ? before.mapValues(\.inOrder) : before
         picture.pastHours = other.hours(in: scale.pose).past(before: calendars.weeks)
         picture.lastTexts = other.texts(in: scale.pose)
         picture.lastTextsOnSite =
