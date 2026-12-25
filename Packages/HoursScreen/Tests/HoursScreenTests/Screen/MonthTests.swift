@@ -80,9 +80,10 @@ struct MonthTests {
             var screen = Screen.on()
             screen.take(.tap(.hours(.month)), at: start)
             screen.take(.move(count), at: start + 3)
-            let (before, after) = (screen.pose(at: start + 3), screen.pose(at: start + 9))
+            let motion = screen.motion
+            let (before, after) = (motion.pose(at: start + 3), motion.pose(at: start + 9))
             for step in 1...6 {
-                let pose = screen.pose(at: start + 3 + Double(step) / 10)
+                let pose = motion.pose(at: start + 3 + Double(step) / 10)
                 let weeks = (pose.week - before.week) / (after.week - before.week)
                 let months = (pose.month - before.month) / (after.month - before.month)
                 #expect(abs(weeks - months) < 0.001)
@@ -91,8 +92,8 @@ struct MonthTests {
     }
 
     /// A frame that goes over months of four and of five weeks is a little earlier or later than
-    /// the weeks below it.
-    @Test(arguments: [(2, 0.01), (4, 0.01), (5, 0.01), (6, 0.01), (7, 0.01), (13, 0.31)])
+    /// the weeks below it, which also hold the cursor for a short moment.
+    @Test(arguments: [(2, 0.03), (4, 0.03), (5, 0.03), (6, 0.03), (7, 0.03), (13, 0.31)])
     func `the week at the cursor stays inside the frame on every way to another month`(
         way: Int,
         nearly: Double,

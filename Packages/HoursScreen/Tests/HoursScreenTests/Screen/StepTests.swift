@@ -75,8 +75,10 @@ struct StepTests {
             #expect(screen.place.open == open && screen.rests(soonAfter: start))
             #expect(screen.pose(at: start + 0.02) != screen.pose(at: start + 0.04))
         }
-        screen.take(.back, at: start)
-        #expect(screen.place.open == nil && screen.rests(soonAfter: start))
+        for open in [Place.Open.attendance(.month), nil] {
+            screen.take(.back, at: start)
+            #expect(screen.place.open == open && screen.rests(soonAfter: start))
+        }
     }
 
     @Test

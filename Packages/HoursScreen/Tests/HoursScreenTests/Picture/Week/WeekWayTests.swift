@@ -33,6 +33,7 @@ struct WeekWayTests {
             let pose = Pose.resting().with(.opening, part)
             let state = OpenState(
                 open: nil,
+                showsList: false,
                 shownDay: nil,
                 showsNote: true,
                 showsReasons: part < 0.06,

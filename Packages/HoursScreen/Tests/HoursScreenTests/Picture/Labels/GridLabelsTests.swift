@@ -164,7 +164,18 @@ struct GridLabelsTests {
 
     @Test
     func `a day that may be off after all has its date and no dot`() {
-        let days = WeekColumn(target: nil, days: week.days, knowsDaysOff: false)
+        let days = WeekColumn(
+            target: nil,
+            days: week.days.map { day in
+                WeekColumn.Entry(
+                    weekday: day.weekday,
+                    hours: day.hours,
+                    kind: nil,
+                    isOff: false,
+                    isCertain: false,
+                )
+            },
+        )
         let scale = StripScale(.resting(.attendance(.month)))
         let nearness = Nearness(scale.pose, isOnGlass: false)
         let picture = ColumnPicture(

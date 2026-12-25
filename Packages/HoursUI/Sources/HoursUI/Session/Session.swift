@@ -119,7 +119,9 @@ public final class Session {
         guard next != screen else { return }
         changed = moment
         let opensOther = next.place.open != screen.place.open
-        if opensOther, screen.place.open?.isOfOthers != true { listPage = 0 }
+        // Behind the settings, the list keeps its page.
+        let opensList = next.place.showsList && !screen.place.showsList
+        if opensList, screen.place.open?.isOfSettings != true { listPage = 0 }
         screen = next
         // The app proposes settings only while the settings are open.
         if opensOther { showSettings() }
@@ -146,6 +148,7 @@ public final class Session {
     /// Shows the next page of the list of all calendars.
     func turnList() {
         listPage += 1
+        if screen.reducesMotion { jumps += 1 }
     }
 
     /// Waits until everything has come to rest and lets the frames stop.

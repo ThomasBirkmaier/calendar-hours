@@ -24,6 +24,14 @@ public enum Step: Hashable, Sendable {
 }
 
 extension Step {
+    /// Whether it leads to a week, a month or a year, and not only to something that opens.
+    var goesThroughTime: Bool {
+        switch self {
+        case .visit, .day, .hours, .move, .today: true
+        case .tap, .rules, .back: false
+        }
+    }
+
     /// Creates the step of a tap on a day behind the attendance rate of a period.
     ///
     /// It leads to the hours of the week of this day. In a year, where a day is too narrow to be

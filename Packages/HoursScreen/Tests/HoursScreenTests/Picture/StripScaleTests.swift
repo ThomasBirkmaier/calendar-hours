@@ -70,6 +70,26 @@ struct StripScaleTests {
         #expect(steps.allSatisfy { abs($0 / steps[0] - 1) < 0.07 })
     }
 
+    @Test(arguments: [375.0, 440, 1_280, 2_560])
+    func `right after a few weeks the way to a year passes the quarter evenly in every window`(
+        width: Double
+    ) {
+        let poses = Self.zooms.map { zoom in
+            Pose(week: 26, zoom: zoom, firstWeek: 0, lastWeek: 52).with(.evenness, 1)
+        }
+        let scales = poses.map { StripScale($0, width: width) }
+        let (first, last) = (log(scales[0].width), log(scales[5].width))
+        for (zoom, scale) in zip(Self.zooms, scales) {
+            #expect(abs(log(scale.width) - first - (last - first) * zoom / 5) < 1e-9)
+            #expect(abs(scale.zoom(forWidth: scale.width) - zoom) < 1e-9)
+            // What has room at rest does not depend on it.
+            #expect(scale.width(at: 1) == self.scale(week: 26, zoom: 1, width: width).width)
+        }
+        for (zoom, scale) in zip(Self.zooms, scales) where zoom == 0 || zoom == 5 {
+            #expect(scale.width == self.scale(week: 26, zoom: zoom, width: width).width)
+        }
+    }
+
     @Test
     func `the cursor sets out gently from the middle to its place in the year`() {
         let places = [1, 2, 3, 4, 5].map { scale(week: 0, zoom: $0).cursor - 220 }

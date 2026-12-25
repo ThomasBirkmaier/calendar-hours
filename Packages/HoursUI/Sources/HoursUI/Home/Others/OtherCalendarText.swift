@@ -4,13 +4,12 @@ import SwiftUI
 /// The name of a calendar and its hours, with a line below while it is on the strip.
 struct OtherCalendarText: View {
     /// The most room for a name.
-    private static let widest = 130.0
-    private static let gap = 6.0
+    static let widest = 130.0
+    /// Between the name and the hours.
+    static let gap = 6.0
 
     /// The calendar.
     let figure: OtherCalendarFigure
-    /// The hours as they are written.
-    let hours: String
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
@@ -18,7 +17,7 @@ struct OtherCalendarText: View {
                 Text(verbatim: figure.name)
                     .lettering(HomeDesign.Size.small, .regular, .soft)
             }
-            FigureText(text: hours)
+            FigureText(text: figure.hours.text ?? "")
                 .lettering(
                     HomeDesign.Size.small,
                     .semibold,

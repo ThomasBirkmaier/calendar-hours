@@ -72,6 +72,7 @@ struct StripPictureTests {
         let short = WeekColumn.of([(8, .home)])
         let long = WeekColumn.of([(30, .home), (30, .home)], target: nil)
         let next = picture([week: short, week + 100: long])
+        screen.fit(picture([week: short]), at: start - 9)
         func height(_ picture: StripPicture, at moment: Date) -> Double {
             let marks = picture.marks(on: screen.scale(at: moment))
             return marks.compactMap(\.block?.height).first ?? 0

@@ -12,5 +12,11 @@ extension Design {
         static let foot = 6.0
         /// The strip keeps at least this height.
         static let strip = 80.0
+        /// So long after the tap the strip begins to make room, in seconds.
+        static let opens = 0.04
+        /// How long the rows take to go before the strip takes its room back, in seconds.
+        static let closes = 0.216
+        /// So far the list has opened when the first of its rows come, and when all of them stand.
+        static let rows = 0.6...1.0
     }
 }

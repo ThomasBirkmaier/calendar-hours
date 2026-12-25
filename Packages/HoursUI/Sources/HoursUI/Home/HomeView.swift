@@ -7,14 +7,16 @@ import SwiftUI
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
+    /// The calendars without a role, or nil when nothing is seen of them.
+    let others: OtherCalendars?
     /// The days of the week and the places of their texts.
     let week: WeekDrawing
     /// The rows of the days that take a finger.
     let days: [DayPlace]
     /// The lines around what is open.
     let frames: [Mark]
-    /// What is open, or nil.
-    let open: Place.Open?
+    /// Where the person is, which says what is open.
+    let place: Place
     /// Where everything stands.
     let measures: HomeMeasures
     /// Measures the drawing, or nil.
@@ -23,25 +25,20 @@ struct HomeView: View {
     let turn: () -> Void
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.isAtRest)
+    private var isAtRest
     @State
     private var memory = HomeMemory()
 
-    /// The other calendars, which still fade when something has just opened in their place.
-    private var others: OtherCalendars? {
-        let isHidden = open?.hidesOthers == true || measures.strengthOfOthers < 1
-        return figures.others ?? (isHidden ? memory.others : nil)
-    }
+    /// What closes the list of all calendars, or nil while it is not open.
+    var closing: Step? { place.unitOfList.map { .tap(.others($0)) } }
+
     /// The name of the period whose hours the other calendars show, or nil when there are none.
     ///
-    /// An open list keeps its name in a year without any, because the name closes it.
+    /// An open list keeps its name in a year without any, because the name closes it. The name then
+    /// goes after the list has closed.
     private var nameOfOthers: String? {
-        if let others { return others.name.title }
-        guard case .others(let unit) = open else { return nil }
-        return figures.name(of: unit).title
-    }
-    /// What closes the list of all calendars, or nil while it is not open.
-    private var closing: Step? {
-        if let open, case .others = open { .tap(open) } else { nil }
+        others?.name.title ?? memory.list(at: place).map { figures.name(of: $0).title }
     }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
@@ -52,8 +49,8 @@ struct HomeView: View {
                 figures: figures,
                 week: week,
                 frames: frames,
-                isAtRest: open?.leavesFigures != false,
-                openRate: memory.rate(with: open),
+                isAtRest: place.leavesFigures,
+                openRate: memory.rate(at: place),
                 measures: measures,
                 meter: meter,
             )
@@ -69,14 +66,13 @@ struct HomeView: View {
                         measures: measures,
                         turn: turn,
                     ) { take(.step($0)) }
-                    .transition(OpacityTransition().animation(.calm(Springs.sign)))
                 }
             }
         }
         .environment(\.hasCause, hasCause)
         .accessibilityHidden(true)
-        .onChange(of: open, initial: true) { memory.keep($1) }
-        .onChange(of: figures, initial: true) { memory.keep($1, beside: open) }
+        .onChange(of: place, initial: true) { memory.keep($1) }
+        .onChange(of: isAtRest) { if isAtRest { memory.rest(at: place) } }
     }
 
     private var boxes: some View {

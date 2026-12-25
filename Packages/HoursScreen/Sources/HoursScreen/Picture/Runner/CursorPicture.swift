@@ -27,7 +27,7 @@ struct CursorPicture {
     private var goal: (level: Double, part: Double) {
         let (first, second) = (target.level(of: last), target.level(of: last + 1))
         let start = first ?? second ?? scale.base
-        let has = (first == nil ? 0 : 1.0).mixed(with: second == nil ? 0 : 1, step)
+        let has = target.part(of: last).mixed(with: target.part(of: last + 1), step)
         let level = start.mixed(with: second ?? start, step)
         return (scale.pixels.middle(near: level, width: Design.Line.target), has)
     }

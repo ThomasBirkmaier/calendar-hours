@@ -57,7 +57,7 @@ Errands              2    Family               1.5
 - 6 stay free between the last row and the strip, and the strip stays at least 80 high. When there are
   more calendars than cells, the last cell says "+3", which are all that are not on this page, and leads to
   the next ones. After the last page comes the first one. A page goes as the calendars of the line do, and
-  the next one comes as the list does.
+  the next one comes as the list does. The hours of another week change at once.
 - A row that is no longer needed fades while the strip rises over it.
 
 | Time | Opening, 0.5 s |
@@ -67,7 +67,9 @@ Errands              2    Family               1.5
 | 0.15…0.3 s | chevron comes |
 | from 0.18 s | the rows of the list come one after another, 0.03 s apart. Each takes 0.14 s and falls 8 into its place |
 
-Closing is the same way back in 0.36 s.
+Closing is the same way back in 0.36 s. The strip takes its room back once the rows have gone, 0.216 s
+after the tap. `Pose.list` waits for that, also when the settings open, but not for rows that have not
+come yet.
 
 From an open week the rows go straight to their places above the list. They stay clear of the days that
 fold up, and the strip stays clear of the rows. The way back is the same.

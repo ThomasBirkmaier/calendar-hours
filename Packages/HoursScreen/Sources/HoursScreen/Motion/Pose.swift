@@ -13,6 +13,10 @@ public struct Pose: Hashable, Sendable {
 
     /// The week under the cursor; a whole number is the middle of a week.
     public internal(set) var week = 0.0
+    /// How far the week of which the figures tell is away from the one under the cursor, in weeks.
+    ///
+    /// It is 0 but on a way that no hand has begun, and soon after its end.
+    var lead = 0.0
     /// How much of the time the strip shows: 0 for a few weeks, 1 for a quarter, 5 for a year.
     public internal(set) var zoom = 0.0
     /// How far the week is open, from 0 to 1.
@@ -62,8 +66,28 @@ public struct Pose: Hashable, Sendable {
     ///
     /// Then it shows nothing that belongs to a month, because that would only flash.
     var passing = 0.0
+    /// How far a week narrows evenly on this way, whatever width it has in a quarter, from 0 to 1.
+    ///
+    /// It goes with `passing`, but not below two fingers, which bring the month back: a week keeps
+    /// the width that they give it.
+    var evenness = 0.0
     /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
     var grasp = 0.0
+    /// How fast its momentum has moved the strip lately, in weeks per second.
+    var pace = 0.0
+    /// How much of the line of the week is there, from 0 to 1, because it fills at the start.
+    var filling = 1.0
+    /// How far the columns have gone from what was known before to what is known now, from 0 to 1.
+    var renewal = 1.0
+    /// The same for the change before, which may still be on its way when the next one waits.
+    var lastRenewal = 1.0
+
+    /// The week of which the figures tell, as a place on the strip.
+    var toldWeek: Double { week + lead }
+
+    /// Whether all figures still tell of what was known before a changed setting has led the strip
+    /// away.
+    var tellsOfLastFacts = false
 
     /// All weeks that touch the year.
     var weeksOfYear: Stretch { Stretch(first: firstWeek, last: lastWeek) }
@@ -90,6 +114,9 @@ public struct Pose: Hashable, Sendable {
 
     /// Whether only a few weeks or a whole year are seen, so that nothing tells of a month.
     var hasNoMonth: Bool { oneWeek == 1 || year == 1 }
+
+    /// Whether the zoom is at one of its ends, where a week has the same width on every way.
+    var isAtEndOfZooms: Bool { Self.zooms.lowerBound == zoom || Self.zooms.upperBound == zoom }
 
     /// Whether the figures below the strip tell of days on site and no longer of hours.
     var showsDays: Bool { share > 1.0.half }
@@ -128,6 +155,8 @@ extension Pose {
             case .month: Self.quarter
             case .year: Self.zooms.upperBound
             }
+        // It stays open below one of its calendars.
+        list = place.showsList ? 1 : 0
         show(place.open)
         show(place.period(.year))
     }
@@ -142,7 +171,6 @@ extension Pose {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
         case .settings: settings = 1
-        case .others: list = 1
         case .other(let shown, _):
             calendar = 1
             calendars = CalendarMix(of: shown)
@@ -162,6 +190,7 @@ extension Pose {
     /// The numbers of a pose by their names.
     enum Part: Int, CaseIterable {
         case week
+        case lead
         case zoom
         case opening
         case share
@@ -178,17 +207,28 @@ extension Pose {
         case lastWeek
         case month
         case passing
+        case evenness
         case grasp
+        case pace
+        case filling
+        case renewal
+        case lastRenewal
 
         /// The numbers that say which year the strip shows.
         static let year = [Self.firstWeek, .lastWeek]
         /// The numbers that say where in time the strip is.
         static let time = [.week, .month] + year
+        /// The numbers that say how wide a week is, which two fingers hold.
+        static let pinched = [Self.zoom, .evenness]
+
+        /// The numbers for which a journey plans a way that begins later.
+        static let journey = time + [.zoom, .hours, .renewal]
 
         /// Where the number lies in a pose.
         var path: WritableKeyPath<Pose, Double> {
             switch self {
             case .week: \.week
+            case .lead: \.lead
             case .zoom: \.zoom
             case .opening: \.opening
             case .share: \.share
@@ -205,7 +245,12 @@ extension Pose {
             case .lastWeek: \.lastWeek
             case .month: \.month
             case .passing: \.passing
+            case .evenness: \.evenness
             case .grasp: \.grasp
+            case .pace: \.pace
+            case .filling: \.filling
+            case .renewal: \.renewal
+            case .lastRenewal: \.lastRenewal
             }
         }
     }

@@ -57,8 +57,9 @@ flowchart LR
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
-4. `Screen` is a value with the whole state of the screen. Only steps and touches change it, and new
-   facts that begin or end the use of days on site.
+4. `Screen` is a value with the whole state of the screen, but for the page of the list of all
+   calendars, which `Session` counts. Only steps and touches change it, and new facts, which close what
+   they do not know any more.
 5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
    made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
    the marks from the reading, the screen and the moment. No text and no sum is kept.
@@ -68,25 +69,8 @@ less than 0.1 ms. So no cache of sums or texts exists that could disagree with t
 
 ## Where the person is
 
-There is one screen. `Place` is an anchor day, one enum for what is open, the day whose events are on
-show, whether the rules lie above it, and whether days on site are counted. Week, month and year are
-the periods around the anchor day, so they always agree.
-
-- When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
-  A day that is tapped shows its events and moves the anchor only to its week.
-- A step to another month or year leads to the week of today if today lies there, otherwise to the week
-  of its first Thursday. As long as the month or the year is open, it stays on show there, also when
-  this week holds today and today still lies in the one before. Once it is closed, the week shows the
-  month and the year of its own anchor.
-- An open year stays on show in all weeks that touch it. From an open month, a tap on a week that it
-  shares with another one can lead into that one.
-- A month or a year is framed as all weeks that touch it, so none of its days is missing.
-- Without days on site, neither a rate nor the remaining days can be open. When they end while a rate
-  is open, the hours of the same month or year are, and in a week nothing. So the strip frames the same
-  period, and the hours take the room with the movement that every other change has. The question for
-  the goal closes as well.
-- Midnight changes only `today`. On another day than that of the last use, the app starts anew in the
-  current week.
+There is one screen and nothing to navigate. `Place` says which day the person reads, what is open and
+what lies above it. [Where the person is](places.md) has its rules.
 
 ## What stands on the screen
 
@@ -118,9 +102,11 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 ## Rules that keep the figures true
 
 1. **The figures tell of the week under the cursor** in every frame. Only the movement knows the goal.
-   Two journeys that no hand has begun are exceptions: the glide at the start, and the way of the strip
-   from the settings to a week and back. There the figures already are those of the goal, and a hand on
-   the strip ends the journey at once.
+   Three ways that no hand has begun are exceptions: the glide at the start, the way of the strip from
+   the settings to the week that a change begins with and back, and the way to the present week when
+   the settings close. There the figures already are those of the goal, or of the place before as long as
+   the goal is not near. `Screen.day(at:)` knows which, and the line of the week shows the same week. A
+   hand on the strip ends each of them at once.
 2. **No figure without a reason.** A `Slot` holds a figure, nothing to show, `waiting`, or `withheld`
    with its cause. Each slot has its own cause: a missing vacation calendar leaves the actual hours, a
    missing work calendar leaves the hours of the other calendars.
@@ -131,20 +117,27 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
    figure that fades. Bars and hairlines may fade, because nobody takes a figure from them.
 5. **One change, one frame.** After a change of a setting, every value and every mark changes in the
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
-   When the strip first goes to the week that changes, this frame is the one in which it arrives.
+   When the strip first goes to the week that changes, this frame is the one in which it arrives. Until
+   then `Screen.tellsOfLastFacts(at:)` says that the page keeps the `Facts` that were on show when the strip
+   set out. Both pictures keep them on their own. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
-   it no longer knows: the events of a calendar that has got a role, and everything about days on
-   site without a commute title.
+   it no longer knows, also below the settings: the events of a calendar that has got a role or has gone
+   from the device, and everything about days on site without a commute title.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 
 ## Movement
 
-`Motion` holds the numbers of `Pose.Part`, such as the week under the cursor and how far each thing is
-open. Each is a `Track`: at rest, held by a finger, or on its way. A calendar on the strip has one of its
-own, so it can give way to another one, and that one to a third, without a jump. A way is a closed
-formula of time, so a frame asks for its moment and stores nothing. A new goal takes over place and
-speed. With Reduce Motion everything is there at once, and so it is when the clock is set back.
+`Pose` names every number that moves the picture, such as the week under the cursor, the zoom from week
+to year or how far a finger has hold of the glass. `Motion` holds a `Track` for each of them: at rest,
+held by a finger, or on its way, after which a second one can be planned. A calendar on the strip has one
+of its own, so it can give way to another one, and that one to a third, without a jump.
+A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
+takes over place and speed. With Reduce Motion everything is there at once, except for the glass, which
+grows under a finger without a swing. Everything is also there at once when the clock is set back.
+
+Each week holds the cursor for a short moment, and three ways of the strip begin without a hand. What
+this asks of the app stands in [Ways of the strip](strip-ways.md).
 
 **The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
 momentum, trackpad and wheel of the platform; nothing in it can be seen. A Mac needs a hand of its own,
@@ -178,8 +171,10 @@ Three recognisers share the screen, and none ends another one. That of the strip
 first finger lands, the last one leaves. `StripScroll` joins it with the scroll view: the strip rests
 when no finger holds it and the scroll view stands still. After a quick flick the scroll view reports
 only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a trackpad
-or a wheel takes hold of the strip when the scroll view begins to move. The glass stands out only
-under a finger: `StripScroll` reports `lifted` when the last one leaves, and at once for a trackpad.
+or a wheel takes hold of the strip when the scroll view begins to move. The glass grows only when a
+finger comes down on it, as that of the system does: `Touch` says where the finger is, and `Screen`
+knows where the glass lies. A trackpad and a wheel are nowhere. `StripScroll` reports `lifted` when the
+last finger leaves.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
 direction is that of the speed at the beginning, because the way is still zero there. A
@@ -205,7 +200,7 @@ alike. Then the days glide from the grid into their columns, and only the dots o
   below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
   does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
 - `WeekPicture` is made from the strip and draws the week above it, by the rules in
-  [`week.md`](design/week.md). A change of the settings does not yet move the strip to the week it changes.
+  [`week.md`](design/week.md).
 - Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
   `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the

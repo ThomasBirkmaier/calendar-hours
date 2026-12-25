@@ -1,21 +1,11 @@
 public import Foundation
 import HoursCore
 
-/// What has hold of the strip: a finger, a trackpad or a wheel.
-struct StripTouch: Hashable {
-    /// The offset that the scroll view of the strip reported last.
-    var offset: Double
-    /// Whether it has moved the strip, so that it cannot leave as a tap any more.
-    var hasScrolled = false
-    /// Whether it still lies on the strip, and not only its momentum moves the weeks on.
-    var isDown = true
-}
-
 extension Screen {
     /// Returns where the weeks lie on the strip at a moment.
     public func scale(at moment: Date) -> StripScale {
         let pose = pose(at: moment)
-        let day = day(in: pose.nearestWeek, at: moment)
+        let day = day(at: moment, seen: pose)
         return StripScale(pose, telling: day, in: room.strip(pose), on: room.pixels)
     }
 
@@ -25,28 +15,32 @@ extension Screen {
     /// meaning: it can be set back to the middle at rest, and one that the system reports by
     /// mistake while nobody scrolls moves nothing.
     public mutating func scroll(_ scroll: Scroll, at moment: Date) {
+        let finger = scroll.finger
         switch scroll {
-        case .touched(let start):
+        case .touched(let start, _):
             // A touch that stops the strip, takes it over or comes beside another finger is no tap.
             let canBeTap = held.isEmpty && !runs(at: moment)
             // Only one finger at a time moves the strip, the last one.
             if grip?.axis == .across { grip = nil }
-            touch = StripTouch(offset: start)
+            let glass = RunnerShape(on: scale(at: moment)).rest
+            touch = StripTouch(at: start, finger: finger, glass: glass)
             noTaps = nil
             if !canBeTap { spoilTap() }
+            handOver(at: moment)
             stop(at: moment)
         case .moved(let next):
             guard let last = touch, next != last.offset else { return }
-            touch = StripTouch(offset: next, hasScrolled: true, isDown: last.isDown)
+            touch?.offset = next
+            touch?.hasScrolled = true
             spoilTap()
             let way = direction(at: moment) * (next - last.offset) / scale(at: moment).width
-            let week = pose(at: moment).week
-            motion.hold(.week, at: withinYear(week + way, from: week, at: moment))
-            read(day(at: moment))
+            let week = motion.pose(at: moment).week
+            bring(to: withinYear(week + way, from: week, at: moment), at: moment)
+            readWeek(at: moment)
             // The frame goes to another month as soon as the cursor stands in it.
             settle(at: moment)
         case .lifted:
-            touch?.isDown = false
+            touch?.lift()
             settle(at: moment)
         case .rested:
             // The finger that has stopped the strip leaves about now. A mouse may click soon after,
@@ -64,10 +58,10 @@ extension Screen {
     /// system leads to.
     public func landing(near proposed: Double, at moment: Date) -> Double {
         guard let offset = touch?.offset else { return proposed }
-        let week = pose(at: moment).week
+        let week = motion.pose(at: moment).week
         let width = scale(at: moment).width
         // In a year nothing runs on, because the cursor follows the finger.
-        let goal = place.unit == .year ? week : week + (proposed - offset) / width
+        let goal = unit(at: moment) == .year ? week : week + (proposed - offset) / width
         return offset + direction(at: moment) * (goal.rounded() - week) * width
     }
 
@@ -94,7 +88,9 @@ extension Screen {
             grip = nil
             spoilTap()
             pinchedWidth = scale(at: moment).width
-            motion.hold(.zoom, at: pose(at: moment).zoom)
+            let seen = pose(at: moment)
+            for part in Pose.Part.pinched { motion.hold(part, at: seen[part]) }
+            endJourney(at: moment)
             stop(at: moment)
         case .moves(let factor):
             // Two fingers are never at the same place, so a factor of 0 is a mistake.
@@ -131,15 +127,15 @@ extension Screen {
     ///
     /// In a year only the cursor runs, and the weeks stand still unless another year comes.
     private func runs(at moment: Date) -> Bool {
-        let part = place.unit == .year ? Pose.Part.firstWeek : .week
+        let part = unit(at: moment) == .year ? Pose.Part.firstWeek : .week
         return abs(motion.speed(of: part, at: moment)) > Design.Touch.restingStrip
             || abs(motion.speed(of: .zoom, at: moment)) > Design.Touch.restingZoom
     }
 
     /// Holds the strip where it is seen, so that the person reads the week that is there.
     private mutating func stop(at moment: Date) {
-        motion.hold(.week, at: pose(at: moment).week)
-        read(day(at: moment))
+        takeHold(at: moment)
+        readWeek(at: moment)
         settle(at: moment)
     }
 
@@ -153,9 +149,9 @@ extension Screen {
     /// frames one.
     ///
     /// A strip that was stopped beyond the year goes back only as far as the finger leads it.
-    private func withinYear(_ week: Double, from seen: Double, at moment: Date) -> Double {
+    private func withinYear(_ week: Double, from last: Double, at moment: Date) -> Double {
         guard staysInYear(at: moment) else { return week }
         let year = Pose(at: place)
-        return week.clamped(to: min(year.firstWeek, seen)...max(year.lastWeek, seen))
+        return week.clamped(to: min(year.firstWeek, last)...max(year.lastWeek, last))
     }
 }

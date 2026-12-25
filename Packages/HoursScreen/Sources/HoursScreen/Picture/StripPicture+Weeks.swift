@@ -15,7 +15,7 @@ extension StripPicture {
     ) -> [Mark] {
         let seen = 1 - scale.pose.calendar
         guard seen > 0 else { return [] }
-        let target = TargetPicture(columns: columns, scale: scale)
+        let target = TargetPicture(columns: columns(in: scale.pose), scale: scale)
         return pictures(of: numbers, on: scale, isOnGlass: isOnGlass)
             .flatMap { week in
                 let part = seen * scale.visibility(of: week.number)
@@ -31,7 +31,7 @@ extension StripPicture {
     ) -> [Mark] {
         guard scale.pose.calendar > 0 else { return [] }
         let nearness = Nearness(scale.pose, isOnGlass: isOnGlass)
-        let picture = CalendarPicture(weeks: calendars, scale: scale)
+        let picture = CalendarPicture(weeks: hours(in: scale.pose), scale: scale)
         return numbers.compactMap { number in
             picture.block(of: number, nearness)?.faded(to: scale.visibility(of: number))
         }
@@ -44,6 +44,7 @@ extension StripPicture {
         isOnGlass: Bool,
     ) -> [ColumnPicture] {
         let nearness = Nearness(scale.pose, isOnGlass: isOnGlass)
+        let columns = columns(in: scale.pose)
         return weeks.compactMap { number in
             columns[number]
                 .map { column in
@@ -75,8 +76,9 @@ extension StripPicture {
         // The room of a text can reach into the weeks beside its own.
         let near = scale.weeks(in: shape.box.grown(by: scale.width, atEnds: 0))
         let weeks = isOnGlass ? near : scale.visible
-        let grid = GridLabels(scale: scale, shape: shape, texts: texts, today: today)
-        let below = WeekLabels(scale: scale, texts: texts, present: present)
+        let said = texts(in: scale.pose)
+        let grid = GridLabels(scale: scale, shape: shape, texts: said, today: today)
+        let below = WeekLabels(scale: scale, texts: said, present: present)
         return
             (grid.dates(in: pictures(of: weeks, on: scale, isOnGlass: false))
             + below.marks(of: weeks))

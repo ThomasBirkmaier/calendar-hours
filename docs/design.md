@@ -238,25 +238,11 @@ for a Mac need besides is listed at the end of [Mac](design/mac.md#what-hoursscr
 
 Picture and movement:
 
-- the short hold of the cursor at each week;
-- the wait of the strip when the list of all calendars closes. It should take its room back once the rows
-  have gone, 0.2 s later, but now it sets out at once;
 - the label of a touched event of the open week. Its row has a place, and a tap on it can lead to
   `DayPage`;
 - the row of a cause with its framed word; `WeekPicture` has only the place of the cause;
-- the journey of the strip from the settings to a week and back, the glide at the start, and the columns
-  that grow in the first run.
-
-Places and texts:
-
-- `Page` with all sentences;
-- the rules beside what is open. `Place.open` is one value, so now they close a month or the settings;
-- what was open before the settings, and whether the list is open below one calendar.
-
-Values that are not public:
-
-- `Design.Settings.sentence`;
-- the rounding of `Pixels`.
+- the page of the list of all calendars, which `Session` counts;
+- the calendars behind an open week. While a finger closes it, `Session` asks a closed copy of `Screen`.
 
 ## Still open
 

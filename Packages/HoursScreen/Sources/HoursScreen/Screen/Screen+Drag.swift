@@ -30,6 +30,7 @@ extension Screen {
             // It takes over from another finger above the strip.
             grip = nil
             spoilTap()
+            if axis == .across { endJourney(at: moment) }
             settle(at: moment)
             grasp(axis, at: moment)
         case .moves(let way): follow(way)
@@ -57,8 +58,9 @@ extension Screen {
             if !near.contains(where: { seen.advanced(by: $0) == goal }) {
                 read(day(at: moment))
             }
+            takeHold(at: moment)
             let from = Pose(at: place).week
-            grip = Grip(axis: axis, from: from, rest: pose.week - from)
+            grip = Grip(axis: axis, from: from, rest: motion.goal(of: .week) - from)
         }
         // Holds a movement that still runs, before the finger has gone any further.
         follow(0)
@@ -90,7 +92,9 @@ extension Screen {
         switch grip.axis {
         case .down:
             let isOpen = place.open != nil
-            if opens(after: grip, speed, at: moment) != isOpen { place.tap(.hours(.week)) }
+            if opens(after: grip, speed, at: moment) != isOpen {
+                place.tap(.hours(.week), today: today)
+            }
             let push = speed / room.way
             hand(grip.part, over: push, atMost: Design.Touch.fastestPull, at: moment)
         case .across:
@@ -126,7 +130,9 @@ extension Screen {
     ) {
         if !reducesMotion {
             let goal = Pose(at: place)[part]
-            motion.release(part, to: goal, speed: speed.clamped(to: -most...most), at: moment)
+            let push = speed.clamped(to: -most...most)
+            if part == .week { motion.hold(part, at: place(goingAt: push, at: moment)) }
+            motion.release(part, to: goal, speed: push, at: moment)
         }
         settle(at: moment)
     }

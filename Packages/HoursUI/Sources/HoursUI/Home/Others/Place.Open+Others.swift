@@ -10,21 +10,14 @@ extension Place.Open {
         }
     }
 
+    /// Whether it is the settings, with a question or without one.
+    var isOfSettings: Bool { if case .settings = self { true } else { false } }
+
     /// Whether it is the list of all calendars, or a calendar that can have been opened there.
     var isOfOthers: Bool {
         switch self {
         case .others, .other: true
         case .hours, .attendance, .remaining, .settings: false
-        }
-    }
-
-    /// Whether all figures above the strip are as they are with nothing open.
-    ///
-    /// One other calendar shows its hours on the strip and leaves a month or a year open above it.
-    var leavesFigures: Bool {
-        switch self {
-        case .other(_, .week): true
-        case .hours, .attendance, .remaining, .settings, .others, .other: false
         }
     }
 }

@@ -16,7 +16,8 @@ struct DayPicture {
     /// The heights of its row and of a block there.
     let row: Double
     let block: Double
-    /// The block that it is in the line, or an empty place when it has no hours.
+    /// The block that it is in the line, or an empty place when it has no hours or none that are
+    /// there at the start.
     let whole: ClosedRange<Double>
     /// Where its events stand now, or the whole day as long as it is in the line.
     let blocks: [ClosedRange<Double>]
@@ -54,7 +55,8 @@ struct DayPicture {
         }
         let place = line.days[number]
         let width = max(place.length - Design.DayLine.gap, Design.DayLine.least * day.presence)
-        whole = (place.middle - width.half)...(place.middle + width.half)
+        let filled = line.end(filled: space.filling)
+        whole = ((place.middle - width.half)...(place.middle + width.half)).prefix(upTo: filled)
         guard position.sideways > 0 else {
             blocks = day.events.isEmpty ? [] : [whole]
             return
@@ -65,7 +67,8 @@ struct DayPicture {
         blocks = day.events.map { event in
             let part = start...(start + event.hours * hour)
             start = part.upperBound
-            return part.mixed(with: scale.places(of: event.times), position.sideways)
+            return part.prefix(upTo: filled)
+                .mixed(with: scale.places(of: event.times), position.sideways)
         }
     }
 }

@@ -72,6 +72,24 @@ struct OthersListTests {
     }
 
     @Test
+    func `the list stays while one of its calendars has the strip, which marks it there`() throws {
+        test.finish(.tap(.others(.week)))
+        let list = try drawing()
+        let (cells, strip) = (test.measures.cells, test.measures.heights.strip)
+        let second = try #require(try test.figures().others).all[1]
+        test.finish(second.step)
+        #expect(test.measures.cells == cells && test.measures.heights.strip == strip)
+        let marked = try drawing()
+        for (index, cell) in cells.map({ CGRect($0) }).enumerated() {
+            #expect(texts(in: cell).allSatisfy(marked.isPainted(in:)), "\(index)")
+            let line = CGRect(x: cell.minX, y: cell.midY + 11, width: 14, height: 4)
+            #expect(marked.isPainted(in: line) == (index == 1), "\(index)")
+            #expect(!list.isPainted(in: line), "\(index)")
+        }
+        #expect(try test.homeView().closing == .tap(.others(.week)))
+    }
+
+    @Test
     func `the days that a month still needs make room for the row below`() throws {
         let columns = test.measures.columns
         let place = { [test] in
@@ -167,7 +185,7 @@ struct OthersListTests {
     }
 
     @Test
-    func `a row falls when it comes and fades when it goes`() {
+    func `a row falls into its place`() {
         let row = CGRect(x: 0, y: 0, width: 20, height: 10)
         let drawing = { phase in
             let bar = Color.black.frame(width: 20, height: 10)
@@ -180,6 +198,5 @@ struct OthersListTests {
         }
         #expect(drawing(.identity).isPainted(in: row))
         #expect(!drawing(.willAppear).isPainted(in: row))
-        #expect(!drawing(.didDisappear).isPainted(in: row))
     }
 }

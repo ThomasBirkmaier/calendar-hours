@@ -16,6 +16,8 @@ struct OthersHeader: View {
     let name: String
     /// What closes the list, or nil while it is not open.
     let closing: Step?
+    /// Whether the name only fades, because it was there for the list and no calendar is left.
+    let isLeaving: Bool
     /// Where everything stands.
     let measures: HomeMeasures
     /// Does what a tap asks for.
@@ -38,6 +40,8 @@ struct OthersHeader: View {
             Chevron(isOpen: true, rise: Self.rise * measures.text)
                 .modifier(ListedBy(time: .sign, isListed: measures.isListed, belongsToList: true))
         }
+        .opacity(isLeaving ? 0 : 1)
+        .animation(.calm(Springs.sign), value: isLeaving)
         .opacity(measures.strengthOfOthers)
         .allowsHitTesting(false)
         .stands(

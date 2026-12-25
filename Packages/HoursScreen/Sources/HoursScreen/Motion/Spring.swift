@@ -7,8 +7,6 @@ import Foundation
 struct Spring: Hashable {
     /// What is too small to be seen, in weeks or in parts of a way.
     private static let nothing = 0.0005
-    /// A whole turn, as an angle.
-    private static let turn = Double.pi + Double.pi
     /// After so many rounds the time to rest changes no more.
     private static let rounds = 8
 
@@ -26,8 +24,17 @@ struct Spring: Hashable {
     ///   - duration: About how long the way takes.
     ///   - bounce: From 0 for a spring that does not swing up to, but not including, 1.
     init(duration: TimeInterval, bounce: Double) {
-        pace = Self.turn / duration
+        pace = .turn / duration
         friction = 1 - bounce
+    }
+
+    /// Creates a spring that forgets a number evenly.
+    ///
+    /// - Parameter memory: The time after which a third of it is left, when it is let go with the
+    ///   speed that takes it to nothing in this time.
+    init(memory: TimeInterval) {
+        pace = 1 / memory
+        friction = 1
     }
 
     /// Returns the number some seconds after it was let go.
@@ -44,17 +51,22 @@ struct Spring: Hashable {
     }
 
     /// Returns the time after which nobody can see the number move any more.
+    func restTime(of start: Moving, to goal: Double) -> TimeInterval {
+        time(of: start, to: goal, within: Self.nothing)
+    }
+
+    /// Returns the time after which the number stays within a distance of the goal.
     ///
     /// The formula has no solution for the time, so each round takes the time of the last one to
     /// tell how far the number can still be away.
-    func restTime(of start: Moving, to goal: Double) -> TimeInterval {
+    func time(of start: Moving, to goal: Double, within distance: Double) -> TimeInterval {
         let away = abs(start.value - goal)
         let slope = abs(start.speed + friction * pace * (start.value - goal))
         let fading = friction * pace
         return (0..<Self.rounds)
             .reduce(1 / fading) { seconds, _ in
                 let reach = away + slope * (swing > 0 ? 1 / swing : seconds)
-                return log(max(reach, Self.nothing) / Self.nothing) / fading
+                return log(max(reach, distance) / distance) / fading
             }
     }
 }

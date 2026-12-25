@@ -129,9 +129,11 @@ glass. The layers from below:
   already: the view paints finished outlines. The outer edge is bent and the line of a day at home lies
   just inside it, so days on site and at home end at the same place. No text is bent, and nothing below
   the line of the columns.
-- Under a finger the glass swells by `Design.Runner.swell`. As far as `Runner.growth` says, one more shadow
-  comes: the form made 10 smaller on each side, 16 lower, with a blur of 15 in `shadow`. An
-  inner shade in `depth` with a blur of 7 comes with it. The light under the finger is that of the system.
+- The glass swells by `Design.Runner.swell` when a finger comes down on it, and stays so until the finger
+  leaves. A finger beside it moves the strip and leaves the glass as it is, because the glass of the system
+  answers only a touch on itself. As far as `Runner.growth` says, one more shadow comes: the form made 10
+  smaller on each side, 16 lower, with a blur of 15 in `shadow`. An inner shade in `depth` with a blur of 7
+  comes with it. The light under the finger is that of the system.
   Where glass is drawn by hand, it is `glow` with a radius of 74 around the finger.
 - With Reduce Transparency or Increase Contrast, layers 2 and 3 are left out. The sheet is `pane` with a
   border of 1 in `soft`, which lies above the weeks and below the cursor. The view asks for
@@ -170,7 +172,9 @@ the present week comes under it.
 - What is open stays open for the new length of time: hours, days on site, list or one calendar.
 - Each week holds the cursor for a short moment, as a dial does. The strip is seen at
   `week − depth · sin(2π · week) / 2π`. The depth is 0.5 for a few weeks and 0 once a week is as narrow as
-  0.8 of its width in a month. It is divided by 1 + speed / 14, in weeks per second.
+  0.8 of its width in a month. It is divided by 1 + speed / 14, in weeks per second, when the strip
+  goes on its own. Under a hand the depth stays the same however fast the hand is: under a finger on the
+  strip or above it, a trackpad and a wheel.
 - A way to a far week is one glide of `Design.Movement.weekFromAfar`, not a run through all weeks.
 - While the settings are open, a hand on the strip goes first: what a changed setting shows there ends.
 - The hand touches the strip from its top to the foot of the months. `Screen` decides what a touch means,

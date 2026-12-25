@@ -24,30 +24,52 @@ struct GridLabels {
     }
 
     private func dates(of week: ColumnPicture, _ glass: Nearness) -> [Mark] {
-        week.blocks().filter(\.entry.isWorked).map { date(on: $0, in: week, glass) }
-            + week.column.days.filter(\.isOffWithWork).map { date(besideDotOf: $0, in: week) }
+        let blocks = week.blocks().filter { $0.entry.look.stays > 0 }
+        let dated = week.column.days.filter { $0.look.dot * $0.look.dated > 0 }
+        return blocks.flatMap { dates(on: $0, in: week, glass) }
+            + dated.map { date(besideDotOf: $0, in: week) }
     }
 
     /// Returns the date of a day in the middle of its block, with which it moves and fades.
+    ///
+    /// While the day turns from home to on site its date is there twice, as the block is.
+    private func dates(
+        on block: DayBlock,
+        in week: ColumnPicture,
+        _ glass: Nearness,
+    ) -> [Mark] {
+        // A block that does not stay in the grid is still seen on its way there, but not its date.
+        let opacity = min(block.opacity, block.entry.look.stays)
+        return block.entry.forms.map { isOnSite, part in
+            date(on: block, isOnSite: isOnSite, in: week, glass).faded(to: opacity * part)
+        }
+    }
+
+    /// Returns the date on a block that is on site or at home.
     ///
     /// The edge of the glass divides a block into two tones, but never its date. On a day at home
     /// the date changes its tone as it goes into the glass. On a day on site it has to stand out
     /// from both tones, so it is light as soon as the glass meets it. It changes at once, because
     /// every tone between dark and light is also that of the block.
-    private func date(on block: DayBlock, in week: ColumnPicture, _ glass: Nearness) -> Mark {
+    private func date(
+        on block: DayBlock,
+        isOnSite: Bool,
+        in week: ColumnPicture,
+        _ glass: Nearness,
+    ) -> Mark {
         let level = block.box.top + block.box.height.half
         let room = scale.room(at: level, from: week.middle - Grid.date.half, width: Grid.date)
         let label = label(of: block.entry, in: week, room, .center)
         let share = shape.share(of: room)
         let beside = week.nearness.day(block.entry.weekday, in: week.number)
         let within = glass.day(block.entry.weekday, in: week.number)
-        guard block.entry.isOnSite else {
-            return Mark(form: label, tone: .soft, opacity: block.mark.opacity)
+        guard isOnSite else {
+            return Mark(form: label, tone: .soft, opacity: 1)
                 .turned(to: .ink, beside.mixed(with: within, share))
         }
         let near = share > 0 ? within : beside
         let tone = near > Grid.dateTurns ? Tone.siteText : .awayText
-        return Mark(form: label, tone: tone, opacity: block.mark.opacity)
+        return Mark(form: label, tone: tone, opacity: 1)
     }
 
     /// Returns the date of a day off that has work, which has a dot and no block.
@@ -61,7 +83,8 @@ struct GridLabels {
         return Mark(
             form: label(of: entry, in: week, room, .leading),
             tone: .soft,
-            opacity: scale.width.part(of: Grid.dateFitsBesideDot),
+            opacity: entry.look.dot * entry.look.dated
+                * scale.width.part(of: Grid.dateFitsBesideDot),
         )
     }
 

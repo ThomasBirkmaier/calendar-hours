@@ -19,6 +19,11 @@ public struct Box: Hashable, Sendable {
     /// Its lower edge.
     var bottom: Double { top + height }
 
+    /// Returns whether a spot lies in it or on its edge.
+    func contains(_ spot: Spot) -> Bool {
+        (left...right).contains(spot.left) && (top...bottom).contains(spot.top)
+    }
+
     /// Returns the box with more space on both sides and at both ends.
     func grown(by side: Double, atEnds end: Double) -> Self {
         Self(

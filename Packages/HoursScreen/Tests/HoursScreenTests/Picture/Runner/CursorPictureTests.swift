@@ -20,10 +20,11 @@ struct CursorPictureTests {
         var pose = Pose.resting(open).with(.hours, 202 / 3.7 - 2.4)
         pose.week += weeks
         let scale = StripScale(pose)
+        let known = ChangingWeeks(now: Self.columns, past: [:], part: 1, lastPart: 1)
         return CursorPicture(
-            target: TargetPicture(columns: Self.columns, scale: scale),
+            target: TargetPicture(columns: known, scale: scale),
             calendar: CalendarPicture(
-                weeks: CalendarWeeks([], .none(on: Day(14, 10, 2_026))),
+                weeks: ChangingWeeks(now: [:], past: [:], part: 1, lastPart: 1),
                 scale: scale,
             ),
             present: Self.present,

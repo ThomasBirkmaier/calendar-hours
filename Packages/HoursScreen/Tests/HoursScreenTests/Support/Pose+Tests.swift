@@ -3,10 +3,23 @@ import HoursCore
 @testable import HoursScreen
 
 extension Pose {
+    /// The same without what says of what the figures tell, which can change at once.
+    var withoutFigures: Self {
+        var pose = with(.lead, 0)
+        pose.tellsOfLastFacts = false
+        return pose
+    }
+
+    /// Creates the pose at rest at a place while the longest week has some hours.
+    init(at place: Place, hours: Double) {
+        self.init(at: place)
+        self.hours = hours
+    }
+
     /// Returns the pose at rest with something open, by default on Wednesday, 14 October 2026.
     static func resting(_ open: Place.Open? = nil, on day: Day = Day(14, 10, 2_026)) -> Self {
         var place = Place(today: day)
-        if let open { place.tap(open) }
+        if let open { place.tap(open, today: day) }
         return Self(at: place)
     }
 

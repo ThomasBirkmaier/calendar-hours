@@ -7,43 +7,46 @@ import Testing
 @MainActor
 @Suite("What fades after something has opened or closed")
 struct HomeMemoryTests {
-    @Test
-    func `the other calendars are kept while something stands in their place`() async throws {
-        let test = try TestSession()
+    private let test: TestSession
+
+    init() async throws {
+        test = try TestSession()
         await test.follow()
-        var memory = HomeMemory()
-        let rest = try test.figures()
-        memory.keep(rest, beside: nil)
-        test.finish(.tap(.hours(.week)))
-        let open = try test.figures()
-        #expect(open.others == nil && rest.others != nil)
-        memory.keep(open, beside: .hours(.week))
-        #expect(memory.others == rest.others)
+    }
+
+    /// Returns where the person is after some taps at rest.
+    private func place(_ taps: Place.Open...) -> Place {
+        while test.session.screen.place.open != nil { test.finish(.back) }
+        for tap in taps { test.finish(.tap(tap)) }
+        return test.session.screen.place
     }
 
     @Test
-    func `the calendars of another year are forgotten in a year without any`() async throws {
-        let test = try TestSession()
-        await test.follow()
+    func `the list keeps its length of time until everything rests without it`() {
         var memory = HomeMemory()
-        memory.keep(try test.figures(), beside: nil)
-        test.finish(.move(52))
-        memory.keep(try test.figures(), beside: nil)
-        #expect(memory.others == nil)
+        let (list, hours) = (place(.others(.month)), place(.hours(.month)))
+        #expect(memory.list(at: list) == .month)
+        memory.keep(list)
+        memory.rest(at: list)
+        #expect(memory.list(at: hours) == .month)
+        memory.keep(hours)
+        #expect(memory.list(at: hours) == .month)
+        memory.rest(at: hours)
+        #expect(memory.list(at: hours) == nil)
     }
 
     @Test
     func `the last days on site keep their sign until others open`() {
         var memory = HomeMemory()
-        #expect(memory.rate(with: nil) == nil)
-        memory.keep(.attendance(.week))
-        #expect(memory.rate(with: nil) == .tap(.attendance(.week)))
-        memory.keep(nil)
-        memory.keep(.hours(.year))
-        #expect(memory.rate(with: .hours(.year)) == .tap(.attendance(.week)))
+        #expect(memory.rate(at: place()) == nil)
+        memory.keep(place(.attendance(.week)))
+        #expect(memory.rate(at: place()) == .tap(.attendance(.week)))
+        memory.keep(place())
+        memory.keep(place(.hours(.year)))
+        #expect(memory.rate(at: place(.hours(.year))) == .tap(.attendance(.week)))
         // It counts in the same frame, before the view has noted it.
-        #expect(memory.rate(with: .attendance(.year)) == .tap(.attendance(.year)))
-        #expect(memory.rate(with: .remaining) == .tap(.attendance(.month)))
+        #expect(memory.rate(at: place(.attendance(.year))) == .tap(.attendance(.year)))
+        #expect(memory.rate(at: place(.remaining)) == .tap(.attendance(.month)))
     }
 
     @Test
@@ -54,11 +57,20 @@ struct HomeMemoryTests {
     }
 
     @Test
-    func `only one calendar in a week leaves the figures as they are`() {
-        let garden = CalendarID("garden")
-        #expect(Place.Open.other(garden, .week).leavesFigures)
-        #expect(!Place.Open.others(.week).leavesFigures)
-        #expect(!Place.Open.other(garden, .year).leavesFigures)
-        #expect(!Place.Open.hours(.week).leavesFigures && !Place.Open.remaining.leavesFigures)
+    func `only one calendar in a week leaves the figures as they are`() throws {
+        let calendar = try #require(try test.figures().others?.all.first).id
+        #expect(place().leavesFigures && place(.other(calendar, .week)).leavesFigures)
+        #expect(!place(.others(.week)).leavesFigures)
+        #expect(!place(.others(.week), .other(calendar, .week)).leavesFigures)
+        #expect(!place(.other(calendar, .year)).leavesFigures)
+        #expect(!place(.hours(.week)).leavesFigures && !place(.remaining).leavesFigures)
+    }
+
+    @Test
+    func `the list covers its length of time also below one of its calendars`() throws {
+        let calendar = try #require(try test.figures().others?.all.first).id
+        #expect(place(.others(.month), .other(calendar, .month)).unitOfList == .month)
+        #expect(place(.other(calendar, .month)).unitOfList == nil)
+        #expect(place(.others(.week), .settings(nil)).unitOfList == nil)
     }
 }

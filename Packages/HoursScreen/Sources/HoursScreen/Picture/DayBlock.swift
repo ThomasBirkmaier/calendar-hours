@@ -4,6 +4,8 @@ struct DayBlock {
     let entry: WeekColumn.Entry
     /// Where the block is.
     let box: Box
-    /// How it looks.
-    let mark: Mark
+    /// How much of it is seen, from 0 to 1.
+    let opacity: Double
+    /// How it looks, in both forms while the day turns from home to on site.
+    let marks: [Mark]
 }

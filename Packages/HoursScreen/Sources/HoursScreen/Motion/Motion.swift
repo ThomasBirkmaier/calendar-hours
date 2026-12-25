@@ -21,6 +21,7 @@ struct Motion: Hashable {
         }
         if pose.calendar > 0 { pose.calendars = calendars.mix(at: moment) }
         if pose.hasNoMonth { pose.passing = 0 }
+        if pose.isAtEndOfZooms { pose.evenness = 0 }
         return pose
     }
 
@@ -58,6 +59,37 @@ struct Motion: Hashable {
         let week = part == .week ? goal : self[.week].goal
         let weeks = abs(week - self[.week].state(at: start).value)
         self[part].go(to: goal, by: .moving(part, over: weeks), at: start, speed: speed)
+    }
+
+    /// Sends one of the numbers off with a spring of its own.
+    mutating func send(_ part: Pose.Part, to goal: Double, by spring: Spring, at start: Date) {
+        self[part].go(to: goal, by: spring, at: start, speed: nil)
+    }
+
+    /// Plans a way of one of the numbers that begins later, in place of any other plan.
+    mutating func plan(
+        _ part: Pose.Part,
+        to goal: Double,
+        by spring: Spring,
+        at start: Date,
+        after now: Date,
+    ) {
+        self[part].plan(goal, by: spring, at: start, after: now)
+    }
+
+    /// Lets a number go on the way of another one, from where that one is.
+    mutating func pass(_ part: Pose.Part, to other: Pose.Part) {
+        self[other] = self[part]
+    }
+
+    /// Forgets the ways of some numbers that have not begun yet.
+    mutating func forgetPlans(of parts: [Pose.Part], at moment: Date) {
+        for part in parts { self[part].forgetPlan(at: moment) }
+    }
+
+    /// Returns when one of the numbers has come within a distance of where it goes now.
+    func arrival(of part: Pose.Part, within distance: Double, at moment: Date) -> Date {
+        self[part].arrival(within: distance, at: moment)
     }
 
     /// Lets a calendar take the place of the one on the strip, or of none.

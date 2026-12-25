@@ -27,7 +27,7 @@ struct CalendarTests {
     /// Returns how high the block of the present week is on the strip of a screen.
     private func height(on screen: Screen, after seconds: Double) -> Double {
         let scale = screen.scale(at: start + seconds)
-        let block = CalendarPicture(weeks: scenario.picture.calendars, scale: scale)
+        let block = CalendarPicture(weeks: scenario.picture.hours(in: scale.pose), scale: scale)
             .block(of: Weeks.number(of: scenario.today), Nearness(scale.pose, isOnGlass: true))
         return block?.block?.height ?? 0
     }
@@ -68,8 +68,8 @@ struct CalendarTests {
             .map { step in
                 let scale = screen.scale(at: start + Double(step) * frame)
                 #expect(scale.pose.calendar == 1 && scale.pose.shownCalendar == Self.study)
-                return picture.calendars.hours(of: week, in: scale.pose.calendars)
-                    / scale.pose.calendarHours
+                let hours = picture.calendars.weeks[week]?.sum(in: scale.pose.calendars)
+                return (hours ?? 0) / scale.pose.calendarHours
             }
         // Both are the longest week of their calendar, so the block keeps its height.
         #expect(hours.allSatisfy { abs($0 - 1) < 1e-3 })

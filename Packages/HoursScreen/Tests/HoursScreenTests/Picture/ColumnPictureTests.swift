@@ -32,9 +32,9 @@ struct ColumnPictureTests {
         for step in 0...50 {
             let marks = marks(column, share: Double(step) / 50, zoom: Double(seed % 2))
             // Those that pass others come first.
-            let days = column.stack.filter { !column.passes($0) }
+            let days = column.stack.filter { column.passing($0) == 0 }
             let blocks = zip(days, marks.dropFirst(column.stack.count - days.count))
-                .filter { entry, _ in [.onSite, .home].contains(entry.kind) }
+                .filter { entry, _ in entry.look.stays == 1 }
                 .compactMap(\.1.block)
             for (below, above) in zip(blocks, blocks.dropFirst()) {
                 #expect(above.bottom <= below.top + 0.001)
@@ -122,7 +122,7 @@ struct ColumnPictureTests {
     @Test(arguments: 0..<60)
     func `what passes a day on site lies behind it`(seed: Int) {
         let column = WeekColumn.invented(seed)
-        let passing = column.stack.count(where: column.passes)
+        let passing = column.stack.count { column.passing($0) == 1 }
         let blocks = marks(column, share: 0.3).filter { $0.block != nil }
         #expect(blocks.count == column.stack.count)
         #expect(blocks.prefix(passing).allSatisfy { !$0.isOnSite })
