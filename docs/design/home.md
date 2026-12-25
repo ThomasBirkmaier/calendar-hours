@@ -40,7 +40,7 @@ All are in `line`, as wide as `Design.Line.hair`.
 | "On site" | ends at `right`, same foot | 15, `soft` |
 | hours | `left`, foot at `figure` | `figureSize` medium, `ink` |
 | target | 10 behind the hours, same foot | `targetSize`, `soft`: "/ 36". A longer one such as "/ 37.6" gets smaller, so that it ends 14 before `hours` |
-| chevron down | 14 behind the target, 0.3 of `targetSize` above the foot; behind "Off" 14 as well, 10 above the foot | the hint that figures open |
+| chevron down | 14 behind the target, 0.3 of `targetSize` above the foot; behind "Off" 14 as well, 10 above the foot | the hint at rest that figures open |
 | days on site | ends at `right`, foot at `figure` | `shareSize` medium, `ink`; "–" in `soft` |
 
 **Line of the week.** `WeekPicture` draws it. Its middle is at `Heights.line`. The days with hours stand

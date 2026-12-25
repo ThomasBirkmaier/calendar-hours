@@ -52,7 +52,7 @@ struct HomeView: View {
                 figures: figures,
                 week: week,
                 frames: frames,
-                isAtRest: open?.leavesFigures != false,
+                isAtRest: open == nil,
                 openRate: memory.rate(with: open),
                 measures: measures,
                 meter: meter,

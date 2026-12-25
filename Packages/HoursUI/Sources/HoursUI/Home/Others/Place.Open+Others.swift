@@ -17,14 +17,4 @@ extension Place.Open {
         case .hours, .attendance, .remaining, .settings: false
         }
     }
-
-    /// Whether all figures above the strip are as they are with nothing open.
-    ///
-    /// One other calendar shows its hours on the strip and leaves a month or a year open above it.
-    var leavesFigures: Bool {
-        switch self {
-        case .other(_, .week): true
-        case .hours, .attendance, .remaining, .settings, .others, .other: false
-        }
-    }
 }
