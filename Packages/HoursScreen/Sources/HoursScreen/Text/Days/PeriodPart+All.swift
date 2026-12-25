@@ -58,9 +58,12 @@ extension PeriodPart {
         _ facts: Facts,
         _ formats: Formats,
     ) -> String {
-        guard !facts.isOff(part) else { return Wording.Hours.spokenOff }
-        let text = hours ?? formats.hours(ofPartOf: period, .zero)
-        return Wording.Hours.spokenActual(formats.spoken(hours: text))
+        // With hours it cannot be off, and most parts of a year have some.
+        guard hours == nil, facts.isOff(part) else {
+            let text = hours ?? formats.hours(ofPartOf: period, .zero)
+            return Wording.Hours.spokenActual(formats.spoken(hours: text))
+        }
+        return Wording.Hours.spokenOff
     }
 
     /// Returns the attendance rates of the months of a year, without the sign behind the number.
