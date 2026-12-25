@@ -85,7 +85,7 @@ struct Bend {
         let line = points.map { spot, inset in
             Spot(left: spot.left + inset.across, top: spot.top + inset.down)
         }
-        return Mark.Outline(points: line, isClosed: outline.isClosed, width: outline.width)
+        return Mark.Outline(points: line, width: outline.width)
     }
 
     private func touches(_ outline: Mark.Outline) -> Bool {

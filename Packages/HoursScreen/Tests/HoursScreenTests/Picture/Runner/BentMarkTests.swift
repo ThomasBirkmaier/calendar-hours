@@ -102,7 +102,7 @@ struct BentMarkTests {
     func `a block over a rim is bent there and sharp elsewhere`() {
         let mark = seen(block(from: 180, to: 230.1))
         let points = mark?.points ?? []
-        #expect(outline(mark)?.isClosed == true && outline(mark)?.width == nil)
+        #expect(outline(mark) != nil && outline(mark)?.width == nil)
         #expect(mark?.tone == .siteAway && mark?.opacity == 0.5 && mark?.blend?.part == 0.25)
         // Between the rims its edges lie on whole pixels.
         #expect(points.map(\.left).max() == 230)
@@ -132,7 +132,7 @@ struct BentMarkTests {
     @Test
     func `an outline keeps its width and stays inside`() {
         let block = seen(block(from: 210, to: 246, outline: 1))
-        #expect(outline(block)?.isClosed == true && outline(block)?.width == 1)
+        #expect(outline(block)?.width == 1)
         #expect(block?.points.map(\.left).min() == 210.5)
         let edge = (block?.points ?? []).filter { $0.left > 242.5 && $0.left < 251 && $0.top < 510 }
         #expect(edge.count >= 4 && longest(edge) <= 1.5)

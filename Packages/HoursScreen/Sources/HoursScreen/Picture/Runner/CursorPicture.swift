@@ -84,7 +84,7 @@ struct CursorPicture {
             Spot(left: middle + width.half, top: top),
             Spot(left: middle, top: top + height),
         ]
-        return Mark.Outline(points: corners, isClosed: true, width: nil)
+        return Mark.Outline(points: corners, width: nil)
     }
 
     private func line(from top: Double, to end: Double, width: Double, _ tone: Tone) -> Mark {

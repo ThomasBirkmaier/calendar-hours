@@ -17,7 +17,7 @@ extension Mark {
                 .map { spot in
                     Spot(
                         left: isUpright
-                            ? pixels.side(near: spot.left, width: width)
+                            ? pixels.middle(near: spot.left, width: width)
                             : pixels.side(near: spot.left),
                         top: isUpright
                             ? pixels.edge(near: spot.top)

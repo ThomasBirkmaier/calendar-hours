@@ -58,13 +58,13 @@ extension Room {
     /// with both of its sides between two pixels.
     private func frame(around box: Box, seen: Double) -> Mark {
         let width = pixels.width(Design.Line.hair)
-        let left = pixels.side(near: box.left, width: width) - width.half
+        let left = pixels.middle(near: box.left, width: width) - width.half
         let top = pixels.middle(near: box.top, width: width) - width.half
         let block = Mark.Block(
             box: Box(
                 left: left,
                 top: top,
-                width: pixels.side(near: box.right, width: width) + width.half - left,
+                width: pixels.middle(near: box.right, width: width) + width.half - left,
                 height: pixels.middle(near: box.bottom, width: width) + width.half - top,
             ),
             corners: Corners(upper: Figure.radius, lower: Figure.radius),
