@@ -23,7 +23,11 @@ struct ChoiceName: View {
         ) {
             Text(verbatim: name)
                 .modifier(
-                    WrappedLettering(size: HomeDesign.Size.name, tone: .ink, line: Design.line)
+                    WrappedLettering(
+                        size: HomeDesign.Size.name,
+                        tone: .ink,
+                        line: Design.line * scale,
+                    )
                 )
             if let mark {
                 Text(verbatim: mark)

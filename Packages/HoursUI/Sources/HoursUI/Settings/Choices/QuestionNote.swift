@@ -15,7 +15,11 @@ struct QuestionNote: View {
     var body: some View {
         Text(verbatim: text)
             .modifier(
-                WrappedLettering(size: HomeDesign.Size.small, tone: .soft, line: Design.line)
+                WrappedLettering(
+                    size: HomeDesign.Size.small,
+                    tone: .soft,
+                    line: Design.line * scale,
+                )
             )
             .padding(.top, isRow ? 0 : Design.above * scale)
             .padding(.bottom, isRow ? 0 : Design.below * scale)

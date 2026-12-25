@@ -17,23 +17,35 @@ struct EventShapeTests {
         "🚲 Tour 🚲 🚲 🚲 with a picnic, a swim and a long, long way back", "練習 練習 練習 練習 練習 練習 練習",
     ]
 
-    /// Returns how high a title is drawn in a width, in points.
-    private static func height(of title: String, in width: Double, line: Double) -> Double {
+    /// Returns how many lines high a title is drawn in a width, for a size of the text.
+    private static func lines(
+        of title: String,
+        in width: Double,
+        _ grid: EventGrid,
+        _ text: Double,
+    )
+        -> Double
+    {
         var size = CGSize.zero
         let view = Text(verbatim: title)
-            .modifier(WrappedLettering(size: 15, tone: .ink, line: line))
+            .modifier(WrappedLettering(size: 15, tone: .ink, line: grid.line))
+            .environment(\.textScale, text)
         ImageRenderer(content: view.frame(width: width)).render { drawn, _ in size = drawn }
-        return size.height
+        return size.height / grid.line
     }
 
-    @Test(arguments: [90.0, 117.5, 160, 218, 300])
-    func `a title is drawn in as many lines as its row has`(width: Double) {
-        let widths = TextWidths()
+    @Test(arguments: [90.0, 117.5, 160, 218, 300], [1, 1.2, 1.35])
+    func `a title is drawn in as many lines as its row has`(width: Double, text: Double) throws {
+        let (test, widths) = (try TestSession(), TextWidths())
+        let room = Room(size: Size(width: 402, height: 874), text: text)
+        test.session.adapt(to: room, reducesMotion: false)
         for title in Self.titles {
-            let lines = widths.lines(of: title, size: 15, in: width)
-            let drawn = Self.height(of: title, in: width, line: 19) / 19
-            // Signs from another font are a little higher.
-            #expect(abs(drawn - Double(lines)) < 0.45, "\(title) has \(lines) lines, not \(drawn)")
+            let lines = widths.lines(of: title, size: 15 * text, in: width)
+            let drawn = Self.lines(of: title, in: width, test.eventGrid, text)
+            // Signs from another font are a little higher, and a row may keep a line for them.
+            let least = title.contains("🚲") && text > 1 ? -1.45 : -0.45
+            let more = drawn - Double(lines)
+            #expect(more > least && more < 0.45, "\(title) has \(lines) lines, not \(drawn)")
         }
     }
 

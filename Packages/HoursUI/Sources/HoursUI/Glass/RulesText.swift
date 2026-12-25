@@ -7,6 +7,8 @@ struct RulesText: View {
 
     /// The rules.
     let page: RulesPage
+    @Environment(\.textScale)
+    private var scale
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -18,7 +20,7 @@ struct RulesText: View {
                             WrappedLettering(
                                 size: HomeDesign.Size.small,
                                 tone: .ink,
-                                line: Design.line,
+                                line: Design.line * scale,
                             )
                         )
                 }

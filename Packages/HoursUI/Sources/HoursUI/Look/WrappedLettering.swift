@@ -7,7 +7,7 @@ struct WrappedLettering: ViewModifier {
     let size: Double
     /// The tone of the text.
     let tone: Tone
-    /// From the foot of one line to that of the next one, in points.
+    /// From the foot of one line to that of the next one on the screen, in points.
     let line: Double
     @Environment(\.palette)
     private var palette
@@ -23,7 +23,7 @@ struct WrappedLettering: ViewModifier {
             text.font(.system(ListDesign.style(for: size)))
         } else {
             text.font(.system(size: size * scale))
-                .modifier(LineHeight(size: size * scale, line: line / size))
+                .modifier(LineHeight(size: size * scale, line: line / (size * scale)))
         }
     }
 }
