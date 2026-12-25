@@ -1,6 +1,9 @@
 import HoursScreen
 
 extension OthersRow {
+    /// How many calendars always stand there, if need be with short names.
+    private static let least = 2
+
     /// Returns the line with the most calendars that fit.
     ///
     /// The widths of the texts tell it. To lay out every line in each frame would take longer than
@@ -18,8 +21,7 @@ extension OthersRow {
         text: Double,
         _ widths: TextWidths,
     ) -> OtherCalendars.Line? {
-        let least = min(OtherCalendars.Line.least, known.all.count)
-        let lines = known.lines.filter { $0.figures.count >= least }
+        let lines = known.lines.filter { $0.figures.count >= min(least, known.all.count) }
         return lines.first { width(of: $0, among: known, text: text, widths) <= space }
             ?? lines.last
     }

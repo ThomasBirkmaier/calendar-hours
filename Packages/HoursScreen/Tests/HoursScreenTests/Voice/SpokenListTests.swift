@@ -13,46 +13,38 @@ struct SpokenListTests {
         }
     }
 
-    private static func open(_ unit: Period.Unit) -> SpokenHome.Element {
-        SpokenHome.Element(TapText("Show all calendars", .step(.tap(.others(unit)))))
-    }
-
-    private static func close(_ unit: Period.Unit) -> SpokenHome.Element {
-        SpokenHome.Element(TapText("Close the list", .step(.tap(.others(unit)))))
-    }
-
-    /// Returns what opens or closes the list, once the person has done some steps.
+    /// Returns what opens or closes the list, once the person has done some steps
+    /// and the line has room for one calendar.
     private func ways(after steps: Step...) -> [SpokenHome.Element] {
-        SpokenHome(scenario.home(after: steps)).elements
+        let page = scenario.home(after: steps)
+        return SpokenHome(page, showing: page.figures?.others?.lines.last).elements
             .filter { element in
                 if case .step(.tap(.others)) = element.tap { true } else { false }
             }
     }
 
-    @Test
-    func `what opens the list stands behind the calendars, and then what closes it`() throws {
-        #expect(ways() == [Self.open(.week)])
-        #expect(ways(after: .tap(.others(.week))) == [Self.close(.week)])
-        let elements = scenario.elements()
-        let last = try #require(elements.lastIndex { $0.spoken.hasPrefix("Training, This week") })
-        #expect(elements[last + 1] == Self.open(.week))
+    private func way(_ words: String, _ unit: Period.Unit) -> SpokenHome.Element {
+        SpokenHome.Element(TapText(words, .step(.tap(.others(unit)))))
     }
 
     @Test
-    func `it opens the list of the open month, also from the events of a calendar`() {
-        #expect(ways(after: .tap(.hours(.month))) == [Self.open(.month)])
-        #expect(ways(after: .tap(.other(CalendarID("Choir"), .month))) == [Self.open(.month)])
+    func `the way into the list stands behind the calendars, and in its place the way out`() throws
+    {
+        #expect(ways() == [way("2 more calendars", .week)])
+        #expect(ways(after: .tap(.others(.week))) == [way("Close the list", .week)])
+        let page = scenario.home(after: [])
+        let line = page.figures?.others?.lines.last
+        let spoken = SpokenHome(page, showing: line).elements.map(\.spoken)
+        let last = try #require(spoken.lastIndex { $0.hasPrefix("Training, This week") })
+        #expect(spoken[last + 1] == "2 more calendars")
+    }
+
+    @Test
+    func `it leads to the list of the open month, also from the events of a calendar`() {
+        let choir = Step.tap(.other(CalendarID("Choir"), .month))
+        #expect(ways(after: .tap(.hours(.month))) == [way("2 more calendars", .month)])
+        #expect(ways(after: choir) == [way("2 more calendars", .month)])
         #expect(ways(after: .tap(.hours(.week))).isEmpty)
-    }
-
-    @Test
-    mutating func `two calendars always have a place, so nothing opens a list`() {
-        scenario = Scenario()
-        for name in ["Training", "Choir"] {
-            scenario.addOther(name, 18..<20, on: scenario.today)
-        }
-        #expect(ways().isEmpty)
-        #expect(ways(after: .tap(.others(.week))) == [Self.close(.week)])
     }
 
     @Test(arguments: [Period.Unit.week, .month, .year])
@@ -61,7 +53,7 @@ struct SpokenListTests {
     {
         let empty = Step.visit(week: Weeks.number(of: Day(12, 3, 2_025)))
         let list = Step.tap(.others(unit))
-        #expect(ways(after: list, empty) == [Self.close(unit)])
+        #expect(ways(after: list, empty) == [way("Close the list", unit)])
         let others = try #require(scenario.others(after: list, empty))
         #expect(others.all.isEmpty && others.lines.isEmpty)
         #expect(others.closing?.text == others.name.title)

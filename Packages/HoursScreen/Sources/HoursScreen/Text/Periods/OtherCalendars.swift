@@ -4,11 +4,10 @@ import HoursCore
 public struct OtherCalendars: Hashable, Sendable {
     /// The name of the period whose hours these are.
     public let name: PeriodName
-    /// All calendars, the one with the most hours in the year first, or none while the list is open
-    /// in a year without any.
+    /// All calendars, the one with the most hours in the year first, or none in a year without any
+    /// of them, in which their open list can still be closed.
     public let all: [OtherCalendarFigure]
-    /// The calendars in ever shorter lines, each with at least one of them, or none in a year in
-    /// which the open list has no calendar.
+    /// The calendars in ever shorter lines, each with at least one of them.
     ///
     /// The first line that fits is shown. The width of a text is known only where it is drawn, and
     /// narrower hours than `widestHours` count with the width of these.
@@ -19,12 +18,9 @@ public struct OtherCalendars: Hashable, Sendable {
     public let widestHours: String
     /// What closes the list of all calendars, or nil while only a line of them is on show.
     public let closing: TapText?
-    /// What opens this list for somebody who does not see how many calendars the line leaves out,
-    /// or nil while it is open or when a line names all of them anyway.
-    let opening: TapText?
 
-    /// Creates the calendars beside what is open, or nil when something else stands in their place
-    /// or there are none and no open list that has to be closed.
+    /// Creates the calendars beside what is open, or nil when there are none and no list of them
+    /// is open, or when something else stands in their place.
     init?(beside state: OpenState, at day: Day, _ facts: Facts, _ formats: Formats) {
         let open = state.open
         guard let unit = Self.unit(beside: open), let evaluation = facts.evaluation.content,
@@ -57,9 +53,6 @@ public struct OtherCalendars: Hashable, Sendable {
                 tap: .step(.tap(list)),
             )
             : nil
-        opening =
-            open != list && figures.count > Line.least
-            ? TapText(Wording.OtherCalendars.openList, .step(.tap(list))) : nil
     }
 
     /// Returns the length of the period whose hours stand beside what is open, or nil when the days

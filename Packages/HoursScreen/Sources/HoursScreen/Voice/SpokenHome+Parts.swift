@@ -48,12 +48,16 @@ extension SpokenHome {
     }
 
     /// Returns all other calendars, also those for which a line has no room, each of them with its
-    /// events as long as they are open, and then what opens or closes the list of them.
-    static func elements(of others: OtherCalendars, _ opened: OpenedPage?) -> [Element] {
+    /// events as long as they are open, and then what opens or closes their list.
+    static func elements(
+        of others: OtherCalendars,
+        showing line: OtherCalendars.Line?,
+        _ opened: OpenedPage?,
+    ) -> [Element] {
         let events: [Element] =
             if case .calendar(let page) = opened { elements(of: page) } else { [] }
         return others.all.flatMap { [Element($0)] + ($0.isOpen ? events : []) }
-            + [others.opening ?? others.closing].compactMap(\.self).map(Element.init)
+            + [others.closing ?? line?.rest].compactMap(\.self).map(Element.init)
     }
 
     /// Returns the events of an other calendar.
