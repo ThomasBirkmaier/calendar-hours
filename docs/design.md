@@ -256,4 +256,3 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
-| `Pose.daysOnSite`, once it is right on every way: between the days on site of the week and the hours, the list or the events of a month or a year, it names that month or year | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
