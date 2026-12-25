@@ -9,10 +9,12 @@ struct HoursLines: View {
     let style: Font.TextStyle
     /// The weight of the hours.
     let weight: Font.Weight
+    /// Whether there is nothing to say about the hours, so that they stand back.
+    let isQuiet: Bool
 
     var body: some View {
         if let actual = hours.actual.text {
-            Text(verbatim: actual).listText(style, weight, .ink)
+            Text(verbatim: actual).listText(style, weight, isQuiet ? .soft : .ink)
         }
         if let target = hours.behindActual {
             Text(verbatim: target).listText(.title3, .regular, .soft)

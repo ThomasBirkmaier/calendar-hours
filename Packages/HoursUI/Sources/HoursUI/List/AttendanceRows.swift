@@ -11,10 +11,11 @@ struct AttendanceRows: View {
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(days) { day in
-                ListButton(spoken: day.spoken, step: day.step, take: take) {
+                ListButton(spoken: day.spoken, state: nil, step: day.step, take: take) {
                     ListRow(
                         name: day.name,
                         value: day.dayOff?.title ?? day.kind,
+                        tone: .soft,
                         isStrong: day.isToday,
                     )
                 }

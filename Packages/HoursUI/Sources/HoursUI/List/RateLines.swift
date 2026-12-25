@@ -18,11 +18,17 @@ struct RateLines: View {
     var body: some View {
         if let title, let onSite {
             let rate = onSite.rate
-            ListButton(spoken: rate.spoken, step: rate.step, take: take) {
+            ListButton(
+                spoken: rate.spoken,
+                state: .of(isOpen: rate.isOpen),
+                step: rate.step,
+                take: take,
+            ) {
                 VStack(alignment: .leading, spacing: ListDesign.gap) {
                     Text(verbatim: title).listText(.subheadline, .regular, .soft)
                     if let percent = rate.percent.text {
-                        Text(verbatim: percent).listText(style, weight, .ink)
+                        Text(verbatim: percent)
+                            .listText(style, weight, rate.percent.content == nil ? .soft : .ink)
                     }
                     RateBar(
                         part: rate.part,

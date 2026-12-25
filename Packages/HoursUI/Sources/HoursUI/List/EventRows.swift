@@ -9,7 +9,7 @@ struct EventRows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: ListDesign.air) {
             ForEach(events) { event in
-                ListRow(name: event.title, value: event.times, isStrong: false)
+                ListRow(name: event.title, value: event.times, tone: .soft, isStrong: false)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: event.spoken))
             }

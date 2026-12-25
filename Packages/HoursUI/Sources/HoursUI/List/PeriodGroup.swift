@@ -17,10 +17,20 @@ struct PeriodGroup: View {
     private var density
 
     var body: some View {
-        ListButton(spoken: row.hours.spoken, step: row.hours.step, take: take) {
+        ListButton(
+            spoken: row.hours.spoken,
+            state: .of(isOpen: row.hours.isOpen),
+            step: row.hours.step,
+            take: take,
+        ) {
             VStack(alignment: .leading, spacing: ListDesign.gap) {
                 Text(verbatim: row.name.title).listText(.title3, .semibold, .ink)
-                HoursLines(hours: row.hours, style: .title3, weight: .semibold)
+                HoursLines(
+                    hours: row.hours,
+                    style: .title3,
+                    weight: .semibold,
+                    isQuiet: row.hours.actual.content == nil,
+                )
                 if let line = row.line {
                     HoursBar(
                         line: line,

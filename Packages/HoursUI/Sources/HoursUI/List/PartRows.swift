@@ -11,10 +11,11 @@ struct PartRows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(parts) { part in
-                ListButton(spoken: part.spoken, step: part.step, take: take) {
+                ListButton(spoken: part.spoken, state: nil, step: part.step, take: take) {
                     ListRow(
                         name: part.name.dates ?? part.name.title,
                         value: part.value.text,
+                        tone: part.value.content == nil ? .soft : .ink,
                         isStrong: part.isSelected,
                     )
                 }

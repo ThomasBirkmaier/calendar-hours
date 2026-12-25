@@ -19,8 +19,18 @@ struct OthersGroup: View {
             .listText(.subheadline, .regular, .soft)
             .padding(.top, ListDesign.air)
         ForEach(others.all) { calendar in
-            ListButton(spoken: calendar.spoken, step: calendar.step, take: take) {
-                ListRow(name: calendar.name, value: calendar.hours.text, isStrong: calendar.isOpen)
+            ListButton(
+                spoken: calendar.spoken,
+                state: .of(isOpen: calendar.isOpen),
+                step: calendar.step,
+                take: take,
+            ) {
+                ListRow(
+                    name: calendar.name,
+                    value: calendar.hours.text,
+                    tone: calendar.hours.content == nil ? .soft : .ink,
+                    isStrong: calendar.isOpen,
+                )
             }
             if calendar.isOpen, let page {
                 CalendarRows(page: page)
