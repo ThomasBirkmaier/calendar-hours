@@ -23,7 +23,10 @@ public struct WeekLine: Hashable, Sendable {
         var before = Duration.zero
         var days: [Block] = []
         for record in records where record.actual > .zero {
-            days.append(Block(record, from: before / length, record.actual / length))
+            let part = record.actual / length
+            days.append(
+                Block(record, from: before / length, part, isAlike: !facts.countsDaysOnSite)
+            )
             before += record.actual
         }
         blocks = days

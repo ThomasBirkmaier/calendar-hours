@@ -26,7 +26,7 @@ struct WeekLineTests {
         let line = try line(form)
         #expect(line.blocks.map(\.letter) == ["M", "T", "W", "T", "F"])
         #expect(line.blocks.map(\.id) == days.prefix(5).map(\.self))
-        #expect(line.blocks.map(\.isOnSite) == [false, true, true, true, false])
+        #expect(line.blocks.map(\.isFilled) == [false, true, true, true, false])
         #expect(line.blocks.map { hours($0.length) } == [8.5, 7.5, 8, 7.25, 6.25])
         #expect(line.blocks.map { hours($0.start) } == [0, 8.5, 16, 24, 31.25])
         #expect(hours(line.filled) == 37.5 && line.target.map(hours) == 36)
@@ -60,6 +60,29 @@ struct WeekLineTests {
         scenario.addOrdinaryDays(days)
         scenario.removeCalendar(Scenario.vacation)
         #expect(try line().target == nil && line().blocks.count == 5)
-        #expect(try line().blocks.allSatisfy { !$0.isOnSite })
+        #expect(try line().blocks.allSatisfy { !$0.isFilled })
+    }
+
+    @Test(arguments: WidgetPage.Form.allCases)
+    mutating func `without days on site all are filled, and the target stands as in a month`(
+        form: WidgetPage.Form
+    ) throws {
+        try scenario.setTarget(36)
+        scenario.addOrdinaryDays(days)
+        scenario.events.removeAll { $0.title == EventTitle("Commute") }
+        scenario.select("Commute", in: .commute, isSelected: false)
+        let whole = try line(form)
+        #expect(whole.blocks.map(\.isFilled) == Array(repeating: true, count: 5))
+        #expect(try abs(#require(whole.target) - Design.HoursLine.target) < 1e-9)
+        // A missing calendar changes nothing but the target.
+        scenario.removeCalendar(Scenario.vacation)
+        #expect(try line(form).blocks == whole.blocks && line(form).target == nil)
+        // More hours than fit fill the line, and without a target it has room for the usual ones.
+        for day in days { scenario.add("Focus", on: day, at(17)..<at(23)) }
+        #expect(try line(form).filled == 1)
+        try scenario.setTarget(0)
+        scenario.events = []
+        scenario.add("Focus", on: scenario.today, at(8)..<at(19))
+        #expect(try line(form).filled == 0.25)
     }
 }

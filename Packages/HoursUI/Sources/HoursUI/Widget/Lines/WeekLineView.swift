@@ -22,24 +22,24 @@ struct WeekLineView: View {
     @Environment(\.palette)
     private var palette
 
-    private var onSite: [WeekLine.Block] { line.blocks.filter(\.isOnSite) }
-    private var atHome: [WeekLine.Block] { line.blocks.filter { !$0.isOnSite } }
+    private var filled: [WeekLine.Block] { line.blocks.filter(\.isFilled) }
+    private var outlined: [WeekLine.Block] { line.blocks.filter { !$0.isFilled } }
 
     var body: some View {
         ZStack {
             Board {
-                DayBlocks(blocks: onSite, isOutline: false, grid: grid)
+                DayBlocks(blocks: filled, isOutline: false, grid: grid)
                     .fill(palette.color(of: .site))
                     .fills(box)
                 // What lies behind the widget shows through the letters.
-                letters(of: onSite).blendMode(.destinationOut)
+                letters(of: filled).blendMode(.destinationOut)
             }
             .compositingGroup()
             Board {
-                DayBlocks(blocks: atHome, isOutline: true, grid: grid)
+                DayBlocks(blocks: outlined, isOutline: true, grid: grid)
                     .fill(palette.color(of: .home), style: FillStyle(eoFill: true))
                     .fills(box)
-                letters(of: atHome).foregroundStyle(palette.color(of: .ink))
+                letters(of: outlined).foregroundStyle(palette.color(of: .ink))
                 target
             }
         }

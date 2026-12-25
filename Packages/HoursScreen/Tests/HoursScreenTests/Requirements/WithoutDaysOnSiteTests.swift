@@ -77,7 +77,7 @@ struct WithoutDaysOnSiteTests {
         scenario.events.removeAll { $0.title == EventTitle("Hiking") }
         scenario.addOrdinaryDays(Day(15, 10, 2_026)...Day(16, 10, 2_026))
         let line = try #require(scenario.widget(.medium).rows.first?.week)
-        #expect(line.blocks.map(\.isOnSite) == Array(repeating: false, count: 5))
+        #expect(line.blocks.map(\.isFilled) == Array(repeating: true, count: 5))
         // Until now, days on site were counted and maybe a rate was open.
         scenario.select("Commute", in: .commute)
         var screen = scenario.screen(open)
