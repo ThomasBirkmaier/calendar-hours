@@ -15,8 +15,10 @@ public final class Session {
     private(set) var screen: Screen
     /// What is known of the calendars.
     private(set) var facts: Facts
-    /// The marks of all weeks that the newest reading knows.
+    /// The strip with all weeks that the newest reading knows.
     private(set) var picture: StripPicture
+    /// The week above the strip, which is made from it.
+    private(set) var weekPicture: WeekPicture
     /// Whether something is on its way, so that each frame has to be drawn.
     private(set) var isMoving = false
     /// What has hold of the strip.
@@ -34,9 +36,7 @@ public final class Session {
     let desk: SettingsDesk
     /// How the device writes numbers, dates and times.
     let formats: Formats
-    /// Keeps the picture of the weeks above the strip.
-    let weeks: WeekStore
-    /// Measures the texts of this picture.
+    /// Measures the texts of the week above the strip.
     let widths = TextWidths()
     /// Says where the scroll view of the strip comes to rest.
     let landing: StripLanding
@@ -83,7 +83,6 @@ public final class Session {
         now: @escaping @Sendable () -> Date,
         meter: StripMeter?,
     ) {
-        let today = model.moment.today
         let unread = Facts(nil, by: settings.document, at: model.moment)
         let start = Screen(unread, room: Room(size: Size(width: 0, height: 0)))
         self.model = model
@@ -94,9 +93,9 @@ public final class Session {
         formats = Formats(locale: locale)
         facts = unread
         landing = StripLanding(screen: start, now: now)
-        let strip = StripPicture([:], today: today, formats: formats)
+        let strip = StripPicture(unread, formats)
         picture = strip
-        weeks = WeekStore(unread, above: strip, formats: formats)
+        weekPicture = WeekPicture(above: strip)
     }
 
     /// Returns the moment that a frame shows.
@@ -204,11 +203,9 @@ public final class Session {
             screen.openSettingsAtFirstStart(self.desk.store.document, news.facts, at: moment)
         }
         showSettings()
-        let columns = news.columns
-        let strip = StripPicture(columns, today: news.today, formats: formats)
-        weeks.renew(news.facts, above: strip)
-        picture = strip
-        guard !columns.isEmpty else { return }
+        picture = StripPicture(facts, formats)
+        weekPicture = WeekPicture(above: picture)
+        guard !picture.isEmpty else { return }
         // The first figures are there at once, and later ones go to their new heights.
         change { $0.fit(self.picture, at: self.hasFigures ? $1 : .distantPast) }
         hasFigures = true

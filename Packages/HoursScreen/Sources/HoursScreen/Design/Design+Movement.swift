@@ -43,6 +43,11 @@ extension Design {
         static let onSite = 0.48
         static let settings = 0.51
         static let hours = 0.5
+        /// One calendar that comes in place of the work, and one that gives way to another.
+        static let calendar = 0.42
+        static let betweenCalendars = 0.57
+        /// The list of all calendars, and its lines from year to year.
+        static let list = 0.48
         /// The glass under a finger.
         static let grasp = 0.307
         static let graspBounce = 0.45
@@ -50,6 +55,9 @@ extension Design {
 }
 
 extension Spring {
+    /// The spring with which one calendar on the strip gives way to another.
+    static let betweenCalendars = Self(duration: Design.Movement.betweenCalendars, bounce: 0)
+
     /// Returns the spring for one of the numbers of a pose while the strip goes over some weeks.
     static func moving(_ part: Pose.Part, over weeks: Double) -> Self {
         typealias Movement = Design.Movement
@@ -67,8 +75,21 @@ extension Spring {
             Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .onSite: Self(duration: Movement.onSite, bounce: 0)
         case .settings: Self(duration: Movement.settings, bounce: 0)
-        case .hours: Self(duration: Movement.hours, bounce: 0)
+        case .hours, .passing, .calendar, .calendarHours, .list, .lines: hours(part)
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
+        }
+    }
+
+    /// Returns the spring for one of the numbers of a pose that say which hours are seen and how
+    /// much room they have: those of the work, of one calendar or of all in a list.
+    private static func hours(_ part: Pose.Part) -> Self {
+        typealias Movement = Design.Movement
+        return switch part {
+        case .hours, .passing: Self(duration: Movement.hours, bounce: 0)
+        case .calendar: Self(duration: Movement.calendar, bounce: 0)
+        // The height of the longest block goes with the blocks of two calendars.
+        case .calendarHours: .betweenCalendars
+        default: Self(duration: Movement.list, bounce: 0)
         }
     }
 }

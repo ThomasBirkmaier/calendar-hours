@@ -41,24 +41,11 @@ extension OpenState {
     /// Creates the state of a screen at a moment.
     init(of screen: Screen, at time: Date, _ facts: Facts) {
         let (goal, seen) = (Pose(at: screen.place), screen.pose(at: time))
-        open = Self.open(at: screen.place, facts)
+        open = screen.place.open?.left(by: facts)
         shownDay = screen.place.shownDay
         showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
         showsReasons = showsNote && seen.opening < Design.WeekChange.reasonsGo.upperBound
         showsDays = max(goal.opening, seen.opening) > 0
         showsRates = max(goal.share, seen.share) > 0
-    }
-
-    /// Returns what is open at a place.
-    ///
-    /// Another device can give a calendar a role while its events are open here. It is no other
-    /// calendar any more then, so what lies behind it is on show. In the same way it can take the
-    /// last commute title away while an attendance rate is open.
-    private static func open(at place: Place, _ facts: Facts) -> Place.Open? {
-        if case .other(let calendar, _) = place.open, facts.hasRole(calendar) {
-            place.open?.behind
-        } else {
-            place.open.flatMap { facts.countsDaysOnSite ? $0 : $0.withoutRates }
-        }
     }
 }

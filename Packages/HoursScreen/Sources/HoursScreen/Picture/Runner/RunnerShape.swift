@@ -16,14 +16,12 @@ struct RunnerShape {
         return Mark(form: .block(block), tone: .pane, opacity: 1)
     }
 
-    /// The part in which text is seen.
-    var labelBox: Box { box.grown(by: -rim * Design.Runner.clear, atEnds: 0) }
-
     /// Creates the form at the moment of a scale.
     init(on scale: StripScale) {
         typealias Runner = Design.Runner
         let (pose, year) = (scale.pose, scale.year)
-        let weeks = scale.width.half + Runner.sides.value(at: pose.oneWeek)
+        let besideWeek = Runner.besideWeek.value(at: Design.Strip.growth(scale.frame.width))
+        let weeks = scale.width.half + Runner.besideMonth.mixed(with: besideWeek, pose.oneWeek)
         let swell = pose.grasp * Runner.swell.side
         // It gets narrow rather than leave the screen, also when it grows under a finger. So the
         // cursor stays in its middle.
@@ -42,5 +40,12 @@ struct RunnerShape {
         let most = Runner.rim.value(at: pose.oneWeek).mixed(with: Runner.rimInYear, year)
         // In a very narrow window both rims meet in the middle.
         rim = min(most + swell * Runner.swellOfRim, box.width.half)
+    }
+
+    /// Returns how much of the room of a text lies in the glass from left to right, from 0 for one
+    /// beside it to 1.
+    func share(of room: Box) -> Double {
+        let shared = min(room.right, box.right) - max(room.left, box.left)
+        return (shared / room.width).clamped(to: 0...1)
     }
 }

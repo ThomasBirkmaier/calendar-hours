@@ -88,7 +88,7 @@ struct SmallView: View {
                 lane: Lane(hours, today: nil),
                 look: .hours,
                 bar: palette.color(of: .ink),
-                rail: palette.rail,
+                rail: palette.color(of: .rail),
                 grid: measures.grid,
             )
             .fills(line(at: Design.bar, height: LaneLook.hours.height))

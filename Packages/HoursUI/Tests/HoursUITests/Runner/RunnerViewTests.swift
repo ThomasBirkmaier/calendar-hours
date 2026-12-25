@@ -30,14 +30,14 @@ struct RunnerViewTests {
             box: box,
             rest: box,
             radius: 8,
+            growth: 0,
             marks: [],
             labels: [],
-            labelBox: box,
+            months: [],
             cursor: [],
         )
         let view = RunnerView(
             runner: runner,
-            names: [],
             palette: TonePalette(.light, .standard),
             isGlass: false,
             meter: nil,

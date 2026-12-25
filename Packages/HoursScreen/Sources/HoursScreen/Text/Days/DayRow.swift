@@ -32,18 +32,20 @@ public struct DayRow: Hashable, Sendable, Identifiable {
         _ formats: Formats,
     ) {
         let day = DayText(record, facts)
-        let worked = record.actual == .zero ? nil : formats.hours.hoursOfDay(record.actual)
+        let worked = facts.hours(of: nil, on: record.day...record.day)
+            .map(formats.hours.hoursOfDay)
         id = record.day
         weekday = record.day.weekday.shortName
         number = formats.dates.number(record.day.numberInMonth)
         isToday = record.day == facts.moment.today
-        hours = Slot(worked, withheldBy: nil)
+        hours = worked
         let places = [DayKind.recorded(.onSite), .recorded(.atHome)]
         kind = day.kind.flatMap { places.contains($0) ? $0.name : nil }
         dayOff = day.dayOff
         noEvents = day.noEvents
         let statements = [
-            worked.map(formats.spoken), kind?.lowercased(), dayOff?.spoken, noEvents?.lowercased(),
+            worked.content.map(formats.spoken), kind?.lowercased(), dayOff?.spoken,
+            noEvents?.lowercased(),
         ]
         let events: [String?] =
             EventText.all(record.events, on: record.day, facts.moment.clock, formats)

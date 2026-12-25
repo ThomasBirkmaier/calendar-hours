@@ -13,7 +13,9 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Settings](design/settings.md) | sentences, their questions, first run |
 | [Causes and rules](design/states.md) | a calendar is missing, no access, how the app counts |
 | [Widgets](design/widgets.md) | Home Screen and Lock Screen |
-| [Everyone and every window](design/access.md) | large text, VoiceOver, keys, pointer, the window on a Mac |
+| [Everyone and every window](design/access.md) | large text, VoiceOver, an iPhone with a keyboard or a pointer |
+| [Mac](design/mac.md) | what stands where in a narrow, a wide and a very wide window, and how one becomes the other |
+| [Window on a Mac](design/mac-window.md) | toolbar, settings, menus, pointer, hand, keys, what only a Mac can judge |
 
 ## Idea
 
@@ -32,7 +34,7 @@ The app is a measuring instrument with one screen.
 - All heights count from the top of the safe area, and `Room` gets the size of the safe area. Only
   `ground` goes on beyond it.
 - Numbers of the package are not repeated. `Heights`, `Columns`, `StripPicture`, `Runner` and
-  `WeekOpening` give them, for the `Pose` of the moment. `Design` holds their sources.
+  `WeekPicture` give them, for the `Pose` of the moment. `Design` holds their sources.
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
@@ -150,7 +152,8 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
   second. Otherwise the figure switches at once. Between a word and a figure it fades over in 0.26 s.
 - What stands behind a figure, such as its target, moves to the right at once when the figure gets longer,
   and back to the left with spring 0.31.
-- A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`.
+- A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`,
+  whose `style` also says how large and how bold it is.
 
 ## What can be touched
 
@@ -184,7 +187,8 @@ list and one calendar on the strip bring no frame of their own, but an open mont
 
 ## Glass
 
-Glass is in four places and nowhere else:
+Glass is in four places and nowhere else. On a Mac the buttons and the panel belong to the toolbar and have
+the glass of the system, see [Window on a Mac](design/mac-window.md).
 
 1. the runner over the strip, see [Strip](design/strip.md),
 2. the buttons at the bottom, see [Home](design/home.md),
@@ -204,7 +208,7 @@ of their own. What only a view knows moves by these springs:
 | What | Spring |
 | --- | --- |
 | bars, rails, notches and marks of now go to a new value | 0.41 |
-| one calendar comes to the strip or leaves it | 0.42 |
+| line below the name of the calendar on the strip | 0.42 |
 | a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
 | places in the line of other calendars | 0.36 |
@@ -228,24 +232,14 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 ## Not in the package yet
 
-Views need these from `HoursScreen` before they can be built. The pages say how they look.
-
-Texts of the strip:
-
-- the hours of the weeks of a month and of the months of a year, the attendance rates of the months, the
-  dates in the cells of the grid and the letters of the weekdays;
-- the weight of a label, and `soft` for the names of the months that are not read;
-- the names of the months on the second foot and 8 behind their line, in a year 1 higher, in the month of
-  the days on site 24 below the line. Now they stand so high that the glass covers the top of a name in
-  the first week of a month;
-- these names as a part of `Runner`. The view finds them among the marks of the strip by their height and
-  paints them once more above the glass;
-- dates that go on the way to a month and to the days on site. Now they go only on the way to a year.
+Views need these from `HoursScreen` before they can be built. The pages say how they look. What the views
+for a Mac need besides is listed at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 
 Picture and movement:
 
-- the hours of one calendar on the strip, and the height of the strip above a list of all calendars;
 - the short hold of the cursor at each week;
+- the wait of the strip when the list of all calendars closes. It should take its room back once the rows
+  have gone, 0.2 s later, but now it sets out at once;
 - the label of a touched event of the open week. Its row has a place, and a tap on it can lead to
   `DayPage`;
 - the row of a cause with its framed word; `WeekPicture` has only the place of the cause;
@@ -261,8 +255,6 @@ Places and texts:
 Values that are not public:
 
 - `Design.Settings.sentence`;
-- `Design.Runner.swell`, for the light around the glass that comes with a finger. The view repeats the
-  number, and a test holds both together;
 - the rounding of `Pixels`.
 
 ## Still open

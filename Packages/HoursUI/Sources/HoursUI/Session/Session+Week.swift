@@ -11,8 +11,7 @@ extension Session {
     /// - Returns: The marks and the places of the texts.
     func week(at moment: Date, _ note: WeekPage.Note?) -> WeekDrawing {
         let (pose, widths) = (screen.pose(at: moment), widths)
-        return weeks.picture(at: pose.week)
-            .drawing(pose, in: screen.room, note, width: widths.width(of:in:))
+        return weekPicture.drawing(pose, in: screen.room, note, width: widths.width(of:in:))
     }
 
     /// Returns the rows of an opened week that take a finger.

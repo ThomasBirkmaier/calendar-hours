@@ -51,7 +51,7 @@ side by side from Monday on, each as long as its hours.
   hours of the longest week that has been read, and at least 40.
 - A day is 22 high with corners of 4, and 1.25 free at both sides. On site it is filled in `site`, at home
   it has an outline of `Design.Line.plain` in `home`.
-- Its letter is centred in it, 13 semibold, with the foot 4.7 below the middle, in `siteText` or `ink`,
+- Its letter is centred in it, 13 semibold, with the foot 4.6 below the middle, in `siteText` or `ink`,
   where at least 3 is free on both sides of it. While the day changes from home to on site it is away.
 - Where the hours end before the target and at least 7 is left, a rail as wide as `Design.Line.fine` in
   `rail` goes on to the target. It begins 4 behind the last day.

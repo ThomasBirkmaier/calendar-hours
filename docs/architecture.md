@@ -59,9 +59,9 @@ flowchart LR
    years: today's year and that of the period on show, each with the year before and after it.
 4. `Screen` is a value with the whole state of the screen. Only steps and touches change it, and new
    facts that begin or end the use of days on site.
-5. `HomePage` holds every text of the screen, `StripPicture` every mark. The page is made from the
-   reading, the settings with what `SettingsMemory` remembers, the screen and the moment, the marks
-   from the reading, the screen and the moment. No text and no sum is kept.
+5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
+   made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
+   the marks from the reading, the screen and the moment. No text and no sum is kept.
 
 `Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
 less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
@@ -140,16 +140,15 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
 
 ## Movement
 
-`Motion` holds thirteen numbers: the week under the cursor, the zoom from week to year, how far the week,
-the days on site, the settings, a figure of the month and one of the year are open, the room that days on
-site have, the hours that fill the strip, the first and the last week of the year, the framed month, and
-how far a finger has hold of the strip. Each is a `Track`: at rest, held by a finger, or on its way.
-A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
-takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
-clock is set back.
+`Motion` holds the numbers of `Pose.Part`, such as the week under the cursor and how far each thing is
+open. Each is a `Track`: at rest, held by a finger, or on its way. A calendar on the strip has one of its
+own, so it can give way to another one, and that one to a third, without a jump. A way is a closed
+formula of time, so a frame asks for its moment and stores nothing. A new goal takes over place and
+speed. With Reduce Motion everything is there at once, and so it is when the clock is set back.
 
 **The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
-momentum, trackpad and wheel of the platform; nothing in it can be seen.
+momentum, trackpad and wheel of the platform; nothing in it can be seen. A Mac needs a hand of its own,
+see [Window on a Mac](design/mac-window.md#hand). Until it has one, the scroll view serves there too.
 
 - Only the change of its offset counts, and only between touch and rest. So the scroll view can go
   back to its middle at each rest, and the strip has no end.
@@ -160,8 +159,7 @@ momentum, trackpad and wheel of the platform; nothing in it can be seen.
   happens before it leaves: no movement, pinch, pull, swipe or step. A tap would undo it.
 - A mouse reports a click but no touch before it. So a click does not count while the strip runs or
   zooms, whatever has sent it off, nor within 0.3 s after the scroll view has come to rest.
-- After a step during its momentum, the scroll view runs on unseen. No click waits for its end, so
-  nothing has to stop it.
+- After a step during its momentum, the scroll view runs on unseen. Nothing stops it, for no click waits.
 - The view reports a finger that ends the momentum before the rest, and the rest only when no finger
   is on the strip any more. Otherwise a finger that has only stopped the strip leaves as a tap.
 - `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.
@@ -201,11 +199,13 @@ alike. Then the days glide from the grid into their columns, and only the dots o
   colour. One list of marks serves the app, the widgets, the touches, VoiceOver and the tests. Frames,
   the scale, the fading edges and the sheet below the glass are marks like all others.
 - An open mark takes away what was drawn before it in the same layer.
-- A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
-  form that fits is drawn.
-- `StripPicture` draws the weeks, their dates and the months, but not yet the values of `PeriodPart`. A
-  change of the settings does not yet move the strip to the week it changes. `WeekPicture` draws the week
-  above the strip, by the rules in [`week.md`](design/week.md).
+- A `Label` carries its text in ever shorter forms, how large and how bold it is, and a room that at rest
+  no other label shares. The first form that fits is drawn.
+- `StripPicture` is made from the `Facts` of a reading and draws the weeks with everything that stands
+  below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
+  does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
+- `WeekPicture` is made from the strip and draws the week above it, by the rules in
+  [`week.md`](design/week.md). A change of the settings does not yet move the strip to the week it changes.
 - Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
   `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
@@ -228,9 +228,9 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
   neither an edge nor a shadow, so the app draws both. It is no lens for the strip either, because it
   mirrors and tears figures and fine lines below its rims.
 - So below the glass lie only its sheet and, around it, its contour and its shadows. Above it lies, in
-  this order, what is seen in it: the weeks within its form, the dates within `labelBox`, the names of
-  the months that the glass would cover, and the cursor, which reaches beyond the glass. The weeks have
-  a layer of their own, because open marks among them must not take away the sheet.
+  this order, what is seen in it: the weeks within its form, then the dates and hours that it meets, the
+  names of the months and the cursor, which all go on beyond it. The weeks have a layer of their own,
+  because open marks among them must not take away the sheet.
 - `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
   finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
   the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.

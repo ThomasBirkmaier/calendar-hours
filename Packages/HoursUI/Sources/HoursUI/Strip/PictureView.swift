@@ -68,7 +68,6 @@ struct PictureView: View {
         .overlay(alignment: .topLeading) {
             RunnerView(
                 runner: runner,
-                names: runner.names(among: marks),
                 palette: palette,
                 isGlass: isGlass,
                 meter: session.meter,

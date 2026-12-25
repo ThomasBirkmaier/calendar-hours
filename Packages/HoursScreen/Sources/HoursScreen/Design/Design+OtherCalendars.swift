@@ -3,6 +3,11 @@ import HoursCore
 extension Design {
     /// The line of the other calendars.
     enum OtherCalendars {
+        /// From the middle of the row of the line to the foot of its text.
+        static let foot = 5.0
+        /// From the upper edge of the row to this foot while the line is the header of a list.
+        static let head = 25.0
+
         // Numbers of hours. No digit is wider than an 8, and the tenth takes room as well.
         private static let widestInWeek = 8.8
         private static let widestInMonth = 88.8

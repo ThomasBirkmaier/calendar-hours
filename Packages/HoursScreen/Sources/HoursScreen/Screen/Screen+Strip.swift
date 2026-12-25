@@ -15,7 +15,8 @@ extension Screen {
     /// Returns where the weeks lie on the strip at a moment.
     public func scale(at moment: Date) -> StripScale {
         let pose = pose(at: moment)
-        return StripScale(pose, in: room.strip(pose), on: room.pixels)
+        let day = day(in: pose.nearestWeek, at: moment)
+        return StripScale(pose, telling: day, in: room.strip(pose), on: room.pixels)
     }
 
     /// Follows the scroll view of the strip.

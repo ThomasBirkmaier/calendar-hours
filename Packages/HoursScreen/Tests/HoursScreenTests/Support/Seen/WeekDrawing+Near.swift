@@ -11,7 +11,7 @@ extension WeekDrawing {
 
         /// The space that its letters take.
         var box: Box {
-            let height = place.style.size * Design.Text.foot * 2
+            let height = place.style.foot * 2
             return Box(
                 left: place.spot.left - (place.side == .trailing ? width : 0),
                 top: place.spot.top - height,

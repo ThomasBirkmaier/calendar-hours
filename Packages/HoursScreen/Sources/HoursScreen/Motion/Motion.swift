@@ -1,23 +1,33 @@
 import Foundation
+import HoursCore
 
-/// The ways of all numbers of a pose.
+/// The ways of everything in a pose.
 struct Motion: Hashable {
     /// One track for each part of a pose, in the order of the parts.
     private var tracks: [Track]
+    /// The ways of the calendars on the strip.
+    private var calendars: CalendarMotion
 
     /// Creates the motion that rests in a pose.
     init(at pose: Pose) {
         tracks = Pose.Part.allCases.map { Track(at: pose[$0]) }
+        calendars = CalendarMotion(at: pose.calendars)
     }
 
     /// Returns the pose at a moment.
     func pose(at moment: Date) -> Pose {
-        Pose.Part.allCases.reduce(into: Pose()) { $0[$1] = self[$1].state(at: moment).value }
+        var pose = Pose.Part.allCases.reduce(into: Pose()) { pose, part in
+            pose[part] = self[part].state(at: moment).value
+        }
+        if pose.calendar > 0 { pose.calendars = calendars.mix(at: moment) }
+        if pose.hasNoMonth { pose.passing = 0 }
+        return pose
     }
 
     /// Returns when everything comes to rest, or the distant past when it rests at a moment.
     func restsFrom(at moment: Date) -> Date {
-        tracks.map { $0.restsFrom(at: moment) }.reduce(.distantPast, max)
+        tracks.map { $0.restsFrom(at: moment) }
+            .reduce(calendars.restsFrom(at: moment), max)
     }
 
     /// Returns how much one of the numbers changes in a second.
@@ -48,6 +58,13 @@ struct Motion: Hashable {
         let week = part == .week ? goal : self[.week].goal
         let weeks = abs(week - self[.week].state(at: start).value)
         self[part].go(to: goal, by: .moving(part, over: weeks), at: start, speed: speed)
+    }
+
+    /// Lets a calendar take the place of the one on the strip, or of none.
+    mutating func show(_ calendar: CalendarID, at start: Date, atOnce isAtOnce: Bool) {
+        // A calendar that has gone takes no part any more.
+        if self[.calendar].state(at: start).value == 0 { calendars = CalendarMotion(at: .empty) }
+        calendars.show(calendar, at: start, atOnce: isAtOnce)
     }
 
     /// Holds one of the numbers under the finger.
