@@ -11,7 +11,9 @@ struct RowSpace {
     var usual: ClosedRange<Double> {
         isWide ? Design.StandingDay.usual : Design.DayTime.usual
     }
+}
 
+extension RowSpace {
     /// Creates the room on the leaf of the week in an arrangement.
     init(_ arrangement: Arrangement, in room: Room) {
         let leaf =
@@ -20,9 +22,11 @@ struct RowSpace {
             case .page: room.restOfPage.week
             case .sheet: room.restOfSheet.week
             }
-        times = room.times(from: leaf.left, to: leaf.right)
-        right = leaf.right
-        isWide = arrangement.isWide
+        self.init(
+            times: room.times(from: leaf.left, to: leaf.right),
+            right: leaf.right,
+            isWide: arrangement.isWide,
+        )
     }
 }
 

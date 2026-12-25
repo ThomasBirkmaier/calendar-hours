@@ -15,7 +15,7 @@ extension DayPicture {
     var namesBeside: [Mark] {
         names { event, place, name in
             guard name.value.place != .inside else { return [] }
-            let seen = name.part * event.seen * room(for: name.value, beside: place)
+            let seen = name.part * event.seen * room(for: name.value, of: event, beside: place)
             return marks(of: name.value, beside: place).map { $0.faded(to: seen) }
         }
     }
@@ -59,23 +59,28 @@ extension DayPicture {
     ///
     /// Of two weeks or arrangements, one can leave less room than the other. What only one of them
     /// has counts as far as it is there.
-    private func room(for name: EventName, beside block: ClosedRange<Double>) -> Double {
+    private func room(
+        for name: EventName,
+        of event: DayMix.Event,
+        beside block: ClosedRange<Double>,
+    ) -> Double {
         let isLeft = name.place == .left
         let clear = { (edge: Double) in
             let air = isLeft ? block.lowerBound - edge : edge - block.upperBound
             return (air - name.beside).part(of: 0...Design.StandingDay.nameAir)
         }
-        let commutes = day.commutes.map { commute in
-            WeekChange.Seen(value: scale.places(of: commute.value), part: commute.part)
-        }
-        let others =
-            zip(blocks, day.events).map { WeekChange.Seen(value: $0, part: $1.presence) } + commutes
+        let events = zip(day.events, blocks).map { ($0.times, $1, $0.presence) }
+        let commutes = day.commutes.map { ($0.value, scale.places(of: $0.value), $0.part) }
         let end = isLeft ? scale.places.lowerBound : scale.places.upperBound
-        return others.reduce(clear(end)) { seen, other in
-            let (middle, own) = (other.value.middle, block.middle)
-            guard isLeft ? middle < own : middle > own else { return seen }
-            let edge = isLeft ? other.value.upperBound : other.value.lowerBound
-            return min(seen, 1.0.mixed(with: clear(edge), other.part))
-        }
+        return (events + commutes)
+            .reduce(clear(end)) { seen, other in
+                // On the way out of the line, a block can lie on another side of a commute than in
+                // its row.
+                let (times, place, part) = other
+                let isEarlier = times.middle < event.times.middle
+                let isOther = times != event.times && isEarlier == isLeft
+                let edge = isLeft ? place.upperBound : place.lowerBound
+                return isOther ? min(seen, 1.0.mixed(with: clear(edge), part)) : seen
+            }
     }
 }
