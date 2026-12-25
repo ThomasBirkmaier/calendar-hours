@@ -105,6 +105,9 @@ struct SettingsChangeDaysTests {
         let title = EventTitle("Corpus Christi")
         let change = TitleChange(title: title, list: .holidays, isSelected: true)
         #expect(firstDay(.title(change)) == days.lowerBound)
+        // Who was on site on the holiday stays so.
+        scenario.addCommute(on: days.lowerBound)
+        #expect(firstDay(.title(change)) == nil)
     }
 
     @Test

@@ -48,9 +48,10 @@ It never replaces the columns at once.
 2. `screen.fit(picture, at: now)` lets them go evenly to the new ones. On the way to a changed week they
    set out when the strip arrives there. Columns that are on their way from the change before go on to
    its end meanwhile, because the figures already tell of it.
-3. While `screen.tellsOfLastFacts(at: now)` is true, `HomePage` is made of the reading and the settings that
-   were on show when the strip set out, with the `Moment` of now. As soon as it is false, the app takes
-   over the newest ones, so all figures turn in one frame.
+3. While `screen.tellsOfLastFacts(at: now)` is true, `HomePage` is made of the `Facts` that were on show when
+   the strip set out: of their reading and their settings, with the `Moment` of now. As soon as it is false,
+   the app takes over the newest ones, so all figures turn in one frame. `ShownSettings` are always the
+   newest ones, because a control has its new value at once.
 
 A second change on the way does not replace what is on show: nobody has seen the first one yet, and both
 are seen when the strip arrives. So the app takes over the newest facts, if it may, also just before each
