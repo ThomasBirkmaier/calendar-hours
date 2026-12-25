@@ -21,12 +21,15 @@ October                  152.8 h
 | Element | With a missing vacation or holiday calendar | With a missing work calendar |
 | --- | --- | --- |
 | hours of the week | "37.5" and "h" in place of the target | "–", 0.66 of the size, `soft` |
-| line of the week | days without rail, notches and days off | empty |
+| line of the week | days without rail, notches and days off; a day with a commute stays filled, each other one is an outline | empty |
 | "On site", days on site, upright hairlines, bars | gone | gone |
 | month and year | name and "152.8 h", alone in the middle of their row, their foot 6 below it | name and "–" |
-| strip | columns without target and ring, short hairline of the cursor | empty scale |
-| grid of days | if it was open, each day with hours keeps its block as an outline and its date. There are no dots, because nobody knows which of the other days are off | empty |
+| strip | columns without target and ring, their days filled as in the line of the week; short hairline of the cursor | empty scale |
+| grid of days | if it was open, each day with hours or a commute keeps its block, filled or as an outline as above, and its date. There are no dots, because nobody knows which of the other days are off | empty |
 | other calendars | as always | as always |
+
+A commute makes a day one on site even when it is off. So no missing calendar can change that, and only the
+rate is withheld.
 
 Figures and words that are no longer true are cut in the same frame, because someone still reads a figure
 that fades. Bars, rails, notches, hairlines, the ring and the frame around the days on site fade with

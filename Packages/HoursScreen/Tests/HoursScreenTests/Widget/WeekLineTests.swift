@@ -56,11 +56,11 @@ struct WeekLineTests {
     }
 
     @Test
-    mutating func `a missing vacation calendar leaves only the hours`() throws {
+    mutating func `a missing vacation calendar leaves the hours and the days on site`() throws {
         try scenario.setTarget(36)
         scenario.addOrdinaryDays(days)
         scenario.removeCalendar(Scenario.vacation)
         #expect(try line().target == nil && line().blocks.count == 5)
-        #expect(try line().blocks.allSatisfy { !$0.isOnSite })
+        #expect(try line().blocks.map(\.isOnSite) == [false, true, true, true, false])
     }
 }

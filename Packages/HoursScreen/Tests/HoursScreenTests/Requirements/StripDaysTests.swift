@@ -84,9 +84,8 @@ struct StripDaysTests {
         let known = looks(.attendance(.week), at: monday)
         #expect(known == [.onSite, .home, .nothing, .home, .nothing])
         scenario.removeCalendar(Scenario.vacation)
-        // Nobody knows whether Monday counts, because it may be a day off.
-        let missing = looks(.attendance(.week), at: monday)
-        #expect(missing == [.home, .home, .nothing, .home, .nothing])
+        // The commute on Monday is certain, whatever else that day is.
+        #expect(looks(.attendance(.week), at: monday) == known)
         let scale = scenario.scale(.attendance(.week), at: monday)
         let picture = scenario.picture
         let marks = picture.marks(on: scale) + picture.runner(on: scale, isBent: false).marks
