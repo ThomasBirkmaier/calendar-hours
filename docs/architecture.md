@@ -209,8 +209,9 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - `TimelineView(.animation)` drives four `Canvas` and pauses when everything rests: the strip, the contour
   and the shadows of the glass, above the glass what is seen in it, and the week above the strip. The strip
   has about 500 marks at most in a frame on a phone, and up to 1,300 in a wide window.
-- Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear. Only the
-  events of an other calendar scroll, so one view, `EventsLayer`, does all three for them.
+- Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear. The
+  sheet of a day, `DayLayer`, lies above the first two, and `HomeVoice` speaks for it too. Only for the events
+  of an other calendar one view, `EventsLayer`, does all three.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
 - `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and

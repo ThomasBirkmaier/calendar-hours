@@ -31,9 +31,7 @@ struct DayLayerTests {
 
     @Test
     func `the sheet lies above the days, and what it covers in part is not seen`() async throws {
-        let test = try TestSession()
-        await test.follow()
-        test.finish(.tap(.hours(.week)))
+        let test = try await TestSession.opened()
         try test.touch(.tuesday)
         let day = try #require(try test.openDay())
         let drawing = try Self.drawing(of: test)
@@ -85,6 +83,48 @@ struct DayLayerTests {
     }
 
     @Test
+    func `where the events go on, they dissolve at the foot of the sheet`() async throws {
+        let test = try await TestSession.office("Review", and: 14)
+        try test.touch(.wednesday)
+        let day = try #require(try test.openDay())
+        let size = CGRect(day.sheet.events).size
+        let drawing = try Drawing(inWindow: SheetEvents(day: day), on: .white, size)
+        let rows = (0..<drawing.height).map { drawing.contents(of: $0).min() ?? 255 }
+        let foot = rows.suffix(9)
+        // The darkest point of a row gets brighter from each to the next, until it is gone.
+        #expect(Array(foot) == foot.sorted())
+        #expect(foot.first.map { $0 > 100 } == true && foot.last.map { $0 > 230 } == true)
+        #expect((rows.dropLast(14).min() ?? 255) < 50)
+    }
+
+    @Test
+    func `the hairline around the sheet is seen in the dark`() {
+        let sheet = Drawing(
+            of: SheetGround().environment(\.palette, TonePalette(.dark, .standard)),
+            on: .black,
+        )
+        #expect(sheet.brightness(0, 50) > sheet.brightness(50, 50))
+        #expect(
+            sheet.brightness(50, 50) > 0 && sheet.brightness(50, 99) == sheet.brightness(0, 50)
+        )
+    }
+
+    @Test
+    func `the home screen shows the sheet, and only what is seen takes a finger`() async throws {
+        let test = try await TestSession.opened()
+        let days = try test.boxes().filter { if case .day = $0.id { true } else { false } }
+        try test.touch(.tuesday)
+        let day = try #require(try test.openDay())
+        let left = try test.boxes().filter { if case .day = $0.id { true } else { false } }
+        #expect(days.count == 5 && left.map(\.id) == days.prefix(2).map(\.id))
+        let whole = Drawing(of: try test.homeView(), on: .black, width: 440, height: 860)
+        let frame = CGRect(day.sheet.frame)
+        #expect(whole.brightness(Int(frame.minX) + 4, Int(frame.midY)) == 255)
+        let last = try #require(day.covered.last).box
+        #expect((240...250).contains(whole.brightness(220, Int(last.maxY) - 4)))
+    }
+
+    @Test
     func `the sheet comes out of its row and goes back there`() {
         let (row, sheet) = (
             CGRect(x: 8, y: 50, width: 84, height: 20), CGRect(x: 8, y: 20, width: 84, height: 50),
@@ -93,10 +133,10 @@ struct DayLayerTests {
         func drawing(_ phase: TransitionPhase) -> Drawing {
             Drawing(of: transition.apply(content: Color.black, phase: phase), on: .white)
         }
-        for phase in [TransitionPhase.willAppear, .didDisappear] {
-            let small = drawing(phase)
-            #expect(small.isPainted(50, 60) && !small.isPainted(50, 45))
-        }
+        let small = drawing(.willAppear)
+        #expect(small.isPainted(50, 60) && !small.isPainted(50, 45))
+        // The row below it can have left meanwhile, so nothing of the sheet stays.
+        #expect(!drawing(.didDisappear).isPainted(from: 0, to: 100))
         let whole = drawing(.identity)
         #expect(whole.isPainted(50, 25) && whole.isPainted(50, 60) && !whole.isPainted(50, 15))
         #expect(!whole.isPainted(8, 20))

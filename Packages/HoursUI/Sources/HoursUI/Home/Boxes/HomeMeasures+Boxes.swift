@@ -44,6 +44,21 @@ extension HomeMeasures {
         box(from: columns.left, to: columns.right, top: footOfOpenWeek, foot: first.box.top)
     }
 
+    /// Returns the boxes that take a finger: those of all figures, and of the days that are seen.
+    ///
+    /// - Parameters:
+    ///   - figures: What the home screen says.
+    ///   - days: The rows of the days that take a finger.
+    ///   - openDay: The day whose sheet covers some of the others, or nil.
+    /// - Returns: The boxes, those of the days at the end.
+    func boxes(
+        of figures: HomeFigures,
+        _ days: [DayPlace],
+        _ openDay: OpenDay?,
+    ) -> [FigureBox] {
+        boxes(of: figures, days.filter { openDay?.hides($0) != true })
+    }
+
     /// Returns the boxes of all figures and of the days of an opened week.
     ///
     /// The boxes of a column touch one another, so no tap falls between two. Without days on site,

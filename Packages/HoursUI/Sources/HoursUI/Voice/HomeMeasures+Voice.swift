@@ -77,18 +77,19 @@ extension HomeMeasures {
                 last = element.tap ?? last
                 if element.tap == nil, last?.isOfOthers == true { return nil }
                 // Behind the last day come the texts of the day that is open.
-                let isOnSheet = element.tap == nil && last?.isOfDay == true
-                if isOnSheet { last = openDay.map { .step($0.row.step) } ?? last }
+                let isOfOpenDay = element.tap == nil && last?.isOfDay == true
+                if isOfOpenDay { last = openDay.map { .step($0.row.step) } ?? last }
                 let number = numbers[last, default: 0]
                 numbers[last] = number + 1
                 return VoiceStop(
                     id: VoiceName(tap: last, number: number),
                     order: order,
                     element: element,
-                    box: (isOnSheet ? openDay?.box(ofText: number - 1) : nil)
+                    box: (isOfOpenDay ? openDay?.box(ofText: number - 1) : nil)
                         ?? last.flatMap { boxes[$0] } ?? boxOfCause(above: days),
                     isBehindEvents: open.map { order > $0 } ?? false,
-                    isOnSheet: isOnSheet,
+                    // The name of the day lies in its row, below the button that closes the sheet.
+                    isOnSheet: isOfOpenDay && number > 1,
                 )
             }
     }

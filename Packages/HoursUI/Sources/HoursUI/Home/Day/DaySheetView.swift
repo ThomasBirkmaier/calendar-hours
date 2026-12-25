@@ -12,6 +12,7 @@ struct DaySheetView: View {
 
     var body: some View {
         let row = CGRect(day.place.box)
+        let whole = CGRect(origin: .zero, size: CGSize(width: row.maxX, height: row.maxY))
         Board {
             Button {
                 take(day.row.step)
@@ -21,13 +22,13 @@ struct DaySheetView: View {
             .buttonStyle(PressStyle())
             .fills(row)
             Board {
-                RowMarks(marks: marks, box: row).fills(row)
+                RowMarks(marks: marks, box: row).fills(whole)
                 DayTexts(day: day.row, place: day.place)
             }
             .allowsHitTesting(false)
             .id(day.row.id)
             .transition(FadeTransition())
-            .fills(CGRect(origin: .zero, size: CGSize(width: row.maxX, height: row.maxY)))
+            .fills(whole)
             SheetEvents(day: day)
                 .id(day.row.id)
                 .transition(FadeTransition())

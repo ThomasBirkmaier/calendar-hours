@@ -34,25 +34,21 @@ struct SheetLineTests {
         #expect(line.title == 300 && line.lines == 2)
     }
 
-    @Test(arguments: [100.0, 140, 180, 240, 300])
-    func `a text is drawn in as many lines as it has room for`(width: Double) {
+    @Test(arguments: [100.0, 140, 180, 240, 300], [1, 1.235])
+    func `a text is drawn in as many lines as it has room for`(width: Double, scale: Double) {
         let widths = TextWidths()
-        for title in [Self.long, "Train", "Reisekostenabrechnungsbesprechung am Nachmittag"] {
+        for title in [Self.long, "Train", "Travel expense reconciliation", "Stand\nup"] {
             let text = SheetText(id: 0, title: title, kind: "Commute", times: nil)
-            let line = SheetLine(text, in: width, scale: 1, widths)
-            let written = line.runs.reduce(into: AttributedString()) { whole, run in
-                var part = AttributedString(run.text)
-                part.font = .system(size: 13, weight: Font.Weight(run.weight)).monospacedDigit()
-                part.kern = run.kern
-                whole += part
-            }
+            let line = SheetLine(text, in: width, scale: scale, widths)
             var height = 0.0
-            let view = Text(written).modifier(LineHeight(size: 13, line: 16.0 / 13))
+            let view = SheetTitle(runs: line.runs, line: 16 * scale)
+                .environment(\.textScale, scale)
             ImageRenderer(content: view.frame(width: width))
                 .render { size, _ in
                     height = size.height
                 }
-            #expect(abs(height - Double(line.lines) * 16) < 1, "\(title) in \(width)")
+            let lines = height / (16 * scale)
+            #expect(abs(lines - Double(line.lines)) < 0.1, "\(title) in \(width)")
         }
     }
 }

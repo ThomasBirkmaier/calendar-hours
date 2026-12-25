@@ -12,11 +12,17 @@ struct OpenDay: Equatable {
     let lines: [SheetLine]
     /// Where the sheet and its events stand.
     let sheet: DaySheet
+    /// The outline of the sheet, whose hairline takes the place of those between the days.
+    let outline: CGRect
+    /// The same outline around the row alone, from which the sheet comes.
+    let origin: CGRect
     /// What the sheet covers, at least in part.
     let covered: [CoveredBox]
 
     /// Whether not all events have room, so that they scroll.
-    var goesOn: Bool { height > sheet.events.height }
+    ///
+    /// Both heights are sums of the same parts in another order, so their last digits can differ.
+    var goesOn: Bool { height > sheet.events.height + SheetDesign.line }
 
     private var height: Double { lines.reduce(0) { $0 + height(of: $1) } }
 
@@ -85,6 +91,8 @@ extension OpenDay {
         self.place = place
         self.lines = lines
         self.sheet = sheet
+        outline = measures.grid.frame(around: frame, width: LineWidth.hair)
+        origin = measures.grid.frame(around: CGRect(place.box), width: LineWidth.hair)
         // The row beside the one of the day touches the sheet, but is not below it.
         covered = boxes.filter { $1.intersection(frame).height > SheetDesign.line }
             .map(CoveredBox.init)

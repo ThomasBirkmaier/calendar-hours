@@ -7,10 +7,10 @@ enum SheetDesign {
     static let line = 1.0
     /// From the middle of a line of 13 points to the foot of its text.
     static let foot = 4.6
-    /// The least space between a title and the times behind it.
-    static let gap = 14.0
     /// Between a title and the word that marks a commute.
     static let kind = 6.0
-    /// How much of the events dissolves at the foot where they go on.
-    static let fade = 14.0
+    /// How far the week has to be open, as a part of the whole way, so that its rows rest.
+    static let stays = 0.9
+    /// When the closing sheet begins to dissolve and how long it takes, as parts of its way back.
+    static let goes = 0.5
 }

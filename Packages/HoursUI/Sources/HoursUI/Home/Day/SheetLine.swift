@@ -26,7 +26,7 @@ extension SheetLine {
     init(_ text: SheetText, in width: Double, scale: Double, _ widths: TextWidths) {
         let size = HomeDesign.Size.note * scale
         let times = text.times.map { times in
-            widths.width(of: times, size: size, weight: .regular) + SheetDesign.gap
+            widths.width(of: times, size: size, weight: .regular) + EventDesign.gap
         }
         self.text = text
         runs = text.runs(size: size, gap: SheetDesign.kind, widths)

@@ -17,9 +17,7 @@ struct SheetTextTests {
     func `every event has a line with its title, its times and the word for a commute`()
         async throws
     {
-        let test = try TestSession()
-        await test.follow()
-        test.finish(.tap(.hours(.week)))
+        let test = try await TestSession.opened()
         let texts = try Self.texts(of: .tuesday, in: test)
         #expect(texts.count == 5 && texts.map(\.id) == Array(texts.indices))
         #expect(texts.map(\.kind) == ["Commute", nil, nil, nil, "Commute"])
@@ -27,7 +25,20 @@ struct SheetTextTests {
     }
 
     @Test
-    func `a day without events says so once, before all events`() async throws {
+    func `the reason of a day off stands before its events, and is no event itself`()
+        async throws
+    {
+        let test = try await TestSession.dayOff(with: ["Review", "Call"])
+        let texts = try Self.texts(of: .wednesday, in: test)
+        #expect(texts.first == SheetText(id: -1, title: "Vacation", kind: nil, times: nil))
+        #expect(texts.map(\.id) == [-1, 0, 1])
+        #expect(texts.dropFirst().map(\.title) == ["Review", "Call"])
+        let free = try await TestSession.dayOff(with: [])
+        #expect(try Self.texts(of: .wednesday, in: free).map(\.title) == ["Vacation"])
+    }
+
+    @Test
+    func `a day without events says so, and one with events does not`() async throws {
         let test = try await TestSession.office("Review", and: 1)
         let texts = try Self.texts(of: .tuesday, in: test)
         #expect(texts == [SheetText(id: -1, title: "No work", kind: nil, times: nil)])

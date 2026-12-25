@@ -26,7 +26,7 @@ struct SheetEvents: View {
             .mask {
                 EventsFade(
                     height: day.sheet.events.height,
-                    fade: isMoved ? nil : SheetDesign.fade,
+                    fade: isMoved ? nil : EventDesign.fade,
                     rest: 0,
                     watch: watch,
                 )
