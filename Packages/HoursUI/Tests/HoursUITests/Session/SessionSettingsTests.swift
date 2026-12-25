@@ -15,20 +15,13 @@ struct SessionSettingsTests {
         test = try TestSession()
     }
 
-    /// Returns the weekly targets with their months.
-    private func targets() throws -> TargetsPage {
-        let open: TargetsPage? =
-            if case .targets(let page) = test.page?.question { page } else { nil }
-        return try #require(open, "The question for the weekly targets is not open.")
-    }
-
     @Test
     func `a change is on show and stored at once, and the figures follow`() async throws {
         await test.follow()
         _ = try test.ask(.targets)
         let before = test.session.figures(at: test.clock.now)?.year.hours.behindActual
-        try test.press(targets().rows[0].hours.less)
-        #expect(try targets().rows[0].hours.text == "39.9\u{202F}h")
+        try test.press(test.targets().rows[0].hours.less)
+        #expect(try test.targets().rows[0].hours.text == "39.9\u{202F}h")
         #expect(test.session.desk.store.document == test.session.desk.shown.document)
         await test.until { $0.figures(at: $0.restsFrom)?.year.hours.behindActual != before }
     }
@@ -38,7 +31,7 @@ struct SessionSettingsTests {
         await test.follow()
         _ = try test.ask(.targets)
         #expect(test.session.desk.changes == 0)
-        try test.press(targets().addition)
+        try test.press(test.targets().addition)
         #expect(test.session.desk.changes == 1)
     }
 
@@ -46,11 +39,11 @@ struct SessionSettingsTests {
     func `a target that is taken away can come back for five seconds`() async throws {
         await test.follow()
         _ = try test.ask(.targets)
-        try test.press(targets().rows[0].removal)
-        #expect(try targets().addition.text == "Undo")
+        try test.press(test.targets().rows[0].removal)
+        #expect(try test.targets().addition.text == "Undo")
         test.clock.go(on: 5)
         await test.session.waitForUndo()
-        #expect(try targets().addition.text == "Set a weekly target")
+        #expect(try test.targets().addition.text == "Set a weekly target")
     }
 
     @Test

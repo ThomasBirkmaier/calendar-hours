@@ -15,7 +15,9 @@ public final class Session {
     private(set) var screen: Screen
     /// What is known now.
     private(set) var news: News
-    /// What was known before the last changed setting that nobody has seen on the strip yet.
+    /// What the figures told of when the strip set out for the week that a setting changes.
+    ///
+    /// Further changes on the way leave it as it is, because nobody has seen the first one yet.
     private(set) var lastNews: News
     /// The strip with all weeks that the newest reading knows.
     private(set) var picture: StripPicture
@@ -132,7 +134,7 @@ public final class Session {
         landing.follow(next)
         let heights = next.room.heights(next.pose(at: max(end, moment)))
         if stripTop != heights.strip { stripTop = heights.strip }
-        let period = Period(next.place.unit, containing: next.place.day)
+        let period = next.periodToRead(at: moment)
         if model.period != period { model.period = period }
     }
 
@@ -223,9 +225,12 @@ public final class Session {
     }
 
     /// Lets the columns go from what is on show to a new picture.
+    ///
+    /// One without weeks comes out of nothing, because what was on show does not count any more.
     private func show(_ next: StripPicture) {
         change { screen, moment in
-            self.picture = next.replacing(self.picture, on: screen.scale(at: moment))
+            let scale = screen.scale(at: moment)
+            self.picture = next.isEmpty ? next : next.replacing(self.picture, on: scale)
             self.weekPicture = WeekPicture(above: self.picture)
             if !next.isEmpty { screen.fit(self.picture, at: moment) }
         }
@@ -235,7 +240,6 @@ public final class Session {
     func lead(to setting: SettingsChange) {
         let settings = desk.shown.document
         change { screen, moment in
-            // On such a way nobody has seen the setting before yet, so both are seen at its end.
             if !screen.tellsOfLastFacts(at: moment) { self.lastNews = self.news }
             screen.show(setting, in: settings, self.news.facts, at: moment)
         }

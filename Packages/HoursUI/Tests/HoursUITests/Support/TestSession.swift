@@ -23,6 +23,8 @@ final class TestSession {
 
     /// How high all days on the strip are together.
     var heightOfDays: Double { session.days(at: clock.now).map(\.height).reduce(0, +) }
+    /// The hours below the months of a year on the strip, as long as they are seen.
+    var hoursOfMonths: [String] { session.hoursOfMonths(at: clock.now) }
 
     /// Whether the strip would show no week if it was drawn from what the model holds now.
     var isStripEmpty: Bool {

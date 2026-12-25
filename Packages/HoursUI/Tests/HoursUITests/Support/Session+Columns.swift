@@ -16,4 +16,14 @@ extension Session {
                 if case .block(let block) = mark.form, mark.tone != .pane { block.box } else { nil }
             }
     }
+
+    /// Returns the hours that the strip writes below the months of a year at a moment.
+    func hoursOfMonths(at moment: Date) -> [String] {
+        picture.runner(on: screen.scale(at: moment)).months
+            .compactMap { month in
+                guard let figure = month.figure, figure.isSeen, case .label(let label) = figure.form
+                else { return nil }
+                return label.texts.first
+            }
+    }
 }
