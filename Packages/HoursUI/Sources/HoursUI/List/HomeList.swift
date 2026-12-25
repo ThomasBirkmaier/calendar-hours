@@ -61,6 +61,10 @@ struct HomeList: View {
             }
             ListLine()
             TimeSteps(name: figures.name(of: unit).title, take: take)
+            if !figures.notices.isEmpty {
+                ListLine()
+                NoticeLines(notices: figures.notices, take: take)
+            }
         }
         .padding(.horizontal, ListDesign.side)
         .fixedSize(horizontal: false, vertical: true)

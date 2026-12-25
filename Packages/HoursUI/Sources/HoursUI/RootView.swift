@@ -43,7 +43,7 @@ struct RootView: View {
         let palette = TonePalette(scheme, contrast)
         Group {
             if let page = session.missingAccess {
-                NoAccessView(page: page, take: take)
+                NoAccessView(page: page, isList: !session.screen.room.fits, take: take)
             } else {
                 WeeksView(session: session, take: take)
             }

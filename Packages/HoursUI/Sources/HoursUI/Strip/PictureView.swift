@@ -43,6 +43,7 @@ struct PictureView: View {
                         // Nothing in the text slides for who wants less motion. It crosses by
                         // itself, so VoiceOver and the scroll view keep their place in it.
                         .transaction { if reducesMotion { $0.animation = nil } }
+                    notices(figures.notices, at: moment)
                     BottomBar(figures: figures, take: take)
                 }
             }
@@ -103,6 +104,16 @@ struct PictureView: View {
             formats: session.formats,
             take: take,
         )
+    }
+
+    /// Returns what has to be said, between the buttons and below the panel that covers them.
+    private func notices(_ notices: [Notice], at moment: Date) -> some View {
+        let screen = session.screen
+        return Board {
+            NoticesView(notices: notices, take: take)
+                .accessibilitySortPriority(VoiceOrder.today)
+                .fills(CGRect(screen.room.notices(screen.pose(at: moment))))
+        }
     }
 
     private func measures(at moment: Date) -> HomeMeasures {
