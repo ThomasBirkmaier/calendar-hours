@@ -4,9 +4,9 @@ extension Wording {
         /// Stands for an event that the calendar holds without a title.
         static let noTitle = "No title"
         static let once = "once"
-        static let weekdays = Counted(one: "weekday this year", many: "weekdays this year")
+        static let weekdays = Counted(one: "weekday", many: "weekdays")
         /// Tells that all days of this year with the title lie at a weekend, where nothing is off.
-        static let noWeekday = "no weekday this year"
+        static let noWeekday = "no weekday"
         static let noneThisYear = "none this year"
         static let tickAll = "Tick all"
         static let clearAll = "Clear all"
@@ -18,12 +18,10 @@ extension Wording {
 
         static let workFirst = "Choose your work calendar first."
         static let holidaysFirst = "Choose your holiday calendar first."
-        static let noTimedEvents = "Your work calendar has no events with a time yet."
-        static let noAllDayEvents = "Your work calendar has no all-day events yet."
-        static let noHolidays = "Your holiday calendar has no all-day events yet."
+        static let noTimedEvents = "No events with a time yet"
+        static let noAllDayEvents = "No all-day events yet"
 
         static func times(_ number: String) -> String { "\(number) times" }
-        static func thisYear(_ count: String) -> String { "\(count) this year" }
         static func from(_ count: String, _ start: String) -> String { "\(count), from \(start)" }
     }
 }

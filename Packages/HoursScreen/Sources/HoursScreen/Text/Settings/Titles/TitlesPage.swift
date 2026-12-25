@@ -82,7 +82,7 @@ public struct TitlesPage: Hashable, Sendable {
         return switch list {
         case .commute: isChosen ? Words.noTimedEvents : Words.workFirst
         case .sickness: isChosen ? Words.noAllDayEvents : Words.workFirst
-        case .holidays: isChosen ? Words.noHolidays : Words.holidaysFirst
+        case .holidays: isChosen ? Words.noAllDayEvents : Words.holidaysFirst
         }
     }
 }

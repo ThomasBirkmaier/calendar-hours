@@ -7,7 +7,7 @@ extension Wording {
         /// Stands for a calendar that the device holds without a name.
         static let noName = "No name"
         static let missing = "missing"
-        static let fullDays = Counted(one: "full day this year", many: "full days this year")
+        static let fullDays = Counted(one: "full day", many: "full days")
 
         static func hoursAWeek(_ hours: String) -> String { "\(hours) a week" }
         /// Tells that a calendar has another role, which it would lose.

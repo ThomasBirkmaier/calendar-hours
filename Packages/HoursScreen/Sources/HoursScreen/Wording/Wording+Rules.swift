@@ -4,10 +4,10 @@ extension Wording {
         static let work = "Work counts, breaks don’t."
         static let onSite = "On site: a day with a commute."
         static let atHome = "Home: any other work day."
-        static let dayOff = "Days off lower the target: \(daysOff)."
-        static let dayOffOnSite = "Days off lower the target and count as on site: \(daysOff)."
+        static let dayOff = "\(daysOff): less target."
+        static let dayOffOnSite = "\(daysOff): less target, count as on site."
         static let today = "Where the target stands today."
 
-        private static let daysOff = "vacation, sick days and non-working holidays"
+        private static let daysOff = "Vacation, sick days and holidays off"
     }
 }
