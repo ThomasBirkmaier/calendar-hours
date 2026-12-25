@@ -43,5 +43,6 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Week | Monday 00:00 to Sunday 24:00. |
 | Weekday | A day from Monday to Friday. |
 | Weekly target | The hours that the user sets as the working time of a week without days off. |
+| Wide window | A window of the app on a Mac that has room for the days of the selected week at all times. The [design](design/mac.md#rule) states from which width on. |
 | Work calendar | A calendar with the calendar role work. “The work calendar” means all of them, if there are several. |
 | Work event | A timed event in the work calendar that is not a commute event. |

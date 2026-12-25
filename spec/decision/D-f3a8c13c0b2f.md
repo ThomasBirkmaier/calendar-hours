@@ -10,6 +10,7 @@ Decided:
 - The app names the other calendars in one line, the ones with the most calendar hours in the year first, so that each keeps its place from week to week. A calendar whose calendar hours are open always stands in the line, in the first place if it does not fit otherwise.
 - If they do not all fit into the line, the app shows as many as fit and says how many more there are. One tap shows all of them with their calendar hours.
 - The line stands for the selected week or, while the hours of a month or a year are open, for this month or this year. It makes room while the hours of a week or an attendance rate are open.
+- In a wide window the other calendars give way only to an attendance rate, not to the hours of a week. They can stand in several lines there, and the number of the others leads to the next ones in the same place.
 
 Open:
 
