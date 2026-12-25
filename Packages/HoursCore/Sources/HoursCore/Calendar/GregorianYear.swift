@@ -8,9 +8,8 @@ struct GregorianYear: Hashable, Sendable {
         long, february, long, short, long, short, long, long, short, long, short, long,
     ]
     /// The days before each month in such a year, and before the next year.
-    private static let daysBefore = monthLengths.reduce(into: [0]) { days, length in
-        days.append((days.last ?? 0) + length)
-    }
+    private static let daysBefore = (0...monthLengths.count)
+        .map { monthLengths.prefix($0).reduce(0, +) }
     private static let monthsUpToLeapDay = 2
     private static let leapCycle = 4
     private static let centuryCycle = 100
