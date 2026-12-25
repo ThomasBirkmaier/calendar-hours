@@ -171,11 +171,11 @@ Buttons of the system's bottom bar take 24 ms and need no detour. (iPhone 16 Pro
 Three recognisers share the screen, and none ends another one. That of the strip gives a `Touch`: the
 first finger lands, the last one leaves. `StripScroll` joins it with the scroll view: the strip rests
 when no finger holds it and the scroll view stands still. After a quick flick the scroll view reports
-only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a pointer
-takes hold of the strip after 4 points, two fingers with their first way. The glass grows only when a
-finger comes down on it, as that of the system does: `Touch` says where the finger is, and `Screen`
-knows where the glass lies. A trackpad and a wheel are nowhere. `StripScroll` reports `lifted` when the
-last finger leaves.
+only later that it moves, so the end waits 0.1 s for it. On a Mac, a fourth one gives the clicks, and
+`StripHand` makes a `Touch` of each click and of a pointer that has gone 4 points; two fingers take hold
+with their first way. The glass grows only when a finger or a pointer comes down on it, as that of the
+system does: `Touch` says where it is, and `Screen` knows where the glass lies. Two fingers and a wheel
+are nowhere. `StripScroll` reports `lifted` when the last finger leaves.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
 direction is that of the speed at the beginning, because the way is still zero there. A
@@ -213,7 +213,7 @@ alike. Then the days glide from the grid into their columns, and only the dots o
   sheet of a day, `DayLayer`, lies above the first two, and `HomeVoice` speaks for it too. Only for the events
   of an other calendar one view, `EventsLayer`, does all three.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
-  a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
+  a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, `MenuWords` the menus.
 - `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
   the boxes for lists, the sheet of a day and notices, for a size of the window and of the text. The view
   only measures how many lines a title takes. When the text is too large, the screen is a list instead.

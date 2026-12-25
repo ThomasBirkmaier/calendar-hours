@@ -8,6 +8,8 @@ WITHOUT.
 
 - One window, its toolbar also in full screen. Closing it ends the app. The system keeps its size and place.
 - The least size is a content of 400 × (600 − height of the toolbar), or 400 × 600 as `minSize` of the window.
+  Until `Room` has the heights of a window, the content is at least 620 high: in a lower one, `Room.fits` is
+  false and the list for large text would come.
 - The title is "This week" or "Week 38", the subtitle "12 – 18 Oct". The toolbar has no ground and no line.
 - On the right stand "Today" and "How it counts", an i, each in the glass of the system. "Today" is there only
   while another week is read, never dimmed, with a chevron to the side on which today lies. In the present
@@ -137,6 +139,8 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   the week are a stop only when a click does something. The strip has the focus at the start.
 - The popover takes the focus and gives it back when it closes. When a figure with the focus stops being a
   button, as the hours of the week when a column gets wider, the focus goes to the days, and back.
+- When a button with the focus goes, the one that asks for the same gets it, as the header of the list for
+  "+2", otherwise the strip. Without a focus no key would reach the content.
 - The ring is that of the system, on the box of a figure, a day and a calendar. For the strip it lies around
   the glass by `contentShape(.focusEffect, …)`. It is seen only after a key. Figures take it when keyboard
   navigation is on in System Settings.
@@ -174,7 +178,8 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   `sensoryFeedback(.alignment, trigger:)`; `onContinuousHover`; `pointerStyle` with `.grabIdle` and
   `.grabActive`; `allowsWindowActivationEvents(false)`; `appearsActive`.
 - **Keys:** `focusable(interactions:)` with `.edit` for strip and days and `.activate` for figures,
-  `defaultFocus`, `onKeyPress`, `onExitCommand`, `contentShape(.focusEffect, …)`. `NSAccentColorName` in
+  `onKeyPress`, `onExitCommand`, `contentShape(.focusEffect, …)`. `defaultFocus` comes too early: there is no
+  strip before the window has a size, so the strip takes the focus when it appears. `NSAccentColorName` in
   `Info.plist` names the grey for the ring.
 - **Glass and settings of a person:** `glassEffect(.clear.interactive(), in:)`, `colorSchemeContrast`,
   `accessibilityReduceTransparency`, `accessibilityReduceMotion`, `accessibilityShowBorders`, `displayScale`.
