@@ -64,17 +64,8 @@ struct WeekHoursTests {
     }
 
     @Test
-    mutating func `[SR-1f5b1473ecb8/AK-wkrh] a week before the first target has no target hours`()
-        throws
-    {
-        try scenario.setTarget(40, from: january2027)
+    func `[SR-1f5b1473ecb8/AK-wkrh] without a target a week has no target hours`() {
         #expect(scenario.week(of: Day(21, 12, 2_026)).hours.target == .nothing)
-    }
-
-    @Test
-    mutating func `[SR-1f5b1473ecb8/AK-mcbm] a target from a Saturday on gives none`() throws {
-        try scenario.setTarget(40, from: Month(1, of: 2_028))
-        #expect(scenario.week(of: Day(27, 12, 2_027)).hours.target == .nothing)
     }
 
     @Test

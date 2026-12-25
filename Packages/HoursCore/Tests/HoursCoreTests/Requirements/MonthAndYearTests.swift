@@ -82,9 +82,9 @@ struct MonthAndYearTests {
     }
 
     @Test(arguments: [Period.Unit.month, .year])
-    func `[SR-a8deef83b8d9/AK-sj5y] [SR-83fc4a84af21/AK-c65g] no target applies before the first`(
+    func `[SR-a8deef83b8d9/AK-sj5y] [SR-83fc4a84af21/AK-c65g] without a target there is none`(
         unit: Period.Unit
     ) throws {
-        #expect(try scenario.shows(unit, of: .newYearsEve).target == nil)
+        #expect(try Scenario().shows(unit, of: .newYearsEve).target == nil)
     }
 }

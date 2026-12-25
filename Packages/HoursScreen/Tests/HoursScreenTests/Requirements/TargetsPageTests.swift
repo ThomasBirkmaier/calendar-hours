@@ -33,12 +33,25 @@ struct TargetsPageTests {
     }
 
     @Test
-    mutating func `[SR-b330488915bd/AK-fwtv] the first target applies from January`() throws {
+    mutating func `[SR-b330488915bd/AK-fwtv] the first target fills the week in which it is set`()
+        throws
+    {
+        // It is a Saturday, and most days of this week lie in December.
+        scenario.today = Day(2, 1, 2_027)
         #expect(rows.isEmpty && scenario.targets.addition.text == "Set a weekly target")
         try scenario.apply(scenario.targets.addition.change)
         #expect(rows == ["At first: 40\u{202F}h"])
-        let january = Month(1, of: 2_027)
-        #expect(scenario.settings.weeklyTargets.byStartMonth == [january: .hours(40)])
+        #expect(scenario.week().hours.target == .known("40"))
+        #expect(scenario.sentences.last { $0.contains("a week") } == "[40\u{202F}h] a week")
+    }
+
+    @Test
+    mutating func `[SR-b330488915bd/AK-g9v6] the earliest target also applies before its month`()
+        throws
+    {
+        try scenario.setTarget(40, from: Month(1, of: 2_027))
+        #expect(scenario.targetHours(of: Month(12, of: 2_026)) == .known("184"))
+        #expect(scenario.row(.year, of: Day(1, 7, 2_026)).hours.target == .known("2,088"))
     }
 
     @Test

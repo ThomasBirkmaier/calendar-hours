@@ -37,7 +37,6 @@ extension Wording {
         static func either(_ one: String, _ other: String) -> String { "\(one) or \(other)" }
         static func more(_ number: String) -> String { "\(number) more" }
         static func since(_ month: String) -> String { "\(aWeek) since \(month)" }
-        static func from(_ month: String) -> String { "\(aWeek) from \(month)" }
 
         static func spoken(_ words: String, _ word: String) -> String { "\(words) \(word)" }
         static func spokenHolidays(_ calendars: String) -> String {

@@ -61,7 +61,6 @@ is open.
 | no holiday ticked, or a single one | "0 days", "1 day" | " from" and the calendar, as always |
 | the holidays are not known, because their calendar is missing or nothing has been read yet | "days" | the same |
 | the present target is the earliest one | "36 h" | " a week", and no "since July" |
-| the first target lies ahead | "36 h" | " a week from December" |
 | no target at all | "No weekly target" | nothing |
 | no commute title | "Days on site are" and "not counted" | nothing, and there is no sentence for the goal |
 | no goal | "off" | nothing: " a month" goes |
@@ -143,14 +142,14 @@ ticked one is filled in `site` with a tick of 2.3 in `siteText`. The last cell s
   target away.
 - The earliest target says "At first" at the left edge, in place of its month, and has neither chevrons nor
   cross. Where its cross would be, 44 wide, nothing stands, so the hours of all rows stand below each other.
-  It applies from January of the year in which it was set, and before that month there is no target.
+  It has always applied, also in the years before.
 - A tap on "−" or "+" is 0.1 h, from 0 to 168 h.
 - Buttons are 44 × 44 with an icon of 18, a line of 1.6. One that can do nothing has 0.25 of its strength.
 - "−" and "+" that are held for 0.4 s run on, a step every 0.09 s. After ten steps they go from one whole
   hour to the next, so 4 hours take less than 2 s. The setting changes once, when the finger leaves.
 - The last row says "Add a change", 17 semibold. A new target begins with next month, or with the month after the
   last target when that lies ahead, and has the same hours. After a target has been taken away, this row says
-  "Undo" for 5 s. Without any target it is the only row and says "Set a weekly target": 40 h from January.
+  "Undo" for 5 s. Without any target it is the only row and says "Set a weekly target": 40 h.
 
 **Goal.** One row: "Days on site", then "− 60 % +" and the switch of the system with `.tint` in
 `switchOn`; the system colours it when it is off. A tap on "−" or "+" is 1 %, from 1 to 100 %, and held

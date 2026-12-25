@@ -37,7 +37,7 @@ struct TodayMarkTests {
     {
         #expect(mark(in: .month, on: Month.may2027.first) == .zero)
         #expect(mark(in: .month, on: Month.may2027.first.advanced(by: 2)) == .hours(8))
-        scenario = Scenario()
+        try scenario.setTarget(0, from: .january2027)
         try scenario.setTarget(40, from: .march2027)
         #expect(mark(in: .year, on: Self.today) == .zero)
     }

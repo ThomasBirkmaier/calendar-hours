@@ -14,12 +14,15 @@ struct EvaluationRulesTests {
     }
 
     @Test
-    func `each start month gets its target`() throws {
+    func `each start month gets its target, and the time before the first one has it as well`()
+        throws
+    {
         var scenario = Scenario()
+        #expect(scenario.rules.targets.target(on: .monday) == nil)
         try scenario.setTarget(40, from: .january2027)
         try scenario.setTarget(32, from: .april2027)
         #expect(scenario.rules.targets.target(on: .monday) == .hours(40))
         #expect(scenario.rules.targets.target(on: Month.april2027.first) == .hours(32))
-        #expect(scenario.rules.targets.target(on: .newYearsEve) == nil)
+        #expect(scenario.rules.targets.target(on: .newYearsEve) == .hours(40))
     }
 }

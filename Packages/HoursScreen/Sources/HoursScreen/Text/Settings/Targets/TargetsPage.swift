@@ -13,8 +13,9 @@ public struct TargetsPage: Hashable, Sendable {
 
     /// Creates the page.
     ///
-    /// The first target applies from January, so that the whole year has its target hours. Another
-    /// one starts with the next month, because a change is mostly known before it applies.
+    /// The first target applies on all days, whatever its month is. With January it is the same one
+    /// on two devices that set it in the same year. Another one starts with the next month, because
+    /// a change is mostly known before it applies.
     ///
     /// - Parameters:
     ///   - shown: What is set.

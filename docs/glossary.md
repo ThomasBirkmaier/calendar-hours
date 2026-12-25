@@ -31,7 +31,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Setting | What the user sets in the app: calendar roles, weekly targets, commute titles, sick titles, non-working holidays and on-site goal. Each calendar, each start month and each title is a setting of its own. |
 | Sick day | A weekday on which an all-day event with a sick title in the work calendar falls. |
 | Sick title | A title that the user has selected as sickness. |
-| Start month | The month from whose first day a weekly target applies. |
+| Start month | The month from whose first day a weekly target applies. The earliest weekly target also applies before it. |
 | Target hours | The hours to be worked in a period. Each weekday contributes one fifth of the weekly target that applies on that day; days off lower the target hours. |
 | Target hours up to today | The target hours of all days of a period up to and including today. |
 | Text size | The size of the text that the user has set in the operating system, from the smallest to the largest of the sizes for accessibility. |

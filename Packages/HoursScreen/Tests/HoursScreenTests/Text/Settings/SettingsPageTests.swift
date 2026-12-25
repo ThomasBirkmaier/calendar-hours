@@ -176,7 +176,8 @@ struct SettingsPageTests {
     @Test(arguments: [
         (Month(1, of: 2_026), "a week"), (Month(10, of: 2_026), "a week since October"),
         (Month(11, of: 2_025), "a week since November 2025"),
-        (Month(1, of: 2_027), "a week from January 2027"),
+        // The earliest target also applies before its month.
+        (Month(1, of: 2_027), "a week"),
     ])
     mutating func `the target of today says since when it applies`(month: Month, span: String)
         throws
