@@ -4,7 +4,7 @@ import SwiftUI
 /// Gives each tone a colour.
 ///
 /// All parts of a colour go from 0 to 255.
-struct TonePalette {
+struct TonePalette: Equatable {
     /// How bright a grey is on a light and on a dark background.
     private typealias Grey = (light: Double, dark: Double)
 
@@ -16,6 +16,14 @@ struct TonePalette {
         static let day: Grey = (0x11, 0xF2)
         static let siteAway: Grey = (0x68, 0x8E)
         static let homeAway: Grey = (0x4A, 0xBD)
+        static let rail: Grey = (0x55, 0xA8)
+    }
+
+    /// What lies on what a finger touches: black on a light and white on a dark background, each
+    /// with its strength.
+    private enum Press {
+        static let light = 0.05
+        static let dark = 0.08
     }
 
     private static let white = 255.0
@@ -30,6 +38,8 @@ struct TonePalette {
     private static let home: Grey = (0x44, 0xB4)
     private static let homeAway: Grey = (0x76, 0x8C)
     private static let pane: Grey = (0xFF, 0x12)
+    private static let rail: Grey = (0x7C, 0x7A)
+    private static let siteText: Grey = (0xFF, 0x0B)
     private static let greys = [
         Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteAway: siteAway,
         .home: home, .homeAway: homeAway, .pane: pane,
@@ -51,6 +61,16 @@ struct TonePalette {
 
     /// The background of everything.
     var ground: Color { color(of: Self.ground) }
+    /// The thin rest of a bar up to its target.
+    var rail: Color {
+        color(of: contrast == .increased ? Stronger.rail : Self.rail)
+    }
+    /// A text on the tone of a day on site.
+    var siteText: Color { color(of: Self.siteText) }
+    /// What a finger touches.
+    var press: Color {
+        scheme == .dark ? .white.opacity(Press.dark) : .black.opacity(Press.light)
+    }
 
     private var now: Color {
         let parts = scheme == .dark ? Self.nowInDark : Self.now

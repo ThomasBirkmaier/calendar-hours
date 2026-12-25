@@ -60,11 +60,11 @@ flowchart LR
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
-4. `Screen` is a value with the whole state of the screen. Only steps and touches change it, and new
-   facts that begin or end the use of days on site.
+4. `Screen` is a value with the whole state of the screen. Only steps, touches and new facts change it.
 5. `HomePage` holds every text of the screen, `StripPicture` every mark. The page is made from the
    reading, the settings with what `SettingsMemory` remembers, the screen and the moment, the marks
-   from the reading, the screen and the moment. No text and no sum is kept.
+   from the reading, the screen and the moment. No text and no sum is kept. The texts of events, hundreds
+   in a year, are made only for the rows that are seen.
 
 `Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
 less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
@@ -88,14 +88,14 @@ the periods around the anchor day, so they always agree.
   is open, the hours of the same month or year are, and in a week nothing. So the strip frames the same
   period, and the hours take the room with the movement that every other change has. The question for
   the goal closes as well.
-- Midnight changes only `today`. On another day than that of the last use, the app starts anew in the
-  current week.
+- `Place.follow(_:)` closes what new facts leave nothing of. `HomePage` asks it as well, in the same frame.
+- Midnight changes only `today`. On another day than that of the last use, the app starts anew in the current week.
 
 ## What stands on the screen
 
-`HomePage` is why there is no access, or the figures with what is open, the day on show and the buttons.
-It is made of smaller pages, each in the same way: from what it tells of, `Facts` and `Formats`. `Facts`
-hand out a reading only as long as it counts.
+`HomePage` is why there is no access, or the figures with everything around them: what needs an answer,
+what is open, the day on show, the buttons. It is made of smaller pages, each in the same way: from what
+it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as it counts.
 
 - A figure and a day carry their `Step`, a choice its `SettingsChange`, and any other words a `Tap`.
   Whoever shows them hands it on and decides nothing.
@@ -134,8 +134,8 @@ hand out a reading only as long as it counts.
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
    When the strip first goes to the week that changes, this frame is the one in which it arrives.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
-   it no longer knows: the events of a calendar that has got a role, and everything about days on
-   site without a commute title.
+   it no longer knows: the events of a calendar that has got a role or left the device, those of a day
+   without a row, and everything about days on site without a commute title.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 
@@ -207,19 +207,19 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
   titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
   months of an open period. A change of the settings does not yet move the strip to the week it changes.
-- `Pose.onSite` runs already, but nothing is drawn by it yet. So the hours do not yet take the room of
-  the rates, and `SR-07caefd9bcf7/AK-wqmj` has no test. Both come with the columns of the figures.
+- Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
+  `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives three `Canvas` and pauses when everything rests: the strip, the
   contour and the shadows of the glass, and above the glass what is seen in it. They are an overlay of
   the scroll view. A frame has about 500 marks at most on a phone, and up to 1,300 in a wide window.
-- Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
+- Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
-- `Room` gives every height, the two columns, the sizes of the figures and the boxes for lists and notices,
-  for a size of the window and of the text. When the text is too large for the picture, the screen is a list
-  of the same `HomePage`.
+- `Room` gives every height, the two columns, the sizes of the figures and the boxes for lists, the sheet
+  of a day and notices, for a size of the window and of the text. The view only measures how many lines a
+  title takes. When the text is too large for the picture, the screen is a list of the same `HomePage`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 
@@ -270,9 +270,9 @@ the system tints widgets.
 
 ## Accessibility
 
-Every figure is a real button with the full sentence as its label. The strip is one adjustable
-element whose value is the period that it goes to. What it frames of a month or a year stands in lists
-as well, `PeriodPart` and `AttendanceDay`: for large text and for VoiceOver.
+Every figure has one element in `HomeVoice` with its full sentence, which stays the same while something
+opens. The picture and its empty buttons are silent. The strip is one adjustable element with the period
+that it goes to. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
 
 ## Tests and evidence
 

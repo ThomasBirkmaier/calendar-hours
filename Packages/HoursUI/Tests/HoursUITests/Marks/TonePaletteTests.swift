@@ -50,6 +50,13 @@ struct TonePaletteTests {
         #expect(Self.contrast(of: palette.color(of: more.0), on: palette) >= more.1)
     }
 
+    @Test(arguments: [ColorScheme.light, .dark], [ColorSchemeContrast.standard, .increased])
+    func `a text on a day on site can be read`(scheme: ColorScheme, contrast: ColorSchemeContrast) {
+        let palette = TonePalette(scheme, contrast)
+        let light = [palette.siteText, palette.color(of: .site)].map(Self.light).sorted()
+        #expect((light[1] + 0.05) / (light[0] + 0.05) >= 4.5)
+    }
+
     @Test(arguments: Tone.allCases, [ColorSchemeContrast.standard, .increased])
     func `every tone but the open one has a colour`(tone: Tone, contrast: ColorSchemeContrast) {
         let colors = [ColorScheme.light, .dark].map { TonePalette($0, contrast).color(of: tone) }

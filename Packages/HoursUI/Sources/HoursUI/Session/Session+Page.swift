@@ -10,6 +10,12 @@ extension Session {
     /// The strip as VoiceOver offers it.
     var strip: StripValue { StripValue(screen.place, facts, formats) }
 
+    /// What the app says without calendar access, or nil when it may read the calendars.
+    var missingAccess: NoAccessPage? {
+        guard !hasAccess, case .noAccess(let page) = page(at: restsFrom) else { return nil }
+        return page
+    }
+
     /// Returns what the home screen says at a moment.
     ///
     /// While the strip runs, it tells of the week that is then under the cursor.
