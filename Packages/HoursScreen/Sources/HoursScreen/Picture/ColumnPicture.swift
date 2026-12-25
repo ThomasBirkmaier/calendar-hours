@@ -6,6 +6,8 @@ struct ColumnPicture {
     let number: Int
     let scale: StripScale
     let nearness: Nearness
+    /// How much of it is seen, from 0 to 1, because it may give way to another one.
+    var seen = 1.0
 
     /// The middle of the week.
     var middle: Double { scale.middle(of: number) }
@@ -17,15 +19,15 @@ struct ColumnPicture {
         // Only a year of hours has bars, and there nothing is left of the days.
         let bars = scale.year * (1 - scale.share.part(of: Design.Column.barsGo))
         let days = 1 - scale.year * (1 - scale.share)
-        return (days > 0 ? dayMarks().map { $0.faded(to: days) } : [])
-            + (bars > 0 ? barMarks().map { $0.faded(to: bars) } : [])
+        return (days > 0 ? dayMarks().map { $0.faded(to: days * seen) } : [])
+            + (bars > 0 ? barMarks().map { $0.faded(to: bars * seen) } : [])
     }
 
     /// Returns a block in the form of days on site or at home, in a tone that is more or less full.
-    func block(_ box: Box, _ corners: Corners, isOnSite: Bool, near: Double) -> Mark {
+    func block(_ box: Box, _ corners: Corners, isFilled: Bool, near: Double) -> Mark {
         let outline = scale.grown(Design.Column.outline, over: Design.Column.outlineGrows)
-        let block = Mark.Block(box: box, corners: corners, outline: isOnSite ? nil : outline)
-        return Mark(form: .block(block), tone: isOnSite ? .siteAway : .homeAway, opacity: 1)
-            .turned(to: isOnSite ? .site : .home, near)
+        let block = Mark.Block(box: box, corners: corners, outline: isFilled ? nil : outline)
+        return Mark(form: .block(block), tone: isFilled ? .siteAway : .homeAway, opacity: 1)
+            .turned(to: isFilled ? .site : .home, near)
     }
 }

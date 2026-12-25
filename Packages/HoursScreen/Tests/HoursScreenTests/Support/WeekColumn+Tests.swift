@@ -14,7 +14,14 @@ extension DayKind {
 extension WeekColumn.Entry {
     /// Creates a day of which everything is known.
     static func certain(_ weekday: Weekday, _ hours: Double, _ kind: DayKind?) -> Self {
-        Self(weekday: weekday, hours: hours, kind: kind, isOff: kind == .off, isCertain: true)
+        Self(
+            weekday: weekday,
+            hours: hours,
+            kind: kind,
+            countsDaysOnSite: true,
+            isOff: kind == .off,
+            isCertain: true,
+        )
     }
 }
 

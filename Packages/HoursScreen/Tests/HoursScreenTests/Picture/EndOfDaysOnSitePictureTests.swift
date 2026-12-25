@@ -1,100 +1,106 @@
-import Foundation
 import HoursCore
 import Testing
 
 @testable import HoursScreen
 
-/// How the days of a week leave their grid when days on site end while a rate is open.
+/// What is seen of the days while days on site go out of use or come into it.
 struct EndOfDaysOnSitePictureTests {
-    /// In a year a day at home is lower than a day on site, so there the days change their height.
-    private static let rates = [Period.Unit.week, .month].map { Place.Open.attendance($0) }
+    private static let opens: [Place.Open?] =
+        [nil] + Period.Unit.allCases.flatMap { [.hours($0), .attendance($0)] }
 
     private var scenario = Scenario()
 
-    /// Creates a week with nothing on Monday, days on site on Tuesday and Wednesday, a day off on
-    /// Thursday and work on Friday and Saturday.
-    init() {
-        scenario.addOrdinaryDays(Day(13, 10, 2_026)...Day(14, 10, 2_026))
-        scenario.addAllDay("Hiking", on: Day(15, 10, 2_026)...Day(15, 10, 2_026))
+    /// Creates a week with work at home on Monday and Friday, days on site on Tuesday and
+    /// Wednesday, a day off with some work and a commute on Thursday, and work on Saturday.
+    init() throws {
+        try scenario.setTarget(36)
+        scenario.addOrdinaryDays(Day(28, 9, 2_026)...Day(14, 10, 2_026))
+        let thursday = Day(15, 10, 2_026)
+        scenario.addAllDay("Hiking", on: thursday...thursday)
+        scenario.add("Project", on: thursday, at(9)..<at(13))
+        scenario.addCommute(on: thursday)
         for day in [Day(16, 10, 2_026), Day(17, 10, 2_026)] {
-            scenario.add("Project", on: day, at(9)..<at(14))
+            scenario.add("Project", on: day, at(9)..<at(12))
         }
     }
 
-    /// Returns the marks of the week of today, which is read, on a screen.
-    private func marks(on screen: Screen, at moment: Date) throws -> [Mark] {
-        let week = Period(.week, containing: scenario.today)
-        let scale = screen.scale(at: moment)
-        let picture = ColumnPicture(
-            column: try #require(WeekColumn(week, scenario.facts)),
-            number: Weeks.number(of: scenario.today),
-            scale: scale,
-            nearness: Nearness(scale.pose, isOnGlass: true),
-        )
-        return picture.marks()
+    private func drawing(_ marks: [Mark]) -> WeekDrawing {
+        WeekDrawing(marks: marks, rows: [], note: nil)
     }
 
-    /// Takes the last commute title away.
-    private mutating func end(on screen: inout Screen, at moment: Date) {
-        scenario.select("Commute", in: .commute, isSelected: false)
-        screen.follow(scenario.facts, at: moment)
-    }
-
-    /// Returns where the marks that are seen lie, how large they are and how much of them is seen.
-    private func looks(of marks: [Mark]) -> Set<[Double]> {
-        let looks = marks.filter { $0.opacity > 0 }
-            .map { mark in
-                let place = [mark.block?.level ?? mark.dot?.top, mark.block?.height ?? mark.radius]
-                return place.compactMap(\.self) + [mark.opacity]
+    @Test(arguments: opens, [true, false])
+    func `in the first frame every day and every line still stands where it stood`(
+        open: Place.Open?,
+        ends: Bool,
+    ) {
+        // Texts and events are at once those of the new reading, in which a commute can be work.
+        let change = ChangeOfDaysOnSite(open, in: scenario, ends: ends)
+        let strips = [true, false]
+            .map { isBefore in
+                change.strip(after: 0, isBefore: isBefore).filter { $0.isSeen && $0.label == nil }
             }
-        return Set(looks.map { $0.map { ($0 * 100).rounded() } })
+        #expect(strips[0] == strips[1])
+        let weeks = [true, false].map { change.week(after: 0, isBefore: $0).marks }
+        let (fewer, more) = ends ? (weeks[0], weeks[1]) : (weeks[1], weeks[0])
+        #expect(Set(fewer.filter { $0.label == nil }).isSubset(of: more))
+        #expect(open == .hours(.week) || Set(fewer) == Set(more))
     }
 
-    @Test(arguments: rates)
-    mutating func `in the first frame every day still stands where it stood`(open: Place.Open)
-        throws
-    {
-        var screen = scenario.screen(open)
-        let rest = screen.restsFrom(at: start)
-        let before = try marks(on: screen, at: rest)
-        #expect(before.count { $0.block != nil && $0.opacity == 1 } == 3)
-        #expect(before.count { $0.dot != nil && $0.opacity == 1 } == 2)
-        end(on: &screen, at: rest)
-        #expect(looks(of: try marks(on: screen, at: rest)) == looks(of: before))
+    @Test(arguments: opens, [true, false])
+    func `no day of the strip jumps`(open: Place.Open?, ends: Bool) {
+        let change = ChangeOfDaysOnSite(open, in: scenario, ends: ends, density: 60)
+        #expect(Seen.jump(from: 0, to: 1) { drawing(change.days(after: $0)) } == nil)
     }
 
-    @Test(arguments: rates)
-    mutating func `the days with work glide and never fade, and everything else fades evenly`(
-        open: Place.Open
-    ) throws {
-        var screen = scenario.screen(open)
-        let rest = screen.restsFrom(at: start)
-        end(on: &screen, at: rest)
-        let time = screen.restsFrom(at: rest).timeIntervalSince(rest)
-        let frames = try stride(from: 0, through: time + frame, by: frame)
-            .map { try marks(on: screen, at: rest + $0) }
-        for (one, next) in zip(frames, frames.dropFirst()) {
-            #expect(one.count == next.count)
-            for (old, new) in zip(one, next) {
-                #expect(abs(new.opacity - old.opacity) < 0.1)
-                #expect(abs((new.block?.top ?? 0) - (old.block?.top ?? 0)) < 10)
+    @Test(arguments: opens, [true, false])
+    func `nothing jumps above the strip`(open: Place.Open?, ends: Bool) {
+        let change = ChangeOfDaysOnSite(open, in: scenario, ends: ends, density: 60)
+        #expect(Seen.jump(from: 0, to: 1) { change.week(after: $0) } == nil)
+    }
+
+    @Test(arguments: [nil, .hours(.month), .hours(.year)] as [Place.Open?])
+    mutating func `no day of a column leaves its place, and the outlines fill up`(
+        open: Place.Open?
+    ) {
+        // Commutes that count as work afterwards would change the scale of the strip.
+        scenario.events.removeAll { $0.title == EventTitle("Commute") }
+        for day in [13, 14] { scenario.add("Commute", on: Day(day, 10, 2_026), at(8)..<at(8)) }
+        let change = ChangeOfDaysOnSite(open, in: scenario)
+        let (last, next) = (change.days(after: 0), change.days(after: 1))
+        #expect(last.contains(where: \.isOutlined) && !next.contains(where: \.isOutlined))
+        for part in stride(from: 0.1, to: 1, by: 0.1) {
+            for day in change.days(after: part).compactMap(\.block) {
+                let places = (last + next).compactMap(\.block)
+                #expect(
+                    places.contains { abs($0.top - day.top) + abs($0.bottom - day.bottom) < 0.1 }
+                )
             }
-            #expect(next.count { $0.block != nil && $0.opacity == 1 } >= 3)
         }
-        #expect(frames.last?.count { $0.block != nil && $0.opacity == 1 } == 4)
-        #expect(frames.last?.contains { $0.dot != nil && $0.opacity > 0 } == false)
     }
 
     @Test
-    mutating func `a day off with work keeps its hours in sight`() throws {
-        let thursday = Day(15, 10, 2_026)
-        scenario.add("Project", on: thursday, at(9)..<at(11))
-        scenario.addCommute(on: thursday)
-        var screen = scenario.screen(.attendance(.week))
-        let rest = screen.restsFrom(at: start)
-        let before = try marks(on: screen, at: rest).count { $0.block != nil && $0.opacity == 1 }
-        end(on: &screen, at: rest)
-        let after = try marks(on: screen, at: rest).count { $0.block != nil && $0.opacity == 1 }
-        #expect(before == 4 && after == 4)
+    func `the months keep their rates until the days on site have closed`() {
+        let change = ChangeOfDaysOnSite(.attendance(.year), in: scenario)
+        let figures = stride(from: 0.0, through: 1, by: 0.05)
+            .map { part in
+                change.strip(after: part).compactMap { $0.label?.texts.first.flatMap(Int.init) }
+            }
+        #expect(
+            figures[0] == [67, 58] && figures.last?.contains(where: figures[0].contains) == false
+        )
+        #expect(figures.allSatisfy { $0.isEmpty || [figures.first, figures.last].contains($0) })
+    }
+
+    @Test
+    func `the ways to work fade where they stand`() {
+        let change = ChangeOfDaysOnSite(.hours(.week), in: scenario)
+        let ways = [0.0, 0.2, 0.4, 1]
+            .map { part in
+                change.week(after: part).marks.filter { $0.tone == .site && !$0.line.isEmpty }
+            }
+        #expect(ways.map(\.count) == [3, 3, 3, 0])
+        #expect(ways[1].map(\.line) == ways[0].map(\.line))
+        #expect(ways[0].allSatisfy { $0.opacity == 1 })
+        #expect((0.01..<1).contains(ways[1][0].opacity) && ways[2][0].opacity < ways[1][0].opacity)
     }
 }

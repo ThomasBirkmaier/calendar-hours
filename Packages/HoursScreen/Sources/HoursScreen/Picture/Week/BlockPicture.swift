@@ -28,14 +28,14 @@ struct BlockPicture {
     /// Draws the block.
     ///
     /// - Parameters:
-    ///   - onSite: How far it is filled, from 0 for work at home to 1 for work on site.
+    ///   - filled: How far it is filled, from 0 for work at home to 1 for work on site.
     ///   - seen: How much of it is seen, from 0 to 1.
     /// - Returns: Its marks, what lies behind first.
-    func marks(onSite: Double, seen: Double) -> [Mark] {
+    func marks(filled: Double, seen: Double) -> [Mark] {
         // Neither a line of the hours nor another day is seen through a block.
         let ground = seen.part(of: Design.WeekChange.covers)
-        let fill = Mark(form: area, tone: .site, opacity: onSite * seen)
-        guard onSite < 1 else {
+        let fill = Mark(form: area, tone: .site, opacity: filled * seen)
+        guard filled < 1 else {
             return (seen < 1 ? [Mark(form: area, tone: .open, opacity: ground)] : []) + [fill]
         }
         let line =
@@ -44,7 +44,7 @@ struct BlockPicture {
             : [Mark(form: area, tone: .home, opacity: seen)]
         let hollow = isFree ? nil : inside.map { Mark(form: $0, tone: .open, opacity: ground) }
         return [Mark(form: area, tone: .open, opacity: ground)]
-            + line.map { $0.turned(to: .site, onSite) } + [hollow].compactMap(\.self) + [fill]
+            + line.map { $0.turned(to: .site, filled) } + [hollow].compactMap(\.self) + [fill]
     }
 }
 

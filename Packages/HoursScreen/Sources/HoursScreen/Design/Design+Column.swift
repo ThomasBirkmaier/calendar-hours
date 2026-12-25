@@ -35,6 +35,11 @@ extension Design {
         /// before it meets them.
         static let passing = 1.5
 
+        /// When days on site come into use or go out of it, the column with the new days comes in
+        /// front of the last one, which goes only once it is hidden.
+        static let nextComes = 0.0...0.5
+        static let lastGoes = 0.5...1
+
         /// The space on both sides of a bar that stands for a whole week.
         static let barSides = 2.0
         /// The part of the way into days on which the bars go.

@@ -7,7 +7,12 @@ extension WeekColumn: Changing {
             (look.block, look.dot) = (0, 0)
             return Entry(weekday: day.weekday, hours: 0, look: look)
         }
-        return Self(target: target, days: days, targetPart: 0)
+        return Self(
+            target: target,
+            days: days,
+            targetPart: 0,
+            countsDaysOnSite: countsDaysOnSite,
+        )
     }
 
     func mixed(with now: Self, _ part: Double) -> Self {
@@ -17,6 +22,7 @@ extension WeekColumn: Changing {
                 .map { $0.mixed(with: now.target ?? $0, part) },
             days: zip(days, now.days).map { $0.mixed(with: $1, part) },
             targetPart: seenTarget.mixed(with: now.seenTarget, part),
+            countsDaysOnSite: now.countsDaysOnSite,
         )
     }
 }
@@ -52,7 +58,7 @@ extension WeekColumn.Entry {
     ///
     /// A day that turns from home to on site sinks through the others, so none of them jumps.
     func part(below entry: Self) -> Double {
-        let (site, other) = (look.onSite, entry.look.onSite)
+        let (site, other) = (look.filled, entry.look.filled)
         let alike = site * other + (1 - site) * (1 - other)
         let isLater = weekday.rawValue > entry.weekday.rawValue
         return site * (1 - other) + (isLater ? alike : 0)

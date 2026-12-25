@@ -64,7 +64,7 @@ struct WeekAtRest {
                 letter: Self.letter(of: day, in: line.days[number], week.settles, ruler),
                 events: zip(day.blocks, names[number])
                     .map { DayAtRest.Event(times: $0.times, hours: $0.hours, name: $1) },
-                commutes: day.commutes,
+                commutes: week.commutes[number].map { $0.clamped(to: week.hours) },
                 dot: behind[number].map { DayOffDot(behind: $0, row: place.dot) },
                 note: place.note,
             )

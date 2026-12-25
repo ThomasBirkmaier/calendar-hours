@@ -96,7 +96,11 @@ extension DayPicture {
                 end: Spot(left: place.upperBound, top: level),
                 width: Design.Line.now,
             )
-            return Mark(form: .line(line), tone: .site, opacity: commute.part * seen)
+            return Mark(
+                form: .line(line),
+                tone: .site,
+                opacity: commute.part * seen * space.commutes,
+            )
         }
     }
 

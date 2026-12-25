@@ -1,0 +1,59 @@
+import Foundation
+import HoursCore
+
+@testable import HoursScreen
+
+/// A screen at rest on which somebody clears the last commute title or selects the first one, from
+/// this moment until everything rests again.
+struct ChangeOfDaysOnSite {
+    /// How the screen looked before.
+    let before: StripPicture
+    private let after: StripPicture
+    private let screen: Screen
+    private let moment: Date
+    private let seconds: Double
+
+    /// Lets days on site go out of use or come into it.
+    init(_ open: Place.Open?, in scenario: Scenario, ends: Bool = true, density: Double = 3) {
+        var scenario = scenario
+        scenario.select("Commute", in: .commute, isSelected: ends)
+        let size = Size(width: 440, height: 860)
+        var moving = Screen(scenario.facts, room: Room(size: size, density: density))
+        before = scenario.picture
+        moving.fit(before, at: start - 60)
+        if let open { moving.take(.tap(open), at: start) }
+        moment = max(moving.restsFrom(at: start), start)
+        scenario.select("Commute", in: .commute, isSelected: !ends)
+        moving.follow(scenario.facts, at: moment)
+        after = scenario.picture.replacing(before, on: moving.scale(at: moment))
+        moving.fit(after, at: moment)
+        screen = moving
+        seconds = moving.restsFrom(at: moment).timeIntervalSince(moment)
+    }
+
+    /// Returns the pose after a part of the time that the change takes.
+    func pose(after part: Double) -> Pose { screen.pose(at: moment + part * seconds) }
+
+    /// Returns the strip after a part of this time, in the picture before the change or in the one
+    /// that comes out of it.
+    func strip(after part: Double, isBefore: Bool = false) -> [Mark] {
+        let scale = screen.scale(at: moment + part * seconds)
+        let picture = isBefore ? before : after
+        let runner = picture.runner(on: scale, isBent: false)
+        return picture.marks(on: scale) + runner.marks + runner.labels
+            + runner.months.flatMap { [$0.name, $0.figure].compactMap(\.self) } + runner.cursor
+    }
+
+    /// Returns the days of the present week in the glass after a part of this time.
+    func days(after part: Double) -> [Mark] {
+        let scale = screen.scale(at: moment + part * seconds)
+        let week = after.present
+        return after.weeks(week...week, on: scale, isOnGlass: true).filter { $0.block != nil }
+    }
+
+    /// Returns the week above the strip after a part of this time.
+    func week(after part: Double, isBefore: Bool = false) -> WeekDrawing {
+        WeekPicture(above: isBefore ? before : after)
+            .drawing(pose(after: part), in: screen.room, nil, width: Ruler.width(of:_:))
+    }
+}

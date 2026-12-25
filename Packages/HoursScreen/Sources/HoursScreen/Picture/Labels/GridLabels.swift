@@ -18,7 +18,7 @@ struct GridLabels {
         guard seen > 0 else { return [] }
         let glass = Nearness(scale.pose, isOnGlass: true)
         return weeks.flatMap { week in
-            let opacity = seen * scale.visibility(of: week.number)
+            let opacity = seen * scale.visibility(of: week.number) * week.seen
             return dates(of: week, glass).map { $0.faded(to: opacity) }
         }
     }
@@ -40,20 +40,20 @@ struct GridLabels {
     ) -> [Mark] {
         // A block that does not stay in the grid is still seen on its way there, but not its date.
         let opacity = min(block.opacity, block.entry.look.stays)
-        return block.entry.forms.map { isOnSite, part in
-            date(on: block, isOnSite: isOnSite, in: week, glass).faded(to: opacity * part)
+        return block.entry.forms.map { isFilled, part in
+            date(on: block, isFilled: isFilled, in: week, glass).faded(to: opacity * part)
         }
     }
 
-    /// Returns the date on a block that is on site or at home.
+    /// Returns the date on a block that is full or outlined.
     ///
-    /// The edge of the glass divides a block into two tones, but never its date. On a day at home
-    /// the date changes its tone as it goes into the glass. On a day on site it has to stand out
-    /// from both tones, so it is light as soon as the glass meets it. It changes at once, because
+    /// The edge of the glass divides a block into two tones, but never its date. On an outlined one
+    /// the date changes its tone as it goes into the glass. On a full one it has to stand out from
+    /// both tones, so it is light as soon as the glass meets it. It changes at once, because
     /// every tone between dark and light is also that of the block.
     private func date(
         on block: DayBlock,
-        isOnSite: Bool,
+        isFilled: Bool,
         in week: ColumnPicture,
         _ glass: Nearness,
     ) -> Mark {
@@ -63,7 +63,7 @@ struct GridLabels {
         let share = shape.share(of: room)
         let beside = week.nearness.day(block.entry.weekday, in: week.number)
         let within = glass.day(block.entry.weekday, in: week.number)
-        guard isOnSite else {
+        guard isFilled else {
             return Mark(form: label, tone: .soft, opacity: 1)
                 .turned(to: .ink, beside.mixed(with: within, share))
         }

@@ -63,7 +63,7 @@ extension DayPicture {
         // Even the smallest block has the width of a pixel, so it does not go by its width alone.
         let isWide = whole.length.part(of: 0...Design.DayLine.least)
         let isThere = day.presence.part(of: Design.WeekChange.comes) * max(isWide, side)
-        return picture.marks(onSite: day.onSite, seen: seen * isThere)
+        return picture.marks(filled: day.filled, seen: seen * isThere)
     }
 
     /// Returns how much an event counts, which only one of two weeks may have.
@@ -125,10 +125,10 @@ extension DayPicture {
             ),
             .center,
         )
-        let contrast = abs(day.onSite + day.onSite - 1).part(of: Design.WeekChange.text)
+        let contrast = abs(day.filled + day.filled - 1).part(of: Design.WeekChange.text)
         return Mark(
             form: .label(label),
-            tone: day.onSite > 1.0.half ? .siteText : .ink,
+            tone: day.filled > 1.0.half ? .siteText : .ink,
             opacity: text.part * side.part(of: sides) * contrast,
         )
     }

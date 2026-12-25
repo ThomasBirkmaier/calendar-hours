@@ -97,7 +97,7 @@ struct WithoutDaysOnSiteTests {
             )
             let days = picture.dayMarks()
             #expect(days.count == 5)
-            #expect(days.allSatisfy { $0.isOutlined && $0.opacity == 1 })
+            #expect(days.allSatisfy { !$0.isOutlined && $0.opacity == 1 })
             #expect(Set(days.map(\.tone)).count == 1 && Set(days.map(\.blend)).count == 1)
         }
     }

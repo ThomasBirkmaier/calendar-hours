@@ -10,6 +10,11 @@ struct WeekTimes {
     ///
     /// All days of the week have the same scale, so that they can be compared.
     let hours: ClosedRange<Double>
+    /// The ways to work and back on each of the days, from when to when.
+    ///
+    /// When days on site go out of use the last ones are still here, because they fade where they
+    /// stand.
+    var commutes: [[ClosedRange<Double>]]
     /// The hours for which the line has room without days on site, so that the target of a week
     /// without a day off stands above those of the month and of the year, or nil without a weekly
     /// target.
@@ -36,6 +41,7 @@ struct WeekTimes {
         let first = times.map { $0.lowerBound.rounded(.down) }.reduce(usual.lowerBound, min)
         let last = times.map { $0.upperBound.rounded(.up) }.reduce(usual.upperBound, max)
         hours = first...last
+        commutes = days.map(\.commutes)
         whole = facts.wholeLine(of: week).map { $0 / .hours(1) }
         let targets = facts.weeklyTargets(in: week)
         let weeks = targets.count * Design.Open.workingDays
@@ -55,6 +61,12 @@ extension StripPicture {
         var times = WeekTimes(days, above: columns[week], texts.facts, texts.formats)
         if columns.changes(week) {
             times?.settles = 1 - columns.part.part(of: Design.WeekChange.settled)
+        }
+        let last = textsOnSite(in: pose).facts
+        if !texts.facts.countsDaysOnSite, last.countsDaysOnSite,
+            let known = WeekTimes(days, above: columns[week], last, texts.formats)
+        {
+            times?.commutes = known.commutes
         }
         return times
     }

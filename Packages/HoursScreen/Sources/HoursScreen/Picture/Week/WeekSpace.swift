@@ -39,14 +39,17 @@ struct WeekSpace {
     /// How far the week is closed, for what is gone long before it is open.
     private var closed: Double { 1 - opening.part(of: Design.WeekChange.lineGoes) }
 
+    /// How much is seen of the ways to work, which only days on site have.
+    var commutes: Double { columns.onSite }
+
     /// Creates the space for a pose.
     init(_ pose: Pose, in room: Room) {
         self.room = room
         columns = room.columns(pose)
+        columnsAtRest = room.columns(pose, open: 0)
         heights = room.heights(pose)
         open = room.open
         mostHours = pose.hours
-        columnsAtRest = room.columns(pose, open: 0)
         opening = pose.opening.clamped(to: 0...1)
         share = pose.share.clamped(to: 0...1)
         way = heights.line - open.line

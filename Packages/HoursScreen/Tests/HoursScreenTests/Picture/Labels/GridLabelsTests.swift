@@ -171,6 +171,7 @@ struct GridLabelsTests {
                     weekday: day.weekday,
                     hours: day.hours,
                     kind: nil,
+                    countsDaysOnSite: true,
                     isOff: false,
                     isCertain: false,
                 )

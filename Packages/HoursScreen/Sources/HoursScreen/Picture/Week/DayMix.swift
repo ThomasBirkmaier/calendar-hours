@@ -23,7 +23,7 @@ struct DayMix {
     /// How far it has hours, from 0 to 1, whatever their number is.
     let presence: Double
     /// How far it is filled, from 0 for a day at home to 1 for one on site.
-    let onSite: Double
+    let filled: Double
     /// How much of a row the day has, from 0 to 1.
     let row: Double
     /// How much is seen of the lines and texts of its row.
@@ -40,10 +40,10 @@ struct DayMix {
         hours = (last?.entry.hours ?? 0).mixed(with: next?.entry.hours ?? 0, change.part)
         // A day without hours is neither filled nor outlined, so it has no say in this.
         let (look, nextLook) = (last?.entry.look, next?.entry.look)
-        let fills = [look, nextLook].map { $0.flatMap { $0.inColumn > 0 ? $0.onSite : nil } }
+        let fills = [look, nextLook].map { $0.flatMap { $0.inColumn > 0 ? $0.filled : nil } }
         presence = (look?.inColumn ?? 0).mixed(with: nextLook?.inColumn ?? 0, change.part)
         let fill = fills[0] ?? fills[1] ?? 0
-        onSite = fill.mixed(with: fills[1] ?? fill, change.part)
+        filled = fill.mixed(with: fills[1] ?? fill, change.part)
         // Without a week the rows stay where they are.
         row = change.presence(
             last?.hasRow ?? weekday.isWorkingDay,
