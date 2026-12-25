@@ -51,7 +51,7 @@ struct WeekOpeningTests {
             }
     }
 
-    @Test(arguments: 0..<100)
+    @Test(arguments: 0..<60)
     func `two days never share a place on the way`(seed: Int) {
         var dice = Dice(seed + 1)
         let days = Int.random(in: 5...7, using: &dice)

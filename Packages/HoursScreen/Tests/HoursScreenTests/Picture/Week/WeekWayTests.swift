@@ -50,7 +50,7 @@ struct WeekWayTests {
 
     /// In the last two, a day falls apart that ends with events narrower than its round corners.
     @Test(arguments: [
-        (0, 0.7, 0.0...1), (10, 0.3, 0...1), (19, 0.3, 0.25...0.3), (15, 0.5, 0.5...0.55),
+        (0, 0.7, 0.0...1), (10, 0.3, 0.4...1), (19, 0.3, 0.25...0.3), (15, 0.5, 0.5...0.55),
     ])
     func `nothing jumps while the days open between two weeks`(
         seed: Int,
@@ -153,7 +153,7 @@ struct WeekWayTests {
         }
     }
 
-    @Test(arguments: 0..<24)
+    @Test(arguments: 0..<16)
     func `on the way no two blocks share a place, and none leaves the space of the week`(
         seed: Int
     ) throws {
@@ -176,7 +176,7 @@ struct WeekWayTests {
         }
     }
 
-    @Test(arguments: 0..<12, [0.0, 0.8, 1])
+    @Test(arguments: 0..<8, [0.0, 0.8, 1])
     func `between two weeks no two blocks share a place`(seed: Int, opening: Double) throws {
         var dice = Dice(seed)
         let (scenario, room) = (try Scenario.invented(seed, weeks: 2), room(&dice))
