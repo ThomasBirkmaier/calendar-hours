@@ -25,7 +25,8 @@ struct TickPicture {
     /// the cursor that leaves the week, and from the red date of the week.
     func now(_ present: Int) -> Mark {
         let isAway = scale.pose.nearestWeek != present && scale.visible.contains(present)
-        let isMarked = isAway && !scale.pose.hasDates && scale.pose.unit != .year
+        let hasDate = WeekFeet(on: scale).hasDate(present)
+        let isMarked = isAway && !hasDate && scale.pose.unit != .year
         return line(
             at: scale.middle(of: present),
             Design.Tick.week,

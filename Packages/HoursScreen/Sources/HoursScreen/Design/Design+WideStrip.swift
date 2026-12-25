@@ -15,4 +15,27 @@ extension Design {
         /// So many weeks on each side move, each one less than the one before it.
         static let weeksAside = 8.0
     }
+    /// The texts below the strip of a wide window.
+    ///
+    /// Nobody can measure a text here, so half of the most that each kind takes stands in for it.
+    enum WideLabel {
+        static let date = 9.0
+        /// A date with its month, such as "28 May".
+        static let longDate = 23.25
+        static let hours = 16.0
+        static let shortMonth = 13.0
+        static let month = 36.0
+
+        /// How far a text is from the edge of the window while it comes.
+        static let edgeFades = 0.0...12
+        /// From the line of a month to a long date behind it.
+        static let besideLine = 6.0
+        /// The width of a week from which on a long date fits into the glass beside this line.
+        static let longDateFits = 52.0
+        /// The room of a date without its month, so that a long one beside it can take more.
+        static let dateRoom = 24.0
+        /// The months of a year have their full names when four weeks are wider than this.
+        static let fullNames = 78.0
+        static let weeksOfMonth = 4.0
+    }
 }
