@@ -1,6 +1,6 @@
 /// A part of the screen from left to right: hours on its left, days on site at its right end.
 struct Leaf: Hashable {
-    /// Where days on site go to and how much room they take there while they are open.
+    /// Where days on site go to while they are open, and where when nobody uses them.
     struct Opened: Hashable {
         /// From the left edge to where they begin.
         let share: Double
@@ -8,6 +8,8 @@ struct Leaf: Hashable {
         let gap: Double
         /// From the hairline to there.
         let line: Double
+        /// The edge of the screen over which they leave.
+        let edge: Double
     }
 
     let left: Double
@@ -16,10 +18,9 @@ struct Leaf: Hashable {
     let share: Double
     /// From the end of the hours to there, with the hairline in the middle.
     let gap: Double
-    /// How they stand while they are open.
-    let opened: Opened
-    /// The edge of the screen over which they leave when nobody uses them.
-    let edge: Double
+    /// How they move, or nil where the figures of a week never do: there the days on site open on
+    /// the strip alone, and fade where they are when nobody uses them.
+    var opened: Opened?
 }
 
 extension Leaf {
@@ -37,8 +38,8 @@ extension Leaf {
                 share: Widths.hoursOfDays.value(at: growth),
                 gap: Widths.gapOfDays.value(at: growth),
                 line: Widths.lineOfDays,
+                edge: width + Widths.beyond,
             ),
-            edge: width + Widths.beyond,
         )
     }
 }

@@ -21,6 +21,15 @@ public struct RowHeights: Hashable, Sendable {
     public internal(set) var targetSize: Double
     /// The same for the days on site.
     public internal(set) var shareSize: Double
+    /// How far the name stands above the hours and no longer before them, from 0 to 1.
+    ///
+    /// Then the hours begin at the left, and what else is told stands at the end of the line of the
+    /// name.
+    public internal(set) var stacked = 0.0
+    /// How much of the row is seen, from 0 to 1.
+    ///
+    /// Where it would have to pass another one, it goes where it stands and comes where it will.
+    public internal(set) var seen = 1.0
 
     /// The lower edge of its space.
     public var bottom: Double { top + height }
@@ -45,6 +54,8 @@ public struct RowHeights: Hashable, Sendable {
             figureSize: figureSize.mixed(with: other.figureSize, sizePart),
             targetSize: targetSize.mixed(with: other.targetSize, sizePart),
             shareSize: shareSize.mixed(with: other.shareSize, sizePart),
+            stacked: stacked.mixed(with: other.stacked, part),
+            seen: seen.mixed(with: other.seen, part),
         )
     }
 }

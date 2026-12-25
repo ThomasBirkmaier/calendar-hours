@@ -1,0 +1,28 @@
+import HoursCore
+
+@testable import HoursScreen
+
+extension Room {
+    /// Creates the space of a window with a toolbar of 52, on a display of two pixels in a point.
+    static func window(_ size: Size) -> Self {
+        Self(
+            size: Size(width: size.width, height: size.height - 52),
+            density: 2,
+            hasTitleBar: true,
+        )
+    }
+
+    /// Returns the ways of the days in the column, each with a part of a row from 0 to 1.
+    func opening(_ days: [Double]) -> WeekOpening { opening(days, Pose()) }
+
+    /// Returns the scale of the strip at rest with something open on Wednesday, 14 October 2026.
+    func scale(_ open: Place.Open?) -> StripScale {
+        let pose = Pose.resting(open, in: arrangement)
+        return StripScale(
+            pose,
+            telling: Day(14, 10, 2_026),
+            in: stripSpace(pose),
+            on: pixels,
+        )
+    }
+}

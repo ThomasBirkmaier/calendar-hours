@@ -20,18 +20,11 @@ extension Room {
     /// their least width beside its name.
     var fitsDays: Bool {
         let usual = Design.DayTime.usual.length
-        return daysHeight >= leastDays && timesWidth >= usual * Design.DayTime.leastHour
+        return daysHeight >= leastDays && times.length >= usual * Design.DayTime.leastHour
     }
 
-    /// Where the times of day begin and end in the rows of the open week.
-    var times: ClosedRange<Double> {
-        let start = Design.Columns.margin + Design.DayTime.head * text
-        return start...(start + timesWidth)
-    }
-    private var timesWidth: Double {
-        let margins = Design.Columns.margin + Design.Columns.margin
-        return size.width - margins - (Design.DayTime.head + Design.DayTime.foot) * text
-    }
+    /// Where the times of day begin and end in the rows of the week that is open in the column.
+    var times: ClosedRange<Double> { times(in: Columns(in: leaf, open: 0, onSite: 1)) }
 
     /// The height of the rows of month and year while the week or a list is open.
     private var periodRow: Double { Design.Open.row.value(at: growth) * text }
@@ -42,8 +35,6 @@ extension Room {
     private var figure: Double { headline + canvas.openFigure * text }
     /// The upper edge of the first day.
     private var daysTop: Double { figure + canvas.openDays * text }
-    /// The foot of the times of day above it.
-    var timesFoot: Double { daysTop - Design.DayScale.foot * text }
     /// The height of all days together.
     ///
     /// It is the same for every week. So nothing moves when a week with more days comes under the
@@ -74,17 +65,16 @@ extension Room {
         return heights
     }
 
-    /// Returns how the days come loose while the week opens, each with a part of a row from 0 to 1.
-    func opening(_ days: [Double]) -> WeekOpening {
-        let row = daysHeight / days.reduce(0, +)
+    /// Returns where the times of day begin and end between the columns of a week.
+    func times(in columns: Columns) -> ClosedRange<Double> {
+        let start = columns.left + Design.DayTime.head * text
+        return start...max(columns.right - Design.DayTime.foot * text, start)
+    }
+
+    /// Returns the rows of the days of the open week, of which one can be there only in part.
+    func rows(of days: Double) -> DayRows {
+        let row = daysHeight / days
         let block = min(Design.Open.block * text, row - Design.Open.blockSides)
-        return WeekOpening(
-            line: rest.line,
-            top: daysTop,
-            row: row,
-            days: days,
-            block: block,
-            clear: max(Design.DayLine.block * text, block) + Design.Opening.gap,
-        )
+        return DayRows(top: daysTop, row: row, block: block)
     }
 }

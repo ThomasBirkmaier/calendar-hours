@@ -24,9 +24,10 @@ struct Steps: Hashable {
         )
     }
 
-    /// Returns the place of a value.
+    /// Returns the place of a value, or the first one where the line is level.
     func place(of value: Double) -> Double {
         let (start, end) = ends { $0.value > value }
+        guard start.value != end.value else { return start.place }
         return start.place.mixed(
             with: end.place,
             (value - start.value) / (end.value - start.value),

@@ -272,16 +272,13 @@ Views for a Mac need these from the package before they can be built. This secti
 | Type | Values that it does not give yet |
 | --- | --- |
 | `Arrangement` (new) | column, page or sheet from a width and the one before |
-| `Room` | whether name and dates stand in a title bar; arrangement; no headline, no buttons at the foot; index line; leaves; shared rows; times and days |
-| `Columns` | one for each leaf, with its own days on site and air; evenly by `W` 400…440 |
-| `Heights` | month and year each with top, feet, bar and sizes; row of the calendars; bar of the week |
 | `Place` | nil read like `.hours(.week)` where days stand; settings that are open beside `open`, so that `open`, `unit` and `Pose.settings` stay as they are; the way back without the list of all calendars where it does not show; the event that is read |
 | `Step`, `Screen` | frame a length without closing; next event; next calendars; the pointer |
-| `WeekSpace`, `WeekPicture` | the leaf; times 7…21; days without the line of the week; times of one event; the events of another calendar |
+| `WeekSpace`, `WeekPicture` | the parts of a week on a leaf; times 7…21; times of one event; the events of another calendar |
 | `EventNames` | a name for each block by itself: in it, on its right, on its left, cut, none; each gap once |
 | `DayOffPlace` | names beside blocks count as taken; before the first event |
 | `NotePlace`, `Room.notices` | the cause on the leaf of the week in two lines; the notices in the toolbar, with the same rule for the week as "Today" |
-| `StripScale` | cursor at the index line; week by height; a year of at most 0.75 of a week, in the middle; the zoom of a month apart from its width; room for the glass |
+| `StripScale` | the zoom of a month apart from its width; room for the glass |
 | `StripPicture` | what the pointer reads; its label in shorter forms; dates beside an open month; months in a year; fade of a text by its edges |
 | `Runner`, `Room.frames` | corners 14 and 9, foot 26 in a month; frame on a leaf; index line in a year |
 | `OtherCalendars` | places and pages of the grid, pages of the line, the open one always shown, number of the others |

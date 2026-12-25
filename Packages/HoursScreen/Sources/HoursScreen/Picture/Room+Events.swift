@@ -9,6 +9,7 @@ extension Room {
         var heights = narrowed(from: rest.month.top)
         heights.calendars = heights.others + Design.OtherCalendars.head * text
         heights.strip = base - Design.Events.strip.value(at: growth)
+        heights.othersEnd = heights.strip
         return heights
     }
 

@@ -1,0 +1,52 @@
+extension Design {
+    /// The way from the column to the page, in parts of it.
+    enum PageWay {
+        /// The figure, the rows and the strip go to their places while the days come loose.
+        static let rows = 0.0...Opening.falling
+        /// First month and year draw back to their halves, then the year rises to the side of the
+        /// month.
+        static let halves = 0.0...0.5
+        static let rises = 0.4...1
+        /// The other calendars go below the year and come above the month, with their place changed
+        /// while nothing of them is seen.
+        static let othersGo = 0.0...0.25
+        static let othersChange = 0.45
+        static let othersCome = 0.85...1
+        static let indexComes = 0.7...1
+
+        /// The widths of a window from which on it has some and all room for a page, for its
+        /// halves, for month and year side by side and for the other calendars above them.
+        ///
+        /// What is left of a page in one that gets narrow at once counts only as far as that.
+        static let room = 520.0...660
+        static let roomForHalves = 500.0...640
+        static let roomForRise = 590.0...650
+        static let roomForOthers = 644.0...650
+    }
+
+    /// The way from the page to the sheet, in parts of it.
+    enum SheetWay {
+        /// The days and the year draw back to their leaves, then the year rises along the index
+        /// line.
+        static let leaves = 0.0...0.5
+        static let year = 0.3...0.8
+        /// Month and other calendars would have to pass something, so they go where they stand and
+        /// come where they will.
+        static let goes = 0.0...0.3
+        static let changes = 0.45
+        static let monthComes = 0.6...0.95
+        static let othersCome = 0.78...0.98
+        /// The index line rises when no text is in its way any more.
+        static let indexRises = 0.76...1
+        /// From the last day to this line until then.
+        static let indexHead = 4.0
+        /// The widths of a window from which on two leaves have some and all room.
+        static let room = 860.0...1_020
+    }
+
+    /// The small texts of month and year on each of both ways.
+    enum NotesWay {
+        static let leave = 0.0...0.2
+        static let come = 0.85...1
+    }
+}

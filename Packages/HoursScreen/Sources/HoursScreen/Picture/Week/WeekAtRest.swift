@@ -53,7 +53,7 @@ struct WeekAtRest {
         targetSeen = week.column.seenTarget * steps.seen(steps.all.map { $0.goal != nil })
         target = targetSeen > 0 ? week.column.target : nil
         let line = DayLine(of: week.column, to: target, in: columns, space.mostHours)
-        let measure = TimeScale(hours: week.hours, places: space.room.times)
+        let measure = TimeScale(hours: week.hours, places: space.times)
         let names = EventNames(week.days, on: measure, ruler).names
         let daysOff = DotsInLine(of: week, behind: line, in: columns)
         dots = daysOff
@@ -64,7 +64,7 @@ struct WeekAtRest {
             let place = DayOffPlace(
                 day.dayOff.isEmpty && !week.isEmpty ? day.noEvents : day.dayOff,
                 beside: day.times.map(measure.places),
-                in: space.room.times,
+                in: space.times,
                 until: columns.right - Self.dash(ruler),
                 ruler,
             )

@@ -19,6 +19,10 @@ extension Design {
         /// How far beyond the edge of the screen the hairline lies when nobody uses them, so that
         /// no pixel of it is left.
         static let beyond = 1.0
+        /// On a leaf over whose edge they cannot go, how much room the days on site have from where
+        /// on something of them is seen to where all is, and before how much of it is taken.
+        static let seen = 0.55...1
+        static let taken = 0.0...0.55
     }
 
     /// The figures of the week.

@@ -16,4 +16,13 @@ struct StepsTests {
             #expect(steps.place(of: value) == place)
         }
     }
+
+    @Test
+    func `a value of a level part has the first place of it`() {
+        let level = Steps(
+            [(0.0, 10.0), (1, 10), (5, 4)].map { Steps.Point(place: $0.0, value: $0.1) }
+        )
+        #expect([12, 10, 7, 4].map(level.place) == [0, 0, 3, 5])
+        #expect(level.value(at: 0.5) == 10)
+    }
 }

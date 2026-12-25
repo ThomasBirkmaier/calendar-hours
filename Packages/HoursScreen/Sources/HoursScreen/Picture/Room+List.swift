@@ -39,6 +39,7 @@ extension Room {
         heights.calendars = heights.others + Design.OtherCalendars.head * text
         heights.strip = heights.others + List.head * text + lines(pose) * lineHeight(pose)
         heights.strip += List.foot
+        heights.othersEnd = heights.strip
         return heights
     }
 

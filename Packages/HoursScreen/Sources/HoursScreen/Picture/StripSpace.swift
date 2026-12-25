@@ -29,6 +29,20 @@ struct StripSpace: Hashable {
     /// left.
     let besideYear: Sides
     let besideDays: Sides
+
+    /// Returns the space on the way to another one of the same frame.
+    func mixed(with other: Self, _ part: Double) -> Self {
+        Self(
+            frame: frame,
+            cursor: cursor.mixed(with: other.cursor, part),
+            growth: growth,
+            week: week.mixed(with: other.week, part),
+            weekInQuarter: weekInQuarter.mixed(with: other.weekInQuarter, part),
+            weekInYear: weekInYear.mixed(with: other.weekInYear, part),
+            besideYear: besideYear.mixed(with: other.besideYear, part),
+            besideDays: besideDays.mixed(with: other.besideDays, part),
+        )
+    }
 }
 
 extension StripSpace {
@@ -54,6 +68,31 @@ extension StripSpace {
                 left: Strip.daysLeft.value(at: growth),
                 right: Strip.daysRight.value(at: growth),
             ),
+        )
+    }
+
+    /// Creates the space of a strip below days that always stand.
+    ///
+    /// The higher it is, the wider are its weeks, so a day keeps its shape. A month has weeks of
+    /// the same width, so nothing moves when it opens, and those of a year stay clearly narrower.
+    ///
+    /// - Parameters:
+    ///   - frame: Where the strip lies.
+    ///   - index: The place of the index line.
+    ///   - growth: How far the screen has grown from a narrow to a wide one, from 0 to 1.
+    init(in frame: Box, on index: Double, grown growth: Double) {
+        typealias Standing = Design.Standing
+        let week = ((frame.height - Standing.head) * Standing.week).clamped(to: Standing.weeks)
+        let side = Standing.besideYear
+        self.init(
+            frame: frame,
+            cursor: index,
+            growth: growth,
+            week: week,
+            weekInQuarter: week,
+            weekInYear: Design.Strip.weekInYear.lowerBound...week * Standing.weekInYear,
+            besideYear: Sides(left: side, right: side),
+            besideDays: Sides(left: Standing.beforeDays, right: side),
         )
     }
 }

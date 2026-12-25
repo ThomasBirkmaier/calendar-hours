@@ -22,12 +22,24 @@ public struct Heights: Hashable, Sendable {
     /// They are with the week, the list of the other calendars or the events of one of them open.
     /// The texts that go meanwhile or find another place in the row go with this.
     public internal(set) var narrowing = 0.0
-    /// The upper edge of the row of the other calendars.
+    /// The upper edge of the space of the other calendars.
     public internal(set) var others: Double
-    /// The foot of the line of the other calendars, which rises to be the header of a list.
+    /// Its lower edge, which in a page is not the strip but the month.
+    public internal(set) var othersEnd: Double
+    /// How much of the other calendars is seen, from 0 to 1.
+    ///
+    /// On the way to another arrangement they go where they stand and come where they will.
+    public internal(set) var othersSeen = 1.0
+    /// The foot of the line of the other calendars, which rises to be the header of a list, or
+    /// that of the first of their lines.
     public internal(set) var calendars: Double
+    /// How much is seen of the small texts of month and year, from 0 to 1, because these wait while
+    /// their figures are on the way to another arrangement.
+    public internal(set) var notes = 1.0
     /// The upper edge of the strip.
     public internal(set) var strip: Double
+    /// The line on which its columns stand.
+    public internal(set) var base: Double
     /// How much larger than by default the device shows text.
     let text: Double
 
@@ -50,8 +62,12 @@ public struct Heights: Hashable, Sendable {
             year: year.mixed(with: other.year, part, sizes: part),
             narrowing: narrowing.mixed(with: other.narrowing, part),
             others: others.mixed(with: other.others, part),
+            othersEnd: othersEnd.mixed(with: other.othersEnd, part),
+            othersSeen: othersSeen.mixed(with: other.othersSeen, part),
             calendars: calendars.mixed(with: other.calendars, part),
+            notes: notes.mixed(with: other.notes, part),
             strip: strip.mixed(with: other.strip, part),
+            base: base.mixed(with: other.base, part),
             text: text,
         )
     }
@@ -60,7 +76,7 @@ public struct Heights: Hashable, Sendable {
 extension Heights {
     /// Creates the heights with nothing open, with a part of the space left over above each.
     init(
-        above strip: Double,
+        above strip: ClosedRange<Double>,
         figure size: Double,
         text: Double,
         air: Double,
@@ -85,13 +101,48 @@ extension Heights {
         year = month.next
         others = year.bottom
         calendars = others
-        self.strip = strip
+        self.strip = strip.lowerBound
+        othersEnd = self.strip
+        base = strip.upperBound
         self.text = text
         centerCalendars()
     }
 
-    /// Puts the line of the other calendars on the middle of its row.
+    /// Creates the heights of a window in which the days of the week always stand.
+    ///
+    /// - Parameters:
+    ///   - week: The figure of the week with its days.
+    ///   - month: The row of the month.
+    ///   - year: The row of the year.
+    ///   - others: From the upper to the lower edge of the other calendars.
+    ///   - calendars: The foot of the first of their lines.
+    ///   - strip: From the upper edge of the strip to the line of its columns.
+    init(
+        _ week: WideWeek,
+        month: RowHeights,
+        year: RowHeights,
+        others: ClosedRange<Double>,
+        calendars: Double,
+        strip: ClosedRange<Double>,
+    ) {
+        headline = week.headline
+        figure = week.figure
+        figureSize = week.size
+        targetSize = Design.Rest.target
+        shareSize = Design.Standing.share
+        line = week.line
+        (self.month, self.year) = (month, year)
+        self.others = others.lowerBound
+        othersEnd = others.upperBound
+        self.calendars = calendars
+        self.strip = strip.lowerBound
+        base = strip.upperBound
+        text = 1
+    }
+
+    /// Lets the row of the other calendars end at the strip, with their line on its middle.
     mutating func centerCalendars() {
+        othersEnd = strip
         calendars = (others + strip).half + Design.OtherCalendars.foot * text
     }
 }
