@@ -240,10 +240,27 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 - **Large text.** The picture fits as long as `Room.fits` says so. Above that the screen is a list, see
   [Everyone and every window](design/access.md).
 
-## Not in the package yet
+## Not in the views yet
 
-`Session` makes these as long as `HoursScreen` does not. What the views for a Mac need besides is listed
-at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
+`HoursScreen` has these, and views in `HoursUI` still go a way of their own. A line goes with its view.
 
-- The page of the list of all calendars, which `Session` counts.
-- The calendars behind an open week. While a finger closes it, `Session` asks a closed copy of `Screen`.
+| `HoursScreen` | What it replaces in `HoursUI` |
+| --- | --- |
+| `Screen.listPage` and `turnList()`, `Place.hasList` | the pages that `Session` counts, and `leadsToList` |
+| `HomeFigures.coveredOthers` | the closed copy of `Screen` in `Session.others(of:at:_:)` |
+| `SpokenHome(_:showing:)` | the call without the line that has room, so VoiceOver finds no "2 more calendars" |
+| `Pose.daysOnSite` | the rate in `HomeMemory` and `Place.Open.rate` |
+| `Room.note` | the numbers in `boxOfCause` |
+| `Room.sentenceLine` | the line in `SettingsGeometry`, which is up to 7 lower |
+
+These pages have changed, or say more than the views do:
+
+| Page | What the views still do |
+| --- | --- |
+| [Calendars](design/calendars.md) | `CalendarLine` draws the line below an open calendar on a phone too, where a chevron belongs. The cells of the list take 0.36 s instead of 0.08 s to go when one of them is opened |
+| [Month, year and days on site](design/periods.md) | "Target today" lies over the strip on the way from the open week to a year. The split of a year ends with "…" where it has to be smaller than 0.867, and its hours where they have to be smaller than 0.655 |
+| [Widgets](design/widgets.md) | A text alone stands at the height of the figure, and no rail is below it |
+| [Texts in place of figures](design/states.md) | `HomeMeasures.stops(of:_:)` gives a notice the box of the last calendar, and the tap of a question a part of the strip. Both belong into `Room.notices(_:)` |
+
+`OthersRow.width(of:)` asks each line for the words of its rest only to know whether there is one. They are
+made anew each time, and the number of its calendars says the same.
