@@ -40,6 +40,24 @@ struct HoursModelTests {
     }
 
     @Test
+    func `settings that nobody has confirmed yet`() async {
+        await followed.untilReading { $0.cause == nil }
+        followed.model.proposal = SettingsDocument()
+        await followed.untilReading { $0.cause != nil }
+        #expect(followed.model.reading?.cause == .noWorkCalendar)
+        followed.model.proposal = nil
+        await followed.untilReading { $0.cause == nil }
+        #expect(followed.settings.document == followed.model.document)
+    }
+
+    @Test
+    func `the first reading brings the colours of the calendars`() async {
+        #expect(followed.model.colors.isEmpty)
+        await followed.untilReading()
+        #expect(followed.model.colors == [FakeStore.work.id: FakeSource.color])
+    }
+
+    @Test
     func `a granted access`() async throws {
         await followed.source.change(access: .undecided)
         await followed.untilReading { $0.cause == .accessUndecided }

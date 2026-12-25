@@ -1,3 +1,4 @@
+public import CoreGraphics
 public import HoursCore
 
 /// Where the calendars and their events come from.
@@ -25,6 +26,11 @@ public protocol CalendarSource: Sendable {
     /// - Returns: The snapshot. Cancelled events and events that the user has declined are not in
     ///   it.
     func snapshot(of days: [ClosedRange<Day>], clock: DayClock) async -> Snapshot
+
+    /// Returns the colours by which the user knows the calendars of the device.
+    ///
+    /// No figure depends on them, so they are not in the snapshot.
+    func colors() async -> [CalendarID: CGColor]
 
     /// Returns a stream that says when the events, the calendars or the access may have changed.
     ///
