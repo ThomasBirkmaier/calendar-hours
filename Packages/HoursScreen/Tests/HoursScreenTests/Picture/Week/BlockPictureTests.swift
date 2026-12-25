@@ -64,4 +64,31 @@ struct BlockPictureTests {
         )
         #expect(small.marks(onSite: 0, seen: 1).filter(\.isSeen).map(\.tone) == [.open, .home])
     }
+
+    @Test(arguments: [0.0, 1])
+    func `between two short breaks its corners are as round as the breaks let them`(
+        onSite: Double
+    ) {
+        let near = BlockPicture.End(round: 0.5, wall: 1)
+        let marks = picture(near, near).marks(onSite: onSite, seen: 1)
+        let points = marks.first { $0.tone != .open && $0.isSeen }?.points ?? []
+        for left in [12.5, 47.5] {
+            #expect(points.contains { abs($0.left - left) < 0.001 && abs($0.top - 20) < 0.001 })
+        }
+    }
+
+    @Test
+    func `the first piece of a day keeps as much of its corners as its width allows`() {
+        let near = BlockPicture.End(round: 0, wall: 0)
+        let piece = BlockPicture(
+            box: Box(left: 10, top: 20, width: 3, height: 22),
+            left: .free,
+            right: near,
+            radius: 4,
+            outline: 1,
+        )
+        let points = piece.marks(onSite: 1, seen: 1).last?.points ?? []
+        #expect(points.contains { abs($0.left - 10) < 0.001 && abs($0.top - 23) < 0.001 })
+        #expect(points.contains(Spot(left: 13, top: 20)))
+    }
 }
