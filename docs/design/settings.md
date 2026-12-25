@@ -130,7 +130,7 @@ with corners of 6, then 9 behind it the title, 15 in `ink`, and the date with it
 `soft`: "Thu 1 Jan". A hairline in `line` lies above every cell but the first two. The holidays stand in
 the order of their dates. Those that take no weekday off this year stand there too, because the choice holds
 for every year. In place of the date they say why they do not count: "no weekday", or "none this year" at the
-end of the list. An empty box has an outline of `Design.Line.plain` in `home`, and its title is `soft`. A
+end of the list. A holiday on several weekdays says their number there: "2 weekdays". An empty box has an outline of `Design.Line.plain` in `home`, and its title is `soft`. A
 ticked one is filled in `site` with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all",
 15 semibold.
 
