@@ -79,7 +79,6 @@ public final class Session {
         now: @escaping @Sendable () -> Date,
         meter: StripMeter?,
     ) {
-        let today = model.moment.today
         let unread = Facts(nil, by: settings.document, at: model.moment)
         let start = Screen(unread, room: Room(size: Size(width: 0, height: 0)))
         self.model = model
