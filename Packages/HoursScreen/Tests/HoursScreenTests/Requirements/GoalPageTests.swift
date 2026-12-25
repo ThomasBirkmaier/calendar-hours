@@ -12,7 +12,7 @@ struct GoalPageTests {
         #expect(scenario.goal.title == "Days on site" && scenario.goal.goal == nil)
         #expect(scenario.goal.toggle.text == "Goal on site")
         try scenario.apply(scenario.goal.toggle.change)
-        #expect(scenario.goal.goal?.text == "60\u{202F}%")
+        #expect(scenario.goal.goal?.text == "60%")
         #expect(scenario.goal.goal?.spoken == "60 percent a month")
         #expect(scenario.settings.onSiteGoal?.percent == 60)
     }
@@ -31,7 +31,7 @@ struct GoalPageTests {
     ) throws {
         try scenario.apply(scenario.goal.toggle.change)
         let held = try #require(scenario.goal.goal).stepped(by: steps, .british)
-        #expect(held.text == "\(percent)\u{202F}%")
+        #expect(held.text == "\(percent)%")
         try scenario.apply(held.change)
         #expect(scenario.settings.onSiteGoal?.percent == percent)
         #expect((scenario.goal.goal?.less.change == nil) == (percent == 1))

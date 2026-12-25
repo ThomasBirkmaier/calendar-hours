@@ -62,6 +62,6 @@ struct SettingsMemoryTests {
         try scenario.apply(scenario.goal.toggle.change)
         #expect(scenario.goal.goal == nil)
         try scenario.apply(scenario.goal.toggle.change)
-        #expect(scenario.goal.goal?.text == "45\u{202F}%")
+        #expect(scenario.goal.goal?.text == "45%")
     }
 }

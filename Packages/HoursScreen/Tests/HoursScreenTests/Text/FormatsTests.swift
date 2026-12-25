@@ -15,6 +15,12 @@ struct FormatsTests {
     }
 
     @Test
+    func `a rate has its sign where the region writes it`() {
+        let formats = [Formats.british, .american, .german]
+        #expect(formats.map { $0.percent(60) } == ["60%", "60%", "60\u{A0}%"])
+    }
+
+    @Test
     func `a number has the digits of the device and the words for one or for many`() {
         #expect(
             [1, 2].map { Formats.egyptian.count($0, Wording.Periods.moreDays) }

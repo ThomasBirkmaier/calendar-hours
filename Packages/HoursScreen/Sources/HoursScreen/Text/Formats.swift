@@ -7,6 +7,7 @@ public struct Formats: Hashable, Sendable {
     let dates: DateFormat
     let times: TimeFormat
 
+    private let percents: IntegerFormatStyle<Int>.Percent
     /// The hours as VoiceOver speaks them, when it is a single one.
     private let one: String
 
@@ -15,6 +16,7 @@ public struct Formats: Hashable, Sendable {
         hours = HoursFormat(locale: locale)
         dates = DateFormat(locale: locale)
         times = TimeFormat(locale: locale)
+        percents = .percent.locale(locale)
         one = hours.hours(.hours(1))
     }
 
@@ -29,6 +31,9 @@ public struct Formats: Hashable, Sendable {
     func hours(ofPartOf period: Period, _ duration: Duration) -> String {
         period.unit == .year ? hours.wholeHours(duration) : hours.hours(duration)
     }
+
+    /// Returns a rate or a goal in whole percent with its sign, such as “60%”.
+    func percent(_ number: Int) -> String { number.formatted(percents) }
 
     /// Returns hours that are shown as a text as VoiceOver speaks them, such as “37.5 hours” or
     /// “1 hour”.

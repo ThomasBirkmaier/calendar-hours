@@ -27,7 +27,7 @@ struct SettingsPageTests {
                 "Work is in [Office]", "Days off are in [Vacation]",
                 "plus [2 days] from [Holidays]", "and days called [Sick]",
                 "On site when I see [Commute]", "[36\u{202F}h] a week since July",
-                "Goal on site is [60\u{202F}%] a month",
+                "Goal on site is [60%] a month",
             ]
         )
         #expect(scenario.settingsPage.introduction == nil)

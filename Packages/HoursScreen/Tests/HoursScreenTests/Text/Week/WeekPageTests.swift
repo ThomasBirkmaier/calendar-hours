@@ -19,7 +19,7 @@ struct WeekPageTests {
         #expect(week.hours.actual == .known("37.5") && week.hours.behindActual == "/ 36")
         #expect(week.difference == .nothing)
         #expect(week.rateTitle == "On site")
-        #expect(week.onSite?.rate.percent == .known("60\u{202F}%") && week.onSite?.rate.part == 0.6)
+        #expect(week.onSite?.rate.percent == .known("60%") && week.onSite?.rate.part == 0.6)
         #expect(!week.hours.isZero && week.note == nil)
     }
 
