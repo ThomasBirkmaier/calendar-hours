@@ -33,8 +33,7 @@ extension Room {
         let share = pose.share.clamped(to: 0...1)
         let month = pose.monthOpen.clamped(to: 0...1)
         let year = pose.yearOpen.clamped(to: 0...1)
-        // Without the hours of a month or a year, the days on site are those of the week.
-        let week = max(share - month - year, 0)
+        let week = pose.weekOfDays
         let all = week + month + year
         guard all > 0 else { return nil }
         let onSite = share / max(share, month + year)
