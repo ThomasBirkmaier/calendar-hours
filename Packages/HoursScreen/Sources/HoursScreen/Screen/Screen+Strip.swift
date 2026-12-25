@@ -24,6 +24,7 @@ extension Screen {
             if grip?.axis == .across { grip = nil }
             let glass = RunnerShape(on: scale(at: moment)).rest
             touch = StripTouch(at: start, finger: finger, glass: glass)
+            touch?.hasZoomed = pinchedWidth != nil
             noTaps = nil
             if !canBeTap { spoilTap() }
             handOver(at: moment)
@@ -51,7 +52,8 @@ extension Screen {
 
     /// Takes the strip along by a number of points, but not while two fingers zoom it.
     ///
-    /// The weeks get narrower under them, so their middle would lead far away.
+    /// The weeks get narrower under them, so their middle would lead far away. The system tells the
+    /// end of the zoom only once both have left, so one that stays moves nothing either.
     private mutating func go(by points: Double, at moment: Date) {
         guard pinchedWidth == nil, touch?.isMomentumOfPinch != true else { return }
         let way = direction(at: moment) * points / scale(at: moment).width

@@ -21,7 +21,7 @@ struct YearTests {
     }
 
     @Test(arguments: Array(stride(from: -21, through: 21, by: 7)), [-60.0, -20, 20, 60])
-    func `two fingers that drift on their way to the year never make the picture leap`(
+    func `two fingers that drift on their way to the year never move the picture`(
         days: Int,
         drift: Double,
     ) {
@@ -29,12 +29,13 @@ struct YearTests {
         let year = screen.place.period(.year)
         screen.scroll(.touched(0), at: start)
         screen.pinch(.begins, at: start)
+        let week = screen.pose(at: start).week
         for step in 1...60 {
             let part = Double(step) / 60
             let moment = start + part / 2
             screen.pinch(.moves(exp(-2 * part)), at: moment)
             let way = leap(&screen, at: moment) { $0.scroll(.moved(drift * part), at: moment) }
-            #expect(way < fastest * abs(drift) / 60 + 0.01)
+            #expect(way == 0 && screen.pose(at: moment).week == week)
             #expect(screen.tellsOfWeekUnderCursor(at: moment))
         }
         screen.scroll(.rested, at: start + 0.5)
@@ -56,7 +57,7 @@ struct YearTests {
     }
 
     @Test
-    func `a finger leads the strip out of a year as soon as two have zoomed into it`() {
+    func `a trackpad leads the strip out of a year as soon as it has zoomed into it`() {
         var screen = Screen.on(Day(30, 12, 2_026))
         screen.take(.tap(.hours(.year)), at: start - 9)
         screen.scroll(.touched(0), at: start)

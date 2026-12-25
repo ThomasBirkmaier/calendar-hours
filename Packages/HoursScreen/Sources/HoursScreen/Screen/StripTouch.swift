@@ -16,7 +16,7 @@ struct StripTouch: Hashable {
     var offset: Double
     /// Whether it has moved the strip, so that it cannot leave as a tap any more.
     var hasScrolled = false
-    /// Whether a second finger has come and zoomed with it.
+    /// Whether two fingers have zoomed the strip while it lay there.
     var hasZoomed = false
     private(set) var hand: Hand
 
