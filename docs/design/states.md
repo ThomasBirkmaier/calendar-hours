@@ -70,7 +70,7 @@ the strip
 
 - `HomeFigures.notices` has them in this order, mostly none and rarely more than one. They stand below one
   another, centred in the box `Room.notices(_:)`: 13 in `soft`, 17 from line to line, or 16 when there are
-  three.
+  three. A question is 6 higher than a line, so its frame does not touch the text above it.
 - The question is a framed word: 13 semibold in `ink`, a hairline in `edge`, corners 8, 9 free at both sides
   and 3 above and below. A tap anywhere in its line, 44 high where it stands alone, opens the settings with
   the holidays. No "Choose" stands beside it, because there is nothing else to do with a question.

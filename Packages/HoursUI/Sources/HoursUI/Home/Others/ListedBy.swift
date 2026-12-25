@@ -4,14 +4,16 @@ import SwiftUI
 struct ListedBy: ViewModifier {
     /// When it comes or goes.
     let time: ListTime
-    /// Whether the list is open.
-    let isListed: Bool
+    /// What is open.
+    let stage: OthersStage
     /// Whether it is seen in the list, and not in the line.
     let belongsToList: Bool
+
+    private var isListed: Bool { stage.isList }
 
     func body(content: Content) -> some View {
         content
             .opacity(isListed == belongsToList ? 1 : 0)
-            .animation(time.animation(opens: isListed), value: isListed)
+            .animation(time.animation(to: stage, belongsToList: belongsToList), value: isListed)
     }
 }

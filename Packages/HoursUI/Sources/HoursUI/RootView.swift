@@ -39,10 +39,17 @@ struct RootView: View {
         Surroundings(size: size, text: text, density: density, reducesMotion: reducesMotion)
     }
 
+    /// The box for the notices, or nil when a list has them.
+    private var boxOfNotices: CGRect? {
+        let screen = session.screen
+        guard screen.room.fits else { return nil }
+        return CGRect(screen.room.notices(screen.pose(at: session.restsFrom)))
+    }
+
     var body: some View {
         Group {
             if let page = session.missingAccess {
-                NoAccessView(page: page, take: take)
+                NoAccessView(page: page, foot: boxOfNotices, take: take)
             } else {
                 WeeksView(session: session, take: take)
             }

@@ -4,6 +4,9 @@ import HoursScreen
 extension HomeMeasures {
     /// Something at which VoiceOver stops, and the place where it draws its frame.
     struct VoiceStop: Identifiable, Equatable {
+        private static let button = 1.0
+        private static let sheet = 2.0
+
         /// What tells it from all others.
         let id: VoiceName
         /// Its place in the order.
@@ -12,6 +15,15 @@ extension HomeMeasures {
         let element: SpokenHome.Element
         /// Where it lies on the screen.
         let box: CGRect
+        /// Whether the events of an open calendar are spoken before it.
+        let isBehindEvents: Bool
+        /// Whether it stands on the sheet of a day, above the other days.
+        let isOnSheet: Bool
+
+        /// How high it lies: what can be tapped above what is only read, and the sheet above all.
+        var layer: Double {
+            if isOnSheet { Self.sheet } else { element.tap == nil ? 0 : Self.button }
+        }
 
         /// The name by which a test finds the hours or the days on site of a period, or nil for
         /// everything else.
@@ -27,36 +39,56 @@ extension HomeMeasures {
 
     /// The row of the other calendars, as long as only a line of them is on show.
     ///
-    /// The events of one of them can lie between it and the strip.
+    /// The events of one of them can lie between it and the strip. They speak for themselves.
     private var line: CGRect {
         box(from: columns.left, to: columns.right, top: heights.others, foot: boxOfLine.maxY)
     }
 
     /// Returns where VoiceOver stops above the strip and on it, in the order in which it goes.
     ///
+    /// The buttons at the foot and the notices between them speak for themselves.
+    ///
     /// What only belongs to a figure has the box of this figure. No two boxes that can be tapped
-    /// cover each other, so a finger that explores the screen finds all of them.
+    /// cover each other, so a finger that explores the screen finds all of them. Only the events of
+    /// a day lie above other days, as they do for the eye.
     ///
     /// - Parameters:
     ///   - figures: What the home screen says.
     ///   - days: Where the rows of the days lie while the week is open.
+    ///   - openDay: The day whose events are open, or nil.
     /// - Returns: The stops.
-    func stops(of figures: HomeFigures, _ days: [DayPlace]) -> [VoiceStop] {
-        let buttons = [figures.today?.button.tap, figures.rules.tap, figures.settings.tap]
+    func stops(
+        of figures: HomeFigures,
+        _ days: [DayPlace],
+        _ openDay: OpenDay?,
+    ) -> [VoiceStop] {
+        let atFoot =
+            figures.notices.map(\.words) + [figures.today?.button].compactMap(\.self)
+            + [figures.rules, figures.settings]
         let elements = SpokenHome(.figures(figures)).elements
-            .filter { $0.tap == nil || !buttons.contains($0.tap) }
+            .filter { element in
+                !atFoot.contains { $0.tap == element.tap && $0.spoken == element.spoken }
+            }
         let boxes = boxes(of: figures, days, for: elements.compactMap(\.tap))
         var (last, numbers) = (Tap?.none, [Tap?: Int]())
+        let open = elements.firstIndex { $0.tap?.isOfCalendar == true && $0.disclosure == .open }
         return elements.enumerated()
-            .map { order, element in
+            .compactMap { order, element in
                 last = element.tap ?? last
+                if element.tap == nil, last?.isOfOthers == true { return nil }
+                // Behind the last day come the texts of the day that is open.
+                let isOnSheet = element.tap == nil && last?.isOfDay == true
+                if isOnSheet { last = openDay.map { .step($0.row.step) } ?? last }
                 let number = numbers[last, default: 0]
                 numbers[last] = number + 1
                 return VoiceStop(
                     id: VoiceName(tap: last, number: number),
                     order: order,
                     element: element,
-                    box: last.flatMap { boxes[$0] } ?? boxOfCause(above: days),
+                    box: (isOnSheet ? openDay?.box(ofText: number - 1) : nil)
+                        ?? last.flatMap { boxes[$0] } ?? boxOfCause(above: days),
+                    isBehindEvents: open.map { order > $0 } ?? false,
+                    isOnSheet: isOnSheet,
                 )
             }
     }

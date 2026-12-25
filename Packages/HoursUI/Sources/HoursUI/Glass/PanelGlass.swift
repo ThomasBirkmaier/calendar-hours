@@ -7,8 +7,8 @@ import SwiftUI
 struct PanelGlass: View {
     private typealias Panel = GlassDesign.Panel
 
-    @Environment(\.isShown)
-    private var isShown
+    /// Whether the panel is there, and neither comes nor goes.
+    let isShown: Bool
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 

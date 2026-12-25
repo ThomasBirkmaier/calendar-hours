@@ -36,7 +36,6 @@ struct BottomBar: View {
                 VStack(alignment: .leading, spacing: GlassDesign.Panel.foot) {
                     if let rules = figures.shownRules {
                         RulesPanel(page: rules, close: close)
-                            .padding(.horizontal, GlassDesign.Panel.side)
                             .transition(PanelTransition())
                     }
                     BottomButtons(figures: figures, isAtRules: $isAtRules, take: take)
