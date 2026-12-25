@@ -34,6 +34,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Sick title | A title that the user has selected as sickness. |
 | Small widget | The widget in the smallest of the sizes that the operating system offers for the Home Screen of the iPhone and the desktop of the Mac. |
 | Start month | The month from whose first day a weekly target applies. The earliest weekly target also applies before it. |
+| Strip | The weeks side by side at the bottom of the screen. The week under its cursor is the selected week. |
 | Target hours | The hours to be worked in a period. Each weekday contributes one fifth of the weekly target that applies on that day; days off lower the target hours. |
 | Target hours up to today | The target hours of all days of a period up to and including today. |
 | Text size | The size of the text that the user has set in the operating system, from the smallest to the largest of the sizes for accessibility. |
