@@ -34,10 +34,11 @@ struct WeekLabelsTests {
 
     @Test
     func `a date stands on its foot in the middle of its week and has all of its width`() {
-        let rooms = labels(.resting()).compactMap(\.label?.room)
+        let labels = labels(.resting()).compactMap(\.label)
+        let rooms = labels.map(\.room)
         #expect(rooms.map { $0.middle.rounded() } == [52, 108, 164, 220, 276, 332, 388])
         #expect(rooms.allSatisfy { abs($0.width - 56) < 1e-9 })
-        #expect(rooms.allSatisfy { abs(($0.top + $0.bottom) / 2 + 4.7 - 590) < 1e-9 })
+        #expect(labels.allSatisfy { abs($0.foot - 590) < 1e-9 })
     }
 
     @Test

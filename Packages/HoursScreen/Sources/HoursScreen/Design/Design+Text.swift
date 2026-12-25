@@ -1,7 +1,7 @@
 extension Design {
     /// The texts of the week above the strip in the default size.
     enum Text {
-        private static let small = 13.0
+        static let small = 13.0
         private static let usual = 15.0
         private static let large = 17.0
 

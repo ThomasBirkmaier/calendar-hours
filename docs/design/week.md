@@ -57,7 +57,7 @@ Their feet are 5.3 below the middle of the row.
 a day are filled when it is on site and outlined when it is at home. A block without a fill covers the
 hairlines of the scale with `ground`.
 
-- Its title is centred in it, 13 medium, with the foot 4.7 below the middle, in `siteText` or `ink`. It
+- Its title is centred in it, 13 medium, with the foot 4.6 below the middle, in `siteText` or `ink`. It
   stands there when it fits with 3 at both sides, and is left out otherwise.
 - Where some title of the week does not fit in full but its short form does, all titles of the week are
   short, so equal events read alike. A short title goes up to its first word with four letters or more:

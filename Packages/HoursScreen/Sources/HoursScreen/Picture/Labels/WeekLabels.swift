@@ -117,7 +117,7 @@ struct WeekLabels {
     /// on the way, and at rest no two texts can meet, whatever the font.
     private func room(below week: Int, width: Double) -> Box {
         let left = scale.middle(of: week) - width.half
-        return scale.room(on: Design.Label.first, from: left, width: width)
+        return scale.room(on: Design.Label.first, Design.Label.plain, from: left, width: width)
     }
 
     /// Returns how much of the text below a week is seen, because the edge of the screen would cut

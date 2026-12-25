@@ -34,7 +34,7 @@ struct MonthLabelsTests {
         // The line of October stands at 80 and that of November at 360.
         #expect(labels.map { $0.room.left.rounded() } == [12, 88, 368])
         #expect(labels.map { $0.room.right.rounded() } == [72, 352, 434])
-        #expect(labels.allSatisfy { abs(($0.room.top + $0.room.bottom) / 2 + 4.7 - 609) < 1e-9 })
+        #expect(labels.allSatisfy { abs($0.foot - 609) < 1e-9 })
     }
 
     @Test
@@ -125,7 +125,7 @@ struct MonthLabelsTests {
     @Test
     func `over the days on site the names rise into the space of the hours once these are gone`() {
         func foot(_ pose: Pose) -> Double {
-            (names(StripScale(pose)).first?.label?.room.level ?? 0) + 4.7 - 570
+            (names(StripScale(pose)).first?.label?.foot ?? 0) - 570
         }
         let month = Pose.resting(.hours(.month))
         let feet = [0, 0.4, 0.7, 1].map { foot(month.with(.share, $0)) }

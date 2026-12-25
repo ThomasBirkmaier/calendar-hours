@@ -116,8 +116,7 @@ extension DayPicture {
     private var notes: [Mark] {
         guard side > 0 else { return [] }
         let way = dots.first.map { ($0.value.line - $0.value.row) * (1 - side) } ?? 0
-        let size = Design.Text.note.size * space.text
-        let height = size * Design.Text.line
+        let style = Design.Text.note.grown(by: space.text)
         return day.notes.flatMap { note in
             let text = note.value.text
             let goal = note.value.left
@@ -130,9 +129,9 @@ extension DayPicture {
                 * passed.part(of: Design.DayLine.dot...Design.DayTime.nameHead)
             let box = Box(
                 left: left,
-                top: level - height.half,
+                top: level - style.line.half,
                 width: text.width,
-                height: height,
+                height: style.line,
             )
             let air = Design.DayTime.nameAir
             let ground = Mark.Block(
@@ -143,7 +142,7 @@ extension DayPicture {
             // The painter may find the text a little wider than it was measured.
             let label = Label(
                 texts: [text.text],
-                Design.Text.note.grown(by: space.text),
+                style,
                 room: box.grown(by: air, atEnds: 0),
                 .center,
             )

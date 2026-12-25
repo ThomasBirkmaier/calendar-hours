@@ -30,7 +30,7 @@ struct YearLabelsTests {
             let forms = width > 400 ? [["Jan"], ["Feb"]] : [["J"], ["F"]]
             #expect(labels.count == 12 && labels.map(\.texts).prefix(2) == forms[...])
             #expect(labels.allSatisfy { $0.room.width > (width > 400 ? 28 : 21) })
-            #expect(labels.allSatisfy { abs(($0.room.top + $0.room.bottom) / 2 - 603.3) < 1e-9 })
+            #expect(labels.allSatisfy { abs($0.foot - 608) < 1e-9 })
             for (index, label) in labels.enumerated() {
                 // The name stands below the columns of its month.
                 let first = Weeks.first(in: Period(.month, containing: Day(1, index + 1, number)))
@@ -67,6 +67,7 @@ struct YearLabelsTests {
             // Further away from the year, the strip has the names of its months.
             guard let first = figures.first else { return }
             let isSmall = first.style.size == 11
+            #expect(figures.allSatisfy { abs($0.foot - 590) < 1e-9 })
             // The size does not change while the year comes.
             #expect(figures.allSatisfy { ($0.style.size == 11) == isSmall })
             #expect(isSmall == (width < 375))
@@ -114,7 +115,6 @@ struct YearLabelsTests {
         #expect(marks.map(\.tone).firstIndex(of: .ink) == 9)
         #expect(marks[9].label?.style == Design.Label.read && marks[8].tone == .soft)
         let rooms = marks.compactMap(\.label?.room)
-        #expect(rooms.allSatisfy { abs(($0.top + $0.bottom) / 2 + 4.7 - 590) < 1e-9 })
         let names = names(StripScale(year)).compactMap(\.label?.room.middle)
         #expect(zip(rooms, names).allSatisfy { abs($0.middle - $1) < 1e-9 })
         // The figure of the one is never pale beside that of the other.

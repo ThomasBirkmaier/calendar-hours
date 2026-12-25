@@ -3,7 +3,7 @@ extension Design {
     enum Label {
         // All of them have one size for every size of the text of the device, because their room
         // does not grow.
-        private static let size = 13.0
+        private static let size = Design.Text.small
         private static let smallSize = 11.0
         static let plain = TextStyle(size: size, weight: .medium)
         /// What is read, and the date of the present week.
@@ -15,8 +15,6 @@ extension Design {
         static let smallRead = TextStyle(size: smallSize, weight: .semibold)
         /// The height of a room, in whose middle the text stands.
         static let height = 16.0
-        /// From the middle of a line of text to its foot.
-        static let foot = 4.7
 
         /// The feet of the dates and of the names of the months below the line of the columns.
         static let first = 20.0

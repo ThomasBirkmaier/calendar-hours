@@ -1,7 +1,8 @@
 extension StripScale {
-    /// Returns the room of a text whose foot stands so far below the line of the columns.
-    func room(on foot: Double, from left: Double, width: Double) -> Box {
-        room(at: base + foot - Design.Label.foot, from: left, width: width)
+    /// Returns the room of a text in a style whose foot stands so far below the line of the
+    /// columns.
+    func room(on foot: Double, _ style: TextStyle, from left: Double, width: Double) -> Box {
+        room(at: base + foot - style.foot, from: left, width: width)
     }
 
     /// Returns the room of a text with its middle at a height.

@@ -57,7 +57,7 @@ struct Seen {
             let width = Ruler.width(of: label.texts.first ?? "", label.style)
             let spot = Spot(
                 left: label.room.middle - width / 2,
-                top: label.room.level + label.style.size * Design.Text.foot,
+                top: label.foot,
             )
             let place = TextAnchor(
                 spot: spot,

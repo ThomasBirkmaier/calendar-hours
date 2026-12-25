@@ -112,15 +112,15 @@ extension DayPicture {
         _ sides: ClosedRange<Double>,
     ) -> Mark {
         let side = (place.length - text.value.width).half
-        let height = style.size * space.text * Design.Text.line
+        let grown = style.grown(by: space.text)
         let label = Label(
             texts: [text.value.text],
-            style.grown(by: space.text),
+            grown,
             room: Box(
                 left: place.lowerBound,
-                top: level - height.half,
+                top: level - grown.line.half,
                 width: place.length,
-                height: height,
+                height: grown.line,
             ),
             .center,
         )

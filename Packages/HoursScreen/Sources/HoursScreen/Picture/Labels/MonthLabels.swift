@@ -48,7 +48,7 @@ struct MonthLabels {
         let rise =
             scale.share.part(of: Label.namesRise) * scale.pose.oneMonth.part(of: Label.hoursCome)
         let foot = Label.second.mixed(with: Label.secondOfDays, rise)
-        return scale.room(on: foot, from: left, width: right - left)
+        return scale.room(on: foot, Label.plain, from: left, width: right - left)
     }
 
     /// Returns how far before the line of a month the frame around it begins.
@@ -95,17 +95,23 @@ struct MonthLabels {
                 let left = start + Double(index) * part + Label.between.half
                 let letter = String(month.name.prefix(1))
                 let names = widthAtRest < Label.shortMonth ? [letter] : [month.shortName]
-                let name = scale.room(on: Label.secondInYear, from: left, width: width)
+                let name = scale.room(
+                    on: Label.secondInYear,
+                    Label.plain,
+                    from: left,
+                    width: width,
+                )
                 // A small figure needs the whole twelfth, and its digits still leave a space.
                 let place = left - Label.between.half
-                let figure = scale.room(on: Label.first, from: place, width: part)
+                let isSmall = widthAtRest < Label.figure
+                let style = isSmall ? Label.small : Label.plain
+                let figure = scale.room(on: Label.first, style, from: place, width: part)
                 return MonthLabel(
                     id: Months.number(of: month),
                     name: mark(of: month, names, name, .center).faded(to: opacity),
                     figure: self.figure(of: period)
                         .map { text in
-                            let isSmall = widthAtRest < Label.figure
-                            return mark(of: month, [text], figure, .center, isSmall: isSmall)
+                            mark(of: month, [text], figure, .center, isSmall: isSmall)
                         }
                         .map { $0.faded(to: opacity * turning) },
                 )
