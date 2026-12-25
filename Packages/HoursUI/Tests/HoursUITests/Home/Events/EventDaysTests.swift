@@ -126,4 +126,36 @@ struct EventDaysTests {
         test.rest()
         #expect(Self.strengths(of: test) == [1, 1, 1])
     }
+
+    @Test
+    func `a row has its part of the way, up to the seventh`() async throws {
+        let test = try await TestSession.club(playing: [1, 2], in: .week)
+        let step = try #require(test.session.screen.place.open.map { Step.tap($0) })
+        test.finish(step)
+        test.session.take(step)
+        for _ in 0..<40 {
+            test.clock.go(on: 0.01)
+            let (measures, way) = (test.measures, test.measures.events)
+            for (row, start) in [
+                (0, 0.3), (1, 0.35), (5, 0.55), (6, 0.6), (7, 0.6), (40, 0.6),
+            ] {
+                let strength = min(max((way - start) / 0.32, 0), 1)
+                #expect(abs(measures.strengthOfEvent(row) - strength) < 0.001)
+            }
+            // The line of the calendars comes last when a list stood in its place.
+            let line = min(max((way - 0.6) / 0.3, 0), 1)
+            #expect(abs(measures.strengthOfLineAfterList - line) < 0.001)
+        }
+    }
+
+    @Test
+    func `a row falls eight points into its place`() {
+        let heads = [0.5, 0.75, 1]
+            .map { strength in
+                let row = Color.black.frame(height: 10).padding(.top, 20)
+                let drawing = Drawing(of: row.modifier(EventFall(strength: strength)), on: .white)
+                return (0..<drawing.height).first { drawing.brightness(50, $0) < 250 }
+            }
+        #expect(heads == [16, 18, 20])
+    }
 }
