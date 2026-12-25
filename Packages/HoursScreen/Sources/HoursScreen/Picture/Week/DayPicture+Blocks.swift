@@ -61,7 +61,8 @@ extension DayPicture {
         let event = day.events[index]
         let seen = side > 0 ? presence(of: event).mixed(with: event.seen, side) : 1
         // Even the smallest block has the width of a pixel, so it does not go by its width alone.
-        let isThere = day.presence.part(of: Design.WeekChange.comes)
+        let isWide = whole.length.part(of: 0...Design.DayLine.least)
+        let isThere = day.presence.part(of: Design.WeekChange.comes) * max(isWide, side)
         return picture.marks(onSite: day.onSite, seen: seen * isThere)
     }
 

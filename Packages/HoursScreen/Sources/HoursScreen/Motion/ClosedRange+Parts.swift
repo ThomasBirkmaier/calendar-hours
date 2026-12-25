@@ -4,6 +4,11 @@ extension ClosedRange where Bound == Double {
     /// The place between both bounds.
     var middle: Double { lowerBound + length.half }
 
+    /// Returns what of the range lies before a value, or nothing but its start.
+    func prefix(upTo end: Double) -> Self {
+        lowerBound...end.clamped(to: self)
+    }
+
     /// Returns the value that lies a part of the way between the bounds.
     func value(at part: Double) -> Double {
         lowerBound.mixed(with: upperBound, part)

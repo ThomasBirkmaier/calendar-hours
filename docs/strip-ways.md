@@ -39,8 +39,7 @@ the other and back. `Screen.pose(at:)` and all that follows from it is what is s
 - The line of the week shows the week that the figures tell of, and not those that the strip passes.
 - A hand on the strip ends each way at once, and all that is known is seen at once. The figures then follow
   the cursor, and the line of the week goes evenly to the week there.
-- `Pose.filling` says how much of the line of the week is there. No picture of this line uses it yet, see
-  [Not in the package yet](design.md#not-in-the-package-yet).
+- At the start `Pose.filling` says how much of the line of the week is there, day after day from the left.
 
 ## A new reading
 

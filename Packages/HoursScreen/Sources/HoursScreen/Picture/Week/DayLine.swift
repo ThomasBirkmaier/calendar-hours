@@ -42,6 +42,11 @@ struct DayLine {
         end = place
     }
 
+    /// Returns up to where the hours are there when only a part of them is.
+    func end(filled part: Double) -> Double {
+        (days.first?.lowerBound ?? end).mixed(with: end, part)
+    }
+
     /// Returns where something stands that many hours behind everything else.
     func place(behind hours: Double) -> Double { foot + hours * hour }
 

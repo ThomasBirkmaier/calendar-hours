@@ -237,8 +237,6 @@ for a Mac need besides is listed at the end of [Mac](design/mac.md#what-hoursscr
 
 Picture and movement:
 
-- how much of the line of the week is there while it fills at the start. `Pose.filling` knows it, but no
-  mark uses it yet;
 - the label of a touched event of the open week. Its row has a place, and a tap on it can lead to
   `DayPage`;
 - the row of a cause with its framed word; `WeekPicture` has only the place of the cause.

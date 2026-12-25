@@ -110,7 +110,8 @@ extension Design {
         static let comes = 0.0...0.5
         /// How far an event has to be there until the one beside it in the line makes room for it.
         static let touches = 0.0...0.3
-        /// From here on the hours of another reading are as good as at rest.
+        /// From here on hours that fill the line at the start, or that go to those of another
+        /// reading, are as good as at rest.
         static let settled = 0.9...1
         /// How soon nothing shines through a block that comes.
         static let covers = 0.0...0.25
