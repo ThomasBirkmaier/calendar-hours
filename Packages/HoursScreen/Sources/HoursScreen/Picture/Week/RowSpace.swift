@@ -62,8 +62,10 @@ extension WeekSpace {
         guard way.page > 0 else { return rows(.column) }
         let ofPage =
             way.page < 1
-            ? rows(.column).mixed(with: rows(.page), rowsToPage(way)) : rows(.page)
-        return way.sheet > 0 ? ofPage.mixed(with: rows(.sheet), rowsToSheet(way)) : ofPage
+            ? rows(.column).mixed(with: rows(.page), rowsToPage(way), daysOffToPage(way))
+            : rows(.page)
+        let toSheet = rowsToSheet(way)
+        return way.sheet > 0 ? ofPage.mixed(with: rows(.sheet), toSheet, toSheet) : ofPage
     }
 
     /// Returns how the rows go from the column to the page.
@@ -72,6 +74,20 @@ extension WeekSpace {
             part: way.halves,
             last: 1 - way.page.part(of: Design.PageWay.ofWeekGoes),
             next: way.page.part(of: Design.PageWay.ofWeekComes),
+        )
+    }
+
+    /// Returns how the dots of days off go there, with what stands behind them.
+    ///
+    /// They are seen all the way as far as the week was still a line, from which they come to their
+    /// new places without a stop in the rows of the column.
+    private func daysOffToPage(_ way: ArrangementWay) -> WeekChange {
+        let rows = rowsToPage(way)
+        let open = pose.opening.clamped(to: 0...1)
+        return WeekChange(
+            part: rows.part,
+            last: rows.last,
+            next: 1 - (1 - rows.next) * rows.last.mixed(with: 1, open),
         )
     }
 

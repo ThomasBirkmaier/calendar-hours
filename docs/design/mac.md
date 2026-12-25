@@ -137,7 +137,7 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 - **Day off:** the dot stands 5 behind the start of the times and the reason 12 behind the dot. With events
   the dot stands 10 behind the last one and its name, else before the first one. Where that has no room, the
   names beside the blocks of this day go. If even that is not enough, the dot stands alone, and the reason is
-  read with an event.
+  read with an event: beside events it stands in full or not at all.
 - **Day without events:** "No work, no commute" stands in the place of a reason, without a dot, or "No work"
   WITHOUT days on site.
 
@@ -232,6 +232,10 @@ is the width of a week there. The last column is the figure WITHOUT days on site
   when no text is in its way any more; until then it begins below the days.
 - October goes in 0…0.3 and comes in 0.6…0.95 where it will stand, the calendars in 0…0.3 and 0.78…0.98.
 - "Target today" has gone in 0…0.2 and comes in 0.85…1, in both changes.
+- What has room in the week of one arrangement alone goes where it stands and comes where it will: names of
+  events, hours above the days, reasons for days off. To a page that is in 0…0.25 and 0.6…1, to a sheet in
+  0…0.2 and 0.5…0.8. So do a dot and its reason that stand on the other side of the events there. From the
+  line of a closed week they go straight to their new place.
 
 When a window gets narrow at once, what is left of a page counts only by `W` 520…660: its halves by 500…630,
 side by side by 630…650, the calendars above them by 650…656. What is left of a sheet counts by 860…1020. A

@@ -18,8 +18,9 @@ struct DayAtRest {
     let events: [Event]
     /// The ways to work and back.
     let commutes: [ClosedRange<Double>]
-    /// The dot of a day off, or nil when it is not off.
-    let dot: DayOffDot?
+    /// The dot of a day off, or two of them on the way from one arrangement to the next, and none
+    /// when it is not off.
+    let dots: [WeekChange.Seen<DayOffDot>]
     /// Why the day is off or that it holds no event, or nothing when there is nothing to say or no
     /// room for it.
     let notes: [WeekChange.Seen<DayNote>]

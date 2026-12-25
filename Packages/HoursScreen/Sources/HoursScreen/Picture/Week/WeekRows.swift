@@ -7,10 +7,11 @@ struct WeekRows {
     let days: [WeekRow]
     let frame: RowFrame
 
-    /// Returns the rows on the way to those of the next arrangement.
-    func mixed(with next: Self, _ change: WeekChange) -> Self {
+    /// Returns the rows on the way to those of the next arrangement, with the reasons for days off
+    /// on a way of their own.
+    func mixed(with next: Self, _ change: WeekChange, _ daysOff: WeekChange) -> Self {
         Self(
-            days: zip(days, next.days).map { $0.mixed(with: $1, change) },
+            days: zip(days, next.days).map { $0.mixed(with: $1, change, daysOff) },
             frame: frame.mixed(with: next.frame, change),
         )
     }

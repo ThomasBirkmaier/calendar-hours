@@ -6,6 +6,7 @@
 struct DayOffPlace {
     private typealias Time = Design.DayTime
 
+    let side: Side
     /// The middle of the dot.
     let dot: Double
     /// The name behind it, or nil when all of its forms are too long.
@@ -29,17 +30,20 @@ struct DayOffPlace {
         let air = Time.dotAir
         guard let first = events.map(\.lowerBound).min(), let last = events.map(\.upperBound).max()
         else {
+            side = .start
             dot = times.lowerBound + Time.dotHead
             note = Self.note(names, behind: dot, before: end, ruler)
             return
         }
         let start = times.lowerBound + Design.DayLine.dot
         if let name = Self.note(names, behind: last + air, before: times.upperBound, ruler) {
-            (dot, note) = (last + air, name)
+            (side, dot, note) = (.behind, last + air, name)
         } else if let text = Self.note(names, behind: start, before: first - air, ruler)?.text {
             let left = first - air - text.width
-            (dot, note) = (left - Time.nameHead, DayNote(text: text, left: left))
+            (side, dot) = (.before, left - Time.nameHead)
+            note = DayNote(text: text, left: left)
         } else {
+            side = .alone
             dot = times.lowerBound - (Time.head - Time.date).half * ruler.text
             note = nil
         }

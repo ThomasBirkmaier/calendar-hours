@@ -41,7 +41,7 @@ struct DayMix {
         letters = Self.letters(last?.letter, next?.letter, change)
         events = Self.events(last?.events ?? [], next?.events ?? [], change)
         commutes = Self.commutes(last?.commutes ?? [], next?.commutes ?? [], change)
-        dots = change.seen(last?.dot, next?.dot) { $0.mixed(with: $1, change.part) }
+        dots = change.seen(last?.dots ?? [], next?.dots ?? []) { $0.mixed(with: $1, change.part) }
         notes = change.seen(last?.notes ?? [], next?.notes ?? []) { note, next in
             note.mixed(with: next, change.part)
         }

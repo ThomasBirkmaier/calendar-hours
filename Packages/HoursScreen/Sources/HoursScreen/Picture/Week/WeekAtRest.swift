@@ -64,8 +64,16 @@ struct WeekAtRest {
                 events: zip(day.blocks, row.names)
                     .map { DayAtRest.Event(times: $0.times, hours: $0.hours, names: $1) },
                 commutes: day.commutes,
-                dot: daysOff.hours[number].map { DayOffDot(behind: $0, row: row.dot) },
-                notes: row.notes,
+                dots: daysOff.hours[number]
+                    .map { behind in
+                        row.dots.map { dot in
+                            WeekChange.Seen(
+                                value: DayOffDot(behind: behind, row: dot.value.value),
+                                part: dot.part,
+                            )
+                        }
+                    } ?? [],
+                notes: row.notes.map { WeekChange.Seen(value: $0.value.value, part: $0.part) },
             )
         }
         room = week.column.room

@@ -17,11 +17,11 @@ extension DayPicture {
     /// Why it is off or that it holds nothing, on a ground on which no line of the hours is seen.
     var notes: [Mark] {
         guard side > 0 else { return [] }
-        let way = dots.first.map { ($0.value.line - $0.value.row) * (1 - side) } ?? 0
         let style = Design.Text.note.grown(by: space.text)
         return day.notes.flatMap { note in
             let text = note.value.text
             let goal = note.value.left
+            let way = way(ofNoteAt: goal)
             // The name comes with its dot. When the dot comes from beyond the end of the times, the
             // name waits there until the dot has passed it.
             let left = min(goal + way, max(goal, scale.places.upperBound - text.width))
@@ -53,5 +53,12 @@ extension DayPicture {
                 Mark(form: .label(label), tone: .soft, opacity: seen),
             ]
         }
+    }
+
+    /// Returns how far the dot of a note is still away from its place in the row, which of two dots
+    /// is the one right before the note.
+    private func way(ofNoteAt left: Double) -> Double {
+        dots.min { abs($0.value.row - left) < abs($1.value.row - left) }
+            .map { ($0.value.line - $0.value.row) * (1 - side) } ?? 0
     }
 }
