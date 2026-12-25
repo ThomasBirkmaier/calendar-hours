@@ -12,7 +12,7 @@ struct RunnerShapeTests {
         (Place.Open?.none, 440.0, [64, 26, 16]), (.hours(.month), 440, [41, 26, 8]),
         (.hours(.year), 440, [26, 5, 8]), (.attendance(.week), 440, [64, 26, 16]),
         (.attendance(.month), 440, [41, 5, 8]), (.attendance(.year), 440, [26, 5, 8]),
-        (nil, 390, [60, 26, 16]), (.hours(.month), 390, [37, 26, 8]),
+        (nil, 390, [56, 26, 16]), (.hours(.month), 390, [37, 26, 8]),
         (.hours(.year), 390, [24, 5, 8]),
     ])
     func `the glass covers the week that is read and the figure below it`(
@@ -69,7 +69,6 @@ struct RunnerShapeTests {
                 let pose = Pose(week: 52, zoom: zoom, lastWeek: 52).with(.grasp, 1.13)
                 let shape = shape(pose, width: width)
                 #expect(shape.rim > 0 && 2 * shape.rim <= shape.box.width)
-                #expect(shape.labelBox.width > 0)
             }
         }
     }
@@ -107,6 +106,27 @@ struct RunnerShapeTests {
             #expect(abs(one.left - next.left) < 2 && abs(one.width - next.width) < 1)
             #expect(abs(one.bottom - next.bottom) < 0.5)
         }
+    }
+
+    /// Dates such as "28 May" take up to 46.5 points beside the week that is read.
+    @Test(arguments: [375.0, 390, 402, 420, 440, 1_024])
+    func `around a single week the glass stays clear of the longest dates beside it`(
+        width: Double
+    ) {
+        let scale = StripScale(.resting(), width: width)
+        let date = scale.cursor - scale.width + 46.5 / 2
+        #expect(date < RunnerShape(on: scale).box.left)
+    }
+
+    @Test
+    func `a text says how much of its room lies in the glass`() {
+        let shape = shape(.resting())
+        let shares = [0.0, 10, 15, 20, 100]
+            .map { way in
+                let left = shape.box.left - 20 + way
+                return shape.share(of: Box(left: left, top: 580, width: 20, height: 16))
+            }
+        #expect(shares == [0, 0.5, 0.75, 1, 0])
     }
 
     @Test

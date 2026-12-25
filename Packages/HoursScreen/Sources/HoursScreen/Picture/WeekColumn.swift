@@ -1,14 +1,14 @@
-public import HoursCore
+import HoursCore
 
 /// What the strip shows of one week.
-public struct WeekColumn: Hashable, Sendable {
+struct WeekColumn: Hashable {
     /// One day.
     struct Entry: Hashable {
         let weekday: Weekday
         /// The actual hours as a decimal number.
         let hours: Double
-        /// What the day is for the attendance rate, or nil at a weekend and for somebody who does
-        /// not use days on site.
+        /// What the day is for the attendance rate, or nil at a weekend, for somebody who does not
+        /// use days on site and as long as a missing calendar could make it a day off.
         let kind: DayKind?
         /// Whether the day is off.
         let isOff: Bool
@@ -21,6 +21,8 @@ public struct WeekColumn: Hashable, Sendable {
     let target: Double?
     /// The days from Monday to Sunday.
     let days: [Entry]
+    /// Whether it is certain which of them are off, because no calendar is missing.
+    let knowsDaysOff: Bool
 
     /// The days with hours from the bottom of the column to its top.
     ///
@@ -31,19 +33,24 @@ public struct WeekColumn: Hashable, Sendable {
         return worked.filter(\.isOnSite) + worked.filter { !$0.isOnSite }
     }
 
+    /// The days that have a block in the grid but no hours, such as a day with only a commute.
+    var idle: [Entry] { days.filter { $0.isWorked && $0.hours == 0 } }
+
     /// The sum of the hours.
     var hours: Double { days.reduce(0) { $0 + $1.hours } }
 
-    /// Returns whether a day would have to pass a day on site on its way into the grid.
+    /// Returns whether a day has no way of its own into the grid, because it would have to pass a
+    /// day on site or has no height in the column.
     func passes(_ entry: Entry) -> Bool {
-        !entry.isOnSite
-            && stack.contains { $0.isOnSite && $0.weekday.rawValue < entry.weekday.rawValue }
+        entry.hours == 0
+            || !entry.isOnSite
+                && stack.contains { $0.isOnSite && $0.weekday.rawValue < entry.weekday.rawValue }
     }
 }
 
 extension WeekColumn {
     /// Creates the column of a week, or nil as long as its days are not known.
-    public init?(_ week: Period, _ facts: Facts) {
+    init?(_ week: Period, _ facts: Facts) {
         guard let records = facts.records(of: week.days).content else { return nil }
         let targets = records.compactMap(\.target)
         target = targets.isEmpty ? nil : targets.reduce(.zero, +) / .hours(1)
@@ -55,5 +62,6 @@ extension WeekColumn {
                 isOff: record.dayOff != nil,
             )
         }
+        knowsDaysOff = facts.cause == nil
     }
 }

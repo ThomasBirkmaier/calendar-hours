@@ -26,7 +26,7 @@ extension Place {
 
 extension Screen {
     /// The strip as VoiceOver offers it, before the first reading.
-    var strip: StripValue { StripValue(place, Self.facts(on: today, .withCommute), .british) }
+    var strip: StripValue { StripValue(place, .none(on: today), .british) }
 
     /// Creates a screen of a large iPhone on a day, by default Wednesday, 14 October 2026 and for
     /// somebody who uses days on site.
@@ -34,14 +34,7 @@ extension Screen {
         _ today: Day = Day(14, 10, 2_026),
         _ settings: SettingsDocument = .withCommute,
     ) -> Self {
-        Self(facts(on: today, settings), room: Room(size: Size(width: 440, height: 860)))
-    }
-
-    /// Returns what is known on a day before the first reading.
-    private static func facts(on today: Day, _ settings: SettingsDocument) -> Facts {
-        let clock = DayClock(timeZone: .current)
-        let moment = Moment(at: clock.start(of: today), clock: clock, access: .granted)
-        return Facts(nil, by: settings, at: moment)
+        Self(.none(on: today, settings), room: Room(size: Size(width: 440, height: 860)))
     }
 
     /// Whether the figures tell of the week under the cursor.

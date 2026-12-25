@@ -21,6 +21,8 @@ public struct Screen: Hashable, Sendable {
     /// settings open on their own.
     var knowsWhetherFirstStart = false
     var motion: Motion
+    /// How large the calendars without a role are in the newest picture.
+    private var calendars = CalendarSizes.empty
     /// The touch that moves the strip or can still do so.
     var touch: StripTouch?
     /// When a touch or a click on the strip is no tap, or nil when each of them can be one.
@@ -38,11 +40,20 @@ public struct Screen: Hashable, Sendable {
         return parts.compactMap(\.self)
     }
 
+    /// Whether the strip goes to a month or can stay there, as two fingers can whatever is open.
+    private var showsMonth: Bool { place.unit == .month || pinchedWidth != nil }
+
     /// Where the picture comes to rest.
     private var goal: Pose {
         var pose = Pose(at: place)
         pose.hours = motion.goal(of: .hours)
+        // A calendar that leaves the strip keeps its heights, and a list that closes its lines.
+        pose.calendarHours =
+            place.open?.calendar.map(calendars.hours) ?? motion.goal(of: .calendarHours)
+        pose.lines =
+            pose.list > 0 ? calendars.lines(beside: place.day) : motion.goal(of: .lines)
         pose.grasp = touch?.isDown == true ? 1 : 0
+        pose.passing = showsMonth ? 0 : motion.goal(of: .passing)
         return pose
     }
 
@@ -115,17 +126,23 @@ public struct Screen: Hashable, Sendable {
     /// week or miss the longest one. All columns then go to their new heights evenly.
     public mutating func fit(_ picture: StripPicture, at moment: Date) {
         motion.go(.hours, to: picture.mostHours, at: moment, atOnce: reducesMotion)
+        calendars = picture.calendars.sizes
+        for part in [Pose.Part.calendarHours, .lines] {
+            motion.go(part, to: goal[part], at: moment, atOnce: reducesMotion)
+        }
     }
 
-    /// Takes over whether days on site are counted.
+    /// Takes over what is known.
     ///
     /// The app calls it with all new facts, in the same change in which it shows them. Once the
     /// last commute title has gone, the hours take the room of the rates, and what was open about
-    /// days on site closes. The strip keeps framing the same week, month or year, and a finger
-    /// keeps what it holds.
+    /// days on site closes. So does a calendar that has got a role. The strip keeps framing the
+    /// same week, month or year, and a finger keeps what it holds.
     public mutating func follow(_ facts: Facts, at moment: Date) {
-        guard facts.countsDaysOnSite != place.countsDaysOnSite else { return }
-        place.count(daysOnSite: facts.countsDaysOnSite)
+        var next = place
+        next.follow(facts)
+        guard next != place else { return }
+        place = next
         settle(at: moment)
     }
 
@@ -157,11 +174,17 @@ extension Screen {
     /// Sends everything that no finger holds to where the place wants it.
     mutating func settle(at moment: Date) {
         anchor()
+        let before = pose(at: moment)
+        // Whether the strip passes a month is decided before anything of the month is seen.
+        if before.hasNoMonth {
+            let isOnWay = before.zoom != Pose(at: place).zoom
+            motion.hold(.passing, at: isOnWay && !showsMonth ? 1 : 0)
+        }
         let goal = goal
-        var atOnce = reducesMotion ? Pose.Part.allCases : []
+        var atOnce = reducesMotion ? Pose.Part.allCases : hiddenSizes(at: moment)
         let year = motion.goal(of: .firstWeek)
         if goal.firstWeek != year {
-            var seen = pose(at: moment)
+            var seen = before
             // A year that rests alone on the strip is replaced by another one, which does not run
             // past.
             if place.unit == .year, seen.year > Design.Strip.wholeYear, seen.firstWeek == year {
@@ -173,9 +196,19 @@ extension Screen {
                 for part in Pose.Part.year { motion.hold(part, at: seen[part]) }
             }
         }
+        if let calendar = place.open?.calendar {
+            motion.show(calendar, at: moment, atOnce: reducesMotion)
+        }
         for part in Pose.Part.allCases where !held.contains(part) {
             motion.go(part, to: goal[part], at: moment, atOnce: atOnce.contains(part))
         }
+    }
+
+    /// Returns the sizes of what nobody sees yet, so that it comes in its own size.
+    private func hiddenSizes(at moment: Date) -> [Pose.Part] {
+        let sizes = [Pose.Part.calendar: Pose.Part.calendarHours, .list: .lines]
+        let seen = pose(at: moment)
+        return sizes.filter { motion.goal(of: $0.key) == 0 && seen[$0.key] == 0 }.map(\.value)
     }
 
     /// Returns whether a finger cannot lead the strip out of the year.

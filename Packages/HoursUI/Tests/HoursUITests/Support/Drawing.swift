@@ -21,12 +21,12 @@ struct Drawing {
 
     /// Paints marks, and the glass in front of them, on an area of 100 by 100 points in the colours
     /// for a light background.
-    init(_ marks: [Mark], _ runner: Runner? = nil, names: [Mark] = [], isGlass: Bool = true) {
+    init(_ marks: [Mark], _ runner: Runner? = nil, isGlass: Bool = true) {
         let palette = TonePalette(.light, .standard)
         let canvas = Canvas { context, _ in
             MarkPainter(palette: palette).paint(marks, in: context)
             if let runner {
-                RunnerPainter(palette: palette, isGlass: isGlass).paint(runner, names, in: context)
+                RunnerPainter(palette: palette, isGlass: isGlass).paint(runner, in: context)
             }
         }
         self.init(of: canvas, on: .white)

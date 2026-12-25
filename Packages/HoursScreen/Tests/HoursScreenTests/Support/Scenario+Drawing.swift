@@ -11,24 +11,18 @@ extension Scenario {
     /// Returns the picture of the weeks that hold these days, or of this week alone.
     func weekPicture(_ days: Day...) -> WeekPicture {
         let known = facts
-        let weeks = (days.isEmpty ? [today] : days)
-            .map { (Weeks.number(of: $0), Period(.week, containing: $0)) }
-        let columns = weeks.compactMap { number, week in
-            WeekColumn(week, known).map { (number, $0) }
-        }
-        let times = weeks.compactMap { number, week in
-            WeekTimes(week, known, .british).map { (number, $0) }
-        }
+        let columns = (days.isEmpty ? [today] : days)
+            .compactMap { day in
+                WeekColumn(Period(.week, containing: day), known)
+                    .map { (Weeks.number(of: day), $0) }
+            }
         let strip = StripPicture(
             Dictionary(uniqueKeysWithValues: columns),
-            today: today,
-            formats: .british,
+            CalendarWeeks([], known),
+            known,
+            .british,
         )
-        return WeekPicture(
-            Dictionary(uniqueKeysWithValues: times),
-            above: strip,
-            formats: .british,
-        )
+        return WeekPicture(above: strip)
     }
 
     /// Returns what is seen of this week in a pose with a part of its days open.

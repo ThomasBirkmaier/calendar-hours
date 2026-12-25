@@ -57,7 +57,7 @@ struct Seen {
             let width = Ruler.width(of: label.texts.first ?? "", label.style)
             let spot = Spot(
                 left: label.room.middle - width / 2,
-                top: label.room.level + label.style.size * Design.Text.foot,
+                top: label.foot,
             )
             let place = TextAnchor(
                 spot: spot,
@@ -96,7 +96,7 @@ extension Tone {
     /// About how bright it is on a bright ground.
     var grey: Double {
         switch self {
-        case .ink: 0.07
+        case .ink, .awayText: 0.07
         case .site: 0.17
         case .home: 0.27
         case .soft: 0.38

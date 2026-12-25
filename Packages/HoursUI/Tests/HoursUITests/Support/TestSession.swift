@@ -21,6 +21,11 @@ final class TestSession {
     /// The first and the last day of the week that the screen names.
     var days: ClosedRange<Day> { session.screen.period(.week, at: clock.now).days }
 
+    /// Whether the strip would show no week if it was drawn from what the model holds now.
+    var isStripEmpty: Bool {
+        StripPicture(News(of: session.model).facts, session.formats).isEmpty
+    }
+
     /// Creates a session at rest that reads nothing yet.
     ///
     /// - Parameters:

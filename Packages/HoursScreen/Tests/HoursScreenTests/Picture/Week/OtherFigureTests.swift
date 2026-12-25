@@ -6,10 +6,13 @@ import Testing
 
 /// The ways between the opened week and another open figure, with the springs of the screen.
 struct OtherFigureTests {
-    private static let others = [
+    private static let figures = [
         Place.Open.hours(.month), .hours(.year), .attendance(.week), .attendance(.month),
         .attendance(.year),
     ]
+    /// These figures and what opens below the rows of month and year.
+    private static let others =
+        figures + [.others(.week), .others(.month), .other(.init("Sport"), .week)]
     private static let sizes = [
         Size(width: 375, height: 667), Size(width: 440, height: 700),
         Size(width: 440, height: 860),
@@ -73,7 +76,7 @@ struct OtherFigureTests {
         }
     }
 
-    @Test(arguments: others)
+    @Test(arguments: figures)
     func `the frame of the open week goes at the head, and the other one comes at its goal`(
         other: Place.Open
     ) {

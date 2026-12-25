@@ -52,6 +52,16 @@ struct SpringTests {
         #expect(spring.restTime(of: Moving(value: 0), to: 0) == 0)
     }
 
+    @Test(
+        arguments: [
+            (.calendar, 0.42), (.calendarHours, 0.57), (.list, 0.48), (.lines, 0.48),
+            (.hours, 0.5), (.passing, 0.5),
+        ] as [(Pose.Part, Double)]
+    )
+    func `everything about hours comes and goes without a swing`(part: Pose.Part, seconds: Double) {
+        #expect(Spring.moving(part, over: 0) == Spring(duration: seconds, bounce: 0))
+    }
+
     @Test
     func `a far way takes longer than a near one, but not as much longer as it is`() {
         let near = Spring.moving(.week, over: 6)

@@ -71,6 +71,7 @@ public struct Room: Hashable, Sendable {
         let part = pose.opening.part(of: 0...Design.Opening.falling)
         return rest.mixed(with: open, part, figure: part.eased)
             .mixed(withDays: days, from: rest, pose.share.clamped(to: 0...1))
+            .mixed(withList: list(pose), from: rest, pose.list.clamped(to: 0...1))
             .mixed(withSettings: settings, pose.settings.clamped(to: 0...1))
     }
 

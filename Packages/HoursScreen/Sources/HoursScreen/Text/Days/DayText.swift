@@ -14,9 +14,8 @@ struct DayText {
 
     /// Creates the text for a day.
     init(_ record: DayRecord, _ facts: Facts) {
-        let isCertain = facts.cause == nil
-        let reason = isCertain ? record.dayOff : nil
-        kind = isCertain ? facts.kind(of: record) : nil
+        let reason = facts.cause == nil ? record.dayOff : nil
+        kind = facts.kind(of: record)
         dayOff = reason.map(DayOffText.init)
         noEvents = reason == nil && record.events.isEmpty ? facts.noWork : nil
     }

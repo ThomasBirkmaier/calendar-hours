@@ -10,14 +10,14 @@ struct RunnerShadeTests {
     private static let rest = Box(left: 25, top: 20, width: 50, height: 50)
     private static let grown = Box(left: 22, top: 13, width: 56, height: 64)
 
-    /// Draws the light around a box, as if the glass had grown there from another box.
+    /// Draws the light around a box, by default as if no finger held it.
     private func draw(
         _ box: Box,
-        from rest: Box? = nil,
+        growth: Double = 0,
         on scheme: ColorScheme = .light,
         _ ground: Color = .white,
     ) -> Drawing {
-        let shade = RunnerShade(box: box, rest: rest ?? box, radius: 8, meter: nil)
+        let shade = RunnerShade(box: box, radius: 8, growth: growth, meter: nil)
         return Drawing(of: shade.environment(\.colorScheme, scheme), on: ground)
     }
 
@@ -54,7 +54,7 @@ struct RunnerShadeTests {
     @Test
     func `glass that has grown under a finger has more shadow and a shade inside`() {
         let still = draw(Self.grown)
-        let held = draw(Self.grown, from: Self.rest)
+        let held = draw(Self.grown, growth: 1)
         #expect(Int(still.brightness(50, 95)) - Int(held.brightness(50, 95)) >= 4)
         #expect(still.brightness(23, 45) == 255 && held.brightness(23, 45) < 250)
         #expect(held.brightness(50, 45) >= 254)
@@ -62,17 +62,14 @@ struct RunnerShadeTests {
 
     @Test
     func `this light comes as far as the glass has grown`() {
-        let halfway = Box(left: 23.5, top: 16.5, width: 53, height: 57)
-        let light = [Self.grown, halfway, Self.rest]
-            .map { draw(Self.grown, from: $0).brightness(23, 45) }
+        let light = [0, 0.5, 1].map { draw(Self.grown, growth: $0).brightness(23, 45) }
         #expect(light[0] > light[1] && light[1] > light[2])
-        #expect(RunnerDesign.Lifted.growth == Design.Runner.swell.end)
     }
 
     @Test
     func `the shade inside is the same on both sides at the edge of the screen`() {
         let box = Box(left: 2, top: 13, width: 56, height: 64)
-        let drawing = draw(box, from: Box(left: 5, top: 20, width: 50, height: 50))
+        let drawing = draw(box, growth: 1)
         let (left, right) = (Int(drawing.brightness(3, 45)), Int(drawing.brightness(56, 45)))
         #expect(left < 250 && abs(left - right) <= 1)
     }

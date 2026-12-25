@@ -17,6 +17,8 @@ public enum Tone: CaseIterable, Sendable {
     case siteText
     /// Days on site that are not being read.
     case siteAway
+    /// Text on a day on site that is not being read.
+    case awayText
     /// Days at home.
     case home
     /// Days at home that are not being read.
@@ -31,9 +33,4 @@ public enum Tone: CaseIterable, Sendable {
     case pane
     /// No colour: such a mark takes away what lies behind it in the same drawing.
     case open
-}
-
-extension Tone {
-    /// The date of the present week.
-    static let today = Self.now
 }
