@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Stands a text of 15 points in a row so that its foot lies 5 below the middle of the row.
 struct OnMiddle: ViewModifier {
-    private static let foot = 5.0
+    /// From the middle to the foot of the text.
+    nonisolated static let foot = 5.0
 
     @Environment(\.textScale)
     private var scale

@@ -8,9 +8,9 @@ struct HomeMemory: Equatable {
     private(set) var others: OtherCalendars?
     private var rate: Step?
 
-    /// Notes what the page has now.
-    mutating func keep(_ figures: HomeFigures) {
-        others = figures.others ?? others
+    /// Notes what the page has now, unless something stands in the place of the calendars.
+    mutating func keep(_ figures: HomeFigures, beside open: Place.Open?) {
+        if open?.hidesOthers != true { others = figures.others }
     }
 
     /// Notes what is open now.
