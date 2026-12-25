@@ -31,7 +31,7 @@ struct TwoChangesTests {
             weeks.first: WeekColumn.of([(45, .home)], target: first),
             weeks.second: WeekColumn.of([(45, .home)], target: second),
         ]
-        return StripPicture(columns, today: screen.today, formats: .british)
+        return StripPicture(columns, today: screen.today)
     }
 
     /// Changes the target from a month on, and lets the reading that follows change both weeks.

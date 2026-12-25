@@ -11,6 +11,8 @@ struct OpenState: Hashable {
         open: nil,
         showsList: false,
         shownDay: nil,
+        showsNote: true,
+        showsReasons: true,
         showsDays: false,
         showsRates: false,
     )
@@ -21,6 +23,12 @@ struct OpenState: Hashable {
     let showsList: Bool
     /// The day whose events are on show, or nil.
     let shownDay: Day?
+    /// Whether anything of the note below the line of the week is seen, which the settings cover.
+    let showsNote: Bool
+    /// Whether anything of the reasons for days off in this note is seen.
+    ///
+    /// They go on the first part of the way into the days, which each say it themselves.
+    let showsReasons: Bool
     /// Whether anything of the days of the week is seen.
     ///
     /// A finger that pulls the week down shows them before the week counts as open.
@@ -42,6 +50,8 @@ extension OpenState {
         open = place.open
         showsList = place.showsList
         shownDay = place.shownDay
+        showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
+        showsReasons = showsNote && seen.opening < Design.WeekChange.reasonsGo.upperBound
         showsDays = max(goal.opening, seen.opening) > 0
         showsRates = max(goal.share, seen.share) > 0
     }

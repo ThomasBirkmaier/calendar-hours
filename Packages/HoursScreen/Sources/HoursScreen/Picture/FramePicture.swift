@@ -11,8 +11,8 @@ struct FramePicture {
         let pose = scale.pose
         let weeks = Framed(pose).weeks
         let space = scale.width.half + Frame.pad.mixed(with: Frame.padInYear, scale.year)
-        let left = scale.place(of: weeks.first).mixed(with: scale.cursor, pose.oneWeek) - space
-        let right = scale.place(of: weeks.last).mixed(with: scale.cursor, pose.oneWeek) + space
+        let left = scale.cursor.mixed(with: scale.place(of: weeks.first), pose.framing) - space
+        let right = scale.cursor.mixed(with: scale.place(of: weeks.last), pose.framing) + space
         let box = Box(
             left: left,
             top: scale.frame.top,
@@ -22,7 +22,7 @@ struct FramePicture {
         return Mark(
             form: .frame(Mark.Frame(box: box, radius: Frame.radius, width: Design.Line.hair)),
             tone: .edge,
-            opacity: 1 - pose.oneWeek.part(of: Frame.goes),
+            opacity: pose.framing.part(of: Frame.comes),
         )
     }
 

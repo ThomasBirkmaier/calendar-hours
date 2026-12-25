@@ -34,6 +34,47 @@ struct MonthTests {
     }
 
     @Test
+    func `nothing of a month flashes while the strip passes it`() {
+        var screen = Screen.on()
+        for (tap, unit) in [(start, Period.Unit.year), (start + 3, .week)] {
+            screen.take(.tap(.hours(.year)), at: tap)
+            #expect(screen.place.unit == unit)
+            let way = stride(from: tap, to: tap + 1, by: frame).map { screen.pose(at: $0) }
+            #expect(way.allSatisfy { $0.oneMonth == 0 })
+            // At both ends there is no month to pass.
+            #expect(way.allSatisfy { $0.passing == ($0.hasNoMonth ? 0 : 1) })
+            #expect(way.count { !$0.hasNoMonth } > 20)
+        }
+    }
+
+    @Test
+    func `a month is there as soon as the strip goes to it, also between two fingers`() {
+        var screen = Screen.on()
+        screen.take(.tap(.hours(.year)), at: start)
+        screen.take(.tap(.hours(.month)), at: start + 3)
+        #expect(screen.pose(at: start + 3).passing == 0 && screen.pose(at: start + 6).oneMonth == 1)
+        screen.take(.tap(.hours(.month)), at: start + 6)
+        #expect(screen.pose(at: start + 6.1).passing == 0)
+        screen.pinch(.begins, at: start + 9)
+        screen.pinch(.moves(0.68), at: start + 9)
+        #expect(screen.pose(at: start + 10).passing == 0)
+        #expect(screen.pose(at: start + 10).oneMonth > 0.9)
+        screen.pinch(.moves(1), at: start + 10)
+        screen.pinch(.ends, at: start + 10)
+        #expect(screen.rests(soonAfter: start + 10) && screen.pose(at: start + 12).passing == 0)
+    }
+
+    @Test
+    func `who turns back halfway to a year sees the month come evenly`() {
+        var screen = Screen.on()
+        screen.take(.tap(.hours(.year)), at: start)
+        screen.take(.tap(.hours(.month)), at: start + 0.15)
+        let shares = (0...120).map { screen.pose(at: start + 0.15 + Double($0) * frame).oneMonth }
+        #expect(shares.first == 0 && shares.last.map { $0 > 0.99 } == true)
+        #expect(zip(shares, shares.dropFirst()).allSatisfy { abs($0 - $1) < 0.12 })
+    }
+
+    @Test
     func `a far way of the frame takes as long as that of the weeks below it`() {
         for count in [1, 9] {
             var screen = Screen.on()

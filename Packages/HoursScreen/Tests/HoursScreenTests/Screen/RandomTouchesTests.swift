@@ -33,7 +33,8 @@ struct RandomTouchesTests {
     private static let opens: [Place.Open] = [
         .hours(.week), .hours(.month), .hours(.year), .attendance(.week), .attendance(.month),
         .attendance(.year), .settings(nil), .settings(.targets), .others(.week), .remaining,
-        .settings(.goal),
+        .settings(.goal), .other(CalendarID("Training"), .week),
+        .other(CalendarID("Study"), .month),
     ]
 
     /// What is known with and without a commute title.
@@ -77,6 +78,11 @@ struct RandomTouchesTests {
             #expect(abs(after.share - before.share) <= Leap.trace)
             #expect(abs(after.grasp - before.grasp) <= Leap.trace)
             #expect(abs(after.settings - before.settings) <= Leap.trace)
+            #expect(abs(after.list - before.list) <= Leap.trace)
+            #expect(before.list == 0 || abs(after.lines - before.lines) <= Leap.trace)
+            #expect(abs(after.calendar - before.calendar) <= Leap.trace)
+            let parts = after.calendars.parts.merging(before.calendars.parts) { abs($0 - $1) }
+            #expect(before.calendar == 0 || parts.values.allSatisfy { $0 <= Leap.trace })
             #expect(abs(after.onSite - before.onSite) <= Leap.trace)
             #expect(screen.place.countsDaysOnSite || !isAboutRates(screen.place.open))
             if [nil, .stay(nil)].contains(screen.journey) {

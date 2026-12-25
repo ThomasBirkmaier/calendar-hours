@@ -5,7 +5,8 @@ extension Screen {
     /// second.
     func dial(at moment: Date, speed: Double) -> Dial {
         let pose = motion.pose(at: moment)
-        return StripScale(pose, in: room.strip(pose), on: room.pixels).dial(at: speed)
+        let scale = StripScale(pose, telling: place.day, in: room.strip(pose), on: room.pixels)
+        return scale.dial(at: speed)
     }
 
     /// Returns the place that the strip needs so that it stays where it is seen when a hand lets it

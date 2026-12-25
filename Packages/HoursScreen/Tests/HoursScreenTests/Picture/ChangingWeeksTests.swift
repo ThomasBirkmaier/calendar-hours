@@ -19,7 +19,7 @@ struct ChangingWeeksTests {
 
     private func picture(_ column: WeekColumn?) -> StripPicture {
         let columns = column.map { [Self.week: $0] } ?? [:]
-        return StripPicture(columns, today: Self.today, formats: .british)
+        return StripPicture(columns, today: Self.today)
     }
 
     /// Returns a scale in the middle of a change, in a few weeks or in a year.

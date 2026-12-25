@@ -17,7 +17,7 @@ struct TickBox: View {
                 .opacity(isChosen ? 0 : 1)
             box.fill(palette.color(of: .site)).opacity(isChosen ? 1 : 0)
             Tick(isChosen: isChosen, size: Design.tick, line: Design.line)
-                .foregroundStyle(palette.siteText)
+                .foregroundStyle(palette.color(of: .siteText))
         }
         .animation(.easeInOut(duration: SettingsDesign.Sentence.fill), value: isChosen)
         .frame(width: Design.size, height: Design.size)

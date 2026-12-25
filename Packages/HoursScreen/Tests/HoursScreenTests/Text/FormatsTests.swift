@@ -22,4 +22,11 @@ struct FormatsTests {
         )
         #expect(Formats.british.count(0, Wording.Settings.days) == "0 days")
     }
+
+    @Test
+    func `the hours of the day are written as the device does it`() {
+        let hours = Formats.british.wholeHours
+        #expect(hours.count == 24 && hours[0] == "00:00" && hours[13] == "13:00")
+        #expect(Formats.american.wholeHours[13].hasPrefix("1:00"))
+    }
 }

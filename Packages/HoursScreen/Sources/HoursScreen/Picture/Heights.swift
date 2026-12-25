@@ -21,6 +21,8 @@ public struct Heights: Hashable, Sendable {
     public internal(set) var rowText: Double
     /// The upper edge of the row of the other calendars.
     public internal(set) var others: Double
+    /// The foot of the line of the other calendars, which rises to be the header of a list.
+    public internal(set) var calendars: Double
     /// The upper edge of the strip.
     public internal(set) var strip: Double
     /// How much larger than by default the device shows text.
@@ -45,6 +47,7 @@ public struct Heights: Hashable, Sendable {
             row: row.mixed(with: other.row, part),
             rowText: rowText.mixed(with: other.rowText, part),
             others: others.mixed(with: other.others, part),
+            calendars: calendars.mixed(with: other.calendars, part),
             strip: strip.mixed(with: other.strip, part),
             text: text,
         )
@@ -66,7 +69,14 @@ extension Heights {
         row = Rest.row * text + air * Rest.air.row
         rowText = row.half + Rest.rowText * text
         others = month + row + row
+        calendars = others
         self.strip = strip
         self.text = text
+        centerCalendars()
+    }
+
+    /// Puts the line of the other calendars on the middle of its row.
+    mutating func centerCalendars() {
+        calendars = (others + strip).half + Design.OtherCalendars.foot * text
     }
 }

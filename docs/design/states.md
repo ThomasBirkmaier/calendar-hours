@@ -3,7 +3,8 @@
 ## A calendar is missing
 
 Hours that are certain stay. Whatever depends on the missing calendar goes, and its cause stands in the
-place of the reasons for days off, so nothing below moves.
+place of the reasons for days off, so nothing below moves. In a wide window on a Mac it stands in another
+place, see [Mac](mac.md#states).
 
 ```text
 This week  12 – 18 Oct
@@ -24,6 +25,7 @@ October                  152.8 h
 | "On site", days on site, upright hairlines, bars | gone | gone |
 | month and year | name and "152.8 h", 17 lower, because they are alone in their row; 6.5 lower in narrow rows | name and "–" |
 | strip | columns without target and ring, short hairline of the cursor | empty scale |
+| grid of days | if it was open, each day with hours keeps its block as an outline and its date. There are no dots, because nobody knows which of the other days are off | empty |
 | other calendars | as always | as always |
 
 Figures and words that are no longer true are cut in the same frame, because someone still reads a figure
@@ -36,7 +38,8 @@ It has the form of a word in the settings, and its box is 10 higher and 4 wider 
 settings with the question for this calendar.
 
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
-- It is not there with the week open and in the settings, where the word of the calendar says it.
+- It is not there with the week open and in the settings, where the word of the calendar says it. The
+  place of the cause itself comes from `WeekPicture`, and it goes in 0…0.16 of `opening`.
 - The box of the hours covers the whole width, but ends 14 below the line of the week. The rows of month
   and year are one box each.
 

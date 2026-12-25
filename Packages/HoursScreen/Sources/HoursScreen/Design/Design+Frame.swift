@@ -3,9 +3,6 @@ extension Design {
     enum Nearness {
         static let inMonth = 0.7
         static let inYear = 0.32
-        /// So many weeks from the cursor, the date of the present week is clear of the glass, and
-        /// from there on it says that this week is now.
-        static let clear = 0.8
     }
 
     /// The hairline around the weeks of the month or the year that is read.
@@ -20,8 +17,8 @@ extension Design {
         /// The same on its way to a single week, which needs none.
         static let footInWeek = 28.0
         static let radius = 12.0
-        /// The part of the way from a month to a week on which it goes.
-        static let goes = 0.45...0.95
+        /// The part of the way from a week to a month, or straight to a year, on which it comes.
+        static let comes = 0.05...0.55
     }
 
     /// The edges of the screen, at which the strip fades because it goes on beyond them.

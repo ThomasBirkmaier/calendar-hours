@@ -120,6 +120,23 @@ struct TickPictureTests {
     }
 
     @Test
+    func `the mark of the present week is given only when it lies on the screen`() {
+        let month = Pose.resting(.hours(.month))
+        let seen = (0...12)
+            .map { weeks -> Bool in
+                let scale = StripScale(month.with(.week, month.week + Double(weeks)))
+                let isSeen = TickPicture(scale: scale).now(Self.present).opacity == 1
+                #expect(!isSeen || abs(scale.middle(of: Self.present) - 220) < 220 + 38)
+                return isSeen
+            }
+        #expect(
+            seen == [false] + Array(repeating: true, count: 6) + [
+                false, false, false, false, false, false,
+            ]
+        )
+    }
+
+    @Test
     func `the mark of the present week is there or not and never pale`() {
         let away = Pose.resting().with(.week, Double(Self.present) - 2)
         for step in 0...500 {

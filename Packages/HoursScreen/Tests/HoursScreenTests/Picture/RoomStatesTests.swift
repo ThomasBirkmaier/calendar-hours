@@ -103,7 +103,7 @@ struct RoomStatesTests {
     @Test(arguments: sizes)
     func `nothing leaps on the way to any state`(size: Size) {
         let room = Room(size: size)
-        for part in [Pose.Part.opening, .share, .settings] {
+        for part in [Pose.Part.opening, .share, .list, .settings] {
             let ways = stride(from: 0.0, through: 1, by: 0.01)
                 .map { room.heights(Pose().with(part, $0)) }
             for (one, next) in zip(ways, ways.dropFirst()) {

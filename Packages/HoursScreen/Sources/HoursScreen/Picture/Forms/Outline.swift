@@ -17,13 +17,26 @@ extension Mark.Outline {
     /// goes as the hands of a clock do.
     init(around box: Box, _ corners: Corners, width: Double?) {
         let (upper, lower) = (corners.upper, corners.lower)
-        let top = [box.left + upper, box.right - upper]
-            .map { Spot(left: $0, top: box.top + upper) }
-        let foot = [box.right - lower, box.left + lower]
-            .map { Spot(left: $0, top: box.bottom - lower) }
-        points = zip((top + foot).indices, top + foot)
-            .flatMap { index, middle in
-                Self.corner(index, around: middle, radius: index < top.count ? upper : lower)
+        self.init(around: box, radii: [upper, upper, lower, lower], width: width)
+    }
+
+    /// Creates the area of a box whose corners on the left are not as round as those on the right.
+    init(filling box: Box, left: Double, right: Double) {
+        self.init(around: box, radii: [left, right, right, left], width: nil)
+    }
+
+    /// Creates the way with a radius for each corner, in the order of the points.
+    private init(around box: Box, radii: [Double], width: Double?) {
+        let sides = [box.left, box.right, box.right, box.left]
+        let ends = [box.top, box.top, box.bottom, box.bottom]
+        points = radii.enumerated()
+            .flatMap { index, radius in
+                // The middle of the circle lies inside of the box.
+                let middle = Spot(
+                    left: sides[index] + (sides[index] == box.left ? radius : -radius),
+                    top: ends[index] + (ends[index] == box.top ? radius : -radius),
+                )
+                return Self.corner(index, around: middle, radius: radius)
             }
         isClosed = true
         self.width = width

@@ -12,7 +12,6 @@ struct GlideTests {
     private let picture = StripPicture(
         [Weeks.number(of: today): WeekColumn.of([(48, .home)])],
         today: today,
-        formats: .british,
     )
 
     /// Returns a screen that gets its first picture now, after some steps.

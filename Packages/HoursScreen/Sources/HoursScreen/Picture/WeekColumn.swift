@@ -1,13 +1,16 @@
-public import HoursCore
+import HoursCore
 
 /// What the strip shows of one week.
-public struct WeekColumn: Hashable, Sendable {
+struct WeekColumn: Hashable {
     /// One day.
     struct Entry: Hashable {
         let weekday: Weekday
         /// The actual hours as a decimal number.
         let hours: Double
         let look: DayLook
+
+        /// Whether the day is filled at rest.
+        var isOnSite: Bool { look.onSite == 1 }
     }
 
     /// The target hours as a decimal number, or nil without a target.
@@ -30,33 +33,40 @@ public struct WeekColumn: Hashable, Sendable {
         return worked.filter { $0.look.onSite > 0 } + worked.filter { $0.look.onSite <= 0 }
     }
 
+    /// The days that have a block in the grid but no hours, such as a day with only a commute.
+    var idle: [Entry] { days.filter { $0.look.block > 0 && $0.hours == 0 } }
+
     /// The sum of the hours.
     var hours: Double { days.reduce(0) { $0 + $1.hours } }
-    /// How much of any day on site there is, from 0 to 1.
-    var onSite: Double { days.reduce(0) { max($0, $1.look.block * $1.look.onSite) } }
+    /// How much of any day on site there is in the column, from 0 to 1.
+    var onSite: Double { days.reduce(0) { max($0, $1.look.siteInColumn) } }
 
-    /// Returns how much a day would have to pass a day on site on its way into the grid.
+    /// Returns how far a day has no way of its own into the grid, because it would have to pass a
+    /// day on site or has no height in the column.
     func passing(_ entry: Entry) -> Double {
         let passed = days.prefix { $0.weekday != entry.weekday }
-        return (1 - entry.look.onSite)
-            * passed.reduce(0) { max($0, $1.look.block * $1.look.onSite) }
+        let site = passed.reduce(0) { max($0, $1.look.siteInColumn) }
+        return max((1 - entry.look.onSite) * site, 1 - entry.look.stands)
     }
 }
 
 extension WeekColumn.Entry {
     /// Creates a day at rest.
-    init(weekday: Weekday, hours: Double, kind: DayKind?, isOff: Bool) {
-        self.init(
-            weekday: weekday,
-            hours: hours,
-            look: DayLook(weekday, hasHours: hours > 0, kind: kind, isOff: isOff),
+    init(weekday: Weekday, hours: Double, kind: DayKind?, isOff: Bool, isCertain: Bool) {
+        let look = DayLook(
+            weekday,
+            hasHours: hours > 0,
+            kind: kind,
+            isOff: isOff,
+            isCertain: isCertain,
         )
+        self.init(weekday: weekday, hours: hours, look: look)
     }
 }
 
 extension WeekColumn {
     /// Creates the column of a week, or nil as long as its days are not known.
-    public init?(_ week: Period, _ facts: Facts) {
+    init?(_ week: Period, _ facts: Facts) {
         guard let records = facts.records(of: week.days).content else { return nil }
         let targets = records.compactMap(\.target)
         target = targets.isEmpty ? nil : targets.reduce(.zero, +) / .hours(1)
@@ -66,6 +76,7 @@ extension WeekColumn {
                 hours: record.actual / .hours(1),
                 kind: facts.kind(of: record),
                 isOff: record.dayOff != nil,
+                isCertain: facts.cause == nil,
             )
         }
     }

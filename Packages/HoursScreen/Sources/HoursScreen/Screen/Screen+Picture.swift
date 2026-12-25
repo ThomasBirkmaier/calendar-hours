@@ -14,6 +14,7 @@ extension Screen {
     public mutating func fit(_ picture: StripPicture, at moment: Date) {
         let isFirst = hours == nil
         hours = picture.mostHours
+        calendars = picture.calendars.sizes
         if isFirst { motion.hold(.hours, at: picture.mostHours) }
         if !picture.past.isEmpty, !isFirst || place.isInSettings { setOut(at: moment) }
         if isFirst { glideIn(at: moment) }

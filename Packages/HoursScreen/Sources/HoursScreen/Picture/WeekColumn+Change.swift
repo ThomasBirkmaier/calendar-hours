@@ -33,7 +33,7 @@ extension WeekColumn {
         days.lazy.filter { $0.weekday != entry.weekday }
             .reduce(0) { most, other in
                 let below = other.part(below: entry)
-                return max(most, other.look.block * (isBelow ? below : 1 - below))
+                return max(most, other.look.inColumn * (isBelow ? below : 1 - below))
             }
     }
 }

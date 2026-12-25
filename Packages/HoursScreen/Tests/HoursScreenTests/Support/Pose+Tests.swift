@@ -26,8 +26,15 @@ extension Pose {
 
 extension StripScale {
     /// Creates the scale on a strip 220 high, whose columns stand at 570.
-    init(_ pose: Pose, width: Double = 440) {
-        self.init(pose, in: Box(left: 0, top: 350, width: width, height: 220), on: .sharpest)
+    ///
+    /// The figures tell of a day, by default of the Thursday in the week under the cursor.
+    init(_ pose: Pose, telling day: Day? = nil, width: Double = 440) {
+        self.init(
+            pose,
+            telling: day ?? Weeks.thursday(of: pose.nearestWeek),
+            in: Box(left: 0, top: 350, width: width, height: 220),
+            on: .sharpest,
+        )
     }
 }
 

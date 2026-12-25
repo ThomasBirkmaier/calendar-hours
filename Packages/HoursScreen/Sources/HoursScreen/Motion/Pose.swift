@@ -29,6 +29,26 @@ public struct Pose: Hashable, Sendable {
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
 
+    /// How far a figure of the month is open and how far one of the year, each from 0 to 1.
+    ///
+    /// The one of the hours stays open below a list of the other calendars and below one of them.
+    var monthOpen = 0.0
+    var yearOpen = 0.0
+
+    /// How far one calendar has the strip in place of the work, from 0 to 1.
+    var calendar = 0.0
+    /// Which one that is, or several while one gives way to another.
+    ///
+    /// There is none while none is seen.
+    var calendars = CalendarMix.empty
+    /// The hours of the longest week of this calendar.
+    var calendarHours = Design.Calendar.leastHours
+
+    /// How far the list of all calendars without a role is open, from 0 to 1.
+    var list = 0.0
+    /// How many lines these calendars need in the list.
+    var lines = 1.0
+
     /// The hours that fill the height of the strip.
     var hours = Design.Strip.leastHours
     /// The first and the last week that touch the year which the strip shows when it frames one.
@@ -38,6 +58,10 @@ public struct Pose: Hashable, Sendable {
     var lastWeek = 0.0
     /// The number of the month that the strip shows when it frames one.
     var month = 0.0
+    /// How far the strip passes the month on its way between a few weeks and a year, from 0 to 1.
+    ///
+    /// Then it shows nothing that belongs to a month, because that would only flash.
+    var passing = 0.0
     /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
     var grasp = 0.0
     /// How fast its momentum has moved the strip lately, in weeks per second.
@@ -58,11 +82,37 @@ public struct Pose: Hashable, Sendable {
     /// How far a single week is read and no month and no year, from 0 to 1.
     var oneWeek: Double { 1 - zoom.part(of: Self.zooms.lowerBound...Self.quarter).eased }
 
+    /// How far a month is framed or was so before its year, from 0 to 1.
+    var framesMonth: Double { (1 - oneWeek) * (1 - passing) }
+
     /// How far a month is read, from 0 to 1.
-    var oneMonth: Double { (1 - oneWeek) * (1 - year) }
+    var oneMonth: Double { framesMonth * (1 - year) }
+
+    /// How far what is framed is a year and no month, from 0 to 1.
+    var framesYear: Double { year.mixed(with: 1, passing) }
+
+    /// How far a month or a year is framed and no longer a single week, from 0 to 1.
+    ///
+    /// A year that is framed right after a single week takes the whole way for it.
+    var framing: Double { (1 - oneWeek).mixed(with: zoom.part(of: Self.zooms), passing) }
+
+    /// Whether only a few weeks or a whole year are seen, so that nothing tells of a month.
+    var hasNoMonth: Bool { oneWeek == 1 || year == 1 }
+
+    /// Whether the figures below the strip tell of days on site and no longer of hours.
+    var showsDays: Bool { share > 1.0.half }
+
+    /// The calendar of which the figures below the strip tell, or nil while they tell of the work.
+    var shownCalendar: CalendarID? { calendar > 1.0.half ? calendars.named : nil }
+
+    /// Whether dates stand below the weeks and no hours.
+    var hasDates: Bool { unit == .week && shownCalendar == nil }
 
     /// The number of the week under the cursor.
     var nearestWeek: Int { Int(week.rounded()) }
+
+    /// The number of the month that is framed, or of the nearer one on the way between two.
+    var nearestMonth: Int { Int(month.rounded()) }
 
     /// The length of the period that the strip frames at the nearest zoom.
     var unit: Period.Unit {
@@ -79,20 +129,33 @@ extension Pose {
     init(at place: Place) {
         week = Double(Weeks.number(of: place.day))
         month = Double(Months.number(of: place.day.month))
+        onSite = place.countsDaysOnSite ? 1 : 0
         zoom =
             switch place.unit {
             case .week: Self.zooms.lowerBound
             case .month: Self.quarter
             case .year: Self.zooms.upperBound
             }
-        switch place.open {
+        show(place.open)
+        show(place.period(.year))
+    }
+
+    /// Lets the picture show what is open.
+    private mutating func show(_ open: Place.Open?) {
+        if let open, !open.isSettings {
+            monthOpen = open.unit == .month ? 1 : 0
+            yearOpen = open.unit == .year ? 1 : 0
+        }
+        switch open {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
         case .settings: settings = 1
+        case .others: list = 1
+        case .other(let shown, _):
+            calendar = 1
+            calendars = CalendarMix(of: shown)
         default: break
         }
-        onSite = place.countsDaysOnSite ? 1 : 0
-        show(place.period(.year))
     }
 
     /// Lets the strip show another year when it frames one.
@@ -112,10 +175,17 @@ extension Pose {
         case share
         case onSite
         case settings
+        case monthOpen
+        case yearOpen
+        case calendar
+        case calendarHours
+        case list
+        case lines
         case hours
         case firstWeek
         case lastWeek
         case month
+        case passing
         case grasp
         case pace
         case filling
@@ -136,10 +206,17 @@ extension Pose {
             case .share: \.share
             case .onSite: \.onSite
             case .settings: \.settings
+            case .monthOpen: \.monthOpen
+            case .yearOpen: \.yearOpen
+            case .calendar: \.calendar
+            case .calendarHours: \.calendarHours
+            case .list: \.list
+            case .lines: \.lines
             case .hours: \.hours
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek
             case .month: \.month
+            case .passing: \.passing
             case .grasp: \.grasp
             case .pace: \.pace
             case .filling: \.filling

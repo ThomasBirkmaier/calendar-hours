@@ -31,7 +31,7 @@ struct Journeys {
     func picture(longest hours: Double) -> StripPicture {
         let column = WeekColumn.of([(hours, .home)], target: 36)
         let weeks = [Weeks.number(of: screen.today): column]
-        return StripPicture(weeks, today: screen.today, formats: .british)
+        return StripPicture(weeks, today: screen.today)
     }
 
     /// Changes a setting, by default the weekly target from March on.

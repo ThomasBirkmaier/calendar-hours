@@ -5,8 +5,11 @@ import HoursCore
 /// At rest each part is all or nothing. It lies between both while the day goes from what was known
 /// of it to what is known now.
 struct DayLook: Hashable {
-    /// How much of a block there is, which a day has for its hours.
+    /// How much of a block there is, which a day has for its hours, or in the grid of days for its
+    /// place alone.
     var block: Double
+    /// How much of the block stands in the column, because a day without hours has no height there.
+    var stands: Double
     /// How much of the block is filled, as on site, and not only outlined, as at home.
     var onSite: Double
     /// How much of the block stays in the grid of days.
@@ -19,6 +22,13 @@ struct DayLook: Hashable {
     var dot: Double
     /// How much of the dot is that of a day off, which is larger.
     var off: Double
+    /// How far the dot has its date beside it, because there was work on this day off.
+    var dated: Double
+
+    /// How much of a block there is in the column.
+    var inColumn: Double { block * stands }
+    /// How much of a block on site there is in the column.
+    var siteInColumn: Double { inColumn * onSite }
 
     /// Returns the look a part of the way to another one.
     ///
@@ -31,10 +41,12 @@ struct DayLook: Hashable {
         }
         return Self(
             block: block.mixed(with: next.block, part),
+            stands: form(\.stands, \.block),
             onSite: form(\.onSite, \.block),
             stays: form(\.stays, \.block),
             dot: dot.mixed(with: next.dot, part),
             off: form(\.off, \.dot),
+            dated: form(\.dated, \.dot),
         )
     }
 }
@@ -45,20 +57,30 @@ extension DayLook {
     /// - Parameters:
     ///   - weekday: The weekday, because nothing is expected of a weekend.
     ///   - hasHours: Whether anything was done on the day.
-    ///   - kind: What the day is for the attendance rate, or nil at a weekend and for somebody who
-    ///     does not use days on site.
+    ///   - kind: What the day is for the attendance rate, or nil at a weekend, for somebody who
+    ///     does not use days on site and as long as it is not certain.
     ///   - isOff: Whether the day is off.
-    init(_ weekday: Weekday, hasHours: Bool, kind: DayKind?, isOff: Bool) {
+    ///   - isCertain: Whether no calendar is missing that could make it a day off.
+    init(
+        _ weekday: Weekday,
+        hasHours: Bool,
+        kind: DayKind?,
+        isOff: Bool,
+        isCertain: Bool,
+    ) {
         let isOnSite = kind == .recorded(.onSite)
         let stays =
             kind == nil
             ? weekday.isWorkingDay && hasHours : isOnSite || kind == .recorded(.atHome)
+        let hasDot = isCertain && weekday.isWorkingDay && !stays
         self.init(
-            block: hasHours ? 1 : 0,
+            block: hasHours || stays ? 1 : 0,
+            stands: hasHours ? 1 : 0,
             onSite: isOnSite ? 1 : 0,
             stays: stays ? 1 : 0,
-            dot: weekday.isWorkingDay && !stays ? 1 : 0,
+            dot: hasDot ? 1 : 0,
             off: isOff ? 1 : 0,
+            dated: isOff && hasHours ? 1 : 0,
         )
     }
 }

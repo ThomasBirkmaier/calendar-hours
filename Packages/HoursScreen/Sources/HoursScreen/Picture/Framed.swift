@@ -19,7 +19,7 @@ struct Framed {
         let next = first.advanced(by: 1)
         let part = pose.month - pose.month.rounded(.down)
         month = Self.weeks(of: first).mixed(with: Self.weeks(of: next), part)
-        weeks = month.mixed(with: pose.weeksOfYear, pose.year)
+        weeks = month.mixed(with: pose.weeksOfYear, pose.framesYear)
         days = Self.days(of: first).mixed(with: Self.days(of: next), part)
     }
 
