@@ -8,7 +8,8 @@ extension Screen {
     ///
     /// The strip goes to the first week that the change counts for, stays there for a moment and
     /// goes home to the present week. Every other change is seen in place, and so is each one while
-    /// a hand holds the strip.
+    /// a hand holds the strip or the screen is a list. It also ends a journey: all that is known is
+    /// seen at once, and the strip goes home.
     ///
     /// - Parameters:
     ///   - change: The change, for which the app calls it once.
@@ -21,29 +22,35 @@ extension Screen {
         _ facts: Facts,
         at moment: Date,
     ) {
-        guard place.isInSettings, held.isEmpty, !reducesMotion,
-            let day = change.firstDay(in: settings, facts, at: moment)
-        else { return }
-        let last = self.day(at: moment)
-        if place.day != today {
-            place.goToToday(today)
-            settle(at: moment)
+        guard place.isInSettings, held.isEmpty, !reducesMotion, room.fits else { return }
+        if let day = change.firstDay(in: settings, facts, at: moment) {
+            visit(Weeks.number(of: day), at: moment)
+        } else if case .visit(let visit) = journey, visit.time.contains(moment) {
+            _ = planHome(at: moment, after: moment)
+            renew(at: moment, after: moment)
+            journey = .home
         }
+    }
+
+    /// Sends the strip to a week, from where it is seen, and later home.
+    private mutating func visit(_ week: Int, at moment: Date) {
+        let last = day(at: moment)
+        place.goToToday(today)
         let there = Spring(duration: Ways.visit, bounce: 0)
-        motion.send(.week, to: Double(Weeks.number(of: day)), by: there, at: moment)
+        motion.send(.week, to: Double(week), by: there, at: moment)
         motion.release(.zoom, to: Pose.zooms.lowerBound, speed: nil, at: moment)
+        exchangeYear(at: moment)
         let arrives = max(
             motion.arrival(of: .week, within: Ways.arrivalWeeks, at: moment),
             motion.arrival(of: .zoom, within: Ways.arrivalZoom, at: moment),
         )
-        let time = planHome(at: arrives + Ways.look, after: moment)
         journey = .visit(
             Journey.Visit(
                 last: last,
-                day: day,
+                day: Weeks.anchor(in: week, today: today),
                 nears: motion.arrival(of: .week, within: Ways.near, at: moment),
                 arrives: arrives,
-                time: time,
+                time: planHome(at: arrives + Ways.look, after: moment),
             )
         )
         renew(at: arrives, after: moment)
@@ -72,7 +79,9 @@ extension Screen {
     mutating func handOver(at moment: Date) {
         let isAway = isAway(at: moment)
         endJourney(at: moment)
-        if isAway { journey = .stay(nil) }
+        guard isAway else { return }
+        journey = .stay(nil)
+        exchangeYear(at: moment)
     }
 
     /// Ends a journey, so that the figures follow the cursor and all that is known is seen at once.
@@ -93,6 +102,24 @@ extension Screen {
             let spring = Spring.moving(part, over: 0)
             motion.plan(part, to: goal[part], by: spring, at: start, after: now)
         }
+    }
+
+    /// Lets the year of the place take the strip as soon as nobody sees a year any more.
+    ///
+    /// Another one may be on show when the strip sets out for a week, and that one goes with it.
+    private mutating func exchangeYear(at moment: Date) {
+        let home = Pose(at: place)
+        let unseen = motion.arrival(of: .zoom, within: Pose.quarter, at: moment)
+        for part in Pose.Part.year {
+            motion.plan(
+                part,
+                to: home[part],
+                by: .moving(part, over: 0),
+                at: unseen,
+                after: moment,
+            )
+        }
+        motion.go(.month, to: home.month, at: moment, atOnce: false)
     }
 
     /// Plans the way home from the weeks to which a changed setting has led the strip.

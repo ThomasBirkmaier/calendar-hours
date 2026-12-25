@@ -28,7 +28,7 @@ extension Journey {
     struct Visit: Hashable {
         /// The day of which they told before.
         let last: Day
-        /// The first day that the setting changes.
+        /// The day that stands for the week which the setting changes.
         let day: Day
         /// When the strip is so near that the figures take the name of the week.
         let nears: Date

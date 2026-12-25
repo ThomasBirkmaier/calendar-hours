@@ -57,9 +57,11 @@ public struct StripScale: Hashable, Sendable {
         ])
         width = Foundation.exp(widths.value(at: pose.zoom))
         // In weeks and months the strip runs under a cursor at rest; in a year the cursor runs. On
-        // the way it goes straight to its place there, so it never leaves the screen.
+        // the way it goes straight to its place there, and when the week lies in another year, to
+        // the end of this one. So it never leaves the screen.
         let middle = frame.middle + (left - right).half
-        let place = middle + (pose.week - (pose.firstWeek + pose.lastWeek).half) * least
+        let week = max(min(pose.week, pose.lastWeek), pose.firstWeek)
+        let place = middle + (week - (pose.firstWeek + pose.lastWeek).half) * least
         cursor = frame.middle.mixed(with: place, pose.year)
     }
 

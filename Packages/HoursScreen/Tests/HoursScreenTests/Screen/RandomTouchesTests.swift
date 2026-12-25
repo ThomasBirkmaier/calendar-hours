@@ -102,8 +102,11 @@ struct RandomTouchesTests {
         }
     }
 
-    /// Returns whether a whole year that rests on the strip has given way to another one.
+    /// Returns whether a step has put another year in the place of a whole one that rests there.
+    ///
+    /// A changed setting never does so.
     private func replacesYear(_ old: Screen, by new: Screen, at moment: Date) -> Bool {
+        guard !new.isAway(at: moment) else { return false }
         let years = [old, new].map { $0.place.period(.year) }
         return old.pose(at: moment).year > 0.99 && years[0] != years[1]
             && [old, new].allSatisfy { $0.place.unit == .year }

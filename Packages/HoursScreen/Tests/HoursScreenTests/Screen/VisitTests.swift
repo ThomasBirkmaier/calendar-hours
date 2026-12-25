@@ -87,7 +87,8 @@ struct VisitTests {
         let screen = journeys.screen
         #expect(abs(screen.pose(at: start + 0.2).week - seen.week) < 1e-6)
         let arrival = try #require(journeys.arrival(after: start + 0.2))
-        #expect(screen.day(at: arrival) == Day(1, 5, 2_026))
+        // Its Thursday says that it belongs to April.
+        #expect(screen.day(at: arrival) == Day(30, 4, 2_026))
         // What the first change has brought waits as well, so all of it turns at once.
         #expect(
             screen.pose(at: arrival - 0.01).hours == 45 && screen.pose(at: arrival + 1).hours > 59
@@ -179,22 +180,14 @@ struct VisitTests {
     }
 
     @Test
-    mutating func `another year on the strip gives way to the present one first`() {
-        journeys.screen.take(.move(-1), at: start - 5)
-        journeys.change()
-        let screen = journeys.screen
-        #expect(screen.place.period(.year) == Period(.year, containing: screen.today))
-        #expect(screen.pose(at: start + 9) == Pose(at: screen.place, hours: 45))
-        #expect(journeys.days(from: start, for: 4).suffix(2) == [Journeys.spring, screen.today])
-    }
-
-    @Test
     mutating func `a change stays in place where the strip cannot or must not move`() {
-        var (held, calm, closed) = (journeys, journeys, journeys)
+        var (held, calm, closed, large) = (journeys, journeys, journeys, journeys)
         held.screen.scroll(.touched(0), at: start)
         calm.screen.reducesMotion = true
         closed.screen.take(.back, at: start - 5)
-        for before in [held, calm, closed] {
+        // The screen is a list then and has no strip.
+        large.screen.room = Room(size: Size(width: 440, height: 860), text: 3)
+        for before in [held, calm, closed, large] {
             var changed = before
             changed.change()
             #expect(changed.screen == before.screen)

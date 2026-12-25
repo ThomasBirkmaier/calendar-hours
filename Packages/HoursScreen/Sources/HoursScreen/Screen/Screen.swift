@@ -85,9 +85,9 @@ public struct Screen: Hashable, Sendable {
     /// Returns the day in the week under the cursor that says which week, month and year the
     /// figures tell of.
     ///
-    /// It is today or a Thursday and says nothing about a day that the person has chosen.
-    /// While the strip runs, this is not yet the day that it runs to. Only on a way that no hand
-    /// has begun the figures already tell of its goal.
+    /// It is today or a Thursday, or in an open year its first or last day, and says nothing about
+    /// a day that the person has chosen. While the strip runs, this is not yet the day that it runs
+    /// to. Only on a way that no hand has begun the figures already tell of its goal.
     public func day(at moment: Date) -> Day {
         switch journey {
         case .visit(let visit) where visit.time.contains(moment): visit.day(at: moment)
@@ -179,6 +179,8 @@ extension Screen {
     /// Sends everything that no finger holds to where the place wants it.
     mutating func settle(at moment: Date) {
         anchor()
+        // Less motion can be asked for while the strip is on a way of its own.
+        if reducesMotion, held.isEmpty { endJourney(at: moment) }
         if journey == .stay(nil), touch == nil { leaveStay(at: moment) }
         let goal = goal
         // What answers a finger is seen to do so also with less motion, only without a swing.

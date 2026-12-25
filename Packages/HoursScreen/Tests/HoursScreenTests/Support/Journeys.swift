@@ -5,8 +5,8 @@ import HoursCore
 
 /// A screen with the settings open and what can be changed there, on Wednesday, 14 October 2026.
 struct Journeys {
-    /// Monday, 2 March 2026, the first working day of its month.
-    static let spring = Day(2, 3, 2_026)
+    /// Thursday, 5 March 2026, the day that stands for the first week of its month.
+    static let spring = Day(5, 3, 2_026)
 
     var screen = Screen.on()
     private(set) var scenario = Scenario()
