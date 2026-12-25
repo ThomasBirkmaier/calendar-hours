@@ -48,7 +48,7 @@ struct InventedYearTests {
         let month = ShownFigures(try await Self.summary(of: .month, with: day, today: today))
         #expect((month.actual, month.target) == ("152.8", "151.2") && month.attendance == "59")
         let year = ShownFigures(try await Self.summary(of: .year, with: day, today: today))
-        #expect(year.target == "1,672" && year.attendance == "63")
+        #expect((year.actual, year.target) == ("1,427.3", "1,672") && year.attendance == "63")
     }
 
     @Test

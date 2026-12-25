@@ -6,7 +6,7 @@ import Observation
 
 @testable import HoursUI
 
-/// A session with invented calendars on the screen of a large iPhone, whose clock a test turns.
+/// A session with even calendars on the screen of a large iPhone, whose clock a test turns.
 @MainActor
 final class TestSession {
     let clock: TestClock

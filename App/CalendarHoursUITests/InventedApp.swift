@@ -59,12 +59,11 @@ struct InventedApp {
     /// Presses a button.
     func press(_ name: String) { app.buttons[name].tap() }
 
-    /// Presses the button with this value among those that share a name, such as one in each row.
-    func press(_ name: String, of value: String) {
+    /// Returns the button with this value among those that share a name, such as one in each row.
+    func button(_ name: String, of value: String) -> XCUIElement? {
         app.buttons.matching(identifier: name)
             .allElementsBoundByIndex
-            .first { $0.valueText == value }?
-            .tap()
+            .first { $0.valueText == value }
     }
 
     /// Swipes across above the strip, which leads to the next week, month or year on the way.

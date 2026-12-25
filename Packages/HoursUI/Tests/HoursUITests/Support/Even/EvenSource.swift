@@ -4,8 +4,10 @@ import HoursCore
 import HoursDevice
 import Synchronization
 
-/// Calendars in which every week is alike, so that a test knows its numbers: 41.3 hours and three
-/// of five days on site.
+/// Calendars in which nearly every week is alike, so that a test knows its numbers: 41.3 hours and
+/// three of five days on site.
+///
+/// `EvenDay` has the few weeks that differ.
 ///
 /// The same day always gives the same events, and it is always asked at noon of today.
 final class EvenSource: CalendarSource {

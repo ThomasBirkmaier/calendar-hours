@@ -4,13 +4,13 @@ import XCTest
 @MainActor
 final class SettingsTests: XCTestCase {
     /// A step changes the target at once, and the figures have it when the settings close.
-    func testTargetChangesTheFigures() {
+    func testTargetChangesTheFigures() throws {
         let app = InventedApp()
         app.press("settings")
         XCTAssertTrue(app.offers("36 hours a week since October 2026"))
         app.press("36 hours a week since October 2026")
         XCTAssertTrue(app.offers("More"))
-        app.press("More", of: "Oct 2026")
+        try XCTUnwrap(app.button("More", of: "36 hours a week from October 2026")).tap()
         XCTAssertTrue(app.offers("36.1 hours a week since October 2026"))
         app.press("settings")
         let sentence = "This week, 11 to 17 January: actual 37.5 hours, target 36.1 hours"
@@ -24,9 +24,9 @@ final class SettingsTests: XCTestCase {
         app.press("settings")
         XCTAssertTrue(app.offers("Work is in Office"))
         app.press("Work is in Office")
-        XCTAssertTrue(app.offers("Training, 4.9 hours a week"))
-        app.press("Training, 4.9 hours a week")
-        XCTAssertTrue(app.app.buttons["Training, 4.9 hours a week"].isSelected)
+        XCTAssertTrue(app.offers("Training, 4 hours a week"))
+        app.press("Training, 4 hours a week")
+        XCTAssertTrue(app.app.buttons["Training, 4 hours a week"].isSelected)
         XCTAssertTrue(app.offers("Work is in Office and Training"))
     }
 

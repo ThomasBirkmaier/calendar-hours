@@ -26,7 +26,7 @@ struct InventedDay {
 
         static let run = 18.0...19.0
         static let course = 19.0...20.0
-        static let rehearsal = 18.0...19.5
+        static let rehearsal = 18.5...20.0
         static let strength = 18.5...19.75
         static let ride = 9.5...12.0
         static let market = 14.0...16.0
@@ -54,7 +54,7 @@ struct InventedDay {
     /// How many quarters of an hour each day is longer than the shortest one, from this Monday on.
     ///
     /// The number of days is a prime, so that it takes a year until a week finds the same ones.
-    private static let quarters = "75631645344271453325364257304852635174625842538695462"
+    private static let quarters = "75631645344222314831113581372878822186341232318695411"
         .compactMap(\.wholeNumberValue)
     /// On shorter days than this there is no time for anything but work.
     private static let quartersWithOthers = 3
@@ -62,7 +62,7 @@ struct InventedDay {
     private static let (way, wayFromWork) = (0.75, 0.25)
     /// How much earlier work began while there was more of it to do.
     private static let earlier = 0.75
-    private static let (secondsInHour, hoursInQuarter) = (3_600.0, 0.25)
+    private static let (hoursInDay, hoursInQuarter, secondsInHour) = (24.0, 0.25, 3_600.0)
 
     /// The day of the events.
     let day: Day
@@ -156,13 +156,14 @@ struct InventedDay {
     }
 
     private func event(at slot: Slot) -> CalendarEvent {
-        let start = clock.start(of: day)
+        // The clocks change in the night, so the time of day is counted back from the next one.
+        let end = clock.start(of: day.advanced(by: 1))
         return CalendarEvent(
             calendar: slot.calendar.onDevice.id,
             title: EventTitle(slot.title),
             time: CalendarEvent.Time(
-                from: start + slot.hours.lowerBound * Self.secondsInHour,
-                to: start + slot.hours.upperBound * Self.secondsInHour,
+                from: end - (Self.hoursInDay - slot.hours.lowerBound) * Self.secondsInHour,
+                to: end - (Self.hoursInDay - slot.hours.upperBound) * Self.secondsInHour,
             ),
         )
     }

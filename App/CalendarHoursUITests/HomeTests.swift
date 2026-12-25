@@ -10,10 +10,10 @@ final class HomeTests: XCTestCase {
             .hoursOfWeek: "This week, 11 to 17 January: actual 37.5 hours, target 36 hours",
             .attendanceOfWeek: "This week, 11 to 17 January: 60 percent on site",
             .hoursOfMonth:
-                "January: actual 130.8 hours, target 129.6 hours, target up to today 50.4 hours",
+                "January: actual 131 hours, target 129.6 hours, target up to today 50.4 hours",
             .attendanceOfMonth: "January: 62 percent on site",
             .hoursOfYear:
-                "2027: actual 167.3 hours, target 1,792.8 hours, target up to today 50.4 hours",
+                "2027: actual 166 hours, target 1,792.8 hours, target up to today 50.4 hours",
             .attendanceOfYear: "2027: 71 percent on site",
         ]
         for (figure, sentence) in sentences { XCTAssertTrue(app.says(sentence, for: figure)) }

@@ -6,7 +6,7 @@ import HoursScreen
 @testable import HoursUI
 
 extension WidgetReader {
-    /// Creates a reader of invented calendars at noon of a day.
+    /// Creates a reader of even calendars at noon of a day.
     ///
     /// - Parameters:
     ///   - today: The day around which the calendars lie.

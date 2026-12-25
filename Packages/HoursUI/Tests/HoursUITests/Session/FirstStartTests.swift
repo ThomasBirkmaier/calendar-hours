@@ -29,6 +29,17 @@ struct FirstStartTests {
     }
 
     @Test
+    func `the invented calendars can be found as well`() async throws {
+        let source = InventedSource(today: .wednesday, work: InventedSettings.empty.work)
+        let first = try TestSession(source: source) { $0 = SettingsDocument() }
+        await first.follow { $0.figures(at: $0.restsFrom)?.year.hours.actual.content != nil }
+        first.rest()
+        let words = try #require(first.page).sentences.flatMap(\.words).map(\.spoken)
+        #expect(words.first == "Work is in Work")
+        #expect(words.contains("On site when I see Train"))
+    }
+
+    @Test
     func `the figures follow an answer that is not stored`() async throws {
         await read()
         guard case .calendars(let page) = try test.ask(.calendars(.work)) else {

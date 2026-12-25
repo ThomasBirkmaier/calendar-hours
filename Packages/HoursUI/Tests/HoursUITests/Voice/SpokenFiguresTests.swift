@@ -32,9 +32,9 @@ struct SpokenFiguresTests {
         let expected = [
             "This week, 11 to 17 January: actual 37.5 hours, target 36 hours",
             "This week, 11 to 17 January: 60 percent on site",
-            "January: actual 130.8 hours, target 129.6 hours, target up to today 50.4 hours",
+            "January: actual 131 hours, target 129.6 hours, target up to today 50.4 hours",
             "January: 62 percent on site",
-            "2027: actual 167.3 hours, target 1,792.8 hours, target up to today 50.4 hours",
+            "2027: actual 166 hours, target 1,792.8 hours, target up to today 50.4 hours",
             "2027: 71 percent on site",
         ]
         #expect(try await sentences(on: .wednesday) == expected)
@@ -47,7 +47,7 @@ struct SpokenFiguresTests {
             "This week, 12 to 18 October: 60 percent on site",
             "October: actual 152.8 hours, target 151.2 hours, target up to today 72 hours",
             "October: 59 percent on site, 1 more day on site needed",
-            "2026: actual 1,451.8 hours, target 1,672 hours, target up to today 1,312 hours",
+            "2026: actual 1,427.3 hours, target 1,672 hours, target up to today 1,312 hours",
             "2026: 63 percent on site",
         ]
         let today = Day(14, in: Month(10, of: 2_026))
