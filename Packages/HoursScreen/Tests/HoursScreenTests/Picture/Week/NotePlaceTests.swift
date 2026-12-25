@@ -74,6 +74,17 @@ struct NotePlaceTests {
     }
 
     @Test
+    mutating func `reasons that are wider together than their room give way to a number`() {
+        for (index, title) in ["Moving to the coast", "Garden to dig up"].enumerated() {
+            let day = monday.advanced(by: 3 * index)
+            scenario.addAllDay(title, on: day...day)
+        }
+        // Both are 325 wide with the space between them, and 286 are there.
+        let note = scenario.drawing().note
+        #expect(note?.line == 1 && note?.texts.map(\.width) == [171, 18])
+    }
+
+    @Test
     mutating func `a reason is not named where it would stand below another day`() throws {
         try scenario.setTarget(20)
         let titles = ["Moving to the coast", "Hiking"]

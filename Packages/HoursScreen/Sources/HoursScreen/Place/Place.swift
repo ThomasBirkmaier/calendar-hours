@@ -123,11 +123,12 @@ extension Place {
             closeSettings(today)
             opened = nil
         }
-        switch target {
-        case .settings(nil) where isInSettings: closeSettings(today)
-        case .settings(let question):
+        if let figure = Opened(target, after: opened) {
+            toggle(figure)
+        } else if target == .settings(nil), isInSettings {
+            closeSettings(today)
+        } else if case .settings(let question) = target {
             cover = .settings(cover == .settings(question) ? nil : question)
-        case .hours, .attendance, .remaining, .others, .other: toggle(target)
         }
     }
 
@@ -190,9 +191,8 @@ extension Place {
     }
 
     /// Opens a figure or closes it, or opens what is left of it without days on site.
-    private mutating func toggle(_ target: Open) {
-        let closes = opened?.onShow == target
-        let next = closes ? opened?.behind : Opened(target, after: opened)
+    private mutating func toggle(_ figure: Opened) {
+        let next = opened?.onShow == figure.onShow ? opened?.behind : figure
         opened = countsDaysOnSite ? next : next?.withoutRates
     }
 
