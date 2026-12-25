@@ -55,11 +55,12 @@ struct OnSiteWayTests {
         let hairline = [
             darkest(before, around: line), darkest(after, around: line + Double(way)),
         ]
-        #expect(hairline.allSatisfy { $0.map { $0 < 240 } == true })
+        #expect(hairline[0] == hairline[1] && hairline[0].map { $0 < 240 } == true)
         for middle in [test.measures.heights.line, test.measures.heights.month + 40] {
             let bar = CGRect(x: share + 2, y: middle - 10, width: 30, height: 20)
-            #expect(before.isPainted(in: bar))
-            #expect(after.isPainted(in: bar.offsetBy(dx: Double(way), dy: 0)))
+            let there = bar.offsetBy(dx: Double(way), dy: 0)
+            let tones = (before.contents(of: bar).min(), after.contents(of: there).min())
+            #expect(tones.0 == tones.1 && before.isPainted(in: bar))
         }
     }
 
