@@ -6,8 +6,6 @@ public struct WeekPage: Hashable, Sendable {
     public let name: PeriodName
     /// The actual hours and the target hours.
     public let hours: HoursFigure
-    /// Whether the week holds no actual hours, so that their figure steps back.
-    public let isEmpty: Bool
     /// The actual hours minus the target hours, or nothing until the week is open.
     ///
     /// It opens nothing, because it follows from the figures beside it.
@@ -38,7 +36,6 @@ public struct WeekPage: Hashable, Sendable {
         let summary = facts.summary(of: week)
         name = facts.name(of: week, formats)
         hours = HoursFigure(of: name, state, facts, formats, saying: nil)
-        isEmpty = summary.content?.actual == .zero
         difference =
             state.showsDays
             ? summary.flatMap { [name] summary in

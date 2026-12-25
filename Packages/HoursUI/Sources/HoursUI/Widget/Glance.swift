@@ -52,7 +52,7 @@ extension Glance {
         self.init(
             name: row.name.title,
             subject: nil,
-            figure: row.hours.actual.text ?? "",
+            figure: row.hours.text ?? "",
             isFaint: row.isFaint,
             unit: row.hours.behindActual,
             line: row.week.map(Line.week),
@@ -95,7 +95,7 @@ extension Glance {
         self.init(
             name: row.name.title,
             subject: nil,
-            figure: row.hours.actual.text ?? "",
+            figure: row.hours.text ?? "",
             isFaint: row.isFaint,
             unit: row.hours.behindActual.map { _ in WidgetWords.hours },
             line: row.line.map(Line.hours),

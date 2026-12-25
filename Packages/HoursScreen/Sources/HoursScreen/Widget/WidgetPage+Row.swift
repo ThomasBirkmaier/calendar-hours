@@ -9,8 +9,8 @@ extension WidgetPage {
         public let name: PeriodName
         /// The actual hours and the target hours.
         public let hours: HoursFigure
-        /// The days below the hours of a week, or nil for a month or a year and as long as nobody
-        /// knows them.
+        /// The days below the hours of a week, or nil for a month or a year, for a week that is off
+        /// as a whole and as long as nobody knows them.
         public let week: WeekLine?
         /// The line below the hours of a month or a year, or nil for a week and while a cause
         /// withholds the target hours.
@@ -23,7 +23,7 @@ extension WidgetPage {
 
         /// The name with the hours, such as “This week 37.5 / 36”.
         var text: String {
-            [name.title, hours.actual.content, hours.behindActual].compactMap(\.self)
+            [name.title, hours.text, hours.behindActual].compactMap(\.self)
                 .joined(separator: " ")
         }
 

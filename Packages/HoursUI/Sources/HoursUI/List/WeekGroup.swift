@@ -28,7 +28,7 @@ struct WeekGroup: View {
                     hours: week.hours,
                     style: .largeTitle,
                     weight: .medium,
-                    isQuiet: week.isEmpty || week.hours.actual.content == nil,
+                    isQuiet: week.hours.isZero || week.hours.actual.content == nil,
                 )
                 if let difference = week.difference.content {
                     Text(verbatim: difference.text).listText(.body, .regular, .soft)

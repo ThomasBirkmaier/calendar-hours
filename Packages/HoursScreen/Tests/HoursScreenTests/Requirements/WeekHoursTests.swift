@@ -85,9 +85,10 @@ struct WeekHoursTests {
     }
 
     @Test
-    mutating func `[SR-7c0d5e8a6b35/AK-jh3b] a week off has 0 target hours`() throws {
+    mutating func `[SR-7c0d5e8a6b35/AK-jh3b] five days off leave no target hours`() throws {
         try scenario.setTarget(40, from: january2027)
         scenario.addAllDay("Hiking", on: days)
+        scenario.add("Project", on: monday.advanced(by: 5), at(9)..<at(12))
         #expect(week.hours.target == .known("0"))
     }
 

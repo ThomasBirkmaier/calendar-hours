@@ -51,7 +51,8 @@ struct WeekLineTests {
         #expect(try line() == line(.medium) && line().target == nil && line().blocks.isEmpty)
         try scenario.setTarget(40)
         scenario.addAllDay("Hiking", on: days)
-        #expect(try line().target == nil)
+        scenario.add("Project", on: scenario.today, at(9)..<at(11))
+        #expect(try line().target == nil && line().blocks.count == 1)
     }
 
     @Test

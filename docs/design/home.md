@@ -145,7 +145,8 @@ under a finger.
 | all days off, with hours | the hours and "/ 0" | the days, then the dots; no rail, no notches | as recorded |
 | no weekly target applies | the hours and "h" | the days, no rail, no notches | as recorded |
 
-A figure for which there is nothing to say is "–", always in `soft` and never in `ink`. The rows and heights never change for this,
+A month or a year that is off as a whole says "Off" as well, above an empty rail. A figure for which there
+is nothing to say is "–", always in `soft` and never in `ink`. The rows and heights never change for this,
 so the strip stays where it is.
 
 ## Start

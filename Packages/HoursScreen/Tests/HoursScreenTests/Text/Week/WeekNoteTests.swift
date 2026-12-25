@@ -51,7 +51,7 @@ struct WeekNoteTests {
         scenario.addAllDay("Hiking", on: days(0...6))
         let week = scenario.week()
         #expect(daysOff.map(\.weekdays) == [Weekday.allCases.filter(\.isWorkingDay)])
-        #expect(week.isEmpty && week.hours.behindActual == "/ 0")
+        #expect(week.hours.text == "Off")
     }
 
     @Test
