@@ -73,6 +73,20 @@ struct EndOfDaysOnSitePictureTests {
         #expect(open == .hours(.week) || Set(fewer) == Set(more))
     }
 
+    @Test(arguments: [0.1, 0.2, 0.3], [true, false])
+    func `the days of a grid that has not opened yet stand where they stood`(
+        opened: Double,
+        ends: Bool,
+    ) {
+        let open = Place.Open.attendance(.month)
+        let change = ChangeOfDaysOnSite(open, in: scenario, ends: ends, opened: opened)
+        let strips = [true, false]
+            .map { isBefore in
+                change.strip(after: 0, isBefore: isBefore).filter { $0.isSeen && $0.label == nil }
+            }
+        #expect(strips[0] == strips[1])
+    }
+
     @Test(arguments: opens, [true, false])
     func `no day of the strip jumps`(open: Place.Open?, ends: Bool) {
         let change = ChangeOfDaysOnSite(open, in: scenario, ends: ends, density: 60)
@@ -105,11 +119,12 @@ struct EndOfDaysOnSitePictureTests {
         }
     }
 
-    @Test(arguments: [.week, .month] as [Period.Unit])
+    @Test(arguments: [.week, .month] as [Period.Unit], [0, 0.02, 0.1])
     func `from an open grid each day goes to its place alone and runs through no other one`(
-        unit: Period.Unit
+        unit: Period.Unit,
+        building: Double,
     ) {
-        let change = ChangeOfDaysOnSite(.attendance(unit), in: scenario)
+        let change = ChangeOfDaysOnSite(.attendance(unit), in: scenario, building: building)
         for part in stride(from: 0.0, through: 1, by: 1 / 32) {
             let days = places(change.days(after: part))
             #expect(days.count <= 6 && days.allSatisfy { $0.height > 1 })

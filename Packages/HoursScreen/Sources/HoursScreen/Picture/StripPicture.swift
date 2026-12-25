@@ -78,8 +78,7 @@ public struct StripPicture: Sendable {
         guard !isEmpty else { return self }
         var picture = self
         let before = other.columns(in: scale.pose).past(before: columns)
-        let isInOrder = !texts.facts.countsDaysOnSite && scale.share >= Design.Column.gridIsOpen
-        picture.past = isInOrder ? before.mapValues(\.inOrder) : before
+        picture.past = scale.pose.leavesOpenGrid ? before.mapValues(\.inOrder) : before
         picture.pastHours = other.hours(in: scale.pose).past(before: calendars.weeks)
         picture.lastMostHours = scale.pose.hours
         picture.lastTexts = other.texts(in: scale.pose)

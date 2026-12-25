@@ -75,6 +75,21 @@ struct DaysOnSiteScreenTests {
         #expect(screen.pose(at: screen.restsFrom(at: start + 9)).daysKnown == 1)
     }
 
+    @Test(arguments: [0, 0.1])
+    func `the days leave an open grid until they are out of it or come back`(after: Double) {
+        for (wait, isOpen) in [(0.05, false), (2, true)] {
+            var screen = Screen.on()
+            screen.take(.tap(.attendance(.month)), at: start)
+            #expect(!screen.pose(at: start + wait).leavesOpenGrid)
+            screen.follow(unused, at: start + wait)
+            let back = start + wait + after
+            #expect(screen.pose(at: back).leavesOpenGrid == isOpen)
+            #expect(!screen.pose(at: start + 9).leavesOpenGrid)
+            screen.follow(used, at: back)
+            #expect(!screen.pose(at: back).leavesOpenGrid)
+        }
+    }
+
     @Test
     func `news that say the same change nothing`() {
         var screen = Screen.on()
