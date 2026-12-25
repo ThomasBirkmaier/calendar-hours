@@ -58,9 +58,9 @@ extension Session {
         var closed = screen
         if open.isOfSettings {
             // A question closes together with the settings. They lead to the present week, but the
-            // figures still tell of the one under the cursor.
+            // figures can still tell of the one under the cursor.
             closed.take(.tap(.settings(nil)), at: moment)
-            closed.take(.today, at: moment)
+            if closed.day(at: moment) != screen.day(at: moment) { closed.take(.today, at: moment) }
         } else {
             closed.take(.tap(open), at: moment)
         }
