@@ -1,0 +1,59 @@
+import Foundation
+import HoursCore
+
+extension Screen {
+    /// Sends everything that no finger holds to where the place wants it.
+    mutating func settle(at moment: Date) {
+        anchor()
+        // Less motion can be asked for while the strip is on a way of its own.
+        if reducesMotion, held.isEmpty { endJourney(at: moment) }
+        if journey == .stay(nil), touch == nil { leaveStay(at: moment) }
+        decidePassing(at: moment)
+        let goal = goal
+        // What answers a finger is seen to do so also with less motion, only without a swing.
+        if reducesMotion, motion.goal(of: .grasp) != goal.grasp {
+            motion.send(.grasp, to: goal.grasp, by: .calmGrasp, at: moment)
+        }
+        let atOnce =
+            reducesMotion
+            ? Pose.Part.allCases : hiddenSizes(at: moment) + setOutForYear(goal, at: moment)
+        if let calendar = place.open?.calendar {
+            motion.show(calendar, at: moment, atOnce: reducesMotion)
+        }
+        for part in Pose.Part.allCases where !held.contains(part) {
+            motion.go(part, to: goal[part], at: moment, atOnce: atOnce.contains(part))
+        }
+    }
+
+    /// Decides whether the strip passes a month, before anything of the month is seen.
+    private mutating func decidePassing(at moment: Date) {
+        let seen = pose(at: moment)
+        guard seen.hasNoMonth else { return }
+        let isOnWay = seen.zoom != Pose(at: place).zoom
+        motion.hold(.passing, at: isOnWay && !showsMonth ? 1 : 0)
+    }
+
+    /// Lets the way to another year begin where nobody sees it.
+    ///
+    /// - Returns: The numbers that go there at once, because a year that rests alone on the strip
+    ///   is replaced by another one, which does not run past.
+    private mutating func setOutForYear(_ goal: Pose, at moment: Date) -> [Pose.Part] {
+        let year = motion.goal(of: .firstWeek)
+        guard goal.firstWeek != year else { return [] }
+        var seen = pose(at: moment)
+        // As long as nobody sees a year, the way begins in that of the week under the cursor.
+        if seen.year == 0 {
+            seen.show(period(.year, at: moment))
+            for part in Pose.Part.year { motion.hold(part, at: seen[part]) }
+        }
+        let rests = seen.year > Design.Strip.wholeYear && seen.firstWeek == year
+        return place.unit == .year && rests ? Pose.Part.time : []
+    }
+
+    /// Returns the sizes of what nobody sees yet, so that it comes in its own size.
+    private func hiddenSizes(at moment: Date) -> [Pose.Part] {
+        let sizes = [Pose.Part.calendar: Pose.Part.calendarHours, .list: .lines]
+        let seen = pose(at: moment)
+        return sizes.filter { motion.goal(of: $0.key) == 0 && seen[$0.key] == 0 }.map(\.value)
+    }
+}
