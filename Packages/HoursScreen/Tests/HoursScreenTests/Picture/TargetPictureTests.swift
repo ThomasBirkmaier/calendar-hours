@@ -2,90 +2,133 @@ import Testing
 
 @testable import HoursScreen
 
+/// The line at the target of a week, with 3.7 points for each hour over columns at 570.
 struct TargetPictureTests {
-    private static let columns = [36.0, 36, 28.8, 0, nil]
-        .enumerated()
-        .reduce(into: [Int: WeekColumn]()) { $0[$1.offset] = .of([], target: $1.element) }
+    /// The number of the week that is drawn.
+    private static let week = 10
 
-    /// Draws the line over a week, with week 1 in the middle and 3.7 points for each hour.
-    private func marks(_ week: Int, zoom: Double = 0, share: Double = 0) -> [Mark] {
+    /// Returns where the weeks lie when this one is some weeks away from the cursor.
+    private func scale(
+        away: Double = 2,
+        zoom: Double = 0,
+        share: Double = 0,
+        on pixels: Pixels = .sharpest,
+    ) -> StripScale {
         let pose = Pose(
-            week: 1,
+            week: Double(Self.week) - away,
             zoom: zoom,
             share: share,
             hours: 202 / 3.7 - 2.4,
             firstWeek: 0,
             lastWeek: 52,
         )
-        let scale = StripScale(pose)
-        let weeks = ChangingWeeks(now: Self.columns, past: [:], part: 1, lastPart: 1)
-        return TargetPicture(columns: weeks, scale: scale).marks(of: week)
+        return StripScale(pose, on: pixels)
+    }
+
+    /// Returns the line at the target of a week with some hours, and the space that its days take.
+    private func marks(
+        _ hours: Double = 20,
+        of target: Double? = 36,
+        seen: Double = 1,
+        on scale: StripScale? = nil,
+    ) -> [Mark] {
+        let column = WeekColumn.of([(hours, .home)], target: target)
+        let weeks = ChangingWeeks(now: [Self.week: column], past: [:], part: 1, lastPart: 1)
+        return TargetPicture(columns: weeks, scale: scale ?? self.scale())
+            .marks(of: Self.week, seen: seen)
+    }
+
+    /// Returns how many pixels of the line are seen above the days.
+    private func pixels(_ marks: [Mark], on screen: Pixels = .sharpest) -> Double? {
+        let sharp = marks.map { $0.sharp(on: screen) }
+        guard let middle = sharp.first?.line.first?.top, let width = sharp.first?.weight,
+            let days = sharp.last?.block
+        else { return nil }
+        return ((days.top - middle + width / 2).clamped(to: 0...width) * screen.density).rounded()
+    }
+
+    /// Returns how far the line reaches beyond the days on both sides.
+    private func ends(_ marks: [Mark]) -> [Double] {
+        guard let line = marks.first?.line, let days = marks.last?.block else { return [] }
+        return zip(line, [days.left, days.right]).map { (abs($0.left - $1) * 1_000).rounded() }
     }
 
     @Test
-    func `the line stands over the whole week and leaves the days that it crosses open`() {
-        let marks = marks(1)
-        #expect(marks.map(\.tone) == [.open, .ink])
-        #expect(marks.compactMap(\.weight) == [Design.Target.air, Design.Line.target])
-        for mark in marks {
-            #expect(mark.line.map { $0.left.rounded() } == [192, 248] && mark.opacity == 1)
-            #expect(mark.line.allSatisfy { abs($0.top - 570 + 36 * 3.7) < 1e-6 })
+    func `a week below its target has a quiet line above it, as wide as its days`() {
+        let marks = marks()
+        #expect(marks.map(\.tone) == [.soft, .open] && marks.allSatisfy { $0.opacity == 1 })
+        #expect(marks[0].blend == nil && marks[0].weight == 1.333)
+        #expect(marks[0].line.map { $0.left.rounded() } == [311, 353])
+        #expect(marks[0].line.allSatisfy { abs(570 - $0.top - 36 * 3.7) < 1e-6 })
+        #expect(ends(marks) == [0, 0])
+    }
+
+    @Test
+    func `days hide as much of the line as they reach`() {
+        let hours = [0.0, 20, 35, 35.75, 35.9, 36, 36.1, 50]
+        #expect(hours.map { pixels(marks($0)) } == [4, 4, 4, 3, 2, 0, 0, 0])
+        // Two pixels stay free between the days and what is seen of the line.
+        let days = marks(35.75).last?.block
+        #expect(days.map { ((570 - 35.75 * 3.7 - $0.top) * 3).rounded() } == 2)
+        // Nothing is left of the line at any height once the days reach it.
+        for screen in [Pixels(density: 2), .sharpest] {
+            let scale = scale(on: screen)
+            let targets = stride(from: 1.0, to: 9, by: 0.07)
+            #expect(targets.allSatisfy { pixels(marks($0, of: $0, on: scale), on: screen) == 0 })
+        }
+        // Away from the cursor nothing is left of the line in the round corners of the days.
+        #expect(marks(36).last?.corners == Corners(upper: 0, lower: 0))
+    }
+
+    @Test
+    func `the line of the week that is read is in ink and ends beside its days`() {
+        let scale = scale(away: 0)
+        let marks = marks(50, on: scale)
+        #expect(marks[0].tone == .ink && marks[0].blend == nil)
+        #expect(ends(marks) == [2_333, 2_333])
+        #expect(marks[1].corners == Corners(upper: scale.columnRadius, lower: 0))
+    }
+
+    @Test
+    func `the line turns to ink as the date does, and its ends come once the week is near`() {
+        let looks = [0.7, 0.5, 0.25, 0.15].map { marks(on: scale(away: $0)) }
+        #expect(looks.map { $0[0].tone } == [.soft, .soft, .ink, .ink])
+        #expect(looks.map { ($0[0].blend?.part ?? 0) }.map { ($0 * 10).rounded() } == [0, 5, 0, 0])
+        #expect(looks.map { ends($0)[0] }.map { ($0 / 100).rounded() } == [0, 0, 4, 12])
+    }
+
+    @Test
+    func `in a year the line lies on the pixels of its bar and has no ends`() {
+        for away in [0.0, 1, 7] {
+            let scale = scale(away: away, zoom: 5)
+            let marks = marks(on: scale).map { $0.sharp(on: .sharpest) }
+            let bars = ColumnPicture(
+                column: .of([(20, .home)]),
+                number: Self.week,
+                scale: scale,
+                nearness: Nearness(scale.pose, isOnGlass: false),
+            )
+            .barMarks().map { $0.sharp(on: .sharpest) }
+            let bar = bars.first?.block
+            #expect(marks[0].line.map(\.left) == [bar?.left, bar?.right])
+            #expect(ends(marks) == [0, 0] && marks[1].corners == Corners(upper: 0, lower: 0))
         }
     }
 
     @Test
-    func `a fine step leads to a week with another target, but not to one without`() {
-        let step = marks(2).last
-        #expect(step?.weight == Design.Line.hair && step?.tone == .ink)
-        #expect(step?.line.map { $0.left.rounded() } == [248, 248])
-        #expect(step?.line.map { ((570 - $0.top) / 3.7 * 10).rounded() / 10 } == [36, 28.8])
-        #expect(marks(4).isEmpty && marks(5).isEmpty)
+    func `a week without a target or without anything to do has no line`() {
+        #expect(marks(of: nil).isEmpty && marks(of: 0).isEmpty && marks(0, of: 0).isEmpty)
+        // It comes evenly with the first hours, as after another reading.
+        let opacities = [0.125, 0.25, 0.5, 8].map { marks(0, of: $0).first?.opacity }
+        #expect(opacities == [0.25, 0.5, 1, 1])
     }
 
     @Test
-    func `a step fades with the target of the week from which it leads`() {
-        var columns = Self.columns
-        columns[1]?.targetPart = 0.25
-        let weeks = ChangingWeeks(now: columns, past: [:], part: 1, lastPart: 1)
-        let picture = TargetPicture(columns: weeks, scale: StripScale(Pose(week: 1)))
-        #expect(picture.marks(of: 2).map(\.opacity) == [1, 1, 0.25])
-        #expect(picture.marks(of: 1).map(\.opacity) == [0.25, 0.25])
-    }
-
-    @Test
-    func `a target of no hours stands clear of the line of the columns`() {
-        #expect(marks(3)[1].line.map(\.top) == [569, 569])
-    }
-
-    @Test
-    func `in a year the line is grey, has no steps and leaves out the weeks without a target`() {
-        let year = [1, 2, 3].map { marks($0, zoom: 5).filter { $0.opacity > 0 } }
-        #expect(year.map { $0.map(\.tone) } == [[.soft], [.soft], []])
-        let half = marks(2, zoom: 3)
-        #expect(half.map(\.opacity) == [0.5, 1, 0.5])
-        #expect(half[1].blend == Mark.Blend(tone: .soft, part: 0.5))
-    }
-
-    @Test
-    func `in a year a line comes evenly with its first hours, as after another reading`() {
-        let opacities = [0, 0.125, 0.25, 0.5, 8]
-            .map { hours in
-                let weeks = ChangingWeeks(
-                    now: [1: WeekColumn.of([], target: hours)],
-                    past: [:],
-                    part: 1,
-                    lastPart: 1,
-                )
-                let scale = StripScale(Pose(week: 1, zoom: 5, firstWeek: 0, lastWeek: 52))
-                return TargetPicture(columns: weeks, scale: scale).marks(of: 1)[1].opacity
-            }
-        #expect(opacities == [0, 0.25, 0.5, 1, 1])
-    }
-
-    @Test
-    func `the line goes early on the way into days`() {
-        let opacities = [0.0, 0.225, 0.44].map { marks(1, share: $0).last?.opacity ?? 0 }
-        #expect(zip(opacities, [1, 0.5, 0.02]).allSatisfy { abs($0 - $1) < 0.01 })
-        #expect(marks(1, share: 0.45).isEmpty && marks(1, share: 1).isEmpty)
+    func `a line that comes or goes never shines through the days`() {
+        #expect(marks(seen: 0.25).map(\.opacity) == [0.25, 1] && marks(seen: 0).isEmpty)
+        let ways = [0.0, 0.225, 0.44].map { marks(on: scale(share: $0)).map(\.opacity) }
+        #expect(ways.map { $0[1] } == [1, 1, 1])
+        #expect(zip(ways, [1, 0.5, 0.02]).allSatisfy { abs($0[0] - $1) < 0.01 })
+        #expect(marks(on: scale(share: 0.45)).isEmpty && marks(on: scale(share: 1)).isEmpty)
     }
 }

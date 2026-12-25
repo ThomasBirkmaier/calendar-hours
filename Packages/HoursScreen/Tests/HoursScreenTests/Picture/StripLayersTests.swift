@@ -8,7 +8,7 @@ struct StripLayersTests {
     private let today = Day(14, 10, 2_026)
     private var present: Int { Weeks.number(of: today) }
 
-    /// Draws a present week of five days on site, which the target crosses.
+    /// Draws a present week of five days, which reach further than its target.
     private var picture: StripPicture {
         let week = WeekColumn.of([
             (8, .onSite), (8, .home), (8, .onSite), (8, .home), (8, .home),
@@ -22,16 +22,16 @@ struct StripLayersTests {
     }
 
     @Test(arguments: [false, true])
-    func `the target lies in front of the days and opens them around itself`(isOnGlass: Bool) {
+    func `the days lie in front of the target, which leaves them their space`(isOnGlass: Bool) {
         let scale = StripScale(.resting(on: today))
         let marks =
             isOnGlass
             ? picture.runner(on: scale, isBent: false).marks : picture.marks(on: scale).dropLast()
-        let days = marks.lastIndex { $0.block != nil } ?? .max
-        let gap = marks.firstIndex { $0.tone == .open && $0.weight == 4 } ?? 0
         let line = marks.firstIndex { $0.weight == Pixels.sharpest.width(Design.Line.target) } ?? 0
-        #expect(days < gap && gap + 1 == line)
-        #expect(marks.count { $0.block != nil } == 5)
+        let blocks = marks.enumerated().filter { $0.element.block != nil }
+        #expect(blocks.map(\.offset) == Array(line + 1...line + 6))
+        #expect(blocks.first?.element.tone == .open)
+        #expect(blocks.dropFirst().allSatisfy { $0.element.tone != .open })
     }
 
     @Test

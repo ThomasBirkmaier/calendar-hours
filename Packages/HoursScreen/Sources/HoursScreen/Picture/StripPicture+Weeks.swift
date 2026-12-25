@@ -1,7 +1,7 @@
 extension StripPicture {
     /// Returns some weeks with everything that hangs below them, in the glass or beside it.
     func weeks(_ numbers: ClosedRange<Int>, on scale: StripScale, isOnGlass: Bool) -> [Mark] {
-        // The line of the columns lies in front, so that no target cuts it open.
+        // The line of the columns lies in front, so the space of the days does not cut it open.
         work(in: numbers, on: scale, isOnGlass: isOnGlass)
             + calendars(in: numbers, on: scale, isOnGlass: isOnGlass)
             + [hairline(at: scale.base, on: scale)] + TickPicture(scale: scale).marks(of: numbers)
@@ -19,7 +19,8 @@ extension StripPicture {
         return pictures(of: numbers, on: scale, isOnGlass: isOnGlass)
             .flatMap { week in
                 let part = seen * scale.visibility(of: week.number)
-                return (week.marks() + target.marks(of: week.number)).map { $0.faded(to: part) }
+                return target.marks(of: week.number, seen: part)
+                    + week.marks().map { $0.faded(to: part) }
             }
     }
 

@@ -41,17 +41,18 @@ extension Design {
         static let barsGo = 0.0...0.5
     }
 
-    /// The line that shows the target over the weeks.
+    /// The line at the target of each week, behind its days.
     enum Target {
         /// The part of the way into days on which it goes.
         static let goes = 0.0...0.45
-        /// What stays free along the line where it crosses a day, together with the line itself.
-        static let air = 4.0
+        /// How far it goes on beside the days of the week that is read, on each side.
+        static let ends = 2.333
+        /// How near a week is to the cursor while these ends come.
+        static let endsCome = 0.7...1
         /// How high it stands at least above the line on which the columns stand.
         static let lowest = 1.0
-        /// The hours to work with which a week begins to have a line in a year and with which it is
-        /// whole.
-        static let comesInYear = 0.0...0.5
+        /// The hours to work with which a week begins to have a line and with which it is whole.
+        static let comes = 0.0...0.5
     }
 
     /// The widths of lines, in points.

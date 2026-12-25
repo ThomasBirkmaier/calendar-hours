@@ -24,9 +24,14 @@ each week, see [Month, year and days on site](periods.md).
 - A day on site is a filled block, a day at home an outline, and its height is the hours. The days on site
   lie at the foot of the column and those at home on top of them, so their share is seen. Among both,
   later days lie below earlier ones, as in the grid.
-- The target is a level line over each week, with an upright step where it changes. Where it crosses a
-  day, a small space around it stays free. A target of no hours lies on the line of the columns, and
-  without a target there is no line.
+- The target of a week is a level line that lies behind its days and is as wide as they are. Days that
+  reach the target hide it. So a line above a week says that the target is not reached, and a week without
+  one needs no second look. The days keep half of the width of the line free above them. Less of it is
+  seen above a week that misses its target by less than half an hour, and no day is ever cut.
+- The line is `soft`. Near the cursor it turns to `ink` as the date of its week does, and goes on for
+  `Design.Target.ends` beside the days. So the ring of the cursor stands on it also in a week that has
+  reached its target. Narrow weeks have shorter ends, and those of a year on an iPhone have none.
+- A week without a target, or with nothing to work because every day is off, has no line.
 - A day off has no block. It is seen as a lower target, and as a dot in the grid.
 - The strip fades out at both edges of the screen, because it goes on there. A year does not fade.
 - Small lines hang from the line of the columns: one for each week, shorter ones for the days, long ones
