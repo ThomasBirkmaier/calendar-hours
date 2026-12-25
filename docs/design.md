@@ -250,7 +250,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
 | `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it |
-| `Disclosure.words`, `StripValue.previousName` and `nextName`, `WayToToday.name` | the words in `Disclosure.spoken` and `TimeStep` |
 | `Room.sentenceLine` | `SettingsGeometry.line`, which works out the height of a sentence once more and is up to 7 lower, and `SettingsDesign.Text.sentence` |
 | `ChoiceState.suggested` apart from `evidence` | `ChoiceState.words`, which joins both behind the name. "suggested" belongs below it |
 | `TitlesPage.note` of a missing calendar, which belongs above the titles | its place below them in `TitlesView` |
@@ -264,3 +263,4 @@ This page says more than the views do:
 | Page | What the views still do |
 | --- | --- |
 | [Month, year and days on site](design/periods.md) | "Target today" lies over the strip on the way from the open week to a year. The split of a year ends with "…" where it has to be smaller than 0.867, and its hours where they have to be smaller than 0.655 |
+| [An iPhone with a keyboard](design/access.md#an-iphone-with-a-keyboard-or-a-pointer) | Page Up and Page Down do nothing, nor do ↑ and ↓ on the strip |

@@ -23,6 +23,7 @@
         var body: some View {
             Color.clear
                 .onChange(of: session.screen.place, initial: true) { window.place = $1 }
+                .onChange(of: session.strip, initial: true) { window.strip = $1 }
                 .onChange(of: notices, initial: true) { window.notices = $1 }
                 .onChange(of: notices.map(\.words.spoken), initial: true, tell)
                 .onChange(of: [cause].compactMap(\.self), initial: true, tell)

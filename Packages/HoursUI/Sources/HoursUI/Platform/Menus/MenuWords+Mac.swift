@@ -6,7 +6,6 @@
         static let close = "Close"
         static let daysOnSite = "Days on Site"
         static let others = "Other Calendars"
-        static let today = "Go to Today"
         static let rules = "How It Counts"
 
         /// Returns the name of a length of time.
@@ -17,11 +16,5 @@
             case .year: "Year"
             }
         }
-
-        /// Returns the name of the way back by one of these lengths.
-        static func previous(_ unit: Period.Unit) -> String { "Previous \(name(of: unit))" }
-
-        /// Returns the name of the way on by one of these lengths.
-        static func next(_ unit: Period.Unit) -> String { "Next \(name(of: unit))" }
     }
 #endif

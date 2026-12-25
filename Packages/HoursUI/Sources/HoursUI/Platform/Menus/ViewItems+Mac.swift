@@ -13,6 +13,8 @@
 
         /// Where the person is, or nil before the window is there.
         let place: Place?
+        /// What the strip goes on by.
+        let strip: StripValue
         /// The figures on show, or nil while there are none.
         let figures: HomeFigures?
         /// Does what an item asks for, or nothing when all is as asked.
@@ -34,12 +36,12 @@
                 }
                 OtherCalendarsMenu(calendars: figures?.others?.all ?? [], take: take)
                 Divider()
-                Button(MenuWords.today) { take(.today) }
+                Button(WayToToday.name) { take(.today) }
                     .keyboardShortcut("t")
                     .disabled(figures?.today == nil)
-                Button(MenuWords.previous(unit)) { take(.move(-1)) }
+                Button(strip.previousName) { take(.move(-1)) }
                     .keyboardShortcut(.leftArrow)
-                Button(MenuWords.next(unit)) { take(.move(1)) }
+                Button(strip.nextName) { take(.move(1)) }
                     .keyboardShortcut(.rightArrow)
             }
             .disabled(figures == nil)

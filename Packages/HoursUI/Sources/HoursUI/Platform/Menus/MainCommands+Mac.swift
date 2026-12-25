@@ -20,7 +20,12 @@
                     .keyboardShortcut("w")
             }
             CommandGroup(replacing: .toolbar) {
-                ViewItems(place: window.place, figures: window.bar.figures, take: session.command)
+                ViewItems(
+                    place: window.place,
+                    strip: window.strip ?? session.strip,
+                    figures: window.bar.figures,
+                    take: session.command,
+                )
             }
             CommandGroup(replacing: .help) {
                 Button(MenuWords.rules) { session.take(.rules) }

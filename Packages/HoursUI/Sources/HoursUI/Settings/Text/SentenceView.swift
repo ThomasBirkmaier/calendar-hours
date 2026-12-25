@@ -77,7 +77,9 @@ struct SentenceView: View {
             )
         )
         .accessibilityLabel(Text(verbatim: word.spoken))
-        .accessibilityValue(SpokenHome.Element.Disclosure.of(isOpen: word.isOpen).spoken)
+        .accessibilityValue(
+            Text(verbatim: SpokenHome.Element.Disclosure.of(isOpen: word.isOpen).words)
+        )
     }
 
     private func look(of word: SettingsSentence.Word) -> FramedWordStyle.Look {

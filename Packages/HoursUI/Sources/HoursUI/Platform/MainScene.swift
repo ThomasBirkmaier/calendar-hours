@@ -1,3 +1,4 @@
+import HoursScreen
 public import SwiftUI
 
 /// The scene that holds the app.
@@ -10,6 +11,10 @@ public struct MainScene: Scene {
     #if os(macOS)
         @State
         private var window = WindowState()
+    #else
+        /// What the menu tells of the strip, or nil before the window is there.
+        @State
+        private var strip: StripValue?
     #endif
 
     /// The scene itself.
@@ -21,8 +26,11 @@ public struct MainScene: Scene {
                 .defaultSize(width: WindowSize.width, height: WindowSize.height)
                 .commands { MainCommands(session: session, window: window) }
         #else
-            WindowGroup { RootView(session: session) }
-                .commands { TimeCommands(session: session) }
+            WindowGroup {
+                RootView(session: session)
+                    .background { StripWatch(session: session) { strip = $0 } }
+            }
+            .commands { TimeCommands(session: session, strip: strip ?? session.strip) }
         #endif
     }
 

@@ -37,6 +37,7 @@ struct HomeListTests {
         HomeList(
             figures: figures,
             unit: test.session.screen.place.unit,
+            strip: test.session.strip,
             formats: test.session.formats,
             take: Self.isNotTapped,
         )
