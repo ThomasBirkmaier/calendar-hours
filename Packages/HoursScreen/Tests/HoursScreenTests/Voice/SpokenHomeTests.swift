@@ -70,6 +70,23 @@ struct SpokenHomeTests {
     }
 
     @Test
+    mutating func `what stands at the foot is apart from the figures`() throws {
+        scenario.memory.isStored = false
+        let home = scenario.home(after: [.tap(.hours(.month))])
+        let spoken = SpokenHome(home)
+        #expect(spoken.foot.map(\.spoken) == ["Last change not saved"] + buttons)
+        let weeks = try #require(home.figures?.parts?.content)
+        #expect(spoken.figures.suffix(weeks.count).map(\.spoken) == weeks.map(\.spoken))
+        #expect(spoken.elements == spoken.figures + spoken.foot)
+        let next = SpokenHome(scenario.home(after: [.move(1)]))
+        #expect(next.foot.map(\.spoken) == ["Go to Today"] + buttons)
+        scenario.access = .denied
+        let page = SpokenHome(scenario.home(after: []))
+        #expect(page.figures.first?.spoken == "No calendar access")
+        #expect(page.foot.map(\.spoken) == ["Last change not saved"])
+    }
+
+    @Test
     func `in another week the way back to today comes before the other buttons`() {
         let elements = SpokenHome(scenario.home(after: [.move(1)])).elements
         #expect(elements.suffix(3).map(\.spoken) == ["Go to Today"] + buttons)

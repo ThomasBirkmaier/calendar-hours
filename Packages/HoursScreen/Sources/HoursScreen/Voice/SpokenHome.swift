@@ -5,8 +5,13 @@
 /// `StripValue`. The sentences of the settings and the rules stand on the screen as texts and
 /// buttons, so they need no list.
 public struct SpokenHome: Hashable, Sendable {
-    /// The elements in their order.
-    public let elements: [Element]
+    /// The figures and all that belongs to them, or why there are none.
+    public let figures: [Element]
+    /// The buttons at the foot of the screen and the notices between them, which come last.
+    public let foot: [Element]
+
+    /// All elements in their order.
+    public var elements: [Element] { figures + foot }
 
     /// Creates the elements of the home screen.
     ///
@@ -15,28 +20,30 @@ public struct SpokenHome: Hashable, Sendable {
     ///   - line: The line of the other calendars that has room, or nil while none is seen. What it
     ///     leaves out leads to the list of all.
     public init(_ page: HomePage, showing line: OtherCalendars.Line? = nil) {
-        elements =
-            switch page {
-            case .noAccess(let page):
-                Self.elements(of: page.cause) + Self.elements(of: page.notices)
-            case .figures(let figures): Self.elements(of: figures, showing: line)
-            }
+        switch page {
+        case .noAccess(let page):
+            figures = Self.elements(of: page.cause)
+            foot = Self.elements(of: page.notices)
+        case .figures(let page):
+            figures = Self.elements(of: page, showing: line)
+            foot = Self.buttons(of: page)
+        }
     }
 
-    /// Returns the elements from the top to the bottom of the screen.
+    /// Returns the elements above the buttons, from the top to the bottom.
     ///
     /// What is open follows the figure that it belongs to.
     private static func elements(
         of page: HomeFigures,
         showing line: OtherCalendars.Line?,
     ) -> [Element] {
-        let figures = [
+        let parts = [
             elements(of: page.week), page.shownDay.map(elements) ?? [], elements(of: page.month),
             elements(of: page.year),
             page.others.map { elements(of: $0, showing: line, page.opened) } ?? [],
         ]
-        return figures.flatMap(\.self) + days(behind: page.opened)
-            + (page.parts?.content ?? []).map(Element.init) + buttons(of: page)
+        return parts.flatMap(\.self) + days(behind: page.opened)
+            + (page.parts?.content ?? []).map(Element.init)
     }
 
     /// Returns the days behind an open attendance rate.
@@ -45,7 +52,7 @@ public struct SpokenHome: Hashable, Sendable {
         return (page.days.content ?? []).map(Element.init)
     }
 
-    /// Returns the buttons at the end.
+    /// Returns the buttons at the end, with the notices between them.
     private static func buttons(of page: HomeFigures) -> [Element] {
         let rules = Element(page.rules.spoken, .rules, isOpen: page.shownRules != nil)
         return [page.today?.button].compactMap(\.self).map(Element.init)
