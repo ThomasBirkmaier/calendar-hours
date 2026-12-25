@@ -65,8 +65,8 @@ months and the figures above them in a year. All other labels are marks beside t
 - The frame around a month can end one week after the line of the next month, or begin one week before its
   own line. No side of it crosses a name: the next month then stands 8 behind the frame, and the month
   before ends 8 in front of it.
-- In a year on a narrow screen a month has one letter. The width of the year at rest decides, so the names
-  do not change while it comes.
+- In a year on a narrow screen a month has one letter. The width of a year of hours at rest decides, so the
+  names change neither while it comes nor when its days open.
 - Two kinds of text never cross in one place: the one is gone before the other comes. The dates go in the
   first half of the way to a month, and the hours of its weeks come in the second half. So it is with the
   names and figures of a year, and with hours that give way to attendance rates or to the hours of a
