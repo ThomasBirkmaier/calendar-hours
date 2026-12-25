@@ -3,22 +3,15 @@
     import SwiftUI
 
     extension View {
-        /// Lets Return do on a figure what Space does, and gives the ring the form of its box.
-        ///
-        /// The days have a stop of their own, so none of them is one.
+        /// Lets the keys reach a button of the content, with a ring in the form of its box.
         ///
         /// - Parameters:
-        ///   - step: What a click does.
-        ///   - act: Does it.
-        /// - Returns: The button of the figure.
-        func answersKeys(_ step: Step, _ act: @escaping () -> Void) -> some View {
-            let isDay = if case .day = step { true } else { false }
-            return contentShape(.focusEffect, .rect(cornerRadius: PressFill.corner))
-                .onKeyPress(.return) {
-                    act()
-                    return .handled
-                }
-                .focusable(!isDay, interactions: .activate)
+        ///   - tap: What a click asks for, or nil when it only turns a page.
+        ///   - isSeen: Whether the button is there to be used, and not only on its way out.
+        ///   - act: Does what a click does.
+        /// - Returns: The button.
+        func answersKeys(_ tap: Tap?, isSeen: Bool, _ act: @escaping () -> Void) -> some View {
+            modifier(FigureKeys(tap: tap, isSeen: isSeen, act: act))
         }
     }
 #endif

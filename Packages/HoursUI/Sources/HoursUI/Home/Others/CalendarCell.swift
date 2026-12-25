@@ -31,6 +31,9 @@ struct CalendarCell: Identifiable, Equatable {
         if case .calendar(let figure) = content { figure.id } else { nil }
     }
 
+    /// What a tap asks for, or nil when it only turns the page.
+    var tap: Tap? { if case .calendar(let figure) = content { .step(figure.step) } else { nil } }
+
     /// Returns what stands on a page of the list.
     ///
     /// Behind the last page the first one comes again.

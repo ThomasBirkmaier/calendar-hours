@@ -29,9 +29,12 @@ struct ContentKeyTests {
     }
 
     @Test
-    func `while a day has the focus, only up and down are left to it`() {
-        let left = ContentKey.all.filter { ContentKey($0)?.isForStrip == false }
-        #expect(left == [.upArrow, .downArrow])
+    func `only a day keeps keys for itself, up and down`() {
+        func left(at stop: ContentStop?) -> Set<KeyEquivalent> {
+            ContentKey.all.filter { ContentKey($0)?.counts(at: stop) == false }
+        }
+        #expect(left(at: .days) == [.upArrow, .downArrow])
+        #expect([nil, .strip, .button(nil)].allSatisfy { left(at: $0).isEmpty })
     }
 
     @Test

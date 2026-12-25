@@ -32,7 +32,10 @@
                             choice.go(press.key == .upArrow ? -1 : 1, from: row, in: rows)
                             return .handled
                         }
-                        .onKeyPress(keys: [.space, .return]) { _ in
+                        .onKeyPress(keys: [.space, .return], phases: .down) { press in
+                            guard press.modifiers.isDisjoint(with: ContentKey.others) else {
+                                return .ignored
+                            }
                             session.take(.day(row.id))
                             return .handled
                         }
@@ -49,10 +52,7 @@
                 .contentShape(.focusEffect, .rect(cornerRadius: PressFill.corner))
                 .focusable(interactions: .edit)
                 .focused(stop, equals: .days)
-                .onDisappear {
-                    // Without a focus, no key reaches the weeks any more.
-                    if stop.wrappedValue == .days { stop.wrappedValue = .strip }
-                }
+                .onDisappear { if stop.wrappedValue == .days { ContentFocus.giveBack(stop) } }
         }
     }
 #endif
