@@ -18,9 +18,9 @@ extension ChangingWeeks where Week == WeekColumn {
     /// It is a single one that goes evenly from what the week was to what it is, as long as its
     /// days have the same order. When somebody starts or stops using days on site, they get another
     /// one. On their ways there they would run through one another, so none sets out: the new
-    /// column comes in front of the last one, which goes when it cannot be seen any more. What is
-    /// the same in both stays as it is, and the blocks of the others fill up or get empty where
-    /// they stand.
+    /// column comes in front of the last one, which goes once the new one is there. What is the
+    /// same in both stays as it is, and the blocks of the others fill up or get empty where they
+    /// stand.
     ///
     /// A third change before the first one has come to its end finds both on their way, and only
     /// one column can be the last. Then the blocks go to where they lie between them at once, which
