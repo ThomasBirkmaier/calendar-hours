@@ -32,12 +32,6 @@ struct RestartTests {
     }
 
     @Test
-    func `[SR-bf6a1a07eceb/AK-d9q7] a commute title stays one`() throws {
-        let title = "Office commute"
-        #expect(try titles(in: .commute, afterSelecting: title) == [EventTitle(title)])
-    }
-
-    @Test
     func `[SR-402f3c572567/AK-v521] a non-working holiday stays one`() throws {
         let title = "Good Friday"
         #expect(try titles(in: .holidays, afterSelecting: title) == [EventTitle(title)])

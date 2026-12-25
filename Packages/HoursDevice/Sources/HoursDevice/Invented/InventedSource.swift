@@ -7,8 +7,6 @@ import Synchronization
 ///
 /// The same day always gives the same events, and nothing of the device is read.
 public actor InventedSource: CalendarSource {
-    /// The title of the invented commutes.
-    static let commute = "Office commute"
     /// The title of the invented holiday.
     static let holiday = "Public holiday"
 
@@ -54,7 +52,7 @@ public actor InventedSource: CalendarSource {
         settings.assign(.work, to: InventedCalendar.work.description, at: .distantPast)
         settings.assign(.vacation, to: InventedCalendar.vacation.description, at: .distantPast)
         settings.assign(.holidays, to: InventedCalendar.holidays.description, at: .distantPast)
-        settings.select(EventTitle(commute), in: .commute, isSelected: true, at: .distantPast)
+        settings.assign(.commute, to: InventedCalendar.commute.description, at: .distantPast)
         settings.select(EventTitle(holiday), in: .holidays, isSelected: true, at: .distantPast)
         if let goal = OnSiteGoal(percent: onSiteGoal) {
             settings.setOnSiteGoal(goal, at: .distantPast)
