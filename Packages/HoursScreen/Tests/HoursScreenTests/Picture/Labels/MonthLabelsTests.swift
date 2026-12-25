@@ -6,6 +6,12 @@ import Testing
 struct MonthLabelsTests {
     private let today = Day(14, 10, 2_026)
 
+    /// The month of today and the 47 before it.
+    private var months: [Period] {
+        let number = Months.number(of: today.month)
+        return (number - 47...number).map(Months.month)
+    }
+
     /// Returns the months that are seen, with what is known of them.
     private func labels(_ scale: StripScale, _ facts: Facts? = nil) -> [MonthLabel] {
         let texts = StripTexts(facts ?? .none(on: today), .british)
@@ -58,6 +64,51 @@ struct MonthLabelsTests {
             let labels = names(StripScale(pose)).compactMap(\.label)
             #expect(labels.allSatisfy { $0.room.left >= 12 && $0.room.right <= 434 })
             #expect(labels.contains { $0.texts == ["October", "Oct"] })
+        }
+    }
+
+    @Test
+    func `the frame around a month crosses no name, whichever of its weeks is read`() {
+        for month in months {
+            for week in Weeks.touching(month) {
+                let day = Weeks.thursday(of: Weeks.first(in: month))
+                let scale = StripScale(
+                    Pose.resting(.hours(.month), on: day).with(.week, Double(week))
+                )
+                let frame = FramePicture(scale: scale).frame.frame
+                let sides = [frame?.left ?? 0, frame?.right ?? 0]
+                let rooms = names(scale).compactMap(\.label?.room)
+                #expect(rooms.count >= 2 && sides[0] < sides[1])
+                #expect(
+                    rooms.allSatisfy { room in
+                        sides.allSatisfy { $0 < room.left || room.right < $0 }
+                    }
+                )
+            }
+        }
+    }
+
+    @Test(arguments: [Pose.Part.zoom, .month])
+    func `the names make way for the frame evenly`(part: Pose.Part) {
+        for month in months {
+            let pose = Pose.resting(
+                .hours(.month),
+                on: Weeks.thursday(of: Weeks.first(in: month)),
+            )
+            // Back to a few weeks, or on to the next month.
+            let goal = part == .zoom ? 0 : pose.month + 1
+            let ways = (0...100)
+                .map { step in
+                    let value = pose[part].mixed(with: goal, Double(step) / 100)
+                    return labels(StripScale(pose.with(part, value)))
+                }
+            for (labels, next) in zip(ways, ways.dropFirst()) {
+                for label in labels {
+                    let other = next.first { $0.id == label.id } ?? label
+                    let left = [label, other].compactMap(\.name.label?.room.left)
+                    #expect(abs(left[1] - left[0]) < 3)
+                }
+            }
         }
     }
 

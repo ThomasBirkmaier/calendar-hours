@@ -49,7 +49,7 @@ months and the figures above them in a year. All other labels are marks beside t
 | hours of a week with one calendar on the strip | first foot, in place of the date; the week that is read keeps its date when it has none | medium, `soft`; semibold, `ink` for the week that is read |
 | hours of a month in a year, as a whole number, or "–" | first foot, centred over the name | medium, `soft`; semibold, `ink` for the month that is read |
 | days on site of a month in a year, "59" | the same place | the same |
-| name of a month | second foot, 8 behind the long line at its start; in a year centred | medium, `soft`; semibold, `ink` for the month that is read |
+| name of a month | second foot, 8 behind the long line at its start, or behind the frame of the month before; in a year centred | medium, `soft`; semibold, `ink` for the month that is read |
 
 - No figure of hours is ever red. Where hours stand in place of the date, the present week has a tick
   instead: as wide as `Design.Line.now` and 6 long, hanging from the line of the columns. It is there
@@ -59,6 +59,9 @@ months and the figures above them in a year. All other labels are marks beside t
 - The name of a month stands in full where it fits, otherwise with three letters, otherwise not at all. It
   changes over in 0.24 s, and the view finds it again by `MonthLabel.id`. While its month begins beyond
   the left edge, it stays 12 from this edge.
+- The frame around a month can end one week after the line of the next month, or begin one week before its
+  own line. No side of it crosses a name: the next month then stands 8 behind the frame, and the month
+  before ends 8 in front of it.
 - In a year on a narrow screen a month has one letter.
 - Two kinds of text never cross in one place: the one is gone before the other comes. The dates go in the
   first half of the way to a month, and the hours of its weeks come in the second half. So it is with the

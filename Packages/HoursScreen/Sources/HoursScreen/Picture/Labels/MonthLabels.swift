@@ -37,14 +37,37 @@ struct MonthLabels {
     private func room(of month: Month) -> Box? {
         typealias Label = Design.Label
         let period = Period(.month, containing: month.first)
-        let left = max(line(of: period) + Label.besideLine, scale.frame.left + Label.left)
-        let next = line(of: period.advanced(by: 1))
-        let right = min(next - Label.besideLine, scale.frame.right - Label.right)
+        let (last, next) = (period.advanced(by: -1), period.advanced(by: 1))
+        let start = line(of: period) + frameEnds(after: last)
+        let end = line(of: next) - frameBegins(before: next)
+        let left = max(start + Label.besideLine, scale.frame.left + Label.left)
+        let right = min(end - Label.besideLine, scale.frame.right - Label.right)
         guard right > left else { return nil }
         // Over the days on site, a name rises to where the hours of the weeks have stood.
         let rise = scale.share.part(of: Label.namesRise) * scale.pose.oneMonth
         let foot = Label.second.mixed(with: Label.secondOfDays, rise)
         return scale.room(on: foot, from: left, width: right - left)
+    }
+
+    /// Returns how far before the line of a month the frame around it begins.
+    ///
+    /// The frame has all weeks that touch its month, so it can reach over a line into the month
+    /// beside it. The name of that month stands outside, where no side of the frame crosses it.
+    private func frameBegins(before month: Period) -> Double {
+        let weeks = Weeks.first(in: month) - Weeks.touching(month).lowerBound
+        return Double(weeks) * scale.width * framed(month)
+    }
+
+    /// Returns how far after the line of the next month the frame around a month ends.
+    private func frameEnds(after month: Period) -> Double {
+        let next = Weeks.first(in: month.advanced(by: 1))
+        return Double(Weeks.touching(month).upperBound + 1 - next) * scale.width * framed(month)
+    }
+
+    /// Returns how far the frame has come to a month, from 0 to 1.
+    private func framed(_ month: Period) -> Double {
+        let number = Double(Months.number(of: month.days.lowerBound.month))
+        return max(1 - abs(scale.pose.month - number), 0) * (1 - scale.pose.oneWeek)
     }
 
     /// Returns the twelve months below a whole year.
