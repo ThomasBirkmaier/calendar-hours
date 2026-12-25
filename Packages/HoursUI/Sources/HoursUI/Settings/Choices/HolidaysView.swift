@@ -14,6 +14,7 @@ struct HolidaysView: View {
         let holidays = page.choices.content ?? []
         let columns = isList ? 1 : ChoiceDesign.pair
         VStack(alignment: .leading, spacing: 0) {
+            if let note = page.note { QuestionNote(text: note, isRow: true) }
             ColumnsLayout(count: columns, gap: ChoiceDesign.columns) {
                 ForEach(Array(holidays.enumerated()), id: \.element.id) { index, holiday in
                     HolidayCell(holiday: holiday, take: take)
@@ -24,7 +25,6 @@ struct HolidaysView: View {
                         .modifier(LineAbove(isThere: holidays.count >= columns))
                 }
             }
-            if let note = page.note { QuestionNote(text: note) }
         }
     }
 }

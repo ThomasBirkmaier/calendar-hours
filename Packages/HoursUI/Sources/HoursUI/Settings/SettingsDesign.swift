@@ -58,8 +58,11 @@ enum SettingsDesign {
         /// The height of a choice, and that of a holiday or a target.
         static let choice = 44.0
         static let row = 48.0
-        /// What stays free around a text above or below the choices.
-        static let air = 8.0
+        /// From one line of a text among the choices to the next one, and what stays free above
+        /// and below an explanation.
+        static let line = 19.0
+        static let above = 8.0
+        static let below = 10.0
         /// How far the fill of a touched row goes over its sides, and how far anything does.
         static let over = 8.0
         static let reach = 16.0

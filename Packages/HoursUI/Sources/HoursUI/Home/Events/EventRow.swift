@@ -19,7 +19,9 @@ struct EventRow: View {
         Board {
             if event.id == 0 { date }
             Text(verbatim: event.title)
-                .modifier(WrappedLettering(tone: .ink, line: grid.line))
+                .modifier(
+                    WrappedLettering(size: HomeDesign.Size.small, tone: .ink, line: grid.line)
+                )
                 .stands(
                     place(from: grid.titles, to: grid.titles + shape.title, grid.foot, lean: 0)
                 )

@@ -7,8 +7,6 @@ struct RulesText: View {
 
     /// The rules.
     let page: RulesPage
-    @Environment(\.textScale)
-    private var scale
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -16,10 +14,13 @@ struct RulesText: View {
                 HStack(spacing: Design.sign) {
                     RuleSign(sign: line.sign)
                     Text(verbatim: line.text)
-                        .lettering(HomeDesign.Size.small, .regular, .ink)
-                        .lineLimit(nil)
-                        .lineSpacing(Design.leading * scale)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .modifier(
+                            WrappedLettering(
+                                size: HomeDesign.Size.small,
+                                tone: .ink,
+                                line: Design.line,
+                            )
+                        )
                 }
                 .frame(minHeight: Design.row)
             }

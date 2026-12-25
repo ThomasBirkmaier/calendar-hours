@@ -20,7 +20,8 @@ struct EventShapeTests {
     /// Returns how high a title is drawn in a width, in points.
     private static func height(of title: String, in width: Double, line: Double) -> Double {
         var size = CGSize.zero
-        let view = Text(verbatim: title).modifier(WrappedLettering(tone: .ink, line: line))
+        let view = Text(verbatim: title)
+            .modifier(WrappedLettering(size: 15, tone: .ink, line: line))
         ImageRenderer(content: view.frame(width: width)).render { drawn, _ in size = drawn }
         return size.height
     }

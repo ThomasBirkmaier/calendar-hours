@@ -34,12 +34,13 @@ extension QuestionRows {
             self.init(count: page.choices.content?.count ?? 0, height: choice, hasText: false)
         case .titles(let page):
             let count = page.choices.content?.count ?? 0
+            let hasText = page.explanation != nil || page.note != nil
             if page.all == nil {
-                self.init(count: count, height: choice, hasText: page.explanation != nil)
+                self.init(count: count, height: choice, hasText: hasText)
             } else {
                 // The word for all of them stands behind the last one.
                 let pairs = count / ChoiceDesign.pair + 1
-                self.init(count: pairs, height: row, hasText: false)
+                self.init(count: pairs, height: row, hasText: hasText)
             }
         case .targets(let page):
             self.init(count: page.rows.count + 1, height: row, hasText: false)

@@ -59,8 +59,8 @@ enum GlassDesign {
         /// The least height of a rule, and the space behind its sign.
         static let row = 40.0
         static let sign = 12.0
-        /// What a line has more than by default, for a height of 1.25 of the size.
-        static let leading = 0.9
+        /// From one line of a rule to the next one.
+        static let line = 18.75
         /// How long the glass takes to come out of its button, how much it swings at the end, and
         /// how long it takes to go back.
         static let opens = 0.45
