@@ -13,6 +13,8 @@ enum ListDesign {
     /// Between the texts of a figure, and between a name and what stands beside it.
     static let gap = 4.0
     static let column = 12.0
+    /// How much the signs beside the texts grow with them at most.
+    static let largestSign = 1.6
     /// The height of a bar with its marks.
     static let bar = 20.0
     /// How far what is open stands to the right.

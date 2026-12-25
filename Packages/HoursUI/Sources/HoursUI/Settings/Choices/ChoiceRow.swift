@@ -21,6 +21,8 @@ struct ChoiceRow<Lead: View>: View {
     private var palette
     @Environment(\.textScale)
     private var scale
+    @Environment(\.signScale)
+    private var signs
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -71,12 +73,13 @@ struct ChoiceRow<Lead: View>: View {
         if !week.isEmpty {
             WeekShape(days: week)
                 .fill(isChosen ? palette.color(of: .site) : palette.color(of: .rail))
-                .frame(width: WeekShape.width, height: ChoiceDesign.Week.height)
+                .frame(width: WeekShape.width * signs, height: ChoiceDesign.Week.height * signs)
         }
     }
 
     private var tick: some View {
-        Tick(isChosen: isChosen, size: ChoiceDesign.Tick.size, line: ChoiceDesign.Tick.line)
+        typealias Design = ChoiceDesign.Tick
+        return Tick(isChosen: isChosen, size: Design.size * signs, line: Design.line * signs)
             .foregroundStyle(palette.color(of: .ink))
     }
 

@@ -7,6 +7,8 @@ struct StepIcon: View {
     let sign: StepSign
     @Environment(\.palette)
     private var palette
+    @Environment(\.signScale)
+    private var scale
 
     private var size: CGSize {
         switch sign {
@@ -21,11 +23,11 @@ struct StepIcon: View {
         sign.stroke(
             palette.color(of: sign == .cross ? .soft : .ink),
             style: StrokeStyle(
-                lineWidth: StepDesign.line,
+                lineWidth: StepDesign.line * scale,
                 lineCap: .round,
                 lineJoin: .round,
             ),
         )
-        .frame(width: size.width, height: size.height)
+        .frame(width: size.width * scale, height: size.height * scale)
     }
 }
