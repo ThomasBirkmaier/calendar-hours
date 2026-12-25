@@ -22,6 +22,8 @@ public struct Screen: Hashable, Sendable {
     var knowsWhetherFirstStart = false
     /// The hours that fill the height of the strip, or nil before the first picture.
     var hours: Double?
+    /// Whether a cause withholds the days on site.
+    var withholdsDays = false
     var motion: Motion
     /// The way of the strip on which the figures do not follow the cursor, or nil.
     ///
@@ -51,6 +53,7 @@ public struct Screen: Hashable, Sendable {
     var goal: Pose {
         var pose = Pose(at: place)
         pose.hours = hours ?? pose.hours
+        pose.daysKnown = withholdsDays ? 0 : 1
         // A calendar that leaves the strip keeps its heights, and a list that closes its lines.
         pose.calendarHours =
             place.open?.calendar.map(calendars.hours) ?? motion.goal(of: .calendarHours)
@@ -159,9 +162,10 @@ public struct Screen: Hashable, Sendable {
     /// below the settings, and those of a day without a row. The strip keeps framing the same week,
     /// month or year, and a finger keeps what it holds.
     public mutating func follow(_ facts: Facts, at moment: Date) {
-        let last = place
+        let last = (place, withholdsDays)
         place.follow(facts)
-        if place != last { settle(at: moment) }
+        withholdsDays = facts.cause != nil
+        if (place, withholdsDays) != last { settle(at: moment) }
     }
 
     /// Comes back to the front on a day.
