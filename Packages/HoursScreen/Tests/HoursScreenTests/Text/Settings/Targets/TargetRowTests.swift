@@ -60,10 +60,19 @@ struct TargetRowTests {
     }
 
     @Test
+    func `a button that is held on goes from one whole hour to the next`() throws {
+        let hours = try #require(scenario.targets.rows.last).hours
+        let held = [10, 11, 13, -10, -11].map { hours.stepped(by: $0, .british).text }
+        #expect(held == ["37", "38", "40", "35", "34"].map { "\($0)\u{202F}h" })
+        let fraction = hours.stepped(by: 5, .british)
+        #expect(fraction.stepped(by: 11, .british).text == "38\u{202F}h")
+    }
+
+    @Test
     func `a held figure can be read and set`() throws {
         let hours = try #require(scenario.targets.rows.last).hours.stepped(by: 7, .british)
-        #expect(hours.text == "37.5\u{202F}h")
-        #expect(hours.spoken == "37.5 hours a week from March 2026")
+        #expect(hours.text == "36.7\u{202F}h")
+        #expect(hours.spoken == "36.7 hours a week from March 2026")
         var held = scenario
         try held.apply(hours.change)
         #expect(held.targets.rows.last?.hours == hours)

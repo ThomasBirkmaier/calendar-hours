@@ -8,6 +8,17 @@ extension SteppedFigure {
         /// The on-site goal, in steps of one percent.
         case goal
 
+        private static let roundGoal = 5
+
+        /// The number of steps from one round figure to the next, to which a held button goes: a
+        /// whole hour, or five percent.
+        var round: Int {
+            switch self {
+            case .target: Self.steps(in: .hours(1))
+            case .goal: Self.roundGoal
+            }
+        }
+
         /// The numbers of steps that are allowed.
         var range: ClosedRange<Int> {
             switch self {

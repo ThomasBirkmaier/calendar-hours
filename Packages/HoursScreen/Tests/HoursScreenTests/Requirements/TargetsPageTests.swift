@@ -26,7 +26,7 @@ struct TargetsPageTests {
     private mutating func change(monthsEarlier: Int) throws {
         try scenario.setTarget(40, from: Month(1, of: 2_027))
         try scenario.apply(scenario.targets.addition.change)
-        try hold(-20)
+        try hold(-17)
         for _ in 0..<monthsEarlier {
             try scenario.apply(scenario.targets.rows.last?.earlier.change)
         }
@@ -56,7 +56,7 @@ struct TargetsPageTests {
     @Test
     mutating func `[SR-279b4275022b/AK-qzg5] another value replaces the first`() throws {
         try scenario.setTarget(40, from: Month(1, of: 2_027))
-        try hold(-20)
+        try hold(-17)
         #expect(rows == ["Jan 2027: 32\u{202F}h"])
     }
 
