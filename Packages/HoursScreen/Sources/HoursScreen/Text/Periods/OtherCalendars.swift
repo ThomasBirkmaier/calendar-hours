@@ -20,13 +20,14 @@ public struct OtherCalendars: Hashable, Sendable {
 
     /// Creates the calendars beside what is open, or nil when there are none or something else
     /// stands in their place.
-    init?(beside open: Place.Open?, at day: Day, _ facts: Facts, _ formats: Formats) {
+    init?(beside state: OpenState, at day: Day, _ facts: Facts, _ formats: Formats) {
+        let open = state.open
         guard let unit = Self.unit(beside: open), let evaluation = facts.evaluation.content,
             let calendars = facts.snapshot.content?.calendars
         else { return nil }
         let period = Period(unit, containing: day)
         let periodName = facts.name(of: period, formats)
-        let report = facts.summary(of: period).map(formats.report)
+        let summary = facts.summary(of: period)
         let named = evaluation.otherCalendars(
             among: calendars,
             in: Period(.week, containing: day),
@@ -35,19 +36,20 @@ public struct OtherCalendars: Hashable, Sendable {
         // A calendar whose events are open stays, also in a year without any of them.
         let opened = calendars.filter { open == .other($0.id, unit) && !named.contains($0) }
         let figures = (named + opened)
-            .map { OtherCalendarFigure($0, in: periodName, beside: open, report, formats) }
+            .map { OtherCalendarFigure($0, in: periodName, beside: open, summary, formats) }
         guard !figures.isEmpty else { return nil }
         name = periodName
         all = figures
         lines = (1...figures.count).reversed()
             .map { Line(of: $0, among: figures, unit, formats) }
         widestHours = formats.hours.hours(Design.OtherCalendars.widestHours(in: unit))
+        let list = Place.Open.others(unit)
         closing =
-            open == .others(unit)
+            open == list
             ? TapText(
                 text: periodName.title,
                 spoken: Wording.OtherCalendars.closeList,
-                tap: .step(.tap(.others(unit))),
+                tap: .step(.tap(list)),
             )
             : nil
     }

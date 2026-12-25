@@ -56,7 +56,7 @@ struct SwipeTests {
         let ways = [-28.0, -56, -112, -5_000, 28]
             .map { way in
                 screen.drag(.moves(way), at: start)
-                return screen.pose(at: start).week - week
+                return screen.motion.pose(at: start).week - week
             }
         #expect(ways[0] == 0.5 && ways[1] == 1 && ways[2] == 1.125 && ways[4] == -0.5)
         #expect(ways[3] > 1.24 && ways[3] < 1.25)

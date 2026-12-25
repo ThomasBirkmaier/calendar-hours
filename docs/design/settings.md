@@ -11,11 +11,11 @@ plus [ 9 days ] from [ Holidays ]
 and days called [ Sick ]
 On site when I see [ Train ]
 [ 36 h ] a week since July
-Goal on site is [ 60 % ] a month
+Goal on site is [ 60% ] a month
 
-This week                37.5 / 36           60 %
-October              152.8 / 151.2           59 %
-2026               1,427.3 / 1,672           63 %
+This week                37.5 / 36            60%
+October              152.8 / 151.2            59%
+2026               1,427.3 / 1,672            63%
 ══════════════════════════════════════════════════
 the strip with a whole year
 ```
@@ -42,8 +42,8 @@ the strip with a whole year
 goes on, it fades out: 18 high at the top, 22 at the foot. The upper fade never reaches into the word that
 is open.
 
-- Sentence: 22 in `soft`, tracking −0.012 of the size. A line is 37…52 high: `Design.Settings.sentence` or
-  what the space gives. The space below the last sentence stays free.
+- Sentence: 22 in `soft`, tracking −0.012 of the size. A line is `Room.sentenceLine` high, 37…52 as the
+  space allows. The space below the last sentence stays free.
 - Word: 22 semibold in `ink`, with a hairline in `edge`, corners 8, 9 free at both sides, 3 above and 4
   below. Its box is 7 higher at top and foot and 3 wider at both sides.
 - The open word is filled in `site` with its text in `siteText`, over 0.2 s. The words of all other
@@ -131,9 +131,9 @@ with corners of 6, then 9 behind it the title, 15 in `ink`, and the date with it
 `soft`: "Thu 1 Jan". A hairline in `line` lies above every cell but the first two. The holidays stand in
 the order of their dates. Those that take no weekday off this year stand there too, because the choice holds
 for every year. In place of the date they say why they do not count: "no weekday", or "none this year" at the
-end of the list. A holiday on several weekdays says their number there: "2 weekdays". An empty box has an outline of `Design.Line.plain` in `home`, and its title is `soft`. A
-ticked one is filled in `site` with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all",
-15 semibold.
+end of the list. A holiday on several weekdays says their number there: "2 weekdays". An empty box has an
+outline of `Design.Line.plain` in `home`, and its title is `soft`. A ticked one is filled in `site` with a tick
+of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 15 semibold.
 
 **Weekly target.** The word "36 h" opens the history: a row for each target, 48 high, 17.
 
@@ -155,10 +155,10 @@ ticked one is filled in `site` with a tick of 2.3 in `siteText`. The last cell s
   last target when that lies ahead, and has the same hours. After a target has been taken away, this row says
   "Undo" for 5 s. Without any target it is the only row and says "Set a weekly target": 40 h.
 
-**Goal.** One row: "Days on site", then "− 60 % +" and the switch of the system with `.tint` in
-`switchOn`; the system colours it when it is off. A tap on "−" or "+" is 1 %, from 1 to 100 %, and held
-they go from one 5 % to the next after ten steps. Switched off, there is no figure, no notch and no
-remaining day. The figure comes back as it was, and after a new start of the app with 60 %.
+**Goal.** One row: "Days on site", then "− 60% +" and the switch of the system with `.tint` in
+`switchOn`; the system colours it when it is off. A tap on "−" or "+" is 1%, from 1 to 100%, and held
+they go from one 5% to the next after ten steps. Switched off, there is no figure, no notch and no
+remaining day. The figure comes back as it was, and after a new start of the app with 60%.
 
 ## What a change does
 
@@ -167,14 +167,23 @@ remaining day. The figure comes back as it was, and after a new start of the app
   weeks the first of the three lines takes the name of this week. When it arrives, its figures turn once
   and its target moves. The strip stays there for 1.05 s, then it goes back to the present week and the
   year in 0.7 s.
+- The first week that it changes is the one with the first working day that has another target afterwards,
+  or counts otherwise for the days on site. A day that is off anyway does not count, so nobody is led to a
+  week in which nothing happens. The week has the month and the year of its Thursday.
+- When another year is on show, the strip sets out from there and comes home to the present one.
 - Every other setting changes the whole year in place: the target line glides, bars grow and shrink,
-  figures roll.
+  figures roll. While the strip is on its way to a week or stays there, it goes home at once for this.
 - A hand on the strip goes first: the figures are right at once and the strip stays until the hand has
-  left.
+  left, and 1.05 s longer. While a hand holds it, a change is only seen in place.
+- A second change on the way sends the strip on to its own week. Both are seen when it arrives there.
+- The first week is looked for from January of the present year to the end of the next one. A change that
+  counts for none of these weeks is seen in place.
+- With a text so large that the screen is a list there is no strip, and each change is seen in place.
 - The control has the new value at once, before the strip has arrived.
+- With Reduce Motion the strip stays where it is.
 
-On this journey the figures do not follow the week under the cursor. It is one of two exceptions in
-[Architecture](../architecture.md#rules-that-keep-the-figures-true); the start is the other one.
+On this journey the figures do not follow the week under the cursor. It is one of the exceptions in
+[Architecture](../architecture.md#rules-that-keep-the-figures-true), like the start.
 
 ## First run
 

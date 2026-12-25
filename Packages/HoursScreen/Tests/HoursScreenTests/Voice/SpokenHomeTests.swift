@@ -47,7 +47,7 @@ struct SpokenHomeTests {
         let spoken = elements.map(\.spoken)
         #expect(
             scenario.aboveMonth(.hours(.week)).prefix(4) == [
-                "\(week): actual 0 hours", "Calendar missing: Vacation", "Choose",
+                "\(week): actual 0 hours", "Vacation calendar missing: Vacation", "Choose",
                 "Monday, 12 October: no work, no commute",
             ]
         )
@@ -72,7 +72,7 @@ struct SpokenHomeTests {
     @Test
     func `in another week the way back to today comes before the other buttons`() {
         let elements = SpokenHome(scenario.home(after: [.move(1)])).elements
-        #expect(elements.suffix(3).map(\.spoken) == ["Go to today"] + buttons)
+        #expect(elements.suffix(3).map(\.spoken) == ["Go to Today"] + buttons)
         #expect(elements.dropLast(2).last?.tap == .step(.today))
     }
 

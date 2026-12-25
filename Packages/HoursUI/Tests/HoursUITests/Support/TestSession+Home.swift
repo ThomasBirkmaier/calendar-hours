@@ -6,12 +6,44 @@ import Testing
 extension TestSession {
     /// The places above the strip on a screen with one pixel in a point.
     var measures: HomeMeasures {
-        HomeMeasures(of: session.screen, at: clock.now, text: 1, density: 1)
+        session.measures(at: clock.now, text: 1, density: 1)
     }
 
     /// Returns what the home screen says now.
     func figures() throws -> HomeFigures {
         try #require(session.figures(at: clock.now))
+    }
+
+    /// Returns the days of the week and the places of their texts now.
+    func drawing() throws -> WeekDrawing {
+        session.week(at: clock.now, try figures().week.note)
+    }
+
+    /// Returns everything above the strip as it is now, without anybody who taps it.
+    func homeView() throws -> HomeView {
+        let (week, figures) = (try drawing(), try figures())
+        return HomeView(
+            figures: figures,
+            others: session.others(of: figures, at: clock.now, measures),
+            week: week,
+            days: session.days(in: week),
+            frames: session.frames(at: clock.now),
+            place: session.screen.place,
+            measures: measures,
+            meter: nil,
+            turn: { Issue.record("Nobody has turned a page.") },
+            take: { Issue.record("Nobody has asked for \($0).") },
+        )
+    }
+
+    /// Returns where a finger opens something now.
+    func boxes() throws -> [HomeMeasures.FigureBox] {
+        measures.boxes(of: try figures(), session.days(in: try drawing()))
+    }
+
+    /// Returns where VoiceOver stops now.
+    func stops() -> [HomeMeasures.VoiceStop] {
+        session.stops(at: clock.now, measures)
     }
 
     /// Does what a person asks for and waits until everything rests.

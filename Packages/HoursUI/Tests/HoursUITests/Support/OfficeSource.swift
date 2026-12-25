@@ -4,14 +4,15 @@ import HoursCore
 import HoursDevice
 import Synchronization
 
-/// One work calendar “Office” that is empty until a test creates an event in it.
+/// One work calendar “Office” that is empty until a test creates an event in it, and calendars of
+/// clubs without a role.
 ///
 /// It is always asked on Wednesday, 13 January 2027.
 final class OfficeSource: CalendarSource {
     private struct Store: CalendarStore {
         let access = CalendarAccess.granted
-        let calendars = [OfficeSource.calendar]
-        var events: [CalendarEvent] = []
+        let calendars: [DeviceCalendar]
+        var events: [CalendarEvent]
 
         func events(in _: DateInterval, clock _: DayClock) -> [CalendarEvent] { events }
     }
@@ -23,8 +24,35 @@ final class OfficeSource: CalendarSource {
 
     let access = CalendarAccess.granted
 
-    private let store = Mutex(Store())
+    private let store: Mutex<Store>
     private let (signals, signal) = AsyncStream.makeStream(of: Void.self)
+
+    /// Creates the calendars.
+    ///
+    /// - Parameter clubs: How many clubs there are, each with an event at noon. The first one has a
+    ///   long name.
+    init(clubs: Int = 0) {
+        let start = TestClock(.wednesday, hour: 12).now
+        let others = (0..<clubs)
+            .map { number in
+                let title = number == 0 ? "Club of all who sing and play" : "Club \(number)"
+                return DeviceCalendar(
+                    id: CalendarID("club \(number)"),
+                    description: CalendarDescription(title: title, account: "Cloud"),
+                )
+            }
+        let events = others.map { Self.event("Match", in: $0, at: start) }
+        store = Mutex(Store(calendars: [Self.calendar] + others, events: events))
+    }
+
+    private static func event(
+        _ title: String,
+        in calendar: DeviceCalendar,
+        at start: Date,
+    ) -> CalendarEvent {
+        let time = CalendarEvent.Time(from: start, to: start + 3_600)
+        return CalendarEvent(calendar: calendar.id, title: EventTitle(title), time: time)
+    }
 
     /// Gives the calendar the role work.
     static func choose(in settings: inout SettingsDocument) {
@@ -38,9 +66,7 @@ final class OfficeSource: CalendarSource {
     ///   - start: When it begins.
     ///   - isReported: Whether the app hears of it, which it does not while it is suspended.
     func createEvent(at start: Date, isReported: Bool) {
-        let time = CalendarEvent.Time(from: start, to: start + 3_600)
-        let title = EventTitle("Review")
-        let event = CalendarEvent(calendar: Self.calendar.id, title: title, time: time)
+        let event = Self.event("Review", in: Self.calendar, at: start)
         store.withLock { $0.events.append(event) }
         if isReported { signal.yield() }
     }

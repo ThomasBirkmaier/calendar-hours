@@ -19,6 +19,11 @@ public struct Heights: Hashable, Sendable {
     public internal(set) var row: Double
     /// From the upper edge of such a row to the foot of its text.
     public internal(set) var rowText: Double
+    /// How far the rows of month and year are narrow, from 0 to 1.
+    ///
+    /// They are with the week, the list of the other calendars or the events of one of them open.
+    /// The texts that go meanwhile or find another place in the row go with this.
+    public internal(set) var narrowing = 0.0
     /// The upper edge of the row of the other calendars.
     public internal(set) var others: Double
     /// The foot of the line of the other calendars, which rises to be the header of a list.
@@ -51,6 +56,7 @@ public struct Heights: Hashable, Sendable {
             month: month.mixed(with: other.month, part),
             row: row.mixed(with: other.row, part),
             rowText: rowText.mixed(with: other.rowText, part),
+            narrowing: narrowing.mixed(with: other.narrowing, part),
             others: others.mixed(with: other.others, part),
             calendars: calendars.mixed(with: other.calendars, part),
             strip: strip.mixed(with: other.strip, part),

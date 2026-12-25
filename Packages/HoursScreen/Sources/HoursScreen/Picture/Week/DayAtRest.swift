@@ -8,10 +8,8 @@ struct DayAtRest {
         let name: MeasuredText?
     }
 
-    /// The actual hours.
-    let hours: Double
-    /// Whether the day is filled, which only counts when it has hours.
-    let isOnSite: Bool
+    /// The actual hours and what the day is, which can be on their way to those of another reading.
+    let entry: WeekColumn.Entry
     /// Whether the day has a row in the opened week.
     let hasRow: Bool
     /// The letter of the weekday, or nil when its block has no room for it.

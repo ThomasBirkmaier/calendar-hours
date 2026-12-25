@@ -60,6 +60,7 @@ extension Room {
         heights.month = month
         heights.row = periodRow
         heights.rowText = periodRow.half + Design.Open.rowText * text
+        heights.narrowing = 1
         heights.others = month + periodRow + periodRow
         return heights
     }

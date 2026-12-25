@@ -1,28 +1,22 @@
 import HoursScreen
 import SwiftUI
 
-/// The words below the line of a week without any events.
+/// The reasons for days off, or the words of a week without any events.
+///
+/// They stand below the line of the week, or above its days while it is open.
 struct WeekNoteText: View {
-    /// What stands below the line, or nil.
+    /// What the week says, or nil.
     let note: WeekPage.Note?
-    /// Where everything stands.
-    let measures: HomeMeasures
+    /// Where it stands, or nil when it is not seen.
+    let place: NotePlace?
 
     var body: some View {
-        if case .empty(let text) = note {
-            Text(verbatim: text)
-                .lettering(HomeDesign.Size.small, .regular, .soft)
-                .opacity(
-                    measures.opening.rest(of: HomeDesign.Week.noteGoes) * measures.strengthOfNotes
-                )
-                .stands(
-                    TextPlace(
-                        foot: measures.heights.line + HomeDesign.Week.note * measures.text,
-                        left: measures.columns.left,
-                        right: measures.columns.hours,
-                        lean: .part(0),
-                    )
-                )
+        if let note, let place {
+            let texts = Array(zip(note.texts(in: place.line), place.texts))
+            ForEach(texts.indices, id: \.self) { index in
+                let (text, room) = texts[index]
+                AnchoredText(text: text, anchor: room.place, width: room.width)
+            }
         }
     }
 }

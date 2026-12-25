@@ -13,7 +13,7 @@ struct FilledButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: HomeDesign.Size.name * scale, weight: .semibold))
-            .foregroundStyle(palette.siteText)
+            .foregroundStyle(palette.color(of: .siteText))
             .padding(.horizontal, Design.side)
             .frame(minHeight: Design.height)
             .background(palette.color(of: .site), in: .capsule)

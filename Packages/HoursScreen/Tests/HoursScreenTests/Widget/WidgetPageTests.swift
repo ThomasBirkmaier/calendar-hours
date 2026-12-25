@@ -68,7 +68,7 @@ struct WidgetPageTests {
         #expect(
             try scenario.widget(.medium).spoken == """
                 This week, 12 to 18 October: actual 37.5 hours. October: actual 37.5 hours. \
-                2026: actual 37.5 hours. Calendar missing: Vacation
+                2026: actual 37.5 hours. Vacation calendar missing: Vacation
                 """
         )
     }

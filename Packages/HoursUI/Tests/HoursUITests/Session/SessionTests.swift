@@ -13,11 +13,10 @@ struct SessionTests {
     private static let nextWeek = Day.january(18)...Day.january(24)
 
     @Test
-    func `the first figures stand at their heights at once`() async throws {
+    func `the first figures are those of this week`() async throws {
         let test = try TestSession()
         #expect(!test.session.hasColumns)
-        await test.follow()
-        #expect(!test.session.isMoving)
+        await test.follow { $0.hasColumns }
         #expect(test.days == Self.thisWeek)
     }
 
@@ -35,11 +34,11 @@ struct SessionTests {
     func `the figures of another time zone go before the next reading is there`() async throws {
         let test = try TestSession()
         await test.follow()
-        #expect(!News(of: test.session.model).columns.isEmpty)
+        #expect(!test.isStripEmpty)
         test.clock.travel(to: .gmt)
         test.session.model.refresh()
         #expect(test.session.model.reading != nil)
-        #expect(News(of: test.session.model).columns.isEmpty)
+        #expect(test.isStripEmpty)
     }
 
     @Test

@@ -12,8 +12,11 @@ struct WeekAtRest {
     let dots: [Double?]
     /// The target hours, or nil when there are none worth a mark.
     let target: Double?
-    /// Whether the thin rest between the hours and the target is long enough to be a line.
-    let hasRest: Bool
+    /// How far this target has come with another reading, from 0 to 1.
+    let targetSeen: Double
+    /// How much is seen of the thin rest between the hours and the target, which at rest is a line
+    /// when it is long enough and otherwise nothing.
+    let restSeen: Double
     /// The scale of the times of day.
     let scale: TimeScale
     /// The hours of the day that are written above the scale, or nothing without an event.
@@ -40,7 +43,7 @@ struct WeekAtRest {
         let columns = Columns(width: room.size.width, open: 0)
         let goal = week.column.target.flatMap { $0 > Design.DayLine.leastTarget ? $0 : nil }
         let line = DayLine(
-            week.days.map { ($0.entry.hours, $0.entry.hours > 0 ? 1 : 0) },
+            week.days.map { ($0.entry.hours, $0.entry.look.inColumn) },
             target: goal ?? 0,
             in: columns,
             most: most,
@@ -58,10 +61,9 @@ struct WeekAtRest {
                 ruler,
             )
             return DayAtRest(
-                hours: day.entry.hours,
-                isOnSite: day.entry.isOnSite,
+                entry: day.entry,
                 hasRow: day.hasRow,
-                letter: Self.letter(of: day, in: line.days[number], ruler),
+                letter: Self.letter(of: day, in: line.days[number], week.settles, ruler),
                 events: zip(day.blocks, names[number])
                     .map { DayAtRest.Event(times: $0.times, hours: $0.hours, name: $1) },
                 commutes: day.commutes,
@@ -71,7 +73,9 @@ struct WeekAtRest {
         }
         dots = behind.map { $0.map(line.place) }
         target = goal
-        hasRest = line.target - line.end >= Design.DayLine.railComes.upperBound
+        targetSeen = goal == nil ? 0 : week.column.seenTarget
+        let hasRest = line.target - line.end >= Design.DayLine.railComes.upperBound
+        restSeen = (hasRest ? 1 : 0).mixed(with: targetSeen, week.settles)
         scale = measure
         hasEvents = week.hasEvents
         isEmpty = week.isEmpty
@@ -104,11 +108,14 @@ extension WeekAtRest {
     private static func letter(
         of day: DayTimes,
         in place: ClosedRange<Double>,
+        _ settles: Double,
         _ ruler: Ruler,
     ) -> MeasuredText? {
         typealias Line = Design.DayLine
         guard day.entry.hours > 0 else { return nil }
-        let sides = Line.gap + Line.letterSides.upperBound + Line.letterSides.upperBound
+        // On its way to another length it comes or goes evenly with the space beside the letter.
+        let side = settles > 0 ? Line.letterSides.lowerBound : Line.letterSides.upperBound
+        let sides = Line.gap + side + side
         return ruler.first(
             of: [day.entry.weekday.letter],
             Design.Text.letter,

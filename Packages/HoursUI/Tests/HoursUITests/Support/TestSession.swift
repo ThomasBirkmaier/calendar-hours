@@ -21,6 +21,16 @@ final class TestSession {
     /// The first and the last day of the week that the screen names.
     var days: ClosedRange<Day> { session.screen.period(.week, at: clock.now).days }
 
+    /// How high all days on the strip are together.
+    var heightOfDays: Double { session.days(at: clock.now).map(\.height).reduce(0, +) }
+    /// The hours below the months of a year on the strip, as long as they are seen.
+    var hoursOfMonths: [String] { session.hoursOfMonths(at: clock.now) }
+
+    /// Whether the strip would show no week if it was drawn from what the model holds now.
+    var isStripEmpty: Bool {
+        StripPicture(News(of: session.model).facts, session.formats).isEmpty
+    }
+
     /// Creates a session at rest that reads nothing yet.
     ///
     /// - Parameters:
@@ -69,9 +79,11 @@ final class TestSession {
         session.adapt(to: room, reducesMotion: reducesMotion)
     }
 
-    /// Lets the session read the calendars and waits for the first figures.
+    /// Lets the session read the calendars and waits until the first figures rest.
     func follow() async {
         await follow { $0.hasColumns }
+        rest()
+        await session.waitForRest()
     }
 
     /// Lets the session read the calendars and waits until it fulfils a condition.

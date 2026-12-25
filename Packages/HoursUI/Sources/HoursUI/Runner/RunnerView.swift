@@ -8,8 +8,6 @@ import SwiftUI
 struct RunnerView: View {
     /// The glass and all that is seen in it.
     let runner: Runner
-    /// The names of months that the glass would cover.
-    let names: [Mark]
     /// The colours.
     let palette: TonePalette
     /// Whether there is glass.
@@ -22,14 +20,14 @@ struct RunnerView: View {
             if isGlass {
                 RunnerShade(
                     box: runner.box,
-                    rest: runner.rest,
                     radius: runner.radius,
+                    growth: runner.growth,
                     meter: meter,
                 )
                 RunnerGlass(box: runner.rest, radius: runner.radius)
             }
             MeasuredCanvas(meter: meter) { context in
-                RunnerPainter(palette: palette, isGlass: isGlass).paint(runner, names, in: context)
+                RunnerPainter(palette: palette, isGlass: isGlass).paint(runner, in: context)
             }
         }
     }

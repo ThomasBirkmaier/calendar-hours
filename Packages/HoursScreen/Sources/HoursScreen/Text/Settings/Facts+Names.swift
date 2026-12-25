@@ -14,7 +14,7 @@ extension Facts {
             let calendars = snapshot.content?.calendars
         else { return assigned }
         let found = calendars.filter { roles[$0.id] == role }.map(\.description.name)
-        return (found + missingCalendars(for: role, by: settings))
+        return (found + missingCalendars(for: role, by: settings).names)
             .reduce(into: []) { names, name in if !names.contains(name) { names.append(name) } }
     }
 

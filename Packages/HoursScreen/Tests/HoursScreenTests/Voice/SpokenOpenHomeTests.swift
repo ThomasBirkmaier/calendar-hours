@@ -113,10 +113,11 @@ struct SpokenOpenHomeTests {
         var scenario = scenario
         scenario.addOther("Training", 18..<20, on: scenario.today)
         let rest = scenario.elements()
-        #expect(rest.count { $0.disclosure == .closed } == 8)
+        #expect(rest.count { $0.disclosure?.words == "Closed" } == 8)
         #expect(rest.filter { $0.disclosure == nil }.map(\.spoken).last == "Calendars and rules")
         let open = { [scenario] (steps: [Step]) in
-            SpokenHome(scenario.home(after: steps)).elements.filter { $0.disclosure == .open }
+            SpokenHome(scenario.home(after: steps)).elements
+                .filter { $0.disclosure?.words == "Open" }
                 .compactMap { $0.spoken.split(separator: ":").first }
         }
         let training = Place.Open.other(CalendarID("Training"), .week)

@@ -40,6 +40,23 @@ struct FramePictureTests {
         #expect(abs(frame(pose.with(.zoom, 0.5)).opacity - 0.9) < 1e-6)
     }
 
+    @Test
+    func `straight on the way to a year its frame opens around the week and never closes`() {
+        let pose = Pose.resting(.hours(.year)).with(.passing, 1)
+        let frames = (0...500).map { frame(pose.with(.zoom, Double($0) / 100)) }
+        let widths = frames.compactMap(\.box?.width)
+        #expect(widths.count == 501 && frames.first?.opacity == 0 && frames.last?.opacity == 1)
+        for (one, next) in zip(frames, frames.dropFirst()) {
+            #expect(one.opacity <= next.opacity && next.opacity - one.opacity < 0.03)
+        }
+        // It is that of the year from the first moment on, and at the end just as without a way.
+        let middle = frame(pose.with(.zoom, 1)).box ?? .zero
+        let scale = StripScale(pose.with(.zoom, 1))
+        let year = scale.place(of: pose.lastWeek) - scale.place(of: pose.firstWeek)
+        #expect(abs(middle.width - 0.2 * year - scale.width - 2 * 2.667) < 1e-6)
+        #expect(frames.last?.box == frame(pose.with(.passing, 0)).box)
+    }
+
     @Test(arguments: [Place.Open.hours(.month), .attendance(.month)])
     func `frame and fading edges go evenly over every length of time`(open: Place.Open) {
         let pose = Pose.resting(open)

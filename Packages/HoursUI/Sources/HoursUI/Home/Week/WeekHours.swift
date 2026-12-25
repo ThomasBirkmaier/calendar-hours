@@ -9,10 +9,12 @@ struct WeekHours: View {
     private static let rise = 0.3
     /// Half of the width of the chevron.
     private static let half = 5.0
+    /// The part of the way into the week on which it goes, also below a finger.
+    private static let signGoes = 0.0...0.3
 
     /// What the week says.
     let week: WeekPage
-    /// Whether nothing is open, so that the sign is there.
+    /// Whether nothing is open above the strip, so that the sign is there.
     let isAtRest: Bool
     /// Where everything stands.
     let measures: HomeMeasures
@@ -27,17 +29,18 @@ struct WeekHours: View {
     /// How far the hours have turned into days on site.
     private var share: Double { measures.share.part(of: 0...1) }
     private var gap: Double {
-        let small = max(share, measures.lining)
-        return HomeDesign.Week.target.mixed(with: HomeDesign.Week.targetInLine, small)
+        HomeDesign.Week.target
+            .mixed(with: HomeDesign.Week.targetInOpen, measures.opening.part(of: 0...1))
+            .mixed(with: HomeDesign.Week.targetInLine, max(share, measures.lining))
     }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            if let hours = week.hours.actual.text {
+            if let hours = week.hours.text {
                 FigureText(text: hours)
                     .tracking(size * HomeDesign.Week.tracking * (1 - measures.lining))
                     .font(.system(size: size, weight: .medium))
-                    .foregroundStyle(palette.color(of: week.isEmpty || isDash ? .soft : .ink))
+                    .foregroundStyle(palette.color(of: week.hours.isZero || isDash ? .soft : .ink))
                     .layoutPriority(1)
                 target
                 Chevron(isOpen: false, rise: heights.targetSize * Self.rise)
@@ -46,13 +49,13 @@ struct WeekHours: View {
                     .padding(.leading, -share * (Self.chevron + Self.half))
                     .opacity(isAtRest ? 1 : 0)
                     .animation(.calm(Springs.sign), value: isAtRest)
-                    .opacity(measures.strengthOfNotes)
+                    .opacity(measures.strengthOfNotes * measures.opening.rest(of: Self.signGoes))
             }
         }
         .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(HomeDesign.Week.leastTarget)
-        .modifier(Following(text: week.hours.actual.text ?? "", seconds: Springs.target))
+        .modifier(Following(text: week.hours.text ?? "", seconds: Springs.target))
         .stands(place)
     }
 
@@ -75,7 +78,10 @@ struct WeekHours: View {
         return TextPlace(
             foot: heights.figure,
             left: measures.columns.left - over,
-            right: measures.columns.hours + sign,
+            right: measures.endOfHours(
+                measures.columns.hours + sign,
+                before: week.difference.content?.text,
+            ),
             lean: .part(measures.lining),
         )
     }

@@ -42,7 +42,8 @@ struct HomePageTests {
             (.settings(.goal), "goal"),
         ] as [Opened]
     )
-    func `what is open stands there beside the figures`(opened: Opened) throws {
+    mutating func `what is open stands there beside the figures`(opened: Opened) throws {
+        scenario.addOther("Training", 18..<20, on: scenario.today)
         #expect(scenario.home(after: []).figures?.opened == nil)
         let page = try #require(scenario.home(after: [.tap(opened.open)]).figures)
         #expect(name(of: page.opened) == opened.page)
@@ -76,7 +77,7 @@ struct HomePageTests {
         #expect(start.figures?.today == nil)
         let today = try #require(scenario.home(after: [.move(weeks)]).figures?.today)
         #expect(today.isAhead == isAhead)
-        #expect(today.button.text == "Today" && today.button.spoken == "Go to today")
+        #expect(today.button.text == "Today" && today.button.spoken == "Go to Today")
         #expect(scenario.home(after: [.move(weeks), today.button.step]) == start)
     }
 

@@ -59,10 +59,9 @@ extension SteppedFigure {
             case .firstTarget:
                 return Self.hours(steps, formats, Wording.Targets.spokenFirst)
             case .goal:
-                let percent = formats.dates.number(steps)
                 return SpokenText(
-                    text: Wording.Rate.percent(percent),
-                    spoken: Wording.Targets.spokenGoal(percent),
+                    text: formats.percent(steps),
+                    spoken: Wording.Targets.spokenGoal(formats.dates.number(steps)),
                 )
             }
         }

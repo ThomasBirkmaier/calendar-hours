@@ -56,7 +56,7 @@ struct DaysOnSiteSentenceTests {
         #expect(scenario.week().hours.actual == .known("4.8"))
         try scenario.tap("Commute", for: .commute)
         #expect(scenario.week().hours.actual == .known("4"))
-        #expect(scenario.week().onSite?.rate.percent == .known("100\u{202F}%"))
+        #expect(scenario.week().onSite?.rate.percent == .known("100%"))
     }
 
     @Test
@@ -86,7 +86,7 @@ struct DaysOnSiteSentenceTests {
 
     @Test
     mutating func `[SR-d8f529bfdd5e/AK-rvj6] the goal comes back with a commute title`() throws {
-        let goal = "Goal on site is [60\u{202F}%] a month"
+        let goal = "Goal on site is [60%] a month"
         #expect(scenario.sentences.last == goal)
         try clear()
         #expect(!scenario.sentences.contains(goal))

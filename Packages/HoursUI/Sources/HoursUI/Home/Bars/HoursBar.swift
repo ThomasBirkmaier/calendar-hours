@@ -24,7 +24,7 @@ struct HoursBar: View {
     var body: some View {
         ZStack {
             Bar(part: line.target ?? Self.rail, thickness: LineWidth.fine, grid: grid)
-                .fill(palette.rail)
+                .fill(palette.color(of: .rail))
             Bar(part: line.filled, thickness: Self.thickness, grid: grid)
                 .fill(palette.color(of: .ink))
             if let target = line.target {

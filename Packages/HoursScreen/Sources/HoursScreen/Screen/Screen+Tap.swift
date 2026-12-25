@@ -2,6 +2,13 @@ public import Foundation
 import HoursCore
 
 extension Screen {
+    /// Opens something, or closes it when it is open.
+    mutating func tap(_ target: Place.Open) {
+        // In a list the events of a day stand below its row and cover nothing.
+        if !room.fits { place.hideDay() }
+        place.tap(target, today: today)
+    }
+
     /// Returns what a tap at a spot of the strip asks for, or nil when it means no week.
     ///
     /// In the grid of days behind an attendance rate it means a day, everywhere else a week.

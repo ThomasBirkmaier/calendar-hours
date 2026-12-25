@@ -30,9 +30,11 @@ struct TonePaletteTests {
 
     /// Returns how much a colour stands out from the background, from 1 to 21.
     private static func contrast(of color: Color, on palette: TonePalette) -> Double {
-        let light = light(of: color)
-        let background = Self.light(of: palette.ground)
-        return (max(light, background) + 0.05) / (min(light, background) + 0.05)
+        contrast(light(of: color), light(of: palette.ground))
+    }
+
+    private static func contrast(_ one: Double, _ other: Double) -> Double {
+        (max(one, other) + 0.05) / (min(one, other) + 0.05)
     }
 
     @Test(arguments: [ColorScheme.light, .dark], least)
@@ -51,10 +53,15 @@ struct TonePaletteTests {
     }
 
     @Test(arguments: [ColorScheme.light, .dark], [ColorSchemeContrast.standard, .increased])
-    func `a text on a day on site can be read`(scheme: ColorScheme, contrast: ColorSchemeContrast) {
+    func `a date stands out from the day on which it lies`(
+        scheme: ColorScheme,
+        contrast: ColorSchemeContrast,
+    ) {
         let palette = TonePalette(scheme, contrast)
-        let light = [palette.siteText, palette.color(of: .site)].map(Self.light).sorted()
-        #expect((light[1] + 0.05) / (light[0] + 0.05) >= 4.5)
+        for (text, day) in [(Tone.siteText, Tone.site), (.awayText, .siteAway)] {
+            let lights = [text, day].map { Self.light(of: palette.color(of: $0)) }
+            #expect(Self.contrast(lights[0], lights[1]) >= 4.5)
+        }
     }
 
     @Test(arguments: Tone.allCases, [ColorSchemeContrast.standard, .increased])
@@ -77,6 +84,15 @@ struct TonePaletteTests {
             }
         #expect(seen == [plain, glass])
         #expect(palette.belowGlass().color(of: .ink) == palette.color(of: .ink))
+    }
+
+    @Test
+    func `on a wallpaper the soft texts and the rest of a bar are weaker than what counts`() {
+        let palette = TonePalette(.dark, .standard).onWallpaper()
+        let strengths = [Tone.ink, .site, .soft, .rail]
+            .map { palette.color(of: $0).resolve(in: EnvironmentValues()).opacity }
+        #expect(strengths[0] == strengths[1])
+        #expect(strengths[1] > strengths[2] && strengths[2] > strengths[3])
     }
 
     @Test

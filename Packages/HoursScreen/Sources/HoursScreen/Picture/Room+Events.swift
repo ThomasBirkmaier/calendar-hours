@@ -28,8 +28,8 @@ extension Room {
                 width: columns.right - columns.left,
                 height: max(heights.strip - heights.calendars - head, 0),
             ),
-            dates: columns.left + (isYear ? Events.datesInYear : Events.dates) * text,
-            titles: columns.left + (isYear ? Events.titlesInYear : Events.titles) * text,
+            dates: columns.left + (isYear ? Events.datesInYear : Design.DayTime.date) * text,
+            titles: columns.left + (isYear ? Events.titlesInYear : Design.DayTime.head) * text,
             leastTitle: Events.leastTitle * text,
             lines: Lines(
                 row: Events.row * text,

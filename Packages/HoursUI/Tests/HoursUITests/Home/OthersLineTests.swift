@@ -1,4 +1,5 @@
 import CoreGraphics
+import HoursCore
 import HoursScreen
 import SwiftUI
 import Testing
@@ -11,7 +12,7 @@ struct OthersLineTests {
     /// Draws the line of the other calendars in a window of a width.
     private static func drawing(_ test: TestSession, width: Int) throws -> Drawing {
         let line = OthersLine(
-            others: try #require(try test.figures().others),
+            others: try test.figures().others,
             measures: test.measures,
         ) { step in
             Issue.record("Nobody has asked for \(step).")
@@ -19,14 +20,61 @@ struct OthersLineTests {
         return Drawing(of: Board { line }, on: .white, width: width, height: 860)
     }
 
-    @Test
-    func `the width is that of the first view, and only the second one is seen`() {
-        let views = WidestLayout {
-            Color.black.frame(width: 60, height: 10).hidden()
-            Color.black.frame(maxWidth: .infinity, maxHeight: 10)
+    /// Returns how wide a line is drawn when nothing limits it, in points.
+    private static func drawnWidth(
+        _ line: OtherCalendars.Line,
+        named name: String,
+        text: Double,
+    ) -> Double {
+        let row = OthersRow(name: name, line: line) { step in
+            Issue.record("Nobody has asked for \(step).")
         }
-        let drawing = Drawing(of: views.fixedSize(), on: .white)
-        #expect(drawing.isPainted(59, 5) && !drawing.isPainted(61, 5))
+        return Drawing.width(of: row.environment(\.textScale, text))
+    }
+
+    @Test(arguments: [0.85, 1, 1.3], [Step.tap(.others(.week)), .tap(.hours(.year))])
+    func `a line is as wide as its texts tell, and never wider`(
+        text: Double,
+        step: Step,
+    ) async throws {
+        let source = OfficeSource(clubs: 3)
+        let test = try TestSession(source: source) { OfficeSource.choose(in: &$0) }
+        await test.follow { !$0.picture.isEmpty }
+        test.finish(step)
+        let others = try #require(try test.figures().others)
+        #expect(others.lines.count == 3)
+        for line in others.lines {
+            let drawn = Self.drawnWidth(line, named: others.name.title, text: text)
+            // Room is kept free for wider hours than those of the moment.
+            let digits = { (hours: String) in
+                SystemFont.width(of: hours, size: 15 * text, weight: .semibold).rounded(.up)
+            }
+            let free = line.figures.map { figure in
+                digits(others.widestHours) - digits(figure.hours.text ?? "")
+            }
+            let width = OthersRow.width(of: line, among: others, text: text, TextWidths())
+            let more = width - drawn - free.reduce(0, +)
+            // A name that is too long ends with a letter, and up to a letter before its limit.
+            let isLong = line.figures.contains { $0.name.count > 20 }
+            #expect(more >= 0 && more <= (isLong ? 12 * text : 0))
+        }
+    }
+
+    @Test
+    func `the longest line that fits stands there, and never less than two calendars`()
+        async throws
+    {
+        let test = try TestSession()
+        await test.follow()
+        let others = try #require(try test.figures().others)
+        let widths = TextWidths()
+        func count(in space: Double) -> Int? {
+            OthersRow.longestLine(of: others, in: space, text: 1, widths)?.figures.count
+        }
+        let all = others.lines.map { OthersRow.width(of: $0, among: others, text: 1, widths) }
+        #expect(all.map(count) == [4, 3, 2, 1].map { max($0, 2) })
+        #expect(all.map { count(in: $0 - 1) } == [3, 2, 2, 2])
+        #expect(count(in: 900) == 4 && count(in: 0) == 2)
     }
 
     @Test(arguments: [(30.0, 30), (90, 50)])

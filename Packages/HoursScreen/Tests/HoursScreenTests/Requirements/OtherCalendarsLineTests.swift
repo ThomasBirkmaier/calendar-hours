@@ -58,6 +58,8 @@ struct OtherCalendarsLineTests {
         let closing = try #require(others.closing)
         #expect(closing.text == "This week" && closing.spoken == "Close the list")
         #expect(scenario.others(after: step, closing.step) == scenario.others())
+        // The events of a calendar take the place of the list, which cannot be closed then.
+        #expect(scenario.others(after: step, week("Choir"))?.closing == nil)
     }
 
     @Test
@@ -71,12 +73,13 @@ struct OtherCalendarsLineTests {
     }
 
     @Test
-    func `[SR-a12787a3bdfc/AK-x5mk] an open calendar that does not fit stands first`() {
-        let line = line(of: 2, after: .tap(.others(.week)), week("Errands"))
-        #expect(line?.figures.map(\.name) == ["Errands", "Garden"])
-        #expect(line?.figures.first?.step == week("Errands") && line?.rest?.text == "+3")
-        #expect(self.line(of: 1, after: week("Errands"))?.figures.map(\.name) == ["Errands"])
-        #expect(scenario.others(after: week("Errands"))?.closing == nil)
+    func `[SR-a12787a3bdfc/AK-x5mk] an open calendar that does not fit stands first`() throws {
+        let list = Step.tap(.others(.week))
+        let calendar = try #require(scenario.others(after: list)?.all.last)
+        let line = line(of: 2, after: list, calendar.step)
+        #expect(calendar.name == "Errands" && line?.figures.map(\.name) == ["Errands", "Garden"])
+        #expect(line?.figures.first?.step == calendar.step && line?.rest?.text == "+3")
+        #expect(self.line(of: 1, after: calendar.step)?.figures.map(\.name) == ["Errands"])
     }
 
     @Test
@@ -100,7 +103,7 @@ struct OtherCalendarsLineTests {
     }
 
     @Test(arguments: [Place.Open.hours(.week), .attendance(.week), .attendance(.year)])
-    func `[SR-a12787a3bdfc/AK-hhwq] the days of a week or a rate take their place`(
+    func `[SR-a12787a3bdfc/AK-hhwq] [SR-a12787a3bdfc/AK-bzcg] days or a rate take their place`(
         open: Place.Open
     ) {
         #expect(scenario.others(after: .tap(open)) == nil)

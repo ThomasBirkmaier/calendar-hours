@@ -172,6 +172,14 @@ struct TitleChoiceTests {
     }
 
     @Test
+    mutating func `two missing calendars of one name are several`() {
+        let twin = CalendarDescription(title: Scenario.work, account: "Mail")
+        scenario.settings.assign(.work, to: twin, at: .now)
+        scenario.removeCalendar(Scenario.work)
+        #expect(scenario.titles(for: .commute).note == "Calendars missing: Office")
+    }
+
+    @Test
     mutating func `nothing is offered before the events are known`() {
         let waiting = scenario.unread
         let page = TitlesPage(for: .commute, scenario.settings, waiting, .british)

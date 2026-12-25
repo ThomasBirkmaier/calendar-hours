@@ -18,7 +18,7 @@ struct RunnerPainterTests {
     private func drawing(
         _ marks: [Mark],
         labels: [Mark] = [],
-        names: [Mark] = [],
+        months: [MonthLabel] = [],
         cursor: [Mark] = [],
         isGlass: Bool = true,
     ) -> Drawing {
@@ -26,17 +26,13 @@ struct RunnerPainterTests {
             box: Self.box,
             rest: Self.box,
             radius: 20,
+            growth: 0,
             marks: marks,
             labels: labels,
-            labelBox: Self.box.grown(by: -10, atEnds: 0),
+            months: months,
             cursor: cursor,
         )
-        return Drawing(
-            [Mark(Self.sheet, .pane)],
-            runner,
-            names: names,
-            isGlass: isGlass,
-        )
+        return Drawing([Mark(Self.sheet, .pane)], runner, isGlass: isGlass)
     }
 
     @Test
@@ -54,21 +50,25 @@ struct RunnerPainterTests {
     }
 
     @Test
-    func `the dates end earlier than the weeks`() {
-        let drawing = drawing([], labels: [Mark(Self.line, .ink)])
-        #expect(drawing.isPainted(31, 50) && drawing.isPainted(68, 50))
-        #expect(!drawing.isPainted(28, 50) && !drawing.isPainted(71, 50))
+    func `a date that the glass meets lies in front of it and goes on beyond its edge`() {
+        let date = Mark(Self.line, .ink)
+        let drawing = drawing([Mark(Self.line, .soft)], labels: [date])
+        #expect(drawing.isPainted(5, 50) && drawing.isPainted(95, 50))
+        #expect(drawing.brightness(50, 50) == Drawing([date]).brightness(50, 50))
     }
 
     @Test
-    func `a name of a month lies in front of the sheet and ends at the glass`() {
-        let name = [Mark(Self.line, .ink)]
-        #expect(drawing([]).brightness(50, 50) == 255)
-        for isGlass in [true, false] {
-            let drawing = drawing([], names: name, isGlass: isGlass)
-            #expect(drawing.isPainted(21, 50) && drawing.isPainted(78, 50))
-            #expect(!drawing.isPainted(18, 50) && !drawing.isPainted(81, 50))
-        }
+    func `a month lies in front of the glass and also stands beside it`() {
+        let name = Mark(Self.line, .ink)
+        let above = Mark.Line(
+            start: Spot(left: 0, top: 25),
+            end: Spot(left: 100, top: 25),
+            width: 9,
+        )
+        let month = MonthLabel(id: 0, name: name, figure: Mark(.line(above), .ink))
+        let drawing = drawing([Mark(Self.line, .soft)], months: [month])
+        #expect(drawing.isPainted(5, 50) && drawing.isPainted(5, 25))
+        #expect(drawing.brightness(50, 50) == Drawing([name]).brightness(50, 50))
     }
 
     @Test

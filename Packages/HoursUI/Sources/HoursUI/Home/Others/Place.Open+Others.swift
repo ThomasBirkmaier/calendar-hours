@@ -9,4 +9,18 @@ extension Place.Open {
         case .hours, .remaining, .others, .other: false
         }
     }
+
+    /// Whether it is the settings, with a question or without one.
+    var isOfSettings: Bool { if case .settings = self { true } else { false } }
+
+    /// Whether the list of all calendars can be there again after a step back.
+    var leadsToList: Bool { isOfSettings || isOfOthers }
+
+    /// Whether it is the list of all calendars, or a calendar that can have been opened there.
+    var isOfOthers: Bool {
+        switch self {
+        case .others, .other: true
+        case .hours, .attendance, .remaining, .settings: false
+        }
+    }
 }

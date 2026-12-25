@@ -34,13 +34,17 @@ The app is a measuring instrument with one screen.
 - All heights count from the top of the safe area, and `Room` gets the size of the safe area. Only
   `ground` goes on beyond it.
 - Numbers of the package are not repeated. `Heights`, `Columns`, `EventGrid`, `StripPicture`, `Runner` and
-  `WeekOpening` give them, for the `Pose` of the moment. `Room` has the boxes that stand still, such as
+  `WeekPicture` give them, for the `Pose` of the moment. `Room` has the boxes that stand still, such as
   that of a cause or of the sheet of a day. `Design` holds their sources.
+- The package has all that the views for an iPhone need. What those for a Mac need besides is listed at the
+  end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
   distances from left to right, lines, corners, icons and all that belongs to the strip keep their size.
-  Only the two columns of `EventGrid` get wider with the text, because weekday and date share the first one.
+  Only the columns of weekday and date get wider with the text, in the opened week and in `EventGrid` alike,
+  because both stand in the first one. What follows them begins further to the right: the times of day, the
+  titles of the events and those on the sheet of a day. `DayPlace`, `EventGrid` and `DaySheet` have it.
 - Two numbers such as 74…86 are for a screen 402 wide and for one 420 wide, and mixed evenly between them.
   A "narrow screen" is less than 410 wide.
 - "Goes in 0…0.3 of `opening`" means: its opacity falls evenly to nothing in this part of the way.
@@ -150,13 +154,15 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
   so a large figure goes over its edge: the hours by 0.04 of their size to the left, the days on site by
   0.03 to the right.
 - "Off" and "–" in place of the hours have 0.66 of their size and are `soft`.
-- Digits roll in 0.42 s, and only those that change: `.contentTransition(.numericText(value:))`. They roll
-  only when the figure has come to rest: no finger holds the strip and it runs slower than 4 weeks per
-  second. Otherwise the figure switches at once. Between a word and a figure it fades over in 0.26 s.
+- Digits roll in 0.42 s, and only those that change: `.contentTransition(.numericText(value:))` with the
+  number that each figure has beside its text. They roll only when the figure has come to rest: no finger
+  holds the strip and it runs slower than 4 weeks per second. Otherwise the figure switches at once. Between
+  a word and a figure it fades over in 0.26 s.
 - What stands behind a figure, such as its target, moves to the right at once when the figure gets longer,
   and back to the left with spring 0.31.
-- A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`. Only
-  names and titles from the calendars are cut like this, never a text of the app.
+- A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`,
+  whose `style` also says how large and how bold it is. Only names and titles from the calendars are cut
+  like this, never a text of the app.
 
 ## What can be touched
 
@@ -174,10 +180,11 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
   boxes of a column touch one another, so no tap falls between two.
 - A touched box is filled with `press`, corners 14. It comes in 0.05 s and goes in 0.35 s. There is none
   while the strip or the rows move.
-- What is open has a frame: a hairline in `edge` with corners of 12 around the whole figure. It is drawn
-  last. When another figure of a month, of a year or of the days on site opens, it travels there with the
-  spring of the pose. The open week has a frame of its own that comes and goes in its place, because the
-  days are in the way. The strip has the same frame around the same time. `Room.frames` gives them all.
+- What is open has a frame: a hairline in `edge` with corners of 12 around the whole figure. It lies on the
+  hairlines and on the marks of the week, below the texts. When another figure of a month, of a year or of
+  the days on site opens, it travels there with the spring of the pose. The open week has a frame of its
+  own that comes and goes in its place, because the days are in the way. The strip has the same frame around
+  the same time. `Room.frames` gives them all.
 
 | Open | Frame from left to right | Frame from top to bottom |
 | --- | --- | --- |
@@ -212,7 +219,7 @@ of their own. What only a view knows moves by these springs:
 | What | Spring |
 | --- | --- |
 | bars, rails, notches and marks of now go to a new value | 0.41 |
-| one calendar comes to the strip or leaves it | 0.42 |
+| line below the name of the calendar on the strip | 0.42 |
 | a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
 | places in the line of other calendars | 0.36 |
@@ -236,40 +243,22 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 ## Not in the package yet
 
-Views need these from `HoursScreen` before they can be built. The pages say how they look. What the views
-for a Mac need besides is listed at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
+`Session` makes the first two as long as `HoursScreen` does not. What the views for a Mac need besides is
+listed at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 
-Texts of the strip:
+- The page of the list of all calendars, which `Session` counts.
+- The calendars behind an open week. While a finger closes it, `Session` asks a closed copy of `Screen`.
+- What goes of the open week below the sheet of a day. `WeekPicture` does not know the sheet.
 
-- the hours of the weeks of a month and of the months of a year, the attendance rates of the months, the
-  dates in the cells of the grid and the letters of the weekdays;
-- the weight of a label, and `soft` for the names of the months that are not read;
-- the names of the months on the second foot and 8 behind their line, in a year 1 higher, in the month of
-  the days on site 24 below the line. Now they stand so high that the glass covers the top of a name in
-  the first week of a month;
-- these names as a part of `Runner`. The view finds them among the marks of the strip by their height and
-  paints them once more above the glass;
-- dates that go on the way to a month and to the days on site. Now they go only on the way to a year.
+## Not in the views yet
 
-Picture and movement:
+`HoursScreen` has these, and views in `HoursUI` still go a way of their own. A line goes with its view.
 
-- the hours of one calendar on the strip, and the height of the strip above a list of all calendars;
-- the short hold of the cursor at each week;
-- what goes of the open week below the sheet of a day, because `WeekPicture` does not know the sheet;
-- the room of a cause beside its framed word: `WeekPicture` gives it the whole row that `Room.note` has;
-- the journey of the strip from the settings to a week and back, the glide at the start, and the columns
-  that grow in the first run.
-
-Places and texts:
-
-- `Page` with all sentences;
-- the rules beside what is open. `Place.open` is one value, so now they close a month or the settings;
-- what was open before the settings, and whether the list is open below one calendar.
-
-Values that are not public:
-
-- `Design.Settings.sentence`;
-- `Design.Runner.swell`, for the light around the glass that comes with a finger. The view repeats the
-  number, and a test holds both together;
-- `Design.Choices.week`, how high the bars of an average week can get. The view repeats it in the same way;
-- the rounding of `Pixels`.
+| `HoursScreen` | What it replaces in `HoursUI` |
+| --- | --- |
+| `WidgetPage` in the forms `month` and `roundMonth` | the page of the medium widget that `OnSiteWidget` asks for, `isOfMonth` and the sentence in `WidgetView` |
+| `WidgetPage.glance` | `Glance` and `WidgetWords`. `foot` is nil while the age has its place, and the round month has whole hours |
+| `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it. `PeriodHours` and `PeriodGroup` do not ask for it yet, so the "0" of a month is `ink` there and not `soft` |
+| `actualNumber`, `targetNumber`, `RateFigure.part` and `OtherCalendarFigure.hoursNumber` | `.numericText()` without a value in `Rolling` |
+| `Disclosure.words`, `StripValue.previousName` and `nextName`, `WayToToday.name` | the words in `Disclosure.spoken` and `TimeStep` |
+| `Design.Choices.week`, how high the bars of an average week can get, which is not public yet | `ChoiceDesign.Week.height`. `WeekShapeTests` holds both together |

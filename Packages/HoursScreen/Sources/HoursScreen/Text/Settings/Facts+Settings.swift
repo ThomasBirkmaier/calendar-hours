@@ -15,11 +15,14 @@ extension Facts {
         assignment(by: settings).map { EvaluationRules(settings, calendars: $0) }
     }
 
-    /// Returns the names of the calendars that have a role in some settings but are missing on
-    /// the device, or none as long as nobody knows.
-    func missingCalendars(for role: CalendarRole, by settings: SettingsDocument) -> [String] {
+    /// Returns the calendars that have a role in some settings but are missing on the device, or
+    /// none as long as nobody knows.
+    func missingCalendars(
+        for role: CalendarRole,
+        by settings: SettingsDocument,
+    ) -> [CalendarDescription] {
         let missing = assignment(by: settings).map(\.missing).content ?? [:]
-        return missing.filter { $0.value == role }.keys.names
+        return missing.filter { $0.value == role }.map(\.key)
     }
 
     /// Returns the titles that can be selected for a list, in the order in which they are offered.

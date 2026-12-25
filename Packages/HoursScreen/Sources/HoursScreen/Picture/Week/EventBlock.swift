@@ -8,9 +8,12 @@ struct EventBlock: Hashable {
     /// How many hours it lasts, which on a day on which the clocks change is not what lies between
     /// the two times.
     let hours: Double
-    /// The name in ever shorter forms: the title of the first event with the number of the others,
-    /// and the same with the first word of the title.
-    let names: [String]
+    /// The title of the first event in ever shorter forms: whole, and up to its first word that
+    /// says something.
+    ///
+    /// Of several events each form has the number of the others, and stands alone where this has no
+    /// room.
+    let names: [[String]]
 }
 
 extension EventBlock {
@@ -56,12 +59,12 @@ extension EventBlock {
         }
     }
 
-    private static func names(of events: [CountedEvent], _ formats: Formats) -> [String] {
+    private static func names(of events: [CountedEvent], _ formats: Formats) -> [[String]] {
         let others = events.count - 1
-        let more = others > 0 ? [Wording.more(formats.dates.number(others))] : []
+        let more = others > 0 ? " " + Wording.more(formats.dates.number(others)) : nil
         return events.prefix(1)
             .flatMap { shortened($0.title.name) }
-            .map { ([$0] + more).joined(separator: " ") }
+            .map { name in [more.map { name + $0 }, name].compactMap(\.self) }
     }
 
     /// Returns a title and, when it has several words, the beginning up to the first one that says

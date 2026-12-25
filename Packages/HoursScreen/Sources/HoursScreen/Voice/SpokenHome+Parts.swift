@@ -1,7 +1,7 @@
 extension SpokenHome {
     /// Returns why figures are absent and the way that leads to them.
     static func elements(of cause: CauseText) -> [Element] {
-        [cause.title, cause.detail].compactMap(\.self).map(Element.init) + [Element(cause.button)]
+        [cause.spoken, cause.detail].compactMap(\.self).map(Element.init) + [Element(cause.button)]
     }
 
     /// Returns what needs an answer or has gone wrong.

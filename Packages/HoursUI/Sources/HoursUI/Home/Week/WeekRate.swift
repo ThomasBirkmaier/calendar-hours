@@ -7,6 +7,8 @@ struct WeekRate: View {
     let title: String
     /// The days on site.
     let onSite: OnSiteFigures
+    /// Whether these days are open, or were the last ones that were.
+    let isOpen: Bool
     /// Where everything stands.
     let measures: HomeMeasures
     @Environment(\.palette)
@@ -28,16 +30,17 @@ struct WeekRate: View {
 
     @ViewBuilder
     private var headline: some View {
-        let isOpen = onSite.rate.isOpen
+        // Both go with the frame, which comes and goes with the days.
+        let part = isOpen ? measures.share.part(of: 0...1) : 0
         Text(verbatim: title)
             .lettering(HomeDesign.Size.small, .regular, .soft)
-            .offset(x: isOpen ? -HomeDesign.Week.titleMoves : 0)
-            .animation(.calm(Springs.frame), value: isOpen)
+            .offset(x: -HomeDesign.Week.titleMoves * part)
+            .animation(.calm(Springs.sign), value: isOpen)
             .opacity(measures.strengthOfTitle)
             .stands(place(heights.headline, lean: 1))
         Chevron(isOpen: true, rise: HomeDesign.Week.titleChevron * measures.text)
-            .opacity(isOpen ? 1 : 0)
-            .animation(.calm(Springs.frame), value: isOpen)
+            .opacity(part)
+            .animation(.calm(Springs.sign), value: isOpen)
             .opacity(measures.strengthOfNotes)
             .stands(
                 TextPlace(

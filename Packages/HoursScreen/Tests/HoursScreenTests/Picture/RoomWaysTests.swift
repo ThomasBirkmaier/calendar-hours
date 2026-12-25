@@ -14,8 +14,8 @@ struct RoomWaysTests {
     }
 
     private static let places: [Place.Open?] = [
-        nil, .hours(.week), .attendance(.week), .other(CalendarID("Training"), .week),
-        .settings(nil),
+        nil, .hours(.week), .attendance(.week), .others(.week),
+        .other(CalendarID("Training"), .week), .settings(nil),
     ]
     private static let ways = places.flatMap { start in
         places.map { Way(start: start, goal: $0) }
@@ -30,7 +30,7 @@ struct RoomWaysTests {
         var screen = Screen.on(Day(14, 10, 2_026))
         for (open, time) in [(way.start, start), (way.goal, start + 10)] {
             screen.place = Place(today: screen.today, countsDaysOnSite: true)
-            if let open { screen.place.tap(open) }
+            if let open { screen.place.tap(open, today: screen.today) }
             screen.settle(at: time)
         }
         return stride(from: 10.0, through: 11.5, by: 0.01).map { screen.pose(at: start + $0) }
@@ -51,16 +51,18 @@ struct RoomWaysTests {
 
     @Test(arguments: ways)
     func `rows that are narrow at both ends stay narrow`(way: Way) {
-        let isNarrow = { [Self.places[1], Self.places[3]].contains($0) }
+        let narrow = [Self.places[1], Self.places[3], Self.places[4]]
         let room = Room(size: Self.sizes[1])
         for pose in poses(way) {
             let heights = room.heights(pose)
             #expect(heights.others <= heights.strip + 1e-6)
             #expect(heights.others < heights.calendars)
             #expect(room.eventGrid(pose, in: .week).space.height >= 0)
-            guard isNarrow(way.start), isNarrow(way.goal) else { continue }
-            // The week is a little slower than the events, so the rows breathe by a point.
-            #expect(heights.row < room.open.row + 3)
+            guard narrow.contains(way.start), narrow.contains(way.goal) else { continue }
+            // The week is a little slower than the list and the events, so with it the rows
+            // breathe by a point. Between those two they stay as they are.
+            let isAlike = ![way.start, way.goal].contains(.hours(.week))
+            #expect(heights.row < room.open.row + (isAlike ? 0.1 : 3))
         }
     }
 }

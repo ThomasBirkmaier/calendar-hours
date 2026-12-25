@@ -8,10 +8,10 @@ runner between them: the week on the left, the time around it on the right.
 This week                                                               ( i )
 12 – 18 Oct
                             │     On site │ October             │ 1 more day
-37.5 / 36  +1.5             │        60 % │ 152.8 / 151.2       │       59 %
+37.5 / 36  +1.5             │         60% │ 152.8 / 151.2       │        59%
           8:00   12:00   16:00            │ ━━━━━━━━|━━━━━━━    │     ━━━╎──
 Mon 12    [ Focus  ][ Project  ]      8.5 │ 2026
-Tue 13   ─[Workshop][ Project ]─      7.5 │ 1,427.3 / 1,672     │       63 %
+Tue 13   ─[Workshop][ Project ]─      7.5 │ 1,427.3 / 1,672     │        63%
 Wed 14   ─[ Focus  ][ Project  ]─     8.5 │ This week        Training    6.3
 Thu 15   ─[ Focus ] [Project]─       6.75 │ Study         3  Errands       2
 Fri 16    [ Focus ] [   ] Project    6.25 │ Family      1.5  Choir       1.5
@@ -138,6 +138,8 @@ is the width of a week there. The last column is the figure WITHOUT days on site
   the dot stands 10 behind the last one and its name, else before the first one. Where that has no room, the
   names beside the blocks of this day go. If even that is not enough, the dot stands alone, and the reason is
   read with an event.
+- **Day without events:** "No work, no commute" stands in the place of a reason, without a dot, or "No work"
+  WITHOUT days on site.
 
 ## Strip in page and sheet
 
@@ -191,7 +193,7 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 | a day of the grid of a week or a month | goes to its week, closes the grid, opens the hours | the same; the days show this week |
 | a day of the grid of a year | goes to its week, the grid stays | the same |
 | an event or a way to work | the events of its day | its times and its name stay on the line of the times |
-| a day off, a day without events | the events of its day | nothing: its row says the reason and "–" |
+| a day off, a day without events | the events of its day | nothing: its row says why it is empty |
 
 - The hours of the week always stand in page and sheet, so "open" means on this page what a click has opened.
   At the start and with nothing else open `Place.open` is nil, and is read like `.hours(.week)`.
@@ -229,7 +231,8 @@ So does the list of all calendars. Page and sheet do not show it, and there `Ste
 ## States
 
 - **Days off alone:** "Off" as the figure, without difference.
-- **Nothing planned:** "0" in `soft` with the target, the reason behind it, and "–" for each day.
+- **Nothing planned:** "0" in `soft` with the target, without difference, and behind it "Nothing planned yet" or
+  "Nothing recorded". This is said once, and not in the rows of the days as well.
 - **Weekend with hours:** one or two more rows; all rows get lower together.
 - **A year without today** has no red mark and no "Target today", as a month.
 - **No access:** the page of the iPhone in the middle of the area below the toolbar, its title 30, its text
@@ -244,18 +247,18 @@ So does the list of all calendars. Page and sheet do not show it, and there `Ste
     week stands at 0.94 of this width then, as those of month and year do. A week with more hours than this
     width holds takes all of it.
 
-**What the app has to say** has the texts of [Causes and rules](states.md) and two places, the same WITH and
-WITHOUT:
+**What the app has to say** has the texts of [Causes, notices and rules](states.md) and two places,
+the same WITH and WITHOUT:
 
 | | A cause: a figure is missing | A notice: no figure is missing |
 | --- | --- | --- |
-| Texts | "Calendar missing: Vacation", "Calendars missing: Vacation and Holidays", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?" |
+| Texts | "Vacation calendar missing", "Calendars missing", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?" |
 | Place | page and sheet: right end of the leaf of the week, its top 14 above the foot of "On site"; column: the row below the line of the week, as on the iPhone | every arrangement: in the toolbar in the place of "Today", its right end 6 before the i |
-| Form | 15 `soft`, at most 250 wide and two lines, ends at the right; the framed word "Choose" 9 below | 13 `soft` in one line; the question is a framed word itself, 13 semibold |
+| Form | 15 `soft` in one line, ends at the right; the framed word "Choose" 9 below | 13 `soft` in one line; the question is a framed word itself, 13 semibold |
 | Gives way | days on site, bars, targets, difference, as on the iPhone | nothing |
 
-- Several missing calendars are one cause. "Choose" opens the settings at the first of these questions. In the
-  column the cause has one line, with `CauseText.shortTitle` where `title` has no room.
+- Several missing calendars are one cause. "Choose" opens the settings at the first of these questions, where
+  the calendars have their names.
 - A notice belongs to no week. It stands while the present week is read; in every other week "Today" has the
   place. Both fade in 0.25 s. It goes when its reason has gone.
 - Several notices stand one below another in the order of `HomeFigures.notices`, in the middle of the height
@@ -281,7 +284,7 @@ Views for a Mac need these from the package before they can be built. This secti
 | `WeekSpace`, `WeekPicture` | the leaf; times 7…21; days without the line of the week; times of one event; the events of another calendar |
 | `EventNames` | a name for each block by itself: in it, on its right, on its left, cut, none; each gap once |
 | `DayOffPlace` | names beside blocks count as taken; before the first event |
-| `Room.note`, `Room.notices` | the cause on the leaf of the week in two lines; the notices in the toolbar, with the same rule for the week as "Today" |
+| `NotePlace`, `Room.notices` | the cause on the leaf of the week; the notices in the toolbar, with the same rule for the week as "Today" |
 | `StripScale` | cursor at the index line; week by height; a year of at most 0.75 of a week, in the middle; the zoom of a month apart from its width; room for the glass |
 | `StripPicture` | what the pointer reads; its label in shorter forms; dates beside an open month; months in a year; fade of a text by its edges |
 | `Runner`, `Room.frames` | corners 14 and 9, foot 26 in a month; frame on a leaf; index line in a year |

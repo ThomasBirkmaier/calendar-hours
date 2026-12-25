@@ -20,7 +20,7 @@ struct SessionRestTests {
     @Test
     func `the digits roll only when the strip hardly moves and no finger is on it`() async {
         #expect(session.isAtRest && session.rolls(at: test.clock.now))
-        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.lands(delay: 0, spot: nil))
         #expect(!session.isAtRest && !session.rolls(at: test.clock.now))
         hand.scroll.follow(.leaves(tap: nil))
         hand.flick(56, momentum: 0)
@@ -69,5 +69,15 @@ struct SessionRestTests {
         session.drag(.ends(speed: 0))
         #expect(session.jumps == 2)
         #expect(session.screen.place.open == .hours(.week))
+    }
+
+    @Test
+    func `another page of the list is a jump only with less motion`() {
+        session.take(.tap(.others(.week)))
+        session.turnList()
+        #expect(session.jumps == 0)
+        test.adapt(reducesMotion: true)
+        session.turnList()
+        #expect(session.jumps == 1 && session.listPage == 2)
     }
 }

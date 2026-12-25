@@ -1,10 +1,12 @@
 import HoursCore
 
-/// The attendance rate of a period, such as “60 %”.
+/// The attendance rate of a period, such as “60%”.
 public struct RateFigure: Hashable, Sendable {
     /// The rate with its sign.
     public let percent: Slot<String>
     /// How far the line of the rate is filled, from 0 to 1.
+    ///
+    /// The digits of the rate roll by its value.
     public let part: Double
     /// The sentence that VoiceOver speaks.
     public let spoken: String
@@ -29,12 +31,11 @@ public struct RateFigure: Hashable, Sendable {
         saying statement: String?,
     ) {
         let summary = facts.summary(of: name.period)
-        let number = summary.map(formats.report)
-            .flatMap { Slot($0.attendance, withheldBy: facts.cause) }
-        percent = number.map(Wording.Rate.percent)
-        part = summary.content?.attendance.map(Self.part) ?? 0
-        let rate = number.spoken(
-            Wording.Rate.spoken,
+        let known = summary.flatMap { Slot($0.attendance, withheldBy: facts.cause) }
+        percent = known.map { formats.percent($0.percent) }
+        part = known.content.map(Self.part) ?? 0
+        let rate = known.spoken(
+            { Wording.Rate.spoken(formats.dates.number($0.percent)) },
             nothing: facts.noDays(in: name.period).lowercased(),
         )
         spoken = Wording.sentence(name.spoken, [rate, statement])

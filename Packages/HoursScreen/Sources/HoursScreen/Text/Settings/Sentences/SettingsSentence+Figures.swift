@@ -33,7 +33,7 @@ extension SettingsSentence {
         return Self(id: .targets, parts: [.word(word), .text(span)])
     }
 
-    /// Creates the sentence about the on-site goal, such as “Goal on site is 60 % a month”.
+    /// Creates the sentence about the on-site goal, such as “Goal on site is 60% a month”.
     ///
     /// Somebody who does not use days on site has no such sentence.
     static func goal(_ daysOnSite: DaysOnSite, _ context: SettingsContext) -> Self {
@@ -43,11 +43,12 @@ extension SettingsSentence {
             let word = Word(Words.noGoal, .goal, spoken: spoken, context)
             return Self(id: .goal, parts: [.text(Words.goal), .word(word)])
         }
-        let percent = context.formats.dates.number(goal.percent)
+        let formats = context.formats
+        let spoken = Wording.Targets.spokenGoal(formats.dates.number(goal.percent))
         let word = Word(
-            Wording.Rate.percent(percent),
+            formats.percent(goal.percent),
             .goal,
-            spoken: Words.spoken(Words.goal, Wording.Targets.spokenGoal(percent)),
+            spoken: Words.spoken(Words.goal, spoken),
             context,
         )
         return Self(id: .goal, parts: [.text(Words.goal), .word(word), .text(Words.aMonth)])
