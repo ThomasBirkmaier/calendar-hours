@@ -9,17 +9,15 @@ struct HoursText: View {
     let hours: HoursFigure
     /// Their size, in points.
     let size: Double
-    /// The tone of the actual hours, or of what stands in their place.
-    let tone: Tone
     @Environment(\.palette)
     private var palette
 
     var body: some View {
         let actual = hours.text ?? ""
         let target = hours.behindActual.map { " " + $0 } ?? ""
-        Text(run(actual, .semibold, tone) + run(target, .regular, .soft))
+        Text(run(actual, .semibold, hours.tone) + run(target, .regular, .soft))
             .lineLimit(1)
-            .modifier(Rolling(text: actual + target))
+            .modifier(Rolling(text: actual + target, number: hours.actualNumber))
     }
 
     /// Returns a part of the text in its weight and tone.

@@ -57,7 +57,7 @@ struct WeekRate: View {
         if let percent = onSite.rate.percent.text {
             let isDash = onSite.rate.percent.content == nil
             let size = heights.shareSize * (1 - measures.lining)
-            FigureText(text: percent)
+            FigureText(text: percent, number: onSite.rate.part)
                 .tracking(size * HomeDesign.Week.tracking)
                 .font(.system(size: heights.shareSize, weight: .medium))
                 .monospacedDigit()

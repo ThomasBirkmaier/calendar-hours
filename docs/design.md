@@ -249,8 +249,7 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
-| `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it. `PeriodHours` and `PeriodGroup` do not ask for it yet, so the "0" of a month is `ink` there and not `soft` |
-| `actualNumber`, `targetNumber`, `RateFigure.part` and `OtherCalendarFigure.hoursNumber` | `.numericText()` without a value in `Rolling` |
+| `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it |
 | `Disclosure.words`, `StripValue.previousName` and `nextName`, `WayToToday.name` | the words in `Disclosure.spoken` and `TimeStep` |
 | `Room.sentenceLine` | `SettingsGeometry.line`, which works out the height of a sentence once more and is up to 7 lower, and `SettingsDesign.Text.sentence` |
 | `ChoiceState.suggested` apart from `evidence` | `ChoiceState.words`, which joins both behind the name. "suggested" belongs below it |

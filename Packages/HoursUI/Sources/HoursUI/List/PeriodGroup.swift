@@ -25,12 +25,7 @@ struct PeriodGroup: View {
         ) {
             VStack(alignment: .leading, spacing: ListDesign.gap) {
                 Text(verbatim: row.name.title).listText(.title3, .semibold, .ink)
-                HoursLines(
-                    hours: row.hours,
-                    style: .title3,
-                    weight: .semibold,
-                    isQuiet: row.hours.actual.content == nil,
-                )
+                HoursLines(hours: row.hours, style: .title3, weight: .semibold)
                 if let line = row.line {
                     HoursBar(
                         line: line,

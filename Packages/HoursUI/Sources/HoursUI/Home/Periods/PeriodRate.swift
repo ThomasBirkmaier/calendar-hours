@@ -26,7 +26,7 @@ struct PeriodRate: View {
             split
             Spacer(minLength: HomeDesign.Row.split)
             if let rate = onSite.rate.percent.text {
-                FigureText(text: rate)
+                FigureText(text: rate, number: onSite.rate.part)
                     .lettering(
                         measures.rowSize,
                         .semibold,

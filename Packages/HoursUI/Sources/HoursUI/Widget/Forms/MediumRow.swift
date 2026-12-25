@@ -27,12 +27,7 @@ struct MediumRow: View {
         HStack(alignment: .firstTextBaseline, spacing: Design.age) {
             MediumName(name: row.name.title, age: age)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            HoursText(
-                hours: row.hours,
-                size: WidgetDesign.Size.name,
-                tone: row.isFaint ? .soft : .ink,
-            )
-            .layoutPriority(1)
+            HoursText(hours: row.hours, size: WidgetDesign.Size.name).layoutPriority(1)
         }
         .minimumScaleFactor(WidgetDesign.Small.least)
         .stands(
