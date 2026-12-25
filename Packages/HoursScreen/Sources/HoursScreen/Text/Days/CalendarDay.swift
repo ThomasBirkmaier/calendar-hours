@@ -2,35 +2,32 @@ import Foundation
 public import HoursCore
 
 /// The events of an other calendar on one day.
+///
+/// A year can have hundreds of them, and the page is made anew in each frame while the strip runs.
+/// So the texts are made only when a view asks for them, for the rows that are seen.
 public struct CalendarDay: Hashable, Sendable, Identifiable {
     /// The day.
     public let id: Day
-    /// The weekday, such as “Tue”.
-    public let weekday: String
-    /// The number of the day in its month, such as “13”, or in a year the date, such as “13 Oct”.
-    public let date: String
     /// Whether it is today.
     public let isToday: Bool
-    /// The events from morning to evening.
-    public let events: [EventText]
-    /// The sentence that VoiceOver speaks.
-    public let spoken: String
+    private let unit: Period.Unit
+    private let counted: [CountedEvent]
+    private let clock: DayClock
+    private let formats: Formats
 
-    private init(
-        _ day: Day,
-        in unit: Period.Unit,
-        _ events: [CountedEvent],
-        _ moment: Moment,
-        _ formats: Formats,
-    ) {
-        let texts = EventText.all(events, on: day, moment.clock, formats)
-        id = day
-        weekday = day.weekday.shortName
-        date =
-            unit == .year ? formats.dates.date(day) : formats.dates.number(day.numberInMonth)
-        isToday = day == moment.today
-        self.events = texts
-        spoken = Wording.sentence(formats.dates.spokenWithWeekday(day), texts.map(\.spoken))
+    /// The whole date, such as “Tue 13 Oct”, for the list of large texts.
+    public var name: String { formats.dates.dateWithWeekday(id) }
+    /// The weekday, such as “Tue”.
+    public var weekday: String { id.weekday.shortName }
+    /// The number of the day in its month, such as “13”, or in a year the date, such as “13 Oct”.
+    public var date: String {
+        unit == .year ? formats.dates.date(id) : formats.dates.number(id.numberInMonth)
+    }
+    /// The events from morning to evening.
+    public var events: [EventText] { EventText.all(counted, on: id, clock, formats) }
+    /// The sentence that VoiceOver speaks.
+    public var spoken: String {
+        Wording.sentence(formats.dates.spokenWithWeekday(id), events.map(\.spoken))
     }
 
     /// Returns the days of a period on which events start.
@@ -46,6 +43,15 @@ public struct CalendarDay: Hashable, Sendable, Identifiable {
             max(moment.clock.day(of: event.time.start), period.days.lowerBound)
         }
         .sorted { $0.key < $1.key }
-        .map { Self($0.key, in: period.unit, $0.value, moment, formats) }
+        .map { day, events in
+            Self(
+                id: day,
+                isToday: day == moment.today,
+                unit: period.unit,
+                counted: events,
+                clock: moment.clock,
+                formats: formats,
+            )
+        }
     }
 }

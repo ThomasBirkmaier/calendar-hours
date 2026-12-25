@@ -44,9 +44,9 @@ struct OtherCalendarPageTests {
     func `the page gives the whole name, and the days are spoken with their events`() {
         let page = scenario.other("Training", in: .week)
         #expect(page?.name == .known("Training") && page?.noEvents == nil)
-        #expect(
-            page?.days.content?.first?.spoken == "Tuesday, 13 October: Run from 18:00 to 19:30"
-        )
+        let day = page?.days.content?.first
+        #expect(day?.name == "Tue 13 Oct")
+        #expect(day?.spoken == "Tuesday, 13 October: Run from 18:00 to 19:30")
     }
 
     @Test
@@ -92,9 +92,10 @@ struct OtherCalendarPageTests {
     }
 
     @Test
-    mutating func `a calendar that has gone has no name and no events`() {
+    mutating func `a calendar that has gone has no page any more`() {
+        let open = Step.tap(.other(CalendarID("Training"), .week))
+        #expect(scenario.home(after: [open]).figures?.opened != nil)
         scenario.removeCalendar("Training")
-        let page = scenario.other("Training", in: .week)
-        #expect(page?.name == .nothing && page?.noEvents == "No events")
+        #expect(scenario.home(after: [open]) == scenario.home(after: []))
     }
 }

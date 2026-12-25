@@ -2,7 +2,7 @@ public import Foundation
 import HoursCore
 
 /// How the device writes numbers, dates and times of day.
-public struct Formats: Sendable {
+public struct Formats: Hashable, Sendable {
     let hours: HoursFormat
     let dates: DateFormat
     let times: TimeFormat

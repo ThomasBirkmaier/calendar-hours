@@ -11,6 +11,8 @@ struct HomePageTests {
 
     private var scenario = Scenario()
 
+    init() { scenario.calendars.append("Training") }
+
     /// Returns a word for a page that the person has opened.
     private func name(of page: OpenedPage?) -> String? {
         switch page {
