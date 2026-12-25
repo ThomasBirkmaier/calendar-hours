@@ -21,10 +21,11 @@ struct OthersRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            // The name stands at the head of the list as well, so another view shows it.
             Text(verbatim: name)
                 .lettering(HomeDesign.Size.small, .regular, .soft)
                 .fixedSize()
-                .modifier(OnMiddle())
+                .hidden()
                 .padding(.trailing, Self.side)
             ForEach(line.figures) { figure in
                 Button {

@@ -46,6 +46,9 @@ struct PeriodRate: View {
                     measures.narrowing.rest(of: HomeDesign.Row.remainingGo)
                         * measures.strengthOfNotes
                 )
+                .modifier(
+                    ListedBy(time: .notes, isListed: measures.isListed, belongsToList: false)
+                )
                 .stands(place(top + heights.rowNote))
         }
     }

@@ -48,7 +48,7 @@ struct HomeView: View {
                 CauseRow(note: figures.week.note, place: week.note, take: take)
                     .fills(measures.whole)
                 if let others {
-                    OthersLine(others: others, measures: measures) { take(.step($0)) }
+                    OthersView(others: others, measures: measures) { take(.step($0)) }
                 }
             }
         }

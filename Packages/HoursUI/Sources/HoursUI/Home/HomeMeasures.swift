@@ -22,6 +22,10 @@ struct HomeMeasures: Equatable {
     let settings: Double
     /// How much larger than by default the device shows text.
     let text: Double
+    /// Whether the list of all calendars is open, for which the rows of month and year get narrow.
+    let isListed: Bool
+    /// The places in this list.
+    let cells: [Box]
     /// The pixels of the screen.
     let grid: PixelGrid
 
@@ -46,6 +50,8 @@ struct HomeMeasures: Equatable {
         share = pose.share
         settings = pose.settings
         self.text = text
+        isListed = if case .others = screen.place.open { true } else { false }
+        cells = screen.room.calendarCells(pose)
         grid = PixelGrid(density: density)
     }
 }

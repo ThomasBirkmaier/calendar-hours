@@ -48,7 +48,10 @@ struct VoiceStopTests {
     }
 
     @Test(
-        arguments: [nil, Step.tap(.hours(.week)), .tap(.hours(.month)), .tap(.hours(.year))],
+        arguments: [
+            nil, Step.tap(.hours(.week)), .tap(.hours(.month)), .tap(.hours(.year)),
+            .tap(.others(.week)),
+        ],
         [false, true],
     )
     func `a finger that explores the screen finds everything that can be tapped`(

@@ -29,7 +29,9 @@ struct OthersLine: View {
                 }
             }
         }
+        .modifier(ListedBy(time: .line, isListed: measures.isListed, belongsToList: false))
         .opacity(measures.strengthOfOthers)
+        .allowsHitTesting(!measures.isListed)
         .fills(
             measures.box(
                 from: measures.columns.left,

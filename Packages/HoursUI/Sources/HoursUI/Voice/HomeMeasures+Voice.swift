@@ -25,6 +25,11 @@ extension HomeMeasures {
         }
     }
 
+    /// The row of the other calendars, as long as only a line of them is on show.
+    private var line: CGRect {
+        box(from: columns.left, to: columns.right, top: heights.others, foot: heights.strip)
+    }
+
     /// Returns where VoiceOver stops above the strip and on it, in the order in which it goes.
     ///
     /// What only belongs to a figure has the box of this figure. No two boxes that can be tapped
@@ -72,17 +77,14 @@ extension HomeMeasures {
         }
         let known = Set(found.map(\.0))
         let others = taps.filter { !known.contains($0) && $0.isOfOthers }
-        let line = box(
-            from: columns.left,
-            to: columns.right,
-            top: heights.others,
-            foot: heights.strip,
-        )
         // What is open on the strip stands there one behind the other: the weeks of a month, the
         // months of a year, or the days behind a rate.
         let parts = taps.filter { !known.contains($0) && !$0.isOfOthers }
         let strip = CGRect(x: 0, y: heights.strip, width: width, height: foot - heights.strip)
-        found += zip(others, line.columns(others.count))
+        found += zip(
+            others,
+            isListed ? boxesOfList(for: others.count) : line.columns(others.count),
+        )
         found += zip(parts, strip.columns(parts.count))
         return Dictionary(found) { first, _ in first }
     }
