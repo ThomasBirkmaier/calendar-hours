@@ -67,6 +67,23 @@ struct MenuStepTests {
     }
 
     @Test
+    func `beside the events of a day an item does all that it says`() {
+        func openDay() {
+            test.finish(.tap(.hours(.week)))
+            test.finish(.day(test.session.screen.today))
+        }
+        openDay()
+        #expect(place.shownDay != nil)
+        frame(.month)
+        #expect(place.open == .hours(.month) && place.shownDay == nil)
+        frame(.week)
+        openDay()
+        #expect(place.shownDay != nil)
+        test.session.command(place.stepToDaysOnSite)
+        #expect(place.open == .attendance(.week) && place.shownDay == nil)
+    }
+
+    @Test
     func `the settings frame a year and nothing else`() {
         test.finish(.tap(.settings(nil)))
         #expect(place.step(toFrame: .week) == nil)

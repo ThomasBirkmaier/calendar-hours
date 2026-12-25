@@ -37,9 +37,9 @@
                 Button(MenuWords.today) { take(.today) }
                     .keyboardShortcut("t")
                     .disabled(figures?.today == nil)
-                Button("Previous \(MenuWords.name(of: unit))") { take(.move(-1)) }
+                Button(MenuWords.previous(unit)) { take(.move(-1)) }
                     .keyboardShortcut(.leftArrow)
-                Button("Next \(MenuWords.name(of: unit))") { take(.move(1)) }
+                Button(MenuWords.next(unit)) { take(.move(1)) }
                     .keyboardShortcut(.rightArrow)
             }
             .disabled(figures == nil)
