@@ -69,10 +69,14 @@ extension DayPlace {
     }
 
     /// Returns the events of a day where the days always stand, and none in the column.
+    ///
+    /// The ways to work come later than the blocks.
     private static func events(of times: DayTimes, _ picture: DayPicture) -> [EventPlace] {
         guard picture.space.room.arrangement.isWide else { return [] }
+        let hasCommutes = picture.commutesSeen > 1.0.half
         return times.events.indices.compactMap { position in
-            times.times(of: position)
+            if times.events[position].isCommute, !hasCommutes { return nil }
+            return times.times(of: position)
                 .map { time in
                     let event = DayEvent(day: times.day, position: position)
                     return EventPlace(event: event, span: picture.scale.places(of: time))

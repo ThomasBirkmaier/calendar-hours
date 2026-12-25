@@ -95,10 +95,12 @@ extension DayPicture {
         return Mark(form: .line(line), tone: .line, opacity: side * row.seen)
     }
 
+    /// How much is seen of the ways to work and back while the day goes into its row.
+    var commutesSeen: Double { side.part(of: Design.Spread.commuteComes) * space.commutes }
+
     /// The ways to work and back.
     private var commutes: [Mark] {
-        let seen = side.part(of: Design.Spread.commuteComes)
-        guard seen > 0 else { return [] }
+        guard commutesSeen > 0 else { return [] }
         return day.commutes.map { commute in
             let place = scale.places(of: commute.value)
             let line = Mark.Line(
@@ -109,7 +111,7 @@ extension DayPicture {
             return Mark(
                 form: .line(line),
                 tone: .site,
-                opacity: commute.part * seen * space.commutes,
+                opacity: commute.part * commutesSeen,
             )
         }
     }

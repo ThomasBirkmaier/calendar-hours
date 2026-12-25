@@ -63,6 +63,23 @@ struct StandingEventTests {
     }
 
     @Test
+    func `on the way to a page a way to work is found as soon as half of its line is seen`() {
+        let room = Room.window(860)
+        let draw = scenario.drawings(in: room)
+        var found: [Bool] = []
+        for page in stride(from: 0.5, through: 1, by: 0.01) {
+            let drawing = draw(.resting(on: Self.tuesday).with(.page, page))
+            // It goes from half past seven to eight.
+            let line = drawing.marks.first { $0.tone == .site && !$0.line.isEmpty }
+            let spot = line.map { Spot(left: $0.line[0].left + 2, top: $0.line[0].top) }
+            let isFound = spot.flatMap(drawing.event(at:))?.position == 0
+            #expect(isFound == ((line?.opacity ?? 0) > 0.5), "\(page)")
+            found.append(isFound)
+        }
+        #expect(found.contains(false) && found.last == true)
+    }
+
+    @Test
     func `in the column a row is the day as a whole`() {
         let column = Room.window(440)
         #expect(event(at: 11, .hours(.week), in: column) == nil)
