@@ -25,9 +25,10 @@ each week, see [Month, year and days on site](periods.md).
   lie at the foot of the column and those at home on top of them, so their share is seen. Among both,
   later days lie below earlier ones, as in the grid.
 - The target of a week is a level line that lies behind its days and is as wide as they are. Days that
-  reach the target hide it. So a line above a week says that the target is not reached, and a week without
-  one needs no second look. The days keep half of the width of the line free above them. Less of it is
-  seen above a week that misses its target by less than half an hour, and no day is ever cut.
+  reach the target hide it, also when only a few minutes are missing and the figures say "37.2 / 37.2". So
+  a line above a week says that the target is not reached, and a week without one needs no second look. The
+  days keep half of the width of the line free above them. Less of it is seen above a week that misses its
+  target by less than half an hour, and no day is ever cut.
 - The line is `soft`. Near the cursor it turns to `ink` as the date of its week does, and goes on for
   `Design.Target.ends` beside the days. So the ring of the cursor stands on it also in a week that has
   reached its target. Narrow weeks have shorter ends, and those of a year on an iPhone have none.

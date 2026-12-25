@@ -97,6 +97,19 @@ struct TargetPictureTests {
         #expect(looks.map { ends($0)[0] }.map { ($0 / 100).rounded() } == [0, 0, 4, 12])
     }
 
+    @Test(arguments: [Pixels(density: 2), .sharpest], [37.2, 29.84])
+    func `a week that its figures call reached has no line`(screen: Pixels, target: Double) {
+        let shown = (target * 10).rounded() / 10
+        for away in [0.0, 2] {
+            let scale = scale(away: away, on: screen)
+            for minutes in [1.0, 2, 3] {
+                let marks = marks(shown - minutes / 60, of: target, on: scale)
+                #expect(pixels(marks, on: screen) == 0)
+            }
+            #expect(pixels(marks(shown - 0.25, of: target, on: scale), on: screen) ?? 0 > 0)
+        }
+    }
+
     @Test
     func `in a year the line lies on the pixels of its bar and has no ends`() {
         for away in [0.0, 1, 7] {

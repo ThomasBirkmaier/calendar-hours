@@ -67,7 +67,8 @@ struct TargetPicture {
         _ ends: Double,
     ) -> Mark.Block {
         let air = scale.pixels.width(Design.Line.target).half
-        let height = scale.height(of: column.hours) + air
+        let reached = column.reachesTarget ? column.target ?? 0 : 0
+        let height = scale.height(of: max(column.hours, reached)) + air
         return Mark.Block(
             box: Box(
                 left: middle - half,
