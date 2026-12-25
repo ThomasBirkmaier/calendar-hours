@@ -26,7 +26,7 @@ struct DayPicture {
     let dots: [WeekChange.Seen<Dot>]
 
     /// The marks that lie behind the blocks of all days, some of which they pass on their way.
-    var ground: [Mark] { commutes + dotMarks + notes }
+    var ground: [Mark] { commutes + namesBeside + dotMarks + notes }
     /// The blocks and their texts.
     var front: [Mark] { events + letters + titles }
 

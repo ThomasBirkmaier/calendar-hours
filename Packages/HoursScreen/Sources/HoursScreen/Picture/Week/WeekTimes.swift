@@ -6,10 +6,6 @@ struct WeekTimes {
     let column: WeekColumn
     /// The days from Monday to Sunday with their events.
     let days: [DayTimes]
-    /// From when to when the times of day go, in whole hours.
-    ///
-    /// All days of the week have the same scale, so that they can be compared.
-    let hours: ClosedRange<Double>
     /// The hours of a whole working day, for which a day off has room in the line.
     let workingDay: Double
     /// Whether the calendars hold nothing for the week, which its note says for all days.
@@ -23,16 +19,22 @@ struct WeekTimes {
         guard let column, let records = facts.records(of: week.days).content else { return nil }
         self.column = column
         days = zip(records, column.days).map { DayTimes($0, $1, facts, formats) }
-        let times = days.flatMap(\.times)
-        let usual = Design.DayTime.usual
-        let first = times.map { $0.lowerBound.rounded(.down) }.reduce(usual.lowerBound, min)
-        let last = times.map { $0.upperBound.rounded(.up) }.reduce(usual.upperBound, max)
-        hours = first...last
         let targets = facts.weeklyTargets(in: week)
         let weeks = targets.count * Design.Open.workingDays
         workingDay =
             targets.isEmpty ? Design.DayLine.day : targets.reduce(.zero, +) / .hours(weeks)
         isEmpty = facts.holdNothing(in: records)
+    }
+
+    /// Returns from when to when the times of day go, in whole hours: as usual, and further for an
+    /// event outside.
+    ///
+    /// All days of the week have the same scale, so that they can be compared.
+    func hours(besides usual: ClosedRange<Double>) -> ClosedRange<Double> {
+        let times = days.flatMap(\.times)
+        let first = times.map { $0.lowerBound.rounded(.down) }.reduce(usual.lowerBound, min)
+        let last = times.map { $0.upperBound.rounded(.up) }.reduce(usual.upperBound, max)
+        return first...last
     }
 }
 

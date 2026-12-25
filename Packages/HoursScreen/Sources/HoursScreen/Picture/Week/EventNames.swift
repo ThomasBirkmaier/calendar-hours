@@ -1,11 +1,14 @@
-/// The names in the events of an opened week.
-///
-/// All of them are long or all are short, so that the same event has the same name on each day.
+/// The names of the events in the rows of a week.
 struct EventNames {
     /// The names by the days and their events, or nil where there is no room for one.
-    let names: [[MeasuredText?]]
+    let names: [[EventName?]]
+}
 
-    /// Creates the names for the days of a week on its scale.
+extension EventNames {
+    /// Creates the names for the days of an opened week on its scale.
+    ///
+    /// They stand in the blocks. All of them are long or all are short, so that the same event has
+    /// the same name on each day.
     init(_ days: [DayTimes], on scale: TimeScale, _ ruler: Ruler) {
         let isShort = days.lazy.flatMap(\.blocks)
             .contains { block in
@@ -23,7 +26,11 @@ struct EventNames {
         names = days.indices.map { number in
             let isWorthItHere =
                 named[number] * Design.DayTime.titlesOfDay >= days[number].entry.hours
-            return isWorthIt && isWorthItHere ? fitting[number] : fitting[number].map { _ in nil }
+            return fitting[number]
+                .map { name in
+                    isWorthIt && isWorthItHere
+                        ? name.map { EventName(text: $0, place: .inside) } : nil
+                }
         }
     }
 

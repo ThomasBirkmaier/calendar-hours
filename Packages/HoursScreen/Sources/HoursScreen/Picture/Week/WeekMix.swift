@@ -18,8 +18,8 @@ struct WeekMix {
     let scale: TimeScale
     /// The hours of the day that are written above the scale.
     let times: [WeekChange.Seen<WrittenHour>]
-    /// How much is seen of the scale, which a week without an event does not have.
-    let events: Double
+    /// How much is seen of all of it, which a week without an event does not have.
+    let scaleSeen: Double
 
     /// Creates the week, or nil when none of the two has been read.
     ///
@@ -39,19 +39,10 @@ struct WeekMix {
             .part(of: Design.WeekChange.comes)
         room = start.room.mixed(with: end.room, change.part)
         scale = TimeScale(
-            hours: start.scale.hours.lowerBound
-                .mixed(
-                    with: end.scale.hours.lowerBound,
-                    change.part,
-                )...start.scale.hours.upperBound
-                .mixed(with: end.scale.hours.upperBound, change.part),
+            hours: start.scale.hours.mixed(with: end.scale.hours, change.part),
             places: start.scale.places,
         )
-        let (before, after) = (last?.times ?? [], next?.times ?? [])
-        times =
-            before.flatMap { hour in change.seen(hour, after.first { $0 == hour }) }
-            + after.filter { !before.contains($0) }.flatMap { change.seen(nil, $0) }
-        events = change.seen(last?.hasEvents, next?.hasEvents) { $0 && $1 ? true : nil }
-            .reduce(0) { $1.value ? max($0, $1.part) : $0 }
+        times = change.seen(last?.times ?? [], next?.times ?? [])
+        scaleSeen = change.seen(last?.scaleSeen ?? 0, next?.scaleSeen ?? 0)
     }
 }

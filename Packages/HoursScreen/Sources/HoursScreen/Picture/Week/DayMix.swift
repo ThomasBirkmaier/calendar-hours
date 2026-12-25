@@ -15,7 +15,7 @@ struct DayMix {
         let presence: Double
         /// How much of it is seen in the row, from 0 to 1.
         let seen: Double
-        let names: [WeekChange.Seen<MeasuredText>]
+        let names: [WeekChange.Seen<EventName>]
     }
 
     /// The hours of the day in the line.
@@ -49,13 +49,14 @@ struct DayMix {
             last?.hasRow ?? weekday.isWorkingDay,
             next?.hasRow ?? weekday.isWorkingDay,
         )
-        rowSeen = change.seen(last?.hasRow, next?.hasRow) { $0 && $1 ? true : nil }
-            .reduce(0) { $1.value ? max($0, $1.part) : $0 }
+        rowSeen = change.seen(last?.hasRow == true ? 1 : 0, next?.hasRow == true ? 1 : 0)
         letters = Self.letters(last?.letter, next?.letter, change)
         events = Self.events(last?.events ?? [], next?.events ?? [], change)
         commutes = Self.commutes(last?.commutes ?? [], next?.commutes ?? [], change)
         dots = change.seen(last?.dot, next?.dot) { $0.mixed(with: $1, change.part) }
-        notes = change.seen(last?.note, next?.note) { $0.mixed(with: $1, change.part) }
+        notes = change.seen(last?.notes ?? [], next?.notes ?? []) { note, next in
+            note.mixed(with: next, change.part)
+        }
     }
 
     /// Returns the letter that is the same in both weeks and may itself come or go with another

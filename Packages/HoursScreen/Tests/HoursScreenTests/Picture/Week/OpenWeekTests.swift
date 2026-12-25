@@ -80,16 +80,15 @@ struct OpenWeekTests {
         scenario.add("Focus", on: monday, at(0)..<at(24))
         let hours = scenario.times()
             .map { times in
-                WeekAtRest(
+                WeekRows(
                     times,
-                    after: WeekSteps(all: [.init(column: times.column, most: 40)], ways: []),
-                    in: WeekSpace(.resting(), in: .usual),
+                    in: RowSpace(.column, in: .usual),
                     Formats.british.wholeHours,
                     Ruler(text: text, width: Ruler.width(of:_:)),
                 )
             }
         #expect(
-            hours?.times.map { Int($0.hour) }
+            hours?.times.map { Int($0.value.hour) }
                 == (step == 0 ? [] : Array(stride(from: 0, to: 24, by: step)))
         )
     }

@@ -8,12 +8,18 @@ struct EventBlock: Hashable {
     /// How many hours it lasts, which on a day on which the clocks change is not what lies between
     /// the two times.
     let hours: Double
-    /// The title of the first event in ever shorter forms: whole, and up to its first word that
-    /// says something.
+    /// The title of the first event.
+    let title: String
+    /// The number of the others behind it, such as “ +2”, or nothing for a single event.
+    let more: String
+
+    /// The title in ever shorter forms: whole, and up to its first word that says something.
     ///
     /// Of several events each form has the number of the others, and stands alone where this has no
     /// room.
-    let names: [[String]]
+    var names: [[String]] {
+        Self.shortened(title).map { more.isEmpty ? [$0] : [$0 + more, $0] }
+    }
 }
 
 extension EventBlock {
@@ -49,22 +55,16 @@ extension EventBlock {
             let start = clock.hour(at: part.time.start)
             let end = part.time.end == hours.end ? DayClock.midnight : clock.hour(at: part.time.end)
             let first = max(start, blocks.last?.times.upperBound ?? 0)
+            let others = part.events.count - 1
             blocks.append(
                 Self(
                     times: first...max(first, end),
                     hours: part.time.duration / DayClock.hour,
-                    names: names(of: part.events, formats),
+                    title: part.events.first.flatMap { shortened($0.title.name).first } ?? "",
+                    more: others > 0 ? " " + Wording.more(formats.dates.number(others)) : "",
                 )
             )
         }
-    }
-
-    private static func names(of events: [CountedEvent], _ formats: Formats) -> [[String]] {
-        let others = events.count - 1
-        let more = others > 0 ? " " + Wording.more(formats.dates.number(others)) : nil
-        return events.prefix(1)
-            .flatMap { shortened($0.title.name) }
-            .map { name in [more.map { name + $0 }, name].compactMap(\.self) }
     }
 
     /// Returns a title and, when it has several words, the beginning up to the first one that says

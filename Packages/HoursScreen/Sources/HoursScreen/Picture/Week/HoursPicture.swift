@@ -9,7 +9,7 @@ struct HoursPicture {
 
     /// How much of the scale is seen, from 0 to 1.
     private var seen: Double {
-        space.opening.part(of: Design.WeekChange.scaleComes) * week.events
+        space.opening.part(of: Design.WeekChange.scaleComes) * week.scaleSeen
     }
 
     /// A short line at each hour.

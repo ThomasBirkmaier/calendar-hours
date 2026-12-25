@@ -27,19 +27,6 @@ extension DayPicture {
         return (middle - left)...(middle + right)
     }
 
-    /// The names in the events.
-    var titles: [Mark] {
-        let seen = side.part(of: Design.Spread.titleComes)
-        guard seen > 0 else { return [] }
-        return zip(day.events, blocks)
-            .flatMap { event, place in
-                event.names.map { name in
-                    text(name, Design.Text.title, in: place, Design.DayTime.titleSides)
-                        .faded(to: seen * event.seen)
-                }
-            }
-    }
-
     /// The radius of the corners of a day or an event.
     private var radius: Double {
         Design.DayLine.radius
@@ -135,7 +122,7 @@ extension DayPicture {
 
     /// Returns a text in the middle of a block, which is only seen while it has room there and
     /// the block is black or white and not in between.
-    private func text(
+    func text(
         _ text: WeekChange.Seen<MeasuredText>,
         _ style: TextStyle,
         in place: ClosedRange<Double>,

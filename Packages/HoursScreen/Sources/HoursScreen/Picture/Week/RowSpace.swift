@@ -1,0 +1,66 @@
+/// The room of the rows of the days while everything rests in one arrangement.
+struct RowSpace {
+    /// Where the times of day begin and end.
+    let times: ClosedRange<Double>
+    /// The right edge of the rows, at which the hours of the days end.
+    let right: Double
+    /// Whether the days always stand.
+    let isWide: Bool
+
+    /// From when to when the times of day go at least, in hours.
+    var usual: ClosedRange<Double> {
+        isWide ? Design.StandingDay.usual : Design.DayTime.usual
+    }
+
+    /// Creates the room on the leaf of the week in an arrangement.
+    init(_ arrangement: Arrangement, in room: Room) {
+        let leaf =
+            switch arrangement {
+            case .column: room.leaf
+            case .page: room.restOfPage.week
+            case .sheet: room.restOfSheet.week
+            }
+        times = room.times(from: leaf.left, to: leaf.right)
+        right = leaf.right
+        isWide = arrangement.isWide
+    }
+}
+
+extension WeekSpace {
+    /// Returns what stands in the rows of a week now, from what stands there at rest in each
+    /// arrangement.
+    ///
+    /// All that depends on the widths of texts is decided for each arrangement by itself. On the
+    /// way from one to the next, what both have goes to its new place, and anything else comes or
+    /// goes. So nothing changes its mind there.
+    func rows(_ atRest: (RowSpace) -> WeekRows) -> WeekRows {
+        let way = room.arrangementWay(pose)
+        func rows(_ arrangement: Arrangement) -> WeekRows {
+            atRest(RowSpace(arrangement, in: room))
+        }
+        guard way.sheet < 1 else { return rows(.sheet) }
+        guard way.page > 0 else { return rows(.column) }
+        let ofPage =
+            way.page < 1
+            ? rows(.column).mixed(with: rows(.page), rowsToPage(way)) : rows(.page)
+        return way.sheet > 0 ? ofPage.mixed(with: rows(.sheet), rowsToSheet(way)) : ofPage
+    }
+
+    /// Returns how the rows go from the column to the page.
+    private func rowsToPage(_ way: ArrangementWay) -> WeekChange {
+        WeekChange(
+            part: way.halves,
+            last: 1 - way.page.part(of: Design.StandingDay.goesForPage),
+            next: way.page.part(of: Design.StandingDay.comesInPage),
+        )
+    }
+
+    /// Returns how they go from there to the sheet.
+    private func rowsToSheet(_ way: ArrangementWay) -> WeekChange {
+        WeekChange(
+            part: way.leaves,
+            last: 1 - way.sheet.part(of: Design.StandingDay.goesForSheet),
+            next: way.sheet.part(of: Design.StandingDay.comesInSheet),
+        )
+    }
+}
