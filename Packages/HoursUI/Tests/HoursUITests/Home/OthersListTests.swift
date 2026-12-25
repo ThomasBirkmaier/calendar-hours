@@ -98,7 +98,7 @@ struct OthersListTests {
             return PeriodRowView(
                 row: figures.month,
                 onSite: figures.onSite(beside: figures.month),
-                openRate: nil,
+                hasSign: false,
                 top: test.measures.heights.month,
                 measures: test.measures,
             )
@@ -161,7 +161,7 @@ struct OthersListTests {
         let room = Room(size: Size(width: 440, height: 860), text: text, density: 2)
         test.session.adapt(to: room, reducesMotion: false)
         test.finish(.tap(.others(.week)))
-        let measures = test.session.measures(at: test.clock.now, text: text, density: 2)
+        let measures = test.session.measures(at: test.clock.now, density: 2)
         let head = measures.headOfList
         #expect(head.maxY == measures.boxOfCell(0).minY)
         #expect(head.minY < measures.heights.calendars - 15 * text)

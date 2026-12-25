@@ -16,8 +16,6 @@ struct PictureView: View {
     private var reducesMotion
     @Environment(\.palette)
     private var plain
-    @Environment(\.textScale)
-    private var text
     @Environment(\.displayScale)
     private var density
 
@@ -79,7 +77,7 @@ struct PictureView: View {
     private func home(_ figures: HomeFigures, at moment: Date) -> some View {
         let week = session.week(at: moment, figures.week.note)
         let measures = measures(at: moment)
-        let others = session.others(of: figures, at: moment, measures)
+        let others = figures.seenOthers
         let lineup = others.flatMap { measures.lineup(of: $0, session.widths) }
         return HomeView(
             figures: figures,
@@ -106,7 +104,7 @@ struct PictureView: View {
         SettingsLayer(
             page: figures.settingsPage,
             measures: measures(at: moment),
-            rest: measures(at: session.moment(ofFrame: session.restsFrom)),
+            room: session.screen.room,
             formats: session.formats,
             take: take,
         )
@@ -120,6 +118,6 @@ struct PictureView: View {
     }
 
     private func measures(at moment: Date) -> HomeMeasures {
-        session.measures(at: moment, text: text, density: density)
+        session.measures(at: moment, density: density)
     }
 }

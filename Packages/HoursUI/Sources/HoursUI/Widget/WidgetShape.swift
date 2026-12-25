@@ -13,15 +13,21 @@ enum WidgetShape {
     /// The line above the time on the Lock Screen.
     case line
 
-    /// What the page of the widget has room for.
-    var form: WidgetPage.Form {
+    /// Whether it lies on the wallpaper, where the system gives all colours.
+    var isOnWallpaper: Bool {
         switch self {
+        case .small, .medium: false
+        case .rectangle, .circle, .line: true
+        }
+    }
+
+    /// Returns what the page has room for in the widget of the month or in that of the hours.
+    func form(isOfMonth: Bool) -> WidgetPage.Form {
+        if isOfMonth { return isOnWallpaper ? .roundMonth : .month }
+        return switch self {
         case .small: .small
         case .medium: .medium
         case .rectangle, .circle, .line: .lockScreen
         }
     }
-
-    /// Whether it lies on the wallpaper, where the system gives all colours.
-    var isOnWallpaper: Bool { form == .lockScreen }
 }

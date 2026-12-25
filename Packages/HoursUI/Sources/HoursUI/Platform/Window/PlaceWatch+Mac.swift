@@ -36,6 +36,7 @@
         var body: some View {
             Color.clear
                 .onChange(of: session.screen.place, initial: true) { window.place = $1 }
+                .onChange(of: session.strip, initial: true) { window.strip = $1 }
                 .onChange(of: notices, initial: true) { window.notices = $1 }
                 .onChange(of: talk, initial: true) { _, talk in
                     for text in announcer.news(in: talk.texts, isAll: talk.isAll) {

@@ -28,7 +28,7 @@ struct OtherCalendarText: View {
                 Text(verbatim: figure.name)
                     .lettering(HomeDesign.Size.small, .regular, .soft)
             }
-            FigureText(text: figure.hours.text ?? "")
+            FigureText(text: figure.hours.text ?? "", number: figure.hoursNumber)
                 .lettering(
                     HomeDesign.Size.small,
                     .semibold,

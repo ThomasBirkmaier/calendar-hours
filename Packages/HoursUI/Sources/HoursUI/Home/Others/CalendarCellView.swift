@@ -18,7 +18,7 @@ struct CalendarCellView: View {
             case .calendar(let figure): calendar(figure)
             case .more(let count):
                 Spacer(minLength: 0)
-                hours(count, .ink)
+                hours(count, nil, .ink)
             }
         }
         .frame(maxHeight: .infinity)
@@ -35,11 +35,15 @@ struct CalendarCellView: View {
             .lettering(HomeDesign.Size.small, .regular, .soft)
             .modifier(OnMiddle())
         Spacer(minLength: Self.gap)
-        hours(figure.hours.text ?? "", figure.hours.content == nil ? .soft : .ink)
+        hours(
+            figure.hours.text ?? "",
+            figure.hoursNumber,
+            figure.hours.content == nil ? .soft : .ink,
+        )
     }
 
-    private func hours(_ text: String, _ tone: Tone) -> some View {
-        FigureText(text: text)
+    private func hours(_ text: String, _ number: Double?, _ tone: Tone) -> some View {
+        FigureText(text: text, number: number)
             .lettering(HomeDesign.Size.small, .semibold, tone)
             .fixedSize()
             .modifier(OnMiddle())

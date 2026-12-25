@@ -14,6 +14,7 @@ struct ListView: View {
             HomeList(
                 figures: figures,
                 unit: session.screen.place.unit,
+                strip: session.strip,
                 formats: session.formats,
                 take: take,
             )

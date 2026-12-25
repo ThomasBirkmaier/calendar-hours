@@ -28,8 +28,9 @@ enum HomeDesign {
         static let target = 10.0
         static let targetInOpen = 8.0
         static let targetInLine = 5.0
-        /// What a target and the dates can lose of their size so that they fit.
-        static let leastTarget = 0.5
+        /// The smallest size of a target, for which the hours make room.
+        static let leastTarget = 11.0
+        /// What the dates can lose of their size so that they fit.
         static let leastDates = 0.7
         /// The large figures stand closer than the font has them, as a part of their size.
         static let tracking = -0.045
@@ -59,7 +60,7 @@ enum HomeDesign {
         static let alone = 6.0
         /// How far the hours go down beside the open days on site, and their size there.
         static let below = 20.0
-        static let small = 0.655...0.74
+        static let small = 0.57...0.74
         /// The parts of the way on which they go down and get smaller, and on which the bar goes.
         static let goesDown = 0.0...0.42
         static let getsSmaller = 0.0...0.62
@@ -68,10 +69,12 @@ enum HomeDesign {
         static let splitComes = 0.6...1.0
         /// The space between the split and the rate, and what the split can lose of its size.
         static let split = 10.0
-        static let leastSplit = 0.867
+        static let leastSplit = 0.67
         /// A window of this width shows the long form of the split.
         static let wide = 410.0
         /// The part of the way on which the remaining days go while the rows become narrow.
         static let remainingGo = 0.0...0.3
+        /// The part on which the target of today goes, which is where the strip will be.
+        static let todayGoes = 0.0...0.5
     }
 }

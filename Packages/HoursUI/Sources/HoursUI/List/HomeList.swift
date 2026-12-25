@@ -11,6 +11,8 @@ struct HomeList: View {
     let figures: HomeFigures
     /// The length of time by which the buttons go on.
     let unit: Period.Unit
+    /// What the strip would be, if there were room for it.
+    let strip: StripValue
     /// How the device writes numbers.
     let formats: Formats
     /// Does what a tap asks for.
@@ -61,7 +63,7 @@ struct HomeList: View {
                 OthersGroup(others: others, opened: figures.opened, take: take)
             }
             ListLine()
-            TimeSteps(name: figures.name(of: unit).title, take: take)
+            TimeSteps(name: figures.name(of: unit).title, strip: strip, take: take)
             if !figures.notices.isEmpty {
                 ListLine()
                 NoticeLines(notices: figures.notices, take: take)

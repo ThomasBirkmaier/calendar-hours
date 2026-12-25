@@ -78,6 +78,6 @@ struct SessionRestTests {
         #expect(session.jumps == 0)
         test.adapt(reducesMotion: true)
         session.turnList()
-        #expect(session.jumps == 1 && session.listPage == 2)
+        #expect(session.jumps == 1 && session.screen.listPage == 2)
     }
 }

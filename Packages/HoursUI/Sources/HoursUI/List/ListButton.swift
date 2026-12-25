@@ -26,7 +26,7 @@ struct ListButton<Label: View>: View {
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spoken))
-        .accessibilityValue(state?.spoken ?? Text(verbatim: ""))
+        .accessibilityValue(Text(verbatim: state?.words ?? ""))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { take(.step(step)) }
     }

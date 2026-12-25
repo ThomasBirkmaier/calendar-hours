@@ -12,7 +12,7 @@ struct SpokenView: View {
         let view = Color.clear
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: element.spoken))
-            .accessibilityValue(element.disclosure?.spoken ?? Text(verbatim: ""))
+            .accessibilityValue(Text(verbatim: element.disclosure?.words ?? ""))
         if let tap = element.tap {
             view.accessibilityAddTraits(.isButton).accessibilityAction { take(tap) }
         } else {

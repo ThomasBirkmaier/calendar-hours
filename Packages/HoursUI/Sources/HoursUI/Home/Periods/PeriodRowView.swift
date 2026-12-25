@@ -7,8 +7,8 @@ struct PeriodRowView: View {
     let row: PeriodRow
     /// Its days on site, or nil when there is no column for them.
     let onSite: OnSiteFigures?
-    /// The days on site that are open, or the last ones that were.
-    let openRate: Step?
+    /// Whether these days on site are open, or still go.
+    let hasSign: Bool
     /// The upper edge of the row.
     let top: Double
     /// Where everything stands.
@@ -20,7 +20,7 @@ struct PeriodRowView: View {
         if let onSite {
             PeriodRate(
                 onSite: onSite,
-                hasSign: openRate == onSite.rate.step,
+                hasSign: hasSign,
                 top: top,
                 measures: measures,
             )

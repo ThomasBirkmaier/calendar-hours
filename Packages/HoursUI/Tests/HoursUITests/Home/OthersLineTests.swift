@@ -60,7 +60,7 @@ struct OthersLineTests {
                 SystemFont.width(of: hours, size: 15 * text, weight: .semibold).rounded(.up)
             }
             let free = line.figures.map { figure in
-                digits(others.widestHours) - digits(figure.hours.text ?? "")
+                digits(others.widestHours(of: figure)) - digits(figure.hours.text ?? "")
             }
             let width = OthersRow.width(of: line, among: others, text: text, TextWidths())
             let more = width - drawn - free.reduce(0, +)

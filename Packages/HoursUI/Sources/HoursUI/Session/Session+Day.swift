@@ -14,8 +14,6 @@ extension Session {
         in week: WeekDrawing,
         _ measures: HomeMeasures,
     ) -> OpenDay? {
-        // The rows move while the week closes, so the sheet goes before they do.
-        guard measures.opening > SheetDesign.stays else { return nil }
-        return OpenDay(of: figures, in: week.rows, measures, screen.room, widths)
+        OpenDay(of: figures, in: week.rows, measures, screen.room, widths)
     }
 }

@@ -35,17 +35,13 @@ struct WidgetTextTests {
     private func isCut(_ page: WidgetPage, _ shape: WidgetShape, _ size: (Int, Int)) -> Bool {
         let drawings = [Text.TruncationMode.head, .tail]
             .map { mode in
-                [false, true]
-                    .map { isOfMonth in
-                        Drawing(
-                            of: WidgetView(page: page, isOfMonth: isOfMonth, shape: shape)
-                                .truncationMode(mode),
-                            on: shape.isOnWallpaper ? .gray : .white,
-                            width: size.0,
-                            height: size.1,
-                        )
-                        .contents(of: CGRect(x: 0, y: 0, width: size.0, height: size.1))
-                    }
+                Drawing(
+                    of: WidgetView(page: page, shape: shape).truncationMode(mode),
+                    on: shape.isOnWallpaper ? .gray : .white,
+                    width: size.0,
+                    height: size.1,
+                )
+                .contents(of: CGRect(x: 0, y: 0, width: size.0, height: size.1))
             }
         return drawings[0] != drawings[1]
     }
@@ -65,17 +61,26 @@ struct WidgetTextTests {
         let reader = try Self.reader(without: roles)
         for entry in await reader.timeline(.medium).entries.prefix(4) {
             for size in Self.mediumSizes { #expect(!isCut(entry.page, .medium, size)) }
-            for side in [141, 158, 170] { #expect(!isCut(entry.page, .small, (side, side))) }
         }
-        let page = try #require(await reader.timeline(.lockScreen).entries.first).page
-        #expect(!isCut(page, .rectangle, (172, 76)) && !isCut(page, .circle, (76, 76)))
+        for form in [WidgetPage.Form.small, .month] {
+            for entry in await reader.timeline(form).entries.prefix(4) {
+                for side in [141, 158, 170] { #expect(!isCut(entry.page, .small, (side, side))) }
+            }
+        }
+        for form in [WidgetPage.Form.lockScreen, .roundMonth] {
+            let page = try #require(await reader.timeline(form).entries.first).page
+            #expect(!isCut(page, .circle, (76, 76)))
+            #expect(form == .roundMonth || !isCut(page, .rectangle, (172, 76)))
+        }
     }
 
     @Test(arguments: [72, 76])
-    func `the cause in a circle breaks between its words`(side: Int) {
+    func `the cause in a circle breaks between its words`(side: Int) async throws {
+        let reader = try Self.reader(without: [.vacation, .holidays])
+        let page = try #require(await reader.timeline(.roundMonth).entries.first).page
+        #expect(page.glance == nil && page.note?.short == "Calendars missing")
         let view = CircleView(
-            glance: nil,
-            cause: "Calendars missing",
+            page: page,
             size: CGSize(width: side, height: side),
             grid: PixelGrid(density: 1),
         )
@@ -100,7 +105,7 @@ struct WidgetTextTests {
         let note = try #require(page.note)
         #expect(page.text == note.short && note.text != note.short)
         for (width, text) in [(300, note.text), (120, note.short)] {
-            let view = WidgetView(page: page, isOfMonth: false, shape: .line)
+            let view = WidgetView(page: page, shape: .line)
             let words = Text(verbatim: text).frame(width: Double(width), height: 30)
             let drawings = [
                 Drawing(of: view, on: .white, width: width, height: 30),
@@ -109,13 +114,5 @@ struct WidgetTextTests {
             #expect(drawings[0].contents(of: 15) == drawings[1].contents(of: 15))
             #expect(drawings[1].isPainted(from: 0, to: width))
         }
-    }
-
-    @Test
-    func `the cause is spoken once in the widget of the month`() async throws {
-        let reader = try Self.reader(without: [.vacation])
-        let page = try #require(await reader.timeline(.medium).entries.first).page
-        let view = WidgetView(page: page, isOfMonth: true, shape: .small)
-        #expect(view.spoken == "October. Vacation calendar missing: US Holidays of vacation")
     }
 }

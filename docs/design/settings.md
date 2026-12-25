@@ -78,8 +78,9 @@ nothing has to be done about it. How it comes and goes stands in
 A tap on a word opens its question below the sentence, and the sentences below it move down. It unfolds in
 0.38 s, fast at first, while the choices fade in over 0.25 s. The text scrolls in 0.42 s so that the
 choices are in view with their sentence. If they go on below, the edge cuts a row in its middle, so it is
-seen that there is more. The same word again closes it, and so does a tap beside the choices. One question
-is open at a time. 4 stay free above the choices and 14 below.
+seen that there is more. This counts rows of one line, so below a longer name the edge can still meet the
+end of a row. The same word again closes it, and so does a tap beside the choices. One question is open at a
+time. 4 stay free above the choices and 14 below.
 
 **Choice.** A row at least 44 high with a hairline in `line` between two rows, 17 in `ink`.
 

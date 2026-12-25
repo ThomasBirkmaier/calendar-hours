@@ -24,12 +24,7 @@ struct WeekGroup: View {
                 if let dates = week.name.dates {
                     Text(verbatim: dates).listText(.body, .regular, .soft)
                 }
-                HoursLines(
-                    hours: week.hours,
-                    style: .largeTitle,
-                    weight: .medium,
-                    isQuiet: week.hours.isZero || week.hours.actual.content == nil,
-                )
+                HoursLines(hours: week.hours, style: .largeTitle, weight: .medium)
                 if let difference = week.difference.content {
                     Text(verbatim: difference.text).listText(.body, .regular, .soft)
                 }
