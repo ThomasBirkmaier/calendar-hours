@@ -1,5 +1,6 @@
 extension NotePlace {
-    /// Creates the place of the note of the week under the cursor, or nil when it is not seen.
+    /// Creates the place of the note of the week whose line is seen, or nil when nothing is seen
+    /// of the note.
     ///
     /// At rest there is no next week.
     init?(

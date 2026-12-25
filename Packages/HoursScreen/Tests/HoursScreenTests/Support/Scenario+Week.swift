@@ -20,4 +20,10 @@ extension WeekPage {
     var daysOff: [DaysOff] {
         if case .daysOff(let lines) = note { lines.first?.daysOff ?? [] } else { [] }
     }
+
+    /// Creates the page of the week of a day, whose line stands above the strip as well.
+    init(of day: Day, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
+        let week = Period(.week, containing: day)
+        self.init(of: day, noteOf: week, state, facts, formats)
+    }
 }

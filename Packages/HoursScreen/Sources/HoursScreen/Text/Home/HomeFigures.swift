@@ -47,7 +47,8 @@ public struct HomeFigures: Hashable, Sendable {
     ) {
         let state = OpenState(of: screen, at: time, facts)
         let day = screen.day(at: time)
-        week = WeekPage(of: day, state, facts, formats)
+        let line = Weeks.week(Int(screen.pose(at: time).toldWeek.rounded()))
+        week = WeekPage(of: day, noteOf: line, state, facts, formats)
         month = PeriodRow(of: Period(.month, containing: day), state, facts, formats)
         year = PeriodRow(of: Period(.year, containing: day), state, facts, formats)
         parts = PeriodPart.all(beside: state.open, at: day, facts, formats)
