@@ -15,6 +15,7 @@ struct RunnerViewTests {
             box: box,
             rest: box,
             radius: 8,
+            rim: 8,
             growth: 1,
             marks: [],
             labels: [],

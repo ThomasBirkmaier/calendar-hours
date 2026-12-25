@@ -1,10 +1,11 @@
 import HoursScreen
 import SwiftUI
 
-/// The contour and the shadows of the runner.
+/// The contour, the shadows and the rims of the runner.
 ///
-/// They are drawn, because the glass of the system shows neither on a plain ground. The sheet below
-/// the glass stays clean, except for a shade at its edge while the glass has grown under a finger.
+/// They are drawn, because the glass of the system shows none of them on a plain ground. The sheet
+/// below the glass stays clean between its rims, except for a shade at its edge while the glass has
+/// grown under a finger.
 struct RunnerShade: View {
     /// How much of black or white is seen on a light and on a dark ground.
     private typealias Strength = (light: Double, dark: Double)
@@ -18,6 +19,8 @@ struct RunnerShade: View {
     let box: Box
     /// How round its corners are.
     let radius: Double
+    /// How wide the rims at its left and at its right edge are.
+    let rim: Double
     /// How far it has grown under a finger, from 0 to 1.
     let growth: Double
     /// Whether there is more than the contour.
@@ -39,6 +42,7 @@ struct RunnerShade: View {
         MeasuredCanvas(meter: meter) { context in
             if hasShadows {
                 drawShadows(in: context)
+                drawRims(in: context)
                 if growth > 0 { drawShade(in: context) }
             }
             // One pixel, just outside of the form.
@@ -68,6 +72,27 @@ struct RunnerShade: View {
             form(grownBy: -Design.Lifted.smaller),
             with: .color(dark.opacity(growth)),
         )
+    }
+
+    /// Draws the rims, which are darkest at the very edge and thin out evenly, so that the glass
+    /// looks thick.
+    private func drawRims(in context: GraphicsContext) {
+        var within = context
+        within.clip(to: form)
+        let left = space.divided(atDistance: rim, from: .minXEdge).slice
+        let right = space.divided(atDistance: rim, from: .maxXEdge).slice
+        let color = edge(Self.depth)
+        let shades = Gradient(colors: [color, color.opacity(0)])
+        for (side, start, end) in [
+            (left, left.minX, left.maxX), (right, right.maxX, right.minX),
+        ] {
+            let shading = GraphicsContext.Shading.linearGradient(
+                shades,
+                startPoint: CGPoint(x: start, y: side.midY),
+                endPoint: CGPoint(x: end, y: side.midY),
+            )
+            within.fill(Path(side), with: shading)
+        }
     }
 
     /// Draws the shade at the edge inside of the form, which is the shadow of all that is around.

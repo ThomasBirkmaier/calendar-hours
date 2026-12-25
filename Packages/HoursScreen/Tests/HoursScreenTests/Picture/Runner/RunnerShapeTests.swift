@@ -63,6 +63,13 @@ struct RunnerShapeTests {
     }
 
     @Test
+    func `the view gets the rims and the corners of the glass`() {
+        let scale = StripScale(.resting(.hours(.month)), width: 440)
+        let runner = Scenario().picture.runner(on: scale)
+        #expect(runner.rim == 7 && runner.radius == 8)
+    }
+
+    @Test
     func `the rims never take more than the whole glass`() {
         for width in stride(from: 0.0, through: 400, by: 10) {
             for zoom in [0, 1, 3.8, 5] {

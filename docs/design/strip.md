@@ -97,11 +97,13 @@ glass. The layers from below:
 
 1. **Strip.** A `Canvas` paints `StripPicture.marks(on:)`. Its last mark is the sheet below the glass in
    `paneBelowGlass`, so nothing of the grey strip is seen through the glass.
-2. **Contour and shadow.** The view draws them around `Runner.box`, because the glass of the system shows
-   neither on a plain ground. The contour is a hairline in `contour` just outside the box. There are two
+2. **Contour, shadow and rims.** The view draws them at `Runner.box`, because the glass of the system shows
+   none of them on a plain ground. The contour is a hairline in `contour` just outside the box. There are two
    shadows below it: the form 1 lower with a Gaussian blur of 1 in `depth`, and the form made 11 smaller
-   on each side, 9 lower, with a blur of 10 in `shadow`. All of this lies outside the form only, so the
-   sheet stays clean.
+   on each side, 9 lower, with a blur of 10 in `shadow`. Both lie outside the form only. Inside of it, at
+   the left and at the right, lies a rim as wide as `Runner.rim`, so the glass looks thick: `depth` at the
+   very edge, thinning out evenly to nothing. Between the rims the sheet stays clean, and above and below
+   there is none.
 3. **Glass of the system** on `Runner.rest`, because it grows by itself under a finger:
 
    ```swift

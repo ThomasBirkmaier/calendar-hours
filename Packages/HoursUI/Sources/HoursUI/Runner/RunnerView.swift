@@ -24,6 +24,7 @@ struct RunnerView: View {
                 RunnerShade(
                     box: runner.box,
                     radius: runner.radius,
+                    rim: runner.rim,
                     growth: runner.growth,
                     hasShadows: isInFront,
                     meter: meter,

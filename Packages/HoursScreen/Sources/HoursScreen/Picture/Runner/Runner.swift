@@ -11,6 +11,8 @@ public struct Runner: Hashable, Sendable {
     public let rest: Box
     /// How round its corners are.
     public let radius: Double
+    /// How wide the rims at its left and at its right edge are, on which a soft shade lies.
+    public let rim: Double
     /// How far it has grown under a finger, from 0 to 1, and with it the light around it.
     public let growth: Double
     /// The weeks in the glass in their full tones, what lies behind first.
