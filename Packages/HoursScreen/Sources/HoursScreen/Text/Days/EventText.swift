@@ -3,11 +3,13 @@ import HoursCore
 
 /// An event with its times, such as “Project work, 08:00 – 12:00”.
 public struct EventText: Hashable, Sendable, Identifiable {
+    private static let halfDay = 43_200.0
+
     /// The place among the events of the day, because two calendars can hold the same event.
     public let id: Int
     /// The title as the calendar holds it, or what stands for an event without one.
     public let title: String
-    /// The start and the end, such as “08:00 – 12:00” or “Mon 22:00 – 02:00”.
+    /// The start and the end, such as “08:00 – 12:00”, “6:00 – 8:15 PM” or “Mon 22:00 – 02:00”.
     public let times: String
     /// The word that marks a commute, or nil for every other event and when the title says it.
     public let kind: String?
@@ -29,7 +31,10 @@ public struct EventText: Hashable, Sendable, Identifiable {
         let end = Self.time(event.time.end, on: day, clock, formats, isLong: isLong)
         id = position
         title = event.title.name
-        times = Wording.Dates.range(start.text, end.text)
+        // From one midnight to the next one, both have the same word for another half of the day.
+        times =
+            event.time.duration < Self.halfDay
+            ? TimeFormat.range(start.text, end.text) : Wording.Dates.range(start.text, end.text)
         let saysKind = title.caseInsensitiveCompare(Wording.Days.commute) == .orderedSame
         kind = event.isCommute && !saysKind ? Wording.Days.commute : nil
         let words = Wording.Days.spokenEvent(title, start.spoken, end.spoken)

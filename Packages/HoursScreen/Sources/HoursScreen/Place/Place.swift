@@ -65,9 +65,6 @@ public struct Place: Hashable, Sendable {
         if case .settings(let question) = cover { .settings(question) } else { opened?.onShow }
     }
 
-    /// Whether the list of all other calendars is on show, also below one of them that is open.
-    public var showsList: Bool { !isInSettings && opened?.showsList == true }
-
     /// The day whose events are on show, above what is open, or nil.
     public var shownDay: Day? { if case .day(let day) = cover { day } else { nil } }
 
@@ -90,15 +87,11 @@ public struct Place: Hashable, Sendable {
 }
 
 extension Place {
-    /// Closes what the calendars or the settings do not know any more, also below the settings.
+    /// Closes each calendar that is none of the others any more, and a list without any of them.
     ///
-    /// The person stays in the same week, month or year. As long as nothing is known of the
-    /// calendars, nothing of them closes.
-    mutating func follow(_ facts: Facts) {
-        if facts.countsDaysOnSite != countsDaysOnSite {
-            count(daysOnSite: facts.countsDaysOnSite)
-        }
-        if let others = facts.otherCalendars.content { opened = opened?.among(others) }
+    /// It does so also below the settings, and the person stays in the same week, month or year.
+    mutating func closeCalendars(except others: Set<CalendarID>) {
+        opened = opened?.among(others)
     }
 
     /// Notes whether days on site are counted.
@@ -115,29 +108,27 @@ extension Place {
 extension Place {
     /// Opens something, or closes it when it is open.
     ///
-    /// The settings also close when one of their questions is open. The list of all other calendars
-    /// and one of them do not close one another. What is open for another length of time does not
-    /// close either, but goes over to this one.
+    /// The settings also close when one of their questions is open. The events of an other calendar
+    /// take the place of the list and lead back to it, while the list takes theirs for good. What
+    /// is open for another length of time does not close, but goes over to this one.
+    ///
+    /// The events of a day lie as a sheet on the opened week. A tap on anything beside it only
+    /// takes the sheet away, so that nobody loses the week with it.
     mutating func tap(_ target: Open, today: Day) {
+        let isBesideSheet = shownDay != nil && opened == .hours(.week) && !target.isSettings
         hideDay()
+        guard !isBesideSheet else { return }
         if isInSettings, !target.isSettings {
             // No figure below the settings is marked as open, so what is tapped there opens.
             closeSettings(today)
             opened = nil
         }
-        switch target {
-        case .settings(nil) where isInSettings: closeSettings(today)
-        case .settings(let question):
+        if let figure = Opened(target, after: opened) {
+            toggle(figure)
+        } else if target == .settings(nil), isInSettings {
+            closeSettings(today)
+        } else if case .settings(let question) = target {
             cover = .settings(cover == .settings(question) ? nil : question)
-        case .hours(let unit): toggle(.hours(unit))
-        case .attendance(let unit): toggle(.attendance(unit))
-        case .remaining: toggle(.remaining)
-        case .others(let unit):
-            let closes = showsList && unit == self.unit
-            opened = .others(opened?.calendar, showsList: !closes, in: unit)
-        case .other(let calendar, _):
-            let closes = opened?.calendar == calendar && target.unit == unit
-            opened = .others(closes ? nil : calendar, showsList: showsList, in: target.unit)
         }
     }
 
@@ -166,8 +157,8 @@ extension Place {
     /// Goes back one step.
     ///
     /// It leads from the rules to what lies below them, from a day to what is open, from the
-    /// settings to what was open before them, from one calendar to the list of all when that is
-    /// open, and at last to rest.
+    /// settings to what was open before them, from one calendar to the list of all when it came
+    /// from there, and at last to rest.
     mutating func goBack(today: Day) {
         if showsRules {
             showsRules = false
@@ -200,8 +191,8 @@ extension Place {
     }
 
     /// Opens a figure or closes it, or opens what is left of it without days on site.
-    private mutating func toggle(_ target: Opened) {
-        let next = opened == target ? nil : target
+    private mutating func toggle(_ figure: Opened) {
+        let next = opened?.onShow == figure.onShow ? opened?.behind : figure
         opened = countsDaysOnSite ? next : next?.withoutRates
     }
 

@@ -38,9 +38,9 @@ the strip with a whole year
 
 ## Text
 
-The area begins 6 below the safe area, with `left` and `right` as its sides, and ends 8 above the first of
-the three lines. It scrolls. Where it goes on, it fades out: 18 high at the top, 22 at the foot. The upper
-fade never reaches into the word that is open.
+`Room.sentences` is the area, from the safe area down to the first of the three lines. It scrolls. Where it
+goes on, it fades out: 18 high at the top, 22 at the foot. The upper fade never reaches into the word that
+is open.
 
 - Sentence: 22 in `soft`, tracking −0.012 of the size. A line is `Room.sentenceLine` high, 37…52 as the
   space allows. The space below the last sentence stays free.
@@ -54,11 +54,18 @@ fade never reaches into the word that is open.
 
 | Case | Word | What follows |
 | --- | --- | --- |
-| no calendar for vacation or for holidays | "no calendar" | |
-| no title | "nothing" | |
-| no holiday ticked, or a single one | "0 days", "1 day" | " from" and the calendar, as always |
+| no calendar for vacation | "no calendar" | |
+| no calendar for holidays | "plus holidays from" and "no calendar" | |
+| no title | "choose a title" | |
+| no holiday ticked, or a single one | "no days", "1 day" | " from" and the calendar, as always |
 | the present target is the earliest one | "36 h" | " a week", and no "since July" |
+| the first target lies ahead | "36 h" | " a week from December" |
+| no target at all | "No weekly target" | nothing |
+| no commute title | "Days on site are" and "not counted" | nothing, and there is no sentence for the goal |
 | no goal | "off" | nothing: " a month" goes |
+
+"not counted" is a word like all others, but regular and `soft`: it says that something is not used, and
+nothing has to be done about it.
 
 ## Questions
 
@@ -75,22 +82,45 @@ is open at a time. 4 stay free above the choices and 14 below.
   1.8 with round ends in `ink`. It is drawn in 0.28 s. The room for it is there on every row.
 - A touched row is filled with `press`.
 
-| Word | Choices | What speaks for them |
+| Word | Choices, any number of them | What speaks for them |
 | --- | --- | --- |
-| Office | calendars with hours, any number, the most hours first | last week as seven bars, and its hours: "38.5 h" |
-| Vacation | calendars with full days, any number, or "None" | "24 full days" |
-| Holidays | subscribed calendars, any number, or "None" | "13 days, subscribed" |
-| Sick | titles of full days in the work calendar, any number | "3 days this year" |
-| Train | titles in the work calendar, any number | "92 times, from 7:36" |
+| Office | all calendars, those with the most hours first | an average week as seven bars, and its hours: "37.5 h" |
+| Vacation, Holidays | all calendars, those with the most full days first | "24 full days" |
+| Sick | titles of full days in the work calendar | "3 weekdays", or for a single day its date: "Fri 25 Dec" |
+| Train | titles in the work calendar | "92 times, from 07:36" |
 
-The bars of last week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
+- What speaks for a choice has one line and is never cut or wrapped. It leaves out what goes without saying:
+  only VoiceOver speaks "a week" and "this year". A name that is too long for the rest goes on in further
+  lines, each 20 below the one before, and the row grows by them.
+- What speaks against a choice stands in the same place. A calendar with another role would lose it: "used for
+  work", "used for vacation", "used for holidays". A ticked title without an event says "none this year", and
+  one with days only at weekends "no weekday". A calendar without anything to say has nothing there.
+- **A choice that the app suggests** says "suggested" below its name, 13 in `soft`, and has no tick. Both
+  lines fit into the row of 44: the feet are 2 above and 14 below its middle. Once it is ticked, the word goes
+  in 0.12 s while the tick is drawn, and the name goes to its usual foot, 5 below the middle, with spring 0.28.
+  The row keeps its height, so nothing else moves.
+- Of two calendars with the same name each says its account in the same place, as the device has it:
+  "iCloud". When the app suggests one of them as well, both share the line: "iCloud, suggested". This line is
+  never wrapped; an account that is too long for it ends with "…".
+- **A calendar that is missing** stands first and keeps its tick, so that it can be taken away. In place of
+  the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide, because its colour is not known. "missing"
+  is what speaks about it.
+- **Nothing to choose from.** One row in place of the choices says why, 44 high, 15 in `soft`: "This device
+  has no calendars.", "Choose your work calendar first.", "No events with a time yet" or "No all-day events
+  yet". Above choices that belong to a missing calendar it says which one is missing.
+- **The first commute title.** As long as none is ticked, `TitlesPage.explanation` stands above the titles: 15
+  in `soft`, lines 19 apart, 8 above its first line and 10 below its last one. It goes with the tick, in the
+  same 0.38 s in which a question folds.
+
+The bars of an average week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
 between them, 2.2 high for an hour and at least 4, corners 1.6. A day without hours is a dot with a radius
 of 1. They are in `rail`, those of a chosen calendar in `site`.
 
 **Holidays.** The word "9 days" opens two columns with 18 between them. A cell is 48 high: a box of 22
 with corners of 6, then 9 behind it the title, 15 in `ink`, and the date with its weekday below it, 13 in
 `soft`: "Thu 1 Jan". A hairline in `line` lies above every cell but the first two. The holidays stand in
-the order of their dates, and only those on a weekday, because no other one lowers a target. An empty box
+the order of their dates. Those without a weekday this year stand there too and say "no weekday", because the
+choice holds for every year. An empty box
 has an outline of `Design.Line.plain` in `home`, and its title is `soft`. A ticked one is filled in `site`
 with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 15 semibold.
 
@@ -100,14 +130,15 @@ with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 
   further than the months of the targets before and after it.
 - At the right "− 36 h +", the figure semibold and 56 wide, and a cross of 14 in `soft` that takes the
   target away.
-- The earliest target says "At first" in place of month and chevrons and has no cross. The room of the
-  cross stays free, so the figures stand below one another.
+- The earliest target has its month, chevrons and cross like all others. Before this month there is no
+  target.
 - A tap on "−" or "+" is 0.1 h, from 0 to 168 h.
 - Buttons are 44 × 44 with an icon of 18, a line of 1.6. One that can do nothing has 0.25 of its strength.
 - "−" and "+" that are held for 0.4 s run on, a step every 0.09 s. After ten steps they go from one whole
   hour to the next, so 4 hours take less than 2 s. The setting changes once, when the finger leaves.
 - The last row says "Add a change", 17 semibold. A new target begins with next month and the same hours.
-  After a target has been taken away, this row says "Undo" for 5 s.
+  After a target has been taken away, this row says "Undo" for 5 s. Without any target it is the only row and
+  says "Set a weekly target": 40 h from January.
 
 **Goal.** One row: "Days on site", then "− 60 % +" and the switch of the system with `.tint` in
 `switchOn`; the system colours it when it is off. A tap on "−" or "+" is 1 %, from 1 to 100 %, and held
@@ -143,7 +174,16 @@ On this journey the figures do not follow the week under the cursor. It is one o
 
 The first start opens the same text, filled with what the app has found.
 
-- Above the first sentence: "Found in your calendars. Tap to change.", 17 in `soft`, 34 high.
+- Above the first sentence: "Found in your calendars. Please check.", 17 in `soft`, 34 high.
+- What has been found is already ticked, and its name stands in the sentence. So nothing says "suggested" here.
+  The app suggests a choice only where nothing is ticked: later on, when a role or a title has been taken away.
 - The sentences come one after another: each from 10 below in 0.5 s, the first after 0.25 s and the next
   ones 0.09 s apart. The columns of the year grow from the line in 0.57 s meanwhile.
 - "Start" stands in place of "Done". Nothing is set before it is pressed.
+- Without a commute title "Days on site are" "not counted" stands there, the sentence of the goal is missing
+  and the three lines have only hours.
+- Where nothing has been found, the line above says "Choose your calendars.", and the words are "no
+  calendar", "choose a title" and "No weekly target". A word that does not fit behind its text begins the
+  next line; it never breaks. The three lines have "–" in `soft`, without anything below those of the month
+  and the year, and the strip has only its scale. "Start" is there all the same. Without a work calendar the screen then asks for it, see
+  [Causes, notices and rules](states.md).

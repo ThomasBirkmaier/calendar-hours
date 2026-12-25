@@ -5,8 +5,8 @@ extension SpokenHome {
     }
 
     /// Returns what needs an answer or has gone wrong.
-    static func elements(of notice: Notice) -> [Element] {
-        [Element(notice.text)] + [notice.button].compactMap(\.self).map(Element.init)
+    static func elements(of notices: [Notice]) -> [Element] {
+        notices.map { Element($0.words) }
     }
 
     /// Returns the week with its days, as long as it is open.

@@ -56,6 +56,8 @@ extension Session {
         guard let open = screen.place.open, open.hidesOthers, measures.strengthOfOthers > 0
         else { return figures.others }
         var closed = screen
+        // A tap beside the sheet of a day closes nothing but the sheet.
+        if closed.place.shownDay != nil { closed.take(.back, at: moment) }
         if open.isOfSettings {
             // A question closes together with the settings. They lead to the present week, but the
             // figures can still tell of the one under the cursor.

@@ -9,7 +9,6 @@ struct OpenState: Hashable {
     /// The state of a widget, in which nothing opens.
     static let nothing = Self(
         open: nil,
-        showsList: false,
         shownDay: nil,
         showsNote: true,
         showsReasons: true,
@@ -19,8 +18,6 @@ struct OpenState: Hashable {
 
     /// What is open, or nil at rest.
     let open: Place.Open?
-    /// Whether the list of all other calendars is on show, also below one of them that is open.
-    let showsList: Bool
     /// The day whose events are on show, or nil.
     let shownDay: Day?
     /// Whether anything of the note below the line of the week is seen, which the settings cover.
@@ -42,13 +39,13 @@ struct OpenState: Hashable {
 
 extension OpenState {
     /// Creates the state of a screen at a moment.
+    ///
+    /// What the facts leave nothing of counts as closed, also before the screen has heard of them.
     init(of screen: Screen, at time: Date, _ facts: Facts) {
-        // A page can be made before the screen has heard of the facts.
         var place = screen.place
         place.follow(facts)
         let (goal, seen) = (Pose(at: place), screen.pose(at: time))
         open = place.open
-        showsList = place.showsList
         shownDay = place.shownDay
         showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
         showsReasons = showsNote && seen.opening < Design.WeekChange.reasonsGo.upperBound

@@ -4,21 +4,23 @@ import Testing
 @testable import HoursScreen
 
 struct WeekLabelsTests {
-    private var scenario = Scenario()
-    private var present: Int { Weeks.number(of: scenario.today) }
+    private let present: Int
+    private let known: StripTexts
 
     /// Creates ordinary days from the middle of September to the middle of November, and two hours
     /// on the first of November, a Sunday.
     init() {
+        var scenario = Scenario()
         scenario.addOrdinaryDays(Day(14, 9, 2_026)...Day(15, 11, 2_026))
         scenario.add("Project", on: Day(1, 11, 2_026), at(9)..<at(11))
+        present = Weeks.number(of: scenario.today)
+        known = StripTexts(scenario.facts, .british)
     }
 
     /// Returns the labels of the weeks that are seen.
     private func labels(_ pose: Pose, width: Double = 440) -> [Mark] {
         let scale = StripScale(pose, width: width)
-        let texts = StripTexts(scenario.facts, .british)
-        return WeekLabels(scale: scale, texts: texts, present: present).marks(of: scale.visible)
+        return WeekLabels(scale: scale, texts: known, present: present).marks(of: scale.visible)
     }
 
     private func texts(_ marks: [Mark]) -> [[String]] { marks.compactMap(\.label?.texts) }

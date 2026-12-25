@@ -123,9 +123,8 @@ public final class Session {
         guard next != screen else { return }
         changed = moment
         let opensOther = next.place.open != screen.place.open
-        // Behind the settings, the list keeps its page.
-        let opensList = next.place.showsList && !screen.place.showsList
-        if opensList, screen.place.open?.isOfSettings != true { listPage = 0 }
+        // The settings and one of its calendars lead back to the list, which keeps its page then.
+        if opensOther, screen.place.open?.leadsToList != true { listPage = 0 }
         screen = next
         // The app proposes settings only while the settings are open.
         if opensOther { showSettings() }

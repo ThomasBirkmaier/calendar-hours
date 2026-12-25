@@ -41,7 +41,12 @@ struct RoomFrameTests {
         let (rest, line) = (room.rest, room.columns(.resting()).line)
         let top = rest.month + (unit == .year ? rest.row : 0)
         #expect(isNear(frame(.hours(unit))?.block, 8, top, line, top + rest.row))
-        #expect(frame(.other(.init("Sport"), unit)) == frame(.hours(unit)))
+        // Above the events of a calendar the rows are narrow, and the frame stays around its own.
+        let narrow = room.heights(.resting(.other(.init("Sport"), unit)))
+        let edge = narrow.month + (unit == .year ? narrow.row : 0)
+        #expect(
+            isNear(frame(.other(.init("Sport"), unit))?.block, 8, edge, line, edge + narrow.row)
+        )
         #expect(frame(.remaining) == frame(.attendance(.month)))
         let columns = room.columns(.resting(.attendance(unit)))
         #expect(isNear(frame(.attendance(unit))?.block, columns.line, top, 432, top + rest.row))

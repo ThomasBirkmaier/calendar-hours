@@ -5,44 +5,48 @@ enum Opened: Hashable {
     case hours(Period.Unit)
     case attendance(Period.Unit)
     case remaining
-    case others(Others, Period.Unit)
+    /// The list of all other calendars.
+    case others(Period.Unit)
+    /// The events of one of them, which know whether they came from the list.
+    case other(CalendarID, isFromList: Bool, Period.Unit)
 
-    /// What is open of the other calendars: the list of all, one of them, or both.
-    enum Others: Hashable {
-        case list
-        case calendar(CalendarID, isInList: Bool)
-    }
-
-    /// What the person sees of it: the events of a calendar rather than the list below which they
-    /// stand.
+    /// What the person sees of it.
     var onShow: Place.Open {
         switch self {
         case .hours(let unit): .hours(unit)
         case .attendance(let unit): .attendance(unit)
         case .remaining: .remaining
-        case .others(_, let unit): calendar.map { .other($0, unit) } ?? .others(unit)
+        case .others(let unit): .others(unit)
+        case .other(let calendar, _, _): .other(calendar, unit)
         }
     }
 
-    /// The other calendar whose events are open, or nil.
-    var calendar: CalendarID? {
-        if case .others(.calendar(let calendar, _), _) = self { calendar } else { nil }
-    }
-
-    /// Whether the list of all other calendars is on show.
-    var showsList: Bool {
+    /// The length of the period that the strip frames meanwhile.
+    private var unit: Period.Unit {
         switch self {
-        case .others(.list, _): true
-        case .others(.calendar(_, let isInList), _): isInList
-        default: false
+        case .hours(let unit), .attendance(let unit), .others(let unit), .other(_, _, let unit):
+            unit
+        case .remaining: .month
         }
     }
 
-    /// What stays open when this closes: the list below a calendar, or the hours of the month or
-    /// the year that the calendars belong to.
+    /// Whether the list of all other calendars is open, or comes back after one of them.
+    var hasList: Bool {
+        switch self {
+        case .others: true
+        case .other(_, let isFromList, _): isFromList
+        case .hours, .attendance, .remaining: false
+        }
+    }
+
+    /// What is open when this closes: the list from which a calendar came, or the hours of the
+    /// month or the year that the calendars belong to.
     var behind: Self? {
-        guard case .others(_, let unit) = self else { return nil }
-        return .others(nil, showsList: calendar != nil && showsList, in: unit)
+        switch self {
+        case .hours, .attendance, .remaining: nil
+        case .others(let unit), .other(_, isFromList: false, let unit): .framing(unit)
+        case .other(_, isFromList: true, let unit): .others(unit)
+        }
     }
 
     /// What is left of this for somebody who does not use days on site.
@@ -51,20 +55,26 @@ enum Opened: Hashable {
     /// keeps framing the same period.
     var withoutRates: Self? {
         switch self {
-        case .attendance, .remaining: .framing(onShow.unit)
-        default: self
+        case .attendance, .remaining: .framing(unit)
+        case .hours, .others, .other: self
         }
     }
 
-    /// Returns what is open of the other calendars, or what is on show without them when it is
-    /// neither one of them nor the list.
-    static func others(
-        _ calendar: CalendarID?,
-        showsList: Bool,
-        in unit: Period.Unit,
-    ) -> Self? {
-        if let calendar { return .others(.calendar(calendar, isInList: showsList), unit) }
-        return showsList ? .others(.list, unit) : .framing(unit)
+    /// Creates what a tap opens, or nil for the settings, which lie above all of this.
+    ///
+    /// - Parameters:
+    ///   - target: What has been tapped.
+    ///   - last: What was open before.
+    init?(_ target: Place.Open, after last: Self?) {
+        switch target {
+        case .hours(let unit): self = .hours(unit)
+        case .attendance(let unit): self = .attendance(unit)
+        case .remaining: self = .remaining
+        case .others(let unit): self = .others(unit)
+        case .other(let calendar, _):
+            self = .other(calendar, isFromList: last?.hasList == true, target.unit)
+        case .settings: return nil
+        }
     }
 
     /// Returns what is open when the strip frames periods of a length and nothing more is asked
@@ -75,9 +85,11 @@ enum Opened: Hashable {
 
     /// Returns what is left of this when only some calendars are without a role on the device.
     func among(_ others: Set<CalendarID>) -> Self? {
-        guard case .others(_, let unit) = self else { return self }
-        let left = calendar.flatMap { others.contains($0) ? $0 : nil }
-        return .others(left, showsList: showsList && !others.isEmpty, in: unit)
+        switch self {
+        case .others where others.isEmpty: behind
+        case .other(let calendar, _, _) where !others.contains(calendar): behind?.among(others)
+        case .hours, .attendance, .remaining, .others, .other: self
+        }
     }
 
     /// Returns the same for periods of another length.
@@ -85,7 +97,8 @@ enum Opened: Hashable {
         switch self {
         case .hours: Self.framing(unit)
         case .attendance, .remaining: .attendance(unit)
-        case .others(let others, _): .others(others, unit)
+        case .others: .others(unit)
+        case .other(let calendar, _, _): .other(calendar, isFromList: hasList, unit)
         }
     }
 }

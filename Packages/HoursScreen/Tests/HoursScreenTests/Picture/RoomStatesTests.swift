@@ -100,10 +100,23 @@ struct RoomStatesTests {
         #expect(below[3] < below[2] && below[3] > 0 && abs(below[4]) < 1e-6)
     }
 
+    @Test(arguments: [Pose.Part.opening, .list, .events])
+    func `the rows get narrow for all that needs room below them`(part: Pose.Part) {
+        let room = Room(size: Self.sizes[3])
+        let way = [0, 0.1, 0.5, 1].map { room.heights(Pose().with(part, $0)) }
+        #expect(way.first?.narrowing == 0 && way.last?.narrowing == 1)
+        for heights in way {
+            let row = room.rest.row.mixed(with: room.open.row, heights.narrowing)
+            #expect(abs(heights.row - row) < 1e-9)
+        }
+        let others = [Pose(share: 1), Pose(settings: 1)].map { room.heights($0).narrowing }
+        #expect(others == [0, 0])
+    }
+
     @Test(arguments: sizes)
     func `nothing leaps on the way to any state`(size: Size) {
         let room = Room(size: size)
-        for part in [Pose.Part.opening, .share, .list, .settings] {
+        for part in [Pose.Part.opening, .share, .list, .events, .settings] {
             let ways = stride(from: 0.0, through: 1, by: 0.01)
                 .map { room.heights(Pose().with(part, $0)) }
             for (one, next) in zip(ways, ways.dropFirst()) {

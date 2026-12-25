@@ -65,7 +65,8 @@ struct WeekPageTests {
     @Test
     func `before the first reading the week has only its name`() {
         let unread = scenario.unread
-        let week = WeekPage(of: scenario.today, scenario.state(.hours(.week)), unread, .british)
+        let state = scenario.state(.hours(.week))
+        let week = WeekPage(of: scenario.today, state, unread, .british)
         #expect(week.name.title == "This week")
         #expect(week.hours.actual == .waiting && week.hours.target == .waiting)
         #expect(week.hours.behindActual == nil)

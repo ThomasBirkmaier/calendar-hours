@@ -8,10 +8,8 @@ struct ListTime: Equatable {
     private static let opens = 0.5
     private static let closes = 0.36
     private static let pace = closes / opens
-    /// The calendars of the line go, then the days that a month still needs, because its row gets
-    /// narrow, and at last the sign that closes the list comes.
+    /// The calendars of the line go, and later the sign that closes the list comes.
     private static let lineGoes = 0.0...0.08
-    private static let notesGo = 0.04...0.14
     private static let signComes = 0.15...0.3
     /// The first row comes, each other one follows a little later, and each takes so long.
     private static let rows = 0.18
@@ -20,8 +18,6 @@ struct ListTime: Equatable {
 
     /// The time of the calendars in the line.
     static let line = Self(span: lineGoes)
-    /// The time of the days that a month still needs.
-    static let notes = Self(span: notesGo)
     /// The time of the sign that closes the list.
     static let sign = Self(span: signComes)
 

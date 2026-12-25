@@ -1,9 +1,8 @@
 extension Wording {
-    /// What needs an answer although the figures are there.
+    /// What has gone wrong or needs an answer although the figures are there.
     enum Notices {
-        static let notStored = "The last change could not be saved."
-        static let updateNeeded =
-            "Update the app. A newer version on another device has changed a setting."
-        static let holidaysOpen = "Which holidays are days off?"
+        static let notStored = "Last change not saved"
+        static let updateNeeded = "App update needed"
+        static let holidaysOpen = "Which holidays are off?"
     }
 }

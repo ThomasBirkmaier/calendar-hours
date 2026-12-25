@@ -19,6 +19,9 @@ enum Wording {
         words.compactMap(\.self).joined(separator: ", ")
     }
 
+    /// Returns a count of events for VoiceOver, such as “3 weekdays this year”.
+    static func thisYear(_ count: String) -> String { "\(count) this year" }
+
     /// Returns how many more there are than those that are named, such as “+3”.
     static func more(_ number: String) -> String { "+\(number)" }
 

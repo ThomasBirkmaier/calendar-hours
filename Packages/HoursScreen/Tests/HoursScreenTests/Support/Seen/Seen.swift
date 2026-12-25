@@ -17,18 +17,25 @@ struct Seen {
     private var texts: [String: Double] = [:]
 
     /// Creates what is seen in a part of the screen.
-    init(_ drawing: WeekDrawing, in space: Box) {
+    private init(_ look: WeekDrawing.Look, in space: Box, square: Double) {
         // A line in it is a little wider here than on the screen.
-        let sheet = Sheet(space.grown(by: 2, atEnds: 2))
+        let sheet = Sheet(space.grown(by: 2, atEnds: 2), square: square)
         (picture, lines) = (sheet, sheet)
-        for mark in drawing.marks { add(mark) }
-        for text in drawing.texts { add(text) }
+        for mark in look.drawing.marks { add(mark) }
+        for text in look.texts { add(text) }
     }
 
     /// Returns how much two drawings are apart where they differ most, from 0 to 1.
-    static func distance(_ last: WeekDrawing, _ next: WeekDrawing) -> Double {
+    ///
+    /// Larger squares are faster, but edges that lie on one another are less exact in them.
+    static func distance(
+        _ last: WeekDrawing.Look,
+        _ next: WeekDrawing.Look,
+        square: Double = 1,
+    ) -> Double {
         guard let space = last.difference(from: next) else { return 0 }
-        return Self(last, in: space).distance(to: Self(next, in: space))
+        return Self(last, in: space, square: square)
+            .distance(to: Self(next, in: space, square: square))
     }
 
     private func distance(to other: Self) -> Double {

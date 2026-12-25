@@ -1,5 +1,11 @@
+@testable import HoursScreen
+
 /// Returns all texts in a value, such as a page.
 func texts(in value: Any) -> [String] {
     if let text = value as? String { return [text] }
+    // It makes its texts only when somebody asks for them.
+    if let day = value as? CalendarDay {
+        return [day.name, day.weekday, day.date, day.spoken] + day.events.flatMap(texts)
+    }
     return Mirror(reflecting: value).children.flatMap { texts(in: $0.value) }
 }

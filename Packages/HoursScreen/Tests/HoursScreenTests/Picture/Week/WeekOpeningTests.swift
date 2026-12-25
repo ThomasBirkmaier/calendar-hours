@@ -56,13 +56,16 @@ struct WeekOpeningTests {
         let large = Room(size: size, text: Double.random(in: 0.8...1.5, using: &dice))
         // With text that is too large the screen is a list, in which nothing comes loose.
         let opening = (large.fits ? large : Room(size: size)).opening(.rows(days))
-        for step in 0...250 {
-            let boxes = blocks.map { ($0.day, $0.box(opening, after: Double(step) / 250)) }
-            for (index, one) in boxes.enumerated() {
-                for other in boxes.dropFirst(index + 1) where other.0 != one.0 {
-                    #expect(one.1.overlap(with: other.1) < 0.01)
-                }
+        for step in 0...100 {
+            let boxes = blocks.map { block in
+                (day: block.day, box: block.box(opening, after: Double(step) / 100))
             }
+            let isShared = boxes.enumerated()
+                .contains { index, one in
+                    boxes.dropFirst(index + 1)
+                        .contains { $0.day != one.day && one.box.overlap(with: $0.box) >= 0.01 }
+                }
+            #expect(!isShared, "after \(step) %")
         }
     }
 

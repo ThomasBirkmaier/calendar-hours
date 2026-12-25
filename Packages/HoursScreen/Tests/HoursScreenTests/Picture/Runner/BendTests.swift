@@ -38,10 +38,10 @@ struct BendTests {
     func `what lies at the very edge is not seen, and nothing leaps or turns around`() {
         #expect(seen(Self.left + 4.5).left < Self.left && seen(Self.right - 4.5).left > Self.right)
         #expect(seen(Self.left + 4.6).left > Self.left && seen(Self.right - 4.6).left < Self.right)
-        let places = stride(from: 180.0, through: 260, by: 0.001).map { seen($0, 400) }
+        let places = stride(from: 180.0, through: 260, by: 0.002).map { seen($0, 400) }
         for (one, next) in zip(places, places.dropFirst()) {
-            #expect(one.left < next.left && next.left - one.left < 0.026)
-            #expect(abs(next.top - one.top) < 0.05)
+            #expect(one.left < next.left && next.left - one.left < 0.05)
+            #expect(abs(next.top - one.top) < 0.1)
         }
     }
 

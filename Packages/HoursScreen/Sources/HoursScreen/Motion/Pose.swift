@@ -32,6 +32,8 @@ public struct Pose: Hashable, Sendable {
     public internal(set) var onSite = 1.0
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
+    /// How far the events of an other calendar are open, from 0 to 1.
+    public internal(set) var events = 0.0
 
     /// How far a figure of the month is open and how far one of the year, each from 0 to 1.
     ///
@@ -155,8 +157,6 @@ extension Pose {
             case .month: Self.quarter
             case .year: Self.zooms.upperBound
             }
-        // It stays open below one of its calendars.
-        list = place.showsList ? 1 : 0
         show(place.open)
         show(place.period(.year))
     }
@@ -171,10 +171,12 @@ extension Pose {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
         case .settings: settings = 1
+        case .others: list = 1
         case .other(let shown, _):
+            events = 1
             calendar = 1
             calendars = CalendarMix(of: shown)
-        default: break
+        case .hours, nil: break
         }
     }
 
@@ -196,6 +198,7 @@ extension Pose {
         case share
         case onSite
         case settings
+        case events
         case monthOpen
         case yearOpen
         case calendar
@@ -234,6 +237,7 @@ extension Pose {
             case .share: \.share
             case .onSite: \.onSite
             case .settings: \.settings
+            case .events: \.events
             case .monthOpen: \.monthOpen
             case .yearOpen: \.yearOpen
             case .calendar: \.calendar

@@ -58,7 +58,10 @@ extension Design {
         /// One calendar that comes in place of the work, and one that gives way to another.
         static let calendar = 0.42
         static let betweenCalendars = 0.57
-        /// The list of all calendars, and its lines from year to year.
+        /// The list of all calendars, its lines from year to year, and the events of one of them.
+        ///
+        /// The list and the events make room in the same way, so one takes the place of the other
+        /// without a change of the rows above both.
         static let list = 0.48
         /// The glass under a finger.
         static let grasp = 0.307
@@ -114,7 +117,8 @@ extension Spring {
             Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
         case .onSite, .renewal, .lastRenewal, .filling: news(of: part)
-        case .hours, .passing, .evenness, .calendar, .calendarHours, .list, .lines: hours(part)
+        case .hours, .passing, .evenness, .calendar, .calendarHours, .list, .lines, .events:
+            hours(part)
         case .grasp, .pace: hand(part)
         }
     }
@@ -139,7 +143,7 @@ extension Spring {
     }
 
     /// Returns the spring for one of the numbers of a pose that say which hours are seen and how
-    /// much room they have: those of the work, of one calendar or of all in a list.
+    /// much room they have: those of the work, of one calendar with its events or of all in a list.
     private static func hours(_ part: Pose.Part) -> Self {
         typealias Movement = Design.Movement
         return switch part {

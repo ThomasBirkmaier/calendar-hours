@@ -21,7 +21,7 @@ public struct CalendarChoice: Hashable, Sendable, Identifiable {
     ///
     /// It is empty where the hours say nothing about the role.
     public let week: [Double]
-    /// What speaks for or against the calendar, such as “37.5 h a week”, “12 full days this year”
+    /// What speaks for or against the calendar, such as “37.5 h”, “12 full days”
     /// or “missing”, or nil when nothing does.
     public let evidence: SpokenText?
     /// Whether the calendar has the role.

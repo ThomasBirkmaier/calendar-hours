@@ -26,8 +26,10 @@ extension HomeMeasures {
     }
 
     /// The row of the other calendars, as long as only a line of them is on show.
+    ///
+    /// The events of one of them can lie between it and the strip.
     private var line: CGRect {
-        box(from: columns.left, to: columns.right, top: heights.others, foot: heights.strip)
+        box(from: columns.left, to: columns.right, top: heights.others, foot: boxOfLine.maxY)
     }
 
     /// Returns where VoiceOver stops above the strip and on it, in the order in which it goes.

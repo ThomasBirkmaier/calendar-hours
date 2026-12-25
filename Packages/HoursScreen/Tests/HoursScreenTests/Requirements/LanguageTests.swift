@@ -28,22 +28,28 @@ struct LanguageTests {
         scenario.addOther("Training", 18..<20, on: scenario.today)
     }
 
-    /// Returns all texts in a value, with a sign in the place of each number.
-    private func words(in value: Any) -> [String] {
-        texts(in: value).map { $0.replacing(/[0-9][0-9.,]*/, with: "#") }
+    /// Checks that two values have the same texts with a sign in the place of each number.
+    private func expectSameWords(_ own: Any, _ other: Any) {
+        let (texts, others) = (texts(in: own), texts(in: other))
+        #expect(!texts.isEmpty && texts.count == others.count)
+        for (text, words) in zip(texts, others) where text != words {
+            let numbers = /[0-9]([0-9.,]*[0-9])?/
+            #expect(text.replacing(numbers, with: "#") == words.replacing(numbers, with: "#"))
+        }
     }
 
     @Test(arguments: opened)
     func `[SR-9fb78da611a2/AK-m4fp] on a German device only the numbers are German`(
         open: Place.Open?
     ) {
-        let way = [open.map(Step.tap), .day(scenario.today), .rules]
-        #expect(scenario.home(after: way, .german) != scenario.home(after: way, .british))
-        for steps in [way, [way[0], .move(-1)]] {
+        let tap = open.map(Step.tap)
+        for steps in [[tap, .day(scenario.today), .rules], [tap, .move(-1)]] {
             let german = scenario.home(after: steps, .german)
             let british = scenario.home(after: steps, .british)
-            #expect(words(in: german) == words(in: british))
-            #expect(words(in: SpokenHome(german)) == words(in: SpokenHome(british)))
+            // A year without any event has no numbers.
+            #expect(german != british || steps.last == .move(-1))
+            expectSameWords(german, british)
+            expectSameWords(SpokenHome(german), SpokenHome(british))
         }
     }
 }

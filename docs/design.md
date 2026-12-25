@@ -9,9 +9,9 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Strip](design/strip.md) | weeks, scale, dates, months, cursor and what a hand does with them |
 | [Week open](design/week.md) | the days of the week by time of day |
 | [Month, year and days on site](design/periods.md) | the other figures that open |
-| [Other calendars](design/calendars.md) | the line, the list, one calendar on the strip |
+| [Other calendars](design/calendars.md) | the line, the list, one calendar on the strip and its events |
 | [Settings](design/settings.md) | sentences, their questions, first run |
-| [Causes and rules](design/states.md) | a calendar is missing, no access, how the app counts |
+| [Causes, notices and rules](design/states.md) | a calendar is missing, a change is not saved, no access, how the app counts |
 | [Widgets](design/widgets.md) | Home Screen and Lock Screen |
 | [Everyone and every window](design/access.md) | large text, VoiceOver, an iPhone with a keyboard or a pointer |
 | [Mac](design/mac.md) | what stands where in a narrow, a wide and a very wide window, and how one becomes the other |
@@ -33,12 +33,18 @@ The app is a measuring instrument with one screen.
 - Lengths are points. A text stands on its foot, which is its baseline. `W` is the width of the window.
 - All heights count from the top of the safe area, and `Room` gets the size of the safe area. Only
   `ground` goes on beyond it.
-- Numbers of the package are not repeated. `Heights`, `Columns`, `StripPicture`, `Runner` and
-  `WeekPicture` give them, for the `Pose` of the moment. `Design` holds their sources.
+- Numbers of the package are not repeated. `Heights`, `Columns`, `EventGrid`, `StripPicture`, `Runner` and
+  `WeekPicture` give them, for the `Pose` of the moment. `Room` has the boxes that stand still, such as
+  that of a cause or of the sheet of a day. `Design` holds their sources.
+- The package has all that the views for an iPhone need. What those for a Mac need besides is listed at the
+  end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
   distances from left to right, lines, corners, icons and all that belongs to the strip keep their size.
+  Only the columns of weekday and date get wider with the text, in the opened week and in `EventGrid` alike,
+  because both stand in the first one. What follows them begins further to the right: the times of day, the
+  titles of the events and those on the sheet of a day. `DayPlace`, `EventGrid` and `DaySheet` have it.
 - Two numbers such as 74…86 are for a screen 402 wide and for one 420 wide, and mixed evenly between them.
   A "narrow screen" is less than 410 wide.
 - "Goes in 0…0.3 of `opening`" means: its opacity falls evenly to nothing in this part of the way.
@@ -68,7 +74,7 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
 | `now` | #E0101A | #FF453A | #E0101A | #FF453A | 4.6, 5.9 | now, and nothing else |
 | `switchOn` | #2B2B2B | #8C8C8C | #2B2B2B | #8C8C8C | | the switch of the system when it is on |
 | `press` | black 5 % | white 8 % | black 5 % | white 8 % | | what a finger touches |
-| `pane` | #FFFFFF | #121212 | #FFFFFF | #121212 | | glass with Reduce Transparency, label of a touched event |
+| `pane` | #FFFFFF | #121212 | #FFFFFF | #121212 | | glass with Reduce Transparency, sheet with the events of a day |
 | `card` | #FFFFFF | #181818 | #FFFFFF | #181818 | | background of the widgets |
 | `paneBelowGlass` | #FFFFFF | #000000 | – | – | | the sheet below the runner |
 | `contour` | black 20 % | white 12 % | – | – | | hairline around the runner |
@@ -122,7 +128,8 @@ is an inner shade with a Gaussian blur of 3.5, and of 6 while it is pressed.
 - Two lines never lie side by side. A frame lies exactly on the hairlines between the rows and takes their
   place.
 - Corners: 4 for a day in the line of the week, 5 for an event of an open day, 8 for a word that can be
-  tapped, 12 for a frame, 14 for what a finger touches. The strip has its own in `Design.Column`.
+  tapped, 12 for a frame and for the sheet with the events of a day, 14 for what a finger touches. The
+  strip has its own in `Design.Column`.
 - Every corner is a part of a circle: `style: .circular`, which has to be written down because
   `RoundedRectangle` and `.rect(cornerRadius:)` have another one by themselves. The package bends round
   corners, and only so do glass, clip and marks lie on each other.
@@ -140,8 +147,8 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 | 22 | regular, semibold for the words in it | `soft`, `ink` | sentences of the settings |
 | 20 | semibold; regular for the target | `ink`; `soft` | names and figures of month and year |
 | 17 | semibold for a name or a figure, otherwise regular | `ink`, `soft` | name and dates of the week, choices, buttons |
-| 15 | regular; semibold for a figure | `soft`; `ink` | other calendars, split of the days, causes, notes |
-| 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, small notes |
+| 15 | regular; semibold for a figure | `soft`; `ink` | other calendars, days and events, split of the days, causes |
+| 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, events on the sheet of a day, notices, small notes |
 
 - The two large figures of the week have a tracking of −0.045 of their size. A digit has air at its side,
   so a large figure goes over its edge: the hours by 0.04 of their size to the left, the days on site by
@@ -153,19 +160,21 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 - What stands behind a figure, such as its target, moves to the right at once when the figure gets longer,
   and back to the left with spring 0.31.
 - A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`,
-  whose `style` also says how large and how bold it is.
+  whose `style` also says how large and how bold it is. Only names and titles from the calendars are cut
+  like this, never a text of the app.
 
 ## What can be touched
 
 | Sign | Form | Meaning |
 | --- | --- | --- |
 | chevron down | 10 × 5, line 1.5 with round ends, `soft` | the one hint at rest that figures open. It stands 14 behind the target of the week and is there only while nothing is open |
-| chevron up | 9.2 × 4.6, the same line | the way back. It stands behind the name of what is open |
+| chevron up | 9.2 × 4.6, the same line | the way back. It stands behind the name of what is open, or behind the hours of an open calendar |
 | framed word | hairline in `edge`, corners 8, semibold | opens a question |
 | semibold figure behind a soft name | | opens this calendar |
 | glass | | a button of the bar |
 
 - A distance to a chevron goes to its middle.
+- A framed word lies above all other boxes, so a tap on it never counts for a figure behind it.
 - Every figure is a `Button` with the box given on its page, at least 44 high where there is space. The
   boxes of a column touch one another, so no tap falls between two.
 - A touched box is filled with `press`, corners 14. It comes in 0.05 s and goes in 0.35 s. There is none
@@ -193,10 +202,10 @@ the glass of the system, see [Window on a Mac](design/mac-window.md).
 
 1. the runner over the strip, see [Strip](design/strip.md),
 2. the buttons at the bottom, see [Home](design/home.md),
-3. the panel of rules, see [Causes and rules](design/states.md),
+3. the panel of rules, see [Causes, notices and rules](design/states.md),
 4. the round widgets of the Lock Screen, with `AccessoryWidgetBackground()`.
 
-Rows, blocks, frames, settings, widgets of the Home Screen, the label of a touched event and the one
+Rows, blocks, frames, settings, widgets of the Home Screen, the sheet with the events of a day and the one
 button of the page without access are not glass. No glass has a tint, not even "Done".
 
 ## Movement
@@ -213,7 +222,7 @@ of their own. What only a view knows moves by these springs:
 | a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
 | places in the line of other calendars | 0.36 |
-| label of a touched event | 0.28 |
+| sheet with the events of a day | 0.28 |
 
 A light tick is felt for each week that passes under the cursor while a finger moves the strip, and when a
 changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
@@ -233,26 +242,8 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 ## Not in the package yet
 
-Views need these from `HoursScreen` before they can be built. The pages say how they look. What the views
-for a Mac need besides is listed at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
+`Session` makes these as long as `HoursScreen` does not. What the views for a Mac need besides is listed
+at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 
-Picture and movement:
-
-- the label of a touched event of the open week. Its row has a place, and a tap on it can lead to
-  `DayPage`;
-- the row of a cause with its framed word; `WeekPicture` has only the place of the cause;
-- the page of the list of all calendars, which `Session` counts;
-- the calendars behind an open week. While a finger closes it, `Session` asks a closed copy of `Screen`.
-
-## Still open
-
-Requirements ask for these, and no picture of them has been settled. The last column is a suggestion that
-uses only what the design has already.
-
-| What | Suggestion |
-| --- | --- |
-| notices: a change could not be saved, an update is needed, holidays have to be chosen | the row of a cause, see [Causes and rules](design/states.md), one at a time and after every cause; in the settings the space below the last sentence |
-| difference to the target while the week is not open | none: at rest there is no room beside the target, and the open week shows it |
-| events of one other calendar | below the line of calendars in the way of the list: its whole name as the header, then a row for each event with its day and title on the left and its times on the right |
-| choices that the app suggests | "suggested" in `soft` in front of what speaks for the choice, and no tick |
-| age of the figures in the medium widget | behind "This week", 13 in `soft` |
+- The page of the list of all calendars, which `Session` counts.
+- The calendars behind an open week. While a finger closes it, `Session` asks a closed copy of `Screen`.

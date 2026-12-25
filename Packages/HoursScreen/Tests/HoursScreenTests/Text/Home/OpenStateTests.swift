@@ -63,11 +63,11 @@ struct OpenStateTests {
     }
 
     @Test
-    mutating func `the list stays when the calendar above it has got a role elsewhere`() {
+    mutating func `the list comes back when the calendar in its place has got a role elsewhere`() {
         scenario.addOther("Study", 18..<20, on: scenario.today)
         let list = Step.tap(.others(.month))
         let steps = [list, .tap(.other(Self.training, .month))]
-        #expect(scenario.home(after: steps).figures?.others?.closing != nil)
+        #expect(scenario.home(after: steps).figures?.opened != nil)
         scenario.assign(.work, to: "Training")
         #expect(scenario.home(after: steps) == scenario.home(after: [list]))
     }

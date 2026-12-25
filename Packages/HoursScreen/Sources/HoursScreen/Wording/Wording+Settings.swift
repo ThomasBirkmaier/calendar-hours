@@ -32,7 +32,7 @@ extension Wording {
         static let spokenSickness = "Days off are days called"
         static let spokenNoSickness = "Choose a title for sick days"
 
-        static let found = "Found in your calendars. Choose a word to change it."
+        static let found = "Found in your calendars. Please check."
         static let nothingFound = "Choose your calendars."
 
         static func both(_ one: String, _ other: String) -> String { "\(one) and \(other)" }

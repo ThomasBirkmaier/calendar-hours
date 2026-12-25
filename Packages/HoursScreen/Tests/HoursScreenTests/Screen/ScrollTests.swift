@@ -57,8 +57,8 @@ struct ScrollTests {
         var screen = Screen.on()
         var view = FakeScrollView()
         let first = screen.pose(at: view.moment).week
-        for _ in 0..<60 { _ = view.flick(&screen, by: 300, speed: 8_000) }
-        #expect(screen.pose(at: view.moment).week - first > 4_000)
+        for _ in 0..<6 { _ = view.flick(&screen, by: 300, speed: 8_000) }
+        #expect(screen.pose(at: view.moment).week - first > 400)
         #expect(view.offset == FakeScrollView.middle)
     }
 

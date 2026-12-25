@@ -50,7 +50,7 @@ struct WeekCauseTests {
     @Test
     mutating func `[SR-fa15447615b1/AK-cv9y] no work calendar`() {
         scenario.assign(nil, to: Scenario.work)
-        #expect(title == "Which calendar holds your work?")
+        #expect(title == "Which calendar is for work?")
         noFigureStays(withheldBy: .noWorkCalendar)
     }
 

@@ -62,7 +62,8 @@ flowchart LR
    they do not know any more.
 5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
    made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
-   the marks from the reading, the screen and the moment. No text and no sum is kept.
+   the marks from the reading, the screen and the moment. No text and no sum is kept. The texts of
+   events, hundreds in a year, are made only for the rows that are seen.
 
 `Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
 less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
@@ -74,9 +75,9 @@ what lies above it. [Where the person is](places.md) has its rules.
 
 ## What stands on the screen
 
-`HomePage` is why there is no access, or the figures with everything around them: what needs an
-answer, what is open, the day on show, the buttons. It is made of smaller pages, each in the same way:
-from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as it counts.
+`HomePage` is why there is no access, or the figures with everything around them: what needs an answer,
+what is open, the day on show, the buttons. It is made of smaller pages, each in the same way: from what
+it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as it counts.
 
 - A figure and a day carry their `Step`, a choice its `SettingsChange`, and any other words a `Tap`.
   Whoever shows them hands it on and decides nothing.
@@ -96,8 +97,7 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
   them. So the goal opens as soon as its sentence is there.
 - The same memory brings back what has just been removed: a weekly target for five seconds, and the
   on-site goal until the app is quit. Nothing of it is stored.
-- The settings open on their own once after the start, as soon as the calendars are known and none of
-  them has a role.
+- The settings open on their own once after the start, when no calendar that is known has a role.
 
 ## Rules that keep the figures true
 
@@ -123,7 +123,7 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
    own. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
    it no longer knows, also below the settings: the events of a calendar that has got a role or has gone
-   from the device, and everything about days on site without a commute title.
+   from the device, those of a day without a row, and everything about days on site without a commute title.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 
@@ -212,8 +212,9 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
-- `Room` gives every height, the two columns, the frames around the open figures and the sizes of figures
-  for a size of the window and of the text. When the text is too large, the screen is a list instead.
+- `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
+  the boxes for lists, the sheet of a day and notices, for a size of the window and of the text. The view
+  only measures how many lines a title takes. When the text is too large, the screen is a list instead.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 

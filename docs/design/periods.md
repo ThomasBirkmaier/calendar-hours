@@ -7,7 +7,8 @@ All of them open on the strip, so they look alike and lead back the same way.
 
 Above the strip almost nothing moves. The figure that is open gets its frame, the strip shows the time.
 
-- A chevron up stands 14 behind the name, with its middle 6.5 above the foot.
+- A chevron up stands 14 behind the name, with its middle 6.5 above the foot. While a list or the events of
+  a calendar are open below, it is away, because these have the way back at their own head.
 - "Target today 72" comes below the mark in `now`: 13 semibold in `soft`, foot at `Heights.rowNote`. It is
   centred on the mark but stays between `left` and `hours`. It is there only for the present month or
   year.
@@ -32,6 +33,7 @@ and the frame travels with it.
 
 The days on site and the hours change places: the attendance rate becomes the large figure, and the hours
 move into the narrow column on the left. `Pose.share` leads everything and swings a little at the end.
+`Pose.daysOnSite` says to which figure the days belong that are seen, also while they go away.
 `Columns` moves the hairline between both and `Heights` the sizes.
 
 ```text

@@ -1,6 +1,6 @@
 import HoursCore
 
-/// What the home screen says although the figures are there.
+/// What the app says although the figures are there.
 ///
 /// What is missing for a figure is no notice but its cause.
 public enum Notice: Hashable, Sendable, Identifiable {
@@ -15,38 +15,37 @@ public enum Notice: Hashable, Sendable, Identifiable {
     public var id: Self { self }
 
     /// What is said.
-    public var text: String {
+    ///
+    /// A question is answered with a tap on it, and nothing else can be done here.
+    public var words: TapText {
         switch self {
-        case .notStored: Wording.Notices.notStored
-        case .updateNeeded: Wording.Notices.updateNeeded
-        case .holidaysOpen: Wording.Notices.holidaysOpen
+        case .notStored: TapText(Wording.Notices.notStored, nil)
+        case .updateNeeded: TapText(Wording.Notices.updateNeeded, nil)
+        case .holidaysOpen:
+            TapText(
+                Wording.Notices.holidaysOpen,
+                .step(.tap(.settings(.titles(.holidays)))),
+            )
         }
-    }
-
-    /// The button, or nil when there is nothing to do on this screen.
-    public var button: TapText? {
-        self == .holidaysOpen
-            ? TapText(Wording.Causes.choose, .step(.tap(.settings(.titles(.holidays))))) : nil
     }
 
     /// Looks for all that has to be said.
     ///
     /// - Parameters:
     ///   - settings: What is set.
-    ///   - state: What is open. The settings ask for the holidays themselves.
     ///   - facts: What is known.
-    /// - Returns: The notices that apply, the most urgent one first.
+    ///   - isInSettings: Whether it stands in the settings, which ask for the holidays themselves.
+    /// - Returns: The notices that apply, the question last, where the thumb is.
     static func all(
         _ settings: ShownSettings,
-        _ state: OpenState,
         _ facts: Facts,
+        isInSettings: Bool,
     ) -> [Self] {
         let rules = facts.rules(by: settings.document).content
-        let asksForHolidays = !state.isInSettings && rules?.needsHolidays == true
         return [
             settings.isStored ? nil : .notStored,
             settings.document.hasUnreadableChoice ? .updateNeeded : nil,
-            asksForHolidays ? .holidaysOpen : nil,
+            !isInSettings && rules?.needsHolidays == true ? .holidaysOpen : nil,
         ]
         .compactMap(\.self)
     }
