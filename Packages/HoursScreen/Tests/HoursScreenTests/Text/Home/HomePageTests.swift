@@ -38,7 +38,7 @@ struct HomePageTests {
             (.attendance(.week), "attendance"), (.remaining, "attendance"),
             (.other(training, .week), "calendar"),
             (.settings(nil), "settings"), (.settings(.calendars(.work)), "calendars"),
-            (.settings(.titles(.commute)), "titles"), (.settings(.targets), "targets"),
+            (.settings(.titles(.sickness)), "titles"), (.settings(.targets), "targets"),
             (.settings(.goal), "goal"),
         ] as [Opened]
     )

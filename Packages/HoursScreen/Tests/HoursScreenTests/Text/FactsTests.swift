@@ -53,7 +53,7 @@ struct FactsTests {
         let used = DaysOnSite(goal: OnSiteGoal(percent: 60))
         let reading = scenario.reading
         #expect(scenario.unread.daysOnSite == used)
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         #expect(scenario.unread.daysOnSite == nil)
         // The figures are still those of the reading, so all of it goes with the next one.
         let facts = { (scenario: Scenario) in
@@ -92,7 +92,7 @@ struct FactsTests {
         scenario.removeCalendar(Scenario.vacation)
         let cause = try #require(scenario.facts.cause)
         #expect(scenario.facts.certainRecords(of: week.days) == .withheld(cause))
-        let work = try #require(cause.ofActualHours)
+        let work = try #require(cause.of(.actualHours))
         #expect(scenario.facts.records(of: week.days) == .withheld(work) && work != cause)
     }
 }

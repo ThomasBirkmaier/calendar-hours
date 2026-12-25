@@ -19,20 +19,6 @@ struct TitleChoiceTests {
     }
 
     @Test
-    mutating func `a commute title says how often and from when`() {
-        #expect(spoken(for: .commute) == ["Commute, none this year"])
-        for day in 0..<3 {
-            scenario.add("Commute", on: monday.advanced(by: day), at(7, 15)..<at(8))
-        }
-        scenario.add("", on: monday, at(9)..<at(12))
-        #expect(
-            spoken(for: .commute) == [
-                "Commute, 3 times this year, from 07:15", "No title, once this year, from 09:00",
-            ]
-        )
-    }
-
-    @Test
     mutating func `a sick title says on how many weekdays it stands`() {
         #expect(spoken(for: .sickness) == ["Sick, none this year"])
         scenario.addAllDay("Sick", on: monday...monday.advanced(by: 6), in: Scenario.work)
@@ -54,7 +40,6 @@ struct TitleChoiceTests {
     @Test(arguments: [Day(14, 10, 2_026), Day(14, 10, 2_029)])
     mutating func `what stands beside a title does not change with the year on show`(shown: Day) {
         for year in 2_024...2_030 {
-            scenario.add("Commute", on: Day(3, 3, year), at(5)..<at(6))
             scenario.addAllDay("Sick", on: Day(4, 3, year)...Day(5, 3, year), in: Scenario.work)
         }
         let days = Period(.week, containing: shown).daysToRead(today: scenario.today)
@@ -66,12 +51,8 @@ struct TitleChoiceTests {
         )
         let reading = Reading(snapshot, settings: scenario.settings)
         let facts = Facts(reading, by: scenario.settings, at: scenario.moment)
-        let texts = [TitleList.commute, .sickness]
-            .flatMap { list in
-                TitlesPage(for: list, scenario.settings, facts, .british).choices.content ?? []
-            }
-            .map(\.evidence?.text)
-        #expect(texts == ["once, from 05:00", "2 weekdays"])
+        let page = TitlesPage(for: .sickness, scenario.settings, facts, .british)
+        #expect(page.choices.content?.map(\.evidence?.text) == ["2 weekdays"])
     }
 
     @Test
@@ -123,37 +104,23 @@ struct TitleChoiceTests {
         let tick = try #require(scenario.titles(for: .holidays).all)
         #expect(tick.text == "Tick all")
         try scenario.apply(tick.change)
-        #expect(scenario.titles(for: .holidays, .chosen) == ["New Year", "Good Friday"])
+        #expect(scenario.chosenTitles(for: .holidays) == ["New Year", "Good Friday"])
         let clear = try #require(scenario.titles(for: .holidays).all)
         #expect(clear.text == "Clear all")
         try scenario.apply(clear.change)
-        #expect(scenario.titles(for: .holidays, .open) == ["New Year", "Good Friday"])
-        #expect(scenario.titles(for: .commute).all == nil)
+        #expect(scenario.chosenTitles(for: .holidays).isEmpty)
+        #expect(scenario.titles(for: .sickness).all == nil)
     }
 
-    @Test(arguments: [
-        (TitleList.commute, "No events with a time yet"),
-        (.sickness, "No all-day events yet"),
-        (.holidays, "No all-day events yet"),
-    ])
-    mutating func `calendars without titles are told`(list: TitleList, note: String) {
-        scenario.select("Commute", in: .commute, isSelected: false)
+    @Test(arguments: TitleList.allCases)
+    mutating func `calendars without titles are told`(list: TitleList) {
         scenario.select("Sick", in: .sickness, isSelected: false)
         #expect(scenario.titles(for: list).choices == .known([]))
-        #expect(scenario.titles(for: list).note == note)
-    }
-
-    @Test
-    mutating func `a work calendar with nothing but whole days has no events with a time`() {
-        scenario.select("Commute", in: .commute, isSelected: false)
-        scenario.addAllDay("Fair", on: monday...monday, in: Scenario.work)
-        #expect(scenario.titles(for: .commute).choices == .known([]))
-        #expect(scenario.titles(for: .commute).note == "No events with a time yet")
+        #expect(scenario.titles(for: list).note == "No all-day events yet")
     }
 
     @Test(arguments: [
-        (TitleList.commute, "Choose your work calendar first."),
-        (.sickness, "Choose your work calendar first."),
+        (TitleList.sickness, "Choose your work calendar first."),
         (.holidays, "Choose your holiday calendar first."),
     ])
     mutating func `without a calendar there are no titles`(list: TitleList, note: String) {
@@ -163,11 +130,11 @@ struct TitleChoiceTests {
 
     @Test
     mutating func `a missing calendar keeps the titles but not what it says about them`() {
-        scenario.add("Commute", on: monday, at(7)..<at(8))
-        #expect(scenario.titles(for: .commute).note == nil)
+        scenario.addAllDay("Sick", on: monday...monday, in: Scenario.work)
+        #expect(scenario.titles(for: .sickness).note == nil)
         scenario.removeCalendar(Scenario.work)
-        #expect(spoken(for: .commute) == ["Commute"])
-        #expect(scenario.titles(for: .commute).note == "Calendar missing: Office")
+        #expect(spoken(for: .sickness) == ["Sick"])
+        #expect(scenario.titles(for: .sickness).note == "Calendar missing: Office")
         #expect(scenario.titles(for: .holidays).note == "No all-day events yet")
     }
 
@@ -176,26 +143,20 @@ struct TitleChoiceTests {
         let twin = CalendarDescription(title: Scenario.work, account: "Mail")
         scenario.settings.assign(.work, to: twin, at: .now)
         scenario.removeCalendar(Scenario.work)
-        #expect(scenario.titles(for: .commute).note == "Calendars missing: Office")
+        #expect(scenario.titles(for: .sickness).note == "Calendars missing: Office")
     }
 
     @Test
     mutating func `nothing is offered before the events are known`() {
         let waiting = scenario.unread
-        let page = TitlesPage(for: .commute, scenario.settings, waiting, .british)
+        let page = TitlesPage(for: .sickness, scenario.settings, waiting, .british)
         #expect(page.choices == .waiting && page.note == nil && page.all == nil)
     }
 
     @Test
-    mutating func `times and dates are written as the device does`() {
-        scenario.add("Commute", on: monday, at(7, 15)..<at(8))
+    mutating func `dates are written as the device does`() {
         addHoliday("Christmas Day", Day(25, 12, 2_026))
-        let texts = [TitleList.commute, .holidays]
-            .flatMap { list in
-                TitlesPage(for: list, scenario.settings, scenario.facts, .american).choices.content
-                    ?? []
-            }
-            .compactMap(\.evidence?.text)
-        #expect(texts == ["once, from 7:15\u{202F}AM", "Fri Dec 25"])
+        let page = TitlesPage(for: .holidays, scenario.settings, scenario.facts, .american)
+        #expect(page.choices.content?.map(\.evidence?.text) == ["Fri Dec 25"])
     }
 }

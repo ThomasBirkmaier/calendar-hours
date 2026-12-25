@@ -27,12 +27,12 @@ extension Scenario {
 
     /// Returns the calendars with a role on the page that asks for it, missing ones as well.
     func chosen(for role: CalendarRole) -> [String] {
-        calendars(for: role).choices.content?.filter { $0.state == .chosen }.map(\.name) ?? []
+        calendars(for: role).choices.content?.filter(\.isChosen).map(\.name) ?? []
     }
 
-    /// Returns the titles that are offered for a list in a state.
-    func titles(for list: TitleList, _ state: ChoiceState) -> [String] {
-        titles(for: list).choices.content?.filter { $0.state == state }.map(\.title) ?? []
+    /// Returns the titles of a list on the page that asks for it.
+    func chosenTitles(for list: TitleList) -> [String] {
+        titles(for: list).choices.content?.filter(\.isChosen).map(\.title) ?? []
     }
 
     /// Returns the target hours that a month shows.

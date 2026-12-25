@@ -15,7 +15,7 @@ struct WeekTimesTests {
         scenario.add("Early", on: monday, at(5, 30)..<at(7))
         scenario.add("Late", on: monday.advanced(by: 3), at(20)..<at(21, 1))
         #expect(scenario.times()?.hours == 5...22)
-        scenario.add("Commute", on: monday, at(4)..<at(5))
+        scenario.add("Train", on: monday, at(4)..<at(5), in: Scenario.commute)
         #expect(scenario.times()?.hours == 4...22)
     }
 
@@ -30,7 +30,7 @@ struct WeekTimesTests {
     @Test
     mutating func `a day without an event says so in every form, and names a commute if it can`() {
         #expect(scenario.times()?.days[0].noEvents == ["No work, no commute", "No events"])
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         #expect(scenario.times()?.days[0].noEvents == ["No work"])
     }
 

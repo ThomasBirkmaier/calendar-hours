@@ -9,6 +9,10 @@ extension Wording {
         /// Stands for a calendar that the device holds without a name.
         static let noName = "No name"
         static let missing = "missing"
+        /// Tells what a commute calendar does, as long as none is chosen.
+        static let commutes =
+            "Commutes in a calendar of their own don’t count as work, and a day with one is on "
+            + "site."
         static let fullDays = Counted(one: "full day", many: "full days")
 
         static func hoursAWeek(_ hours: String) -> String { "\(hours) a week" }

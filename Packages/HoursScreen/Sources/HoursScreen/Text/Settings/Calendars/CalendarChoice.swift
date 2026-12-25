@@ -30,11 +30,8 @@ public struct CalendarChoice: Hashable, Sendable, Identifiable {
     /// What there is to say about the calendar, such as “37.5 h”, “12 full days” or “missing”, or
     /// nil for nothing.
     public let evidence: SpokenText?
-    /// Whether the calendar has the role, or whether none has it.
-    ///
-    /// It is never a suggestion: what the app finds at the first start is chosen already, and later
-    /// on the person has decided.
-    public let state: ChoiceState
+    /// Whether the calendar has the role, or for “None” whether no calendar has it.
+    public let isChosen: Bool
     /// Gives the calendar the role or takes it away, and for “None” takes it away from all.
     public let change: SettingsChange
 

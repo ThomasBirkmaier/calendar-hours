@@ -69,7 +69,7 @@ struct WidgetCauseTests {
 
     @Test
     mutating func `without days on site as well, and the cause has a line for the role`() throws {
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         scenario.removeCalendar(Scenario.vacation)
         let widget = try scenario.widget(.medium)
         #expect(widget.note?.text == "Vacation calendar missing")

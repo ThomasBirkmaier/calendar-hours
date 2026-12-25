@@ -19,7 +19,7 @@ struct CalendarChoices {
             account: nil,
             week: [],
             evidence: nil,
-            state: missing.isEmpty && chosen.isEmpty ? .chosen : .open,
+            isChosen: missing.isEmpty && chosen.isEmpty,
             change: .all(missing.map(SettingsChange.release) + chosen.map(release)),
         )
     }
@@ -47,8 +47,8 @@ struct CalendarChoices {
     /// Returns all choices in their order, or nothing when no calendar can have the role.
     ///
     /// A calendar with another role is not among them, because it would lose that one. Nobody needs
-    /// a calendar for days off, so these roles can also go to none. Without a work calendar there
-    /// are no figures.
+    /// a calendar for days off or for commutes, so these roles can also go to none. Without a work
+    /// calendar there are no figures.
     func all(_ formats: Formats) -> [CalendarChoice] {
         let free = calendars.filter { [role, nil].contains(assignment.roles[$0.id]) }
         let choices =
@@ -73,7 +73,7 @@ struct CalendarChoices {
             account: account(of: calendar),
             week: [],
             evidence: SpokenText(Wording.Calendars.missing),
-            state: .chosen,
+            isChosen: true,
             change: .release(calendar),
         )
     }
@@ -85,14 +85,14 @@ struct CalendarChoices {
             account: account(of: calendar.description),
             week: week(of: calendar.id),
             evidence: evidence[calendar.id]?.words(for: role, formats),
-            state: assignment.roles[calendar.id] == role ? .chosen : .open,
+            isChosen: assignment.roles[calendar.id] == role,
             change: change(of: calendar),
         )
     }
 
     /// Returns how high the bars of an average week are, or nothing without an hour.
     private func week(of calendar: CalendarID) -> [Double] {
-        guard role == .work, let known = evidence[calendar], known.hours > .zero else { return [] }
+        guard role.isTimed, let known = evidence[calendar], known.hours > .zero else { return [] }
         let hour = Design.Choices.hour / Design.Choices.week
         return known.hoursOfDays.map { min($0 / .hours(1) * hour, 1) }
     }

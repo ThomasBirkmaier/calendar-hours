@@ -37,11 +37,11 @@ struct RandomTouchesTests {
         .other(CalendarID("Study"), .month),
     ]
 
-    /// What is known with and without a commute title.
+    /// What is known with and without a commute calendar.
     private static let news = [true, false]
         .map { isSelected in
             var scenario = Scenario()
-            scenario.select("Commute", in: .commute, isSelected: isSelected)
+            scenario.assign(isSelected ? .commute : nil, to: Scenario.commute)
             return scenario.unread
         }
 
@@ -100,7 +100,7 @@ struct RandomTouchesTests {
         #expect(screen.tappedWeek(at: cursor, click) == Weeks.number(of: screen.place.day))
     }
 
-    /// Returns whether something is open that nobody without a commute title can open.
+    /// Returns whether something is open that nobody without a commute calendar can open.
     private func isAboutRates(_ open: Place.Open?) -> Bool {
         switch open {
         case .attendance, .remaining: true
@@ -203,7 +203,7 @@ struct RandomTouchesTests {
         return Leap(week: 0.07 * zoom + Leap.trace, zoom: zoom + Leap.trace)
     }
 
-    /// Changes a setting, or gives or takes the last commute title.
+    /// Changes a setting, or gives or takes the last commute calendar.
     private func change(_ screen: inout Screen, at moment: Date, _ dice: inout Dice) {
         guard Bool.random(using: &dice) else {
             Self.news.randomElement(using: &dice).map { screen.follow($0, at: moment) }

@@ -4,12 +4,12 @@ import Testing
 
 @testable import HoursScreen
 
-/// What the app shows to somebody who has selected no commute title.
+/// What the app shows to somebody who has chosen no commute calendar.
 struct WithoutDaysOnSiteTests {
     private static let units = Period.Unit.allCases
     /// Everything that can be open and says something about days on site when they are counted.
     private static let opens: [Place.Open?] =
-        [nil, .remaining, .settings(nil), .settings(.goal), .settings(.titles(.commute))]
+        [nil, .remaining, .settings(nil), .settings(.goal), .settings(.calendars(.commute))]
         + units.flatMap { [.hours($0), .attendance($0), .others($0)] }
 
     private var scenario = Scenario()
@@ -20,16 +20,16 @@ struct WithoutDaysOnSiteTests {
         scenario.addOrdinaryDays(Day(1, 9, 2_026)...Day(14, 10, 2_026))
         scenario.addAllDay("Hiking", on: Day(9, 10, 2_026)...Day(9, 10, 2_026))
         scenario.addOther("Training", 18..<20, on: scenario.today)
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
     }
 
     /// Returns the texts that say something about days on site, a rate or a commute.
     ///
-    /// “Commute” is also the title of an event, which is work here. One sentence of the settings
-    /// leads to the titles, and above them stands what a choice does.
+    /// “Commute” is also the name of a calendar, which is any other one here. One sentence of the
+    /// settings leads to the choice of a commute calendar, and above it stands what one does.
     private func telling(_ texts: [String]) -> [String] {
         let words = ["site", "home", "commute", "percent", "goal", "%"]
-        let allowed = ["Days on site are", "Choose the titles of your commute."]
+        let allowed = ["Days on site are", "Commutes in a calendar of their own"]
         return texts.filter { text in
             let rest = text.replacing("Commute", with: "").lowercased()
             return words.contains(where: rest.contains) && !allowed.contains(where: text.hasPrefix)
@@ -41,7 +41,7 @@ struct WithoutDaysOnSiteTests {
         let page = try #require(scenario.home(after: []).figures)
         #expect([page.week.onSite, page.month.onSite, page.year.onSite] == [nil, nil, nil])
         #expect(page.week.rateTitle == nil)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         let used = try #require(scenario.home(after: []).figures)
         let rates = [used.week.onSite, used.month.onSite, used.year.onSite]
         #expect(rates.compactMap { $0?.rate.percent.content }.count == 3)
@@ -59,7 +59,7 @@ struct WithoutDaysOnSiteTests {
     @Test
     func `[SR-07caefd9bcf7/AK-tdjk] a day of the opened week is neither on site nor at home`() {
         let days = scenario.week(beside: .hours(.week)).days.content ?? []
-        #expect(days.map(\.hours).prefix(3) == [.known("8.5"), .known("8.25"), .known("8.75")])
+        #expect(days.map(\.hours).prefix(3) == [.known("8.5"), .known("7.5"), .known("8")])
         #expect(days.allSatisfy { $0.kind == nil })
     }
 
@@ -79,10 +79,10 @@ struct WithoutDaysOnSiteTests {
         let line = try #require(scenario.widget(.medium).rows.first?.week)
         #expect(line.blocks.map(\.isFilled) == Array(repeating: true, count: 5))
         // Until now, days on site were counted and maybe a rate was open.
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         var screen = scenario.screen(open)
         let rest = screen.restsFrom(at: start)
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         screen.follow(scenario.facts, at: rest)
         let week = Period(.week, containing: scenario.today)
         let column = try #require(WeekColumn(week, scenario.facts))
@@ -108,7 +108,7 @@ struct WithoutDaysOnSiteTests {
         #expect(widget.rows.map(\.id) == [.week, .month, .year])
         #expect(widget.rows.allSatisfy { $0.onSite == nil })
         #expect(telling([widget.spoken, widget.text]).isEmpty)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         #expect(try scenario.widget(.medium).rows.allSatisfy { $0.onSite != nil })
     }
 
@@ -141,11 +141,11 @@ struct WithoutDaysOnSiteTests {
     }
 
     @Test
-    mutating func `[SR-07caefd9bcf7/AK-qtmy] a rate goes with the last commute title`() throws {
-        scenario.select("Commute", in: .commute)
+    mutating func `[SR-07caefd9bcf7/AK-qtmy] a rate goes with the last commute calendar`() throws {
+        scenario.assign(.commute, to: Scenario.commute)
         #expect(scenario.week().onSite?.rate.percent == .known("67%"))
         try scenario.tap("Commute", for: .commute)
-        #expect(scenario.settings.titles(in: .commute).isEmpty && scenario.week().onSite == nil)
+        #expect(scenario.week().onSite == nil)
     }
 
     @Test

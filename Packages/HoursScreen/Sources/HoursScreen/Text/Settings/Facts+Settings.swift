@@ -37,7 +37,6 @@ extension Facts {
                         for: list,
                         in: snapshot.events,
                         rules: rules,
-                        clock: snapshot.clock,
                         today: moment.today,
                     )
                 }

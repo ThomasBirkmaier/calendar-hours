@@ -57,7 +57,7 @@ struct WidgetMonthTests {
     @Test
     mutating func `[SR-cc5ab188a503/AK-k3gs] without days on site the hours`() throws {
         try addHours()
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         let glance = try glance(.month)
         #expect(glance.name == "October" && glance.subject == nil && glance.figure == "152.8")
         #expect(glance.unit == "h" && glance.foot == "Target 151.2")
@@ -68,7 +68,7 @@ struct WidgetMonthTests {
     @Test
     mutating func `[SR-cc5ab188a503/AK-q63z] the round widget has whole hours`() throws {
         try addHours()
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         let glance = try glance(.roundMonth)
         #expect(glance.figure == "153" && glance.label == "Oct")
     }
@@ -81,7 +81,7 @@ struct WidgetMonthTests {
         text: String,
     ) throws {
         scenario.addWork(lasting: minutes, on: [scenario.today])
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         let glance = try glance(.roundMonth)
         #expect(glance.figure == text && !glance.isFaint)
     }
@@ -113,7 +113,7 @@ struct WidgetMonthTests {
         throws
     {
         try addHours()
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         let spoken = "October: actual 152.8 hours, target 151.2 hours"
         #expect(try scenario.widget(form).spoken == spoken)
     }

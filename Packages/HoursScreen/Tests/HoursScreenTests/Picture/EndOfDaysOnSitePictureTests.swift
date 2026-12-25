@@ -35,15 +35,6 @@ struct EndOfDaysOnSitePictureTests {
         WeekDrawing(marks: marks, rows: [], note: nil)
     }
 
-    /// Leaves work on every day of the week but Wednesday, which has only a commute.
-    private mutating func leaveOnlyCommuteOnWednesday() {
-        let wednesday = Day(14, 10, 2_026)
-        scenario.events = []
-        scenario.addOrdinaryDays(Day(12, 10, 2_026)...Day(13, 10, 2_026))
-        scenario.addCommute(on: wednesday)
-        scenario.addOrdinaryDays(Day(15, 10, 2_026)...Day(16, 10, 2_026))
-    }
-
     /// Returns the places of the days that are seen, from top to bottom.
     ///
     /// On its way a day is an outline that fills up, in one and the same place.
@@ -59,8 +50,8 @@ struct EndOfDaysOnSitePictureTests {
         open: Place.Open?,
         ends: Bool,
     ) {
-        // Texts and events are at once those of the new reading, in which a commute can be work:
-        // then a block covers its line.
+        // Texts and events are at once those of the new reading, in which the commutes are those of
+        // any other calendar, so their lines are not there.
         let change = ChangeOfDaysOnSite(open, in: scenario, ends: ends)
         let strips = [true, false]
             .map { isBefore in
@@ -100,12 +91,7 @@ struct EndOfDaysOnSitePictureTests {
     }
 
     @Test(arguments: [nil, .hours(.month), .hours(.year)] as [Place.Open?])
-    mutating func `no day of a column leaves its place, and the outlines fill up`(
-        open: Place.Open?
-    ) {
-        // Commutes that count as work afterwards would change the scale of the strip.
-        scenario.events.removeAll { $0.title == EventTitle("Commute") }
-        for day in [13, 14] { scenario.add("Commute", on: Day(day, 10, 2_026), at(8)..<at(8)) }
+    func `no day of a column leaves its place, and the outlines fill up`(open: Place.Open?) {
         let change = ChangeOfDaysOnSite(open, in: scenario)
         let (last, next) = (change.days(after: 0), change.days(after: 1))
         #expect(last.contains(where: \.isOutlined) && !next.contains(where: \.isOutlined))
@@ -133,25 +119,12 @@ struct EndOfDaysOnSitePictureTests {
     }
 
     @Test
-    mutating func `a day with only a commute, which is work afterwards, goes there once as well`() {
-        leaveOnlyCommuteOnWednesday()
-        let change = ChangeOfDaysOnSite(.attendance(.month), in: scenario)
-        for part in stride(from: 0.0, through: 1, by: 1 / 64) {
-            let days = places(change.days(after: part))
-            #expect(days.count == 5)
-            #expect(zip(days, days.dropFirst()).allSatisfy { $0.bottom < $1.top })
-        }
-    }
-
-    @Test
-    mutating func `a day whose only commute goes in the same moment fades in the grid`() {
-        leaveOnlyCommuteOnWednesday()
-        let change = ChangeOfDaysOnSite(
-            .attendance(.month),
-            in: scenario,
-            density: 60,
-            losesCommutes: true,
-        )
+    mutating func `a day with only a commute fades in the grid`() {
+        scenario.events = []
+        scenario.addOrdinaryDays(Day(12, 10, 2_026)...Day(13, 10, 2_026))
+        scenario.addCommute(on: Day(14, 10, 2_026))
+        scenario.addOrdinaryDays(Day(15, 10, 2_026)...Day(16, 10, 2_026))
+        let change = ChangeOfDaysOnSite(.attendance(.month), in: scenario, density: 60)
         #expect([0.0, 1].map { places(change.days(after: $0)).count } == [5, 4])
         #expect(Seen.jump(from: 0, to: 1) { drawing(change.days(after: $0)) } == nil)
     }
@@ -172,7 +145,7 @@ struct EndOfDaysOnSitePictureTests {
     @Test
     mutating func `a reading that finds the days on site gone knows no rate of a month`() {
         let last = scenario.picture
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         let open = Pose.resting(.attendance(.year), on: scenario.today)
         let rates = [open, open.with(.onSite, 0)]
             .map { pose in
@@ -193,8 +166,7 @@ struct EndOfDaysOnSitePictureTests {
     }
 
     @Test
-    func `the ways to work come in where they stand, and count as work from the start afterwards`()
-    {
+    func `the ways to work come in where they stand, and go with their calendar`() {
         let ways = { (change: ChangeOfDaysOnSite, part: Double) in
             change.week(after: part).marks.filter(isWay)
         }

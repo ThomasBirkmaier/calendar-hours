@@ -62,10 +62,7 @@ public struct CalendarEvidence: Hashable, Sendable {
         by evidence: [CalendarID: Self],
     ) -> [DeviceCalendar] {
         let weights = evidence.mapValues { evidence in
-            switch role {
-            case .work, .commute: evidence.hours / .hours(1)
-            case .vacation, .holidays: Double(evidence.fullDays)
-            }
+            role.isTimed ? evidence.hours / .hours(1) : Double(evidence.fullDays)
         }
         return calendars.sorted { left, right in
             let (one, other) = (left.description, right.description)

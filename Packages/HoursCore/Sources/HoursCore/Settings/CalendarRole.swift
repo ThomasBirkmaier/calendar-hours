@@ -8,4 +8,12 @@ public enum CalendarRole: String, CaseIterable, Sendable {
     case holidays
     /// Holds the commutes as timed events.
     case commute
+
+    /// Whether the events of its calendars count by their time, and not as whole days.
+    public var isTimed: Bool {
+        switch self {
+        case .work, .commute: true
+        case .vacation, .holidays: false
+        }
+    }
 }

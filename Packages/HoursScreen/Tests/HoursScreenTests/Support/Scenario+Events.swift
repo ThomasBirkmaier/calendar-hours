@@ -41,7 +41,7 @@ extension Scenario {
 
     /// Adds a commute in the morning of a day.
     mutating func addCommute(on day: Day) {
-        add("Commute", on: day, at(7, 15)..<at(8))
+        add("Train", on: day, at(7, 15)..<at(8), in: Self.commute)
     }
 
     /// Adds the work of ordinary days: every weekday with a break at noon, and from Tuesday to

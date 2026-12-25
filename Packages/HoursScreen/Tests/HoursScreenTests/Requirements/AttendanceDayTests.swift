@@ -32,7 +32,7 @@ struct AttendanceDayTests {
     mutating func `[SR-bd72cb1b3771/AK-ch49] each day of a week has its kind`() {
         let monday = Day(8, in: february)
         scenario.addOrdinaryDays(monday...monday.advanced(by: 4))
-        scenario.events.removeAll { $0.title.text == "Commute" }
+        scenario.events.removeAll { $0.title.text == "Train" }
         scenario.addCommute(on: monday)
         let wednesday = monday.advanced(by: 2)
         scenario.addAllDay("Hiking", on: wednesday...wednesday)

@@ -24,9 +24,9 @@ struct RulesPageTests {
     }
 
     @Test
-    mutating func `[SR-07caefd9bcf7/AK-fmvz] without a commute title no rule is about places`() {
+    mutating func `[SR-07caefd9bcf7/AK-fmvz] without a commute calendar no rule is about places`() {
         let used = lines
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         #expect(lines.map(\.sign) == [.work, .dayOff, .today])
         #expect([lines.first, lines.last] == [used.first, used.last])
         #expect(lines[1].text == "Vacation, sick days and holidays off: less target.")

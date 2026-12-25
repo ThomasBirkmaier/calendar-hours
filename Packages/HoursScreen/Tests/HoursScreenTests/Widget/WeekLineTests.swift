@@ -70,8 +70,7 @@ struct WeekLineTests {
     ) throws {
         try scenario.setTarget(36)
         scenario.addOrdinaryDays(days)
-        scenario.events.removeAll { $0.title == EventTitle("Commute") }
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         let whole = try line(form)
         #expect(whole.blocks.map(\.isFilled) == Array(repeating: true, count: 5))
         // Below it stand a month and a year with their targets.

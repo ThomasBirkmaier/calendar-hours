@@ -33,6 +33,7 @@ extension Wording {
             case .work: "Work"
             case .vacation: "Vacation"
             case .holidays: "Holiday"
+            case .commute: "Commute"
             }
         }
     }

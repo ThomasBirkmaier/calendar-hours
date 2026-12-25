@@ -38,7 +38,7 @@ public struct WidgetPage: Hashable, Sendable {
         _ formats: Formats,
     ) {
         let later = facts.at(entry)
-        let day = later.cause?.ofActualHours == nil ? entry.day : nil
+        let day = later.cause?.of(.actualHours) == nil ? entry.day : nil
         let shown = day.map { Row.all(in: form, around: $0, later, formats) } ?? []
         rows = shown
         let cause = entry.day == nil ? nil : later.cause

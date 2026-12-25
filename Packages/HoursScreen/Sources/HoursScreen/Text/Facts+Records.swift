@@ -5,7 +5,7 @@ extension Facts {
     ///
     /// Without all work calendars they say nothing about any day.
     func records(of days: ClosedRange<Day>) -> Slot<[DayRecord]> {
-        records(of: days, withheldBy: cause?.ofActualHours)
+        records(of: days, withheldBy: cause?.of(.actualHours))
     }
 
     /// Returns what the calendars say about each of some days, as soon as it is certain which of

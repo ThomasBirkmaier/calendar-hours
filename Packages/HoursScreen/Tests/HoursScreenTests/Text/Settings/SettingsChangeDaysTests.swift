@@ -79,6 +79,8 @@ struct SettingsChangeDaysTests {
             on: Day(17, 10, 2_026)...Day(18, 10, 2_026),
             in: Scenario.holidays,
         )
+        let monday = Day(12, 10, 2_026)
+        scenario.addAllDay("Sick", on: monday...monday, in: Scenario.work)
         let change = { (title: String, list: TitleList) in
             SettingsChange.title(
                 TitleChange(title: EventTitle(title), list: list, isSelected: true)
@@ -87,7 +89,7 @@ struct SettingsChangeDaysTests {
         #expect(firstDay(change("Boxing Day", .holidays)) == Day(25, 12, 2_026))
         #expect(firstDay(change("Half Term", .holidays)) == nil)
         #expect(firstDay(change("Easter", .holidays)) == nil)
-        #expect(firstDay(change("Commute", .commute)) == nil)
+        #expect(firstDay(change("Sick", .sickness)) == nil)
     }
 
     @Test

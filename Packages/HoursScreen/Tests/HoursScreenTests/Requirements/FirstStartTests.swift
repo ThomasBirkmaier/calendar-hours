@@ -110,49 +110,35 @@ struct FirstStartTests {
     }
 
     @Test
-    mutating func `[SR-295d8f228e62/AK-d8r0] commutes follow from the work calendar`() throws {
-        scenario.calendars = ["Office", "Training"]
-        scenario.add("Office commute", on: monday, at(7)..<at(8))
-        scenario.add("Project work", on: monday, at(8)..<at(12))
-        scenario.add("Train the dog", on: monday, at(18)..<at(19), in: "Training")
-        let sentence = "On site when I see [Office commute]"
-        #expect(!sentences.contains(sentence))
-        try answer("Office", for: .work)
-        #expect(sentences.contains(sentence))
-    }
-
-    @Test
-    mutating func `[SR-12ff0158f242/AK-k5qt] a suggested commute counts once confirmed`() throws {
-        scenario.calendars = ["Work"]
-        scenario.add("Office commute", on: monday, at(7)..<at(8), in: "Work")
-        #expect(scenario.titles(for: .commute, .chosen).isEmpty)
+    mutating func `[SR-81baf2dad1e5/AK-c1ng] a name can speak for commutes`() throws {
+        scenario.calendars = ["Commute", "Arbeitsweg", "Work commute"]
+        #expect(sentences.contains("Commutes are in [Commute and Arbeitsweg]"))
+        #expect(sentences.first == "Work is in [no calendar]")
+        #expect(scenario.settings.daysOnSite == nil)
         try confirm()
-        #expect(scenario.titles(for: .commute, .chosen) == ["Office commute"])
+        #expect(scenario.chosen(for: .commute) == ["Arbeitsweg", "Commute"])
     }
 
     @Test
-    mutating func `[SR-12ff0158f242/AK-yr9d] nothing counts when the settings are left`() {
-        scenario.calendars = ["Work"]
-        scenario.add("Office commute", on: monday, at(7)..<at(8), in: "Work")
-        #expect(sentences.contains("On site when I see [Office commute]"))
+    mutating func `nothing counts when the settings are left`() {
+        scenario.calendars = ["Work", "Commute"]
+        scenario.addCommute(on: monday)
         #expect(home.figures?.month.onSite?.rate.percent == .known("100%"))
         var closed = screen
         closed.take(.back, at: start)
         let left = scenario.home(on: closed, at: closed.restsFrom(at: start)).figures
         #expect(left?.week.note == .cause(CauseText(.noWorkCalendar)))
-        #expect(scenario.settings.titles(in: .commute).isEmpty)
+        #expect(scenario.settings == SettingsDocument())
     }
 
     @Test
-    mutating func `a suggested commute can be refused`() throws {
-        scenario.calendars = ["Work"]
-        scenario.add("Train", on: monday, at(7)..<at(8), in: "Work")
-        #expect(sentences.contains("On site when I see [Train]"))
-        guard case .titles(let page) = choices(for: .titles(.commute)) else { return }
-        keep(try #require(page.choices.content?.first).change)
+    mutating func `a suggested commute calendar can be refused`() throws {
+        scenario.calendars = ["Work", "Commute"]
+        #expect(sentences.contains("Commutes are in [Commute]"))
+        try answer("Commute", for: .commute)
         #expect(sentences.contains("Days on site are [not counted]"))
         try confirm()
-        #expect(scenario.settings.titles(in: .commute).isEmpty)
+        #expect(scenario.settings.daysOnSite == nil && scenario.chosen(for: .work) == ["Work"])
     }
 
     @Test

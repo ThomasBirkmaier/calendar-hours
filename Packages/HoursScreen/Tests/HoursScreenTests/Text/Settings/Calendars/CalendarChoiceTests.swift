@@ -49,6 +49,19 @@ struct CalendarChoiceTests {
     }
 
     @Test
+    mutating func `commutes are known by their hours, as work is`() {
+        scenario.calendars = ["Choir", "Car", Scenario.commute]
+        addWeeks("Choir", 1...1, until: 10)
+        addWeeks("Car", 0...4, until: 9)
+        #expect(
+            spoken(for: .commute) == [
+                "Car, 5 hours a week", "Choir, 2 hours a week", "Commute", "None",
+            ]
+        )
+        #expect(choices(for: .commute).map(\.week.count) == [7, 7, 0, 0])
+    }
+
+    @Test
     mutating func `an hour is as high in every calendar, and no bar gets too high`() {
         scenario.calendars = ["Choir", "Office", "Night watch", "Birthdays"]
         addWeeks("Choir", 1...1, until: 10)
@@ -92,11 +105,12 @@ struct CalendarChoiceTests {
     }
 
     @Test
-    func `only days off can have no calendar, and nothing is said about that choice`() throws {
+    func `all but the work can have no calendar, and nothing is said about that choice`() throws {
         #expect(spoken(for: .work) == ["Office"])
-        for (role, name) in [(CalendarRole.vacation, "Vacation"), (.holidays, "Holidays")] {
+        let names = [CalendarRole.vacation: "Vacation", .holidays: "Holidays", .commute: "Commute"]
+        for (role, name) in names {
             #expect(spoken(for: role) == [name, "None"])
-            #expect(choices(for: role).map(\.state) == [.chosen, .open])
+            #expect(choices(for: role).map(\.isChosen) == [true, false])
             let none = try #require(choices(for: role).last)
             #expect(none.id == .noCalendar && none.evidence == nil && none.week.isEmpty)
         }
@@ -106,7 +120,7 @@ struct CalendarChoiceTests {
     mutating func `as long as only a missing calendar has the role, “None” is not chosen`() {
         scenario.removeCalendar(Scenario.vacation)
         #expect(spoken(for: .vacation) == ["Vacation, missing", "None"])
-        #expect(choices(for: .vacation).map(\.state) == [.chosen, .open])
+        #expect(choices(for: .vacation).map(\.isChosen) == [true, false])
     }
 
     @Test
@@ -115,7 +129,7 @@ struct CalendarChoiceTests {
         #expect(choices(for: .vacation).map(\.name) == ["Trips", "Vacation", "None"])
         try scenario.tap("None", for: .vacation)
         #expect(scenario.sentences[1] == "Days off are in [no calendar]")
-        #expect(choices(for: .vacation).map(\.state) == [.open, .chosen])
+        #expect(choices(for: .vacation).map(\.isChosen) == [false, true])
         // A second tap changes nothing.
         let settings = scenario.settings
         try scenario.tap("None", for: .vacation)
