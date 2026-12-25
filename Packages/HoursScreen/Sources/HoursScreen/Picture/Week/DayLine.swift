@@ -6,6 +6,8 @@ struct DayLine {
     let hour: Double
     /// The days from Monday to Sunday, each with the gap to the next one.
     let days: [ClosedRange<Double>]
+    /// Where the hours begin.
+    private let start: Double
     /// Where the hours end.
     let end: Double
     /// Where the target is, or the start of the line when there is none.
@@ -32,6 +34,7 @@ struct DayLine {
         let width = (columns.hours - columns.left) / (longest + Design.Strip.spareHours)
         var place = columns.left
         hour = width
+        start = place
         self.target = place + target * width
         self.days = days.map { day in
             let least = (Design.DayLine.least + Design.DayLine.gap) * day.presence
@@ -43,9 +46,7 @@ struct DayLine {
     }
 
     /// Returns up to where the hours are there when only a part of them is.
-    func end(filled part: Double) -> Double {
-        (days.first?.lowerBound ?? end).mixed(with: end, part)
-    }
+    func end(filled part: Double) -> Double { start.mixed(with: end, part) }
 
     /// Returns where something stands that many hours behind everything else.
     func place(behind hours: Double) -> Double { foot + hours * hour }

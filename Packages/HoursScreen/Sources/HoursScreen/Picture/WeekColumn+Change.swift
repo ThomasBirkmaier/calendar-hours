@@ -1,6 +1,6 @@
 import HoursCore
 
-extension WeekColumn {
+extension WeekColumn: Changing {
     var ungrown: Self {
         let days = days.map { day in
             var look = day.look
@@ -19,7 +19,9 @@ extension WeekColumn {
             targetPart: seenTarget.mixed(with: now.seenTarget, part),
         )
     }
+}
 
+extension WeekColumn {
     /// Returns how many hours lie below a day in the column.
     func hours(below entry: Entry) -> Double {
         days.reduce(0) { $0 + $1.hours * $1.part(below: entry) }

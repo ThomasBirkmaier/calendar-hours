@@ -1,16 +1,13 @@
 import HoursCore
 
 /// What the strip shows of one week.
-struct WeekColumn: Changing {
+struct WeekColumn: Hashable, Sendable {
     /// One day.
     struct Entry: Hashable {
         let weekday: Weekday
         /// The actual hours as a decimal number.
         let hours: Double
         let look: DayLook
-
-        /// Whether the day is filled at rest.
-        var isOnSite: Bool { look.onSite == 1 }
     }
 
     /// The target hours as a decimal number, or nil without a target.
