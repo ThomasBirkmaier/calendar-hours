@@ -36,6 +36,7 @@ struct DayRecordTests {
     @Test
     mutating func `a weekend has no target, no reason and no attendance`() throws {
         try scenario.setTarget(40, from: .january2027)
+        scenario.select("Commute", in: .commute)
         scenario.addWork(on: [.saturday])
         scenario.addAllDay("Away", on: .monday ... .sunday)
         let saturday = try scenario.record(of: .saturday)
@@ -68,6 +69,7 @@ struct DayRecordTests {
     @Test
     mutating func `days that are not evaluated have no figures`() throws {
         try scenario.setTarget(40, from: .january2027)
+        scenario.select("Commute", in: .commute)
         scenario.addWork(on: .monday ... .sunday)
         scenario.add("Running", on: .monday, at(18)..<at(19), in: Scenario.training)
         let evaluation = scenario.evaluation(of: .monday ... .sunday)

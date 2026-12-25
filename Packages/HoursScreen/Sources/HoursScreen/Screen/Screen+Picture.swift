@@ -26,7 +26,8 @@ extension Screen {
 
     /// Lets the strip come from the week before, while all figures already tell of the present one.
     private mutating func glideIn(at moment: Date) {
-        guard place == Place(today: today), held.isEmpty, !reducesMotion else { return }
+        let isAtRest = place == Place(today: today, countsDaysOnSite: place.countsDaysOnSite)
+        guard isAtRest, held.isEmpty, !reducesMotion else { return }
         let week = motion.goal(of: .week)
         motion.hold(.week, at: week - Ways.startWeeks)
         motion.send(.week, to: week, by: Spring(duration: Ways.start, bounce: 0), at: moment)

@@ -17,6 +17,14 @@ extension Facts {
         records(of: days, withheldBy: cause)
     }
 
+    /// Returns what a day is for the attendance rate, or nil at a weekend and for somebody who does
+    /// not use days on site.
+    ///
+    /// Without them a record says nothing about it, which must not be taken for a day without one.
+    func kind(of record: DayRecord) -> DayKind? {
+        countsDaysOnSite ? DayKind(record, today: moment.today) : nil
+    }
+
     /// Returns the records of some days.
     ///
     /// Days that have not been read are on their way, whatever a cause withholds then.

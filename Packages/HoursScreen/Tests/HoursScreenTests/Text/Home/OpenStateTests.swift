@@ -21,10 +21,10 @@ struct OpenStateTests {
             ("hours of the week", page.week.hours.isOpen),
             ("hours of the month", page.month.hours.isOpen),
             ("hours of the year", page.year.hours.isOpen),
-            ("rate of the week", page.week.rate.isOpen),
-            ("rate of the month", page.month.rate.isOpen),
-            ("rate of the year", page.year.rate.isOpen),
-            ("remaining days", page.month.remaining?.isOpen == true),
+            ("rate of the week", page.week.onSite?.rate.isOpen == true),
+            ("rate of the month", page.month.onSite?.rate.isOpen == true),
+            ("rate of the year", page.year.onSite?.rate.isOpen == true),
+            ("remaining days", page.month.onSite?.remaining?.isOpen == true),
             ("calendar", page.others?.all.first?.isOpen == true),
         ]
         return figures.filter(\.1).map(\.0)
@@ -76,7 +76,7 @@ struct OpenStateTests {
     func `before the first reading a calendar stays open`() {
         var screen = Screen.on(scenario.today)
         screen.take(.tap(.other(Self.training, .week)), at: start)
-        let state = OpenState(of: screen, at: start, Facts(nil, at: scenario.moment))
+        let state = OpenState(of: screen, at: start, scenario.unread)
         #expect(state.open == .other(Self.training, .week))
     }
 

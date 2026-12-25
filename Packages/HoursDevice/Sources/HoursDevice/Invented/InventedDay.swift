@@ -16,6 +16,9 @@ struct InventedDay {
         static let wayBack = 17.5...18.25
         static let run = 18.5...19.5
         static let longRun = 9.5...11.0
+        static let study = 18.5...21.5
+        static let choir = 19.0...21.0
+        static let garden = 14.0...15.5
     }
 
     /// An event at a fixed time of day.
@@ -37,6 +40,9 @@ struct InventedDay {
         ]
     private static let run = Slot(title: "Running", calendar: .training, hours: Hours.run)
     private static let longRun = Slot(title: "Running", calendar: .training, hours: Hours.longRun)
+    private static let study = Slot(title: "Course", calendar: .study, hours: Hours.study)
+    private static let choir = Slot(title: "Rehearsal", calendar: .choir, hours: Hours.choir)
+    private static let garden = Slot(title: "Garden", calendar: .garden, hours: Hours.garden)
 
     private static let holidayWeek = -3
     private static let dayOffWeek = -1
@@ -77,10 +83,11 @@ struct InventedDay {
 
     private var slots: [Slot] {
         switch day.weekday {
-        case .monday, .friday: Self.atHome
+        case .monday: Self.atHome + [Self.study]
+        case .friday: Self.atHome + [Self.choir]
         case .tuesday, .thursday: Self.onSite + [Self.run]
         case .wednesday: Self.onSite
-        case .saturday: [Self.longRun]
+        case .saturday: [Self.longRun, Self.garden]
         case .sunday: []
         }
     }

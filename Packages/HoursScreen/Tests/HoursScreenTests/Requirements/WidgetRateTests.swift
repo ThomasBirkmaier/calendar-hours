@@ -20,7 +20,7 @@ struct WidgetRateTests {
 
     /// The attendance rates of the week, the month and the year.
     private func rates() throws -> [RateFigure] {
-        try scenario.widget(.medium).rows.compactMap(\.rate)
+        try scenario.widget(.medium).rows.compactMap(\.onSite?.rate)
     }
 
     @Test

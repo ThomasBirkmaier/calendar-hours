@@ -79,25 +79,29 @@ extension ColumnPicture {
 
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.
     private func dot(of entry: WeekColumn.Entry) -> Mark? {
-        guard let kind = entry.kind, !entry.isWorked else { return nil }
-        let isOff = kind == .recorded(.dayOff)
+        guard entry.weekday.isWorkingDay, !entry.isWorked else { return nil }
         let radius = scale.grown(Design.Column.dot, over: Design.Column.outlineGrows)
         let dot = Mark.Dot(
             middle: Spot(left: middle, top: scale.level(of: entry.weekday)),
-            radius: isOff ? radius : Design.Column.smallDot,
+            radius: entry.isOff ? radius : Design.Column.smallDot,
             outline: nil,
         )
         // An empty day stands back, wherever it is.
         return Mark(form: .dot(dot), tone: .siteAway, opacity: share)
-            .turned(to: .soft, isOff ? nearness.day(entry.weekday, in: number) : 0)
+            .turned(to: .soft, entry.isOff ? nearness.day(entry.weekday, in: number) : 0)
     }
 }
 
 extension WeekColumn.Entry {
     /// Whether the day has a block in the grid of days.
     ///
-    /// A day off has none, whatever was done on it, because it counts as a day off.
-    var isWorked: Bool { isOnSite || kind == .recorded(.atHome) }
+    /// A day off has none, whatever was done on it, because it counts as a day off. Without days on
+    /// site it counts as nothing, so each weekday with hours has a block, and none vanishes from a
+    /// grid that is still open when they end.
+    var isWorked: Bool {
+        guard let kind else { return weekday.isWorkingDay && hours > 0 }
+        return isOnSite || kind == .recorded(.atHome)
+    }
 
     /// Returns how much of the day is seen as one on site or as one at home.
     func part(isOnSite: Bool) -> Double { isOnSite ? onSite : 1 - onSite }

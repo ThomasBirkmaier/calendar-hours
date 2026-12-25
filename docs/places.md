@@ -1,0 +1,35 @@
+# Where the person is
+
+There is one screen. `Place` is an anchor day, one value for what is open, one for what lies above it,
+whether the rules lie above all of this, and whether days on site are counted. Week, month and year are
+the periods around the anchor day, so they always agree. `Screen` changes the place and moves the
+picture to it, see [Architecture](architecture.md).
+
+## What is open
+
+- Of the figures one is open at most. The list of other calendars and one of them can be open together,
+  and `showsList` tells whether the list is.
+- Above it lie the settings, with one question or none, or a day with its events, and never both. What
+  lies below stays as it was, so it is there again when they go. A figure that is tapped below the
+  settings closes them and opens.
+- `Step.back` takes away one thing at a time, from above to below: the rules, the day, the question, the
+  settings, one calendar, the list or the open figure.
+- Who closes the settings comes to the present week, because every change can be read there.
+- Without days on site, neither a rate nor the remaining days can be open. When they end while a rate
+  is open, the hours of the same month or year are, and in a week nothing. So the strip frames the same
+  period, and the hours take the room with the movement that every other change has. The question for
+  the goal closes as well.
+
+## The day that is read
+
+- When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
+  A day that is tapped shows its events and moves the anchor only to its week.
+- A step to another month or year leads to the week of today if today lies there, otherwise to the week
+  of its first Thursday. As long as the month or the year is open, it stays on show there, also when
+  this week holds today and today still lies in the one before. Once it is closed, the week shows the
+  month and the year of its own anchor.
+- An open year stays on show in all weeks that touch it. From an open month, a tap on a week that it
+  shares with another one can lead into that one.
+- A month or a year is framed as all weeks that touch it, so none of its days is missing.
+- Midnight changes only `today`. On another day than that of the last use, the app starts anew in the
+  current week.

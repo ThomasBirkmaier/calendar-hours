@@ -70,7 +70,7 @@ struct NoticeTests {
 
     @Test
     func `before the first reading only the settings speak`() {
-        let facts = Facts(nil, at: scenario.moment)
+        let facts = scenario.unread
         #expect(Notice.all(scenario.shown, .nothing, facts).isEmpty)
     }
 

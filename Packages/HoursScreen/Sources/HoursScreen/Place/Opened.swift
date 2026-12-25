@@ -45,6 +45,17 @@ enum Opened: Hashable {
         return .others(nil, showsList: calendar != nil && showsList, in: unit)
     }
 
+    /// What is left of this for somebody who does not use days on site.
+    ///
+    /// Behind a rate it is the hours of the same month or year, and in a week nothing, so the strip
+    /// keeps framing the same period.
+    var withoutRates: Self? {
+        switch self {
+        case .attendance, .remaining: .framing(onShow.unit)
+        default: self
+        }
+    }
+
     /// Returns what is open of the other calendars, or what is on show without them when it is
     /// neither one of them nor the list.
     static func others(

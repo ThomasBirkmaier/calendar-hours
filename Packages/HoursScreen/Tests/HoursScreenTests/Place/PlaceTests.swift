@@ -12,18 +12,10 @@ struct PlaceTests {
     private static let today = Day(14, 10, 2_026)
 
     /// Creates a place on which something is open.
-    private func place(_ open: Place.Open?) -> Place {
-        var place = Place(today: Self.today)
-        if let open { place.tap(open, today: Self.today) }
-        return place
-    }
+    private func place(_ open: Place.Open?) -> Place { place(after: [open].compactMap(\.self)) }
 
     /// Creates the place of today on which some things have been tapped one after the other.
-    private func place(after taps: [Place.Open]) -> Place {
-        var place = Place(today: Self.today)
-        for tap in taps { place.tap(tap, today: Self.today) }
-        return place
-    }
+    private func place(after taps: [Place.Open]) -> Place { Place(today: Self.today, after: taps) }
 
     @Test(
         arguments: [

@@ -21,7 +21,7 @@ extension WeekColumn {
             let works =
                 kind == .onSite || kind == .home || Int.random(in: 0..<4, using: &dice) == 0
             let hours = works && kind != .open ? Double.random(in: 0.5...11, using: &dice) : 0
-            return Entry(weekday: weekday, hours: hours, kind: kind)
+            return Entry(weekday: weekday, hours: hours, kind: kind, isOff: kind == .off)
         }
         return Self(target: 36, days: days)
     }
@@ -29,7 +29,7 @@ extension WeekColumn {
     /// Creates a week from the hours and the kinds of its days, from Monday on.
     static func of(_ days: [(Double, DayKind?)], target: Double? = 36) -> Self {
         let entries = zip(Weekday.allCases, days)
-            .map { Entry(weekday: $0, hours: $1.0, kind: $1.1) }
+            .map { Entry(weekday: $0, hours: $1.0, kind: $1.1, isOff: $1.1 == .off) }
         return Self(target: target, days: entries)
     }
 }

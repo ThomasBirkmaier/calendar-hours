@@ -12,7 +12,7 @@ public enum Scroll: Hashable, Sendable {
     case moved(Double)
     /// The finger has left it, and its momentum may move it on.
     ///
-    /// A trackpad and a wheel report no finger that could leave.
+    /// It also follows a trackpad or a wheel that takes hold of it, because no finger lies there.
     case lifted
     /// It has come to rest, and no finger is on it any more.
     ///

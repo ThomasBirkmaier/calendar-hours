@@ -100,6 +100,7 @@ final class StripScroll {
     /// Only a finger also lies on it. A trackpad and a wheel move it from afar.
     private func takeHold() {
         session.touchStrip(at: finger, offset: offset)
+        if !isTouched { session.scroll(.lifted) }
     }
 
     /// Ends the movement a little later, unless the scroll view goes on.

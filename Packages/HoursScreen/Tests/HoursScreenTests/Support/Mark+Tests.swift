@@ -26,6 +26,8 @@ extension Mark {
     var dot: Spot? { asDot?.middle }
     /// The radius of a dot, or nil for another form.
     var radius: Double? { asDot?.radius }
+    /// Whether it is a block that is only outlined.
+    var isOutlined: Bool { asBlock?.outline != nil }
     /// The space of a frame, or nil for another form.
     var frame: Box? { if case .frame(let frame) = form { frame.box } else { nil } }
     /// The space of a fade, or nil for another form.

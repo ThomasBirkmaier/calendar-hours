@@ -16,9 +16,9 @@ struct WidgetPageTests {
     func `only the medium widget shows month, year and attendance rates`() throws {
         for form in [WidgetPage.Form.small, .lockScreen] {
             let rows = try scenario.widget(form).rows
-            #expect(rows.map(\.name.title) == ["This week"] && rows.allSatisfy { $0.rate == nil })
+            #expect(rows.map(\.name.title) == ["This week"] && rows.allSatisfy { $0.onSite == nil })
         }
-        #expect(try scenario.widget(.medium).rows.compactMap(\.rate).count == 3)
+        #expect(try scenario.widget(.medium).rows.compactMap(\.onSite?.rate).count == 3)
     }
 
     @Test
@@ -32,7 +32,7 @@ struct WidgetPageTests {
             #expect(row.line == inApp.line && row.upToToday == inApp.upToToday?.place)
             #expect(row.week == nil && row.line?.target != nil && row.upToToday != nil)
         }
-        #expect(rows.map(\.goal) == [nil, 0.6, nil])
+        #expect(rows.map(\.onSite?.goal) == [nil, 0.6, nil])
     }
 
     @Test
@@ -109,7 +109,7 @@ struct WidgetPageTests {
     func `before the first reading the widget has only the names`() throws {
         let schedule = WidgetSchedule(readingAt: scenario.time, clock: scenario.clock)
         let entry = try #require(schedule.entries.first)
-        let widget = WidgetPage(.medium, at: entry, Facts(nil, at: scenario.moment), .british)
+        let widget = WidgetPage(.medium, at: entry, scenario.unread, .british)
         #expect(widget.rows.map(\.name.title) == ["This week", "October", "2026"])
         #expect(widget.rows.allSatisfy { $0.hours.actual == .waiting && $0.week == nil })
         #expect(widget.text == "This week")

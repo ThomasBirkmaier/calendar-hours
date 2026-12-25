@@ -33,7 +33,16 @@ struct RandomTouchesTests {
     private static let opens: [Place.Open] = [
         .hours(.week), .hours(.month), .hours(.year), .attendance(.week), .attendance(.month),
         .attendance(.year), .settings(nil), .settings(.targets), .others(.week), .remaining,
+        .settings(.goal),
     ]
+
+    /// What is known with and without a commute title.
+    private static let news = [true, false]
+        .map { isSelected in
+            var scenario = Scenario()
+            scenario.select("Commute", in: .commute, isSelected: isSelected)
+            return scenario.unread
+        }
 
     private let settings: SettingsDocument
     private let facts: Facts
@@ -68,6 +77,8 @@ struct RandomTouchesTests {
             #expect(abs(after.share - before.share) <= Leap.trace)
             #expect(abs(after.grasp - before.grasp) <= Leap.trace)
             #expect(abs(after.settings - before.settings) <= Leap.trace)
+            #expect(abs(after.onSite - before.onSite) <= Leap.trace)
+            #expect(screen.place.countsDaysOnSite || !isAboutRates(screen.place.open))
             if [nil, .stay(nil)].contains(screen.journey) {
                 #expect(screen.tellsOfWeekUnderCursor(at: moment))
             }
@@ -81,6 +92,14 @@ struct RandomTouchesTests {
         let click = moment + 5
         let cursor = screen.scale(at: click).cursor
         #expect(screen.tappedWeek(at: cursor, click) == Weeks.number(of: screen.place.day))
+    }
+
+    /// Returns whether something is open that nobody without a commute title can open.
+    private func isAboutRates(_ open: Place.Open?) -> Bool {
+        switch open {
+        case .attendance, .remaining: true
+        default: false
+        }
     }
 
     /// Returns whether a whole year that rests on the strip has given way to another one.
@@ -123,7 +142,7 @@ struct RandomTouchesTests {
             screen.scroll(.moved(0), at: moment)
         case 7...10: return drag(&screen, &hand, at: moment, &dice)
         case 11...13: return pinch(&screen, &hand, at: moment, &dice)
-        case 14: change(&screen, at: moment, &dice)
+        case 14, 15: change(&screen, at: moment, &dice)
         default: step(&screen, at: moment, &dice)
         }
         return Leap()
@@ -175,7 +194,12 @@ struct RandomTouchesTests {
         return Leap(week: 0.07 * zoom + Leap.trace, zoom: zoom + Leap.trace)
     }
 
+    /// Changes a setting, or gives or takes the last commute title.
     private func change(_ screen: inout Screen, at moment: Date, _ dice: inout Dice) {
+        guard Bool.random(using: &dice) else {
+            Self.news.randomElement(using: &dice).map { screen.follow($0, at: moment) }
+            return
+        }
         let month = screen.today.month.advanced(by: Int.random(in: -12...12, using: &dice))
         let target = Journeys.target(Int.random(in: 20...35, using: &dice), from: month)
         screen.show(target, in: settings, facts, at: moment)

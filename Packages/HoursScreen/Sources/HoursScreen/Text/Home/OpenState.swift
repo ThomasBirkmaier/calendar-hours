@@ -37,7 +37,11 @@ extension OpenState {
     init(of screen: Screen, at time: Date, _ facts: Facts) {
         var place = screen.place
         // Another device can give a calendar a role while its events are open here. It is no other
-        // calendar any more then, so what lies behind it is on show.
+        // calendar any more then, so what lies behind it is on show. In the same way it can take
+        // the last commute title away while an attendance rate is open.
+        if place.countsDaysOnSite != facts.countsDaysOnSite {
+            place.count(daysOnSite: facts.countsDaysOnSite)
+        }
         if case .other(let calendar, _) = place.open, facts.hasRole(calendar) {
             place.closeCalendar()
         }

@@ -47,8 +47,14 @@ public struct Place: Hashable, Sendable {
     public internal(set) var day: Day
     /// Whether the rules by which the app counts are on show, above everything else.
     public internal(set) var showsRules = false
+    /// Whether days on site are counted, so that there are rates, a goal and the days behind them.
+    public private(set) var countsDaysOnSite: Bool
 
     /// What is open behind the figures, also while something lies above it, or nil at rest.
+    ///
+    /// No rate is open for somebody who does not use days on site. The question for the goal can
+    /// be: it belongs to the settings on show, which can be ahead of the figures, and
+    /// `SettingsPage` leaves it out without a commute title.
     private var opened: Opened?
     private var cover: Cover?
 
@@ -72,13 +78,25 @@ public struct Place: Hashable, Sendable {
     var isInSettings: Bool { if case .settings = cover { true } else { false } }
 
     /// Creates the place in the week of today with nothing open.
-    init(today: Day) {
+    init(today: Day, countsDaysOnSite: Bool) {
         day = today
+        self.countsDaysOnSite = countsDaysOnSite
     }
 
     /// Returns the period of a length that the person reads.
     func period(_ unit: Period.Unit) -> Period {
         Period(unit, containing: day)
+    }
+
+    /// Notes whether days on site are counted.
+    ///
+    /// When they no longer are, what is open about them closes, also the question for the goal and
+    /// what lies below the settings, and the person stays in the same week, month or year.
+    mutating func count(daysOnSite isCounted: Bool) {
+        countsDaysOnSite = isCounted
+        guard !isCounted else { return }
+        opened = opened?.withoutRates
+        if cover == .settings(.goal) { cover = .settings(nil) }
     }
 }
 
@@ -172,8 +190,10 @@ extension Place {
         opened = opened == nil ? .framing(unit) : opened?.framing(unit)
     }
 
+    /// Opens a figure or closes it, or opens what is left of it without days on site.
     private mutating func toggle(_ target: Opened) {
-        opened = opened == target ? nil : target
+        let next = opened == target ? nil : target
+        opened = countsDaysOnSite ? next : next?.withoutRates
     }
 
     /// Closes the settings and goes to the present week, where every change can be read.

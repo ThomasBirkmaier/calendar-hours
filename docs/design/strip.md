@@ -94,8 +94,9 @@ glass. The layers from below:
 4. **Weeks.** A second `Canvas` paints `Runner.marks` in a layer of their own, clipped to the box and its
    corners. The layer is needed because `open` marks must take away weeks only, not the glass.
 5. **Dates.** `Runner.labels`, clipped to `Runner.labelBox`. The names of the months lie above the glass
-   as well, in a layer that is not clipped: at rest they are 3.5 clear of it, but under a finger it grows
-   over them by about as much.
+   as well: at rest they are 3.5 clear of it, but under a finger it grows over them by about as much. The
+   strip paints them everywhere, but its sheet covers them within the glass. There the second `Canvas`
+   paints them once more, clipped to the box and its corners.
 6. **Cursor.** `Runner.cursor`, not clipped, because its head reaches above the glass.
 
 - Sheet, contour, shadow, glass and clip have the same `RoundedRectangle`, with `style: .circular`.
@@ -111,7 +112,8 @@ glass. The layers from below:
   blur of 7 comes with it. The light under the finger is that of the system.
   Where glass is drawn by hand, it is `glow` with a radius of 74 around the finger.
 - With Reduce Transparency or Increase Contrast, layers 2 and 3 are left out. The sheet is `pane` with a
-  border of 1 in `soft`, and the view asks for `runner(on:isBent:)` without bend.
+  border of 1 in `soft`, which lies above the weeks and below the cursor. The view asks for
+  `runner(on:isBent:)` without bend.
 - The runner never leaves the screen, also when it has grown under a finger. Near the edge it gets
   narrower on both sides, so the hairline stays in its middle. Then `rest` gets narrower under the finger,
   and the glass of the system fills `box` again as it grows. On the way to a year and back the runner goes

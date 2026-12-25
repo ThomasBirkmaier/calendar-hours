@@ -19,6 +19,12 @@ public final class Session {
     private(set) var picture: StripPicture
     /// Whether something is on its way, so that each frame has to be drawn.
     private(set) var isMoving = false
+    /// What has hold of the strip.
+    var hold = Hold()
+    /// How often the picture has jumped, because the person wants less motion.
+    ///
+    /// The view crosses from the old picture to the new one each time.
+    private(set) var jumps = 0
     /// How far the strip is away from the top of the screen once everything rests.
     private(set) var stripTop = 0.0
 
@@ -69,14 +75,15 @@ public final class Session {
         meter: StripMeter?,
     ) {
         let today = model.moment.today
-        let start = Screen(today: today, room: Room(size: Size(width: 0, height: 0)))
+        let unread = Facts(nil, by: settings.document, at: model.moment)
+        let start = Screen(unread, room: Room(size: Size(width: 0, height: 0)))
         self.model = model
         self.settings = settings
         self.now = now
         self.meter = meter
         screen = start
         formats = Formats(locale: locale)
-        facts = Facts(nil, at: model.moment)
+        facts = unread
         landing = StripLanding(screen: start, now: now)
         picture = StripPicture([:], today: today, formats: formats)
     }
@@ -108,6 +115,17 @@ public final class Session {
         if model.period != period { model.period = period }
     }
 
+    /// Changes the screen in a way that is a movement, or a jump for who wants less motion.
+    func move(_ edit: @escaping (inout Screen, Date) -> Void) {
+        change { screen, moment in
+            let last = screen
+            edit(&screen, moment)
+            guard screen.reducesMotion else { return }
+            let isSame = screen.pose(at: moment) == last.pose(at: moment)
+            if !isSame || screen.place != last.place { self.jumps += 1 }
+        }
+    }
+
     /// Waits until everything has come to rest and lets the frames stop.
     func waitForRest() async {
         while isMoving {
@@ -135,7 +153,7 @@ public final class Session {
         model.refresh()
         change { $0.comeBack(on: self.model.moment.today, at: $1) }
         // The first frame already tells of this day.
-        take(News(of: model))
+        take(News(of: model, settings.document))
         exchangeSettings()
     }
 
@@ -144,7 +162,9 @@ public final class Session {
         await withDiscardingTaskGroup { group in
             group.addTask { await self.model.follow() }
             group.addTask { await self.followSettings() }
-            for await news in Observations({ News(of: self.model) }) { take(news) }
+            for await news in Observations({ News(of: self.model, self.settings.document) }) {
+                take(news)
+            }
         }
     }
 
@@ -160,6 +180,7 @@ public final class Session {
             }
         }
         facts = news.facts
+        move { $0.follow(news.facts, at: $1) }
         let columns = news.columns
         picture = StripPicture(columns, today: news.today, formats: formats)
         guard !columns.isEmpty else { return }

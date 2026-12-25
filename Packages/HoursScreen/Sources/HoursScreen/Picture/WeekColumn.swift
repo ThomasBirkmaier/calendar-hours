@@ -7,8 +7,11 @@ public struct WeekColumn: Hashable, Sendable {
         let weekday: Weekday
         /// The actual hours as a decimal number.
         let hours: Double
-        /// What the day is, or nil at a weekend.
+        /// What the day is for the attendance rate, or nil at a weekend and for somebody who does
+        /// not use days on site.
         let kind: DayKind?
+        /// Whether the day is off.
+        let isOff: Bool
         /// How much of the day is filled in the picture: all of it on site and nothing at home, or
         /// a part while it turns from one to the other.
         let onSite: Double
@@ -48,11 +51,12 @@ public struct WeekColumn: Hashable, Sendable {
 
 extension WeekColumn.Entry {
     /// Creates a day at rest.
-    init(weekday: Weekday, hours: Double, kind: DayKind?) {
+    init(weekday: Weekday, hours: Double, kind: DayKind?, isOff: Bool) {
         self.init(
             weekday: weekday,
             hours: hours,
             kind: kind,
+            isOff: isOff,
             onSite: kind == .recorded(.onSite) ? 1 : 0,
         )
     }
@@ -68,7 +72,8 @@ extension WeekColumn {
             Entry(
                 weekday: record.day.weekday,
                 hours: record.actual / .hours(1),
-                kind: DayKind(record, today: facts.moment.today),
+                kind: facts.kind(of: record),
+                isOff: record.dayOff != nil,
             )
         }
     }

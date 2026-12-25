@@ -3,7 +3,9 @@ import HoursCore
 extension WeekColumn {
     /// The week before anything has grown in it.
     var ungrown: Self {
-        let days = days.map { Entry(weekday: $0.weekday, hours: 0, kind: $0.kind) }
+        let days = days.map { day in
+            Entry(weekday: day.weekday, hours: 0, kind: day.kind, isOff: day.isOff)
+        }
         return Self(target: target, days: days, targetPart: 0)
     }
 
@@ -43,6 +45,7 @@ extension WeekColumn.Entry {
             weekday: weekday,
             hours: hours.mixed(with: now.hours, part),
             kind: now.kind,
+            isOff: now.isOff,
             onSite: before.mixed(with: after, part),
         )
     }

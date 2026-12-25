@@ -52,6 +52,7 @@ extension Design {
         static let opening = 0.61
         static let share = 0.48
         static let shareBounce = 0.1
+        static let onSite = 0.48
         static let settings = 0.51
         static let hours = 0.5
         /// The glass under a finger.
@@ -103,16 +104,17 @@ extension Spring {
         case .opening: Self(duration: Movement.opening, bounce: 0)
         case .share: Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
-        case .hours, .renewal, .filling: columns(part)
+        case .onSite, .hours, .renewal, .filling: news(of: part)
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)
         case .pace: Self(memory: Design.Hold.memory)
         }
     }
 
     /// Returns the spring for what changes with the figures and not with the place.
-    private static func columns(_ part: Pose.Part) -> Self {
+    private static func news(of part: Pose.Part) -> Self {
         let duration =
             switch part {
+            case .onSite: Design.Movement.onSite
             case .filling: Design.Journey.filling
             case .renewal: Design.Journey.renewal
             default: Design.Movement.hours

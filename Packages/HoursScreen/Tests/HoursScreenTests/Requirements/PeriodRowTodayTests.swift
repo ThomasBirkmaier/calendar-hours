@@ -54,7 +54,10 @@ struct PeriodRowTodayTests {
     mutating func `[SR-f2759121d101/AK-gcmf] at midnight the mark moves without a new reading`() {
         let reading = scenario.reading
         scenario.today = Day(11, 2, 2_027)
-        let (open, facts) = (scenario.state(.hours(.month)), Facts(reading, at: scenario.moment))
+        let (open, facts) = (
+            scenario.state(.hours(.month)),
+            Facts(reading, by: scenario.settings, at: scenario.moment),
+        )
         let month = PeriodRow(
             of: Period(.month, containing: scenario.today),
             open,

@@ -26,7 +26,9 @@ struct Scenario {
     var time: Date { clock.start(of: today) + 43_200 }
     var moment: Moment { Moment(at: time, clock: clock, access: access) }
     /// What the app knows after a look at the calendars at this moment.
-    var facts: Facts { Facts(reading, at: moment) }
+    var facts: Facts { Facts(reading, by: settings, at: moment) }
+    /// What the app knows before the first look.
+    var unread: Facts { Facts(nil, by: settings, at: moment) }
 
     /// The calendars as the device holds them.
     var store: InventedStore {
