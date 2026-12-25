@@ -205,9 +205,9 @@ alike. Then the days glide from the grid into their columns, and only the dots o
   `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
-- `TimelineView(.animation)` drives four `Canvas` and pauses when everything rests: the strip, the contour
-  and the shadows of the glass, above the glass what is seen in it, and the week above the strip. The strip
-  has about 500 marks at most in a frame on a phone, and up to 1,300 in a wide window.
+- `TimelineView(.animation)` drives five `Canvas` and pauses when everything rests: the strip, the contour
+  and the shadows of the glass, above the glass its rims and what is seen in it, and the week above the
+  strip. The strip has about 500 marks at most in a frame on a phone, and up to 1,300 in a wide window.
 - Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear. The
   sheet of a day, `DayLayer`, lies above the first two, and `HomeVoice` speaks for it too. Only for the events
   of an other calendar one view, `EventsLayer`, does all three.
@@ -224,11 +224,11 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
 
 - The glass of the system gives only its light and the answer to a finger. On a plain ground it shows
   neither an edge nor a shadow, so the app draws both. It is no lens for the strip either, because it
-  mirrors and tears figures and fine lines below its rims.
-- So below the glass lie only its sheet and, around it, its contour and its shadows. Above it lies, in
-  this order, what is seen in it: the weeks within its form, then the dates and hours that it meets, the
-  names of the months and the cursor, which all go on beyond it. The weeks have a layer of their own,
-  because open marks among them must not take away the sheet.
+  mirrors and tears figures and fine lines below its rims, and hides a shade there.
+- So below the glass lie only its sheet and, around it, its contour and its shadows. Above it lie, in
+  this order, its rims and what is seen in it: the weeks within its form, then the dates and hours that it
+  meets, the names of the months and the cursor, which all go on beyond it. The weeks have a layer of
+  their own, because open marks among them must not take away the sheet.
 - `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
   finished outlines. A mark that touches no rim keeps its form, and so do the small lines below the
   columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.

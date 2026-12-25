@@ -1,8 +1,8 @@
 /// The glass over the week that is read, with everything that is seen in it.
 ///
 /// The system gives the glass its light and lets it answer a finger, but on a plain ground it shows
-/// neither its edge nor a shadow. The view draws both. What is seen in the glass is drawn above it,
-/// because the glass of the system tears figures and fine lines.
+/// neither its edge nor a shadow. The view draws both. The rims and what is seen in the glass are
+/// drawn above it, because the glass of the system tears figures and fine lines below its edges.
 public struct Runner: Hashable, Sendable {
     /// Where the glass is seen, which is larger while a finger holds the strip.
     public let box: Box
