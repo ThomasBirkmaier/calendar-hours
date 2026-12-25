@@ -17,10 +17,9 @@ struct SessionSettingsTests {
 
     /// Returns the weekly targets with their months.
     private func targets() throws -> TargetsPage {
-        guard case .targets(let page) = test.page?.question else {
-            return try #require(nil, "The question for the weekly targets is not open.")
-        }
-        return page
+        let open: TargetsPage? =
+            if case .targets(let page) = test.page?.question { page } else { nil }
+        return try #require(open, "The question for the weekly targets is not open.")
     }
 
     @Test

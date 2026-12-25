@@ -1,5 +1,3 @@
-import CoreGraphics
-
 /// Where the sentences and the open question stand in the text of the settings, and how far the
 /// text scrolls for them.
 struct SettingsGeometry: Equatable {

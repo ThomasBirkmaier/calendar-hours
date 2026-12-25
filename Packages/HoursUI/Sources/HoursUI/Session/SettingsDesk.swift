@@ -1,5 +1,4 @@
 import Foundation
-import HoursCore
 import HoursDevice
 import HoursScreen
 import Observation
