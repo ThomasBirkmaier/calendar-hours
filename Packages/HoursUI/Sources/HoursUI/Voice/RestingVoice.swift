@@ -27,8 +27,7 @@ struct RestingVoice: View {
     /// Returns the stops for the figures at which everything will rest.
     private func stops() -> [HomeMeasures.VoiceStop] {
         let rest = session.moment(ofFrame: session.restsFrom)
-        guard let figures = session.figures(at: rest) else { return [] }
-        return HomeMeasures(of: session.screen, at: rest, text: text, density: density)
-            .stops(of: figures)
+        let measures = HomeMeasures(of: session.screen, at: rest, text: text, density: density)
+        return session.stops(at: rest, measures)
     }
 }

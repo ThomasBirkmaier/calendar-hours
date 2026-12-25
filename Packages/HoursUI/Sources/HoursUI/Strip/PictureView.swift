@@ -77,10 +77,15 @@ struct PictureView: View {
 
     /// Returns the figures above the strip.
     private func home(_ figures: HomeFigures, at moment: Date) -> some View {
-        HomeView(
+        let week = session.week(at: moment, figures.week.note)
+        return HomeView(
             figures: figures,
+            week: week,
+            days: session.days(in: week),
+            frames: session.frames(at: moment),
             open: session.screen.place.open,
             measures: measures(at: moment),
+            meter: session.meter,
             take: take,
         )
         .modifier(Pulling(report: session.drag))

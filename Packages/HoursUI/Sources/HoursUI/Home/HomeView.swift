@@ -7,14 +7,20 @@ import SwiftUI
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
+    /// The days of the week and the places of their texts.
+    let week: WeekDrawing
+    /// The rows of the days that take a finger.
+    let days: [DayPlace]
+    /// The lines around what is open.
+    let frames: [Mark]
     /// What is open, or nil.
     let open: Place.Open?
     /// Where everything stands.
     let measures: HomeMeasures
+    /// Measures the drawing, or nil.
+    let meter: StripMeter?
     /// Does what a tap asks for.
     let take: (Tap) -> Void
-    @State
-    private var trail = FrameTrail()
     @State
     private var memory = HomeMemory()
 
@@ -27,32 +33,20 @@ struct HomeView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Board {
-                // A finger can pull everywhere above the strip, also between the boxes.
-                Color.clear
-                    .contentShape(.rect)
-                    .fills(
-                        CGRect(x: 0, y: 0, width: measures.width, height: measures.heights.strip)
-                    )
-                ForEach(measures.boxes(of: figures)) { figure in
-                    Button {
-                        take(.step(figure.id))
-                    } label: {
-                        Color.clear
-                    }
-                    .fills(figure.box)
-                }
-            }
-            .buttonStyle(PressStyle())
+            boxes
             HomePicture(
                 figures: figures,
-                note: figures.week.note,
-                trail: trail.followed(by: open?.framedFigure),
+                week: week,
+                frames: frames,
+                isAtRest: open?.leavesFigures != false,
+                openRate: memory.rate(with: open),
                 measures: measures,
+                meter: meter,
             )
             .allowsHitTesting(false)
             Board {
-                CauseRow(note: figures.week.note, measures: measures, take: take)
+                CauseRow(note: figures.week.note, place: week.note, take: take)
+                    .fills(measures.whole)
                 if let others {
                     OthersLine(others: others, measures: measures) { take(.step($0)) }
                 }
@@ -60,7 +54,25 @@ struct HomeView: View {
         }
         .environment(\.hasCause, hasCause)
         .accessibilityHidden(true)
-        .onChange(of: open?.framedFigure, initial: true) { trail = trail.followed(by: $1) }
+        .onChange(of: open, initial: true) { memory.keep($1) }
         .onChange(of: figures, initial: true) { memory.keep($1) }
+    }
+
+    private var boxes: some View {
+        Board {
+            // A finger can pull everywhere above the strip, also between the boxes.
+            Color.clear
+                .contentShape(.rect)
+                .fills(measures.whole)
+            ForEach(measures.boxes(of: figures, days)) { figure in
+                Button {
+                    take(.step(figure.id))
+                } label: {
+                    Color.clear
+                }
+                .fills(figure.box)
+            }
+        }
+        .buttonStyle(PressStyle())
     }
 }
