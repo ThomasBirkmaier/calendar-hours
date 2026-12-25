@@ -55,6 +55,7 @@ extension HomeMeasures {
     /// - Parameters:
     ///   - figures: What the home screen says.
     ///   - days: Where the rows of the days lie while the week is open.
+    ///   - cause: The word that leads to absent figures, or nil when it is not seen.
     ///   - openDay: The day whose events are open, or nil.
     ///   - line: The other calendars that have room in their line. What it leaves out leads to the
     ///     list of all.
@@ -62,11 +63,13 @@ extension HomeMeasures {
     func stops(
         of figures: HomeFigures,
         _ days: [DayPlace],
+        _ cause: NotePlace.Word?,
         _ openDay: OpenDay?,
         _ line: OtherCalendars.Line?,
     ) -> [VoiceStop] {
         let elements = SpokenHome(.figures(figures), showing: line).figures
-        let boxes = boxes(of: figures, days, for: elements.compactMap(\.tap))
+        let boxOfCause = boxOfCause(with: cause, above: days)
+        let boxes = boxes(of: figures, days, boxOfCause, for: elements.compactMap(\.tap))
         var (last, numbers) = (Tap?.none, [Tap?: Int]())
         let open = elements.firstIndex { $0.tap?.isOfCalendar == true && $0.disclosure == .open }
         return elements.enumerated()
@@ -83,7 +86,7 @@ extension HomeMeasures {
                     order: order,
                     element: element,
                     box: (isOfOpenDay ? openDay?.box(ofText: number - 1) : nil)
-                        ?? last.flatMap { boxes[$0] } ?? boxOfCause(above: days),
+                        ?? last.flatMap { boxes[$0] } ?? boxOfCause,
                     isBehindEvents: open.map { order > $0 } ?? false,
                     // The name of the day lies in its row, below the button that closes the sheet.
                     isOnSheet: isOfOpenDay && number > 1,
@@ -96,16 +99,18 @@ extension HomeMeasures {
     /// - Parameters:
     ///   - figures: What the home screen says.
     ///   - rows: Where the rows of the days lie.
+    ///   - boxOfCause: Where VoiceOver finds why figures are absent.
     ///   - taps: What the elements do, in their order.
     /// - Returns: The boxes by what a tap in them does.
     private func boxes(
         of figures: HomeFigures,
         _ rows: [DayPlace],
+        _ boxOfCause: CGRect,
         for taps: [Tap],
     ) -> [Tap: CGRect] {
         var found = boxes(of: figures, rows).map { (Tap.step($0.id), $0.box) }
         if case .cause(let cause) = figures.week.note, let tap = cause.button.tap {
-            found.append((tap, boxOfCause(above: rows)))
+            found.append((tap, boxOfCause))
         }
         if isListed {
             found += figures.others.map(boxesOfList) ?? []
