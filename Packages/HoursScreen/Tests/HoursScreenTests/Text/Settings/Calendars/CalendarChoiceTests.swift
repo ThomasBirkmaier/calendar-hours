@@ -55,7 +55,8 @@ struct CalendarChoiceTests {
         addWeeks("Office", 0...4, until: 16)
         addWeeks("Night watch", 5...6, until: 22)
         scenario.addAllDay("Birthday", on: Day(4, 8, 2_026)...Day(4, 8, 2_026), in: "Birthdays")
-        let points = choices(for: .work).map { $0.week.map { ($0 * 20 * 10).rounded() / 10 } }
+        let points = choices(for: .work)
+            .map { $0.week.map { ($0 * CalendarChoice.weekHeight * 10).rounded() / 10 } }
         #expect(
             points == [
                 [17.6, 17.6, 17.6, 17.6, 17.6, 0, 0], [0, 0, 0, 0, 0, 20, 20],

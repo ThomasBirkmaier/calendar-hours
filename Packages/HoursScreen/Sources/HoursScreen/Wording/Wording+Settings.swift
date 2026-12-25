@@ -20,7 +20,6 @@ extension Wording {
         static let noCalendar = "no calendar"
         static let noTitle = "nothing"
         static let notCounted = "not counted"
-        static let days = Counted(one: "day", many: "days")
         /// Stands as long as nobody knows how many days they are.
         static let someDays = "days"
         static let noTarget = "No weekly target"

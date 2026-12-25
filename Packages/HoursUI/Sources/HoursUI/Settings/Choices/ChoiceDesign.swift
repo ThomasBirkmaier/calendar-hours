@@ -10,7 +10,6 @@ enum ChoiceDesign {
 
     /// The hours of an average week as seven bars.
     enum Week {
-        static let height = 20.0
         static let bar = 7.0
         static let gap = 2.0
         static let least = 4.0

@@ -3,6 +3,7 @@ import HoursCore
 extension Wording {
     /// What the figures are made of: days, their events and the parts of a longer period.
     enum Days {
+        static let counted = Counted(one: "day", many: "days")
         /// Stands for “On site” in a narrow row.
         static let shortOnSite = "Site"
         static let commute = "Commute"
@@ -16,6 +17,9 @@ extension Wording {
         static func count(_ number: String, _ kind: String) -> String {
             "\(number) \(kind.lowercased())"
         }
+
+        /// Returns some of all days, such as “13 of 22 days”.
+        static func part(_ number: String, of days: String) -> String { "\(number) of \(days)" }
 
         /// Returns a time on another day than the one that is on show, such as “Mon 22:00”.
         static func time(_ time: String, on day: String) -> String { "\(day) \(time)" }

@@ -70,7 +70,7 @@ the grid of days
 | hours and target | below the name: 20 further down, from `left`, made smaller to fit up to `Columns.hours`, between 0.57 and 0.74 of their size, so that two decimals fit too. This least size is divided by the factor of the text, because the column does not grow with it | down in 0…0.42, smaller in 0…0.62 |
 | bar of hours | gone, because its column has become too narrow | in 0…0.3 |
 | bar of days on site | from the new `share` to `right`, with the notches of the goal | |
-| split | `share`, on the foot of the name, 15 in `soft`: "12 on site, 9 home, 1 off". Where it would come closer than 10 to the figure, it gets smaller, as far as it must and at most to 0.67 of its size divided by the factor of the text, and never ends with "…". On a narrow screen "site" stands for "on site" | in 0.6…1 |
+| split | `share`, on the foot of the name, 15 in `soft`: "12 on site, 9 home, 1 off". Where it would come closer than 10 to the figure, it gets smaller, as far as it must and at most to 0.67 of its size divided by the factor of the text, and never ends with "…". On a narrow screen "site" stands for "on site". Where even this would be smaller than 11, it says "13 of 22 days": those that count as on site, and all | in 0.6…1 |
 | chevron up | 12 behind the split, its middle 5.5 above the foot, for the row that is open | in 0.6…1 |
 | remaining days | as at rest | |
 
