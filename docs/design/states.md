@@ -3,7 +3,8 @@
 ## A calendar is missing
 
 Hours that are certain stay. Whatever depends on the missing calendar goes, and its cause stands in the
-place of the reasons for days off, so nothing below moves.
+place of the reasons for days off, so nothing below moves. In a wide window on a Mac it stands in another
+place, see [Mac](mac.md#states).
 
 ```text
 This week  12 – 18 Oct

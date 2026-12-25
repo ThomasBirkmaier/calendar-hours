@@ -7,7 +7,8 @@ size, its weight and its room.
 
 ## Three lengths of time
 
-`Place.unit` says which one the strip frames. The settings always frame a year.
+`Place.unit` says which one the strip frames. The settings always frame a year, but not on a Mac, where
+they are [a window of their own](mac-window.md#settings-and-first-run).
 
 | | A few weeks | A month | A year |
 | --- | --- | --- | --- |
