@@ -1,3 +1,4 @@
+public import CoreGraphics
 public import Foundation
 public import HoursCore
 public import Observation
@@ -36,10 +37,23 @@ public final class HoursModel {
         readings.answer
     }
 
+    /// The colours by which the user knows the calendars of the device.
+    public private(set) var colors: [CalendarID: CGColor] = [:]
+
+    /// Settings that nobody has confirmed yet and that the calendars are read by meanwhile, or nil.
+    ///
+    /// So the figures already show what a proposal would do.
+    public var proposal: SettingsDocument?
+    /// The settings that the calendars are read by.
+    public var document: SettingsDocument { proposal ?? settings.document }
+
     /// The period on display, whose `daysToRead` the readings cover.
     public var period: Period
 
-    private var changes = 0
+    /// How often something may have changed outside of the app, such as a calendar or the day.
+    ///
+    /// A step to another period and a setting of the user do not count.
+    public private(set) var changes = 0
 
     private let snapshots = Newest<Snapshot>()
     private let readings = Newest<Reading>()
@@ -54,7 +68,7 @@ public final class HoursModel {
     }
 
     private var basis: Basis? {
-        snapshots.answer.map { Basis(snapshot: $0, settings: settings.document) }
+        snapshots.answer.map { Basis(snapshot: $0, settings: document) }
     }
 
     /// Creates the model, which reads nothing before `follow` runs.
@@ -106,6 +120,12 @@ public final class HoursModel {
         await source.snapshot(of: demand.days, clock: clock)
     }
 
+    /// Asks for the colours away from the main actor, like for everything else.
+    @concurrent
+    private static func colors(of source: any CalendarSource) async -> [CalendarID: CGColor] {
+        await source.colors()
+    }
+
     /// Reads the calendars now and after each change, until the task is cancelled.
     public func follow() async {
         let signals = [
@@ -149,6 +169,8 @@ public final class HoursModel {
     /// show neither figures nor a cause.
     private func look(_ demand: Demand) async -> Snapshot {
         let snapshot = await Self.look(at: source, for: demand, clock: moment.clock)
+        let found = await Self.colors(of: source)
+        if colors != found { colors = found }
         if !Task.isCancelled, currentMoment() != moment { refresh() }
         return snapshot
     }

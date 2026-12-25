@@ -1,0 +1,121 @@
+import CoreGraphics
+import Foundation
+import HoursCore
+import HoursScreen
+import SwiftUI
+import Testing
+import WidgetKit
+
+@testable import HoursUI
+
+@MainActor
+@Suite("Every text of a widget is complete")
+struct WidgetTextTests {
+    /// The sizes of the medium widget that have different widths for its texts.
+    nonisolated private static let mediumSizes = [
+        (292, 141), (329, 155), (338, 158), (364, 170),
+    ]
+    private static let today = Day(14, in: Month(10, of: 2_026))
+
+    /// Returns a reader that finds some calendars no longer.
+    private static func reader(
+        without roles: [CalendarRole],
+        region: String = "en_GB",
+    ) throws -> WidgetReader {
+        try WidgetReader(on: today, region: region) { settings in
+            for role in roles {
+                let title = role == .work ? "Office" : "US Holidays of \(role.rawValue)"
+                let gone = CalendarDescription(title: title, account: "Cloud")
+                settings.assign(role, to: gone, at: .distantFuture)
+            }
+        }
+    }
+
+    /// Returns whether a text is cut off, which is seen by the place of its “…”.
+    private func isCut(_ page: WidgetPage, _ shape: WidgetShape, _ size: (Int, Int)) -> Bool {
+        let drawings = [Text.TruncationMode.head, .tail]
+            .map { mode in
+                [false, true]
+                    .map { isOfMonth in
+                        Drawing(
+                            of: WidgetView(page: page, isOfMonth: isOfMonth, shape: shape)
+                                .truncationMode(mode),
+                            on: shape.isOnWallpaper ? .gray : .white,
+                            width: size.0,
+                            height: size.1,
+                        )
+                        .contents(of: CGRect(x: 0, y: 0, width: size.0, height: size.1))
+                    }
+            }
+        return drawings[0] != drawings[1]
+    }
+
+    @Test(arguments: ["en_GB", "en_US"], mediumSizes)
+    func `the medium widget has room for every age`(region: String, size: (Int, Int)) async throws {
+        let reader = try WidgetReader(on: Self.today, region: region)
+        let entries = await reader.timeline(.medium).entries
+        let pages = Dictionary(grouping: entries.map(\.page), by: \.age?.text)
+        // Without an age, from the same day, from another day of the week, and with a date.
+        #expect(pages.count == 4)
+        for page in pages.values.compactMap(\.first) { #expect(!isCut(page, .medium, size)) }
+    }
+
+    @Test(arguments: [[], [.vacation], [.vacation, .holidays], [.work]] as [[CalendarRole]])
+    func `no missing calendar cuts a text`(roles: [CalendarRole]) async throws {
+        let reader = try Self.reader(without: roles)
+        for entry in await reader.timeline(.medium).entries.prefix(4) {
+            for size in Self.mediumSizes { #expect(!isCut(entry.page, .medium, size)) }
+            for side in [141, 158, 170] { #expect(!isCut(entry.page, .small, (side, side))) }
+        }
+        let page = try #require(await reader.timeline(.lockScreen).entries.first).page
+        #expect(!isCut(page, .rectangle, (172, 76)) && !isCut(page, .circle, (76, 76)))
+    }
+
+    @Test(arguments: [72, 76])
+    func `the cause in a circle breaks between its words`(side: Int) {
+        let view = CircleView(
+            glance: nil,
+            cause: "Calendars missing",
+            size: CGSize(width: side, height: side),
+            grid: PixelGrid(density: 1),
+        )
+        .environment(\.palette, TonePalette(.light, .standard))
+        let drawing = Drawing(of: view, on: .white, width: side, height: side)
+        let widths = [side / 2 - 16, side / 2]
+            .map { top in
+                let line = (0..<side)
+                    .filter { left in
+                        drawing.isPainted(in: CGRect(x: left, y: top, width: 1, height: 16))
+                    }
+                return (line.last ?? 0) - (line.first ?? 0)
+            }
+        // “Calendars” is wider than “missing”, but “Calendar” is not wider than “s missing”.
+        #expect(widths[0] > widths[1] + 8 && widths[1] > 40)
+    }
+
+    @Test
+    func `the line above the time names the calendar if it has room`() async throws {
+        let reader = try Self.reader(without: [.work])
+        let page = try #require(await reader.timeline(.lockScreen).entries.first).page
+        let note = try #require(page.note)
+        #expect(page.text == note.short && note.text != note.short)
+        for (width, text) in [(300, note.text), (140, note.short)] {
+            let view = WidgetView(page: page, isOfMonth: false, shape: .line)
+            let words = Text(verbatim: text).frame(width: Double(width), height: 30)
+            let drawings = [
+                Drawing(of: view, on: .white, width: width, height: 30),
+                Drawing(of: words, on: .white, width: width, height: 30),
+            ]
+            #expect(drawings[0].contents(of: 15) == drawings[1].contents(of: 15))
+            #expect(drawings[1].isPainted(from: 0, to: width))
+        }
+    }
+
+    @Test
+    func `the cause is spoken once in the widget of the month`() async throws {
+        let reader = try Self.reader(without: [.vacation])
+        let page = try #require(await reader.timeline(.medium).entries.first).page
+        let view = WidgetView(page: page, isOfMonth: true, shape: .small)
+        #expect(view.spoken == "October. Calendar missing: US Holidays of vacation")
+    }
+}

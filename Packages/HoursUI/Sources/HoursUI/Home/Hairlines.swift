@@ -21,6 +21,7 @@ struct Hairlines: View {
     private var line: some View { Rectangle().fill(palette.color(of: .line)) }
 
     var body: some View {
+        level(measures.headOfLines).opacity(measures.strengthOfHead)
         level(heights.month)
         level(heights.month + heights.row)
         // It goes with the line below it, because the strip comes to its place.
@@ -52,6 +53,7 @@ struct Hairlines: View {
 
     private func upright(from top: Double, to foot: Double) -> some View {
         Fading(value: hasRate ? foot : nil) { _ in line }
+            .opacity(measures.strengthOfBars)
             .fills(
                 measures.grid.upright(
                     measures.columns.line,
