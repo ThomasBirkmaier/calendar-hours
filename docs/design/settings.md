@@ -65,7 +65,8 @@ is open.
 | no goal | "off" | nothing: " a month" goes |
 
 "not counted" is a word like all others, but regular and `soft`: it says that something is not used, and
-nothing has to be done about it.
+nothing has to be done about it. How it comes and goes stands in
+[Without days on site](without-on-site.md#from-one-to-the-other).
 
 ## Questions
 

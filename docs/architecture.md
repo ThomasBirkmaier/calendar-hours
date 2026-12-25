@@ -186,8 +186,8 @@ any more, because the system tells the end of a pinch only once the fingers are 
 The days of a week come loose from the last to the first and spread only when they are clear of each
 other. A home day that would have to pass a day on site on its way into the grid fades over instead.
 
-When days on site end while a rate is open, the first frame still shows every day where it was, now all
-alike. Then the days glide from the grid into their columns, and only the dots of the others fade.
+When days on site end while a rate is open, the first frame still shows every day where and as it was. Then
+the days glide from the grid into their columns, while the new columns come over the last ones.
 
 ## Drawing
 
@@ -202,8 +202,8 @@ alike. Then the days glide from the grid into their columns, and only the dots o
   does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
 - `WeekPicture` is made from the strip and draws the week above it, by the rules in
   [`week.md`](design/week.md).
-- Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
-  `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
+- `Pose.onSite` gives the hours the room of the days on site, see [the page](design/without-on-site.md).
+  Every day has another place then, so `ChangingWeeks.layers(of:)` draws both columns of a week meanwhile.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
   pose has it, otherwise the weeks would tremble.
 - `TimelineView(.animation)` drives four `Canvas` and pauses when everything rests: the strip, the contour

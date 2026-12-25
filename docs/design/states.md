@@ -119,7 +119,8 @@ gets dark.
 | a dot, radius 3.2, `soft` | Vacation, sick days and holidays off: less target, count as on site. |
 | a level line, 30 long, `Design.Line.target`, `ink`, with an upright mark, 12 high, `Design.Line.now`, `now` | Where the target stands today. |
 
-Without days on site there are three rows. Those with a block and an outline are missing, and the dot says
+[Without days on site](without-on-site.md) there are three rows. Those with a block and an outline are
+missing, and the dot says
 "Vacation, sick days and holidays off: less target."
 
 - The glass leaves its button, rises and widens in 0.45 s and swings a little at the end. The text comes

@@ -23,7 +23,8 @@ each week, see [Month, year and days on site](periods.md).
 
 - A day on site is a filled block, a day at home an outline, and its height is the hours. The days on site
   lie at the foot of the column and those at home on top of them, so their share is seen. Among both,
-  later days lie below earlier ones, as in the grid.
+  later days lie below earlier ones, as in the grid. [Without days on site](without-on-site.md#days) all are
+  filled, and the target line looks different.
 - The target is a level line over each week, with an upright step where it changes. Where it crosses a
   day, a small space around it stays free. A target of no hours lies on the line of the columns, and
   without a target there is no line.

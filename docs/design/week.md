@@ -68,7 +68,8 @@ hairlines of the scale with `ground`.
   others: "Focus +1". Where the number has no room, the title stands alone.
 - Two blocks that touch have no wall and no corners between them. The wall is whole from 2 apart and the
   corners from 5. So a day comes apart only where there is a break, on its way and at rest.
-- The way to work and back is a line at the middle of the row, `Design.Line.now` thick, in `site`.
+- The way to work and back is a line at the middle of the row, `Design.Line.now` thick, in `site`. Who does
+  not use days on site has none, and [every block is filled](without-on-site.md#days).
 
 **A day off** has its dot with a radius of 3.5 in `soft`, 5 behind the beginning of the scale, and the
 reason 12 behind it, 15 in `soft`. When there was work on this day, both stand 10 behind the last event,

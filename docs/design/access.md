@@ -49,6 +49,7 @@ The order is that of the meaning, not of the place:
 - The strip is one adjustable element. Its value is the week with its dates and figures. Up and down go a
   week, a month or a year on, whichever is framed. The action to escape is `Step.back`.
 - An attendance rate speaks its split too: "This week on site: 60 percent, 3 on site, 2 home".
+  [Without days on site](without-on-site.md) no element says anything about them.
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says
   what speaks for it and whether it is selected. A "−" or "+" speaks the new value.
 - The panel "How it counts" takes the focus when it opens and gives it back to its button.

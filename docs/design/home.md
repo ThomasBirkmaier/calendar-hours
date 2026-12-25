@@ -20,7 +20,8 @@ the strip
 ```
 
 `Heights` gives every height and `Columns` every column. The hours stand between `left` and `hours`, the
-days on site between `share` and `right`, and an upright hairline at `line` between them.
+days on site between `share` and `right`, and an upright hairline at `line` between them. For somebody who
+does not use days on site the hours have all the room, see [Without days on site](without-on-site.md).
 
 ## Hairlines
 

@@ -235,8 +235,8 @@ So does the list of all calendars. Page and sheet do not show it, and there `Ste
 - **No access:** the page of the iPhone in the middle of the area below the toolbar, its title 30, its text
   15, its button 36 high, "Open System Settings". The toolbar is empty but for the notices. Settings, Help
   and all of View but Full Screen are dimmed.
-- **WITHOUT days on site** there is no gap. By `onSite` from 1 to 0 the days on site fade with their hairline
-  where they are, gone at 0.55. The hours of each leaf go on to its right side. The figure of the week gets a
+- **[WITHOUT days on site](without-on-site.md)** there is no gap. By `onSite` from 1 to 0 the days on site
+  fade with their hairline where they are, gone at 0.55. The hours of each leaf go on to its right side. The figure of the week gets a
   tenth larger from its foot, but its top stays at least 3 below the toolbar. All blocks are full. No height
   changes. ⌘4 and the goal are not there.
   - In the column the days on site do not fade: they leave over the right edge of the window, with their

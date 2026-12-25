@@ -41,6 +41,8 @@ Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133
 | bars of the days on site | 268 to 348, on the same middles | bar 4 in `site`, rail in `home`; the month has notches at its goal, 2.5 long, from 2 outside the bar |
 | hairlines | level at 63.5 and 112.5 from 16 to 348, upright at 253 from 18 to 152 | `line` |
 
+[Without days on site](without-on-site.md#widgets) all days are filled, and the rows have the whole width.
+
 ## Lock Screen, rectangular, 172 × 76
 
 - "This week": 15 semibold, at 2, foot at 24. On the same foot the hours and the target end at 170, 15:
