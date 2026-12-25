@@ -47,13 +47,20 @@ struct WeekWayTests {
         #expect(jump == nil)
     }
 
-    @Test(arguments: [(0, 0.7), (10, 0.3)])
-    func `nothing jumps while the days open between two weeks`(seed: Int, week: Double) throws {
+    /// In the last two, a day falls apart that ends with events narrower than its round corners.
+    @Test(arguments: [
+        (0, 0.7, 0.0...1), (10, 0.3, 0...1), (19, 0.3, 0.25...0.3), (15, 0.5, 0.5...0.55),
+    ])
+    func `nothing jumps while the days open between two weeks`(
+        seed: Int,
+        week: Double,
+        way: ClosedRange<Double>,
+    ) throws {
         var dice = Dice(seed)
         let (scenario, room) = (try Scenario.invented(seed, weeks: 2), room(&dice))
         let picture = scenario.weekPicture(monday, monday.advanced(by: 7))
         let start = Pose.resting()
-        let jump = Seen.jump(from: 0, to: 1) { part in
+        let jump = Seen.jump(from: way.lowerBound, to: way.upperBound) { part in
             let pose = start.with(.week, start.week + week).with(.opening, part)
             return picture.drawing(pose, in: room, nil, width: Ruler.width(of:_:))
         }
