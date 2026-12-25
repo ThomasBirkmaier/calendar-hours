@@ -1,0 +1,43 @@
+#if os(macOS)
+    import SwiftUI
+
+    /// The place where a pressed pointer, a trackpad and a wheel move the weeks.
+    ///
+    /// Nothing in it can be seen.
+    struct StripSurface: View {
+        @State
+        private var hand: StripHand
+        /// Whether the pointer holds the strip.
+        @State
+        private var isHeld = false
+
+        var body: some View {
+            Color.clear
+                .contentShape(.rect)
+                .gesture(
+                    PointerGesture { drag in
+                        isHeld = drag.stage == .begins || drag.stage == .goesOn
+                        hand.follow(drag)
+                    }
+                )
+                .pointerStyle(isHeld ? .grabActive : .grabIdle)
+                .background { WheelReader { hand.follow($0) } }
+        }
+
+        /// Creates the place.
+        ///
+        /// - Parameters:
+        ///   - scroll: Tells the session what a hand does.
+        ///   - session: The session whose weeks move.
+        init(scroll: StripScroll, session: Session) {
+            _hand = State(
+                initialValue: StripHand(
+                    session,
+                    moving: scroll,
+                    timer: DisplayTimer(),
+                    clock: ContinuousClock(),
+                )
+            )
+        }
+    }
+#endif

@@ -128,7 +128,7 @@ final class Hand {
         for step in 1...Self.steps {
             test.clock.go(on: 1.0 / 120)
             let next = start + (end - start) * part * Double(step) / Double(Self.steps)
-            move(to: min(max(next, 0), StripScroll.width))
+            move(to: min(max(next, 0), 2 * StripScroll.middle))
         }
     }
 

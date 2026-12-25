@@ -148,8 +148,9 @@ A way is a closed formula of time, so a frame asks for its moment and stores not
 takes over place and speed. With Reduce Motion everything is there at once, and so it is when the
 clock is set back.
 
-**The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
-momentum, trackpad and wheel of the platform; nothing in it can be seen.
+**An empty `ScrollView` moves the strip on an iPhone, a `StripHand` on a Mac, and a `Canvas` draws it.**
+The scroll view brings touch and momentum. It does not follow a pressed pointer, so the hand reports
+the same phases and offsets for a pointer, a trackpad and a wheel. Nothing in both can be seen.
 
 - Only the change of its offset counts, and only between touch and rest. So the scroll view can go
   back to its middle at each rest, and the strip has no end.
@@ -165,9 +166,8 @@ momentum, trackpad and wheel of the platform; nothing in it can be seen.
 - The view reports a finger that ends the momentum before the rest, and the rest only when no finger
   is on the strip any more. Otherwise a finger that has only stopped the strip leaves as a tap.
 - `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.
-- The scroll view is sent to its middle when it appears. On a Mac, a place that it gets with its
-  creation is lost in up to one start out of five, because the content has no width yet. A step of
-  more than 100 000 points is this way to the middle and moves no weeks.
+- The scroll view is sent to its middle when it appears, as a place that it gets with its creation can
+  be lost. A step of more than 100 000 points is this way to the middle and moves no weeks.
 - A new value of `Session` can make SwiftUI update its views at once, and their actions change the
   session again. So each change waits for the end of the one before.
 
@@ -179,8 +179,8 @@ Buttons of the system's bottom bar take 24 ms and need no detour. (iPhone 16 Pro
 Three recognisers share the screen, and none ends another one. That of the strip gives a `Touch`: the
 first finger lands, the last one leaves. `StripScroll` joins it with the scroll view: the strip rests
 when no finger holds it and the scroll view stands still. After a quick flick the scroll view reports
-only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a trackpad
-or a wheel takes hold of the strip when the scroll view begins to move. The glass stands out only
+only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a pointer
+takes hold of the strip after 4 points, two fingers with their first way. The glass stands out only
 under a finger: `StripScroll` reports `lifted` when the last one leaves, and at once for a trackpad.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
@@ -291,7 +291,7 @@ with warnings as errors, because `swift build` never compiles that code.
 | Decision | Reason | What lost, and why |
 | --- | --- | --- |
 | a package without SwiftUI for state and picture | most of what can be wrong is tested in seconds | view models in `HoursUI`: only a simulator could test them |
-| an empty `ScrollView` moves the strip | momentum, wheel and trackpad of each platform for free | an own momentum: more code, and foreign to the hand. `DragGesture`: it reports a resting finger far too late. Visible content in the scroll view: it cannot change its scale under the finger |
+| an empty `ScrollView` moves the strip on an iPhone, an own hand on a Mac | the momentum of the iPhone for free; on a Mac a pressed pointer and a swipe from everywhere in the window move it too | an own momentum on the iPhone: foreign to the hand. `DragGesture`: it reports a resting finger far too late. Visible content in the scroll view: it cannot change its scale under the finger |
 | an anchor day | one value, three periods | a week: an open month or year would change in a week that it shares with another one |
 | the app bends the weeks in the glass itself | sharp in every frame, and the points are tested | the glass as a lens: it mirrors and tears what lies below its rims. Slices of the picture: 4 ms for a frame, and they look torn |
 | closed formulas for movement | any moment can be asked, by a frame and by a test | `withAnimation`: a finger cannot catch what is seen |
