@@ -13,7 +13,15 @@ extension WidgetPage {
         /// Whether a row has the attendance rate.
         var showsRate: Bool { self == .medium }
         /// Whether old figures say when they were read.
-        var showsAge: Bool { self != .lockScreen }
+        ///
+        /// Below a single figure a cause has the place of the age.
+        func showsAge(beside note: Note?) -> Bool {
+            switch self {
+            case .small: note == nil
+            case .medium: true
+            case .lockScreen: false
+            }
+        }
 
         /// Returns the periods around a day that have a row.
         func periods(around day: Day) -> [Period] {

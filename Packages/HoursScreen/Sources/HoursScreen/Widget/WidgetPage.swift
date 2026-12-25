@@ -13,7 +13,7 @@ public struct WidgetPage: Hashable, Sendable {
     public let note: Note?
     /// When the calendars were read, or nil as long as the figures are not old.
     ///
-    /// The Lock Screen has no room for it.
+    /// The Lock Screen has no room for it, and a small widget none beside a cause.
     public let age: SpokenText?
     /// The most important in one short text, such as “This week 37.5 / 36”, for the line above the
     /// time on the Lock Screen.
@@ -45,9 +45,11 @@ public struct WidgetPage: Hashable, Sendable {
         rows = shown
         let cause = entry.day == nil ? nil : later.cause
         let absence = cause.map(Note.init) ?? .outdated
-        note = entry.day == nil || cause != nil ? absence : nil
+        let words = entry.day == nil || cause != nil ? absence : nil
+        note = words
         text = shown.first?.text ?? absence.short
-        let reading = entry.isOld && form.showsAge && day != nil ? later.reading.content : nil
+        let isAged = entry.isOld && day != nil && form.showsAge(beside: words)
+        let reading = isAged ? later.reading.content : nil
         age = reading.map { Self.age(of: $0.snapshot, later, formats) }
         spoken = Wording.Voice.sentences(
             rows.flatMap(\.sentences) + [note?.spoken, age?.spoken].compactMap(\.self)
