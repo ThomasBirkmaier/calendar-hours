@@ -1,5 +1,4 @@
 import CoreGraphics
-import HoursCore
 import HoursScreen
 
 /// A day of the opened week with all of its events, on a sheet that lies above the other days.
