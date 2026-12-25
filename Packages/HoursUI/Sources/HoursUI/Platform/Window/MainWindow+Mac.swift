@@ -10,8 +10,8 @@
 
         /// The run of the app that is shown.
         let session: Session
-        @State
-        private var bar = WindowBar()
+        /// What the bar and the menus tell of the screen.
+        let window: WindowState
         /// The height of the bar.
         @State
         private var top: CGFloat = 0
@@ -19,9 +19,10 @@
         private var openURL
 
         var body: some View {
-            let week = bar.figures?.week.name
+            let week = window.bar.figures?.week.name
             RootView(session: session)
-                .environment(bar)
+                .environment(window.bar)
+                .background { PlaceWatch(session: session, window: window) }
                 .frame(
                     minWidth: WindowSize.leastWidth,
                     minHeight: max(WindowSize.leastHeight - top, 0),
@@ -31,7 +32,7 @@
                 .navigationSubtitle(Text(verbatim: week?.dates ?? ""))
                 .toolbar {
                     WindowToolbar(
-                        figures: bar.figures,
+                        figures: window.bar.figures,
                         take: { session.take($0, opening: openURL) },
                         closeRules: session.closeRules,
                     )

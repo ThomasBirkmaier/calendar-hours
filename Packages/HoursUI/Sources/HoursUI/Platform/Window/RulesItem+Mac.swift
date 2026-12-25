@@ -38,11 +38,15 @@
                 .popover(isPresented: isShown, arrowEdge: .bottom) {
                     if let page = figures.shownRules {
                         RulesText(page: page)
-                            .frame(width: figures.hasDaysOnSite ? Self.width : Self.plainWidth)
+                            .frame(width: tellsOfSite(page) ? Self.width : Self.plainWidth)
                             .modifier(Look())
                             .accessibilityIdentifier("how it counts")
                     }
                 }
+        }
+
+        private func tellsOfSite(_ page: RulesPage) -> Bool {
+            page.lines.contains { $0.sign == .onSite }
         }
 
         /// Shows the rules, or hides them.

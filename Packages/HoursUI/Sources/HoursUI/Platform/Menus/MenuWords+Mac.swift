@@ -1,0 +1,21 @@
+#if os(macOS)
+    import HoursCore
+
+    /// The words in the menus.
+    enum MenuWords {
+        static let close = "Close"
+        static let daysOnSite = "Days on Site"
+        static let others = "Other Calendars"
+        static let today = "Go to Today"
+        static let rules = "How It Counts"
+
+        /// Returns the name of a length of time.
+        static func name(of unit: Period.Unit) -> String {
+            switch unit {
+            case .week: "Week"
+            case .month: "Month"
+            case .year: "Year"
+            }
+        }
+    }
+#endif

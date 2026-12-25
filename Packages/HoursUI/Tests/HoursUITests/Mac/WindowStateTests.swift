@@ -1,4 +1,5 @@
 import AppKit
+import HoursCore
 import HoursScreen
 import SwiftUI
 import Testing
@@ -6,17 +7,16 @@ import Testing
 @testable import HoursUI
 
 @MainActor
-@Suite("Where the ways back, to the rules and to the settings stand")
-struct HomeControlsTests {
+@Suite("What the bar and the menus know of the window")
+struct WindowStateTests {
     private let test: TestSession
-    private let bar = WindowBar()
-    /// The screen as a window with a bar shows it.
-    private let host: NSHostingView<AnyView>
+    private let window = WindowState()
+    /// The content of the window.
+    private let host: NSHostingView<MainWindow>
 
     init() throws {
         test = try TestSession()
-        let screen = RootView(session: test.session).environment(bar)
-        host = NSHostingView(rootView: AnyView(screen))
+        host = NSHostingView(rootView: MainWindow(session: test.session, window: window))
         host.frame = CGRect(x: 0, y: 0, width: 440, height: 860)
     }
 
@@ -31,13 +31,22 @@ struct HomeControlsTests {
     func `the bar of a window tells of the figures that the window shows`() async throws {
         await test.follow()
         try await draw()
-        #expect(bar.figures?.week.name.title == "This week")
-        #expect(bar.figures?.today == nil)
+        #expect(window.bar.figures?.week.name.title == "This week")
+        #expect(window.bar.figures?.today == nil)
         test.session.take(.move(2))
         test.rest()
         try await draw()
-        #expect(bar.figures?.week.name.title == "Week 4")
-        #expect(bar.figures?.today?.isAhead == false)
+        #expect(window.bar.figures?.week.name.title == "Week 4")
+        #expect(window.bar.figures?.today?.isAhead == false)
+    }
+
+    @Test
+    func `the menus know where the person is, from the start and after a step`() async throws {
+        try await draw()
+        #expect(window.place == test.session.screen.place)
+        test.finish(.tap(.hours(.year)))
+        try await draw()
+        #expect(window.place == test.session.screen.place && window.place?.unit == .year)
     }
 
     @Test
