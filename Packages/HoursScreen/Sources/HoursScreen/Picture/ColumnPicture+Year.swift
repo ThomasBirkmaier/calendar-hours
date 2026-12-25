@@ -14,12 +14,12 @@ extension ColumnPicture {
                 guard height > 0 else { return nil }
                 let least = Design.Column.leastBlock
                 // Between both lies a gap, which a short block does not give.
-                let gap = foot < scale.base ? min(least, max(height - least, 0)) : 0
-                let isLowest = foot == scale.base
+                let below = isOnSite ? 0 : column.onSite
+                let gap = min(least, max(height - least, 0)) * below
                 foot -= height
                 return block(
                     Box(left: middle - width.half, top: foot, width: width, height: height - gap),
-                    Corners(upper: radius, lower: isLowest ? 0 : radius),
+                    Corners(upper: radius, lower: radius * below),
                     isOnSite: isOnSite,
                     near: nearness.week(number),
                 )

@@ -45,8 +45,6 @@ struct ChangingWeeksTests {
             scale(0, zoom: zoom, share: share), scale(1, zoom: zoom, share: share),
         )
         #expect(marks(change, on: end) == marks(picture(Self.after), on: end))
-        // In the grid, what a day is changes at once.
-        guard share == 0 else { return }
         #expect(marks(change, on: start) == marks(picture(Self.before), on: start))
     }
 

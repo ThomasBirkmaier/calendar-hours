@@ -4,14 +4,14 @@ extension WeekColumn {
     /// The week before anything has grown in it.
     var ungrown: Self {
         let days = days.map { day in
-            Entry(weekday: day.weekday, hours: 0, kind: day.kind, isOff: day.isOff)
+            var look = day.look
+            (look.block, look.dot) = (0, 0)
+            return Entry(weekday: day.weekday, hours: 0, look: look)
         }
         return Self(target: target, days: days, targetPart: 0)
     }
 
     /// Returns the week a part of the way to what is known of it now.
-    ///
-    /// Its days are those of now, with the hours and the target on their way.
     func mixed(with now: Self, _ part: Double) -> Self {
         Self(
             // A target that comes or goes stays where it is.
@@ -23,30 +23,38 @@ extension WeekColumn {
     }
 
     /// Returns how many hours lie below a day in the column.
-    ///
-    /// A day that turns from home to on site sinks through the others, so none of them jumps.
     func hours(below entry: Entry) -> Double {
-        days.reduce(0) { sum, other in
-            let isLater = other.weekday.rawValue > entry.weekday.rawValue
-            let alike = other.onSite * entry.onSite + (1 - other.onSite) * (1 - entry.onSite)
-            let below = other.onSite * (1 - entry.onSite) + (isLater ? alike : 0)
-            return sum + other.hours * below
-        }
+        days.reduce(0) { $0 + $1.hours * $1.part(below: entry) }
+    }
+
+    /// Returns how much another day lies directly or further below a day in the column, or above
+    /// it.
+    func neighbour(of entry: Entry, isBelow: Bool) -> Double {
+        days.filter { $0.weekday != entry.weekday }
+            .reduce(0) { most, other in
+                let below = other.part(below: entry)
+                return max(most, other.look.block * (isBelow ? below : 1 - below))
+            }
     }
 }
 
 extension WeekColumn.Entry {
     /// Returns the day a part of the way to what is known of it now.
     func mixed(with now: Self, _ part: Double) -> Self {
-        // A block that comes or goes does so in one form.
-        let before = hours > 0 ? onSite : now.onSite
-        let after = now.hours > 0 ? now.onSite : onSite
-        return Self(
+        Self(
             weekday: weekday,
             hours: hours.mixed(with: now.hours, part),
-            kind: now.kind,
-            isOff: now.isOff,
-            onSite: before.mixed(with: after, part),
+            look: look.mixed(with: now.look, part),
         )
+    }
+
+    /// Returns how much this day lies below another one in the column.
+    ///
+    /// A day that turns from home to on site sinks through the others, so none of them jumps.
+    func part(below entry: Self) -> Double {
+        let (site, other) = (look.onSite, entry.look.onSite)
+        let alike = site * other + (1 - site) * (1 - other)
+        let isLater = weekday.rawValue > entry.weekday.rawValue
+        return site * (1 - other) + (isLater ? alike : 0)
     }
 }

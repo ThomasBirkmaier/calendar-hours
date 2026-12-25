@@ -7,17 +7,7 @@ public struct WeekColumn: Hashable, Sendable {
         let weekday: Weekday
         /// The actual hours as a decimal number.
         let hours: Double
-        /// What the day is for the attendance rate, or nil at a weekend and for somebody who does
-        /// not use days on site.
-        let kind: DayKind?
-        /// Whether the day is off.
-        let isOff: Bool
-        /// How much of the day is filled in the picture: all of it on site and nothing at home, or
-        /// a part while it turns from one to the other.
-        let onSite: Double
-
-        /// Whether the day is on site.
-        var isOnSite: Bool { kind == .recorded(.onSite) }
+        let look: DayLook
     }
 
     /// The target hours as a decimal number, or nil without a target.
@@ -33,19 +23,23 @@ public struct WeekColumn: Hashable, Sendable {
     /// The days with hours from the bottom of the column to its top.
     ///
     /// Those on site come first, so that their share is seen, and later days lie below earlier
-    /// ones, as in the grid of days.
+    /// ones, as in the grid of days. A day that turns into one on site is among them from the
+    /// beginning.
     var stack: [Entry] {
         let worked = days.reversed().filter { $0.hours > 0 }
-        return worked.filter(\.isOnSite) + worked.filter { !$0.isOnSite }
+        return worked.filter { $0.look.onSite > 0 } + worked.filter { $0.look.onSite <= 0 }
     }
 
     /// The sum of the hours.
     var hours: Double { days.reduce(0) { $0 + $1.hours } }
+    /// How much of any day on site there is, from 0 to 1.
+    var onSite: Double { days.reduce(0) { max($0, $1.look.block * $1.look.onSite) } }
 
-    /// Returns whether a day would have to pass a day on site on its way into the grid.
-    func passes(_ entry: Entry) -> Bool {
-        !entry.isOnSite
-            && stack.contains { $0.isOnSite && $0.weekday.rawValue < entry.weekday.rawValue }
+    /// Returns how much a day would have to pass a day on site on its way into the grid.
+    func passing(_ entry: Entry) -> Double {
+        let passed = days.prefix { $0.weekday != entry.weekday }
+        return (1 - entry.look.onSite)
+            * passed.reduce(0) { max($0, $1.look.block * $1.look.onSite) }
     }
 }
 
@@ -55,9 +49,7 @@ extension WeekColumn.Entry {
         self.init(
             weekday: weekday,
             hours: hours,
-            kind: kind,
-            isOff: isOff,
-            onSite: kind == .recorded(.onSite) ? 1 : 0,
+            look: DayLook(weekday, hasHours: hours > 0, kind: kind, isOff: isOff),
         )
     }
 }
