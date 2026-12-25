@@ -30,7 +30,7 @@ extension WeekPage {
             if !daysOff.isEmpty {
                 guard state.showsReasons else { return nil }
                 self = .daysOff(DaysOffLine.all(daysOff, formats))
-            } else if records.allSatisfy(\.events.isEmpty) {
+            } else if facts.holdNothing(in: records) {
                 let isAhead = week.days.lowerBound > facts.moment.today
                 self = .empty(
                     isAhead ? Wording.Week.nothingPlanned : Wording.Week.nothingRecorded

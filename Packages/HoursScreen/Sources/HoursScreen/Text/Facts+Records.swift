@@ -17,6 +17,11 @@ extension Facts {
         records(of: days, withheldBy: cause)
     }
 
+    /// Returns whether the calendars hold nothing at all for some days, as far as anybody knows.
+    func holdNothing(in records: [DayRecord]) -> Bool {
+        cause == nil && records.allSatisfy { $0.events.isEmpty && $0.dayOff == nil }
+    }
+
     /// Returns the records of some days.
     ///
     /// Days that have not been read are on their way, whatever a cause withholds then.

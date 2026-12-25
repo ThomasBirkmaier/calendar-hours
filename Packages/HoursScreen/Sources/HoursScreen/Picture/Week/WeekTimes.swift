@@ -10,11 +10,13 @@ public struct WeekTimes: Hashable, Sendable {
     ///
     /// All days of the week have the same scale, so that they can be compared.
     let hours: ClosedRange<Double>
+    /// The hours of a whole working day, for which a day off has room in the line.
+    let workingDay: Double
+    /// Whether the calendars hold nothing for the week, which its note says for all days.
+    let isEmpty: Bool
 
     /// Whether any day holds an event, without which there are no times of day to show.
     var hasEvents: Bool { days.contains { !$0.times.isEmpty } }
-    /// Whether the calendars hold nothing for the week that the picture could show.
-    var isEmpty: Bool { !hasEvents && days.allSatisfy(\.dayOff.isEmpty) }
 
     /// Creates the week, or nil as long as its days are not known.
     public init?(_ week: Period, _ facts: Facts, _ formats: Formats) {
@@ -28,5 +30,18 @@ public struct WeekTimes: Hashable, Sendable {
         let first = times.map { $0.lowerBound.rounded(.down) }.reduce(usual.lowerBound, min)
         let last = times.map { $0.upperBound.rounded(.up) }.reduce(usual.upperBound, max)
         hours = first...last
+        workingDay = Self.workingDay(in: week, facts)
+        isEmpty = facts.holdNothing(in: records)
+    }
+
+    /// Returns the hours of a day by the weekly target, which a week with days off falls short of.
+    private static func workingDay(in week: Period, _ facts: Facts) -> Double {
+        guard case .known(let reading) = facts.reading else { return Design.DayLine.day }
+        let workingDays = week.days.filter(\.weekday.isWorkingDay)
+        let targets = workingDays.compactMap { reading.rules.targets.target(on: $0) }
+            .filter { $0 > .zero }
+        guard !targets.isEmpty else { return Design.DayLine.day }
+        // Each of them counts for a whole week, and a new one can begin in the middle of it.
+        return targets.reduce(.zero, +) / .hours(targets.count * workingDays.count)
     }
 }

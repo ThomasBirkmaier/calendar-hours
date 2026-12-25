@@ -41,6 +41,31 @@ struct WeekTimesTests {
         #expect(scenario.times()?.hasEvents == true)
     }
 
+    /// The note below the line says so for all of them, and otherwise each row does.
+    @Test
+    mutating func `a week is empty exactly when its note says that it holds nothing`() {
+        scenario.add("Reminder", on: monday, at(8)..<at(8))
+        #expect(scenario.times()?.isEmpty == false && scenario.week().note == nil)
+        scenario.events = []
+        scenario.removeCalendar(Scenario.holidays)
+        #expect(scenario.times()?.isEmpty == false && scenario.week().note != nil)
+    }
+
+    @Test
+    mutating func `a day off takes the time of a working day by the weekly target`() throws {
+        #expect(scenario.times()?.workingDay == 8)
+        try scenario.setTarget(0)
+        #expect(scenario.times()?.workingDay == 8)
+        try scenario.setTarget(36)
+        #expect(scenario.times().map { abs($0.workingDay - 7.2) < 0.001 } == true)
+        // October begins on a Thursday, so 36 hours count for three days and 20 for two.
+        try scenario.setTarget(20, from: Month(10, of: 2_026))
+        let first = scenario.times(of: Day(1, 10, 2_026))
+        #expect(first.map { abs($0.workingDay - 5.92) < 0.001 } == true)
+        scenario.access = .denied
+        #expect(scenario.times() == nil)
+    }
+
     @Test
     mutating func `without a calendar of days off nobody knows which days are off`() {
         scenario.addAllDay("Hiking", on: monday...monday)
