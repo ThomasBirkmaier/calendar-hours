@@ -20,6 +20,8 @@ struct LabelPainter {
             context.draw(text, at: CGPoint(x: room.minX, y: room.midY), anchor: .leading)
         case .center:
             context.draw(text, at: CGPoint(x: room.midX, y: room.midY), anchor: .center)
+        case .trailing:
+            context.draw(text, at: CGPoint(x: room.maxX, y: room.midY), anchor: .trailing)
         }
     }
 

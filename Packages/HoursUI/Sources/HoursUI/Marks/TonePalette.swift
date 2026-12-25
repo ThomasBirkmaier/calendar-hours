@@ -45,18 +45,20 @@ struct TonePalette: Equatable {
     private static let awayText: Grey = (0x11, 0xF2)
     private static let home: Grey = (0x44, 0xB4)
     private static let homeAway: Grey = (0x76, 0x8C)
-    private static let pane: Grey = (0xFF, 0x12)
     private static let rail: Grey = (0x7C, 0x7A)
+    private static let pane: Grey = (0xFF, 0x12)
     private static let card: Grey = (0xFF, 0x18)
     private static let switchOn: Grey = (0x2B, 0x8C)
     private static let greys = [
         Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteText: siteText,
-        .siteAway: siteAway, .awayText: awayText, .home: home, .homeAway: homeAway, .pane: pane,
+        .siteAway: siteAway, .awayText: awayText, .home: home, .homeAway: homeAway, .rail: rail,
+        .pane: pane,
     ]
     private static let strongerGreys = [
         Tone.ink: ink, .soft: Stronger.soft, .line: Stronger.line, .edge: Stronger.edge,
         .site: Stronger.day, .siteText: siteText, .siteAway: Stronger.siteAway,
-        .awayText: siteText, .home: Stronger.day, .homeAway: Stronger.homeAway, .pane: pane,
+        .awayText: siteText, .home: Stronger.day, .homeAway: Stronger.homeAway,
+        .rail: Stronger.rail, .pane: pane,
     ]
     /// The only colour that is no grey, on a light background.
     private static let now = (red: 0xE0, green: 0x10, blue: 0x1A)

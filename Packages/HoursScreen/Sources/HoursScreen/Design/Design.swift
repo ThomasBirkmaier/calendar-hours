@@ -38,10 +38,3 @@ enum Design {
         static func week(on width: Double) -> Double { week.value(at: growth(width)) }
     }
 }
-
-extension ClosedRange<Double> {
-    /// Returns the value that lies a part of the way between the bounds.
-    func value(at part: Double) -> Double {
-        lowerBound.mixed(with: upperBound, part)
-    }
-}

@@ -4,6 +4,7 @@
 public struct TextStyle: Hashable, Sendable {
     /// How bold it is, by the names that the system has for it.
     public enum Weight: Hashable, Sendable {
+        case regular
         case medium
         case semibold
         case bold
@@ -13,4 +14,7 @@ public struct TextStyle: Hashable, Sendable {
     public let size: Double
     /// How bold it is.
     public let weight: Weight
+
+    /// Returns the style so many times larger, because the device shows larger text.
+    func grown(by text: Double) -> Self { Self(size: size * text, weight: weight) }
 }

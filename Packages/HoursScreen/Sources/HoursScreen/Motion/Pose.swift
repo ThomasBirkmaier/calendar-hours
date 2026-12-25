@@ -29,6 +29,12 @@ public struct Pose: Hashable, Sendable {
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
 
+    /// How far a figure of the month is open and how far one of the year, each from 0 to 1.
+    ///
+    /// The one of the hours stays open below a list of the other calendars and below one of them.
+    var monthOpen = 0.0
+    var yearOpen = 0.0
+
     /// How far one calendar has the strip in place of the work, from 0 to 1.
     var calendar = 0.0
     /// Which one that is, or several while one gives way to another.
@@ -128,6 +134,10 @@ extension Pose {
 
     /// Lets the picture show what is open.
     private mutating func show(_ open: Place.Open?) {
+        if let open, !open.isSettings {
+            monthOpen = open.unit == .month ? 1 : 0
+            yearOpen = open.unit == .year ? 1 : 0
+        }
         switch open {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
@@ -157,6 +167,8 @@ extension Pose {
         case share
         case onSite
         case settings
+        case monthOpen
+        case yearOpen
         case calendar
         case calendarHours
         case list
@@ -182,6 +194,8 @@ extension Pose {
             case .share: \.share
             case .onSite: \.onSite
             case .settings: \.settings
+            case .monthOpen: \.monthOpen
+            case .yearOpen: \.yearOpen
             case .calendar: \.calendar
             case .calendarHours: \.calendarHours
             case .list: \.list

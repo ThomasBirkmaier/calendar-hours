@@ -6,6 +6,8 @@ public struct Label: Hashable, Sendable {
         case leading
         /// In the middle.
         case center
+        /// At the right edge.
+        case trailing
     }
 
     /// The same text in ever shorter forms.

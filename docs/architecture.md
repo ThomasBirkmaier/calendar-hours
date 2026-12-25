@@ -204,8 +204,8 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - `StripPicture` is made from the `Facts` of a reading and draws the weeks with everything that stands
   below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
   does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
-- `StripPicture` does not have the events of the opened week with their titles, hours and days off. A
-  change of the settings does not yet move the strip to the week it changes.
+- `WeekPicture` draws the week above the strip, by the rules in [`week.md`](design/week.md). A change of
+  the settings does not yet move the strip to the week it changes.
 - Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
   `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
@@ -216,8 +216,8 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
-- `Room` gives every height, the two columns and the sizes of the figures for a size of the window and
-  of the text. When the text is too large for the picture, the screen is a list of the same `HomePage`.
+- `Room` gives every height, the two columns, the frames around the open figures and the sizes of figures
+  for a size of the window and of the text. When the text is too large, the screen is a list instead.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 

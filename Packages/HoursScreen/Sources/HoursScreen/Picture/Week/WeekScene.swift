@@ -1,0 +1,72 @@
+import HoursCore
+
+/// The days of a week at one moment, each where it is on its way between the line and its row.
+struct WeekScene {
+    private let week: WeekMix
+    private let space: WeekSpace
+    private let opening: WeekOpening
+    private let line: DayLine
+    /// The days from Monday to Sunday.
+    private let days: [DayPicture]
+
+    /// Creates the days of a week in a space.
+    init(_ week: WeekMix, in space: WeekSpace) {
+        let way = space.room.opening(week.days.map(\.row))
+        self.week = week
+        self.space = space
+        opening = way
+        let places = DayLine(
+            week.days.map { ($0.hours, $0.presence) },
+            target: week.target,
+            in: space.columns,
+            most: space.mostHours,
+        )
+        line = places
+        days = week.days.enumerated()
+            .map { index, day in
+                DayPicture(
+                    day,
+                    index,
+                    in: places,
+                    way.position(of: index, after: space.opening),
+                    row: way.height(of: index),
+                    block: way.block(of: index),
+                    week.scale,
+                    space,
+                )
+            }
+    }
+
+    /// Draws the week.
+    ///
+    /// - Parameters:
+    ///   - today: The weekday of today.
+    ///   - distance: How far the present week is away, in weeks.
+    /// - Returns: The marks, what lies behind first.
+    func marks(today: Weekday, _ distance: Double) -> [Mark] {
+        let hours = HoursPicture(
+            week: week,
+            space: space,
+            days: opening.top...opening.bottom,
+        )
+        let picture = DayLinePicture(week: week, line: line, space: space)
+        let present = picture.today(below: days[today.rawValue].whole, distance)
+        let marks =
+            hours.marks() + days.dropFirst().map(\.hairline) + picture.marks()
+            + days.flatMap(\.ground) + days.flatMap(\.front)
+        return marks.map { $0.faded(to: space.seen) } + [present].compactMap(\.self)
+    }
+
+    /// Places the texts of the days.
+    ///
+    /// - Parameters:
+    ///   - times: The week under the cursor.
+    ///   - today: The day of today.
+    /// - Returns: The rows, or nothing as long as the week is a line.
+    func rows(_ times: WeekTimes, today: Day) -> [DayPlace] {
+        guard space.opening > 0 else { return [] }
+        return zip(times.days, days)
+            .filter(\.0.hasRow)
+            .map { DayPlace($0, isToday: $0.day == today, $1) }
+    }
+}

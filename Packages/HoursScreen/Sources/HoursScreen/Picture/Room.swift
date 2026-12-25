@@ -69,10 +69,9 @@ public struct Room: Hashable, Sendable {
     /// The rows go evenly, because one of them lies under the finger that opens the week.
     public func heights(_ pose: Pose) -> Heights {
         let part = pose.opening.part(of: 0...Design.Opening.falling)
-        let share = pose.share.clamped(to: 0...1)
         let listed = pose.list.clamped(to: 0...1)
         return rest.mixed(with: open, part, figure: part.eased)
-            .mixed(with: days, share, figure: share)
+            .mixed(withDays: days, from: rest, pose.share.clamped(to: 0...1))
             .mixed(with: list(pose), listed, figure: listed)
             .mixed(withSettings: settings, pose.settings.clamped(to: 0...1))
     }
