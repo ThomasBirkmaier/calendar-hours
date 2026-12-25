@@ -43,13 +43,24 @@ struct CalendarChoiceTests {
             ]
         )
         #expect(
-            choices(for: .work).map(\.week) == [
-                [1, 1, 1, 1, 1, 0, 0], [0, 0.25, 0, 0, 0, 0, 0], [],
-            ]
-        )
-        #expect(
             choices(for: .work).map(\.id)
                 == ["Office", "Choir", "Archive"].map { .device(CalendarID($0)) }
+        )
+    }
+
+    @Test
+    mutating func `an hour is as high in every calendar, and no bar gets too high`() {
+        scenario.calendars = ["Choir", "Office", "Night watch", "Birthdays"]
+        addWeeks("Choir", 1...1, until: 10)
+        addWeeks("Office", 0...4, until: 16)
+        addWeeks("Night watch", 5...6, until: 22)
+        scenario.addAllDay("Birthday", on: Day(4, 8, 2_026)...Day(4, 8, 2_026), in: "Birthdays")
+        let points = choices(for: .work).map { $0.week.map { ($0 * 20 * 10).rounded() / 10 } }
+        #expect(
+            points == [
+                [17.6, 17.6, 17.6, 17.6, 17.6, 0, 0], [0, 0, 0, 0, 0, 20, 20],
+                [0, 4.4, 0, 0, 0, 0, 0], [],
+            ]
         )
     }
 
@@ -72,7 +83,7 @@ struct CalendarChoiceTests {
         #expect(
             spoken(for: .vacation) == [
                 "Trips, 10 full days this year", "Birthdays, 1 full day this year",
-                "Choir", "Holidays, used for holidays", "Office, used for work", "Vacation",
+                "Choir", "Vacation", "None",
             ]
         )
         #expect(choices(for: .vacation).flatMap(\.week).isEmpty)
@@ -81,23 +92,34 @@ struct CalendarChoiceTests {
     }
 
     @Test
-    func `a calendar with another role says so`() {
-        #expect(
-            spoken(for: .work) == [
-                "Holidays, used for holidays", "Office", "Vacation, used for vacation",
-            ]
-        )
-        #expect(choices(for: .work).map(\.week) == [[], [], []])
-        #expect(choices(for: .work).map(\.state) == [.open, .chosen, .open])
+    func `only days off can have no calendar, and nothing is said about that choice`() throws {
+        #expect(spoken(for: .work) == ["Office"])
+        for (role, name) in [(CalendarRole.vacation, "Vacation"), (.holidays, "Holidays")] {
+            #expect(spoken(for: role) == [name, "None"])
+            #expect(choices(for: role).map(\.state) == [.chosen, .open])
+            let none = try #require(choices(for: role).last)
+            #expect(none.id == .noCalendar && none.evidence == nil && none.week.isEmpty)
+        }
     }
 
     @Test
-    mutating func `a calendar whose name speaks for the role is suggested`() {
-        scenario.settings = SettingsDocument()
-        scenario.calendars = ["Training", "Work"]
-        #expect(spoken(for: .work) == ["Training", "Work, suggested"])
-        #expect(choices(for: .work).map(\.state) == [.open, .suggested])
-        #expect(spoken(for: .vacation) == ["Training", "Work"])
+    mutating func `as long as only a missing calendar has the role, “None” is not chosen`() {
+        scenario.removeCalendar(Scenario.vacation)
+        #expect(spoken(for: .vacation) == ["Vacation, missing", "None"])
+        #expect(choices(for: .vacation).map(\.state) == [.chosen, .open])
+    }
+
+    @Test
+    mutating func `“None” takes the place of a missing calendar as well`() throws {
+        scenario.assign(.vacation, to: "Trips")
+        #expect(choices(for: .vacation).map(\.name) == ["Trips", "Vacation", "None"])
+        try scenario.tap("None", for: .vacation)
+        #expect(scenario.sentences[1] == "Days off are in [no calendar]")
+        #expect(choices(for: .vacation).map(\.state) == [.open, .chosen])
+        // A second tap changes nothing.
+        let settings = scenario.settings
+        try scenario.tap("None", for: .vacation)
+        #expect(scenario.settings == settings)
     }
 
     @Test
@@ -130,6 +152,15 @@ struct CalendarChoiceTests {
         scenario.calendars = []
         scenario.settings = SettingsDocument()
         #expect(scenario.calendars(for: .work).note == "This device has no calendars.")
+        #expect(scenario.calendars(for: .vacation).choices == .known([]))
+    }
+
+    @Test
+    mutating func `a device whose calendars all have another role is told`() {
+        scenario.calendars = [Scenario.work]
+        scenario.assign(nil, to: Scenario.vacation)
+        let page = scenario.calendars(for: .vacation)
+        #expect(page.choices == .known([]) && page.note == "All calendars are in use.")
     }
 
     @Test

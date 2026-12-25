@@ -42,6 +42,7 @@ struct WidgetHoursTests {
     @Test
     mutating func `[SR-469a1c1e9416/AK-yhf6] the hours of the week, the month and the year`() throws
     {
+        try scenario.setTarget(0)
         try scenario.setTarget(40, from: Month(2, of: 2_026))
         try scenario.setTarget(36, from: october)
         scenario.addAllDay("Hiking", on: Day(3, 8, 2_026)...Day(26, 8, 2_026))

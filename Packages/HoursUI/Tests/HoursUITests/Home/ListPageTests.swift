@@ -78,7 +78,7 @@ struct ListPageTests {
         var turns = 0
         var steps: [Step] = []
         func list() -> OthersList {
-            OthersList(others: others, measures: test.measures) {
+            OthersList(others: others, stage: .list, measures: test.measures) {
                 turns += 1
                 test.session.turnList()
             } take: { step in
@@ -149,7 +149,10 @@ struct ListPageTests {
     func `a year without other calendars keeps what closes the list`() throws {
         test.finish(.tap(.others(.week)))
         test.finish(.move(52))
-        #expect(try test.figures().others == nil)
+        let others = try #require(try test.figures().others)
+        #expect(others.all.isEmpty)
+        #expect((0...2).allSatisfy { CalendarCell.page(3, of: others, in: $0).isEmpty })
+        #expect(test.stops().contains { $0.element.spoken == "Close the list" })
         let home = try test.homeView()
         #expect(home.closing == .tap(.others(.week)))
         let drawing = Drawing(of: home, on: .white, width: 440, height: 560)

@@ -13,13 +13,17 @@ extension Design {
         private static let widestInWeek = 8.8
         private static let widestInMonth = 88.8
         private static let widestInYear = 888.8
+        private static let widestOfAll = 8_888.8
 
         /// Returns hours whose figure is as wide as the figures in a period of a length become.
-        static func widestHours(in unit: Period.Unit) -> Duration {
+        ///
+        /// That of an open calendar has a digit more. All of its name is on show, which would be
+        /// cut at another letter in a week with more hours.
+        static func widestHours(in unit: Period.Unit, isOpen: Bool) -> Duration {
             switch unit {
-            case .week: .hours(1) * widestInWeek
-            case .month: .hours(1) * widestInMonth
-            case .year: .hours(1) * widestInYear
+            case .week: .hours(1) * (isOpen ? widestInMonth : widestInWeek)
+            case .month: .hours(1) * (isOpen ? widestInYear : widestInMonth)
+            case .year: .hours(1) * (isOpen ? widestOfAll : widestInYear)
             }
         }
     }

@@ -3,8 +3,8 @@ import SwiftUI
 
 /// What VoiceOver comes to above the strip, one element after the other.
 ///
-/// The order is that of the meaning, and not that of the places. The buttons at the foot speak for
-/// themselves.
+/// The order is that of the meaning, and not that of the places. The events of an other calendar
+/// speak for themselves in the middle of it, as the buttons at the foot do behind it.
 struct HomeVoice: View {
     /// Where VoiceOver stops.
     let stops: [HomeMeasures.VoiceStop]
@@ -12,17 +12,16 @@ struct HomeVoice: View {
     let take: (Tap) -> Void
 
     var body: some View {
+        // Whatever opens, each stop stays the same element, so that VoiceOver does not lose it.
         Board {
             ForEach(stops) { stop in
                 SpokenView(element: stop.element, take: take)
                     .accessibilityIdentifier(stop.identifier ?? "")
-                    .accessibilitySortPriority(Double(stops.count - stop.order))
-                    // What can be tapped lies above what is only read.
-                    .zIndex(stop.element.tap == nil ? 0 : 1)
+                    .accessibilitySortPriority(VoiceOrder.priority(of: stop, in: stops))
+                    .zIndex(stop.layer)
                     .fills(stop.box)
             }
         }
-        .accessibilityElement(children: .contain)
         .allowsHitTesting(false)
     }
 }

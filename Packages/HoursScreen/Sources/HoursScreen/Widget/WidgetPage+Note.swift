@@ -7,12 +7,15 @@ extension WidgetPage {
         static let outdated = Self(
             text: Wording.Widgets.outdated,
             short: Wording.Widgets.outdatedShort,
+            spoken: Wording.Widgets.outdated,
         )
 
-        /// The words that are shown and spoken, such as “Calendar missing: Office”.
+        /// The words that are shown, such as “Work calendar missing”.
         public let text: String
-        /// Fewer words for where the text does not fit.
+        /// Fewer words for where the text does not fit, as in the round widget.
         public let short: String
+        /// What VoiceOver speaks, with the names of missing calendars.
+        public let spoken: String
     }
 }
 
@@ -22,15 +25,21 @@ extension WidgetPage.Note {
     /// No widget can ask for the access, so an undecided one is as good as a denied one.
     init(_ cause: Cause) {
         typealias Words = Wording.Widgets
+        let words = CauseText(cause)
         switch cause {
         case .accessUndecided, .accessDenied:
-            self.init(text: CauseText(cause).title, short: Words.noAccess)
+            self.init(text: words.title, short: Words.noAccess, spoken: words.spoken)
         case .noWorkCalendar:
-            self.init(text: Words.workNotChosen, short: Words.noWorkCalendar)
+            self.init(
+                text: Words.workNotChosen,
+                short: Words.noWorkCalendar,
+                spoken: Words.workNotChosen,
+            )
         case .missingCalendars(let calendars):
             self.init(
-                text: CauseText(cause).title,
-                short: Wording.Causes.missing(calendars.keys.names.count),
+                text: words.title,
+                short: Wording.Causes.missing(calendars.count),
+                spoken: words.spoken,
             )
         }
     }

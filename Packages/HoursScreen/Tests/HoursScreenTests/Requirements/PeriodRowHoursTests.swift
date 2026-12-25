@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -46,9 +47,10 @@ struct PeriodRowHoursTests {
     }
 
     @Test(arguments: [Period.Unit.month, .year])
-    func `[SR-a8deef83b8d9/AK-sj5y] [SR-83fc4a84af21/AK-c65g] before the first target is none`(
+    mutating func `[SR-a8deef83b8d9/AK-sj5y] [SR-83fc4a84af21/AK-c65g] without a target is none`(
         unit: Period.Unit
     ) {
+        scenario.settings.removeTarget(from: Month(1, of: 2_027), at: .now)
         let row = scenario.row(unit, of: newYearsEve)
         #expect(row.hours.target == .nothing && row.hours.behindActual == "h")
         #expect(row.line == HoursLine(filled: 0, target: nil))

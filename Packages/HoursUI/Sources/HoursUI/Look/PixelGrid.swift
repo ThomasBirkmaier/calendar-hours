@@ -25,6 +25,19 @@ struct PixelGrid: Equatable {
         edge(near: middle - self.width(width).half)
     }
 
+    /// Returns the outer edge of a line that lies around a box, with its middle on the edges of it.
+    func frame(around box: CGRect, width: Double) -> CGRect {
+        let (left, top) = (
+            edge(around: box.minX, width: width), edge(around: box.minY, width: width),
+        )
+        return CGRect(
+            x: left,
+            y: top,
+            width: edge(around: box.maxX, width: width) + self.width(width) - left,
+            height: edge(around: box.maxY, width: width) + self.width(width) - top,
+        )
+    }
+
     /// Returns a level line around a height.
     func level(_ middle: Double, from left: Double, to right: Double, width: Double) -> CGRect {
         CGRect(

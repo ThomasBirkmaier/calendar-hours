@@ -14,13 +14,13 @@ struct WithDaysOnSiteTests {
         (nil, [172, 263_006.03]),
         (.hours(.week), [205, 292_928.93]),
         (.hours(.month), [217, 230_141.50]),
-        (.hours(.year), [125, 184_470.58]),
+        (.hours(.year), [125, 184_276.58]),
         (.attendance(.week), [192, 291_030.02]),
         (.attendance(.month), [243, 266_585.22]),
         (.attendance(.year), [327, 486_788.06]),
         (.others(.week), [172, 260_396.89]),
-        (.others(.year), [125, 179_990.81]),
-        (.settings(nil), [111, 185_631.44]),
+        (.others(.year), [125, 179_761.47]),
+        (.settings(nil), [111, 185_518.78]),
     ]
 
     private var scenario = Scenario()

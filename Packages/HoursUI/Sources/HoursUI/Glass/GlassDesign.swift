@@ -35,6 +35,16 @@ enum GlassDesign {
         static let lower = 8.0
     }
 
+    /// What has to be said in the place of the way back to today.
+    enum Notes {
+        /// From line to line, and closer from this number of notices on.
+        static let line = 17.0
+        static let closeLine = 16.0
+        static let many = 3
+        /// The least height of what a finger can touch.
+        static let box = 44.0
+    }
+
     /// The panel of rules.
     enum Panel {
         /// From the edges of the window, and above the buttons.

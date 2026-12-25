@@ -1,12 +1,11 @@
 import HoursScreen
 
 extension WidgetPage {
-    /// Why figures are absent, or how old they are, in ever shorter forms.
+    /// What stands below a large figure when all is not well: why others are absent, or how old it
+    /// is.
     ///
-    /// There are none when all is well.
-    var words: [String] {
-        if let note { [note.text, note.short] } else { [age?.text].compactMap(\.self) }
-    }
+    /// There is no room for the role of a missing calendar.
+    var words: [String] { [note?.short ?? age?.text].compactMap(\.self) }
 }
 
 extension WidgetPage.Row {

@@ -16,7 +16,7 @@ public struct DayOffText: Hashable, Sendable {
     /// An event without a title leaves the kind of the reason.
     init(_ dayOff: DayOff) {
         let name = dayOff.reason.name
-        let text = dayOff.title.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = dayOff.title.line
         let saysKind = text.isEmpty || text.caseInsensitiveCompare(name) == .orderedSame
         title = text.isEmpty ? name : text
         kind = saysKind ? nil : name

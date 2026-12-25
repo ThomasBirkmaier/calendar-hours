@@ -7,6 +7,8 @@ struct OthersList: View {
 
     /// The calendars.
     let others: OtherCalendars
+    /// What stands in the row of the other calendars.
+    let stage: OthersStage
     /// Where everything stands.
     let measures: HomeMeasures
     /// Shows the next page.
@@ -14,7 +16,7 @@ struct OthersList: View {
     /// Does what a tap asks for.
     let take: (Step) -> Void
 
-    private var isListed: Bool { measures.isListed }
+    private var isListed: Bool { stage.isList }
 
     var body: some View {
         Board {
@@ -45,9 +47,9 @@ struct OthersList: View {
                 .padding(.horizontal, HomeMeasures.besideCell)
         }
         .buttonStyle(PressStyle())
-        .modifier(ListedBy(time: time, isListed: isListed, belongsToList: true))
-        .offset(y: isListed ? 0 : -Falling.way)
-        .animation(time.animation(opens: isListed), value: isListed)
+        .modifier(ListedBy(time: time, stage: stage, belongsToList: true))
+        .offset(y: stage == .line ? -Falling.way : 0)
+        .animation(time.animation(to: stage, belongsToList: true), value: isListed)
         .opacity(measures.strengthOfCell(cell.id.place))
         .allowsHitTesting(isListed)
         .fills(measures.boxOfCell(cell.id.place))

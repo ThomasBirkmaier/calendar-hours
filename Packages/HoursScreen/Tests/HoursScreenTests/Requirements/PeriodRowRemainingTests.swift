@@ -81,7 +81,7 @@ struct PeriodRowRemainingTests {
         scenario.setGoal(67)
         scenario.record(january2027, onSite: 14, atHome: 7)
         #expect(remaining == nil)
-        #expect(scenario.row(.month).onSite?.rate.percent == .known("67\u{202F}%"))
+        #expect(scenario.row(.month).onSite?.rate.percent == .known("67%"))
     }
 
     @Test

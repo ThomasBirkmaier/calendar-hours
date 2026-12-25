@@ -5,15 +5,15 @@ Month and year stay in sight as two narrower rows, and the strip gets lower.
 
 ```text
 This week  12 – 18 Oct ⌃                  On site
-37.5 / 36                  +1.5   │          60 %
+37.5 / 36                  +1.5   │           60%
           8:00    12:00    16:00    20:00
 Mon 12     [ Focus   ] [ Project ]             8.5
 Tue 13   ──[Workshop ] [Project]──             7.5
 Wed 14   ──[ Focus  ] [ Project ]──     [ ]    8.5
 Thu 15   ──[ Focus ] [Project]──               6.8
 Fri 16     [ Focus ] [    ]                    6.3
-October          152.8 / 151.2    │          59 %
-2026           1,427.3 / 1,672    │          63 %
+October          152.8 / 151.2    │           59%
+2026           1,427.3 / 1,672    │           63%
 the strip
 ```
 
@@ -22,7 +22,8 @@ the strip
 - Hours, target and days on site are smaller now: `Heights` has the sizes. The target stands 8 behind the
   hours. The line of the week and the bar of the days on site have gone, the bars of month and year stay.
 - The difference to the target ends 20 before `Columns.line`, on the foot of the hours: 17 in `soft`,
-  "+1.5" or "−0.8". It comes in 0.6…1 of `opening`. Without a target there is none.
+  "+1.5" or "−0.8". It comes in 0.6…1 of `opening`. Without a target or
+  without hours there is none.
 - A chevron up stands 15 behind the dates, with its middle 6 above their foot. It comes in 0.6…1.
 - The upright hairline ends at the foot of the figure.
 - The frame of the open figure lies around name, dates, hours and difference. `Room.frames` draws it.
@@ -104,10 +105,8 @@ Fri 16     [ Focus ] [    ]                    6.3
   it is, whole and on the sheet, so its weekday and date name the day.
 - The sheet lies above all other days. A day that it covers in part goes as a whole, and so do the times of
   the scale. It never covers the figures of the week or the row of the month.
-- `WeekDrawing` does not know the sheet. With it, the view takes the `DayPlace.box` of each day that meets
-  its frame out of the finished drawing, the hours behind it included, and the room of each time that does.
-  A mask does this and no mark, because open marks still have to take away what lies behind them. The
-  drawing stands once more on the sheet, cut to the box of the day itself.
+- With a day go the lines at both of its ends. The blocks of the day itself stay as they are on the sheet,
+  without the hairlines of the hours. The hairline of the sheet lies on that between two days.
 - An event is a line `DaySheet.event` high. The title stands at the left of the box, below the beginning of
   the times of day, 13 medium in `ink`, with its foot 4.6 below the middle, and "Commute" 6 behind it, 13 in `soft`, unless the title says so itself.
   The times end at the right of the box, 13 in `soft`.
@@ -117,9 +116,12 @@ Fri 16     [ Focus ] [    ]                    6.3
   commute", or only "No work" without days on site.
 - Events that have no room for all of them scroll in their box. It ends with a whole line then, which
   dissolves in `pane` over 14, so it is seen that more follow.
-- It comes and goes with spring 0.28. The same row touched again closes it, and so do a tap beside it, every
-  way to another week and `Step.back`. A tap on another row takes the sheet there in the same time. When the
-  row itself goes, because a Saturday has lost its last event, the sheet goes with it.
+- It comes and goes with spring 0.28, out of its row and back into it. It dissolves on the second half of
+  the way back, because the row can have left meanwhile. While a finger closes the week, the sheet goes as
+  soon as a tenth of the way is done, before the rows move, and comes back with a finger that turns round.
+  The same row touched again closes it, and so do a tap beside it, every way to another week and
+  `Step.back`. A tap on another row takes the sheet there in the same time. When the row itself goes,
+  because a Saturday has lost its last event, the sheet goes with it.
 - A tap beside the sheet does nothing else, so the week stays open. `Place` sees to it for every figure, and
   only a tap on another week of the strip leads there as well. Where nothing can be tapped, the view takes
   `Step.back`.
@@ -196,7 +198,7 @@ rows and that of the note. It is made from the strip, so both show the same week
   `TextStyle`, and keeps the widths, because each frame asks for the same few texts.
 - The weekday, the date, the hours and the note are views, so that a finger and VoiceOver find them.
   `DayPlace` and `NotePlace` say where their texts stand and how much of them is seen. The whole row
-  of a day is one place to tap: it leads to the page with all of its events.
+  of a day is one place to tap: it opens the sheet with all of its events.
 - With larger text, first the titles in the blocks get short and go, then the names of days off beside
   work, and the sentence of a day without events gets short. The scale has fewer hours, and in the line
   short days lose their letter. The days, their dates, hours and blocks stay as long as the picture

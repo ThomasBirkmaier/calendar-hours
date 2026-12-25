@@ -13,7 +13,7 @@ acceptance-criteria:
   - key: q3rt
     text: Given work events of 8 h each on 31 December 2026 and on 1 January 2027 and no other in January 2027, when the month view of January 2027 is shown, then it shows 8 h of actual hours.
   - key: sj5y
-    text: Given the earliest weekly target applies from January 2027, when the month view of December 2026 is shown, then it shows no target hours.
+    text: Given no weekly target is set, when the month view of December 2026 is shown, then it shows no target hours.
   - key: mmjh
     text: Given a work event from 31 December 2026, 22:00, to 1 January 2027, 02:00, as the only event, when the month view of January 2027 is shown, then it shows 2 h of actual hours.
 verification-method: test

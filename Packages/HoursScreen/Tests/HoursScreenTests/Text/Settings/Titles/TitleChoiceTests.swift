@@ -79,7 +79,7 @@ struct TitleChoiceTests {
         let christmas = Day(25, 12, 2_026)...Day(26, 12, 2_026)
         scenario.addAllDay("Christmas", on: christmas, in: Scenario.holidays)
         scenario.select("Christmas", in: .holidays)
-        #expect(spoken(for: .holidays) == ["Christmas, 1 weekday this year"])
+        #expect(spoken(for: .holidays) == ["Christmas, Friday, 25 December"])
         #expect(scenario.sentences[2] == "plus [1 day] from [Holidays]")
     }
 
@@ -97,6 +97,21 @@ struct TitleChoiceTests {
         )
         let texts = scenario.titles(for: .holidays).choices.content?.compactMap(\.evidence?.text)
         #expect(texts?.contains("Fri 25 Dec") == true)
+    }
+
+    @Test
+    mutating func `[SR-402f3c572567/AK-v76y] a holiday that takes no weekday off says so`() {
+        addHoliday("Christmas Day", Day(25, 12, 2_026))
+        addHoliday("Boxing Day", Day(26, 12, 2_026))
+        addHoliday("Next year only", Day(5, 5, 2_027))
+        let texts = scenario.titles(for: .holidays).choices.content?
+            .map { "\($0.title): \($0.evidence?.text ?? "")" }
+        #expect(
+            texts == [
+                "Christmas Day: Fri 25 Dec", "Boxing Day: no weekday",
+                "Next year only: none this year",
+            ]
+        )
     }
 
     @Test
@@ -154,6 +169,14 @@ struct TitleChoiceTests {
         #expect(spoken(for: .commute) == ["Commute"])
         #expect(scenario.titles(for: .commute).note == "Calendar missing: Office")
         #expect(scenario.titles(for: .holidays).note == "No all-day events yet")
+    }
+
+    @Test
+    mutating func `two missing calendars of one name are several`() {
+        let twin = CalendarDescription(title: Scenario.work, account: "Mail")
+        scenario.settings.assign(.work, to: twin, at: .now)
+        scenario.removeCalendar(Scenario.work)
+        #expect(scenario.titles(for: .commute).note == "Calendars missing: Office")
     }
 
     @Test

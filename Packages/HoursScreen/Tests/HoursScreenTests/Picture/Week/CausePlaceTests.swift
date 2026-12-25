@@ -67,15 +67,32 @@ struct CausePlaceTests {
         #expect(text.width == 348 - 14 - 20)
     }
 
-    @Test
-    mutating func `where the whole title has no room, its short form stands there`() {
+    @Test(arguments: [375.0, 402, 440])
+    mutating func `every cause has room beside its word, so none is cut`(width: Double) throws {
+        let room = Room(size: Size(width: width, height: 778))
+        let shifts = CalendarDescription(title: "Shifts", account: "Cloud")
+        let causes: [Cause] =
+            [.noWorkCalendar] + CalendarRole.allCases.map { .missingCalendars([shifts: $0]) }
         scenario.removeCalendar(Scenario.vacation)
-        #expect(place()?.line == 0)
-        scenario.removeCalendar(Scenario.holidays)
-        #expect(place()?.line == 1)
-        // With larger text the short form has no room either, and its names are cut.
-        let large = Room(size: Room.usual.size, text: 1.15)
-        #expect(place(in: large)?.line == 1)
+        let text = try #require(place(in: room)?.texts.first)
+        for cause in causes {
+            #expect(Ruler.width(of: CauseText(cause).title, text.place.style) <= text.width)
+        }
+    }
+
+    @Test(arguments: RoomNotesTests.sizes, [0.9, 1])
+    mutating func `a cause and its word stand between the line of the week and the month`(
+        size: Size,
+        text: Double,
+    ) throws {
+        scenario.removeCalendar(Scenario.vacation)
+        let room = Room(size: size, text: text)
+        let place = try #require(place(in: room))
+        let (words, word) = (try #require(place.texts.first), try #require(place.word))
+        // The cause stands on the foot that the reasons for days off have.
+        #expect(abs(words.place.spot.top - room.rest.line - 34 * text) < 1e-9)
+        #expect(word.place.spot.top == words.place.spot.top)
+        #expect(word.box.top > room.rest.line && word.frame.bottom <= room.rest.month)
     }
 
     @Test

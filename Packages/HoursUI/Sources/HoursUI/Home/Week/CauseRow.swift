@@ -21,7 +21,7 @@ struct CauseRow: View {
         Board {
             if let cause, let place, let room = place.texts.first {
                 AnchoredText(
-                    text: cause.titles[place.line],
+                    text: cause.title,
                     anchor: room.place,
                     width: room.width,
                 )
@@ -56,7 +56,7 @@ struct CauseRow: View {
                 TextPlace(
                     foot: word.place.spot.top,
                     left: frame.left,
-                    right: frame.left + frame.width,
+                    right: frame.right,
                     lean: .part(1),
                 )
             )

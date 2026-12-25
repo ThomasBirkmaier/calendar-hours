@@ -57,8 +57,8 @@ flowchart LR
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
-4. `Screen` is a value with the whole state of the screen. Only steps and touches change it, and new
-   facts, which close what they do not know any more.
+4. `Screen` is a value with the whole state of the screen. Only steps, touches and the next page of the list
+   of calendars change it, and new facts, which close what they do not know any more.
 5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
    made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
    the marks from the reading, the screen and the moment. No text and no sum is kept. The texts of
@@ -96,7 +96,7 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
   them. So the goal opens as soon as its sentence is there.
 - The same memory brings back what has just been removed: a weekly target for five seconds, and the
   on-site goal until the app is quit. Nothing of it is stored.
-- The settings open on their own once after the start, when no calendar that is known has a role.
+- The settings open on their own once after the start, as long as no calendar has ever had a role.
 
 ## Rules that keep the figures true
 
@@ -208,7 +208,9 @@ each day goes from its row to its place in the new column and fills up on the wa
 - `TimelineView(.animation)` drives four `Canvas` and pauses when everything rests: the strip, the contour
   and the shadows of the glass, above the glass what is seen in it, and the week above the strip. The strip
   has about 500 marks at most in a frame on a phone, and up to 1,300 in a wide window.
-- Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear.
+- Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear. The
+  sheet of a day, `DayLayer`, lies above the first two, and `HomeVoice` speaks for it too. Only for the events
+  of an other calendar one view, `EventsLayer`, does all three.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
 - `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
@@ -266,7 +268,8 @@ widgets show a `Glance` of a page: of the week, or of the month for somebody who
 ## Accessibility
 
 Every figure has one element in `HomeVoice` with its full sentence, which stays the same while something
-opens. The picture and its empty buttons are silent. The strip is one adjustable element with the period
+opens. The picture and its empty buttons are silent, and the events of an other calendar speak for
+themselves. The strip is one adjustable element with the period
 that it goes to. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
 
 ## Tests and evidence

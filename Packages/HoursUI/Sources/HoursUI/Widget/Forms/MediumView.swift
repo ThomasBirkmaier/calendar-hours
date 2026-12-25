@@ -71,7 +71,7 @@ struct MediumView: View {
 
     /// The words in the column beside the hours.
     private func besideHours(_ note: WidgetPage.Note) -> some View {
-        // The column is too narrow for the name of the calendar.
+        // The column is too narrow for the role of the calendar.
         Text(verbatim: note.short)
             .lineLimit(Design.lines)
             .lineSpacing(Design.leading)

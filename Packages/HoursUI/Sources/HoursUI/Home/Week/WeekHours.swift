@@ -36,11 +36,11 @@ struct WeekHours: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            if let hours = week.hours.actual.text {
+            if let hours = week.hours.text {
                 FigureText(text: hours)
                     .tracking(size * HomeDesign.Week.tracking * (1 - measures.lining))
                     .font(.system(size: size, weight: .medium))
-                    .foregroundStyle(palette.color(of: week.isEmpty || isDash ? .soft : .ink))
+                    .foregroundStyle(palette.color(of: week.hours.isZero || isDash ? .soft : .ink))
                     .layoutPriority(1)
                 target
                 Chevron(isOpen: false, rise: heights.targetSize * Self.rise)
@@ -55,7 +55,7 @@ struct WeekHours: View {
         .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(HomeDesign.Week.leastTarget)
-        .modifier(Following(text: week.hours.actual.text ?? "", seconds: Springs.target))
+        .modifier(Following(text: week.hours.text ?? "", seconds: Springs.target))
         .stands(place)
     }
 

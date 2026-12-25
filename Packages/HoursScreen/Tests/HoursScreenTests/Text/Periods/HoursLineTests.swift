@@ -45,9 +45,10 @@ struct HoursLineTests {
     mutating func `a month that is off as a whole has no end to reach`() {
         scenario.addAllDay("Hiking", on: scenario.today.month.days)
         #expect(line == HoursLine(filled: 0, target: nil))
-        #expect(scenario.row(.month).hours.behindActual == "/ 0")
+        #expect(scenario.row(.month).hours.text == "Off")
         #expect(scenario.row(.month).upToToday == nil)
         scenario.addWork(lasting: at(1), on: [scenario.today])
         #expect(line == HoursLine(filled: end, target: nil))
+        #expect(scenario.row(.month).hours.behindActual == "/ 0")
     }
 }

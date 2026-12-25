@@ -2,6 +2,9 @@ import HoursCore
 
 /// The button that leads back to today.
 public struct WayToToday: Hashable, Sendable {
+    /// What the way is called in a menu, which names it also while there is no button.
+    public static let name = Wording.Home.goToToday
+
     /// The words of the button.
     public let button: TapText
     /// Whether today lies ahead, so that the arrow on the button points into the future.
@@ -12,7 +15,7 @@ public struct WayToToday: Hashable, Sendable {
         guard !week.days.contains(today) else { return nil }
         button = TapText(
             text: Wording.Home.today,
-            spoken: Wording.Home.spokenToday,
+            spoken: Self.name,
             tap: .step(.today),
         )
         isAhead = week.days.upperBound < today

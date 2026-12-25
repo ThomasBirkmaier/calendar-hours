@@ -19,8 +19,8 @@ struct WeekPageTests {
         #expect(week.hours.actual == .known("37.5") && week.hours.behindActual == "/ 36")
         #expect(week.difference == .nothing)
         #expect(week.rateTitle == "On site")
-        #expect(week.onSite?.rate.percent == .known("60\u{202F}%") && week.onSite?.rate.part == 0.6)
-        #expect(!week.isEmpty && week.note == nil)
+        #expect(week.onSite?.rate.percent == .known("60%") && week.onSite?.rate.part == 0.6)
+        #expect(!week.hours.isZero && week.note == nil)
     }
 
     @Test
@@ -71,7 +71,7 @@ struct WeekPageTests {
         #expect(week.hours.actual == .waiting && week.hours.target == .waiting)
         #expect(week.hours.behindActual == nil)
         #expect(week.difference == .waiting && week.onSite?.rate.percent == .waiting)
-        #expect(!week.isEmpty && week.onSite?.rate.part == 0 && week.note == nil)
+        #expect(!week.hours.isZero && week.onSite?.rate.part == 0 && week.note == nil)
         let spoken = [week.hours.spoken, week.onSite?.rate.spoken]
         #expect(spoken == Array(repeating: "This week, 12 to 18 October", count: 2))
     }
@@ -92,7 +92,7 @@ struct WeekPageTests {
     ])
     func `an empty week says whether it lies ahead`(day: Day, words: String, rate: String) {
         let week = scenario.week(of: day)
-        #expect(week.isEmpty && week.hours.actual == .known("0"))
+        #expect(week.hours.isZero && week.hours.actual == .known("0"))
         #expect(week.note == .empty(words))
         #expect(week.onSite?.rate.percent == .nothing && week.rateTitle == "On site")
         #expect(week.onSite?.rate.spoken == "\(week.name.spoken): \(rate)")
@@ -102,6 +102,6 @@ struct WeekPageTests {
     mutating func `an empty week with an event of another kind is not empty`() {
         scenario.add("Commute", on: Day(19, 10, 2_026), at(7)..<at(8))
         let week = scenario.week(of: Day(19, 10, 2_026))
-        #expect(week.isEmpty && week.note == nil)
+        #expect(week.hours.isZero && week.note == nil)
     }
 }

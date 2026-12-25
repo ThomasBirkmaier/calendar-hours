@@ -35,7 +35,9 @@ public struct SettingsDocument: Hashable, Sendable {
     }
 
     /// The calendars that the user gave a role or took one from.
-    var decidedCalendars: Set<CalendarDescription> {
+    ///
+    /// There is none only as long as nobody has made a choice, on whichever device.
+    public var decidedCalendars: Set<CalendarDescription> {
         Set(choices.keys.compactMap(\.calendar))
     }
 

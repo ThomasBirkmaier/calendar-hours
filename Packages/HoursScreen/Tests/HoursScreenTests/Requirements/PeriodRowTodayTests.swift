@@ -76,7 +76,7 @@ struct PeriodRowTodayTests {
     @Test
     mutating func `[SR-f2759121d101/AK-jmpg] a month that is off as a whole has no mark`() {
         scenario.addAllDay("Hiking", on: scenario.today.month.days)
-        #expect(words(scenario.row(.month, beside: .hours(.month))) == [nil, "0"])
+        #expect(words(scenario.row(.month, beside: .hours(.month))) == [nil, nil])
     }
 
     @Test

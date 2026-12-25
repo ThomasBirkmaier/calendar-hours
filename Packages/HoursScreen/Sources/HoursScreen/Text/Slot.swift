@@ -66,7 +66,7 @@ public enum Slot<Content: Sendable>: Sendable {
         case .known(let content): words(content)
         case .nothing: nothing
         case .waiting: nil
-        case .withheld(let cause): CauseText(cause).title
+        case .withheld(let cause): CauseText(cause).spoken
         }
     }
 }

@@ -2,6 +2,8 @@ import HoursCore
 import HoursScreen
 
 /// What a small or a round widget shows: one figure, a line below it and a few words.
+///
+/// `WidgetPage.glance` has all of it now and takes its place.
 struct Glance: Equatable {
     /// The line below the figure.
     enum Line: Equatable {
@@ -52,7 +54,7 @@ extension Glance {
         self.init(
             name: row.name.title,
             subject: nil,
-            figure: row.hours.actual.text ?? "",
+            figure: row.hours.text ?? "",
             isFaint: row.isFaint,
             unit: row.hours.behindActual,
             line: row.week.map(Line.week),
@@ -95,7 +97,7 @@ extension Glance {
         self.init(
             name: row.name.title,
             subject: nil,
-            figure: row.hours.actual.text ?? "",
+            figure: row.hours.text ?? "",
             isFaint: row.isFaint,
             unit: row.hours.behindActual.map { _ in WidgetWords.hours },
             line: row.line.map(Line.hours),

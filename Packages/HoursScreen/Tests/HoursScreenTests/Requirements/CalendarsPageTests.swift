@@ -19,10 +19,29 @@ struct CalendarsPageTests {
     }
 
     @Test
-    mutating func `[SR-73bb906900a3/AK-tv8s] another role replaces the first one`() throws {
+    mutating func `[SR-73bb906900a3/AK-tv8s] a calendar can change its role`() throws {
+        try scenario.tap(Scenario.work, for: .work)
         try scenario.tap(Scenario.work, for: .vacation)
         #expect(scenario.chosen(for: .vacation) == [Scenario.work, Scenario.vacation])
         #expect(scenario.chosen(for: .work).isEmpty)
+    }
+
+    @Test
+    mutating func `[SR-73bb906900a3/AK-mv25] a calendar with another role is not offered`() {
+        scenario.calendars.append("Trips")
+        let names = scenario.calendars(for: .vacation).choices.content?.map(\.name)
+        #expect(names == ["Trips", "Vacation", "None"])
+    }
+
+    @Test
+    mutating func `[SR-73bb906900a3/AK-k819] “None” takes the role from all calendars`() throws {
+        scenario.calendars.append("Trips")
+        try scenario.tap("Trips", for: .vacation)
+        #expect(scenario.chosen(for: .vacation) == ["Trips", "Vacation"])
+        try scenario.tap("None", for: .vacation)
+        #expect(scenario.chosen(for: .vacation) == ["None"])
+        #expect(!scenario.settings.assignedCalendars.values.contains(.vacation))
+        #expect(scenario.settings.assignedCalendars.count == 2)
     }
 
     @Test
@@ -85,7 +104,7 @@ struct CalendarsPageTests {
         scenario.assign(.work, to: "Archive")
         scenario.assign(.holidays, to: "Bank holidays")
         let names = scenario.calendars(for: .work).choices.content?.map(\.name)
-        #expect(names == ["Archive", "Projects", "Holidays", "Office", "Vacation"])
+        #expect(names == ["Archive", "Projects", "Office"])
         #expect(scenario.chosen(for: .work) == ["Archive", "Projects", "Office"])
     }
 }

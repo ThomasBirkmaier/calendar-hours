@@ -69,13 +69,9 @@ extension NotePlace {
         let (start, end) = (space.columns.left, space.columns.right)
         let foot = space.heights.line + Design.DayLine.noteFoot * space.text
         let word = Word(cause.button.text, endingAt: Spot(left: end, top: foot), space, ruler)
-        let width = word.frame.left - Design.Note.gap - start
-        // In the last form only names of calendars are cut.
-        let last = cause.titles.count - 1
-        line =
-            cause.titles.firstIndex { ruler.measured($0, Design.Text.note).width <= width } ?? last
+        line = 0
         let place = Self.anchor(at: Spot(left: start, top: foot), space.beside, space)
-        texts = [Text(place: place, width: width)]
+        texts = [Text(place: place, width: word.frame.left - Design.Note.gap - start)]
         self.word = word
     }
 

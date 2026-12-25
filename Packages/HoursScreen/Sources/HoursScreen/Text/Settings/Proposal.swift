@@ -12,15 +12,15 @@ struct Proposal {
     /// What would be set after the confirmation.
     let settings: SettingsDocument
 
-    /// Creates the proposal, or nil when a calendar has a role already, maybe from another device,
-    /// and before the calendars are known.
+    /// Creates the proposal, or nil before the calendars are known and once a calendar has got a
+    /// role, maybe on another device and even if none has one any more.
     ///
     /// - Parameters:
     ///   - answers: What the person has changed in the proposal, in this order.
     ///   - settings: What is set.
     ///   - facts: What is known.
     init?(_ answers: [SettingsChange], _ settings: SettingsDocument, _ facts: Facts) {
-        guard settings.assignedCalendars.isEmpty else { return nil }
+        guard settings.decidedCalendars.isEmpty else { return nil }
         let roles = Self.roles(settings, facts.snapshot.content?.calendars ?? [])
         // Which titles are commutes depends on the work calendar, and so on the answers.
         let answered = Self.settings(settings, after: roles + answers)

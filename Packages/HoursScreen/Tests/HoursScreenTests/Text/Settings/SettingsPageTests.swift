@@ -27,7 +27,7 @@ struct SettingsPageTests {
                 "Work is in [Office]", "Days off are in [Vacation]",
                 "plus [2 days] from [Holidays]", "and days called [Sick]",
                 "On site when I see [Commute]", "[36\u{202F}h] a week since July",
-                "Goal on site is [60\u{202F}%] a month",
+                "Goal on site is [60%] a month",
             ]
         )
         #expect(scenario.settingsPage.introduction == nil)
@@ -39,7 +39,7 @@ struct SettingsPageTests {
         #expect(
             scenario.sentences == [
                 "Work is in [no calendar]", "Days off are in [no calendar]",
-                "plus holidays from [no calendar]", "and days called [choose a title]",
+                "plus holidays from [no calendar]", "and days called [nothing]",
                 "Days on site are [not counted]", "[No weekly target]",
             ]
         )
@@ -74,7 +74,7 @@ struct SettingsPageTests {
         #expect(
             words.map(\.spoken) == [
                 "Work is in Office", "Days off are in Vacation",
-                "No days off from Holidays", "Holidays are in Holidays",
+                "0 days off from Holidays", "Holidays are in Holidays",
                 "Days off are days called Sick", "On site when I see Commute",
                 "37.5 hours a week", "Goal on site is 60 percent a month",
             ]
@@ -95,6 +95,37 @@ struct SettingsPageTests {
     }
 
     @Test
+    mutating func `calendars stand in the order of the device, those that are missing at last`() {
+        scenario.calendars = ["Projects", "Office", "Archive", Scenario.vacation]
+        scenario.assign(.work, to: "Projects")
+        #expect(words(0).first?.text == "Projects and Office")
+        scenario.assign(.work, to: "Archive")
+        #expect(words(0).first?.text == "Projects and 2 more")
+        scenario.removeCalendar("Projects")
+        #expect(words(0).first?.text == "Office and 2 more")
+        scenario.assign(nil, to: "Archive")
+        #expect(words(0).first?.text == "Office and Projects")
+        // Before the first reading nobody knows the order.
+        let unread = SettingsPage(scenario.shown, nil, scenario.unread, .british)
+        #expect(unread.sentences[0].words.first?.text == "Office and Projects")
+    }
+
+    @Test
+    mutating func `titles stand in the order in which the calendar has them`() {
+        scenario.select("Bus", in: .commute)
+        scenario.select("Unwell", in: .sickness)
+        #expect([words(3), words(4)].map(\.first?.text) == ["Sick or Unwell", "Bus or Commute"])
+        let monday = Day(12, 10, 2_026)
+        scenario.add("Bus", on: monday, at(17)..<at(18))
+        scenario.add("Commute", on: monday, at(7)..<at(8))
+        scenario.add("Bus", on: monday.advanced(by: 1), at(6)..<at(7))
+        scenario.addAllDay("Unwell", on: monday...monday, in: Scenario.work)
+        #expect([words(3), words(4)].map(\.first?.text) == ["Unwell or Sick", "Commute or Bus"])
+        scenario.add("Bus", on: Day(5, 1, 2_026), at(17)..<at(18))
+        #expect(words(4).first?.text == "Bus or Commute")
+    }
+
+    @Test
     mutating func `calendars with one name are named once, and one without a name is told`() {
         for account in ["Cloud", "Mail"] {
             let calendar = CalendarDescription(title: "Office", account: account)
@@ -102,7 +133,7 @@ struct SettingsPageTests {
         }
         #expect(words(0).first?.text == "Office")
         scenario.assign(.vacation, to: " ")
-        #expect(words(1).first?.text == "No name and Vacation")
+        #expect(words(1).first?.text == "Vacation and No name")
     }
 
     @Test
@@ -119,7 +150,7 @@ struct SettingsPageTests {
         var scenario = scenario
         scenario.settings = SettingsDocument()
         let spoken = scenario.settingsPage.sentences[3...4].flatMap(\.words).map(\.spoken)
-        #expect(spoken == ["Choose a title for sick days", "Days on site are not counted"])
+        #expect(spoken == ["No title for sick days", "Days on site are not counted"])
     }
 
     @Test
@@ -145,7 +176,8 @@ struct SettingsPageTests {
     @Test(arguments: [
         (Month(1, of: 2_026), "a week"), (Month(10, of: 2_026), "a week since October"),
         (Month(11, of: 2_025), "a week since November 2025"),
-        (Month(1, of: 2_027), "a week from January 2027"),
+        // The earliest target also applies before its month.
+        (Month(1, of: 2_027), "a week"),
     ])
     mutating func `the target of today says since when it applies`(month: Month, span: String)
         throws
