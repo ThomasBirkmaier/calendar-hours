@@ -75,6 +75,21 @@ struct MissingCalendarTests {
         #expect(try week.attendance == nil)
     }
 
+    @Test(arguments: [Scenario.vacation, Scenario.holidays])
+    mutating func `a day with a commute stays certain, but no rate comes of it`(
+        missing: CalendarID
+    ) throws {
+        scenario.addWork(on: [.tuesday, .saturday])
+        scenario.addCommute(on: [.tuesday, .saturday])
+        #expect(try scenario.record(of: .monday).attendance == .atHome)
+        scenario.removeCalendar(missing)
+        #expect(try scenario.record(of: .tuesday).attendance == .onSite)
+        // Each of the others could be a day off or has nothing to do with days on site.
+        #expect(try scenario.record(of: .monday).attendance == nil)
+        #expect(try scenario.record(of: .saturday).attendance == nil)
+        #expect(try week.attendance == nil)
+    }
+
     @Test
     mutating func `[SR-fa15447615b1/AK-s395] calendars that nobody chose are not missing`() throws {
         scenario.assign(nil, to: Scenario.vacation)

@@ -13,9 +13,13 @@ struct Hold {
         case momentum
     }
 
+    /// How long after two fingers have ended their zoom, in seconds, one of them can still leave.
+    private static let leaving = 0.3
+
     private var grip = Grip.free
     private var isPulled = false
     private var isPinched = false
+    private var lastPinch: Date?
     private var last: (week: Double, moment: Date)?
 
     /// How many weeks the strip goes in a second by its momentum.
@@ -50,5 +54,20 @@ struct Hold {
     mutating func follow(_ drag: Drag) { isPulled = drag.isHeld }
 
     /// Follows two fingers.
-    mutating func follow(_ pinch: Pinch) { isPinched = pinch.isHeld }
+    ///
+    /// - Parameters:
+    ///   - pinch: What they do.
+    ///   - moment: When they do it.
+    mutating func follow(_ pinch: Pinch, at moment: Date) {
+        if isPinched || pinch.isHeld { lastPinch = moment }
+        isPinched = pinch.isHeld
+    }
+
+    /// Returns whether a button is meant that a finger leaves at a moment.
+    ///
+    /// One of two fingers that zoom may have come down on it.
+    func meansButton(at moment: Date) -> Bool {
+        guard !isPinched, let lastPinch else { return !isPinched }
+        return abs(moment.timeIntervalSince(lastPinch)) > Self.leaving
+    }
 }

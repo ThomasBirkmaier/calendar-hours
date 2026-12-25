@@ -71,7 +71,7 @@ struct PinchTests {
     }
 
     @Test
-    func `the first finger goes on scrolling after a pinch`() {
+    func `a trackpad goes on scrolling after a pinch`() {
         var screen = Screen.on()
         screen.scroll(.touched(0), at: start)
         screen.scroll(.moved(20), at: start)
@@ -118,19 +118,80 @@ struct PinchTests {
         #expect(screen.place.period(.year) == Period(.year, containing: seen))
     }
 
+    // The middle between two fingers moves as soon as one of them does less than the other.
+    @Test(arguments: [0.3, 0.68, 1.3], [-9.0, 9])
+    func `the week under the cursor stays however unevenly two fingers move`(
+        factor: Double,
+        drift: Double,
+    ) {
+        var screen = Screen.on()
+        let place = screen.place
+        screen.scroll(.touched(0, finger: Spot(left: 100, top: 700)), at: start)
+        screen.pinch(.begins, at: start)
+        let week = screen.pose(at: start).week
+        for step in 1...20 {
+            screen.scroll(.moved(drift * Double(step)), at: start)
+            screen.pinch(.moves(pow(factor, Double(step) / 20)), at: start)
+            #expect(screen.pose(at: start).week == week)
+        }
+        screen.pinch(.ends, at: start)
+        screen.scroll(.lifted, at: start)
+        // What the system would let run on comes to rest where it is.
+        let offset = drift * 20
+        #expect(screen.landing(near: offset + drift * 40, at: start) == offset)
+        screen.scroll(.moved(offset + drift), at: start)
+        screen.scroll(.rested, at: start)
+        #expect(screen.place.period(.week) == place.period(.week))
+        #expect(screen.rests(soonAfter: start))
+    }
+
     @Test
-    func `the strip follows the fingers in the same direction as soon as weeks are seen again`() {
+    func `a trackpad moves the strip as soon as weeks are seen again after a pinch`() {
         var screen = Screen.on(Day(1, 7, 2_026))
         screen.take(.tap(.hours(.year)), at: start - 9)
         screen.scroll(.touched(0), at: start)
-        screen.pinch(.begins, at: start)
         let first = screen.pose(at: start).week
         screen.scroll(.moved(10), at: start)
         let second = screen.pose(at: start).week
         #expect(second < first)
+        screen.pinch(.begins, at: start)
         screen.pinch(.moves(8), at: start)
+        screen.pinch(.ends, at: start)
+        let third = screen.pose(at: start).week
         screen.scroll(.moved(20), at: start)
-        #expect(screen.pose(at: start).week > second)
+        #expect(screen.pose(at: start).week > third)
+    }
+
+    @Test
+    func `the finger that stays moves nothing until it leaves too`() {
+        var screen = Screen.on()
+        screen.scroll(.touched(0, finger: Spot(left: 100, top: 700)), at: start)
+        screen.pinch(.begins, at: start)
+        screen.pinch(.moves(0.9), at: start)
+        let week = screen.pose(at: start).week
+        // The system tells the end of the pinch only now, after the last finger has left.
+        screen.scroll(.moved(-300), at: start + 1)
+        #expect(screen.pose(at: start + 1).week == week)
+        screen.pinch(.ends, at: start + 1)
+        screen.scroll(.lifted, at: start + 1)
+        #expect(screen.landing(near: -900, at: start + 1) == -300)
+        #expect(screen.rests(soonAfter: start + 1))
+    }
+
+    @Test
+    func `a finger that comes down on the strip while two zoom does not let it run on`() {
+        var screen = Screen.on()
+        screen.pinch(.begins, at: start)
+        screen.pinch(.moves(0.9), at: start)
+        let week = screen.pose(at: start).week
+        screen.scroll(.touched(0, finger: Spot(left: 100, top: 700)), at: start + 1)
+        screen.scroll(.moved(-40), at: start + 1)
+        screen.pinch(.ends, at: start + 1)
+        screen.scroll(.lifted, at: start + 1)
+        #expect(screen.landing(near: -900, at: start + 1) == -40)
+        screen.scroll(.moved(-300), at: start + 1)
+        screen.scroll(.rested, at: start + 1)
+        #expect(screen.pose(at: start + 9).week == week)
     }
 
     @Test

@@ -32,12 +32,13 @@ struct BottomBar: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
             }
-            GlassEffectContainer(spacing: 0) {
-                VStack(alignment: .leading, spacing: GlassDesign.Panel.foot) {
-                    if let rules = figures.shownRules {
-                        RulesPanel(page: rules, close: close)
-                            .transition(PanelTransition())
-                    }
+            VStack(alignment: .leading, spacing: GlassDesign.Panel.foot) {
+                if let rules = figures.shownRules {
+                    // In one container with the buttons, its glass would lie above its own texts.
+                    RulesPanel(page: rules, close: close)
+                        .transition(PanelTransition())
+                }
+                GlassEffectContainer(spacing: 0) {
                     BottomButtons(figures: figures, isAtRules: $isAtRules, take: take)
                         .allowsHitTesting(figures.shownRules == nil)
                 }

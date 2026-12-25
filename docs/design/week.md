@@ -102,8 +102,9 @@ Fri 16     [ Focus ] [    ]                    6.3
   `Room.sheet(around:lines:)` takes the `DayPlace.box` of the row and gives a `DaySheet`: the `frame` of the
   sheet, and the box of the `events` below or above the row, on the side with more room. The row stays where
   it is, whole and on the sheet, so its weekday and date name the day.
-- The sheet lies above all other days. A day that it covers in part goes as a whole, and so do the times of
-  the scale. It never covers the figures of the week or the row of the month.
+- The sheet lies above all other days. A day goes as a whole when the sheet comes closer than 4 to its blocks,
+  and so do the times of the scale that it covers in part. A sheet that only lies on the air at the end of a row
+  leaves the day as it is. It never covers the figures of the week or the row of the month.
 - With a day go the lines at both of its ends. The blocks of the day itself stay as they are on the sheet,
   without the hairlines of the hours. The hairline of the sheet lies on that between two days.
 - An event is a line `DaySheet.event` high. The title stands at the left of the box, below the beginning of

@@ -9,6 +9,8 @@ struct CalendarDot: View {
     private var colors
     @Environment(\.palette)
     private var palette
+    @Environment(\.signScale)
+    private var scale
 
     private var color: Color? {
         guard case .device(let id) = calendar else { return nil }
@@ -23,7 +25,7 @@ struct CalendarDot: View {
                 Circle().strokeBorder(palette.color(of: .home), lineWidth: LineWidth.plain)
             }
         }
-        .frame(width: ChoiceDesign.Dot.size, height: ChoiceDesign.Dot.size)
+        .frame(width: ChoiceDesign.Dot.size * scale, height: ChoiceDesign.Dot.size * scale)
         .padding(.leading, ChoiceDesign.Dot.left)
         .padding(.trailing, ChoiceDesign.Dot.right)
     }

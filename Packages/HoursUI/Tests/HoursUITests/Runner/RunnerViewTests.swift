@@ -15,6 +15,7 @@ struct RunnerViewTests {
             box: box,
             rest: box,
             radius: 8,
+            rim: 8,
             growth: 1,
             marks: [],
             labels: [],
@@ -34,19 +35,27 @@ struct RunnerViewTests {
         Drawing(of: view(isGlass: isGlass, isInFront: isInFront), on: .white)
     }
 
-    /// Returns whether a window that shows an empty runner has glass of the system.
-    ///
-    /// This glass has a layer for what lies behind it.
-    private static func hasGlass(isGlass: Bool, isInFront: Bool) -> Bool {
+    /// Returns the layers of a window that shows an empty runner, as they lie one above the other.
+    private static func layers(isGlass: Bool, isInFront: Bool) -> [CALayer] {
         let host = NSHostingView(rootView: view(isGlass: isGlass, isInFront: isInFront))
         host.frame = CGRect(x: 0, y: 0, width: 100, height: 100)
         host.layoutSubtreeIfNeeded()
-        var open = [host.layer].compactMap(\.self)
+        var (layers, open) = ([CALayer](), [host.layer].compactMap(\.self))
         while let layer = open.popLast() {
-            if "\(type(of: layer))" == "CABackdropLayer" { return true }
-            open += layer.sublayers ?? []
+            layers.append(layer)
+            open += (layer.sublayers ?? []).reversed()
         }
-        return false
+        return layers
+    }
+
+    /// Returns whether a layer is glass of the system, which has one for what lies behind it.
+    private static func isGlass(_ layer: CALayer) -> Bool {
+        "\(type(of: layer))" == "CABackdropLayer"
+    }
+
+    /// Returns whether a window that shows an empty runner has glass of the system.
+    private static func hasGlass(isGlass: Bool, isInFront: Bool) -> Bool {
+        layers(isGlass: isGlass, isInFront: isInFront).contains(where: Self.isGlass)
     }
 
     @Test(arguments: [
@@ -74,10 +83,26 @@ struct RunnerViewTests {
     }
 
     @Test
+    func `the glass has rims, but not in a window behind others`() {
+        let front = Self.drawing(isGlass: true)
+        let behind = Self.drawing(isGlass: true, isInFront: false)
+        #expect(front.brightness(26, 45) < 240 && behind.brightness(26, 45) == 255)
+    }
+
+    @Test
     func `the glass of the system is there only when it is wanted and in front`() {
         #expect(Self.hasGlass(isGlass: true, isInFront: true))
         #expect(!Self.hasGlass(isGlass: true, isInFront: false))
         #expect(!Self.hasGlass(isGlass: false, isInFront: true))
+    }
+
+    @Test
+    func `the rims lie above the glass of the system, which would hide them`() throws {
+        let layers = Self.layers(isGlass: true, isInFront: true)
+        let glass = try #require(layers.lastIndex(where: Self.isGlass))
+        // The runner is empty, so nothing else is drawn there.
+        let above = layers[glass...].filter { "\(type(of: $0))" == "RBDrawingLayer" }
+        #expect(above.count == 1)
     }
 
     @Test

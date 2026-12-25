@@ -7,6 +7,8 @@ public struct DayPlace: Hashable, Sendable, Identifiable {
     public let id: Day
     /// The whole row, which is what a tap on the day has to hit and what answers to it.
     public let box: Box
+    /// How high the blocks of its events are, in the middle of the row.
+    public let block: Double
     /// The weekday.
     public let weekday: TextAnchor
     /// The number of the day in its month.
@@ -48,6 +50,7 @@ extension DayPlace {
             width: space.room.size.width - side - side,
             height: picture.row,
         )
+        block = picture.block
         weekday = place(columns.left, .leading, isToday ? Text.today : Text.weekday, .ink)
         number = place(
             columns.left + Design.DayTime.date * space.text,

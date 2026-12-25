@@ -9,6 +9,8 @@ struct SideChevron: View {
     let isForward: Bool
     /// The height from one end to the other, which is twice the width.
     let height: Double
+    /// How thick its line is.
+    var line = GlassDesign.line
     @Environment(\.palette)
     private var palette
 
@@ -17,7 +19,7 @@ struct SideChevron: View {
             .stroke(
                 palette.color(of: .ink),
                 style: StrokeStyle(
-                    lineWidth: GlassDesign.line,
+                    lineWidth: line,
                     lineCap: .round,
                     lineJoin: .round,
                 ),

@@ -42,6 +42,8 @@ enum AccessDesign {
         static let head = 26.0
         static let height = 50.0
         static let side = 24.0
+        /// The least room above and below large words.
+        static let air = 14.0
         /// How much is seen of it while a finger presses it.
         static let pressed = 0.85
     }

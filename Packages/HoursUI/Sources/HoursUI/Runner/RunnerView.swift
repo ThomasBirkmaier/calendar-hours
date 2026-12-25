@@ -28,7 +28,16 @@ struct RunnerView: View {
                     hasShadows: isInFront,
                     meter: meter,
                 )
-                if isInFront { RunnerGlass(box: runner.rest, radius: runner.radius) }
+                if isInFront {
+                    RunnerGlass(box: runner.rest, radius: runner.radius)
+                    RunnerRims(
+                        box: runner.box,
+                        radius: runner.radius,
+                        rim: runner.rim,
+                        growth: runner.growth,
+                        meter: meter,
+                    )
+                }
             }
             MeasuredCanvas(meter: meter) { context in
                 RunnerPainter(palette: palette, isGlass: isGlass).paint(runner, in: context)

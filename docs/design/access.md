@@ -20,7 +20,11 @@ bottom.
   | 13 | `.footnote` |
 
 - Each figure has a line of its own, below it what belongs to it: target, difference, remaining days. No
-  text is shortened, it wraps.
+  text is shortened, it wraps. A unit such as "h" is no figure, so it stands behind its hours as long as both
+  fit in one line.
+- The small signs beside the texts grow with them up to 1.6 times: the dot of a calendar, the bars of its
+  week, ticks and their boxes, the icons of the small buttons and the signs of the rules. Hairlines stay as
+  thin as they are.
 - The line of the week and the bars stand there as in the picture, over the whole width. The strip does
   not: two buttons lead back and on, as `Step.move` does, with the name of the period between them. They say
   "Previous Week" and "Next Week", or what else the strip would frame.
@@ -30,7 +34,8 @@ bottom.
   of them before the events, and what is open on the strip after all figures.
   Each is a row with its name on the left and its figure on the right, or below it when both do not fit.
 - The settings are the same sentences. A sentence may take several lines, its words stay whole.
-- The buttons at the bottom keep their places and their size.
+- The buttons at the bottom keep their places and their size. The system blurs the texts that go on below
+  them, as it does at the top.
 
 ## VoiceOver
 

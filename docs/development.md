@@ -54,6 +54,8 @@ the names in the code, so a person still looks at a change that adds a framework
 
 A package that needs Apple frameworks stands in `APPLE_ONLY` in `tools/packages/list.sh`. Only a Mac
 builds it and the app; elsewhere the gate names them as skipped, and CI does not build them at all.
+The tests of a package in `ONE_BY_ONE` there run one after another: they share the main actor, and all at
+once each of them would wait for the others while its own time runs out.
 
 `tools/selftest.sh` seeds one mistake for each kind of finding and expects the gate to refuse it.
 With `1/2` or `2/2` it runs every second case. CI runs both halves side by side, and only when
@@ -124,7 +126,9 @@ day that cannot be read it is noon of today, still with invented calendars:
 xcrun simctl launch booted com.thomasbirkmaier.calendar-hours -invented 2027-01-13
 ```
 
-With `-access denied` or `-access undecided` the calendars are out of reach.
+With `-access denied` or `-access undecided` the calendars are out of reach. With `-settings empty`
+nothing is set yet, as at the first start, and with `-settings missing` the vacation lies in a calendar
+that is not there any more.
 
 `TAKES_START_OPTIONS` in `App/Config/Debug.xcconfig` allows these options. In every other build the key in the
 `Info.plist` stays empty. The check `app` looks for it in the app for the Mac that the user gets and

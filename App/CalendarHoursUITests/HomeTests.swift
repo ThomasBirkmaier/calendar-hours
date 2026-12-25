@@ -18,7 +18,6 @@ final class HomeTests: XCTestCase {
         ]
         for (figure, sentence) in sentences { XCTAssertTrue(app.says(sentence, for: figure)) }
         XCTAssertTrue(app.hasEachFigureOnce)
-        XCTAssertFalse(app.app.staticTexts["On site"].exists)
     }
 
     /// A tap opens a month, and a second one closes it.

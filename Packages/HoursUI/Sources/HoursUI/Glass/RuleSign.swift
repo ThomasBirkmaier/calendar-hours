@@ -11,26 +11,28 @@ struct RuleSign: View {
     private var palette
     @Environment(\.displayScale)
     private var density
+    @Environment(\.signScale)
+    private var scale
 
     var body: some View {
-        content.frame(width: Design.width, height: Design.height)
+        content.frame(width: Design.width * scale, height: Design.height * scale)
     }
 
     @ViewBuilder
     private var content: some View {
         switch sign {
         case .work:
-            HStack(spacing: Design.Work.gap) {
+            HStack(spacing: Design.Work.gap * scale) {
                 block(Design.Work.first, Design.Work.height, corner: Design.Work.corner)
                 block(Design.Work.second, Design.Work.height, corner: Design.Work.corner)
             }
         case .onSite: block(Design.Site.width, Design.Site.height, corner: Design.Site.corner)
         case .atHome:
-            RoundedRectangle(cornerRadius: Design.Home.corner, style: .circular)
+            RoundedRectangle(cornerRadius: Design.Home.corner * scale, style: .circular)
                 .strokeBorder(palette.color(of: .home), lineWidth: LineWidth.plain)
-                .frame(width: Design.Home.width, height: Design.Home.height)
+                .frame(width: Design.Home.width * scale, height: Design.Home.height * scale)
         case .dayOff:
-            Circle().fill(palette.color(of: .soft)).frame(width: Design.dot)
+            Circle().fill(palette.color(of: .soft)).frame(width: Design.dot * scale)
         case .today: mark
         }
     }
@@ -40,16 +42,16 @@ struct RuleSign: View {
         return ZStack {
             Rectangle()
                 .fill(palette.color(of: .ink))
-                .frame(width: Design.line, height: grid.width(LineWidth.target))
+                .frame(width: Design.line * scale, height: grid.width(LineWidth.target))
             Rectangle()
                 .fill(palette.color(of: .now))
-                .frame(width: grid.width(LineWidth.now), height: Design.mark)
+                .frame(width: grid.width(LineWidth.now), height: Design.mark * scale)
         }
     }
 
     private func block(_ width: Double, _ height: Double, corner: Double) -> some View {
-        RoundedRectangle(cornerRadius: corner, style: .circular)
+        RoundedRectangle(cornerRadius: corner * scale, style: .circular)
             .fill(palette.color(of: .site))
-            .frame(width: width, height: height)
+            .frame(width: width * scale, height: height * scale)
     }
 }

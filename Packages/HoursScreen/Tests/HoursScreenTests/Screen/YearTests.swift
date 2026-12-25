@@ -21,7 +21,7 @@ struct YearTests {
     }
 
     @Test(arguments: Array(stride(from: -21, through: 21, by: 7)), [-60.0, -20, 20, 60])
-    func `two fingers that drift on their way to the year never make the picture leap`(
+    func `two fingers that drift on their way to the year never move the picture`(
         days: Int,
         drift: Double,
     ) {
@@ -29,12 +29,13 @@ struct YearTests {
         let year = screen.place.period(.year)
         screen.scroll(.touched(0), at: start)
         screen.pinch(.begins, at: start)
+        let week = screen.pose(at: start).week
         for step in 1...60 {
             let part = Double(step) / 60
             let moment = start + part / 2
             screen.pinch(.moves(exp(-2 * part)), at: moment)
             let way = leap(&screen, at: moment) { $0.scroll(.moved(drift * part), at: moment) }
-            #expect(way < fastest * abs(drift) / 60 + 0.01)
+            #expect(way == 0 && screen.pose(at: moment).week == week)
             #expect(screen.tellsOfWeekUnderCursor(at: moment))
         }
         screen.scroll(.rested, at: start + 0.5)
@@ -46,8 +47,8 @@ struct YearTests {
     func `two fingers that scroll into another year before they zoom see that one`() {
         var screen = Screen.on(Day(30, 12, 2_026))
         screen.scroll(.touched(0), at: start)
-        screen.pinch(.begins, at: start)
         screen.scroll(.moved(200), at: start)
+        screen.pinch(.begins, at: start)
         screen.pinch(.moves(0.1), at: start)
         let scale = screen.scale(at: start)
         let week = screen.pose(at: start).nearestWeek
@@ -56,20 +57,20 @@ struct YearTests {
     }
 
     @Test
-    func `two fingers lead the strip out of a year as soon as they no longer show it`() {
+    func `a trackpad leads the strip out of a year as soon as it has zoomed into it`() {
         var screen = Screen.on(Day(30, 12, 2_026))
         screen.take(.tap(.hours(.year)), at: start - 9)
         screen.scroll(.touched(0), at: start)
-        screen.pinch(.begins, at: start)
         screen.scroll(.moved(-500), at: start)
         #expect(screen.day(at: start) == Day(30, 12, 2_026))
+        screen.pinch(.begins, at: start)
         screen.pinch(.moves(7), at: start)
+        let way = leap(&screen, at: start) { $0.pinch(.ends, at: start) }
+        #expect(way < 0.01)
         screen.scroll(.moved(-380), at: start)
         #expect(screen.period(.year, at: start).days.contains(Day(1, 6, 2_027)))
-        let way = leap(&screen, at: start) { $0.pinch(.lost, at: start) }
-        #expect(way < 0.01)
         screen.scroll(.rested, at: start)
-        #expect(screen.place.open == .hours(.year) && screen.rests(soonAfter: start))
+        #expect(screen.place.unit == .week && screen.rests(soonAfter: start))
     }
 
     @Test(arguments: [0.02, 0.06, 0.1, 0.14, 0.2])

@@ -29,8 +29,9 @@ build() {
 # Runs the tests in a time zone. An issue that a test records as a warning, as a known one or after
 # its end can leave the run green.
 run_tests() {
-  local log="$1/.build/tests.log"
-  if ! TZ="$2" swift test --skip-build --quiet --disable-xctest --package-path "$1" \
+  local log="$1/.build/tests.log" options=(--quiet)
+  if [[ " ${ONE_BY_ONE} " == *" ${1##*/} "* ]]; then options+=(--no-parallel); fi
+  if ! TZ="$2" swift test --skip-build "${options[@]}" --disable-xctest --package-path "$1" \
     --scratch-path "$1/.build/gate" --enable-code-coverage \
     --xunit-output "$1/.build/tests.xml" >"${log}" 2>&1 ||
     grep -qE ' recorded an? ' "${log}"; then
