@@ -12,9 +12,6 @@
         let session: Session
         /// What the bar and the menus tell of the screen.
         let window: WindowState
-        /// The height of the bar.
-        @State
-        private var top: CGFloat = 0
         @Environment(\.openURL)
         private var openURL
 
@@ -24,11 +21,7 @@
                 .environment(window.bar)
                 .modifier(FrontWatch())
                 .background { PlaceWatch(session: session, window: window) }
-                .frame(
-                    minWidth: WindowSize.leastWidth,
-                    minHeight: max(WindowSize.leastHeight - top, 0),
-                )
-                .onGeometryChange(for: CGFloat.self, of: \.safeAreaInsets.top) { top = $0 }
+                .frame(minWidth: WindowSize.leastWidth, minHeight: WindowSize.leastHeight)
                 .navigationTitle(Text(verbatim: week?.title ?? Self.name))
                 .navigationSubtitle(Text(verbatim: week?.dates ?? ""))
                 .toolbar {

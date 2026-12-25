@@ -1,11 +1,14 @@
 #if os(macOS)
-    /// The sizes of the window on a Mac, in points and with its bar.
+    /// The sizes of the window on a Mac, in points.
     enum WindowSize {
-        /// When it opens for the first time.
+        /// When it opens for the first time, with its bar.
         static let width = 1_120.0
         static let height = 720.0
-        /// The smallest one, which has room for everything at the default text size.
+        /// The smallest content below the bar in which the weeks have room.
+        ///
+        /// In a lower one the list for large text would take their place, and no key would reach
+        /// anything.
         static let leastWidth = 400.0
-        static let leastHeight = 600.0
+        static let leastHeight = 620.0
     }
 #endif
