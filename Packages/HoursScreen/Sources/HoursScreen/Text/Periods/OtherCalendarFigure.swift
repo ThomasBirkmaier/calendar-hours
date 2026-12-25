@@ -8,6 +8,8 @@ public struct OtherCalendarFigure: Hashable, Sendable, Identifiable {
     public let name: String
     /// The time that its events cover, or nothing when the period holds no timed event of it.
     public let hours: Slot<String>
+    /// These hours as a number, by whose value the digits roll, or nil while they are absent.
+    public let hoursNumber: Double?
     /// The sentence that VoiceOver speaks.
     public let spoken: String
     /// What a tap does.
@@ -20,12 +22,14 @@ public struct OtherCalendarFigure: Hashable, Sendable, Identifiable {
         _ calendar: DeviceCalendar,
         in periodName: PeriodName,
         beside open: Place.Open?,
-        _ report: Slot<ReportText>,
+        _ summary: Slot<HoursSummary>,
         _ formats: Formats,
     ) {
         id = calendar.id
         name = calendar.description.name
-        hours = report.flatMap { Slot($0.otherCalendars[calendar.id], withheldBy: nil) }
+        let time = summary.flatMap { Slot($0.otherCalendars[calendar.id], withheldBy: nil) }
+        hours = time.map(formats.hours.hours)
+        hoursNumber = time.content.map { $0 / .hours(1) }
         let statement = hours.spoken(
             formats.spoken,
             nothing: Wording.OtherCalendars.spokenNoHours,

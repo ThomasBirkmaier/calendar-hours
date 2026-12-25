@@ -26,7 +26,7 @@ public struct OtherCalendars: Hashable, Sendable {
         else { return nil }
         let period = Period(unit, containing: day)
         let periodName = facts.name(of: period, formats)
-        let report = facts.summary(of: period).map(formats.report)
+        let summary = facts.summary(of: period)
         let named = evaluation.otherCalendars(
             among: calendars,
             in: Period(.week, containing: day),
@@ -35,7 +35,7 @@ public struct OtherCalendars: Hashable, Sendable {
         // A calendar whose events are open stays, also in a year without any of them.
         let opened = calendars.filter { open == .other($0.id, unit) && !named.contains($0) }
         let figures = (named + opened)
-            .map { OtherCalendarFigure($0, in: periodName, beside: open, report, formats) }
+            .map { OtherCalendarFigure($0, in: periodName, beside: open, summary, formats) }
         guard !figures.isEmpty else { return nil }
         name = periodName
         all = figures

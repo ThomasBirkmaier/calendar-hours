@@ -5,6 +5,8 @@ public struct RateFigure: Hashable, Sendable {
     /// The rate with its sign.
     public let percent: Slot<String>
     /// How far the line of the rate is filled, from 0 to 1.
+    ///
+    /// The digits of the rate roll by its value.
     public let part: Double
     /// The sentence that VoiceOver speaks.
     public let spoken: String
