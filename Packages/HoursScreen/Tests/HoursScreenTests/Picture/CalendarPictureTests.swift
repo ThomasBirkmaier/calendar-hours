@@ -161,14 +161,24 @@ struct CalendarPictureTests {
     }
 
     @Test
-    mutating func `the calendars that have hours are counted for each year`() {
-        scenario.calendars.append("Study")
-        scenario.add("Course", on: Day(30, 12, 2_025), at(9)..<at(12), in: "Study")
+    mutating func `the list has room for the calendars of the year and of a week at its end`() {
+        for title in ["Study", "Errands"] {
+            scenario.calendars.append(title)
+            scenario.add(title, on: Day(30, 12, 2_025), at(9)..<at(12), in: title)
+        }
         let sizes = scenario.picture.calendars.sizes
-        #expect(sizes.longest == [Self.training: 9, CalendarID("Study"): 3])
-        // The last week of 2025 also holds the first days of 2026.
-        #expect(sizes.counts[2_025] == 1 && sizes.counts[2_026] == 2)
-        #expect(sizes.counts[2_027] == 0 && !scenario.picture.calendars.isEmpty)
+        #expect(sizes.longest[Self.training] == 9 && sizes.longest[CalendarID("Study")] == 3)
+        #expect(!scenario.picture.calendars.isEmpty)
+        // Two calendars stand beside each other. The last week of 2025 also holds the first days
+        // of 2026, and there the list names all three.
+        let days = [Day(8, 1, 2_026), Day(1, 1, 2_026), Day(18, 12, 2_025)]
+        #expect(days.map(sizes.lines) == [1, 2, 1])
+        for day in days {
+            let named = scenario.home(after: [.tap(.others(.week)), .day(day)]).figures?.others?.all
+            #expect(Double(((named?.count ?? 0) + 1) / 2) == sizes.lines(beside: day))
+        }
+        // Who reads 2025 reads two of them at its end, and a year without any has one line.
+        #expect([Day(31, 12, 2_025), Day(14, 10, 2_030)].map(sizes.lines) == [1, 1])
     }
 
     @Test

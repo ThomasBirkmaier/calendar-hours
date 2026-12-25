@@ -9,27 +9,31 @@ struct CalendarWeeks {
     var isEmpty: Bool { weeks.values.allSatisfy(\.isEmpty) }
 
     /// How much room they need.
-    ///
-    /// A week that lies in two years counts in both.
-    var sizes: CalendarSizes {
-        var longest: [CalendarID: Double] = [:]
-        var years: [Int: Set<CalendarID>] = [:]
-        for (week, hours) in weeks {
-            longest.merge(hours, uniquingKeysWith: max)
-            let days = Weeks.week(week).days
-            for year in [days.lowerBound, days.upperBound].map(\.month.year) {
-                years[year, default: []].formUnion(hours.keys)
-            }
-        }
-        return CalendarSizes(longest: longest, counts: years.mapValues(\.count))
-    }
+    let sizes: CalendarSizes
 
     /// Creates the hours of some weeks.
     init(_ numbers: Set<Int>, _ facts: Facts) {
-        weeks = numbers.reduce(into: [:]) { found, week in
-            let summary = facts.summary(of: Weeks.week(week)).content
-            found[week] = summary?.otherCalendars.mapValues { $0 / .hours(1) }
+        /// Returns the hours of the calendars with an event in a period, as far as they are known.
+        func calendars(in period: Period) -> [CalendarID: Double] {
+            facts.summary(of: period).content?.otherCalendars.mapValues { $0 / .hours(1) } ?? [:]
         }
+        var ends: [Int: Set<CalendarID>] = [:]
+        var years: [Int: Set<CalendarID>] = [:]
+        weeks = numbers.reduce(into: [:]) { found, week in
+            let days = Weeks.week(week).days
+            let touched = [days.lowerBound, days.upperBound]
+            let hours = calendars(in: Weeks.week(week))
+            for day in touched where years[day.month.year] == nil {
+                years[day.month.year] = Set(calendars(in: Period(.year, containing: day)).keys)
+            }
+            if touched[0].month.year != touched[1].month.year { ends[week] = Set(hours.keys) }
+            found[week] = hours
+        }
+        let longest = weeks.values
+            .reduce(into: [:]) { longest, hours in
+                longest.merge(hours, uniquingKeysWith: max)
+            }
+        sizes = CalendarSizes(longest: longest, years: years, ends: ends)
     }
 
     /// Returns the hours that a week has while one calendar is seen or gives way to another.

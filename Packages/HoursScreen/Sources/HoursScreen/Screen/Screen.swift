@@ -51,7 +51,7 @@ public struct Screen: Hashable, Sendable {
         pose.calendarHours =
             place.open?.calendar.map(calendars.hours) ?? motion.goal(of: .calendarHours)
         pose.lines =
-            pose.list > 0 ? calendars.lines(in: place.day.month.year) : motion.goal(of: .lines)
+            pose.list > 0 ? calendars.lines(beside: place.day) : motion.goal(of: .lines)
         pose.grasp = touch?.isDown == true ? 1 : 0
         pose.passing = showsMonth ? 0 : motion.goal(of: .passing)
         return pose
