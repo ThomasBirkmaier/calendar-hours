@@ -53,12 +53,12 @@ struct TargetPictureTests {
         return zip(line, [days.left, days.right]).map { (abs($0.left - $1) * 1_000).rounded() }
     }
 
-    @Test
-    func `a week below its target has a quiet line above it, as wide as its days`() {
-        let marks = marks()
+    @Test(arguments: [-2.0, 2])
+    func `a week below its target has a quiet line above it, as wide as its days`(away: Double) {
+        let marks = marks(on: scale(away: away))
         #expect(marks.map(\.tone) == [.soft, .open] && marks.allSatisfy { $0.opacity == 1 })
         #expect(marks[0].blend == nil && marks[0].weight == 1.333)
-        #expect(marks[0].line.map { $0.left.rounded() } == [311, 353])
+        #expect(marks[0].line.map { ($0.left - 56 * away).rounded() } == [199, 241])
         #expect(marks[0].line.allSatisfy { abs(570 - $0.top - 36 * 3.7) < 1e-6 })
         #expect(ends(marks) == [0, 0])
     }
@@ -89,9 +89,9 @@ struct TargetPictureTests {
         #expect(marks[1].corners == Corners(upper: scale.columnRadius, lower: 0))
     }
 
-    @Test
-    func `the line turns to ink as the date does, and its ends come once the week is near`() {
-        let looks = [0.7, 0.5, 0.25, 0.15].map { marks(on: scale(away: $0)) }
+    @Test(arguments: [-1.0, 1])
+    func `the line turns to ink as the date does, and its ends come later`(side: Double) {
+        let looks = [0.7, 0.5, 0.25, 0.15].map { marks(on: scale(away: side * $0)) }
         #expect(looks.map { $0[0].tone } == [.soft, .soft, .ink, .ink])
         #expect(looks.map { ($0[0].blend?.part ?? 0) }.map { ($0 * 10).rounded() } == [0, 5, 0, 0])
         #expect(looks.map { ends($0)[0] }.map { ($0 / 100).rounded() } == [0, 0, 4, 12])
@@ -108,6 +108,14 @@ struct TargetPictureTests {
             }
             #expect(pixels(marks(shown - 0.25, of: target, on: scale), on: screen) ?? 0 > 0)
         }
+    }
+
+    @Test
+    func `the line gets narrow evenly on the way from the days to the bar of a year`() {
+        let widths = stride(from: 1.0, through: 5, by: 0.1)
+            .map { marks(on: scale(zoom: $0))[0].line.map(\.left) }.map { $0[1] - $0[0] }
+        let steps = zip(widths, widths.dropFirst()).map { $0 - $1 }
+        #expect(zip(steps, steps.dropFirst()).allSatisfy { abs($0 - $1) < 0.5 })
     }
 
     @Test
