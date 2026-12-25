@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import HoursCore
 import HoursDevice
@@ -5,6 +6,9 @@ import Synchronization
 
 /// Calendars that a test changes, with one work calendar “Office”.
 actor FakeSource: CalendarSource {
+    /// The colour of “Office”.
+    static let color = CGColor(srgbRed: 0.2, green: 0.4, blue: 0.6, alpha: 1)
+
     /// The number of times that the source was asked for a snapshot.
     private(set) var reads = 0
 
@@ -46,6 +50,10 @@ actor FakeSource: CalendarSource {
             await withCheckedContinuation { gate = $0 }
         }
         return snapshot
+    }
+
+    func colors() -> [CalendarID: CGColor] {
+        [FakeStore.work.id: Self.color]
     }
 
     nonisolated func changes() -> AsyncStream<Void> {

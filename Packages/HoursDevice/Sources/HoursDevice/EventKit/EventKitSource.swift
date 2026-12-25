@@ -1,3 +1,4 @@
+public import CoreGraphics
 import EventKit
 public import HoursCore
 
@@ -32,6 +33,14 @@ public actor EventKitSource: CalendarSource {
     /// Returns the access, the calendars and the events of some days as they are at one moment.
     public func snapshot(of days: [ClosedRange<Day>], clock: DayClock) -> Snapshot {
         Snapshot(of: days, clock: clock, at: .now, in: EventKitStore(store: store, source: self))
+    }
+
+    /// Returns the colours by which the user knows the calendars of the device.
+    public func colors() -> [CalendarID: CGColor] {
+        store.calendars(for: .event)
+            .reduce(into: [:]) { colors, calendar in
+                colors[CalendarID(calendar.calendarIdentifier)] = calendar.cgColor
+            }
     }
 
     /// Returns a stream that says when the events, the calendars or the access may have changed.

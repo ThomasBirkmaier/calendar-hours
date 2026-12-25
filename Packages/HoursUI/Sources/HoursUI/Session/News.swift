@@ -25,9 +25,9 @@ struct News {
     }
 
     @MainActor
-    init(of model: HoursModel, _ settings: SettingsDocument) {
+    init(of model: HoursModel) {
         today = model.moment.today
-        facts = Facts(model.reading, by: settings, at: model.moment)
+        facts = Facts(model.reading, by: model.document, at: model.moment)
         days = model.reading?.snapshot.days ?? []
     }
 }

@@ -2,6 +2,7 @@
 ///
 /// The figures above the strip have 0.
 enum VoiceOrder {
+    static let sentences = 1.0
     static let strip = -1.0
     static let today = -2.0
     static let rules = -3.0

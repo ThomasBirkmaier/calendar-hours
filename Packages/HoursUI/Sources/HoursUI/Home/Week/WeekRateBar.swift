@@ -17,7 +17,7 @@ struct WeekRateBar: View {
         Fading(value: part) { part in
             RateBar(part: part, goal: nil, thickness: thickness, grid: measures.grid)
         }
-        .opacity(measures.opening.rest(of: HomeDesign.Week.barGoes))
+        .opacity(measures.opening.rest(of: HomeDesign.Week.barGoes) * measures.strengthOfBars)
         .fills(measures.bar(at: measures.heights.line, from: columns.share, to: columns.right))
     }
 }

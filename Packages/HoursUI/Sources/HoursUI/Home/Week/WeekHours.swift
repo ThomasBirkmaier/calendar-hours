@@ -22,19 +22,20 @@ struct WeekHours: View {
     private var heights: Heights { measures.heights }
     private var isDash: Bool { week.hours.actual.content == nil }
     private var size: Double {
-        heights.figureSize * (isDash ? HomeDesign.Week.dash : 1)
+        heights.figureSize * (isDash ? HomeDesign.Week.dash.mixed(with: 1, measures.lining) : 1)
     }
     /// How far the hours have turned into days on site.
     private var share: Double { measures.share.part(of: 0...1) }
     private var gap: Double {
-        HomeDesign.Week.target.mixed(with: HomeDesign.Week.targetOfDays, share)
+        let small = max(share, measures.lining)
+        return HomeDesign.Week.target.mixed(with: HomeDesign.Week.targetInLine, small)
     }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             if let hours = week.hours.actual.text {
                 FigureText(text: hours)
-                    .tracking(size * HomeDesign.Week.tracking)
+                    .tracking(size * HomeDesign.Week.tracking * (1 - measures.lining))
                     .font(.system(size: size, weight: .medium))
                     .foregroundStyle(palette.color(of: week.isEmpty || isDash ? .soft : .ink))
                     .layoutPriority(1)
@@ -45,6 +46,7 @@ struct WeekHours: View {
                     .padding(.leading, -share * (Self.chevron + Self.half))
                     .opacity(isAtRest ? 1 : 0)
                     .animation(.calm(Springs.sign), value: isAtRest)
+                    .opacity(measures.strengthOfNotes)
             }
         }
         .monospacedDigit()
@@ -65,12 +67,16 @@ struct WeekHours: View {
     }
 
     /// The target ends as far before the end of the hours as the chevron stands behind it.
+    ///
+    /// In the settings it ends where the column does, and the chevron would stand behind that.
     private var place: TextPlace {
-        TextPlace(
+        let over = size * HomeDesign.Week.hoursOver * (1 - measures.lining)
+        let sign = (Self.half * (1 - share)).mixed(with: Self.chevron + Self.half, measures.lining)
+        return TextPlace(
             foot: heights.figure,
-            left: measures.columns.left - size * HomeDesign.Week.hoursOver,
-            right: measures.columns.hours + Self.half * (1 - share),
-            lean: .part(0),
+            left: measures.columns.left - over,
+            right: measures.columns.hours + sign,
+            lean: .part(measures.lining),
         )
     }
 }

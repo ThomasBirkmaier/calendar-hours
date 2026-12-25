@@ -14,14 +14,18 @@ struct PeriodHours: View {
 
     var body: some View {
         if row.hours.actual.text != nil {
-            HoursText(hours: row.hours, size: size * measures.text)
-                .minimumScaleFactor(least)
-                .stands(place)
+            HoursText(
+                hours: row.hours,
+                size: size * measures.text,
+                tone: row.hours.actual.content == nil ? .soft : .ink,
+            )
+            .minimumScaleFactor(least)
+            .stands(place)
         }
         Fading(value: row.line) { line in
             HoursBar(line: line, today: row.upToToday?.place, grid: measures.grid)
         }
-        .opacity(measures.share.rest(of: HomeDesign.Row.barGoes))
+        .opacity(measures.share.rest(of: HomeDesign.Row.barGoes) * measures.strengthOfBars)
         .fills(
             measures.bar(
                 at: top + measures.heights.rowLine,
@@ -37,7 +41,7 @@ struct PeriodHours: View {
     /// The size gets smaller as the days on site open.
     private var size: Double {
         let part = measures.share.part(of: HomeDesign.Row.getsSmaller)
-        return HomeDesign.Size.row * 1.0.mixed(with: HomeDesign.Row.small.upperBound, part)
+        return measures.rowSize * 1.0.mixed(with: HomeDesign.Row.small.upperBound, part)
     }
 
     /// What the hours can lose of this size so that they fit.

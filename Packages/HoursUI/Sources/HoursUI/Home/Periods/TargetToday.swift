@@ -20,6 +20,7 @@ struct TargetToday: View {
             }
         }
         .animation(.calm(Springs.sign), value: today.text == nil)
+        .opacity(measures.strengthOfNotes)
         .stands(
             TextPlace(
                 foot: top + measures.heights.rowNote,

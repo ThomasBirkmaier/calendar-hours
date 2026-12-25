@@ -9,7 +9,8 @@ of them are complete at every size of text that the user has set. Lines and bars
 system tints a widget.
 
 The places are those of the sizes named here. In another size the texts keep their distance from the edges
-and the lines get longer or shorter.
+and the lines get longer or shorter. A widget lower than 155 is arranged at a height of 155 and shown
+smaller as a whole, because its rows would touch otherwise.
 
 ## Small, 170 × 170
 
@@ -46,6 +47,7 @@ Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133
   "37.5" semibold, " / 36" regular with 0.85 of the strength.
 - The line of the week from 1 to 169, middle at 49, 22 high, with the letters of the days: 13 semibold,
   foot 4.7 below the middle. On a filled day the letter is cut out, so that the wallpaper shows through.
+  A day narrower than 7 has no letter.
 - Notches, rail and scale are those of the small widget.
 - The system gives all colours. The rail has 0.55 of the strength.
 
@@ -82,8 +84,11 @@ The days on site of the present month in the same two sizes.
 | days off alone | "Off" in `soft`, no line | the same | the same |
 
 **Old figures.** Once figures are older than two hours, the widget says so: "As of 14:20", 13 in `soft`.
-In the small widget it stands at 16 with its foot at 158. A cause takes its place. The Lock Screen has no
-room for it.
+In the small widget it stands at 16 with its foot at 158. A cause takes its place. In the medium widget it
+stands 8 behind "This week", and alone where both do not fit. The Lock Screen has no room for it.
+
+**Names of calendars.** The cause names the calendar where the text fits: "Calendar missing: Office". Else
+it is "Calendar missing", as in the round widget, and VoiceOver names the calendar.
 
 ## VoiceOver
 
