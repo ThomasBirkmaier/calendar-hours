@@ -53,8 +53,29 @@ struct StartOptionsTests {
     @MainActor
     @Test(arguments: [CalendarAccess.granted, .denied])
     func `an invented start stands on its day and has its access`(access: CalendarAccess) {
-        let session = Session.invented(on: .wednesday, access: access, meter: nil)
+        let session = Session.invented(
+            on: .wednesday,
+            access: access,
+            settings: .complete,
+            meter: nil,
+        )
         #expect(session.screen.today == .wednesday)
         #expect(session.model.moment.access == access && session.facts.access == access)
+    }
+
+    @Test(arguments: [
+        ([], InventedSettings.complete), (["-settings", "blue"], .complete),
+        (["-settings", "empty"], .empty), (["-settings", "missing"], .missing),
+    ])
+    func `the invented settings can lack something`(
+        rest: [String],
+        settings: InventedSettings,
+    ) throws {
+        let options = StartOptions(Self.arguments + rest, permit: "YES", today: Self.today)
+        #expect(options.settings == settings)
+        let document = try settings.document(today: Self.today)
+        let known = InventedSource.settings
+        #expect(try (document == known(Self.today)) == (settings == .complete))
+        #expect((document == SettingsDocument()) == (settings == .empty))
     }
 }

@@ -124,7 +124,9 @@ day that cannot be read it is noon of today, still with invented calendars:
 xcrun simctl launch booted com.thomasbirkmaier.calendar-hours -invented 2027-01-13
 ```
 
-With `-access denied` or `-access undecided` the calendars are out of reach.
+With `-access denied` or `-access undecided` the calendars are out of reach. With `-settings empty`
+nothing is set yet, as at the first start, and with `-settings missing` the calendar for the vacation is
+not there any more.
 
 `TAKES_START_OPTIONS` in `App/Config/Debug.xcconfig` allows these options. In every other build the key in the
 `Info.plist` stays empty. The check `app` looks for it in the app for the Mac that the user gets and

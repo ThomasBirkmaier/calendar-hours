@@ -38,7 +38,12 @@ extension Session {
         )
         let meter = options.measures ? StripMeter() : nil
         guard let day = options.inventedDay else { return onDevice(meter: meter) }
-        return invented(on: day, access: options.access, meter: meter)
+        return invented(
+            on: day,
+            access: options.access,
+            settings: options.settings,
+            meter: meter,
+        )
     }
 
     /// Creates the session with the calendars and the settings of the device.
@@ -57,22 +62,28 @@ extension Session {
     }
 
     /// Creates a session with invented calendars in which it stays noon of a day.
-    static func invented(on today: Day, access: CalendarAccess, meter: StripMeter?) -> Session {
-        let settings = SettingsStore(
-            device: inventedStorage(today: today),
+    static func invented(
+        on today: Day,
+        access: CalendarAccess,
+        settings: InventedSettings,
+        meter: StripMeter?,
+    ) -> Session {
+        let store = SettingsStore(
+            device: inventedStorage(settings, today: today),
             account: InventedStorage(),
         )
         let time = DayClock(timeZone: .current).start(of: today) + noon
         let source = InventedSource(today: today, access: access)
-        return Session(source: source, settings: settings, meter: meter) { time }
+        return Session(source: source, settings: store, meter: meter) { time }
     }
 
     /// Returns the storage with the invented settings.
     ///
     /// Should they not be allowed, it stays empty: those of the user must never take their place.
-    private static func inventedStorage(today: Day) -> InventedStorage {
+    private static func inventedStorage(_ settings: InventedSettings, today: Day) -> InventedStorage
+    {
         do {
-            return try InventedStorage(InventedSource.settings(today: today))
+            return try InventedStorage(settings.document(today: today))
         } catch {
             report(error)
             return InventedStorage()
