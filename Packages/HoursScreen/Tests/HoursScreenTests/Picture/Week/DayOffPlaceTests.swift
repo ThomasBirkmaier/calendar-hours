@@ -34,6 +34,6 @@ struct DayOffPlaceTests {
 
     @Test(arguments: [120.0...260, 105...295, 100...300])
     func `without room for its name the dot stands beside the date`(event: ClosedRange<Double>) {
-        #expect(place(["Hiking tour", "Hiking"], [event]).dot == 95)
+        #expect(place(["Hiking tour", "Hiking"], [event]).dot == 94)
     }
 }

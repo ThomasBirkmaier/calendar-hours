@@ -29,9 +29,9 @@ the strip
 
 ## Scale of the day
 
-- The times of day run from 68 behind `left` to 58 before `right`. An hour of a usual day is at least 8
-  wide, or the screen is a list. The times go from 7:00 to 19:00, and further to the whole hours around
-  the earliest and the latest event of the week.
+- The times of day run from 68 behind `left` to 58 before `right`, which leaves room for
+  hours such as "12.75". An hour of a usual day is at least 8 wide, or the screen is a list. The times go
+  from 7:00 to 19:00, and further to the whole hours around the earliest and the latest event of the week.
 - "8:00", "12:00" and so on, every four hours, stand 29 below the foot of the figure: 13, `soft`, centred
   on their time, or "8 AM" and "12 PM" when the device has 12 hours. They come in 0.82…1 of `opening`.
   Where they would stand less than 12 apart there is one every six or every twelve hours.
@@ -48,7 +48,7 @@ three words. A hairline in `line` lies above every row but the first.
 | Element | Place | Text |
 | --- | --- | --- |
 | weekday | `left` | 15 medium, `ink`: "Mon"; bold for today |
-| date | ends 58 behind `left` | 15, `soft`; semibold and `now` for today |
+| date | ends 56 behind `left` | 15, `soft`; semibold and `now` for today |
 | hours | end at `right` | 17 semibold, `ink`; "–" in `soft` for a day without hours |
 
 Their feet are 5.3 below the middle of the row.
@@ -73,7 +73,7 @@ hairlines of the scale with `ground`.
 **A day off** has its dot with a radius of 3.5 in `soft`, 5 behind the beginning of the scale, and the
 reason 12 behind it, 15 in `soft`. When there was work on this day, both stand 10 behind the last event,
 or 10 before the first one if there is only room there. A long reason is shorter then. Without room for
-any form of it the dot stands alone, 63 behind `left`, between the date and the times.
+any form of it the dot stands alone, 62 behind `left`, between the date and the times.
 
 **A weekday without anything** says so in the same place, without a dot: "No work, no commute", or "No
 events" where this is too long. Who does not use days on site reads "No work". A week that holds nothing

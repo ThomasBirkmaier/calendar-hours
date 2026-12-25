@@ -131,7 +131,7 @@ struct OpenWeekTests {
         scenario.addAllDay("Hiking", on: monday...monday)
         scenario.add("Release", on: monday, time)
         let dot = open.marks.first { $0.dot != nil }
-        #expect(dot?.dot?.left == 83 && dot?.opacity == 1)
+        #expect(dot?.dot?.left == 82 && dot?.opacity == 1)
         #expect(!open.labels.contains { $0.text == "Hiking" })
     }
 

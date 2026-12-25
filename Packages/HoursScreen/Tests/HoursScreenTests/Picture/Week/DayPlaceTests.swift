@@ -18,7 +18,7 @@ struct DayPlaceTests {
         #expect(rows.count == 5)
         for row in rows {
             let texts = [row.weekday, row.number, row.hours]
-            #expect(texts.map(\.spot.left) == [20, 78, 420])
+            #expect(texts.map(\.spot.left) == [20, 76, 420])
             #expect(texts.map(\.side) == [.leading, .trailing, .trailing])
             #expect(Set(texts.map(\.spot.top)).count == 1 && texts.allSatisfy { $0.opacity == 1 })
             #expect(abs(texts[0].spot.top - row.box.level - 5.333) < 0.001)
@@ -62,7 +62,7 @@ struct DayPlaceTests {
                 #expect(row.weekday.opacity == row.hours.opacity)
                 guard row.weekday.opacity > 0 else { continue }
                 let lefts = drawing.blocks.filter { abs($0.level - row.box.level) < 1 }.map(\.left)
-                #expect((lefts.min() ?? 0) >= 78)
+                #expect((lefts.min() ?? 0) >= 76)
             }
             // Now has only one colour, so the date of today is there or not.
             #expect(
@@ -83,7 +83,7 @@ struct DayPlaceTests {
             let drawing = picture.drawing(pose, in: .usual, nil, width: Ruler.width(of:_:))
             for (row, dot) in zip(drawing.rows, drawing.marks.compactMap(\.dot))
             where row.weekday.opacity > 0 {
-                #expect(dot.left - 3.5 > 78)
+                #expect(dot.left - 3.5 > 76)
             }
         }
         #expect(scenario.drawing(opening: 1).rows.allSatisfy { $0.weekday.opacity == 1 })
@@ -94,6 +94,6 @@ struct DayPlaceTests {
         let room = Room(size: Size(width: 440, height: 1_000), text: 1.3)
         let row = scenario.drawing(opening: 1, in: room).rows.first
         #expect(row?.weekday.style.size == 19.5 && row?.hours.style.size == 17 * 1.3)
-        #expect(row?.number.spot.left == 20 + 58 * 1.3)
+        #expect(row?.number.spot.left == 20 + 56 * 1.3)
     }
 }

@@ -76,7 +76,7 @@ extension Design {
         /// What stays free of lines around this name.
         static let nameAir = 3.0
         /// The end of the date, from the left margin.
-        static let date = 58.0
+        static let date = 56.0
         /// From the middle of a row to the foot of its texts.
         static let textFoot = 5.333
     }
