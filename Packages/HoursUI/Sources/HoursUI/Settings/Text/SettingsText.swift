@@ -3,8 +3,6 @@ import SwiftUI
 
 /// The text of the settings, which scrolls when it is longer than its area.
 struct SettingsText: View {
-    private typealias Design = SettingsDesign.Text
-
     /// What the settings say.
     let page: SettingsPage
     /// The area of the text and the height of its sentences.
@@ -18,29 +16,25 @@ struct SettingsText: View {
     @State
     private var position = ScrollPosition(edge: .top)
     @State
-    private var reach = ScrollReach()
+    private var watch = ScrollWatch()
+    /// The height of the open question, or nil until it is known and while none is open.
+    @State
+    private var question: Double?
     /// The least height of the text, which keeps the room of a question while it moves.
     ///
     /// Otherwise the text could not scroll to a question that has yet to unfold, and would jump
     /// when one folds up.
     @State
     private var least = 0.0
-    /// How far the text has to scroll, or nil when it is there.
+    /// Where the text has to scroll, or nil when it is there.
     @State
-    private var goal: Double?
+    private var goal: ScrollGoal?
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
     /// The height of the text without a question.
     private var plain: Double {
         geometry.top(of: page.sentences.count, isIntroduced: page.introduction != nil)
-    }
-
-    /// The height of a choice of the open question.
-    private var row: Double {
-        let isLow = if case .calendars = page.question { true } else { false }
-        typealias Question = SettingsDesign.Question
-        return (isLow ? Question.choice : Question.row) * geometry.text
     }
 
     var body: some View {
@@ -50,66 +44,78 @@ struct SettingsText: View {
                 line: geometry.line,
                 formats: formats,
                 take: take,
-                measure: bringIntoView,
+                measure: measure,
             )
             .padding(.leading, sides.lowerBound)
             .frame(width: sides.upperBound, alignment: .leading)
-            .padding(.top, Design.head)
             .frame(
                 maxWidth: .infinity,
                 minHeight: max(geometry.area, least),
                 alignment: .topLeading,
             )
-            .background { closing }
+            .background { ClosingButton(page: page, take: take) }
         }
         .scrollPosition($position)
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
-        .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.init) { reach = $1 }
-        .mask { ScrollFade(reach: reach) }
-        .onChange(of: page.closing) { if $1 == nil { goBack() } }
+        .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.init) { _, new in
+            watch.reach = new
+        }
+        .mask { ScrollFade(watch: watch) }
+        .onChange(of: page.openPlace) { if $1 == nil { goBack() } }
+        .onChange(of: geometry) { if let question { keepInView(question) } }
         // The text has the new room only after the change that has given it.
         .task(id: goal) { if let goal { scroll(to: goal) } }
     }
 
-    /// A tap beside the choices closes the question.
-    @ViewBuilder
-    private var closing: some View {
-        if let tap = page.closing {
-            Button {
-                take(tap)
-            } label: {
-                Color.clear.contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHidden(true)
-        }
+    /// Takes over the height of the open question.
+    private func measure(_ height: Double, isNew: Bool) {
+        question = height
+        if isNew || goal != nil { bringIntoView(height) } else { keepInView(height) }
     }
 
-    /// Scrolls to the open question once its height is known.
-    private func bringIntoView(_ question: Double) {
-        guard let place = page.openPlace else { return }
-        least = plain + question
-        goal = geometry.offset(
+    /// Scrolls to a question that has just been opened.
+    private func bringIntoView(_ height: Double) {
+        guard let place = page.openPlace, let open = page.question else { return }
+        least = plain + height
+        let offset = geometry.offset(
             top: geometry.top(of: place, isIntroduced: page.introduction != nil),
-            question: question,
-            row: row,
-            now: reach.offset,
+            question: height,
+            rows: QuestionRows(open, scale: geometry.text),
+            now: watch.reach.offset,
         )
+        goal = ScrollGoal(offset: offset, room: least)
+    }
+
+    /// Leaves the text where it is when the open question has got higher or lower.
+    ///
+    /// Otherwise the choices would run away from under the finger.
+    private func keepInView(_ height: Double) {
+        let room = plain + height
+        let highest = max(room - geometry.area, 0)
+        if watch.reach.offset > highest {
+            goal = ScrollGoal(offset: highest, room: room)
+        } else {
+            least = room
+        }
     }
 
     /// Scrolls to where the text ends without the question, and only then gives up its room.
     private func goBack() {
-        goal = min(reach.offset, max(plain - geometry.area, 0))
+        question = nil
+        let highest = max(plain - geometry.area, 0)
+        goal = ScrollGoal(offset: min(watch.reach.offset, highest), room: 0)
     }
 
-    private func scroll(to offset: Double) {
+    private func scroll(to reached: ScrollGoal) {
         let change = Animation.easeInOut(duration: SettingsDesign.Question.scrolls)
         withAnimation(reducesMotion ? nil : change) {
-            position.scrollTo(y: offset)
+            position.scrollTo(y: reached.offset)
         } completion: {
+            // Meanwhile, another question can have been opened.
+            guard goal == reached else { return }
             goal = nil
-            if page.closing == nil { least = 0 }
+            least = reached.room
         }
     }
 }

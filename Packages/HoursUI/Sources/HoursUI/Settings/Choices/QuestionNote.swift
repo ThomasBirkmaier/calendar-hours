@@ -1,7 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// A sentence above or in place of the choices.
+/// A sentence above or below the choices, or in place of them.
 struct QuestionNote: View {
     /// The sentence.
     let text: String

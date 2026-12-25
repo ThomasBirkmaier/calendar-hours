@@ -4,10 +4,15 @@ import SwiftUI
 struct Unfolded: Layout {
     /// How far the view has unfolded, from 0 to 1.
     var part: Double
+    /// The height on the way from an earlier one to that of the view, or nil for that of the view.
+    var height: Double?
 
-    var animatableData: Double {
-        get { part }
-        set { part = newValue }
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(part, height ?? 0) }
+        set {
+            part = newValue.first
+            if height != nil { height = newValue.second }
+        }
     }
 
     func sizeThatFits(
@@ -19,7 +24,7 @@ struct Unfolded: Layout {
         let sizes = subviews.map { $0.sizeThatFits(whole) }
         return CGSize(
             width: proposal.width ?? sizes.map(\.width).max() ?? 0,
-            height: (sizes.map(\.height).max() ?? 0) * part,
+            height: (height ?? sizes.map(\.height).max() ?? 0) * part,
         )
     }
 

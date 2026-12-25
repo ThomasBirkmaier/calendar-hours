@@ -16,7 +16,7 @@ struct SettingsGeometry: Equatable {
     var line: Double {
         let least = Design.sentence.lowerBound
         let most = max(Design.sentence.upperBound * text, least)
-        let given = (area - Design.head - Design.rest * text) / Design.sentences
+        let given = (area - Design.rest * text) / Design.sentences
         return min(max(given, least), most)
     }
 
@@ -27,7 +27,7 @@ struct SettingsGeometry: Equatable {
     ///   - isIntroduced: Whether an introduction stands above the sentences.
     /// - Returns: The way from the top of the text, in points.
     func top(of place: Int, isIntroduced: Bool) -> Double {
-        Design.head + (isIntroduced ? Design.introduction * text : 0) + line * Double(place)
+        (isIntroduced ? Design.introduction * text : 0) + line * Double(place)
     }
 
     /// Returns how far the text scrolls so that a sentence is in view together with its question.
@@ -38,17 +38,19 @@ struct SettingsGeometry: Equatable {
     /// - Parameters:
     ///   - top: The upper edge of the sentence in the text.
     ///   - question: The height of its question.
-    ///   - row: The height of a choice.
+    ///   - rows: The choices of the question.
     ///   - now: How far the text has scrolled now.
     /// - Returns: The way from the top of the text, in points.
-    func offset(top: Double, question: Double, row: Double, now: Double) -> Double {
+    func offset(top: Double, question: Double, rows: QuestionRows, now: Double) -> Double {
         let highest = max(top - Design.headFade, 0)
         let foot = top + line + question
         let needed = max(foot - area, 0)
         if needed <= highest { return min(max(now, needed), highest) }
-        let start = top + line + SettingsDesign.Question.head
+        let start = top + line + rows.start(in: question)
         let seen = highest + area - start
-        let cut = (seen - row.half).truncatingRemainder(dividingBy: row)
-        return max(highest - max(cut, 0), 0)
+        let cut = max((seen - rows.height.half).truncatingRemainder(dividingBy: rows.height), 0)
+        if cut <= highest { return highest - cut }
+        // The way is too short for the middle of a row, so the end that comes closer has to do.
+        return cut - highest < rows.height - cut ? 0 : highest
     }
 }

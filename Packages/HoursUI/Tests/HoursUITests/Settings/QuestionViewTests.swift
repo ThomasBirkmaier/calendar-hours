@@ -65,6 +65,34 @@ struct QuestionViewTests {
     }
 
     @Test
+    func `each dot has the colour of its calendar`() throws {
+        guard case .calendars(let page) = try test.ask(.calendars(.work)) else {
+            Issue.record("The question for the work calendar is not open.")
+            return
+        }
+        let ids = try #require(page.choices.content)
+            .compactMap { choice in
+                if case .device(let id) = choice.id { id } else { nil }
+            }
+        let black = Dictionary(uniqueKeysWithValues: ids.map { ($0, CGColor.black) })
+        let view = QuestionView(
+            question: .calendars(page),
+            formats: test.session.formats,
+            take: Self.isNotTapped,
+        )
+        let drawing = Drawing(
+            of: view.environment(\.calendarColors, black),
+            on: .white,
+            width: Self.width,
+            height: Self.height,
+        )
+        for index in ids.indices {
+            let middle = CGRect(x: 4, y: 4 + 45 * Double(index) + 20, width: 3, height: 3)
+            #expect(drawing.contents(of: middle).allSatisfy { $0 < 60 })
+        }
+    }
+
+    @Test
     func `the open word is filled and the words of other sentences lose their frames`() throws {
         test.finish(.tap(.settings(nil)))
         let closed = try sentences()
@@ -73,8 +101,31 @@ struct QuestionViewTests {
         let first = CGRect(x: 0, y: 0, width: 400, height: 40)
         let dark = { (drawing: Drawing) in drawing.contents(of: first).filter { $0 < 60 }.count }
         #expect(dark(open) > 2 * dark(closed))
-        // The next sentence has moved down by the question, without its frame.
+        // The next sentence has moved down by the question.
         #expect(open.foot > closed.foot + 3 * 44)
+    }
+
+    @Test
+    func `the words of a sentence that steps back have no frames`() throws {
+        test.finish(.tap(.settings(nil)))
+        let sentence = try #require(test.page?.sentences.first)
+        let drawing = { (isResting: Bool) in
+            Drawing(
+                of: SentenceView(sentence: sentence, isResting: isResting) { _ in
+                    Issue.record("Nobody taps while something is drawn.")
+                }
+                .padding(10),
+                on: .white,
+                width: Self.width,
+                height: 60,
+            )
+        }
+        // The frame begins above the letters and is the first that is painted from the top.
+        let head = { (drawing: Drawing) in
+            let isEmpty = { (row: Int) in drawing.contents(of: row).allSatisfy { $0 > 245 } }
+            return (0..<60).prefix(while: isEmpty).count
+        }
+        #expect(head(drawing(true)) >= head(drawing(false)) + 3)
     }
 
     @Test

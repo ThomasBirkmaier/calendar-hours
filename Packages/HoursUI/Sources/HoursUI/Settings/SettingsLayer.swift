@@ -27,7 +27,8 @@ struct SettingsLayer: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             if let page {
-                let area = max(rest.headOfLines - SettingsDesign.Text.foot, 0)
+                let taken = SettingsDesign.Text.head + SettingsDesign.Text.foot
+                let area = max(rest.headOfLines - taken, 0)
                 SettingsText(
                     page: page,
                     geometry: SettingsGeometry(area: area, text: rest.text),
@@ -36,16 +37,16 @@ struct SettingsLayer: View {
                     take: take,
                 )
                 .frame(width: rest.width, height: area)
+                .padding(.top, SettingsDesign.Text.head)
                 .opacity(measures.settings.part(of: Design.comes))
-                .transition(CurtainTransition(fadesIn: reducesMotion))
+                .transition(
+                    CurtainTransition(fadesIn: reducesMotion)
+                        .animation(reducesMotion ? .crossing : .easeOut(duration: Design.goes))
+                )
             }
         }
         .frame(width: measures.width, height: edge, alignment: .topLeading)
         .clipped()
-        .animation(
-            reducesMotion ? .crossing : .easeOut(duration: Design.goes),
-            value: page == nil,
-        )
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .contain)
         .accessibilitySortPriority(VoiceOrder.sentences)

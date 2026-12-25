@@ -40,6 +40,9 @@ struct PictureView: View {
                 .transition(.opacity)
                 if let figures {
                     settings(figures, at: moment)
+                        // Nothing in the text slides for who wants less motion. It crosses by
+                        // itself, so VoiceOver and the scroll view keep their place in it.
+                        .transaction { if reducesMotion { $0.animation = nil } }
                     BottomBar(figures: figures, take: take)
                 }
             }

@@ -14,6 +14,8 @@ struct HomeList: View {
     let formats: Formats
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.accessibilityReduceMotion)
+    private var reducesMotion
 
     private var name: PeriodName {
         switch unit {
@@ -27,9 +29,17 @@ struct HomeList: View {
         if case .attendance(let page) = figures.opened { page.days.content ?? [] } else { [] }
     }
 
+    /// The place of the sentence whose question is open, or nil.
+    private var openPlace: Int? { figures.settingsPage?.openPlace }
+
     var body: some View {
-        ScrollView {
-            content
+        ScrollViewReader { reader in
+            ScrollView {
+                content
+            }
+            .task(id: openPlace) {
+                if let openPlace { await bringIntoView(openPlace, reader) }
+            }
         }
         // The settings stand at the top, so the list begins anew when they open or close.
         .id(figures.settingsPage != nil)
@@ -77,6 +87,15 @@ struct HomeList: View {
     var month: some View { period(figures.month) }
     /// The year with what is open of it.
     var year: some View { period(figures.year) }
+
+    /// Scrolls to a sentence once its question has unfolded, because there is room only then.
+    private func bringIntoView(_ place: Int, _ reader: ScrollViewProxy) async {
+        typealias Design = SettingsDesign.Question
+        guard (try? await Task.sleep(for: .seconds(Design.unfolds))) != nil else { return }
+        withAnimation(reducesMotion ? nil : .easeInOut(duration: Design.scrolls)) {
+            reader.scrollTo(SentencePlace(number: place), anchor: .top)
+        }
+    }
 
     @ViewBuilder
     private func period(_ row: PeriodRow) -> some View {

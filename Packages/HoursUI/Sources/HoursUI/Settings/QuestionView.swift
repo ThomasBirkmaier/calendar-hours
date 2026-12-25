@@ -9,6 +9,10 @@ struct QuestionView: View {
     let formats: Formats
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.textScale)
+    private var scale
+    @Environment(\.accessibilityReduceMotion)
+    private var reducesMotion
 
     var body: some View {
         Group {
@@ -24,6 +28,11 @@ struct QuestionView: View {
             case .goal(let page): GoalView(page: page, formats: formats, take: take)
             }
         }
+        // Rows that come and go fade, and the others move.
+        .animation(
+            reducesMotion ? nil : .easeOut(duration: SettingsDesign.Question.unfolds),
+            value: QuestionRows(question, scale: scale),
+        )
         // The box of a button takes all the height that it is offered.
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, SettingsDesign.Question.head)
