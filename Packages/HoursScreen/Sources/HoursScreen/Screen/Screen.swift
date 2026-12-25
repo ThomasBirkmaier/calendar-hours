@@ -132,15 +132,17 @@ public struct Screen: Hashable, Sendable {
         }
     }
 
-    /// Takes over whether days on site are counted.
+    /// Takes over what is known.
     ///
     /// The app calls it with all new facts, in the same change in which it shows them. Once the
     /// last commute title has gone, the hours take the room of the rates, and what was open about
-    /// days on site closes. The strip keeps framing the same week, month or year, and a finger
-    /// keeps what it holds.
+    /// days on site closes. So does a calendar that has got a role. The strip keeps framing the
+    /// same week, month or year, and a finger keeps what it holds.
     public mutating func follow(_ facts: Facts, at moment: Date) {
-        guard facts.countsDaysOnSite != place.countsDaysOnSite else { return }
-        place.count(daysOnSite: facts.countsDaysOnSite)
+        var next = place
+        next.follow(facts)
+        guard next != place else { return }
+        place = next
         settle(at: moment)
     }
 

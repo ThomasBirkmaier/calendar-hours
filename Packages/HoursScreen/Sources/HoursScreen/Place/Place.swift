@@ -67,13 +67,15 @@ public struct Place: Hashable, Sendable {
         Period(unit, containing: day)
     }
 
-    /// Notes whether days on site are counted.
+    /// Closes what is open about something that is no longer known, and notes whether days on site
+    /// are counted.
     ///
-    /// When they no longer are, what is open about them closes, also the question for the goal, and
-    /// the person stays in the same week, month or year.
-    mutating func count(daysOnSite isCounted: Bool) {
-        countsDaysOnSite = isCounted
-        show(!isCounted && open == .settings(.goal) ? .settings(nil) : open)
+    /// The question for the goal closes with them. The person stays in the same week, month or
+    /// year.
+    mutating func follow(_ facts: Facts) {
+        let losesGoal = countsDaysOnSite && !facts.countsDaysOnSite && open == .settings(.goal)
+        countsDaysOnSite = facts.countsDaysOnSite
+        show(losesGoal ? .settings(nil) : open?.left(by: facts))
     }
 
     /// Opens something, or what is left of it without days on site.
@@ -188,5 +190,15 @@ extension Place.Open {
     /// for: nothing for weeks, otherwise the hours.
     static func framing(_ unit: Period.Unit) -> Self? {
         unit == .week ? nil : .hours(unit)
+    }
+
+    /// Returns what is left of this by what is known, or nil when that is nothing.
+    ///
+    /// Another device can give a calendar a role while its events are open here. It is no other
+    /// calendar any more then, so what lies behind it comes. In the same way it can take the last
+    /// commute title away while an attendance rate is open.
+    func left(by facts: Facts) -> Self? {
+        if let calendar, facts.hasRole(calendar) { return behind }
+        return facts.countsDaysOnSite ? self : withoutRates
     }
 }

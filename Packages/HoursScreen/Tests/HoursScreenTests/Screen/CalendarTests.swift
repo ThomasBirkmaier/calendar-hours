@@ -105,6 +105,27 @@ struct CalendarTests {
         #expect(screen.pose(at: start + 6).calendarHours == 2)
     }
 
+    @Test(arguments: [Period.Unit.month, .year])
+    mutating func `strip and page both leave a calendar that gets a role on another device`(
+        unit: Period.Unit
+    ) throws {
+        var screen = screen()
+        screen.take(.tap(.other(Self.training, unit)), at: start - 9)
+        let before = screen.pose(at: start)
+        scenario.assign(.work, to: "Training")
+        screen.follow(scenario.facts, at: start)
+        screen.fit(scenario.picture, at: start)
+        #expect(screen.place.open == .hours(unit) && screen.restsFrom(at: start) > start)
+        let after = screen.pose(at: start + 2)
+        #expect(after.calendar == 0 && after.week == before.week && after.zoom == before.zoom)
+        let scale = screen.scale(at: start + 2)
+        let figures = scenario.picture.runner(on: scale).months.compactMap(\.figure)
+        let texts = (scenario.picture.labels(on: scale) + figures).map(\.label?.texts.first)
+        let page = scenario.home(on: screen, at: start + 2).figures
+        let parts = try #require(page?.parts?.content).map(\.value.text)
+        #expect(texts.filter { $0 != "–" } == ["6"] && parts.filter { $0 != "–" } == ["6"])
+    }
+
     @Test
     func `with less motion a calendar is there at once`() {
         var screen = screen()

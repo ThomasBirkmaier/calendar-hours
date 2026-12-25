@@ -10,6 +10,9 @@ struct PlaceTests {
     private static let units = Period.Unit.allCases
     private static let training = CalendarID("Training")
     private static let today = Day(14, 10, 2_026)
+    /// What is known with a commute title and without one.
+    private static let counting = Facts.none(on: today)
+    private static let notCounting = Facts.none(on: today, SettingsDocument())
 
     /// Creates a place on which something is open.
     private func place(_ open: Place.Open?) -> Place {
@@ -50,10 +53,10 @@ struct PlaceTests {
     func `without days on site no rate is or can be opened`(change: Change) {
         var ended = place(change.from)
         let period = ended.period(ended.unit)
-        ended.count(daysOnSite: false)
+        ended.follow(Self.notCounting)
         #expect(ended.open == change.to && ended.period(ended.unit) == period)
         // Nothing opens again on its own.
-        ended.count(daysOnSite: true)
+        ended.follow(Self.counting)
         #expect(ended.open == change.to)
         var never = Place(today: Self.today, countsDaysOnSite: false)
         if let open = change.from { never.tap(open) }
@@ -63,11 +66,11 @@ struct PlaceTests {
     @Test
     func `the goal closes when days on site end, but the settings alone say whether it opens`() {
         var ended = place(.settings(.goal))
-        ended.count(daysOnSite: false)
+        ended.follow(Self.notCounting)
         #expect(ended.open == .settings(nil))
         ended.tap(.settings(.goal))
         #expect(ended.open == .settings(.goal))
-        ended.count(daysOnSite: true)
+        ended.follow(Self.counting)
         #expect(ended.open == .settings(.goal))
     }
 
