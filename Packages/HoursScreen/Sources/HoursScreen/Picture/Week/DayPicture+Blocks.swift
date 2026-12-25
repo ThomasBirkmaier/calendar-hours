@@ -2,9 +2,10 @@ extension DayPicture {
     /// The blocks of its events, or the one of the whole day.
     var events: [Mark] { blocks.indices.flatMap(marks(of:)) }
 
-    /// The letter of the day in its block, which is gone before the block falls apart.
+    /// The letter of the day in its block, which is gone before the block falls apart or goes.
     var letters: [Mark] {
-        let breaks = (day.events.reduce(0) { $0 + $1.presence } - 1).clamped(to: 0...1)
+        let more = day.events.reduce(0) { $0 + $1.presence } - 1
+        let breaks = day.events.isEmpty ? 1 : more.clamped(to: 0...1)
         let goes = side.part(of: Design.Spread.letterGoes).mixed(with: loose, breaks)
         let seen = (1 - goes) * (1 - space.share.part(of: Design.WeekChange.lineGoesForDays))
         guard seen > 0, !blocks.isEmpty else { return [] }
@@ -58,12 +59,18 @@ extension DayPicture {
             outline: space.room.pixels
                 .width(Design.Line.plain.mixed(with: Design.Line.fine, space.share)),
         )
-        let event = day.events[index]
-        let seen = side > 0 ? presence(of: event).mixed(with: event.seen, side) : 1
         // Even the smallest block has the width of a pixel, so it does not go by its width alone.
         let isWide = whole.length.part(of: 0...Design.DayLine.least)
         let isThere = day.presence.part(of: Design.WeekChange.comes) * max(isWide, side)
-        return picture.marks(filled: day.filled, seen: seen * isThere)
+        return picture.marks(filled: day.filled, seen: seen(of: index) * isThere)
+    }
+
+    /// Returns how much is seen of a block, whatever its width tells.
+    private func seen(of index: Int) -> Double {
+        // A day without an event has nothing in its row, so it goes as it leaves the line.
+        guard !day.events.isEmpty else { return 1 - loose }
+        let event = day.events[index]
+        return side > 0 ? presence(of: event).mixed(with: event.seen, side) : 1
     }
 
     /// Returns how much an event counts, which only one of two weeks may have.

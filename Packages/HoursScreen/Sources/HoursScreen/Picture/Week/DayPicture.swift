@@ -58,7 +58,8 @@ struct DayPicture {
         let filled = line.end(filled: space.filling)
         whole = ((place.middle - width.half)...(place.middle + width.half)).prefix(upTo: filled)
         guard position.sideways > 0 else {
-            blocks = day.events.isEmpty ? [] : [whole]
+            // Its hours still go when another reading has taken its last event.
+            blocks = day.hours > 0 ? [whole] : []
             return
         }
         // In the line the events stand side by side without their breaks.

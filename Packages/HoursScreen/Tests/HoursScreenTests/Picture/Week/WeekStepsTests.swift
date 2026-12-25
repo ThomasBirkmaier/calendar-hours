@@ -21,15 +21,22 @@ struct WeekStepsTests {
 
     /// Returns the week after a part of the way from one reading to the next one.
     private func way(from last: Scenario, to next: Scenario) -> (Double) -> WeekDrawing {
-        let hours = last.picture.mostHours...max(last.picture.mostHours, next.picture.mostHours)
-        let pose = Pose.resting(on: last.today).with(.hours, hours.lowerBound)
-        let picture = WeekPicture(
-            above: next.picture.replacing(last.picture, on: StripScale(pose))
-        )
-        return { part in
-            picture.drawing(
-                pose.with(.renewal, part)
-                    .with(.hours, hours.lowerBound.mixed(with: hours.upperBound, part)),
+        let drawing = drawing(from: last, to: next)
+        return { drawing($0, 0) }
+    }
+
+    /// Returns the same with a part of the week open.
+    private func drawing(
+        from last: Scenario,
+        to next: Scenario,
+    ) -> (_ part: Double, _ opening: Double) -> WeekDrawing {
+        let (before, after) = (last.picture, next.picture)
+        let pose = Pose.resting(on: last.today).with(.hours, before.mostHours)
+        let picture = WeekPicture(above: after.replacing(before, on: StripScale(pose)))
+        return { part, opening in
+            let hours = before.mostHours.mixed(with: after.mostHours, part)
+            return picture.drawing(
+                pose.with(.renewal, part).with(.hours, hours).with(.opening, opening),
                 in: Room(size: Size(width: 440, height: 700), density: 60),
                 next.week().note,
                 width: Ruler.width(of:_:),
@@ -37,12 +44,18 @@ struct WeekStepsTests {
         }
     }
 
-    @Test(arguments: [(3, 2), (2, 3)])
-    func `a day changes its hours evenly, and so comes and goes its letter`(last: Int, next: Int)
-        throws
-    {
+    @Test(arguments: [(3, 2), (2, 3), (3, 0), (0, 3), (1, 0), (0, 1)])
+    func `a day comes and goes evenly, and so does its letter`(last: Int, next: Int) throws {
         let way = way(from: try scenario(last), to: try scenario(next))
         #expect(Seen.jump(from: 0, to: 1, way) == nil)
+        #expect([0.0, 1].map { way($0).blocks.count } == [last, next].map { $0 > 0 ? 4 : 3 })
+    }
+
+    @Test
+    func `a day whose last event has gone leaves the line as the week opens`() throws {
+        let drawing = drawing(from: try scenario(3), to: try scenario(0))
+        #expect(drawing(0.3, 0).blocks.count == 4 && drawing(0.3, 1).blocks.count == 3)
+        #expect(Seen.jump(from: 0, to: 1) { drawing(0.3, $0) } == nil)
     }
 
     @Test
