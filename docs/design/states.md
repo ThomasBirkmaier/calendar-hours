@@ -32,17 +32,18 @@ Figures and words that are no longer true are cut in the same frame, because som
 that fades. Bars, rails, notches, hairlines and the ring fade with spring 0.42. No figure of a missing
 calendar rolls down to nothing.
 
-**Row of the cause.** `Room.note` gives its box, below the line of the week. At the left the cause, 15 in
-`soft`, with its foot 5 below the middle of the row. At the right a framed word, 15 semibold: "Choose". It has
-the form of a word in the settings, and its box is 10 higher and 4 wider at each side. It opens the settings
-with the question for this calendar.
+**Row of the cause.** It stands below the line of the week, and `NotePlace` has its places. At the left the
+cause, 15 in `soft`, on the foot that the reasons for days off have. At the right a framed word, 15 semibold:
+"Choose". It has the form of a word in the settings, its line ends at `right`, and its box is 10 higher and 4
+wider at each side. It opens the settings with the question for this calendar. `Room.note` is the whole row.
 
-- The cause has one line that ends 14 before the word. Where `CauseText.title` has no room, `shortTitle`
-  stands there: "Missing: Vacation and Holidays". Only when the names are too long even for it, it ends with
-  "…". A text of the app is never cut. VoiceOver speaks the whole title, and the settings mark each calendar.
+- The cause has one line that ends 14 before the line around the word. Of `CauseText.titles` the first one
+  that fits stands there: "Calendars missing: Vacation and Holidays" or "Missing: Vacation and Holidays". Only
+  when the names are too long even for the last one, it ends with "…". A text of the app is never cut.
+  VoiceOver speaks the whole title, and the settings mark each calendar.
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
-- It is not there with the week open and in the settings, where the word of the calendar says it. The
-  place of the cause itself comes from `WeekPicture`, and it goes in 0…0.16 of `opening`.
+- It is not there with the week open and in the settings, where the word of the calendar says it. It goes in
+  0…0.16 of `opening`.
 - The box of the hours covers the whole width, but ends 14 below the line of the week. The rows of month
   and year are one box each. The word lies above all of them.
 

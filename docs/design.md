@@ -36,6 +36,8 @@ The app is a measuring instrument with one screen.
 - Numbers of the package are not repeated. `Heights`, `Columns`, `EventGrid`, `StripPicture`, `Runner` and
   `WeekPicture` give them, for the `Pose` of the moment. `Room` has the boxes that stand still, such as
   that of a cause or of the sheet of a day. `Design` holds their sources.
+- The package has all that the views for an iPhone need. What those for a Mac need besides is listed at the
+  end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
@@ -237,12 +239,3 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
   `colorSchemeContrast`.
 - **Large text.** The picture fits as long as `Room.fits` says so. Above that the screen is a list, see
   [Everyone and every window](design/access.md).
-
-## Not in the package yet
-
-Views need these from `HoursScreen` before they can be built. The pages say how they look. What the views
-for a Mac need besides is listed at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
-
-Picture and movement:
-
-- the row of a cause with its framed word; `WeekPicture` has only the place of the cause.

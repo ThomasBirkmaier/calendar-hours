@@ -4,11 +4,11 @@ import HoursCore
 public struct CauseText: Hashable, Sendable {
     /// What is wrong, such as “Calendar missing: Vacation”, as VoiceOver always speaks it.
     public let title: String
-    /// The same in fewer words, such as “Missing: Vacation”, for a line without room for the title,
-    /// or nil when there are none.
+    /// The title and, if there is one, the same in fewer words, such as “Missing: Vacation”.
     ///
-    /// Only names of calendars can be too long even for it, so only they end with “…”.
-    public let shortTitle: String?
+    /// The first one that fits stands in the row of the cause, see `NotePlace.line`. Only names of
+    /// calendars can be too long even for the last one, so only they end with “…”.
+    public let titles: [String]
     /// Why the app needs the access, or nil when it has it.
     public let detail: String?
     /// The button that leads to the figures.
@@ -23,24 +23,24 @@ public struct CauseText: Hashable, Sendable {
         switch cause {
         case .accessUndecided:
             title = Words.noAccess
-            shortTitle = nil
+            titles = [title]
             detail = Words.whyAccess
             button = TapText(Words.askForAccess, .accessQuestion)
         case .accessDenied:
             title = Words.noAccess
-            shortTitle = nil
+            titles = [title]
             detail = Words.whyAccess
             button = TapText(Words.openSettings, .systemSettings)
         case .noWorkCalendar:
             title = Words.noWorkCalendar
-            shortTitle = nil
+            titles = [title]
             detail = nil
             button = TapText(Words.choose, .step(.tap(.settings(.calendars(.work)))))
         case .missingCalendars(let calendars):
             let roles = CalendarRole.allCases.filter(calendars.values.contains)
             let names = roles.flatMap { role in calendars.filter { $0.value == role }.keys.names }
             title = Words.missing(names)
-            shortTitle = Words.missingShort(names)
+            titles = [title, Words.missingShort(names)]
             detail = nil
             let question = roles.first.map(Place.Question.calendars)
             button = TapText(Words.choose, .step(.tap(.settings(question))))

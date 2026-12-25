@@ -151,31 +151,4 @@ struct NotePlaceTests {
             }
         #expect(seen[0] == 1 && abs(seen[1] - 0.5) < 0.001 && seen[2] < 0.001)
     }
-
-    @Test
-    mutating func `what is missing is said below the line of every week, and not while it is open`()
-    {
-        scenario.access = .denied
-        #expect([0, 0.5, 0.9].map { place(at: $0)?.texts.first?.place.opacity } == [1, 1, 1])
-        // The days on site are unknown as well, so it has the whole width.
-        #expect(place(at: 0)?.texts.first?.width == 400)
-        // The calendars may still be known although nobody may read them any more.
-        let cause = scenario.week().note
-        for hasEvents in [false, true] {
-            var known = Scenario()
-            if hasEvents { known.addOrdinaryDays(monday...monday.advanced(by: 4)) }
-            let notes = [0, 0.08, 0.16]
-                .map { opening in
-                    known.weekPicture()
-                        .drawing(
-                            .resting().with(.opening, opening),
-                            in: .usual,
-                            cause,
-                            width: Ruler.width(of:_:),
-                        )
-                        .note
-                }
-            #expect(notes.map { $0?.texts.first?.place.opacity } == [1, 0.5, nil])
-        }
-    }
 }

@@ -244,7 +244,7 @@ So does the list of all calendars. Page and sheet do not show it, and there `Ste
     week stands at 0.94 of this width then, as those of month and year do. A week with more hours than this
     width holds takes all of it.
 
-**What the app has to say** has the texts of [Causes and rules](states.md) and two places, the same WITH and
+**What the app has to say** has the texts of [Causes, notices and rules](states.md) and two places, the same WITH and
 WITHOUT:
 
 | | A cause: a figure is missing | A notice: no figure is missing |
@@ -281,7 +281,7 @@ Views for a Mac need these from the package before they can be built. This secti
 | `WeekSpace`, `WeekPicture` | the leaf; times 7…21; days without the line of the week; times of one event; the events of another calendar |
 | `EventNames` | a name for each block by itself: in it, on its right, on its left, cut, none; each gap once |
 | `DayOffPlace` | names beside blocks count as taken; before the first event |
-| `Room.note`, `Room.notices` | the cause on the leaf of the week in two lines; the notices in the toolbar, with the same rule for the week as "Today" |
+| `NotePlace`, `Room.notices` | the cause on the leaf of the week in two lines; the notices in the toolbar, with the same rule for the week as "Today" |
 | `StripScale` | cursor at the index line; week by height; a year of at most 0.75 of a week, in the middle; the zoom of a month apart from its width; room for the glass |
 | `StripPicture` | what the pointer reads; its label in shorter forms; dates beside an open month; months in a year; fade of a text by its edges |
 | `Runner`, `Room.frames` | corners 14 and 9, foot 26 in a month; frame on a leaf; index line in a year |
