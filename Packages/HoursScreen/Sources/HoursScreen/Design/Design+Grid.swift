@@ -26,11 +26,12 @@ extension Design {
         static let lettersCome = 0.5...1
         /// The room of a letter.
         static let letter = 14.0
-        /// From the left edge of the screen to the middle of the letters.
-        static let letters = 11.0
-        /// From the middle of the letters to the first week of a year, and how close to the edge of
-        /// the screen they come there.
-        static let lettersBesideYear = 16.0
+        /// From the left edge of the screen to the middle of the letters, in the column and in a
+        /// wide window.
+        static let letters = 11.0...14
+        /// The same from the middle of the letters to the first week of a year, and how close to
+        /// the edge of the screen they come there.
+        static let lettersBesideYear = 16.0...20
         static let leastLetters = 9.0
     }
 }

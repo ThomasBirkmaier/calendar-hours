@@ -91,7 +91,9 @@ extension Room {
     /// Returns where the strip lies at one moment, with the widths of its weeks.
     func stripSpace(_ pose: Pose) -> StripSpace {
         let (way, frame) = (arrangementWay(pose), strip(pose))
-        let column = StripSpace(across: frame, grown: breadth)
+        let (phone, window) = Design.Column.gridHead
+        let gridHead = hasTitleBar ? window : phone
+        let column = StripSpace(across: frame, grown: breadth, above: gridHead)
         guard way.page > 0 else { return column }
         let index = restOfPage.index.mixed(with: restOfSheet.index, way.toSheet)
         return column.mixed(with: StripSpace(in: frame, on: index, grown: breadth), way.rows)

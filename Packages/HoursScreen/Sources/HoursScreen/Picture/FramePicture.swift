@@ -32,17 +32,19 @@ struct FramePicture {
     /// weeks end beside them.
     var fades: [Mark] {
         typealias Fade = Design.Fade
-        let (left, right, seen) = (scale.frame.left, scale.frame.right, 1 - scale.year)
-        let whole = Fade.besideLetters.upperBound
-            .mixed(with: Design.Grid.lettersBesideYear, scale.year)
-        let full = scale.letters + Fade.besideLetters.lowerBound
+        let (left, right, wide) = (scale.frame.left, scale.frame.right, scale.space.wide)
+        let side = Fade.side.value(at: wide) * (1 - scale.year)
+        let beside = Fade.besideLetters.mixed(with: Fade.besideLettersWhenWide, wide)
+        let whole = beside.upperBound
+            .mixed(with: Design.Grid.lettersBesideYear.value(at: wide), scale.year)
+        let full = scale.letters + beside.lowerBound
         return [
             fade(
                 from: left,
                 full: left.mixed(with: full, scale.share),
-                empty: (left + Fade.left * seen).mixed(with: scale.letters + whole, scale.share),
+                empty: (left + side).mixed(with: scale.letters + whole, scale.share),
             ),
-            fade(from: right, full: right, empty: right - Fade.right * seen),
+            fade(from: right, full: right, empty: right - side),
         ]
         .compactMap(\.self)
     }
