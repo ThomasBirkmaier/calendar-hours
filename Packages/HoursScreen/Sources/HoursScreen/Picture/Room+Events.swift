@@ -34,7 +34,7 @@ extension Room {
             lines: Lines(
                 row: Events.row * text,
                 line: Events.line * text,
-                foot: Events.foot * text,
+                foot: Design.OtherCalendars.foot * text,
             ),
             whole: open.strip - open.calendars - head,
         )

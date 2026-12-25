@@ -5,8 +5,6 @@ extension Design {
         static let row = 34.0
         /// From one line of an event to the next one.
         static let line = 19.0
-        /// From the middle of a line to the foot of its text.
-        static let foot = 5.0
         /// From the foot of the line of the calendars to the first row.
         static let head = 9.0
         /// The strip gives all its height above this to the rows.

@@ -28,7 +28,8 @@ extension DayPlace {
         // Now has only one colour, so it is there at once.
         let isThere = picture.side >= max(clear, 1.0.half) && seen > 1.0.half
         let come = seen * picture.side.part(of: clear...1)
-        let foot = picture.level + Design.DayTime.textFoot * space.text
+        // The hours are larger, but stand on the foot of the others.
+        let foot = picture.level + Text.weekday.grown(by: space.text).foot
         let place = { (left: Double, side: Label.Side, style: TextStyle, tone: Tone) in
             TextAnchor(
                 spot: Spot(left: left, top: foot),

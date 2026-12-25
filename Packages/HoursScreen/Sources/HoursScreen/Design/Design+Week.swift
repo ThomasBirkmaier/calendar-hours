@@ -77,8 +77,6 @@ extension Design {
         static let nameAir = 3.0
         /// The end of the date, from the left margin.
         static let date = 56.0
-        /// From the middle of a row to the foot of its texts.
-        static let textFoot = 5.333
     }
 
     /// The scale above the days of the opened week.
