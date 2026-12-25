@@ -4,13 +4,6 @@ extension Room {
         across(from: rest.line + Design.Note.head * text, height: Design.Note.height * text)
     }
 
-    /// Where the sentences of the settings scroll, above the three lines with the figures.
-    public var sentences: Box {
-        let top = Design.Settings.textHead
-        let foot = settings.month - settings.row - Design.Settings.rowsHead
-        return across(from: top, height: foot - top)
-    }
-
     /// Returns where the notices stand at one moment: between the buttons at the foot of the
     /// screen, as high as these are and in the place of the way back to today.
     public func notices(_ pose: Pose) -> Box {
@@ -25,7 +18,8 @@ extension Room {
         )
     }
 
-    private func across(from top: Double, height: Double) -> Box {
+    /// Returns a box from the left to the right edge of the columns.
+    func across(from top: Double, height: Double) -> Box {
         let columns = columns(Pose())
         return Box(
             left: columns.left,
