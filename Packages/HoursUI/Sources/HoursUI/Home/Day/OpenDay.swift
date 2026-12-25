@@ -1,0 +1,92 @@
+import CoreGraphics
+import HoursCore
+import HoursScreen
+
+/// A day of the opened week with all of its events, on a sheet that lies above the other days.
+struct OpenDay: Equatable {
+    /// What its row says.
+    let row: DayRow
+    /// Where the row lies.
+    let place: DayPlace
+    /// The texts of the sheet, from the top down.
+    let lines: [SheetLine]
+    /// Where the sheet and its events stand.
+    let sheet: DaySheet
+    /// What the sheet covers, at least in part.
+    let covered: [CoveredBox]
+
+    /// Whether not all events have room, so that they scroll.
+    var goesOn: Bool { height > sheet.events.height }
+
+    private var height: Double { lines.reduce(0) { $0 + height(of: $1) } }
+
+    /// Returns whether a row lies below the sheet, at least in part, so that it is not seen.
+    func hides(_ row: DayPlace) -> Bool { covered.contains { $0.id == row.id } }
+
+    /// Returns where VoiceOver draws its frame for a text of the day.
+    ///
+    /// - Parameter text: The number of the text: 0 for the name of the day with what is said about
+    ///   it, and from 1 on the events.
+    /// - Returns: The box, which is that of the row for the name, and the end of the sheet for an
+    ///   event that is not seen before the others are scrolled away.
+    func box(ofText text: Int) -> CGRect {
+        guard text > 0, let index = lines.firstIndex(where: { $0.id == text - 1 }) else {
+            return CGRect(place.box)
+        }
+        let events = CGRect(sheet.events)
+        let own = height(of: lines[index])
+        let above = lines[..<index].reduce(0) { $0 + height(of: $1) }
+        let top = min(above, max(events.height - own, 0))
+        return CGRect(
+            x: events.minX,
+            y: events.minY + top,
+            width: events.width,
+            height: min(own, events.height),
+        )
+    }
+
+    /// Returns the height of a text, in points.
+    func height(of line: SheetLine) -> Double {
+        sheet.event + Double(line.lines - 1) * sheet.line
+    }
+}
+
+extension OpenDay {
+    /// Puts the events of a day on a sheet, or gives nil without an open day that has a row.
+    ///
+    /// - Parameters:
+    ///   - figures: What the home screen says.
+    ///   - rows: The rows of the opened week.
+    ///   - measures: Where everything stands.
+    ///   - room: The space of the screen.
+    ///   - widths: Measures the texts.
+    @MainActor
+    init?(
+        of figures: HomeFigures,
+        in rows: [DayPlace],
+        _ measures: HomeMeasures,
+        _ room: Room,
+        _ widths: TextWidths,
+    ) {
+        guard let page = figures.shownDay, let first = rows.first,
+            let row = figures.week.days.content?.first(where: \.isOpen),
+            let place = rows.first(where: { $0.id == row.id })
+        else { return nil }
+        // The width of the events does not hang on how many there are.
+        let width = room.sheet(around: place.box, lines: []).events.width
+        let lines = SheetText.all(of: page)
+            .map { SheetLine($0, in: width, scale: measures.text, widths) }
+        let sheet = room.sheet(around: place.box, lines: lines.map(\.lines))
+        let frame = CGRect(sheet.frame)
+        let boxes =
+            [(Day?.none, measures.boxOfTimes(above: first))]
+            + rows.filter { $0.id != row.id }.map { ($0.id, CGRect($0.box)) }
+        self.row = row
+        self.place = place
+        self.lines = lines
+        self.sheet = sheet
+        // The row beside the one of the day touches the sheet, but is not below it.
+        covered = boxes.filter { $1.intersection(frame).height > SheetDesign.line }
+            .map(CoveredBox.init)
+    }
+}

@@ -71,6 +71,11 @@ final class OfficeSource: CalendarSource {
         if isReported { signal.yield() }
     }
 
+    /// Creates an event of an hour in the calendar for work before the app looks at it.
+    func createWork(_ title: String, at start: Date) {
+        store.withLock { $0.events.append(Self.event(title, in: Self.calendar, at: start)) }
+    }
+
     /// Creates an event of an hour in the calendar of the first club.
     func createMatch(_ title: String, at start: Date) {
         store.withLock { store in

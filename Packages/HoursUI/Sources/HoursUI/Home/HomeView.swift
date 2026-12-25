@@ -20,6 +20,8 @@ struct HomeView: View {
     let week: WeekDrawing
     /// The rows of the days that take a finger.
     let days: [DayPlace]
+    /// The day whose events are open, or nil.
+    let openDay: OpenDay?
     /// The lines around what is open.
     let frames: [Mark]
     /// Where the person is, which says what is open.
@@ -49,6 +51,7 @@ struct HomeView: View {
     private var nameOfOthers: String? {
         others?.name.title ?? memory.list(at: place).map { figures.name(of: $0).title }
     }
+    private var seenDays: [DayPlace] { days.filter { openDay?.hides($0) != true } }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
     var body: some View {
@@ -81,6 +84,7 @@ struct HomeView: View {
                 meter: meter,
             )
             .allowsHitTesting(false)
+            DayLayer(day: openDay, marks: week.marks) { take(.step($0)) }
             Board {
                 CauseRow(note: figures.week.note, place: week.note, take: take)
                     .fills(measures.whole)
@@ -105,7 +109,17 @@ struct HomeView: View {
             Color.clear
                 .contentShape(.rect)
                 .fills(measures.whole)
-            ForEach(measures.boxes(of: figures, days)) { figure in
+            if openDay != nil {
+                // A tap beside the sheet only takes the sheet away.
+                Button {
+                    take(.step(.back))
+                } label: {
+                    Color.clear.contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .fills(measures.whole)
+            }
+            ForEach(measures.boxes(of: figures, seenDays)) { figure in
                 Button {
                     take(.step(figure.id))
                 } label: {
