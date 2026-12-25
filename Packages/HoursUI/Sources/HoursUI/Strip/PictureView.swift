@@ -49,8 +49,7 @@ struct PictureView: View {
             .animation(.crossing, value: session.jumps)
             .environment(\.rollsDigits, session.rolls(at: moment))
             .sensoryFeedback(trigger: figures?.week.name) { _, _ in
-                // Each week that passes is felt only while a finger moves the strip.
-                session.hold.hasFinger ? .selection : nil
+                session.hold.weekTap
             }
         }
         .environment(\.isAtRest, session.isAtRest)
