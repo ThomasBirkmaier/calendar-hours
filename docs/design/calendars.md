@@ -84,8 +84,9 @@ A tap on a calendar, in the line or in the list, shows its hours on the strip an
   weeks it goes evenly from one block to the other.
 - The hours of each week stand in place of its date. A week without hours has nothing there, but the week
   that is read has its date, which goes on the way to the next week. In a year each month has its sum.
-- In an open month only the days of this month count in the hours of a week, as on its page. The block has
-  all of its days.
+- The hours are those of the events on the page of the same time: overlapping events count once, and of an
+  event over the end of a week each week has its part. In an open month only the days of this month count in
+  the hours of a week. The block has all of its days.
 - All of this comes and goes with spring 0.42, and the blocks grow out of the line of the columns and sink
   back into it. From one calendar to another the blocks go to their new heights with spring 0.57, also
   when a third one is asked for on the way.
