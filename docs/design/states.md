@@ -35,7 +35,7 @@ calendar rolls down to nothing.
 **Row of the cause.** It stands below the line of the week, and `NotePlace` has its places. At the left the
 cause, 15 in `soft`, on the foot that the reasons for days off have. At the right a framed word, 15 semibold:
 "Choose". It has the form of a word in the settings, its line ends at `right`, and its box is 10 higher and 4
-wider at each side. It opens the settings with the question for this calendar. `Room.note` is the whole row.
+wider at each side. It opens the settings with the question for this calendar.
 
 - The cause has one line that ends 14 before the line around the word. It tells the role of the calendar: "Work
   calendar missing", "Vacation calendar missing" or "Holiday calendar missing", and "Calendars missing" where

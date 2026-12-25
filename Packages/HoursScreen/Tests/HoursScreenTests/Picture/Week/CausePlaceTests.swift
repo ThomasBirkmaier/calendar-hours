@@ -66,6 +66,21 @@ struct CausePlaceTests {
         }
     }
 
+    @Test(arguments: RoomNotesTests.sizes, [0.9, 1])
+    mutating func `a cause and its word stand between the line of the week and the month`(
+        size: Size,
+        text: Double,
+    ) throws {
+        scenario.removeCalendar(Scenario.vacation)
+        let room = Room(size: size, text: text)
+        let place = try #require(place(in: room))
+        let (words, word) = (try #require(place.texts.first), try #require(place.word))
+        // The cause stands on the foot that the reasons for days off have.
+        #expect(abs(words.place.spot.top - room.rest.line - 34 * text) < 1e-9)
+        #expect(word.place.spot.top == words.place.spot.top)
+        #expect(word.box.top > room.rest.line && word.frame.bottom <= room.rest.month)
+    }
+
     @Test
     func `a note that is no cause has no word`() {
         #expect(place()?.texts.count == 1 && place()?.word == nil)
