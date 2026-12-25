@@ -41,11 +41,11 @@ extension DayPlace {
         }
         id = times.day
         // As wide as the frame around a figure, so that a touch lies below it on the same edges.
-        let side = Design.OpenFigure.side
+        let side = Design.Columns.margin - Design.OpenFigure.side
         box = Box(
-            left: side,
+            left: columns.left - side,
             top: picture.level - picture.row.half,
-            width: space.room.size.width - side - side,
+            width: columns.right - columns.left + side + side,
             height: picture.row,
         )
         weekday = place(columns.left, .leading, isToday ? Text.today : Text.weekday, .ink)
