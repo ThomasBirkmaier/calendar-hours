@@ -32,6 +32,7 @@ extension TestSession {
             eventGrid: { [session, clock] in session.eventGrid(of: $0, at: clock.now) },
             week: week,
             days: session.days(in: week),
+            openDay: session.openDay(of: figures, in: week, measures),
             frames: session.frames(at: clock.now),
             place: session.screen.place,
             measures: measures,
@@ -44,7 +45,7 @@ extension TestSession {
 
     /// Returns where a finger opens something now.
     func boxes() throws -> [HomeMeasures.FigureBox] {
-        measures.boxes(of: try figures(), session.days(in: try drawing()))
+        measures.boxes(of: try figures(), session.days(in: try drawing()), try openDay())
     }
 
     /// Returns where VoiceOver stops now.

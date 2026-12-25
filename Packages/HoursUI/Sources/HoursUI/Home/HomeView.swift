@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Everything above the strip: what is seen and what a finger touches.
 ///
-/// `HomeVoice` speaks for it, except for the events of an other calendar, which scroll.
+/// `HomeVoice` speaks for it, also for the events of a day. Only those of an other calendar speak
+/// for themselves.
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
@@ -20,6 +21,8 @@ struct HomeView: View {
     let week: WeekDrawing
     /// The rows of the days that take a finger.
     let days: [DayPlace]
+    /// The day whose events are open, or nil.
+    let openDay: OpenDay?
     /// The lines around what is open.
     let frames: [Mark]
     /// Where the person is, which says what is open.
@@ -81,6 +84,7 @@ struct HomeView: View {
                 meter: meter,
             )
             .allowsHitTesting(false)
+            DayLayer(day: openDay, marks: week.marks) { take(.step($0)) }
             Board {
                 CauseRow(note: figures.week.note, place: week.note, take: take)
                     .fills(measures.whole)
@@ -105,7 +109,17 @@ struct HomeView: View {
             Color.clear
                 .contentShape(.rect)
                 .fills(measures.whole)
-            ForEach(measures.boxes(of: figures, days)) { figure in
+            if openDay != nil {
+                // A tap beside the sheet only takes the sheet away.
+                Button {
+                    take(.step(.back))
+                } label: {
+                    Color.clear.contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .fills(measures.whole)
+            }
+            ForEach(measures.boxes(of: figures, days, openDay)) { figure in
                 Button {
                     take(.step(figure.id))
                 } label: {

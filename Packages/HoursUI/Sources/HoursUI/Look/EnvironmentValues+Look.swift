@@ -15,9 +15,6 @@ extension EnvironmentValues {
     /// The colours by which the user knows the calendars of the device.
     @Entry
     var calendarColors: [CalendarID: CGColor] = [:]
-    /// Whether a panel is there, and neither comes nor goes.
-    @Entry
-    var isShown = true
     /// Whether nothing moves and nothing is held, neither the strip nor the rows.
     ///
     /// Only then what a finger touches is filled.
