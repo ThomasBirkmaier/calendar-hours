@@ -60,6 +60,8 @@ struct FramedWordStyle: ButtonStyle {
                     .opacity(look == .missing ? 1 : 0)
             }
             .animation(.easeInOut(duration: SettingsDesign.Sentence.fill), value: look)
+            // Only its look takes this time, not the way that it moves meanwhile.
+            .geometryGroup()
             .padding(.horizontal, reach.width)
             .padding(.vertical, reach.height)
             .contentShape(.rect)

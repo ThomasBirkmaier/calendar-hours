@@ -57,6 +57,17 @@ struct FirstStartTests {
     }
 
     @Test
+    func `the settings of another device take the place of a proposal`() async throws {
+        await read()
+        let delivered = try InventedSource.settings(today: .wednesday)
+        try test.session.desk.store.change { $0 = delivered }
+        await test.until { !$0.desk.shown.isProposal }
+        #expect(test.session.desk.shown.document == delivered)
+        #expect(test.session.model.proposal == nil)
+        #expect(test.page?.introduction == nil)
+    }
+
+    @Test
     func `leaving the settings sets nothing and keeps the answers`() async throws {
         await read()
         guard case .calendars(let page) = try test.ask(.calendars(.vacation)) else {

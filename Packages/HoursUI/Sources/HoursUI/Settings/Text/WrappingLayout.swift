@@ -7,6 +7,7 @@ struct WrappingLayout: Layout {
         var places: [(index: Int, left: Double)] = []
         var rise = 0.0
         var fall = 0.0
+        var width = 0.0
     }
 
     /// Between two views in a line, in points.
@@ -19,7 +20,8 @@ struct WrappingLayout: Layout {
     ) -> CGSize {
         let lines = lines(of: subviews, in: proposal.width ?? .infinity)
         let height = lines.reduce(0) { $0 + $1.rise + $1.fall }
-        return CGSize(width: proposal.width ?? 0, height: height)
+        let widest = lines.map(\.width).max() ?? 0
+        return CGSize(width: proposal.width ?? widest, height: height)
     }
 
     func placeSubviews(
@@ -62,6 +64,7 @@ struct WrappingLayout: Layout {
             lines[last].rise = max(lines[last].rise, foot)
             lines[last].fall = max(lines[last].fall, size.height - foot)
             right = left + size.width
+            lines[last].width = right
         }
         return lines
     }

@@ -19,6 +19,7 @@ struct SettingsLines: View {
             measure: nil,
         )
         .padding(.vertical, ListDesign.air)
+        .background { ClosingButton(page: page, take: take) }
         .environment(\.isList, true)
     }
 }

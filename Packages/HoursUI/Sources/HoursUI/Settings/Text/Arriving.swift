@@ -1,24 +1,34 @@
 import SwiftUI
 
-/// Lets a sentence come from a little below when the settings open for the first time.
+/// Lets a sentence come from a little below, some time after its place is there.
 struct Arriving: ViewModifier {
     private typealias Design = SettingsDesign.FirstStart
 
-    /// Which one it is, from the top to the bottom, or nil to be there at once.
-    let place: Int?
+    /// How long it waits, in seconds, or nil to be there at once.
+    ///
+    /// Only what it is at first counts.
+    @State
+    private var delay: Double?
     @State
     private var hasCome = false
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
+    /// Creates the way of a sentence.
+    ///
+    /// - Parameter delay: How long it waits, in seconds, or nil to be there at once.
+    init(after delay: Double?) {
+        _delay = State(initialValue: delay)
+    }
+
     func body(content: Content) -> some View {
-        let isThere = hasCome || place == nil || reducesMotion
+        let isThere = hasCome || delay == nil || reducesMotion
         content
             .opacity(isThere ? 1 : 0)
             .offset(y: isThere ? 0 : Design.lower)
             .onAppear {
-                let delay = Design.delay + Design.step * Double(place ?? 0)
-                withAnimation(.easeOut(duration: Design.comes).delay(delay)) { hasCome = true }
+                let change = Animation.easeOut(duration: Design.comes).delay(delay ?? 0)
+                withAnimation(change) { hasCome = true }
             }
     }
 }

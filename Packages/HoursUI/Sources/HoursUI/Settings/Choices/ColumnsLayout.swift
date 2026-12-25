@@ -12,7 +12,8 @@ struct ColumnsLayout: Layout {
         subviews: Subviews,
         cache _: inout Void,
     ) -> CGSize {
-        let width = proposal.width ?? 0
+        let widest = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let width = proposal.width ?? (widest + gap) * Double(count) - gap
         return CGSize(width: width, height: heights(of: subviews, in: width).reduce(0, +))
     }
 

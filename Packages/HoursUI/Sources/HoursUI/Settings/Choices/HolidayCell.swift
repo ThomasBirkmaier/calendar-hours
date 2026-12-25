@@ -31,7 +31,7 @@ struct HolidayCell: View {
             }
             .frame(
                 maxWidth: .infinity,
-                minHeight: SettingsDesign.Question.row * scale,
+                minHeight: SettingsDesign.Question.box(SettingsDesign.Question.row, scale),
                 alignment: .leading,
             )
         }

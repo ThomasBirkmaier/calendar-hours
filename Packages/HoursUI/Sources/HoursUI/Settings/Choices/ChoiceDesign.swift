@@ -46,4 +46,6 @@ enum ChoiceDesign {
     static let columns = 18.0
     /// Between a name and what stands behind it.
     static let gap = 8.0
+    /// The least room for a name beside what speaks for it.
+    static let name = 120.0
 }

@@ -172,6 +172,7 @@ public final class Session {
             group.addTask { await self.model.follow() }
             group.addTask { await self.followSettings() }
             group.addTask { await self.followWidgets(on: .continuous) }
+            group.addTask { await self.followStore() }
             for await news in Observations({ News(of: self.model) }) {
                 take(news)
             }

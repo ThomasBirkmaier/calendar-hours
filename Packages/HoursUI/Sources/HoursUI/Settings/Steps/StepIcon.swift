@@ -18,11 +18,10 @@ struct StepIcon: View {
     }
 
     var body: some View {
-        let isCross = sign == .cross
         sign.stroke(
-            palette.color(of: isCross ? .soft : .ink),
+            palette.color(of: sign == .cross ? .soft : .ink),
             style: StrokeStyle(
-                lineWidth: isCross ? StepDesign.crossLine : StepDesign.line,
+                lineWidth: StepDesign.line,
                 lineCap: .round,
                 lineJoin: .round,
             ),

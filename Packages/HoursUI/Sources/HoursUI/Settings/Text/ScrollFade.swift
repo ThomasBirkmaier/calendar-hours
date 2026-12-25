@@ -4,10 +4,11 @@ import SwiftUI
 struct ScrollFade: View {
     private typealias Design = SettingsDesign.Text
 
-    /// How much text there is above and below.
-    let reach: ScrollReach
+    /// Knows how much text there is above and below.
+    let watch: ScrollWatch
 
     var body: some View {
+        let reach = watch.reach
         VStack(spacing: 0) {
             LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
                 .frame(height: min(max(reach.offset, 0), Design.headFade))
