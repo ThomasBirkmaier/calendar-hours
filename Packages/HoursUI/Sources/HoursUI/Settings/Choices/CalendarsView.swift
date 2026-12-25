@@ -29,7 +29,8 @@ struct CalendarsView: View {
                         widest: widest,
                         isChosen: choice.state == .chosen,
                     ) {
-                        CalendarDot(calendar: choice.id)
+                        // “None” begins where the dots of the others stand.
+                        if choice.id != .noCalendar { CalendarDot(calendar: choice.id) }
                     }
                 }
             }

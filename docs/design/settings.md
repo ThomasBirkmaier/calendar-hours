@@ -84,17 +84,20 @@ is open at a time. 4 stay free above the choices and 14 below.
 
 | Word | Choices, any number of them | What speaks for them |
 | --- | --- | --- |
-| Office | all calendars, those with the most hours first | an average week as seven bars, and its hours: "37.5 h" |
-| Vacation, Holidays | all calendars, those with the most full days first | "24 full days" |
+| Office | calendars, those with the most hours first | an average week as seven bars, and its hours: "37.5 h" |
+| Vacation, Holidays | calendars, those with the most full days first, then "None" | "24 full days" |
 | Sick | titles of full days in the work calendar | "3 weekdays", or for a single day its date: "Fri 25 Dec" |
 | Train | titles in the work calendar | "92 times, from 07:36" |
 
 - What speaks for a choice has one line and is never cut or wrapped. It leaves out what goes without saying:
   only VoiceOver speaks "a week" and "this year". A name that is too long for the rest goes on in further
   lines, each 20 below the one before, and the row grows by them.
-- What speaks against a choice stands in the same place. A calendar with another role would lose it: "used for
-  work", "used for vacation", "used for holidays". A ticked title without an event says "none this year", and
-  one with days only at weekends "no weekday". A calendar without anything to say has nothing there.
+- A calendar with another role is not offered, because it would lose that one. The role is taken away in its
+  own question first.
+- "None" takes the role from all calendars and is ticked as long as none has it. It begins at the left edge,
+  because it has no dot. Work has no such choice, because without it there are no figures.
+- What speaks against a choice stands in the same place. A ticked title without an event says "none this
+  year", and one with days only at weekends "no weekday". A calendar without anything to say has nothing there.
 - **A choice that the app suggests** says "suggested" below its name, 13 in `soft`, and has no tick. Both
   lines fit into the row of 44: the feet are 2 above and 14 below its middle. Once it is ticked, the word goes
   in 0.12 s while the tick is drawn, and the name goes to its usual foot, 5 below the middle, with spring 0.28.
@@ -106,8 +109,9 @@ is open at a time. 4 stay free above the choices and 14 below.
   the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide, because its colour is not known. "missing"
   is what speaks about it.
 - **Nothing to choose from.** One row in place of the choices says why, 44 high, 15 in `soft`: "This device
-  has no calendars.", "Choose your work calendar first.", "No events with a time yet" or "No all-day events
-  yet". Above choices that belong to a missing calendar it says which one is missing.
+  has no calendars.", "All calendars are in use.", "Choose your work calendar first.", "No events with a time
+  yet" or "No all-day events yet". Above choices that belong to a missing calendar it says which one is
+  missing.
 - **The first commute title.** As long as none is ticked, `TitlesPage.explanation` stands above the titles: 15
   in `soft`, lines 19 apart, 8 above its first line and 10 below its last one. It goes with the tick, in the
   same 0.38 s in which a question folds.
@@ -177,5 +181,5 @@ The first start opens the same text, filled with what the app has found.
 - Where nothing has been found, the line above says "Choose your calendars.", and the words are "no
   calendar", "nothing" and "No weekly target". A word that does not fit behind its text begins the
   next line; it never breaks. The three lines have "–" in `soft`, without anything below those of the month
-  and the year, and the strip has only its scale. "Start" is there all the same. Without a work calendar the screen then asks for it, see
-  [Causes, notices and rules](states.md).
+  and the year, and the strip has only its scale. "Start" is there all the same. Without a work calendar the
+  screen then asks for it, see [Causes, notices and rules](states.md).

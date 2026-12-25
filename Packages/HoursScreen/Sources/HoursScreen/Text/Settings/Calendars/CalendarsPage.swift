@@ -4,9 +4,10 @@ import HoursCore
 /// same one.
 public struct CalendarsPage: Hashable, Sendable {
     /// The calendars with the role that are missing on the device, then all calendars of the
-    /// device, those first for which more speaks.
+    /// device without another role, those first for which more speaks, and “None” at last where the
+    /// role can stay empty.
     public let choices: Slot<[CalendarChoice]>
-    /// What stands instead of the calendars when the device has none, or nil.
+    /// Why there is no calendar to choose, or nil when there is one.
     public let note: String?
 
     /// Creates the page.
@@ -25,6 +26,13 @@ public struct CalendarsPage: Hashable, Sendable {
         choices = facts.snapshot.map { snapshot in
             CalendarChoices(for: role, settings, snapshot, today: facts.moment.today).all(formats)
         }
-        note = choices.content?.isEmpty == true ? Wording.Calendars.noCalendars : nil
+        note =
+            choices.content?.isEmpty == true
+            ? Self.noChoices(facts.snapshot.content?.calendars ?? []) : nil
+    }
+
+    /// Returns why none of the calendars of the device can be chosen.
+    private static func noChoices(_ calendars: [DeviceCalendar]) -> String {
+        calendars.isEmpty ? Wording.Calendars.noCalendars : Wording.Calendars.allInUse
     }
 }
