@@ -1,17 +1,11 @@
 extension Room {
     /// Everything as it stands with the week open.
     var open: Heights {
-        let month = daysTop + daysHeight + Design.Open.daysFoot
-        let foot = month + periodRow + periodRow
-        var heights = rest
+        var heights = narrowed(from: daysTop + daysHeight + Design.Open.daysFoot)
         heights.figure = figure
         heights.figureSize = Design.Open.figure * text
         heights.targetSize = Design.Open.target * text
-        heights.month = month
-        heights.row = periodRow
-        heights.rowText = periodRow.half + Design.Open.rowText * text
-        heights.others = foot
-        heights.strip = foot
+        heights.strip = heights.others
         return heights
     }
 
@@ -23,7 +17,7 @@ extension Room {
     /// Whether each day of a week has its least height when all seven have a row.
     var fitsDays: Bool { daysHeight >= leastDays }
 
-    /// The height of the rows of month and year while the week is open.
+    /// The height of the rows of month and year while the week or a list is open.
     private var periodRow: Double { Design.Open.row.value(at: growth) * text }
     /// The foot of the figure while the week is open.
     private var figure: Double {
@@ -43,6 +37,17 @@ extension Room {
     }
     /// The height of seven days with the least height.
     private var leastDays: Double { Double(Design.Open.days) * Design.Open.leastDay * text }
+
+    /// Returns everything at rest except for month and year: their rows begin at a height and are
+    /// so narrow that a list has room below them.
+    func narrowed(from month: Double) -> Heights {
+        var heights = rest
+        heights.month = month
+        heights.row = periodRow
+        heights.rowText = periodRow.half + Design.Open.rowText * text
+        heights.others = month + periodRow + periodRow
+        return heights
+    }
 
     /// Returns how so many days come loose while the week opens.
     ///

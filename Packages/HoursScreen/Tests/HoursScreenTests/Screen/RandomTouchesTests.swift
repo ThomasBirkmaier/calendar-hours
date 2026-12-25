@@ -61,6 +61,8 @@ struct RandomTouchesTests {
             #expect(abs(after.share - before.share) <= Leap.trace)
             #expect(abs(after.grasp - before.grasp) <= Leap.trace)
             #expect(abs(after.settings - before.settings) <= Leap.trace)
+            #expect(abs(after.list - before.list) <= Leap.trace)
+            #expect(before.list == 0 || abs(after.lines - before.lines) <= Leap.trace)
             #expect(abs(after.calendar - before.calendar) <= Leap.trace)
             let parts = after.calendars.parts.merging(before.calendars.parts) { abs($0 - $1) }
             #expect(before.calendar == 0 || parts.values.allSatisfy { $0 <= Leap.trace })

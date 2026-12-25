@@ -44,9 +44,11 @@ public struct Screen: Hashable, Sendable {
     private var goal: Pose {
         var pose = Pose(at: place)
         pose.hours = motion.goal(of: .hours)
-        // A calendar that leaves the strip keeps its heights.
+        // A calendar that leaves the strip keeps its heights, and a list that closes its lines.
         pose.calendarHours =
-            place.open?.calendar.map(hoursOfLongestWeek) ?? motion.goal(of: .calendarHours)
+            place.open?.calendar.map(calendars.hours) ?? motion.goal(of: .calendarHours)
+        pose.lines =
+            pose.list > 0 ? calendars.lines(in: place.day.month.year) : motion.goal(of: .lines)
         pose.grasp = touch?.isDown == true ? 1 : 0
         // Two fingers can stay at a month whatever is open.
         if pinchedWidth != nil { pose.weekHours = 1 }
@@ -119,12 +121,9 @@ public struct Screen: Hashable, Sendable {
     public mutating func fit(_ picture: StripPicture, at moment: Date) {
         motion.go(.hours, to: picture.mostHours, at: moment, atOnce: reducesMotion)
         calendars = picture.calendars.sizes
-        motion.go(.calendarHours, to: goal.calendarHours, at: moment, atOnce: reducesMotion)
-    }
-
-    /// Returns the hours of the longest week of a calendar, or a few when it has less.
-    private func hoursOfLongestWeek(of calendar: CalendarID) -> Double {
-        max(calendars.longest[calendar] ?? 0, Design.Calendar.leastHours)
+        for part in [Pose.Part.calendarHours, .lines] {
+            motion.go(part, to: goal[part], at: moment, atOnce: reducesMotion)
+        }
     }
 
     /// Comes back to the front on a day.
@@ -156,7 +155,7 @@ extension Screen {
     mutating func settle(at moment: Date) {
         anchor()
         let goal = goal
-        var atOnce = reducesMotion ? Pose.Part.allCases : []
+        var atOnce = reducesMotion ? Pose.Part.allCases : hiddenSizes(at: moment)
         let year = motion.goal(of: .firstWeek)
         if goal.firstWeek != year {
             var seen = pose(at: moment)
@@ -173,14 +172,17 @@ extension Screen {
         }
         if let calendar = place.open?.calendar {
             motion.show(calendar, at: moment, atOnce: reducesMotion)
-            // Where no calendar has been seen, no block goes to a new height.
-            if motion.goal(of: .calendar) == 0, pose(at: moment).calendar == 0 {
-                atOnce.append(.calendarHours)
-            }
         }
         for part in Pose.Part.allCases where !held.contains(part) {
             motion.go(part, to: goal[part], at: moment, atOnce: atOnce.contains(part))
         }
+    }
+
+    /// Returns the sizes of what nobody sees yet, so that it comes in its own size.
+    private func hiddenSizes(at moment: Date) -> [Pose.Part] {
+        let sizes = [Pose.Part.calendar: Pose.Part.calendarHours, .list: .lines]
+        let seen = pose(at: moment)
+        return sizes.filter { motion.goal(of: $0.key) == 0 && seen[$0.key] == 0 }.map(\.value)
     }
 
     /// Returns whether a finger cannot lead the strip out of the year.

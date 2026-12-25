@@ -33,6 +33,11 @@ public struct Pose: Hashable, Sendable {
     /// The hours of the longest week of this calendar.
     var calendarHours = Design.Calendar.leastHours
 
+    /// How far the list of all calendars without a role is open, from 0 to 1.
+    var list = 0.0
+    /// How many lines these calendars need in the list.
+    var lines = 1.0
+
     /// The hours that fill the height of the strip.
     var hours = Design.Strip.leastHours
     /// The first and the last week that touch the year which the strip shows when it frames one.
@@ -96,16 +101,22 @@ extension Pose {
             case .month: Self.quarter
             case .year: Self.zooms.upperBound
             }
-        switch place.open {
+        show(place.open)
+        show(place.period(.year))
+    }
+
+    /// Lets the picture show what is open.
+    private mutating func show(_ open: Place.Open?) {
+        switch open {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
         case .settings: settings = 1
+        case .others: list = 1
         case .other(let shown, _):
             calendar = 1
             calendars = CalendarMix(of: shown)
         default: break
         }
-        show(place.period(.year))
     }
 
     /// Lets the strip show another year when it frames one.
@@ -126,6 +137,8 @@ extension Pose {
         case settings
         case calendar
         case calendarHours
+        case list
+        case lines
         case hours
         case firstWeek
         case lastWeek
@@ -148,6 +161,8 @@ extension Pose {
             case .settings: \.settings
             case .calendar: \.calendar
             case .calendarHours: \.calendarHours
+            case .list: \.list
+            case .lines: \.lines
             case .hours: \.hours
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek
