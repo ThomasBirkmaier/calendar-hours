@@ -65,6 +65,7 @@ extension Screen {
     private func hiddenSizes(at moment: Date) -> [Pose.Part] {
         let sizes = [Pose.Part.calendar: Pose.Part.calendarHours, .list: .lines]
         let seen = pose(at: moment)
-        return sizes.filter { motion.goal(of: $0.key) == 0 && seen[$0.key] == 0 }.map(\.value)
+        let hidden = sizes.filter { motion.goal(of: $0.key) == 0 && seen[$0.key] == 0 }
+        return hidden.map(\.value) + (seen.isAtEndOfZooms ? [.evenness] : [])
     }
 }

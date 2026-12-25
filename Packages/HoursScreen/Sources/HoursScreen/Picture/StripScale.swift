@@ -58,8 +58,8 @@ public struct StripScale: Hashable, Sendable {
         let most = Strip.week(on: frame.width)
         reach = least...most * Strip.widest
         let quarter = Strip.weekInQuarter.value(at: growth)
-        restWidths = Self.widths(from: most, to: least, over: quarter, passing: 0)
-        widths = Self.widths(from: most, to: least, over: quarter, passing: pose.passing)
+        restWidths = Self.widths(from: most, to: least, over: quarter, evenly: 0)
+        widths = Self.widths(from: most, to: least, over: quarter, evenly: pose.evenness)
         width = Foundation.exp(widths.value(at: pose.zoom))
         // In weeks and months the strip runs under a cursor at rest; in a year the cursor runs. On
         // the way it goes straight to its place there, and when the week lies in another year, to
@@ -116,18 +116,18 @@ extension StripScale {
     ///   - week: The width with a few weeks on show.
     ///   - year: The width in a year.
     ///   - quarter: The width in a quarter, where a month is framed.
-    ///   - passing: How far the strip passes this month, from 0 to 1. Then the way between a few
-    ///     weeks and a year goes evenly, whatever width a week has in a quarter.
+    ///   - evenness: How far the way between a few weeks and a year goes evenly, whatever width a
+    ///     week has in a quarter, from 0 to 1.
     /// - Returns: The line through the powers of these widths.
     private static func widths(
         from week: Double,
         to year: Double,
         over quarter: Double,
-        passing: Double,
+        evenly evenness: Double,
     ) -> Steps {
         let (start, end) = (Foundation.log(week), Foundation.log(year))
         let evenly = start.mixed(with: end, Pose.quarter.part(of: Pose.zooms))
-        let middle = Foundation.log(quarter).mixed(with: evenly, passing)
+        let middle = Foundation.log(quarter).mixed(with: evenly, evenness)
         return Steps([
             Steps.Point(place: Pose.zooms.lowerBound, value: start),
             Steps.Point(place: Pose.quarter, value: middle),

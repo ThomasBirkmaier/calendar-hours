@@ -40,10 +40,8 @@ public struct Screen: Hashable, Sendable {
 
     /// The numbers that fingers hold.
     var held: [Pose.Part] {
-        let parts = [
-            touch == nil ? nil : .week, grip?.part, pinchedWidth == nil ? nil : .zoom,
-        ]
-        return parts.compactMap(\.self)
+        let parts = [touch == nil ? nil : .week, grip?.part]
+        return parts.compactMap(\.self) + (pinchedWidth == nil ? [] : Pose.Part.pinched)
     }
 
     /// Whether the strip goes to a month or can stay there, as two fingers can whatever is open.
@@ -60,6 +58,7 @@ public struct Screen: Hashable, Sendable {
             pose.list > 0 ? calendars.lines(beside: place.day) : motion.goal(of: .lines)
         pose.grasp = touch?.hand == .onGlass ? 1 : 0
         pose.passing = showsMonth ? 0 : motion.goal(of: .passing)
+        pose.evenness = pose.passing
         if journey == .stay(nil) { pose.zoom = Pose.zooms.lowerBound }
         return pose
     }

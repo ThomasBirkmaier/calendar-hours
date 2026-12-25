@@ -55,7 +55,7 @@ struct SpringTests {
     @Test(
         arguments: [
             (.calendar, 0.42), (.calendarHours, 0.57), (.list, 0.48), (.lines, 0.48),
-            (.hours, 0.5), (.passing, 0.5),
+            (.hours, 0.5), (.passing, 0.5), (.evenness, 0.5),
         ] as [(Pose.Part, Double)]
     )
     func `everything about hours comes and goes without a swing`(part: Pose.Part, seconds: Double) {

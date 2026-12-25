@@ -21,6 +21,7 @@ struct Motion: Hashable {
         }
         if pose.calendar > 0 { pose.calendars = calendars.mix(at: moment) }
         if pose.hasNoMonth { pose.passing = 0 }
+        if pose.isAtEndOfZooms { pose.evenness = 0 }
         return pose
     }
 

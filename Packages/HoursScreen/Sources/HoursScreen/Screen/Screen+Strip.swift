@@ -88,7 +88,8 @@ extension Screen {
             grip = nil
             spoilTap()
             pinchedWidth = scale(at: moment).width
-            motion.hold(.zoom, at: pose(at: moment).zoom)
+            let seen = pose(at: moment)
+            for part in Pose.Part.pinched { motion.hold(part, at: seen[part]) }
             endJourney(at: moment)
             stop(at: moment)
         case .moves(let factor):

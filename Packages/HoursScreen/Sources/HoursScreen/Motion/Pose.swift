@@ -66,6 +66,11 @@ public struct Pose: Hashable, Sendable {
     ///
     /// Then it shows nothing that belongs to a month, because that would only flash.
     var passing = 0.0
+    /// How far a week narrows evenly on this way, whatever width it has in a quarter, from 0 to 1.
+    ///
+    /// It goes with `passing`, but not below two fingers, which bring the month back: a week keeps
+    /// the width that they give it.
+    var evenness = 0.0
     /// How far a finger has hold of the strip, from 0 to 1 and a little beyond while it swings.
     var grasp = 0.0
     /// How fast its momentum has moved the strip lately, in weeks per second.
@@ -109,6 +114,9 @@ public struct Pose: Hashable, Sendable {
 
     /// Whether only a few weeks or a whole year are seen, so that nothing tells of a month.
     var hasNoMonth: Bool { oneWeek == 1 || year == 1 }
+
+    /// Whether the zoom is at one of its ends, where a week has the same width on every way.
+    var isAtEndOfZooms: Bool { Self.zooms.lowerBound == zoom || Self.zooms.upperBound == zoom }
 
     /// Whether the figures below the strip tell of days on site and no longer of hours.
     var showsDays: Bool { share > 1.0.half }
@@ -199,6 +207,7 @@ extension Pose {
         case lastWeek
         case month
         case passing
+        case evenness
         case grasp
         case pace
         case filling
@@ -209,6 +218,8 @@ extension Pose {
         static let year = [Self.firstWeek, .lastWeek]
         /// The numbers that say where in time the strip is.
         static let time = [.week, .month] + year
+        /// The numbers that say how wide a week is, which two fingers hold.
+        static let pinched = [Self.zoom, .evenness]
 
         /// The numbers for which a journey plans a way that begins later.
         static let journey = time + [.zoom, .hours, .renewal]
@@ -234,6 +245,7 @@ extension Pose {
             case .lastWeek: \.lastWeek
             case .month: \.month
             case .passing: \.passing
+            case .evenness: \.evenness
             case .grasp: \.grasp
             case .pace: \.pace
             case .filling: \.filling

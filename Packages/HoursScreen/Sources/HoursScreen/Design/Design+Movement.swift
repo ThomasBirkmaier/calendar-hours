@@ -114,7 +114,7 @@ extension Spring {
             Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)
         case .onSite, .renewal, .lastRenewal, .filling: news(of: part)
-        case .hours, .passing, .calendar, .calendarHours, .list, .lines: hours(part)
+        case .hours, .passing, .evenness, .calendar, .calendarHours, .list, .lines: hours(part)
         case .grasp, .pace: hand(part)
         }
     }
@@ -143,7 +143,7 @@ extension Spring {
     private static func hours(_ part: Pose.Part) -> Self {
         typealias Movement = Design.Movement
         return switch part {
-        case .hours, .passing: Self(duration: Movement.hours, bounce: 0)
+        case .hours, .passing, .evenness: Self(duration: Movement.hours, bounce: 0)
         case .calendar: Self(duration: Movement.calendar, bounce: 0)
         // The height of the longest block goes with the blocks of two calendars.
         case .calendarHours: .betweenCalendars

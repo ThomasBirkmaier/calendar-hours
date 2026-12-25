@@ -40,7 +40,9 @@ extension Screen {
         motion.send(.week, to: Double(week), by: there, at: moment)
         motion.release(.zoom, to: Pose.zooms.lowerBound, speed: nil, at: moment)
         // It passes the month on both ways. One that is still seen does not go at once.
-        motion.go(.passing, to: 1, at: moment, atOnce: pose(at: moment).hasNoMonth)
+        let seen = pose(at: moment)
+        motion.go(.passing, to: 1, at: moment, atOnce: seen.hasNoMonth)
+        motion.go(.evenness, to: 1, at: moment, atOnce: seen.isAtEndOfZooms)
         exchangeYear(at: moment)
         let arrives = max(
             motion.arrival(of: .week, within: Ways.arrivalWeeks, at: moment),

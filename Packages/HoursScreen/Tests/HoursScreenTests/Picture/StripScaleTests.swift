@@ -75,7 +75,7 @@ struct StripScaleTests {
         width: Double
     ) {
         let poses = Self.zooms.map { zoom in
-            Pose(week: 26, zoom: zoom, firstWeek: 0, lastWeek: 52).with(.passing, 1)
+            Pose(week: 26, zoom: zoom, firstWeek: 0, lastWeek: 52).with(.evenness, 1)
         }
         let scales = poses.map { StripScale($0, width: width) }
         let (first, last) = (log(scales[0].width), log(scales[5].width))
