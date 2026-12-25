@@ -1,13 +1,6 @@
 extension Design {
     /// The numbers of a wide window, which differ between its two arrangements.
     protocol Wide {
-        /// The heights between which everything grows: those of a window for a page, those of what
-        /// stands above the strip for a sheet.
-        static var heights: ClosedRange<Double> { get }
-        /// The heights of a window in which there is more than enough space, so that the figure,
-        /// the days and the strip grow once more.
-        static var tall: ClosedRange<Double> { get }
-
         /// From the upper edge to the top of the figure of the week, and the part of the space left
         /// over that goes there as well.
         static var head: ClosedRange<Double> { get }
@@ -29,8 +22,11 @@ extension Design {
 
     /// The days below the figure of the week, and month and year side by side on the strip.
     enum Page: Wide {
+        /// The heights of a window between which everything grows, and those from which on the days
+        /// and the strip grow once more, because there is more than enough space.
         static let heights = 548.0...892
         static let tall = 892.0...1_348
+
         static let head = 7.0...18
         static let air = 0.4
         static let figure = 72.0...108
@@ -66,8 +62,11 @@ extension Design {
 
     /// The week on the left leaf, and month, year and other calendars on the right one.
     enum Sheet: Wide {
+        /// The heights above the strip between which everything grows, and those of a window from
+        /// which on the figure, the days and the strip grow once more.
         static let heights = 300.0...540
         static let tall = 908.0...1_348
+
         static let head = 8.0...30
         static let air = 0.45
         static let figure = 76.0...124
