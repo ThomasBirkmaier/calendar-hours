@@ -23,10 +23,9 @@ enum HomeDesign {
         static let datesGo = 0.0...0.35
         static let barGoes = 0.0...0.4
         static let splitComes = 0.55...1.0
-        /// Between the hours and what stands behind them, at rest and beside the open days on
-        /// site.
+        /// Between the hours and what stands behind them, at rest and as a small figure.
         static let target = 10.0
-        static let targetOfDays = 5.0
+        static let targetInLine = 5.0
         /// What a target can lose of its size so that it fits.
         static let leastTarget = 0.5
         /// The large figures stand closer than the font has them, as a part of their size.

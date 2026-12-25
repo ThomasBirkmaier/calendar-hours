@@ -35,11 +35,11 @@ struct SessionTests {
     func `the figures of another time zone go before the next reading is there`() async throws {
         let test = try TestSession()
         await test.follow()
-        #expect(!News(of: test.session.model, test.session.settings.document).columns.isEmpty)
+        #expect(!test.isStripEmpty)
         test.clock.travel(to: .gmt)
         test.session.model.refresh()
         #expect(test.session.model.reading != nil)
-        #expect(News(of: test.session.model, test.session.settings.document).columns.isEmpty)
+        #expect(test.isStripEmpty)
     }
 
     @Test

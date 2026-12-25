@@ -4,7 +4,7 @@ import SwiftUI
 /// The bar below the hours of a month or a year, with its target and today.
 struct HoursBar: View {
     /// How far the rail goes when there is no target, as a part of the width.
-    static let rail = 0.94
+    nonisolated static let rail = 0.94
 
     private static let thickness = 4.0
     private static let notch = 2.8
@@ -24,12 +24,17 @@ struct HoursBar: View {
     var body: some View {
         ZStack {
             Bar(part: line.target ?? Self.rail, thickness: LineWidth.fine, grid: grid)
-                .fill(palette.rail)
+                .fill(palette.color(of: .rail))
             Bar(part: line.filled, thickness: Self.thickness, grid: grid)
                 .fill(palette.color(of: .ink))
             if let target = line.target {
-                Notches(place: target, length: Self.notch, bar: Self.thickness, grid: grid)
-                    .fill(palette.color(of: .ink))
+                Notches(
+                    place: target,
+                    start: Self.thickness.half + Notches.gap,
+                    length: Self.notch,
+                    grid: grid,
+                )
+                .fill(palette.color(of: .ink))
             }
             if let today {
                 UprightMark(

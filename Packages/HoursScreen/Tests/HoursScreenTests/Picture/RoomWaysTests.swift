@@ -30,7 +30,7 @@ struct RoomWaysTests {
         var screen = Screen.on(Day(14, 10, 2_026))
         for (open, time) in [(way.start, start), (way.goal, start + 10)] {
             screen.place = Place(today: screen.today, countsDaysOnSite: true)
-            if let open { screen.place.tap(open) }
+            if let open { screen.place.tap(open, today: screen.today) }
             screen.settle(at: time)
         }
         return stride(from: 10.0, through: 11.5, by: 0.01).map { screen.pose(at: start + $0) }
@@ -40,7 +40,7 @@ struct RoomWaysTests {
     func `no day of the week ever reaches the row of the month`(way: Way) {
         for (size, days) in zip(Self.sizes, 5...7) {
             let room = Room(size: size)
-            let opening = room.opening(days: days)
+            let opening = room.opening(.rows(days))
             for pose in poses(way) {
                 let middles = (0..<days)
                     .map { opening.position(of: $0, after: pose.opening).level }

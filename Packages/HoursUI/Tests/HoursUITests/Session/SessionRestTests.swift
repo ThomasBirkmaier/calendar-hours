@@ -20,7 +20,7 @@ struct SessionRestTests {
     @Test
     func `the digits roll only when the strip hardly moves and no finger is on it`() async {
         #expect(session.isAtRest && session.rolls(at: test.clock.now))
-        hand.scroll.follow(.lands(delay: 0))
+        hand.scroll.follow(.lands(delay: 0, spot: nil))
         #expect(!session.isAtRest && !session.rolls(at: test.clock.now))
         hand.scroll.follow(.leaves(tap: nil))
         hand.flick(56, momentum: 0)

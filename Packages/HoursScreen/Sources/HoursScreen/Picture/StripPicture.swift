@@ -5,24 +5,91 @@ public struct StripPicture: Sendable {
     /// The hours that the longest of all weeks needs, or a few more when all are short.
     let mostHours: Double
     let columns: [Int: WeekColumn]
+    /// The hours of the calendars without a role.
+    let calendars: CalendarWeeks
     let today: Day
-    let dates: DateFormat
+    /// What it writes from what is known now.
+    let texts: StripTexts
+    /// The same from what was known when it came out of another picture, or nil.
+    private var lastTexts: StripTexts?
+    /// The weeks that were otherwise before this picture, as they were.
+    private(set) var past: [Int: ChangingWeeks<WeekColumn>.Past] = [:]
+    /// The same for the hours of the calendars.
+    private var pastHours: [Int: ChangingWeeks<CalendarHours>.Past] = [:]
 
+    /// Whether no week has been read or something withholds all of them.
+    public var isEmpty: Bool { columns.isEmpty && calendars.isEmpty }
+    /// Whether anything on the strip has another height than before this picture.
+    var changes: Bool { !past.isEmpty || !pastHours.isEmpty }
     /// The number of the present week.
     var present: Int { Weeks.number(of: today) }
 
-    /// Creates the picture.
+    /// Creates the picture of all weeks that have been read.
     ///
     /// - Parameters:
-    ///   - columns: The weeks by their numbers. A week that is missing has not been read yet.
-    ///   - today: The day of today.
-    ///   - formats: How the device writes the dates below the strip.
-    public init(_ columns: [Int: WeekColumn], today: Day, formats: Formats) {
+    ///   - facts: What is known.
+    ///   - formats: How the device writes numbers and dates.
+    public init(_ facts: Facts, _ formats: Formats) {
+        let weeks = Set((facts.snapshot.content?.days ?? []).flatMap(Weeks.touching))
+        let found = weeks.compactMap { week in
+            WeekColumn(Weeks.week(week), facts).map { (week, $0) }
+        }
+        self.init(
+            Dictionary(uniqueKeysWithValues: found),
+            CalendarWeeks(weeks, facts),
+            facts,
+            formats,
+        )
+    }
+
+    /// Creates the picture of some weeks by their numbers.
+    init(
+        _ columns: [Int: WeekColumn],
+        _ calendars: CalendarWeeks,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
         self.columns = columns
-        self.today = today
-        dates = formats.dates
+        self.calendars = calendars
+        today = facts.moment.today
+        texts = StripTexts(facts, formats)
         mostHours = columns.values.flatMap { [$0.hours, $0.target ?? 0] }
             .reduce(Design.Strip.leastHours, max)
+    }
+
+    /// Lets the picture come out of another one that is on show.
+    ///
+    /// - Parameters:
+    ///   - other: The picture on show.
+    ///   - scale: The scale of this moment.
+    /// - Returns: The same picture, in which each week goes evenly from what it is on the screen to
+    ///   what it is now, and one that has not been read before grows from its line. `Screen.fit`
+    ///   says when they set out. A way on which a week already is goes on meanwhile.
+    public func replacing(_ other: Self, on scale: StripScale) -> Self {
+        var picture = self
+        picture.past = other.columns(in: scale.pose).past(before: columns)
+        picture.pastHours = other.hours(in: scale.pose).past(before: calendars.weeks)
+        picture.lastTexts = other.texts(in: scale.pose)
+        return picture
+    }
+
+    /// Returns what the strip writes in a pose.
+    ///
+    /// On the way to a week that a changed setting changes, a picture that waits to set out still
+    /// writes what was on show, as the page does.
+    func texts(in pose: Pose) -> StripTexts {
+        let waits = pose.tellsOfLastFacts && pose.renewal == 0
+        return waits ? lastTexts ?? texts : texts
+    }
+
+    /// Returns the weeks as they are in a pose.
+    func columns(in pose: Pose) -> ChangingWeeks<WeekColumn> {
+        ChangingWeeks(columns, after: past, in: pose)
+    }
+
+    /// Returns the hours of the calendars as they are in a pose.
+    func hours(in pose: Pose) -> ChangingWeeks<CalendarHours> {
+        ChangingWeeks(calendars.weeks, after: pastHours, in: pose)
     }
 
     /// Returns everything that is drawn beside the glass at the moment of a scale, what lies behind
@@ -31,11 +98,13 @@ public struct StripPicture: Sendable {
     /// The last mark is the sheet below the glass, which covers the strip.
     public func marks(on scale: StripScale) -> [Mark] {
         let picture = FramePicture(scale: scale)
+        let shape = RunnerShape(on: scale)
         let marks =
             [hairline(at: scale.frame.top, on: scale)]
             + weeks(scale.visible, on: scale, isOnGlass: false)
             + [TickPicture(scale: scale).now(present)]
-            + labels(on: scale) + picture.fades + [picture.frame, RunnerShape(on: scale).sheet]
+            + labels(on: scale, isOnGlass: false) + picture.fades
+            + WeekdayLabels(scale: scale).marks + [picture.frame, shape.sheet]
         return marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) }
     }
 
@@ -45,10 +114,10 @@ public struct StripPicture: Sendable {
     public func runner(on scale: StripScale, isBent: Bool = true) -> Runner {
         let shape = RunnerShape(on: scale)
         let bend = isBent ? Bend(shape, on: scale) : nil
-        let labelBox = isBent ? shape.labelBox : shape.box
-        let weeks = scale.week(at: shape.box.left)...scale.week(at: shape.box.right)
+        let weeks = scale.weeks(in: shape.box)
         let cursor = CursorPicture(
-            target: TargetPicture(columns: columns, scale: scale),
+            target: TargetPicture(columns: columns(in: scale.pose), scale: scale),
+            calendar: CalendarPicture(weeks: hours(in: scale.pose), scale: scale),
             present: present,
         )
         let marks = self.weeks(weeks, on: scale, isOnGlass: true)
@@ -61,9 +130,10 @@ public struct StripPicture: Sendable {
             box: scale.pixels.box(shape.box),
             rest: scale.pixels.box(shape.rest),
             radius: shape.radius,
+            growth: scale.pose.grasp.clamped(to: 0...1),
             marks: marks + cursor.gaps.filter(\.isSeen),
-            labels: dates(in: labelBox, on: scale).filter(\.isSeen),
-            labelBox: labelBox,
+            labels: labels(on: scale, isOnGlass: true),
+            months: MonthLabels(scale: scale, texts: texts(in: scale.pose)).labels(),
             cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )
     }

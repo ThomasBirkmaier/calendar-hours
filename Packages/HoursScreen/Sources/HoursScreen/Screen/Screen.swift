@@ -20,7 +20,15 @@ public struct Screen: Hashable, Sendable {
     /// Whether the calendars have been known since the start, so that it is decided whether the
     /// settings open on their own.
     var knowsWhetherFirstStart = false
+    /// The hours that fill the height of the strip, or nil before the first picture.
+    var hours: Double?
     var motion: Motion
+    /// The way of the strip on which the figures do not follow the cursor, or nil.
+    ///
+    /// It is not taken away when it is over, because by then it says the same as nil.
+    var journey: Journey?
+    /// How large the calendars without a role are in the newest picture.
+    var calendars = CalendarSizes.empty
     /// The touch that moves the strip or can still do so.
     var touch: StripTouch?
     /// When a touch or a click on the strip is no tap, or nil when each of them can be one.
@@ -32,17 +40,26 @@ public struct Screen: Hashable, Sendable {
 
     /// The numbers that fingers hold.
     var held: [Pose.Part] {
-        let parts = [
-            touch == nil ? nil : .week, grip?.part, pinchedWidth == nil ? nil : .zoom,
-        ]
-        return parts.compactMap(\.self)
+        let parts = [touch == nil ? nil : .week, grip?.part]
+        return parts.compactMap(\.self) + (pinchedWidth == nil ? [] : Pose.Part.pinched)
     }
 
+    /// Whether the strip goes to a month or can stay there, as two fingers can whatever is open.
+    var showsMonth: Bool { place.unit == .month || pinchedWidth != nil }
+
     /// Where the picture comes to rest.
-    private var goal: Pose {
+    var goal: Pose {
         var pose = Pose(at: place)
-        pose.hours = motion.goal(of: .hours)
-        pose.grasp = touch?.isDown == true ? 1 : 0
+        pose.hours = hours ?? pose.hours
+        // A calendar that leaves the strip keeps its heights, and a list that closes its lines.
+        pose.calendarHours =
+            place.open?.calendar.map(calendars.hours) ?? motion.goal(of: .calendarHours)
+        pose.lines =
+            pose.list > 0 ? calendars.lines(beside: place.day) : motion.goal(of: .lines)
+        pose.grasp = touch?.hand == .onGlass ? 1 : 0
+        pose.passing = showsMonth ? 0 : motion.goal(of: .passing)
+        pose.evenness = pose.passing
+        if journey == .stay(nil) { pose.zoom = Pose.zooms.lowerBound }
         return pose
     }
 
@@ -59,7 +76,19 @@ public struct Screen: Hashable, Sendable {
     }
 
     /// Returns what is seen at a moment.
-    public func pose(at moment: Date) -> Pose { motion.pose(at: moment) }
+    ///
+    /// Each week holds the cursor for a short moment, so the strip is seen a little beside the
+    /// place to which it has been brought.
+    public func pose(at moment: Date) -> Pose {
+        var pose = motion.pose(at: moment)
+        let speed = abs(motion.speed(of: .week, at: moment)) + pose.pace
+        pose.week = dial(at: moment, speed: speed).seen(from: pose.week)
+        pose.tellsOfLastFacts = tellsOfLastFacts(at: moment)
+        if let day = dayOfJourney(at: moment) {
+            pose.lead = Double(Weeks.number(of: day)) - pose.week
+        }
+        return pose
+    }
 
     /// Returns when everything comes to rest, or the distant past when it rests at a moment.
     ///
@@ -70,10 +99,14 @@ public struct Screen: Hashable, Sendable {
     /// Returns the day in the week under the cursor that says which week, month and year the
     /// figures tell of.
     ///
-    /// It is today or a Thursday and says nothing about a day that the person has chosen.
-    /// While the strip runs, this is not yet the day that it runs to.
-    public func day(at moment: Date) -> Day {
-        day(in: pose(at: moment).nearestWeek, at: moment)
+    /// It is today or a Thursday, or in an open year its first or last day, and says nothing about
+    /// a day that the person has chosen. While the strip runs, this is not yet the day that it runs
+    /// to. Only on a way that no hand has begun the figures already tell of its goal.
+    public func day(at moment: Date) -> Day { day(at: moment, seen: pose(at: moment)) }
+
+    /// Returns the same day for what is seen at the moment.
+    func day(at moment: Date, seen pose: Pose) -> Day {
+        dayOfJourney(at: moment) ?? day(in: pose.nearestWeek, at: moment)
     }
 
     /// Returns the week, the month or the year that the figures tell of at a moment.
@@ -84,11 +117,18 @@ public struct Screen: Hashable, Sendable {
     /// Does what the person asks for and takes everything out of the hands that hold it.
     public mutating func take(_ step: Step, at moment: Date) {
         letGoOfAll()
+        if step.goesThroughTime { endJourney(at: moment) }
+        let wasInSettings = place.isInSettings
         if step == .rules, !place.showsRules {
             place.showsRules = true
         } else {
             go(step, at: moment)
             place.showsRules = false
+        }
+        if wasInSettings, !place.isInSettings, !step.goesThroughTime {
+            // The present week is where every change can be read, so nobody has to wait for it.
+            endJourney(at: moment)
+            journey = .home
         }
         settle(at: moment)
     }
@@ -96,38 +136,30 @@ public struct Screen: Hashable, Sendable {
     /// Goes where a step leads from what lies below the rules, or from the rules back to it.
     private mutating func go(_ step: Step, at moment: Date) {
         switch step {
-        case .tap(let target): place.tap(target)
+        case .tap(let target): place.tap(target, today: today)
         case .visit(let week): read(day(in: week, at: moment))
         case .day(let day):
-            let isShown = place.shownDay == day
+            let closes = place.shownDay == day
             read(self.day(in: Weeks.number(of: day), at: moment))
-            place.shownDay = isShown ? nil : day
+            if closes { place.hideDay() } else { place.show(day) }
         case .hours(let day): place.openHours(of: day)
         case .move(let count): place.move(by: count, today: today)
         case .today: place.goToToday(today)
-        case .back, .rules: place.goBack()
+        case .back, .rules: place.goBack(today: today)
         }
     }
 
-    /// Lets the longest of all weeks of a picture fill the height of the strip.
-    ///
-    /// A reading knows only the years around the period on show, so another one can bring a longer
-    /// week or miss the longest one. All columns then go to their new heights evenly.
-    public mutating func fit(_ picture: StripPicture, at moment: Date) {
-        motion.go(.hours, to: picture.mostHours, at: moment, atOnce: reducesMotion)
-    }
-
-    /// Takes over what the newest reading changes about the place.
+    /// Closes what is open and not known any more.
     ///
     /// The app calls it with all new facts, in the same change in which it shows them. Once the
     /// last commute title has gone, the hours take the room of the rates, and what was open about
-    /// days on site closes. So do the events of a calendar that is no other one any more and those
-    /// of a day without a row. The strip keeps framing the same week, month or year, and a finger
-    /// keeps what it holds.
+    /// days on site closes. So do the events of a calendar that is no other one any more, also
+    /// below the settings, and those of a day without a row. The strip keeps framing the same week,
+    /// month or year, and a finger keeps what it holds.
     public mutating func follow(_ facts: Facts, at moment: Date) {
-        let before = place
+        let last = place
         place.follow(facts)
-        if place != before { settle(at: moment) }
+        if place != last { settle(at: moment) }
     }
 
     /// Comes back to the front on a day.
@@ -141,6 +173,7 @@ public struct Screen: Hashable, Sendable {
         if today != self.today {
             self.today = today
             place = Place(today: today, countsDaysOnSite: place.countsDaysOnSite)
+            journey = nil
             motion = Motion(at: goal)
             knowsWhetherFirstStart = false
         }
@@ -155,42 +188,28 @@ public struct Screen: Hashable, Sendable {
 }
 
 extension Screen {
-    /// Sends everything that no finger holds to where the place wants it.
-    mutating func settle(at moment: Date) {
-        anchor()
-        let goal = goal
-        var atOnce = reducesMotion ? Pose.Part.allCases : []
-        let year = motion.goal(of: .firstWeek)
-        if goal.firstWeek != year {
-            var seen = pose(at: moment)
-            // A year that rests alone on the strip is replaced by another one, which does not run
-            // past.
-            if place.unit == .year, seen.year > Design.Strip.wholeYear, seen.firstWeek == year {
-                atOnce += Pose.Part.time
-            }
-            // As long as nobody sees a year, the way begins in that of the week under the cursor.
-            if seen.year == 0 {
-                seen.show(period(.year, at: moment))
-                for part in Pose.Part.year { motion.hold(part, at: seen[part]) }
-            }
-        }
-        for part in Pose.Part.allCases where !held.contains(part) {
-            motion.go(part, to: goal[part], at: moment, atOnce: atOnce.contains(part))
-        }
+    /// Lets the person read the week that a hand has brought under the cursor.
+    ///
+    /// Among the weeks to which a changed setting has led the strip, the place stays that at home.
+    mutating func readWeek(at moment: Date) {
+        if !isAway(at: moment) { read(day(at: moment)) }
     }
 
     /// Returns whether a finger cannot lead the strip out of the year.
     ///
     /// Two fingers decide themselves how much time is seen, whatever is open.
     func staysInYear(at moment: Date) -> Bool {
-        pinchedWidth == nil ? place.unit == .year : pose(at: moment).year > 0
+        pinchedWidth == nil ? unit(at: moment) == .year : pose(at: moment).year > 0
     }
+
+    /// Returns the length of the period that the strip frames at a moment.
+    func unit(at moment: Date) -> Period.Unit { isAway(at: moment) ? .week : place.unit }
 
     /// Lets a week that no month and no year frames tell of the month and the year of today or of
     /// its Thursday.
     ///
     /// Two fingers may be on their way to a year, which then already stays.
-    private mutating func anchor() {
+    mutating func anchor() {
         guard place.unit == .week, pinchedWidth == nil else { return }
         place.day = Weeks.anchor(in: Weeks.number(of: place.day), today: today)
     }
@@ -201,7 +220,7 @@ extension Screen {
     mutating func read(_ day: Day) {
         guard day != place.day else { return }
         place.day = day
-        place.shownDay = nil
+        place.hideDay()
     }
 
     /// Returns the day that stands for a week.

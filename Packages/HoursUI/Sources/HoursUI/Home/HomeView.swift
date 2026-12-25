@@ -46,7 +46,7 @@ struct HomeView: View {
             .buttonStyle(PressStyle())
             HomePicture(
                 figures: figures,
-                note: memory.note(of: figures.week, opening: measures.opening),
+                note: figures.week.note,
                 trail: trail.followed(by: open?.framedFigure),
                 measures: measures,
             )

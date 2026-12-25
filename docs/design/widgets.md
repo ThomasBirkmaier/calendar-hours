@@ -9,7 +9,8 @@ of them are complete at every size of text that the user has set. Lines and bars
 system tints a widget.
 
 The places are those of the sizes named here. In another size the texts keep their distance from the edges
-and the lines get longer or shorter.
+and the lines get longer or shorter. A widget lower than 155 is arranged at a height of 155 and shown
+smaller as a whole, because its rows would touch otherwise.
 
 ## Small, 170 × 170
 
@@ -46,6 +47,7 @@ Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133
   "37.5" semibold, " / 36" regular with 0.85 of the strength.
 - The line of the week from 1 to 169, middle at 49, 22 high, with the letters of the days: 13 semibold,
   foot 4.7 below the middle. On a filled day the letter is cut out, so that the wallpaper shows through.
+  A day narrower than 7 has no letter.
 - Notches, rail and scale are those of the small widget.
 - The system gives all colours. The rail has 0.55 of the strength.
 
@@ -85,21 +87,15 @@ The days on site of the present month in the same two sizes.
 at 31 in the small and at 32 in the medium widget, 15 in `soft`, its lines 19 apart. An empty rail in `rail`
 closes the picture: at 133 from 16 to 154, or at 146 from 16 to 348. So it is the same widget at a glance.
 
-**Old figures.** Once figures are older than two hours, the widget says so: "As of 14:20", 13 in `soft`, at
-16 with its foot at 158. A cause takes its place. The Lock Screen has no room for it.
-
-In the medium widget its three rows move closer for this line and nothing else changes:
-
-| Element | Without the line | With it |
-| --- | --- | --- |
-| feet of the rows | 32, 84 and 133 | 28, 76 and 124 |
-| middle of the line of the week | 48 | 44 |
-| bars, from the foot | 13 below | 13 below |
-| level hairlines | 63.5 and 112.5 | 58.5 and 106.5 |
-| upright hairline | from 18 to 152 | from 14 to 143 |
+**Old figures.** Once figures are older than two hours, the widget says so: "As of 14:20", 13 in `soft`.
+In the small widget it stands at 16 with its foot at 158. A cause takes its place. In the medium widget it
+stands 8 behind "This week", and alone where both do not fit. The Lock Screen has no room for it.
 
 The figures of one reading last until the end of the next month. After that "Open the app to refresh" stands
 there alone.
+
+**Names of calendars.** The cause names the calendar where the text fits: "Calendar missing: Office". Else
+it is "Calendar missing", as in the round widget, and VoiceOver names the calendar.
 
 ## VoiceOver
 

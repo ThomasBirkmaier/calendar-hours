@@ -54,7 +54,7 @@ final class Hand {
     func flickAndStop(_ way: Double, momentum: Double) -> Double {
         let goal = push(way, momentum: momentum)
         run(to: goal, 0.4)
-        scroll.follow(.lands(delay: 0))
+        scroll.follow(.lands(delay: 0, spot: nil))
         let week = test.week
         scroll.change(from: .decelerating, to: .interacting)
         test.clock.go(on: 1)
@@ -102,7 +102,7 @@ final class Hand {
 
     /// Taps a spot, which counts from the upper left corner of the strip.
     func tap(_ spot: Spot) {
-        scroll.follow(.lands(delay: 0))
+        scroll.follow(.lands(delay: 0, spot: spot))
         test.clock.go(on: 0.1)
         scroll.follow(.leaves(tap: spot))
     }
@@ -111,7 +111,7 @@ final class Hand {
     ///
     /// - Returns: Where the scroll view is going.
     private func push(_ way: Double, momentum: Double) -> Double {
-        scroll.follow(.lands(delay: 0))
+        scroll.follow(.lands(delay: 0, spot: nil))
         scroll.change(from: .idle, to: .interacting)
         run(to: offset + way, 1)
         scroll.follow(.leaves(tap: nil))

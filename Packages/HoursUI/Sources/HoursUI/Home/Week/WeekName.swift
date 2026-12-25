@@ -14,6 +14,11 @@ struct WeekName: View {
     /// Where everything stands.
     let measures: HomeMeasures
 
+    private var strength: Double {
+        let beside = isBesideFrame ? measures.share.rest(of: HomeDesign.Week.datesGo) : 1
+        return beside * measures.strengthOfNotes
+    }
+
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: HomeDesign.Week.dates) {
             Text(verbatim: name.title)
@@ -22,7 +27,7 @@ struct WeekName: View {
             if let dates = name.dates {
                 Text(verbatim: dates)
                     .lettering(HomeDesign.Size.name, .regular, .soft)
-                    .opacity(isBesideFrame ? measures.share.rest(of: HomeDesign.Week.datesGo) : 1)
+                    .opacity(strength)
                     .animation(travels ? .calm(Springs.travel) : nil, value: isBesideFrame)
             }
         }

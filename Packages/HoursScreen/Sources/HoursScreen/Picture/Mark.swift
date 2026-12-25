@@ -86,7 +86,7 @@ public struct Mark: Hashable, Sendable {
     func turned(to tone: Tone, _ part: Double) -> Self {
         var mark = self
         if part >= 1 {
-            mark.tone = tone
+            (mark.tone, mark.blend) = (tone, nil)
         } else if part > 0 {
             mark.blend = Blend(tone: tone, part: part)
         }

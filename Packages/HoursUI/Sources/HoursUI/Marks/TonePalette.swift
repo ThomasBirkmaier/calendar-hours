@@ -26,6 +26,14 @@ struct TonePalette: Equatable {
         static let dark = 0.08
     }
 
+    /// How strong the tones are on a wallpaper, for which the system gives the colour.
+    private enum OnWallpaper {
+        private static let soft = 0.85
+        private static let rail = 0.55
+        /// The tones that do not have their full strength.
+        static let strengths = [Tone.soft: soft, .rail: rail]
+    }
+
     private static let white = 255.0
 
     private static let ground: Grey = (0xF8, 0x07)
@@ -34,20 +42,25 @@ struct TonePalette: Equatable {
     private static let line: Grey = (0xD2, 0x30)
     private static let edge: Grey = (0xA3, 0x62)
     private static let site: Grey = (0x2B, 0xDA)
+    private static let siteText: Grey = (0xFF, 0x0B)
     private static let siteAway: Grey = (0x8A, 0x68)
+    private static let awayText: Grey = (0x11, 0xF2)
     private static let home: Grey = (0x44, 0xB4)
     private static let homeAway: Grey = (0x76, 0x8C)
-    private static let pane: Grey = (0xFF, 0x12)
     private static let rail: Grey = (0x7C, 0x7A)
-    private static let siteText: Grey = (0xFF, 0x0B)
+    private static let pane: Grey = (0xFF, 0x12)
+    private static let card: Grey = (0xFF, 0x18)
+    private static let switchOn: Grey = (0x2B, 0x8C)
     private static let greys = [
-        Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteAway: siteAway,
-        .home: home, .homeAway: homeAway, .pane: pane,
+        Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteText: siteText,
+        .siteAway: siteAway, .awayText: awayText, .home: home, .homeAway: homeAway, .rail: rail,
+        .pane: pane,
     ]
     private static let strongerGreys = [
         Tone.ink: ink, .soft: Stronger.soft, .line: Stronger.line, .edge: Stronger.edge,
-        .site: Stronger.day, .siteAway: Stronger.siteAway, .home: Stronger.day,
-        .homeAway: Stronger.homeAway, .pane: pane,
+        .site: Stronger.day, .siteText: siteText, .siteAway: Stronger.siteAway,
+        .awayText: siteText, .home: Stronger.day, .homeAway: Stronger.homeAway,
+        .rail: Stronger.rail, .pane: pane,
     ]
     /// The only colour that is no grey, on a light background.
     private static let now = (red: 0xE0, green: 0x10, blue: 0x1A)
@@ -58,15 +71,15 @@ struct TonePalette: Equatable {
     private let contrast: ColorSchemeContrast
     /// Whether glass lies on the sheet.
     private var hasGlass = false
+    /// Whether everything stands on the wallpaper of the Lock Screen.
+    private var isOnWallpaper = false
 
     /// The background of everything.
     var ground: Color { color(of: Self.ground) }
-    /// The thin rest of a bar up to its target.
-    var rail: Color {
-        color(of: contrast == .increased ? Stronger.rail : Self.rail)
-    }
-    /// A text on the tone of a day on site.
-    var siteText: Color { color(of: Self.siteText) }
+    /// The background of a widget.
+    var card: Color { color(of: Self.card) }
+    /// The switch of the system when it is on.
+    var switchOn: Color { color(of: Self.switchOn) }
     /// What a finger touches.
     var press: Color {
         scheme == .dark ? .white.opacity(Press.dark) : .black.opacity(Press.light)
@@ -97,6 +110,13 @@ struct TonePalette: Equatable {
         return palette
     }
 
+    /// Returns the tones for the Lock Screen: one colour of the system in several strengths.
+    func onWallpaper() -> Self {
+        var palette = self
+        palette.isOnWallpaper = true
+        return palette
+    }
+
     /// Returns the colour of a mark, which can lie on the way from one tone to another.
     func color(of mark: Mark) -> Color {
         let color = color(of: mark.tone)
@@ -108,6 +128,7 @@ struct TonePalette: Equatable {
     ///
     /// Of an open one, which has no colour, only counts how much it covers.
     func color(of tone: Tone) -> Color {
+        if isOnWallpaper { return .primary.opacity(OnWallpaper.strengths[tone] ?? 1) }
         if hasGlass, tone == .pane { return scheme == .dark ? .black : .white }
         let all = contrast == .increased ? Self.strongerGreys : Self.greys
         guard let grey = all[tone] else { return tone == .now ? now : .black }

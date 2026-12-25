@@ -90,7 +90,10 @@ extension Design {
         /// What stands above the three lines: the sentences, the links below them and the space
         /// between all this and the first line.
         static let sentences = 7.0
+        /// The height of a line of the sentences for which the strip gives way, and how high it can
+        /// be where there is less or more space.
         static let sentence = 42.0
+        static let sentenceLines = 37.0...52
         static let links = 80.0
         static let rowsHead = 8.0
         /// The space above the text.
@@ -111,6 +114,9 @@ extension Design {
         /// because only then no other day is left in the line.
         static let lateFall = 0.56...0.76
         static let lateSpread = 0.74
+        /// The way in points between this and the way of the other days, so that a day goes evenly
+        /// from the one to the other while its row moves.
+        static let lateGoes = 8.0
         /// The space in points between two days that pass each other.
         static let gap = 3.0
     }

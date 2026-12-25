@@ -17,12 +17,18 @@ extension Facts {
         records(of: days, withheldBy: cause)
     }
 
-    /// Returns what a day is for the attendance rate, or nil at a weekend and for somebody who does
-    /// not use days on site.
+    /// Returns whether the calendars hold nothing at all for some days, as far as anybody knows.
+    func holdNothing(in records: [DayRecord]) -> Bool {
+        cause == nil && records.allSatisfy { $0.events.isEmpty && $0.dayOff == nil }
+    }
+
+    /// Returns what a day is for the attendance rate, or nil at a weekend, for somebody who does
+    /// not use days on site and as long as a missing calendar could make it a day off.
     ///
-    /// Without them a record says nothing about it, which must not be taken for a day without one.
+    /// In the last two cases a record says nothing about it, which must not be taken for a day
+    /// without one.
     func kind(of record: DayRecord) -> DayKind? {
-        countsDaysOnSite ? DayKind(record, today: moment.today) : nil
+        countsDaysOnSite && cause == nil ? DayKind(record, today: moment.today) : nil
     }
 
     /// Returns the records of some days.
@@ -36,5 +42,55 @@ extension Facts {
             guard evaluation.covers(days) else { return .waiting }
             return cause.map(Slot.withheld) ?? .known(days.compactMap(evaluation.record))
         }
+    }
+}
+
+extension Facts {
+    /// Returns the hours of a week or a month as a part of a longer period.
+    ///
+    /// - Parameters:
+    ///   - calendar: A calendar without a role, or nil for the actual hours.
+    ///   - part: The week or the month.
+    ///   - period: The period. Only its days count, so its weeks add up to it.
+    /// - Returns: The hours, or nothing when no event has any.
+    func hours(
+        of calendar: CalendarID?,
+        in part: Period,
+        of period: Period,
+    ) -> Slot<Duration> {
+        hours(of: calendar, on: part.days.clamped(to: period.days))
+    }
+
+    /// Returns the hours on some days.
+    ///
+    /// The strip and the pages both ask here for the figures of days, weeks and months, so none
+    /// can differ from another one of the same time.
+    ///
+    /// - Parameters:
+    ///   - calendar: A calendar without a role, or nil for the actual hours.
+    ///   - days: The days.
+    /// - Returns: The hours, or nothing when no event has any.
+    func hours(of calendar: CalendarID?, on days: ClosedRange<Day>) -> Slot<Duration> {
+        guard let calendar else {
+            return records(of: days)
+                .flatMap { records in
+                    let hours = records.map(\.actual).reduce(.zero, +)
+                    return hours == .zero ? .nothing : .known(hours)
+                }
+        }
+        return evaluation.flatMap { evaluation in
+            guard evaluation.covers(days) else { return .waiting }
+            return Slot(evaluation.hours(of: calendar, on: days), withheldBy: nil)
+        }
+    }
+
+    /// Returns the attendance rate of a period, or nothing when it has no recorded day.
+    ///
+    /// The strip and the pages both ask here for the rates of the months.
+    func rate(of period: Period) -> Slot<AttendanceRate> {
+        certainRecords(of: period.days)
+            .flatMap { _ in
+                Slot(summary(of: period).content?.attendance, withheldBy: nil)
+            }
     }
 }

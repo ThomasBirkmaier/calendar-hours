@@ -37,22 +37,4 @@ enum Design {
         /// Returns the width of a week while a strip of a width shows a few weeks.
         static func week(on width: Double) -> Double { week.value(at: growth(width)) }
     }
-
-    /// The dates and the names of the months below the strip.
-    enum Label {
-        static let height = 19.0
-        /// The space on each side of a text.
-        static let side = 3.0
-        /// The space between the edge of the screen and the name of a month.
-        static let edge = 12.0
-        /// The room in which every month fits with three letters.
-        static let shortMonth = 28.0
-    }
-}
-
-extension ClosedRange<Double> {
-    /// Returns the value that lies a part of the way between the bounds.
-    func value(at part: Double) -> Double {
-        lowerBound.mixed(with: upperBound, part)
-    }
 }

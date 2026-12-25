@@ -1,3 +1,5 @@
+import SwiftUI
+
 /// The lengths of the list for large text, in points.
 enum ListDesign {
     /// From the edges of the window to the texts.
@@ -15,4 +17,14 @@ enum ListDesign {
     static let bar = 20.0
     /// How far what is open stands to the right.
     static let inset = 16.0
+
+    /// Returns the style of the system that stands for a size of the picture.
+    static func style(for size: Double) -> Font.TextStyle {
+        switch size {
+        case ...HomeDesign.Size.note: .footnote
+        case ...HomeDesign.Size.small: .subheadline
+        case ...HomeDesign.Size.name: .body
+        default: .title3
+        }
+    }
 }

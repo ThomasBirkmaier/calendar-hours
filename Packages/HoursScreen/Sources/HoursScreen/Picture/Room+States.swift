@@ -41,9 +41,28 @@ extension Room {
         heights.shareSize = heights.figureSize
         return heights
     }
+
+    /// The height of a line of the sentences of the settings, which share the space above week,
+    /// month and year.
+    public var sentenceLine: Double {
+        typealias Settings = Design.Settings
+        let space = settings.month - settings.row - Settings.rowsHead - Settings.links * text
+        let line = (space / Settings.sentences / text).clamped(to: Settings.sentenceLines) * text
+        // Half points are sharp on every screen, and rounded up the last line would be cut.
+        return (line + line).rounded(.down).half
+    }
 }
 
 extension Heights {
+    /// Returns the heights with the sizes of the figures on the way to those of another state.
+    func mixed(withSizesOf other: Self, _ part: Double) -> Self {
+        var heights = self
+        heights.figureSize = figureSize.mixed(with: other.figureSize, part)
+        heights.targetSize = targetSize.mixed(with: other.targetSize, part)
+        heights.shareSize = shareSize.mixed(with: other.shareSize, part)
+        return heights
+    }
+
     /// Returns the heights on the way to the settings, where the figure of the week comes into the
     /// line of its label.
     func mixed(withSettings settings: Self, _ part: Double) -> Self {

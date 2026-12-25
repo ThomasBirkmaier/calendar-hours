@@ -1,3 +1,5 @@
+import CoreGraphics
+import HoursCore
 import SwiftUI
 
 extension EnvironmentValues {
@@ -7,6 +9,12 @@ extension EnvironmentValues {
     /// How much larger than by default the device shows text.
     @Entry
     var textScale = 1.0
+    /// Whether the texts stand in the list for large text, where they wrap.
+    @Entry
+    var isList = false
+    /// The colours by which the user knows the calendars of the device.
+    @Entry
+    var calendarColors: [CalendarID: CGColor] = [:]
     /// Whether a panel is there, and neither comes nor goes.
     @Entry
     var isShown = true

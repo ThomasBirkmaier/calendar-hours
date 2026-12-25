@@ -50,7 +50,7 @@ struct BentMarkTests {
     @Test
     func `a text and a frame are never bent`() {
         let box = Box(left: 180, top: 500, width: 30, height: 19)
-        let label = Mark.Form.label(Label(texts: ["12"], room: box, .center))
+        let label = Mark.Form.label(Label(texts: ["12"], Design.Label.plain, room: box, .center))
         #expect(seen(label)?.form == label)
         let frame = seen(.frame(Mark.Frame(box: box, radius: 12, width: 1)))
         #expect(frame?.frame != nil && outline(frame) == nil)

@@ -8,9 +8,6 @@ It changes no calendar, has no server and holds no code of third parties. Requir
 terms in `glossary.md`, the gate in `development.md`, the look and the movement of every screen in
 [`design.md`](design.md).
 
-The views and the widgets are still being built. What this document says about them is the plan that
-they follow.
-
 ## Packages
 
 ```mermaid
@@ -60,36 +57,20 @@ flowchart LR
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
-4. `Screen` is a value with the whole state of the screen. Only steps, touches and new facts change it.
-5. `HomePage` holds every text of the screen, `StripPicture` every mark. The page is made from the
-   reading, the settings with what `SettingsMemory` remembers, the screen and the moment, the marks
-   from the reading, the screen and the moment. No text and no sum is kept. The texts of events, hundreds
-   in a year, are made only for the rows that are seen.
+4. `Screen` is a value with the whole state of the screen. Only steps and touches change it, and new
+   facts, which close what they do not know any more.
+5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
+   made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
+   the marks from the reading, the screen and the moment. No text and no sum is kept. The texts of
+   events, hundreds in a year, are made only for the rows that are seen.
 
 `Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
 less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
 
 ## Where the person is
 
-There is one screen. `Place` is an anchor day, one enum for what is open, the day whose events are on
-show, whether the rules lie above it, and whether days on site are counted. Week, month and year are
-the periods around the anchor day, so they always agree.
-
-- When the strip reaches a week, the anchor is today if the week holds today, otherwise its Thursday.
-  A day that is tapped shows its events and moves the anchor only to its week.
-- A step to another month or year leads to the week of today if today lies there, otherwise to the week
-  of its first Thursday. As long as the month or the year is open, it stays on show there, also when
-  this week holds today and today still lies in the one before. Once it is closed, the week shows the
-  month and the year of its own anchor.
-- An open year stays on show in all weeks that touch it. From an open month, a tap on a week that it
-  shares with another one can lead into that one.
-- A month or a year is framed as all weeks that touch it, so none of its days is missing.
-- Without days on site, neither a rate nor the remaining days can be open. When they end while a rate
-  is open, the hours of the same month or year are, and in a week nothing. So the strip frames the same
-  period, and the hours take the room with the movement that every other change has. The question for
-  the goal closes as well.
-- `Place.follow(_:)` closes what new facts leave nothing of. `HomePage` asks it as well, in the same frame.
-- Midnight changes only `today`. On another day than that of the last use, the app starts anew in the current week.
+There is one screen and nothing to navigate. `Place` says which day the person reads, what is open and
+what lies above it. [Where the person is](places.md) has its rules.
 
 ## What stands on the screen
 
@@ -109,7 +90,8 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
 - Each text has its sentence for VoiceOver beside it, and `SpokenHome` puts the figures in order.
 - `ShownSettings` are what is set or, at the first start, what the app has found in the calendars. The
   reading follows them, so the person sees at once what an answer does. Until “Start” a change is only
-  an answer that `SettingsMemory` keeps. Who leaves the settings without it has set nothing.
+  an answer that `SettingsMemory` keeps. Who leaves the settings without it has set nothing, and
+  settings that another device has made take the place of the answers at once.
 - The sentences and their questions follow the settings on show, also while the reading is still behind
   them. So the goal opens as soon as its sentence is there.
 - The same memory brings back what has just been removed: a weekly target for five seconds, and the
@@ -119,9 +101,11 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
 ## Rules that keep the figures true
 
 1. **The figures tell of the week under the cursor** in every frame. Only the movement knows the goal.
-   Two journeys that no hand has begun are exceptions: the glide at the start, and the way of the strip
-   from the settings to a week and back. There the figures already are those of the goal, and a hand on
-   the strip ends the journey at once.
+   Three ways that no hand has begun are exceptions: the glide at the start, the way of the strip from
+   the settings to the week that a change begins with and back, and the way to the present week when
+   the settings close. There the figures already are those of the goal, or of the place before as long as
+   the goal is not near. `Screen.day(at:)` knows which, and the line of the week shows the same week. A
+   hand on the strip ends each of them at once.
 2. **No figure without a reason.** A `Slot` holds a figure, nothing to show, `waiting`, or `withheld`
    with its cause. Each slot has its own cause: a missing vacation calendar leaves the actual hours, a
    missing work calendar leaves the hours of the other calendars.
@@ -132,25 +116,31 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
    figure that fades. Bars and hairlines may fade, because nobody takes a figure from them.
 5. **One change, one frame.** After a change of a setting, every value and every mark changes in the
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
-   When the strip first goes to the week that changes, this frame is the one in which it arrives.
+   When the strip first goes to the week that changes, this frame is the one in which it arrives. Until
+   then `Screen.tellsOfLastFacts(at:)` says that the page keeps the `Facts` that were on show when the strip
+   set out. Both pictures keep them on their own. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
-   it no longer knows: the events of a calendar that has got a role or left the device, those of a day
-   without a row, and everything about days on site without a commute title.
+   it no longer knows, also below the settings: the events of a calendar that has got a role or has gone
+   from the device, those of a day without a row, and everything about days on site without a commute title.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 
 ## Movement
 
-`Motion` holds twelve numbers: the week under the cursor, the zoom from week to year, the opening of
-the week, the share, the room that days on site have beside the hours, the settings, the events of a
-calendar, the hours that fill the height of the strip, the first and the last week of the year, the
-month that is framed, and how far a finger has hold of the strip. Each is a `Track`: at rest, held by a
-finger, or on its way. A way is a closed formula of time, so a frame asks for its moment and stores
-nothing. A new goal takes over place and speed. With Reduce Motion everything is there at once, and so
-it is when the clock is set back.
+`Pose` names every number that moves the picture, such as the week under the cursor, the zoom from week
+to year or how far a finger has hold of the glass. `Motion` holds a `Track` for each of them: at rest,
+held by a finger, or on its way, after which a second one can be planned. A calendar on the strip has one
+of its own, so it can give way to another one, and that one to a third, without a jump.
+A way is a closed formula of time, so a frame asks for its moment and stores nothing. A new goal
+takes over place and speed. With Reduce Motion everything is there at once, except for the glass, which
+grows under a finger without a swing. Everything is also there at once when the clock is set back.
+
+Each week holds the cursor for a short moment, and three ways of the strip begin without a hand. What
+this asks of the app stands in [Ways of the strip](strip-ways.md).
 
 **The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
-momentum, trackpad and wheel of the platform; nothing in it can be seen.
+momentum, trackpad and wheel of the platform; nothing in it can be seen. A Mac needs a hand of its own,
+see [Window on a Mac](design/mac-window.md#hand). Until it has one, the scroll view serves there too.
 
 - Only the change of its offset counts, and only between touch and rest. So the scroll view can go
   back to its middle at each rest, and the strip has no end.
@@ -161,8 +151,7 @@ momentum, trackpad and wheel of the platform; nothing in it can be seen.
   happens before it leaves: no movement, pinch, pull, swipe or step. A tap would undo it.
 - A mouse reports a click but no touch before it. So a click does not count while the strip runs or
   zooms, whatever has sent it off, nor within 0.3 s after the scroll view has come to rest.
-- After a step during its momentum, the scroll view runs on unseen. No click waits for its end, so
-  nothing has to stop it.
+- After a step during its momentum, the scroll view runs on unseen. Nothing stops it, for no click waits.
 - The view reports a finger that ends the momentum before the rest, and the rest only when no finger
   is on the strip any more. Otherwise a finger that has only stopped the strip leaves as a tap.
 - `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.
@@ -181,8 +170,10 @@ Three recognisers share the screen, and none ends another one. That of the strip
 first finger lands, the last one leaves. `StripScroll` joins it with the scroll view: the strip rests
 when no finger holds it and the scroll view stands still. After a quick flick the scroll view reports
 only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a trackpad
-or a wheel takes hold of the strip when the scroll view begins to move. The glass stands out only
-under a finger: `StripScroll` reports `lifted` when the last one leaves, and at once for a trackpad.
+or a wheel takes hold of the strip when the scroll view begins to move. The glass grows only when a
+finger comes down on it, as that of the system does: `Touch` says where the finger is, and `Screen`
+knows where the glass lies. A trackpad and a wheel are nowhere. `StripScroll` reports `lifted` when the
+last finger leaves.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
 direction is that of the speed at the beginning, because the way is still zero there. A
@@ -202,11 +193,13 @@ alike. Then the days glide from the grid into their columns, and only the dots o
   colour. One list of marks serves the app, the widgets, the touches, VoiceOver and the tests. Frames,
   the scale, the fading edges and the sheet below the glass are marks like all others.
 - An open mark takes away what was drawn before it in the same layer.
-- A `Label` carries its text in ever shorter forms and a room that no other label shares. The first
-  form that fits is drawn.
-- `StripPicture` draws the weeks, their dates and the months. Still missing are the events with their
-  titles, hours and days off in the opened week, and the values of `PeriodPart` below the weeks and
-  months of an open period. A change of the settings does not yet move the strip to the week it changes.
+- A `Label` carries its text in ever shorter forms, how large and how bold it is, and a room that at rest
+  no other label shares. The first form that fits is drawn.
+- `StripPicture` is made from the `Facts` of a reading and draws the weeks with everything that stands
+  below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
+  does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
+- `WeekPicture` is made from the strip and draws the week above it, by the rules in
+  [`week.md`](design/week.md).
 - Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
   `SR-07caefd9bcf7/AK-wqmj` has no test, until `Columns` gives this room to the hours.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
@@ -217,9 +210,9 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
-- `Room` gives every height, the two columns, the sizes of the figures and the boxes for lists, the sheet
-  of a day and notices, for a size of the window and of the text. The view only measures how many lines a
-  title takes. When the text is too large for the picture, the screen is a list of the same `HomePage`.
+- `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
+  the boxes for lists, the sheet of a day and notices, for a size of the window and of the text. The view
+  only measures how many lines a title takes. When the text is too large, the screen is a list instead.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 
@@ -230,9 +223,9 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
   neither an edge nor a shadow, so the app draws both. It is no lens for the strip either, because it
   mirrors and tears figures and fine lines below its rims.
 - So below the glass lie only its sheet and, around it, its contour and its shadows. Above it lies, in
-  this order, what is seen in it: the weeks within its form, the dates within `labelBox`, the names of
-  the months that the glass would cover, and the cursor, which reaches beyond the glass. The weeks have
-  a layer of their own, because open marks among them must not take away the sheet.
+  this order, what is seen in it: the weeks within its form, then the dates and hours that it meets, the
+  names of the months and the cursor, which all go on beyond it. The weeks have a layer of their own,
+  because open marks among them must not take away the sheet.
 - `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
   finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
   the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.
@@ -255,18 +248,19 @@ view and ends with it. After an `await`, a cancelled task changes nothing.
 
 ## Widgets
 
-The provider in `HoursUI` reads EventKit itself and the settings from the app group, because the app
-may not have run for days. `WidgetPage` is a value like `HomePage`: its rows bring the same lines and
-marks, for the week the `WeekLine` of its days. `WidgetSchedule` plans an entry for
-now, for the time from which the figures are old, and for each new day, week and month until the end
-of the next month, so a widget moves on even when the system does not let it read again.
+The provider in `HoursUI` reads EventKit itself and merges the settings of the app group with those that
+iCloud has brought to the device, because the app may not have run for days. `WidgetPage` is a value
+like `HomePage`: its rows bring the same lines and marks, for the week the `WeekLine` of its days.
+`WidgetSchedule` plans an entry for now, for the time from which the figures are old, and for each new
+day, week and month until the end of the next month, so a widget moves on without a new reading.
 
 No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on
 the desktop, figures older than two hours show their time, with the weekday when it was another day
 of this week and with the date from the next week on. The Lock Screen has no room for it. The app asks
-for a reload after each change that it takes over and when it leaves the foreground. A setting from
-another device reaches the widget once the app has run. Filled and outlined carry the meaning, because
-the system tints widgets.
+for a reload after each change, at most once in a second, and when it leaves the foreground. A setting
+from another device reaches the widget at its next reading. Filled and outlined carry the meaning,
+because the system tints widgets, and what is open is cut out and not painted. The small and the round
+widgets show a `Glance` of a page: of the week, or of the month for somebody who chooses that widget.
 
 ## Accessibility
 

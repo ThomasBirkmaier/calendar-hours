@@ -38,10 +38,20 @@ struct PictureView: View {
                 // For who wants less motion, a new picture takes the place of the old one.
                 .id(session.jumps)
                 .transition(.opacity)
-                if let figures { BottomBar(figures: figures, take: take) }
+                if let figures {
+                    settings(figures, at: moment)
+                        // Nothing in the text slides for who wants less motion. It crosses by
+                        // itself, so VoiceOver and the scroll view keep their place in it.
+                        .transaction { if reducesMotion { $0.animation = nil } }
+                    BottomBar(figures: figures, take: take)
+                }
             }
             .animation(.crossing, value: session.jumps)
             .environment(\.rollsDigits, session.rolls(at: moment))
+            .sensoryFeedback(trigger: figures?.week.name) { _, _ in
+                // Each week that passes is felt only while a finger moves the strip.
+                session.hold.hasFinger ? .selection : nil
+            }
         }
         .environment(\.isAtRest, session.isAtRest)
     }
@@ -58,7 +68,6 @@ struct PictureView: View {
         .overlay(alignment: .topLeading) {
             RunnerView(
                 runner: runner,
-                names: runner.names(among: marks),
                 palette: palette,
                 isGlass: isGlass,
                 meter: session.meter,
@@ -68,18 +77,27 @@ struct PictureView: View {
 
     /// Returns the figures above the strip.
     private func home(_ figures: HomeFigures, at moment: Date) -> some View {
-        let measures = HomeMeasures(
-            of: session.screen,
-            at: moment,
-            text: text,
-            density: density,
-        )
-        return HomeView(
+        HomeView(
             figures: figures,
             open: session.screen.place.open,
-            measures: measures,
+            measures: measures(at: moment),
             take: take,
         )
         .modifier(Pulling(report: session.drag))
+    }
+
+    /// Returns the text of the settings, which a finger scrolls instead of pulling at the figures.
+    private func settings(_ figures: HomeFigures, at moment: Date) -> some View {
+        SettingsLayer(
+            page: figures.settingsPage,
+            measures: measures(at: moment),
+            rest: measures(at: session.moment(ofFrame: session.restsFrom)),
+            formats: session.formats,
+            take: take,
+        )
+    }
+
+    private func measures(at moment: Date) -> HomeMeasures {
+        HomeMeasures(of: session.screen, at: moment, text: text, density: density)
     }
 }

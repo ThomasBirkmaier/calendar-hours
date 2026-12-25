@@ -21,16 +21,23 @@ final class TestSession {
     /// The first and the last day of the week that the screen names.
     var days: ClosedRange<Day> { session.screen.period(.week, at: clock.now).days }
 
+    /// Whether the strip would show no week if it was drawn from what the model holds now.
+    var isStripEmpty: Bool {
+        StripPicture(News(of: session.model).facts, session.formats).isEmpty
+    }
+
     /// Creates a session at rest that reads nothing yet.
     ///
     /// - Parameters:
     ///   - today: The day of the clock.
     ///   - access: Whether the calendars may be read.
+    ///   - source: Other calendars than the usual ones, or nil.
     ///   - edit: Changes what the person has set, or nil.
     /// - Throws: `EncodingError` when the settings cannot be written.
     init(
         on today: Day = .wednesday,
         access: CalendarAccess = .granted,
+        source: (any CalendarSource)? = nil,
         _ edit: ((inout SettingsDocument) -> Void)? = nil,
     ) throws {
         let watch = TestClock(today, hour: 9)
@@ -41,7 +48,7 @@ final class TestSession {
             account: InventedStorage(),
         )
         let model = HoursModel(
-            source: InventedSource(today: today, access: access),
+            source: source ?? InventedSource(today: today, access: access),
             settings: settings,
             period: Period(.week, containing: today),
             now: { watch.now },

@@ -34,7 +34,7 @@ struct YearTests {
             let moment = start + part / 2
             screen.pinch(.moves(exp(-2 * part)), at: moment)
             let way = leap(&screen, at: moment) { $0.scroll(.moved(drift * part), at: moment) }
-            #expect(way < abs(drift) / 60 + 0.01)
+            #expect(way < fastest * abs(drift) / 60 + 0.01)
             #expect(screen.tellsOfWeekUnderCursor(at: moment))
         }
         screen.scroll(.rested, at: start + 0.5)

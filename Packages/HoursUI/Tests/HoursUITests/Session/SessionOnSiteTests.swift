@@ -32,7 +32,7 @@ struct SessionOnSiteTests {
         test.session.take(.tap(.attendance(.month)))
         test.rest()
         #expect(test.session.figures(at: test.clock.now)?.month.onSite != nil)
-        try test.session.settings.change(Self.dropCommute)
+        try test.session.desk.store.change(Self.dropCommute)
         // The settings are there, but nothing on the screen has followed them yet.
         #expect(test.session.screen.place.open == .attendance(.month))
         #expect(test.session.figures(at: test.clock.now)?.month.onSite != nil)

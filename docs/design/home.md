@@ -43,29 +43,29 @@ All are in `line`, as wide as `Design.Line.hair`.
 | chevron down | 14 behind the target, 0.3 of `targetSize` above the foot; behind "Off" 14 as well, 10 above the foot | the hint that figures open |
 | days on site | ends at `right`, foot at `figure` | `shareSize` medium, `ink`; "–" in `soft` |
 
-**Line of the week.** Its middle is at `Heights.line`. The days with hours stand side by side from Monday
-on, each as long as its hours.
+**Line of the week.** `WeekPicture` draws it. Its middle is at `Heights.line`. The days with hours stand
+side by side from Monday on, each as long as its hours.
 
 - The scale is that of the strip, the same for all weeks, so a long week looks long. The width from `left`
   to `hours` stands for `Pose.hours` and 2.4 hours more (`Design.Strip.spareHours`). `Pose.hours` are the
   hours of the longest week that has been read, and at least 40.
 - A day is 22 high with corners of 4, and 1.25 free at both sides. On site it is filled in `site`, at home
   it has an outline of `Design.Line.plain` in `home`.
-- Its letter is centred in it, 13 semibold, with the foot 4.7 below the middle, in `siteText` or `ink`. It
-  comes while the day grows from 17 to 24 wide. While the day changes from home to on site it is away.
-- Where the hours end before the target and more than 7 is left, a rail as wide as `Design.Line.fine` in
+- Its letter is centred in it, 13 semibold, with the foot 4.6 below the middle, in `siteText` or `ink`,
+  where at least 3 is free on both sides of it. While the day changes from home to on site it is away.
+- Where the hours end before the target and at least 7 is left, a rail as wide as `Design.Line.fine` in
   `rail` goes on to the target. It begins 4 behind the last day.
 - The target is two notches above and below the line: `Design.Line.target` wide, `ink`, 5 long, from 2.5
   outside the days.
 - Today has a level mark below its day: 10 wide, `Design.Line.now` thick, `now`, 6 below the day.
 - A day off is a dot with a radius of 3.5 in `soft`, on the middle of the line. The dots stand behind the
   hours or the target, whichever is further. The first is half a day behind it and the next ones a day
-  apart, where a day is a fifth of the target of a full week. Where this is too long they stand closer, so
-  that the last one is 8 before `hours`.
+  apart, where a day is a fifth of the target of a full week, or 8 hours without a target. Where this is
+  too long they stand closer, so that the last one is 8 before `hours`.
 - The reason stands below the dots, 15 in `soft`, with the foot 34 below the middle of the line. It is
-  centred below its dot; for more than two days it begins 3 before the first dot. Two reasons are at least
-  10 apart. If they do not all fit, the first one stands there with the number of the others: "Vacation
-  +1".
+  centred below its dot; for more than two days it begins with the first dot. Two reasons are at least 10
+  apart. If they do not all fit, or one would stand below the dot of another one, fewer stand there with
+  the number of the others: "Vacation +1".
 
 **Bar of the days on site.** Its middle is at `Heights.line`, from `share` to `right`. A rail as wide as
 `Design.Line.fine` in `home` is the whole, and a bar 4 high in `site` is what there is.
@@ -155,5 +155,7 @@ strip and the buttons stand there meanwhile. There is no "–", no rail and no s
 of them would say something that nobody knows yet. Mostly this is shorter than a glance.
 
 Then all figures stand there in one frame and stay those of the present week. The strip glides in by one
-week in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. A finger ends both
-at once, and with Reduce Motion there is neither.
+week in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. `Pose.filling` is how
+much of it is there. The thin rest up to the target goes before the hours, and the target and the days off
+have their places from the first frame on. A finger stops the strip at once, but the line fills to its end,
+because a line that is full from one frame to the next is a jump. With Reduce Motion there is neither.

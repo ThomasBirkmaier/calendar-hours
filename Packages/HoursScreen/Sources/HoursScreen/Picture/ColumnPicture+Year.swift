@@ -9,17 +9,17 @@ extension ColumnPicture {
         var foot = scale.base
         return [true, false]
             .compactMap { isOnSite in
-                let days = column.stack.filter { $0.isOnSite == isOnSite }
-                let height = scale.height(of: days.reduce(0) { $0 + $1.hours })
+                let hours = column.days.reduce(0) { $0 + $1.hours * $1.part(isOnSite: isOnSite) }
+                let height = scale.height(of: hours)
                 guard height > 0 else { return nil }
                 let least = Design.Column.leastBlock
                 // Between both lies a gap, which a short block does not give.
-                let gap = foot < scale.base ? min(least, max(height - least, 0)) : 0
-                let isLowest = foot == scale.base
+                let below = isOnSite ? 0 : column.onSite
+                let gap = min(least, max(height - least, 0)) * below
                 foot -= height
                 return block(
                     Box(left: middle - width.half, top: foot, width: width, height: height - gap),
-                    Corners(upper: radius, lower: isLowest ? 0 : radius),
+                    Corners(upper: radius, lower: radius * below),
                     isOnSite: isOnSite,
                     near: nearness.week(number),
                 )

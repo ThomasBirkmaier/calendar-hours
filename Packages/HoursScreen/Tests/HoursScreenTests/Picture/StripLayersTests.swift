@@ -13,7 +13,7 @@ struct StripLayersTests {
         let week = WeekColumn.of([
             (8, .onSite), (8, .home), (8, .onSite), (8, .home), (8, .home),
         ])
-        return StripPicture([present: week], today: today, formats: .british)
+        return StripPicture([present: week], today: today)
     }
 
     /// Returns the marks that take something away, each with the place where it lies.

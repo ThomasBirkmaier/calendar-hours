@@ -12,9 +12,8 @@ extension Session {
         case .step(let step): take(step)
         case .accessQuestion: Task { await self.askForAccess() }
         case .systemSettings: open()
-        case .change, .start:
-            // Only the questions of the settings offer changes.
-            break
+        case .change(let change): take(change)
+        case .start(let proposal): start(proposal)
         }
     }
 

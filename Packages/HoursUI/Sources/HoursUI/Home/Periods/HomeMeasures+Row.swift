@@ -8,6 +8,6 @@ extension HomeMeasures {
         let foot = top + heights.rowText
         guard row.line == nil else { return foot }
         let lower = HomeDesign.Row.alone.mixed(with: HomeDesign.Row.aloneInNarrow, narrowing)
-        return foot + lower * text
+        return foot + lower * text * (1 - lining)
     }
 }
