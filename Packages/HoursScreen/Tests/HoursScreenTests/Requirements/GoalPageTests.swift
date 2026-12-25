@@ -39,6 +39,14 @@ struct GoalPageTests {
     }
 
     @Test
+    mutating func `a held goal goes by five percent after ten steps`() throws {
+        try scenario.apply(scenario.goal.toggle.change)
+        let goal = try #require(scenario.goal.goal)
+        let held = [10, 11, 12, -10, -11, -12].map { goal.stepped(by: $0, .british).text }
+        #expect(held == ["70", "75", "80", "50", "45", "40"].map { "\($0)\u{202F}%" })
+    }
+
+    @Test
     mutating func `[SR-04466dd7c5a1/AK-v412] no step leads beyond the limits`() throws {
         try scenario.apply(scenario.goal.toggle.change)
         let goal = try #require(scenario.goal.goal)

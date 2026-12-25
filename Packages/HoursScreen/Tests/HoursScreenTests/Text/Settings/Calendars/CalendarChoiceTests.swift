@@ -103,6 +103,13 @@ struct CalendarChoiceTests {
     }
 
     @Test
+    mutating func `as long as only a missing calendar has the role, “None” is not chosen`() {
+        scenario.removeCalendar(Scenario.vacation)
+        #expect(spoken(for: .vacation) == ["Vacation, missing", "None"])
+        #expect(choices(for: .vacation).map(\.state) == [.chosen, .open])
+    }
+
+    @Test
     mutating func `“None” takes the place of a missing calendar as well`() throws {
         scenario.assign(.vacation, to: "Trips")
         #expect(choices(for: .vacation).map(\.name) == ["Trips", "Vacation", "None"])

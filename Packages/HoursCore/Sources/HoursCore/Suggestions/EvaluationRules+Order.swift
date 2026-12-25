@@ -5,8 +5,8 @@ extension EvaluationRules {
     /// Returns the titles that the user has selected for a list, in the order in which the calendar
     /// has their first events in this year.
     ///
-    /// No new event changes this order. Titles without an event in this year come last, in the
-    /// order of the alphabet.
+    /// Only an event before the first one of its title changes this order. Titles without an event
+    /// in this year come last, in the order of the alphabet.
     ///
     /// - Parameters:
     ///   - list: The list.

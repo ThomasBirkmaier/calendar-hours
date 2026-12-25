@@ -30,6 +30,30 @@ struct SelectedTitlesTests {
     }
 
     @Test
+    mutating func `only the first event of a title counts, however it is written`() {
+        for title in ["Walk", "Bus", "Train", "Tram"] { scenario.select(title, in: .commute) }
+        scenario.add("Walk", on: .wednesday, at(7)..<at(8))
+        for (hour, title) in [(9, "Bus"), (8, "Train"), (7, "Tram")] {
+            scenario.add(title.uppercased(), on: .friday, at(hour)..<at(hour + 1))
+            scenario.add(title.lowercased(), on: .monday, at(hour)..<at(hour + 1))
+            scenario.add(title.lowercased(), on: .thursday, at(hour)..<at(hour + 1))
+            scenario.add(title, on: .friday, at(hour)..<at(hour + 1))
+        }
+        #expect(titles(.commute) == ["Tram", "Train", "Bus", "Walk"])
+    }
+
+    @Test
+    mutating func `this year goes to the end of its last day`() {
+        for title in ["Bus", "Train", "Walk"] { scenario.select(title, in: .commute) }
+        let last = Day(31, in: Month(12, of: 2_027))
+        scenario.add("Walk", on: last, at(23)..<at(24))
+        scenario.add("Train", on: last.advanced(by: 1), 0..<at(1))
+        #expect(titles(.commute) == ["Walk", "Bus", "Train"])
+        scenario.add("Train", on: .newYear, 0..<at(1))
+        #expect(titles(.commute) == ["Train", "Walk", "Bus"])
+    }
+
+    @Test
     mutating func `an absence that began in the last year counts from the first day of this one`() {
         for title in ["Ill", "Sick"] { scenario.select(title, in: .sickness) }
         scenario.addAllDay("Ill", on: .monday ... .monday, in: Scenario.work)
