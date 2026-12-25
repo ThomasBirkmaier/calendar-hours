@@ -3,6 +3,9 @@ import HoursCore
 /// Draws the scale of the hours above the opened week with the name of the calendar beside it, and
 /// its lines behind the days.
 struct HoursPicture {
+    /// The event that is read, and where the lines to it end: at its upper edge.
+    typealias Read = (event: ReadEvent, top: Double)
+
     let frame: RowFrame
     /// The name of the calendar whose events the days show, or nil for the work.
     let calendar: MeasuredText?
@@ -10,7 +13,11 @@ struct HoursPicture {
     let space: WeekSpace
     /// The upper edge of the first day and the lower one of the last.
     let days: ClosedRange<Double>
+    /// The event that is read, or nil.
+    let read: Read?
 
+    /// The foot of the times.
+    var foot: Double { days.lowerBound - Design.DayScale.foot * space.text }
     /// How much of the scale is seen, from 0 to 1.
     private var seen: Double {
         space.opening.part(of: Design.WeekChange.scaleComes) * frame.seen
@@ -29,7 +36,11 @@ struct HoursPicture {
         calendar.map { name in
             let style = Design.StandingDay.calendar
             let label = label(name, style, at: space.columns.left, .leading)
-            return Mark(form: .label(label), tone: .ink, opacity: seen * space.source.seen)
+            return Mark(
+                form: .label(label),
+                tone: .ink,
+                opacity: seen * space.source.seen * roomForCalendar,
+            )
         }
     }
 
@@ -42,8 +53,10 @@ struct HoursPicture {
                 line(at: hour.value.hour, to: days.upperBound, .line)
                     .faded(to: hour.part * Design.DayScale.line)
             }
-            + frame.times.map { hour in label(hour.value).faded(to: hour.part * come) }
-            + [name].compactMap(\.self)
+            + frame.times.map { hour in
+                label(hour.value).faded(to: hour.part * come * room(for: hour.value.hour))
+            }
+            + [name].compactMap(\.self) + reading
     }
 
     /// Returns how much is seen of an hour, which comes in and goes out at the ends of the scale.
@@ -71,14 +84,13 @@ struct HoursPicture {
     }
 
     /// Returns a text on the foot of the times, which begins at a place or has its middle there.
-    private func label(
+    func label(
         _ text: MeasuredText,
         _ style: TextStyle,
         at place: Double,
         _ side: Label.Side,
     ) -> Label {
         let grown = style.grown(by: space.text)
-        let foot = days.lowerBound - Design.DayScale.foot * space.text
         // None has a part of the room of the next one, and each a little more than it needs.
         let width = text.width + Design.DayScale.air
         return Label(

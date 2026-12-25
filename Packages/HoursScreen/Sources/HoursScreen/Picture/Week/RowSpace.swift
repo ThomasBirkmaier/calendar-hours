@@ -1,5 +1,7 @@
 /// The room of the rows of the days while everything rests in one arrangement.
 struct RowSpace {
+    /// The left edge of the rows, at which the names of the days begin.
+    let left: Double
     /// Where the times of day begin and end.
     let times: ClosedRange<Double>
     /// The right edge of the rows, at which the hours of the days end.
@@ -23,6 +25,7 @@ extension RowSpace {
             case .sheet: room.restOfSheet.week
             }
         self.init(
+            left: leaf.left,
             times: room.times(from: leaf.left, to: leaf.right),
             right: leaf.right,
             isWide: arrangement.isWide,
@@ -31,6 +34,19 @@ extension RowSpace {
 }
 
 extension WeekSpace {
+    /// How much is seen of what stands beside the rows only where the days always stand, and not
+    /// while these go to another arrangement.
+    var notes: Double {
+        let way = room.arrangementWay(pose)
+        return way.hasPlacesOfPage ? way.notes : 0
+    }
+
+    /// The room of the rows at rest in the arrangement in which these are now or will soon be, for
+    /// what is seen only where the days always stand.
+    var restOfRows: RowSpace {
+        RowSpace(room.arrangementWay(pose).hasPlacesOfSheet ? .sheet : .page, in: room)
+    }
+
     /// Returns what stands in the rows of a week now, from what stands there at rest in each
     /// arrangement.
     ///

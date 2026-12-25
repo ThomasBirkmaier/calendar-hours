@@ -6,6 +6,8 @@ struct DayTimes: Hashable {
     let entry: WeekColumn.Entry
     /// The day.
     let day: Day
+    /// All events that stand in its row, the earliest one first.
+    let events: [CountedEvent]
     /// Work, without what several events cover twice.
     let blocks: [EventBlock]
     /// The ways to work and back, from when to when.
@@ -17,6 +19,9 @@ struct DayTimes: Hashable {
     let noEvents: [String]
     /// Whether the day has a row in the opened week.
     let hasRow: Bool
+
+    /// What tells the times of its events.
+    private let clock: DayClock
 
     /// All times at which something begins or ends.
     var times: [ClosedRange<Double>] { blocks.map(\.times) + commutes }
@@ -40,6 +45,8 @@ struct DayTimes: Hashable {
             }
         self.entry = entry
         day = record.day
+        events = record.events
+        clock = facts.moment.clock
         blocks = parts[0]
         commutes = parts[1].map(\.times)
         dayOff = text.dayOff.map { EventBlock.shortened($0.title) } ?? []
@@ -58,6 +65,8 @@ struct DayTimes: Hashable {
         _ formats: Formats,
     ) {
         self.day = day
+        self.events = events
+        self.clock = clock
         entry = WeekColumn.Entry(
             weekday: day.weekday,
             hours: hours,
@@ -69,5 +78,19 @@ struct DayTimes: Hashable {
         blocks = EventBlock.all(events, on: day, clock, formats)
         (commutes, dayOff, noEvents) = ([], [], [])
         hasRow = day.weekday.isWorkingDay || !events.isEmpty
+    }
+}
+
+extension DayTimes {
+    /// Returns from when to when an event of its row goes in this day, or nil without one at the
+    /// position.
+    func times(of position: Int) -> ClosedRange<Double>? {
+        guard events.indices.contains(position) else { return nil }
+        return clock.hours(of: events[position].time, on: day)
+    }
+
+    /// Returns its events with their titles and times, in the same order.
+    func texts(_ formats: Formats) -> [EventText] {
+        EventText.all(events, on: day, clock, formats)
     }
 }

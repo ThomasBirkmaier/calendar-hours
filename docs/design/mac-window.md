@@ -91,9 +91,9 @@ changes, and back:
   target; a day without its hours. Then it goes to the other side of the glass. It is never cut by the window.
 - The two hairlines of an event lie over those of the times and end at the upper edge of its block, those of
   a way to work at its line. Times of the scale beside those of the event fade.
-- The name of the event stands 12 behind the times, or 12 before them without room there, when its block does
-  not say all of it. The reason of a day off stands before the name when its row has no room for it. A way to
-  work says so: "Train, commute".
+- The name of the event stands 12 behind the times, or 12 before them without room there, when its row does
+  not say all of it. For an event that takes nearly the whole scale it stands between them. The reason of a
+  day off stands before the name when its row has no room for it. A way to work says so: "Train, commute".
 - Nothing else dims, because a pointer passes many events.
 - Nothing opens or moves by the pointer alone. It shows nothing while the strip runs, while a button is held
   and in a window behind. All that it shows comes and goes in 0.24 s.

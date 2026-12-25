@@ -10,9 +10,11 @@ struct WeekScene {
     private let scale: TimeScale
     /// The days from Monday to Sunday.
     private let days: [DayPicture]
+    /// The event that is read, or nil.
+    private let read: HoursPicture.Read?
 
-    /// Creates the days of a week in a space.
-    init(_ week: WeekMix, in space: WeekSpace) {
+    /// Creates the days of a week in a space, in which an event may be read.
+    init(_ week: WeekMix, reading event: ReadEvent?, in space: WeekSpace) {
         let way = space.ways(of: week.frame.rows.map(\.height))
         self.week = week
         self.space = space
@@ -27,7 +29,7 @@ struct WeekScene {
         line = places
         let times = TimeScale(hours: week.frame.hours, places: space.times)
         scale = times
-        days = week.days.enumerated()
+        let pictures = week.days.enumerated()
             .map { index, day in
                 DayPicture(
                     day,
@@ -43,6 +45,8 @@ struct WeekScene {
                     space,
                 )
             }
+        days = pictures
+        read = event.map { ($0, pictures[$0.day].top(of: $0)) }
     }
 
     /// Draws the week.
@@ -59,6 +63,7 @@ struct WeekScene {
             scale: scale,
             space: space,
             days: opening.top...opening.bottom,
+            read: read,
         )
         let picture = DayLinePicture(week: week, line: line, space: space)
         let present = picture.today(below: days[today.rawValue].whole, distance)

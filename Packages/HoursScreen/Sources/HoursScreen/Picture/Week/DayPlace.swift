@@ -13,6 +13,8 @@ public struct DayPlace: Hashable, Sendable, Identifiable {
     public let number: TextAnchor
     /// The hours, or what stands for none.
     public let hours: TextAnchor
+    /// Its events where the days always stand, as soon as more than half of them is seen.
+    let events: [EventPlace]
 }
 
 extension DayPlace {
@@ -63,6 +65,19 @@ extension DayPlace {
             times.entry.hours > 0 ? .ink : .soft,
         )
         .faded(to: space.source.seen)
+        events = come * space.source.seen > 1.0.half ? Self.events(of: times, picture) : []
+    }
+
+    /// Returns the events of a day where the days always stand, and none in the column.
+    private static func events(of times: DayTimes, _ picture: DayPicture) -> [EventPlace] {
+        guard picture.space.room.arrangement.isWide else { return [] }
+        return times.events.indices.compactMap { position in
+            times.times(of: position)
+                .map { time in
+                    let event = DayEvent(day: times.day, position: position)
+                    return EventPlace(event: event, span: picture.scale.places(of: time))
+                }
+        }
     }
 
     /// Returns the part of the way sideways after which neither a block nor a dot stands where the

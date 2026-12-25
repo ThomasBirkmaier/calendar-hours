@@ -52,13 +52,12 @@ extension EventBlock {
             }
         }
         return parts.reduce(into: []) { blocks, part in
-            let start = clock.hour(at: part.time.start)
-            let end = part.time.end == hours.end ? DayClock.midnight : clock.hour(at: part.time.end)
-            let first = max(start, blocks.last?.times.upperBound ?? 0)
+            guard let times = clock.hours(of: part.time, on: day) else { return }
+            let first = max(times.lowerBound, blocks.last?.times.upperBound ?? 0)
             let others = part.events.count - 1
             blocks.append(
                 Self(
-                    times: first...max(first, end),
+                    times: first...max(first, times.upperBound),
                     hours: part.time.duration / DayClock.hour,
                     title: part.events.first.flatMap { shortened($0.title.name).first } ?? "",
                     more: others > 0 ? " " + Wording.more(formats.dates.number(others)) : "",

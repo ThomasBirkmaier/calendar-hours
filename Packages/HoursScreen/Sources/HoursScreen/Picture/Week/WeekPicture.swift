@@ -26,6 +26,7 @@ public struct WeekPicture: Sendable {
     ///   - pose: The state of the picture.
     ///   - room: The space of the screen.
     ///   - note: What the page of the week says below the line, which is of the same week as it.
+    ///   - reading: The event whose times are read, or nil. In the column none is.
     ///   - width: Returns the width of a text on one line. It is asked for the same few texts in
     ///     each frame, so it is worth keeping them.
     /// - Returns: The drawing, which is empty where the text is so large that the screen is a list.
@@ -33,6 +34,7 @@ public struct WeekPicture: Sendable {
         _ pose: Pose,
         in room: Room,
         _ note: WeekPage.Note?,
+        reading: EventReading?,
         width: @escaping (String, TextStyle) -> Double,
     ) -> WeekDrawing {
         guard room.fits else { return WeekDrawing(marks: [], rows: [], note: nil) }
@@ -49,13 +51,17 @@ public struct WeekPicture: Sendable {
         guard let week = WeekMix(pairs, change, in: space) else {
             return WeekDrawing(marks: [], rows: [], note: place)
         }
-        let read = pairs.first { $0.source == space.source }?.read
-        let scene = WeekScene(week, in: space)
+        let shown = pairs.first { $0.source == space.source }
+        let formats = strip.texts.formats
+        let event = shown.flatMap { pair in
+            reading.flatMap { ReadEvent($0, in: pair, change, space, formats, clock, ruler) }
+        }
+        let scene = WeekScene(week, reading: event, in: space)
         let distance = abs(pose.toldWeek - Double(strip.present))
         let marks = scene.marks(today: strip.today.weekday, distance)
         return WeekDrawing(
             marks: marks.filter(\.isSeen).map { $0.sharp(on: room.pixels) },
-            rows: read.map { scene.rows($0, today: strip.today) } ?? [],
+            rows: shown?.read.map { scene.rows($0, today: strip.today) } ?? [],
             note: place,
         )
     }

@@ -11,6 +11,9 @@ public struct EventText: Hashable, Sendable, Identifiable {
     public let title: String
     /// The start and the end, such as “08:00 – 12:00”, “6:00 – 8:15 PM” or “Mon 22:00 – 02:00”.
     public let times: String
+    /// Both by themselves, such as “08:00” and “12:00”, each with the half of its day.
+    let start: String
+    let end: String
     /// The word that marks a commute, or nil for every other event and when the title says it.
     public let kind: String?
     /// The words that VoiceOver speaks behind a date.
@@ -24,20 +27,21 @@ public struct EventText: Hashable, Sendable, Identifiable {
         _ clock: DayClock,
         _ formats: Formats,
     ) {
-        let (first, last) = (clock.day(of: event.time.start), clock.day(of: event.time.end))
+        let nights = clock.day(of: event.time.start).distance(to: clock.day(of: event.time.end))
         // Only within a week, a weekday means a single day.
-        let isLong = first.distance(to: last) >= Weekday.allCases.count
-        let start = Self.time(event.time.start, on: day, clock, formats, isLong: isLong)
-        let end = Self.time(event.time.end, on: day, clock, formats, isLong: isLong)
+        let isLong = nights >= Weekday.allCases.count
+        let first = Self.time(event.time.start, on: day, clock, formats, isLong: isLong)
+        let last = Self.time(event.time.end, on: day, clock, formats, isLong: isLong)
         id = position
         title = event.title.name
         // From one midnight to the next one, both have the same word for another half of the day.
         times =
             event.time.duration < Self.halfDay
-            ? TimeFormat.range(start.text, end.text) : Wording.Dates.range(start.text, end.text)
+            ? TimeFormat.range(first.text, last.text) : Wording.Dates.range(first.text, last.text)
+        (start, end) = (first.text, last.text)
         let saysKind = title.caseInsensitiveCompare(Wording.Days.commute) == .orderedSame
         kind = event.isCommute && !saysKind ? Wording.Days.commute : nil
-        let words = Wording.Days.spokenEvent(title, start.spoken, end.spoken)
+        let words = Wording.Days.spokenEvent(title, first.spoken, last.spoken)
         spoken = kind == nil ? words : Wording.Days.spokenCommute(words)
     }
 

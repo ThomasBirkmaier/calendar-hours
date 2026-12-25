@@ -273,7 +273,6 @@ Views for a Mac need these from the package before they can be built. This secti
 
 | Type | Values that it does not give yet |
 | --- | --- |
-| `WeekPicture` | the times of one event |
 | `NotePlace`, `Room.notices` | the cause on the leaf of the week in two lines; the notices in the toolbar, with the same rule for the week as "Today" |
 | `StripScale` | the zoom of a month apart from its width; room for the glass |
 | `StripPicture` | the picture of what the pointer reads; its label in shorter forms; dates beside an open month; months in a year; fade of a text by its edges |

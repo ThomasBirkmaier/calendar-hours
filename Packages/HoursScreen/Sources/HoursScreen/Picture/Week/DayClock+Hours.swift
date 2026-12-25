@@ -11,4 +11,17 @@ extension DayClock {
     func hour(at moment: Date) -> Double {
         timeOfDay(at: moment) / Self.hour
     }
+
+    /// Returns the part of a time that lies in a day, as a clock on the wall shows it, in hours
+    /// since midnight, or nil when no part does.
+    func hours(of time: DateInterval, on day: Day) -> ClosedRange<Double>? {
+        let hours = interval(of: day)
+        return time.intersection(with: hours)
+            .map { part in
+                let start = hour(at: part.start)
+                // When the clocks go back, an end can show an earlier time than its start.
+                return
+                    start...max(start, part.end == hours.end ? Self.midnight : hour(at: part.end))
+            }
+    }
 }

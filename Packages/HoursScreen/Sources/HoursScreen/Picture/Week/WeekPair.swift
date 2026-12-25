@@ -8,7 +8,8 @@ struct WeekPair {
     let last: WeekAtRest?
     /// The next one, or nil also at rest on a week, when nothing of it is seen.
     let next: WeekAtRest?
-    /// The nearer one of them, which is under the cursor.
+    /// What is known of both, and the nearer one of them, which is under the cursor.
+    let times: [WeekTimes?]
     let read: WeekTimes?
 }
 
@@ -32,18 +33,19 @@ extension WeekPair {
         let (pose, calendar) = (space.pose, source.calendar)
         let number = Int(pose.toldWeek.rounded(.down))
         let isBetween = pose.toldWeek > Double(number)
-        let times = { (week: Int) in strip.times(of: week, for: calendar, in: pose) }
+        let known = { (week: Int) in strip.times(of: week, for: calendar, in: pose) }
         let atRest = { (week: Int, times: WeekTimes?) in
             times.map { times in
                 let steps = calendar == nil ? strip.steps(of: week, in: pose) : nil
-                let known = steps ?? WeekSteps(at: times.column, most: strip.mostHours)
-                return WeekAtRest(times, after: known, in: space, clock, ruler)
+                let last = steps ?? WeekSteps(at: times.column, most: strip.mostHours)
+                return WeekAtRest(times, after: last, in: space, clock, ruler)
             }
         }
-        let earlier = times(number)
-        let later = isBetween ? times(number + 1) : nil
+        let earlier = known(number)
+        let later = isBetween ? known(number + 1) : nil
         last = atRest(number, earlier)
         next = atRest(number + 1, later)
+        times = [earlier, later]
         read = Int(pose.toldWeek.rounded()) == number ? earlier : later
     }
 }

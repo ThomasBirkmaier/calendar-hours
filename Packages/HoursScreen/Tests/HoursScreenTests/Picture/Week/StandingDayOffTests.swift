@@ -11,7 +11,7 @@ struct StandingDayOffTests {
     private let monday = Day(12, 10, 2_026)
 
     private var row: WeekRow? {
-        let space = RowSpace(times: 100...380, right: 438, isWide: true)
+        let space = RowSpace(left: 0, times: 100...380, right: 438, isWide: true)
         return scenario.times()
             .map { WeekRows($0, in: space, Formats.british.wholeHours, .even).days[0] }
     }

@@ -169,4 +169,10 @@ extension DayPicture {
             ]
         }
     }
+
+    /// Returns where the lines to an event end that is read: at its block, or before the line of a
+    /// way to work.
+    func top(of event: ReadEvent) -> Double {
+        level - (event.isCommute ? Design.Reading.commuteAir : space.block(to: row.block).half)
+    }
 }

@@ -15,6 +15,14 @@ struct WeekRow {
             notes: change.seen(notes, next.notes) { $0.mixed(with: $1, change.part) },
         )
     }
+
+    /// Returns whether it says the whole name of an event, which stands in a block of its own.
+    func names(_ title: String, of time: ClosedRange<Double>, in day: DayTimes) -> Bool {
+        zip(day.blocks, names)
+            .contains { block, names in
+                block.times == time && names.contains { $0.value.text.text == title }
+            }
+    }
 }
 
 extension WeekRow {
