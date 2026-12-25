@@ -20,6 +20,8 @@ struct RunnerShade: View {
     let radius: Double
     /// How far it has grown under a finger, from 0 to 1.
     let growth: Double
+    /// Whether there is more than the contour.
+    let hasShadows: Bool
     /// What measures the drawing, or nil.
     let meter: StripMeter?
     @Environment(\.colorScheme)
@@ -35,8 +37,10 @@ struct RunnerShade: View {
 
     var body: some View {
         MeasuredCanvas(meter: meter) { context in
-            drawShadows(in: context)
-            if growth > 0 { drawShade(in: context) }
+            if hasShadows {
+                drawShadows(in: context)
+                if growth > 0 { drawShade(in: context) }
+            }
             // One pixel, just outside of the form.
             let hair = 1 / density
             let line = form(grownBy: hair * Self.half)

@@ -20,6 +20,11 @@ extension EnvironmentValues {
     /// Only then what a finger touches is filled.
     @Entry
     var isAtRest = true
+    /// Whether the window lies in front of those of other apps, as a phone's always does.
+    ///
+    /// Behind others, the runner has no shadow and no light. All that is read stays as it is.
+    @Entry
+    var isInFront = true
     /// Whether the digits of a figure that changes now roll.
     @Entry
     var rollsDigits = true

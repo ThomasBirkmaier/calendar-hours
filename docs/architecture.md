@@ -139,9 +139,10 @@ grows under a finger without a swing. Everything is also there at once when the 
 Each week holds the cursor for a short moment, and three ways of the strip begin without a hand. What
 this asks of the app stands in [Ways of the strip](strip-ways.md).
 
-**The strip is moved by an empty `ScrollView` and drawn by a `Canvas`.** The scroll view brings touch,
-momentum, trackpad and wheel of the platform; nothing in it can be seen. A Mac needs a hand of its own,
-see [Window on a Mac](design/mac-window.md#hand). Until it has one, the scroll view serves there too.
+**An empty `ScrollView` moves the strip on an iPhone, a `StripHand` on a Mac, and a `Canvas` draws it.**
+The scroll view brings touch and momentum. It does not follow a pressed pointer, so the
+[hand](design/mac-window.md#hand) reports the same phases and offsets for a pointer, a trackpad and a
+wheel. Nothing in both can be seen.
 
 - Only the change of its offset counts, and only between touch and rest. So the scroll view can go
   back to its middle at each rest, and the strip has no end.
@@ -150,15 +151,14 @@ see [Window on a Mac](design/mac-window.md#hand). Until it has one, the scroll v
 - In a year the strip stands still, the cursor follows the finger, and nothing runs on.
 - A touch is a tap only when it finds the strip at rest and no other finger, and when nothing else
   happens before it leaves: no movement, pinch, pull, swipe or step. A tap would undo it.
-- A mouse reports a click but no touch before it. So a click does not count while the strip runs or
-  zooms, whatever has sent it off, nor within 0.3 s after the scroll view has come to rest.
+- `StripHand` reports a click as a touch that lands and leaves at once, so all this holds for a mouse as
+  well: a click while the strip runs or zooms, whatever has sent it off, only stops it.
 - After a step during its momentum, the scroll view runs on unseen. Nothing stops it, for no click waits.
 - The view reports a finger that ends the momentum before the rest, and the rest only when no finger
   is on the strip any more. Otherwise a finger that has only stopped the strip leaves as a tap.
 - `scrollTo` while the strip still runs takes effect only with `CATransaction.flush()` right after it.
-- The scroll view is sent to its middle when it appears. On a Mac, a place that it gets with its
-  creation is lost in up to one start out of five, because the content has no width yet. A step of
-  more than 100 000 points is this way to the middle and moves no weeks.
+- The scroll view is sent to its middle when it appears, as a place that it gets with its creation can
+  be lost. A step of more than 100 000 points is this way to the middle and moves no weeks.
 - A new value of `Session` can make SwiftUI update its views at once, and their actions change the
   session again. So each change waits for the end of the one before.
 
@@ -170,11 +170,11 @@ Buttons of the system's bottom bar take 24 ms and need no detour. (iPhone 16 Pro
 Three recognisers share the screen, and none ends another one. That of the strip gives a `Touch`: the
 first finger lands, the last one leaves. `StripScroll` joins it with the scroll view: the strip rests
 when no finger holds it and the scroll view stands still. After a quick flick the scroll view reports
-only later that it moves, so the end waits 0.1 s for it. On a Mac, only clicks are touches; a trackpad
-or a wheel takes hold of the strip when the scroll view begins to move. The glass grows only when a
-finger comes down on it, as that of the system does: `Touch` says where the finger is, and `Screen`
-knows where the glass lies. A trackpad and a wheel are nowhere. `StripScroll` reports `lifted` when the
-last finger leaves.
+only later that it moves, so the end waits 0.1 s for it. On a Mac, a fourth one gives the clicks, and
+`StripHand` makes a `Touch` of each click and of a pointer that has gone 4 points; two fingers take hold
+with their first way. The glass grows only when a finger or a pointer comes down on it, as that of the
+system does: `Touch` says where it is, and `Screen` knows where the glass lies. Two fingers and a wheel
+are nowhere. `StripScroll` reports `lifted` when the last finger leaves.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
 direction is that of the speed at the beginning, because the way is still zero there. A
@@ -212,7 +212,7 @@ alike. Then the days glide from the grid into their columns, and only the dots o
   sheet of a day, `DayLayer`, lies above the first two, and `HomeVoice` speaks for it too. Only for the events
   of an other calendar one view, `EventsLayer`, does all three.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
-  a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
+  a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, `MenuWords` the menus.
 - `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
   the boxes for lists, the sheet of a day and notices, for a size of the window and of the text. The view
   only measures how many lines a title takes. When the text is too large, the screen is a list instead.
@@ -290,7 +290,7 @@ with warnings as errors, because `swift build` never compiles that code.
 | Decision | Reason | What lost, and why |
 | --- | --- | --- |
 | a package without SwiftUI for state and picture | most of what can be wrong is tested in seconds | view models in `HoursUI`: only a simulator could test them |
-| an empty `ScrollView` moves the strip | momentum, wheel and trackpad of each platform for free | an own momentum: more code, and foreign to the hand. `DragGesture`: it reports a resting finger far too late. Visible content in the scroll view: it cannot change its scale under the finger |
+| an empty `ScrollView` moves the strip on an iPhone, an own hand on a Mac | the momentum of the iPhone for free; on a Mac a pressed pointer and a swipe from everywhere in the window move it too | an own momentum on the iPhone: foreign to the hand. `DragGesture`: it reports a resting finger far too late. Visible content in the scroll view: it cannot change its scale under the finger |
 | an anchor day | one value, three periods | a week: an open month or year would change in a week that it shares with another one |
 | the app bends the weeks in the glass itself | sharp in every frame, and the points are tested | the glass as a lens: it mirrors and tears what lies below its rims. Slices of the picture: 4 ms for a frame, and they look torn |
 | closed formulas for movement | any moment can be asked, by a frame and by a test | `withAnimation`: a finger cannot catch what is seen |

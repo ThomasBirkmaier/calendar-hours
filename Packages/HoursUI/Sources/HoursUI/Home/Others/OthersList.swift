@@ -47,6 +47,7 @@ struct OthersList: View {
                 .padding(.horizontal, HomeMeasures.besideCell)
         }
         .buttonStyle(PressStyle())
+        .answersKeys(cell.tap, isSeen: isListed) { press(cell) }
         .modifier(ListedBy(time: time, stage: stage, belongsToList: true))
         .offset(y: stage == .line ? -Falling.way : 0)
         .animation(time.animation(to: stage, belongsToList: true), value: isListed)

@@ -29,14 +29,14 @@
             Neighbour()
         }
 
-        func makeNSGestureRecognizer(context: Context) -> NSPanGestureRecognizer {
-            let recognizer = NSPanGestureRecognizer()
+        func makeNSGestureRecognizer(context: Context) -> PointerRecognizer {
+            let recognizer = PointerRecognizer()
             recognizer.delegate = context.coordinator
             return recognizer
         }
 
         func handleNSGestureRecognizerAction(
-            _ recognizer: NSPanGestureRecognizer,
+            _ recognizer: PointerRecognizer,
             context: Context,
         ) {
             guard let stage = Stage(recognizer.state) else { return }

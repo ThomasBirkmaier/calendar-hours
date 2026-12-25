@@ -21,7 +21,7 @@ struct StripScrollTests {
 
     @Test
     func `the strip begins in the middle of its scroll view and at the week of today`() {
-        #expect(hand.offset == StripScroll.width / 2)
+        #expect(hand.offset == StripScroll.middle)
         #expect(test.week == start)
     }
 
@@ -31,7 +31,7 @@ struct StripScrollTests {
         wheel.turnWheel(112)
         test.rest()
         #expect(test.week == start + 2)
-        #expect(wheel.offset == StripScroll.width / 2)
+        #expect(wheel.offset == StripScroll.middle)
     }
 
     @Test
@@ -75,10 +75,10 @@ struct StripScrollTests {
     @Test
     func `the way back to the middle moves nothing`() {
         hand.flick(280, momentum: 280)
-        #expect(hand.offset == StripScroll.width / 2)
+        #expect(hand.offset == StripScroll.middle)
         #expect(test.week == start + 10)
         hand.flick(-280, momentum: -280)
-        #expect(hand.offset == StripScroll.width / 2)
+        #expect(hand.offset == StripScroll.middle)
         #expect(test.week == start)
     }
 

@@ -44,14 +44,13 @@ struct PictureView: View {
                         // itself, so VoiceOver and the scroll view keep their place in it.
                         .transaction { if reducesMotion { $0.animation = nil } }
                     notices(figures.notices, at: moment)
-                    BottomBar(figures: figures, take: take)
+                    HomeControls(figures: figures, take: take)
                 }
             }
             .animation(.crossing, value: session.jumps)
             .environment(\.rollsDigits, session.rolls(at: moment))
             .sensoryFeedback(trigger: figures?.week.name) { _, _ in
-                // Each week that passes is felt only while a finger moves the strip.
-                session.hold.hasFinger ? .selection : nil
+                session.hold.weekTap
             }
         }
         .environment(\.isAtRest, session.isAtRest)
@@ -116,11 +115,8 @@ struct PictureView: View {
     /// Returns what has to be said, between the buttons and below the panel that covers them.
     private func notices(_ notices: [Notice], at moment: Date) -> some View {
         let screen = session.screen
-        return Board {
-            NoticesView(notices: notices, take: take)
-                .accessibilitySortPriority(VoiceOrder.today)
-                .fills(CGRect(screen.room.notices(screen.pose(at: moment))))
-        }
+        let box = CGRect(screen.room.notices(screen.pose(at: moment)))
+        return FootNotices(notices: notices, box: box, take: take)
     }
 
     private func measures(at moment: Date) -> HomeMeasures {
