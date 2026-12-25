@@ -1,5 +1,3 @@
-import HoursCore
-
 /// The two weeks between which the strip stands, each as it stands at rest, with the events of the
 /// work or of one calendar.
 struct WeekPair {

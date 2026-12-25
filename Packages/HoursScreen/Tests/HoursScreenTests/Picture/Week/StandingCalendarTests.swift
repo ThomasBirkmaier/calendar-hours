@@ -131,6 +131,14 @@ struct StandingCalendarTests {
         #expect(drawing(.resting(), .usual).marks.isEmpty)
     }
 
+    @Test(arguments: [nil, Place.Open.other(training, .week)])
+    func `before the first reading no day stands`(open: Place.Open?) {
+        let picture = WeekPicture(above: StripPicture(scenario.unread, .british))
+        let pose = Pose.resting(open, in: .sheet)
+        let drawing = picture.drawing(pose, in: .window(1_120), nil, width: Ruler.width(of:_:))
+        #expect(drawing.rows.isEmpty && drawing.marks.isEmpty)
+    }
+
     @Test
     func `on the way to the column the work has come back before its days get into their line`() {
         let room = Room.window(1_120)

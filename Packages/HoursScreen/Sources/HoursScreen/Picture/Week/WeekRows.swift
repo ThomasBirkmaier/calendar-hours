@@ -1,5 +1,3 @@
-import HoursCore
-
 /// What has room in the rows of a week: the hours above them, the names of the events and what
 /// stands beside these, each with how much of it is seen.
 ///

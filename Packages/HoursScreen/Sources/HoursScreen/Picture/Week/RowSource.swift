@@ -26,10 +26,9 @@ extension Pose {
     /// back before its days get into the line of the week.
     var rowSources: [RowSource] {
         let whole = calendar.clamped(to: 0...1) * page.part(of: Design.StandingDay.holdsCalendar)
-        let others = calendars.parts
+        let others = calendars.parts.sorted { $0.key.rawValue < $1.key.rawValue }
             .map { RowSource(calendar: $0, part: $1.clamped(to: 0...1) * whole) }
             .filter { $0.part > 0 }
-            .sorted { ($0.calendar?.rawValue ?? "") < ($1.calendar?.rawValue ?? "") }
         let work = 1 - others.reduce(0) { $0 + $1.part }
         return [RowSource(calendar: nil, part: work.clamped(to: 0...1))] + others
     }

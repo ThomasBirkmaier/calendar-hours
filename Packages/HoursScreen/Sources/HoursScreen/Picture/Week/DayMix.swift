@@ -1,5 +1,3 @@
-import HoursCore
-
 /// One day of the week while the strip goes from one week to the next one.
 struct DayMix {
     /// An event that both weeks have, or that comes or goes.

@@ -24,13 +24,15 @@ extension HoursPicture {
     }
 
     /// How much is seen of the name of the calendar beside it.
-    var roomForCalendar: Double { read?.event.coversCalendar == true ? roomForAll : 1 }
-
-    /// How much is seen of what makes room for the event that is read.
-    private var roomForAll: Double { 1 - (read?.event.seen ?? 0) }
+    var roomForCalendar: Double { room(where: \.coversCalendar) }
 
     /// Returns how much is seen of an hour above the scale beside an event that is read.
-    func room(for hour: Double) -> Double {
-        read?.event.covered.contains(hour) == true ? roomForAll : 1
+    func room(for hour: Double) -> Double { room { $0.covered.contains(hour) } }
+
+    /// Returns how much is seen of something that makes room for the event that is read where this
+    /// covers it.
+    private func room(where covers: (ReadEvent) -> Bool) -> Double {
+        guard let event = read?.event, covers(event) else { return 1 }
+        return 1 - event.seen
     }
 }

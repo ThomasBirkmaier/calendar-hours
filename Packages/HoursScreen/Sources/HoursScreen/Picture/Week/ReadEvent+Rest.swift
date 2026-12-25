@@ -37,7 +37,7 @@ extension ReadEvent {
         let rows = WeekRows(week, in: space, clock, ruler)
         let scale = TimeScale(hours: rows.frame.hours, places: space.times)
         let title = Wording.joined([
-            EventBlock.shortened(text.title).first, text.kind?.lowercased(),
+            EventBlock.line(text.title), text.kind?.lowercased(),
         ])
         let row = rows.days[number]
         // The row says why the day is off, unless its events leave no room for that.

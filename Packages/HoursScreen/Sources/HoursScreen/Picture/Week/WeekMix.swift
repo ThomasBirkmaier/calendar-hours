@@ -55,8 +55,8 @@ extension WeekMix {
             Self(pair.last, pair.next, change).map { (source: pair.source, week: $0) }
         }
         let frames = weeks.map { (frame: $0.week.frame, part: $0.source.part) }
-        guard let shown = weeks.first(where: { $0.source == space.source }),
-            let frame = RowFrame(shared: frames)
+        guard let frame = RowFrame(shared: frames),
+            let shown = weeks.first(where: { $0.source == space.source })
         else { return nil }
         self = shown.week
         self.frame = frame

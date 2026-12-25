@@ -23,6 +23,13 @@ struct EventBlock: Hashable {
 }
 
 extension EventBlock {
+    /// The time of a block with the title of its first event and the number of the others.
+    private struct Part {
+        let time: DateInterval
+        let title: String
+        let others: Int
+    }
+
     /// Returns the blocks of a day, the earliest one first, from events in their order.
     ///
     /// Time that several events cover counts once. So two blocks never share a part of the day,
@@ -35,7 +42,7 @@ extension EventBlock {
     ) -> [Self] {
         guard !events.isEmpty else { return [] }
         let hours = clock.interval(of: day)
-        var parts: [(time: DateInterval, events: [CountedEvent])] = []
+        var parts: [Part] = []
         for event in events {
             // An event without a duration is in the day, but it is no time.
             guard let time = event.time.intersection(with: hours), time.duration > 0 else {
@@ -46,24 +53,30 @@ extension EventBlock {
                     start: last.time.start,
                     end: max(last.time.end, time.end),
                 )
-                parts[parts.count - 1] = (both, last.events + [event])
+                parts[parts.count - 1] =
+                    Part(time: both, title: last.title, others: last.others + 1)
             } else {
-                parts.append((time, [event]))
+                parts.append(Part(time: time, title: line(event.title.name), others: 0))
             }
         }
         return parts.reduce(into: []) { blocks, part in
-            guard let times = clock.hours(of: part.time, on: day) else { return }
+            let times = clock.hours(of: part.time, within: hours)
             let first = max(times.lowerBound, blocks.last?.times.upperBound ?? 0)
-            let others = part.events.count - 1
             blocks.append(
                 Self(
                     times: first...max(first, times.upperBound),
                     hours: part.time.duration / DayClock.hour,
-                    title: part.events.first.flatMap { shortened($0.title.name).first } ?? "",
-                    more: others > 0 ? " " + Wording.more(formats.dates.number(others)) : "",
+                    title: part.title,
+                    more: part.others > 0
+                        ? " " + Wording.more(formats.dates.number(part.others)) : "",
                 )
             )
         }
+    }
+
+    /// Returns a title with a single space between two words, whatever stands there.
+    static func line(_ title: String) -> String {
+        title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
     /// Returns a title and, when it has several words, the beginning up to the first one that says

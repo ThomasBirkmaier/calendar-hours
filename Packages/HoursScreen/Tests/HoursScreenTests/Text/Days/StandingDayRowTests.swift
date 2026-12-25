@@ -60,6 +60,12 @@ struct StandingDayRowTests {
     }
 
     @Test
+    func `a week that has not been read has none, whoever stands there`() {
+        let far = Step.visit(week: Weeks.number(of: Day(1, 1, 2_050)))
+        #expect(days(1_120, after: far).isEmpty && days(1_120, after: Self.training, far).isEmpty)
+    }
+
+    @Test
     func `they are not there before the first reading`() {
         var screen = Screen.on(scenario.today)
         screen.adapt(to: .window(1_120), at: start)

@@ -11,10 +11,8 @@ struct EventName: Hashable {
     let text: MeasuredText
     let place: Place
 
-    /// How far it reaches beyond its block.
-    var beside: Double {
-        place == .inside ? 0 : text.width + Design.StandingDay.nameAir
-    }
+    /// How far it reaches beyond its block when it stands beside it.
+    var beside: Double { text.width + Design.StandingDay.nameAir }
 
     /// Returns what the event takes of its row together with its name.
     func room(beside block: ClosedRange<Double>) -> ClosedRange<Double> {

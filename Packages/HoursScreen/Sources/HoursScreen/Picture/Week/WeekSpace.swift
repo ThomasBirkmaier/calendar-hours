@@ -1,5 +1,3 @@
-import HoursCore
-
 /// Where the week stands above the strip at one moment, whatever its days are.
 struct WeekSpace {
     let room: Room
