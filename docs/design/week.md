@@ -65,7 +65,7 @@ hairlines of the scale with `ground`.
 - A single title in a day of blank blocks looks like a mistake. So a day has titles only when they stand
   for at least a third of its hours, and a week only when they do for half of them.
 - Events that overlap or touch are one block. It has the title of the first one and the number of the
-  others: "Focus +1".
+  others: "Focus +1". Where the number has no room, the title stands alone.
 - Two blocks that touch have no wall and no corners between them. The wall is whole from 2 apart and the
   corners from 5. So a day comes apart only where there is a break, on its way and at rest.
 - The way to work and back is a line at the middle of the row, `Design.Line.now` thick, in `site`.

@@ -31,6 +31,19 @@ struct EventNamesTests {
     }
 
     @Test
+    mutating func `where the number of the others has no room, the name stands alone`() {
+        scenario.add("Focus", on: monday, at(8)..<at(9))
+        scenario.add("Review", on: monday, at(9)..<at(10, 30))
+        #expect(names[0] == ["Focus"])
+        scenario.add("Project meeting", on: monday.advanced(by: 1), at(8)..<at(14, 30))
+        scenario.add("Review", on: monday.advanced(by: 1), at(9)..<at(10))
+        // It has its whole form there, so the names of the week stay long.
+        #expect(names[0] == ["Focus"] && names[1] == ["Project meeting"])
+        scenario.add("Review", on: monday, at(10, 30)..<at(13))
+        #expect(names[0] == ["Focus +2"])
+    }
+
+    @Test
     mutating func `a name that is too long in every form changes nothing for the others`() {
         scenario.add("Project meeting", on: monday, at(8)..<at(16))
         scenario.add("Project meeting", on: monday.advanced(by: 3), at(8)..<at(9))

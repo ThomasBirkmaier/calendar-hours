@@ -40,7 +40,7 @@ struct EventNames {
     ) -> MeasuredText? {
         let side = Design.DayTime.titleSides.upperBound
         return ruler.first(
-            of: [isShort ? block.names.last : block.names.first].compactMap(\.self),
+            of: (isShort ? block.names.last : block.names.first) ?? [],
             Design.Text.title,
             in: scale.places(of: block.times).length - side - side,
         )
