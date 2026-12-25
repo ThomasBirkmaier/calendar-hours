@@ -90,6 +90,7 @@ struct PictureView: View {
             eventGrid: { session.eventGrid(of: $0, at: moment) },
             week: week,
             days: session.days(in: week),
+            openDay: session.openDay(of: figures, in: week, measures),
             frames: session.frames(at: moment),
             place: session.screen.place,
             measures: measures,

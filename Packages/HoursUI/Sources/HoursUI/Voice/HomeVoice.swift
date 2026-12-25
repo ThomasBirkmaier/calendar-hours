@@ -18,8 +18,7 @@ struct HomeVoice: View {
                 SpokenView(element: stop.element, take: take)
                     .accessibilityIdentifier(stop.identifier ?? "")
                     .accessibilitySortPriority(VoiceOrder.priority(of: stop, in: stops))
-                    // What can be tapped lies above what is only read.
-                    .zIndex(stop.element.tap == nil ? 0 : 1)
+                    .zIndex(stop.layer)
                     .fills(stop.box)
             }
         }
