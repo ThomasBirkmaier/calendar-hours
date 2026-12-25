@@ -11,7 +11,7 @@ extension Scenario {
         _ formats: Formats = .british,
         beside open: Place.Open? = nil,
     ) -> WeekPage {
-        WeekPage(of: day ?? today, nil, state(open), facts, formats)
+        WeekPage(of: day ?? today, state(open), facts, formats)
     }
 }
 

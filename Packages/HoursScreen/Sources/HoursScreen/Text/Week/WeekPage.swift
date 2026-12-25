@@ -30,17 +30,10 @@ public struct WeekPage: Hashable, Sendable {
     ///
     /// - Parameters:
     ///   - day: A day of the week. While the strip runs, it is the one under the cursor.
-    ///   - notice: What needs an answer or has gone wrong, or nil.
     ///   - state: What is open.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers, dates and times.
-    init(
-        of day: Day,
-        _ notice: Notice?,
-        _ state: OpenState,
-        _ facts: Facts,
-        _ formats: Formats,
-    ) {
+    init(of day: Day, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
         let week = Period(.week, containing: day)
         let summary = facts.summary(of: week)
         name = facts.name(of: week, formats)
@@ -56,7 +49,7 @@ public struct WeekPage: Hashable, Sendable {
         rateTitle = rates.flatMap { rates in
             if case .withheld = rates.rate.percent { nil } else { Wording.Rate.title }
         }
-        note = Note(week, notice, state, facts, formats)
+        note = Note(week, state, facts, formats)
         days = DayRow.all(in: week, state, facts, formats)
     }
 

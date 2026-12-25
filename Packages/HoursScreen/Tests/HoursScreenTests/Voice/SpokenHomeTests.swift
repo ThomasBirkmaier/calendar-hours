@@ -56,13 +56,17 @@ struct SpokenHomeTests {
     }
 
     @Test
-    mutating func `what needs an answer stands below the week`() {
+    mutating func `what needs an answer stands before the buttons`() {
         scenario.select("Good Friday", in: .holidays, isSelected: false)
-        #expect(
-            scenario.aboveMonth().suffix(2) == ["Which holidays are days off?", "Choose"]
-        )
         scenario.memory.isStored = false
-        #expect(scenario.aboveMonth().last == "The last change was not saved.")
+        let elements = scenario.elements().suffix(4)
+        #expect(
+            elements.map(\.spoken)
+                == ["Last change not saved", "Which holidays are off?"] + buttons
+        )
+        #expect(
+            elements.prefix(2).map(\.tap) == [nil, .step(.tap(.settings(.titles(.holidays))))]
+        )
     }
 
     @Test
@@ -83,7 +87,7 @@ struct SpokenHomeTests {
         )
         #expect(scenario.elements().map(\.tap) == [nil, nil, .accessQuestion])
         scenario.memory.isStored = false
-        #expect(scenario.elements().first?.spoken == "The last change was not saved.")
+        #expect(scenario.elements().last?.spoken == "Last change not saved")
     }
 
     @Test(

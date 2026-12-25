@@ -13,7 +13,7 @@ public struct SpokenHome: Hashable, Sendable {
         elements =
             switch page {
             case .noAccess(let page):
-                (page.notice.map(Self.elements) ?? []) + Self.elements(of: page.cause)
+                Self.elements(of: page.cause) + Self.elements(of: page.notices)
             case .figures(let figures): Self.elements(of: figures)
             }
     }
@@ -41,6 +41,6 @@ public struct SpokenHome: Hashable, Sendable {
     private static func buttons(of page: HomeFigures) -> [Element] {
         let rules = Element(page.rules.spoken, .rules, isOpen: page.shownRules != nil)
         return [page.today?.button].compactMap(\.self).map(Element.init)
-            + [rules, Element(page.settings)]
+            + elements(of: page.notices) + [rules, Element(page.settings)]
     }
 }

@@ -6,8 +6,6 @@ import HoursCore
 public struct SettingsPage: Hashable, Sendable {
     /// What stands above the sentences at the first start, or nil later on.
     public let introduction: String?
-    /// What has gone wrong, below the sentences and always in sight, or nil.
-    public let notice: Notice?
     /// The sentences from the top to the bottom.
     public let sentences: [SettingsSentence]
     /// The choices behind the word that is open, or nil.
@@ -32,7 +30,6 @@ public struct SettingsPage: Hashable, Sendable {
         introduction = settings.proposal.map { proposal in
             proposal.hasFoundRoles ? Wording.Settings.found : Wording.Settings.nothingFound
         }
-        notice = Notice.current(settings, facts, isInSettings: true)
         let context = SettingsContext(
             settings: document,
             question: question,
