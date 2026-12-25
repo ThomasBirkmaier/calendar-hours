@@ -21,9 +21,3 @@ extension Facts {
         }
     }
 }
-
-extension DayRecord {
-    /// Whether the day has a row in its opened week: Monday to Friday, and a day at the weekend
-    /// when it holds an event.
-    var hasRow: Bool { day.weekday.isWorkingDay || !events.isEmpty }
-}

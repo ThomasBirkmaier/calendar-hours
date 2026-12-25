@@ -53,7 +53,7 @@ The order is that of the meaning, not of the place:
   what speaks for it and whether it is selected. A "−" or "+" speaks the new value.
 - The panel "How it counts" takes the focus when it opens and gives it back to its button.
 
-## Keys
+## An iPhone with a keyboard or a pointer
 
 | Key | What it does |
 | --- | --- |
@@ -64,31 +64,15 @@ The order is that of the meaning, not of the place:
 | Escape | one step back, `Step.back` |
 | Tab | from one figure to the next |
 
-⌘← and ⌘→ do the same as the arrows and stand in the menu "Go" with ⌘T. The focus has the ring of the
-system.
-
-## Pointer
-
+- ⌘← and ⌘→ do the same as the arrows. With ⌘T they are the commands under "Go". The focus has the ring of
+  the system.
 - A click does what a tap does. The touched box is filled while the button is down. Nothing changes when
   the pointer only passes.
-- Over the strip the pointer is an open hand, and a closed one while it drags.
 - Two fingers on a trackpad or a wheel move the strip with the momentum of the system. A pinch changes the
   length of time.
 - Glass reacts to a pressed button as to a finger.
 
-## Window on a Mac
+## On a Mac
 
-There is one window. The picture is the same as on the iPhone and follows the width and the height of the
-window through `Room`: columns and strip get wider, the figures grow with the height up to their largest
-size.
-
-- The picture below the title bar opens with 440 × 840. It is at least 390 wide and 620 high, so it always
-  fits at the default text size. The window is higher by its title bar, which lies outside of the safe
-  area.
-- The background is `ground` up to the upper edge. The title bar has no line and no title, and the picture
-  begins below its buttons.
-- The buttons of the app stay in the lower corners, "Today" in the middle.
-- A wide window shows more weeks. A year is spread over the width as far as `Design.Strip.weekInYear`
-  allows. Hours and days on site keep the widths of their columns on the right, so the bars of the hours
-  get longer.
-- Two pixels stand for a point on many displays. `Pixels` then makes a line of `Design.Line.now` 1.5 wide.
+A window on a Mac has an arrangement for its width, see [Mac](mac.md). Its keys, its pointer, its menus and
+what differs for VoiceOver stand in [Window on a Mac](mac-window.md). A Mac has no list for large text.

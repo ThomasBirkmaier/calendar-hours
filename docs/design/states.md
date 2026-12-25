@@ -3,7 +3,8 @@
 ## A calendar is missing
 
 Hours that are certain stay. Whatever depends on the missing calendar goes, and its cause stands in the
-place of the reasons for days off, so nothing below moves.
+place of the reasons for days off, so nothing below moves. In a wide window on a Mac it stands in another
+place, see [Mac](mac.md#states).
 
 ```text
 This week  12 – 18 Oct
@@ -39,7 +40,8 @@ with the question for this calendar.
   stands there: "Missing: Vacation and Holidays". Only when the names are too long even for it, it ends with
   "…". A text of the app is never cut. VoiceOver speaks the whole title, and the settings mark each calendar.
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
-- It is not there with the week open and in the settings, where the word of the calendar says it.
+- It is not there with the week open and in the settings, where the word of the calendar says it. The
+  place of the cause itself comes from `WeekPicture`, and it goes in 0…0.16 of `opening`.
 - The box of the hours covers the whole width, but ends 14 below the line of the week. The rows of month
   and year are one box each. The word lies above all of them.
 

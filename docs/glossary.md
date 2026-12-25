@@ -22,7 +22,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Medium widget | The widget in the medium of the sizes that the operating system offers. |
 | Non-working holiday | A holiday whose title the user has selected as non-working. |
 | On-site goal | The attendance rate that the user wants to reach in every month, in whole percent. It counts as long as at least one title is a commute title. |
-| Open a number | Let the app show in place what the number is made of: the actual hours and the target hours of a week open its days, those of a month its weeks, those of a year its months, an attendance rate its days, and the remaining on-site days the weekdays of the month. The requirements state what the calendar hours of an other calendar open. |
+| Open a number | Let the app show in place what the number is made of: the actual hours and the target hours of a week open its days, those of a month its weeks, those of a year its months, an attendance rate its days, and the remaining on-site days the weekdays of the month. The requirements state what the calendar hours of an other calendar open. In a wide window the actual hours and the target hours of the selected week are open as long as the user has opened no other number; there, “no number is open” means that no other one is. |
 | Open day | A weekday from today on that is not a recorded day. |
 | Other calendar | A calendar in the device calendar without a calendar role. |
 | Recorded day | A weekday on which a work event or a commute event starts or that is a day off. |
@@ -43,5 +43,6 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Week | Monday 00:00 to Sunday 24:00. |
 | Weekday | A day from Monday to Friday. |
 | Weekly target | The hours that the user sets as the working time of a week without days off. |
+| Wide window | A window of the app on a Mac that has room for the days of the selected week at all times. The [design](design/mac.md#rule) states from which width on. |
 | Work calendar | A calendar with the calendar role work. “The work calendar” means all of them, if there are several. |
 | Work event | A timed event in the work calendar that is not a commute event. |

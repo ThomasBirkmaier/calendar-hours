@@ -40,7 +40,7 @@ struct RoomWaysTests {
     func `no day of the week ever reaches the row of the month`(way: Way) {
         for (size, days) in zip(Self.sizes, 5...7) {
             let room = Room(size: size)
-            let opening = room.opening(days: days)
+            let opening = room.opening(.rows(days))
             for pose in poses(way) {
                 let middles = (0..<days)
                     .map { opening.position(of: $0, after: pose.opening).level }
@@ -56,6 +56,7 @@ struct RoomWaysTests {
         for pose in poses(way) {
             let heights = room.heights(pose)
             #expect(heights.others <= heights.strip + 1e-6)
+            #expect(heights.others < heights.calendars)
             #expect(room.eventGrid(pose, in: .week).space.height >= 0)
             guard isNarrow(way.start), isNarrow(way.goal) else { continue }
             // The week is a little slower than the events, so the rows breathe by a point.

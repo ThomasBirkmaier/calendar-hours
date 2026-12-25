@@ -13,12 +13,16 @@ public enum Tone: CaseIterable, Sendable {
     case edge
     /// Days on site.
     case site
+    /// Text on a day on site.
+    case siteText
     /// Days on site that are not being read.
     case siteAway
     /// Days at home.
     case home
     /// Days at home that are not being read.
     case homeAway
+    /// The thin rest of a bar up to its target.
+    case rail
     /// Now: the present week and what belongs to today, and nothing else.
     ///
     /// It comes and goes at once, never through another colour.

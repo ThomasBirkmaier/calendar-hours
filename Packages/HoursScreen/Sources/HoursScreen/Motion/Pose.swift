@@ -31,6 +31,12 @@ public struct Pose: Hashable, Sendable {
     /// How far the events of an other calendar are open, from 0 to 1.
     public internal(set) var events = 0.0
 
+    /// How far a figure of the month is open and how far one of the year, each from 0 to 1.
+    ///
+    /// The one of the hours stays open below a list of the other calendars.
+    var monthOpen = 0.0
+    var yearOpen = 0.0
+
     /// The hours that fill the height of the strip.
     var hours = Design.Strip.leastHours
     /// The first and the last week that touch the year which the strip shows when it frames one.
@@ -79,15 +85,23 @@ extension Pose {
             case .month: Self.quarter
             case .year: Self.zooms.upperBound
             }
-        switch place.open {
+        onSite = place.countsDaysOnSite ? 1 : 0
+        show(place.period(.year))
+        if let open = place.open { show(open) }
+    }
+
+    /// Shows what is open with nothing else beside it.
+    private mutating func show(_ open: Place.Open) {
+        switch open {
         case .hours(.week): opening = 1
         case .attendance, .remaining: share = 1
         case .settings: settings = 1
         case .other: events = 1
-        default: break
+        case .hours, .others: break
         }
-        onSite = place.countsDaysOnSite ? 1 : 0
-        show(place.period(.year))
+        guard !open.isSettings else { return }
+        monthOpen = open.unit == .month ? 1 : 0
+        yearOpen = open.unit == .year ? 1 : 0
     }
 
     /// Lets the strip show another year when it frames one.
@@ -108,6 +122,8 @@ extension Pose {
         case onSite
         case settings
         case events
+        case monthOpen
+        case yearOpen
         case hours
         case firstWeek
         case lastWeek
@@ -129,6 +145,8 @@ extension Pose {
             case .onSite: \.onSite
             case .settings: \.settings
             case .events: \.events
+            case .monthOpen: \.monthOpen
+            case .yearOpen: \.yearOpen
             case .hours: \.hours
             case .firstWeek: \.firstWeek
             case .lastWeek: \.lastWeek
