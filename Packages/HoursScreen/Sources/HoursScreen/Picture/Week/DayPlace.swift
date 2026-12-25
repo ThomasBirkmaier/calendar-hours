@@ -62,20 +62,25 @@ extension DayPlace {
         )
     }
 
-    /// Returns the part of the way sideways after which no block stands where the name of the day
-    /// comes.
+    /// Returns the part of the way sideways after which neither a block nor a dot stands where the
+    /// name of the day comes.
     private static func clear(_ picture: DayPicture) -> Double {
         typealias Time = Design.DayTime
-        let start = picture.whole.lowerBound
         let end = picture.space.columns.left + (Time.date + Time.nameAir) * picture.space.text
-        guard start < end else { return 0 }
-        return picture.day.events
-            .map { event in
-                let goal = picture.scale.places(of: event.times).lowerBound
-                // An event that is about to go takes its claim along.
-                return end.part(of: start...max(goal, end)) * event.presence
-            }
-            .reduce(0, max)
-            .clamped(to: Design.Spread.nameComes)
+        let way = { (start: Double, goal: Double) in
+            // The dot of a day full of work comes to rest right beside the date.
+            let limit = min(end, goal)
+            return start < limit ? limit.part(of: start...goal) : 0
+        }
+        let events = picture.day.events.map { event in
+            let goal = picture.scale.places(of: event.times).lowerBound
+            // An event that is about to go takes its claim along.
+            return way(picture.whole.lowerBound, goal) * event.presence
+        }
+        let radius = Design.DayLine.dot
+        let dots = picture.dots.map { dot in
+            way(dot.value.line - radius, dot.value.row - radius) * dot.part
+        }
+        return (events + dots).reduce(0, max).clamped(to: Design.Spread.nameComes)
     }
 }

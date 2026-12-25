@@ -10,15 +10,15 @@ extension Design {
         static let least = 2.0
         static let radius = 4.0
         static let radiusOfDays = 2.5
-        /// The space beside the letter of a day at which it is gone and at which it is whole.
-        ///
-        /// Both are close together, so that hardly any day has a pale letter at rest.
-        static let letterSides = 3.0...4
+        /// The space beside the letter of a day at which it is gone on the way and at which it is
+        /// whole, which it needs at rest.
+        static let letterSides = 1.0...3
 
         /// How far the thin rest up to the target begins behind the hours, or behind nothing.
         static let railHead = 1.0...4
-        /// The way from the hours to the target on which this rest comes.
-        static let railComes = 5.0...8
+        /// The space from the hours to the target at which this rest is gone on the way and at
+        /// which it is whole, which it needs at rest.
+        static let railComes = 4.0...7
         /// The target of a week with fewer hours to work than this has no mark.
         static let leastTarget = 0.3
         /// The marks above and below the line at the target.
@@ -33,7 +33,7 @@ extension Design {
         /// A day off, and the space between the last one and the end of the hours.
         static let dot = 3.5
         static let dotsFoot = 8.0
-        /// The hours that a day off has room for in a week without a target.
+        /// The hours for which a day off has room in a week without a target.
         static let day = 8.0
 
         /// From the line to the foot of what stands below it, and the space between two reasons.
@@ -53,7 +53,8 @@ extension Design {
         static let radius = 5.0
         /// The least width of an hour in a usual week.
         static let leastHour = 8.0
-        /// The space beside the title of an event at which it is gone and at which it is whole.
+        /// The space beside the title of an event at which it is gone on the way and at which it is
+        /// whole, which it needs at rest.
         static let titleSides = 1.0...3
         /// A day whose titles stand for less than one of so many of its hours has none, and so has
         /// a whole week.
@@ -104,8 +105,9 @@ extension Design {
         /// A day whose letter or title stands on black in one week and on white in the other one
         /// has none in between.
         static let text = 0.6...0.95
-        /// How far a day that only one of two weeks has must be there until its block has its tone.
-        static let dayComes = 0.0...0.1
+        /// How far something that only one of two weeks has must be there until it is whole, while
+        /// it goes to its place: a day in the line, the target or the rest up to it.
+        static let comes = 0.0...0.5
         /// How far an event has to be there until the one beside it in the line makes room for it.
         static let touches = 0.0...0.3
         /// How soon nothing shines through a block that comes.
@@ -113,7 +115,9 @@ extension Design {
 
         /// The rest of the line and what stands below it.
         static let lineGoes = 0.0...0.16
-        /// The same when the days on site open and when the settings do.
+        /// The reasons for days off, before the first day passes them.
+        static let reasonsGo = 0.0...0.06
+        /// The rest of the line when the days on site open and when the settings do.
         static let lineGoesForDays = 0.0...0.3
         static let goesForSettings = 0.0...0.14
         /// The blocks grow to the height that they have in their rows.
@@ -124,9 +128,10 @@ extension Design {
 
     /// What comes and goes while a day spreads into its row, in parts of this way.
     enum Spread {
+        /// The letter of a day of one event.
+        ///
+        /// That of several is gone before a break opens in the middle.
         static let letterGoes = 0.0...0.25
-        /// The same for a day of several events, between which a break opens.
-        static let letterBreaks = 0.0...0.05
         /// Where an event that is half there, because only one of two weeks has it, is half seen.
         ///
         /// Before, more of it is told by its width.

@@ -1,10 +1,13 @@
 /// The place in the row of a day for a dot and the name behind it.
 ///
 /// They stand at the start of the times when the day holds no event. Otherwise they stand together
-/// behind the last event, or before the first one when only there is room for both.
+/// behind the last event, or before the first one when only there is room for both. Without room
+/// for the name, the dot stands alone beside the date.
 struct DayOffPlace {
-    /// The middle of the dot, or nil when there is no room for it.
-    private let dot: Double?
+    private typealias Time = Design.DayTime
+
+    /// The middle of the dot.
+    let dot: Double
     /// The name behind it, or nil when all of its forms are too long.
     let note: DayNote?
 
@@ -14,31 +17,30 @@ struct DayOffPlace {
     ///   - names: The name in ever shorter forms.
     ///   - events: Where the events of the day lie.
     ///   - times: Where the times of the week begin and end.
+    ///   - end: How far a name reaches at most in a row without an event.
     ///   - ruler: Tells the widths of the names.
     init(
         _ names: [String],
         beside events: [ClosedRange<Double>],
         in times: ClosedRange<Double>,
+        until end: Double,
         _ ruler: Ruler,
     ) {
-        typealias Time = Design.DayTime
-        let (radius, air) = (Design.DayLine.dot, Time.dotAir)
+        let air = Time.dotAir
         guard let first = events.map(\.lowerBound).min(), let last = events.map(\.upperBound).max()
         else {
-            let start = times.lowerBound + Time.dotHead
-            dot = start
-            note = Self.note(names, behind: start, before: times.upperBound, ruler)
+            dot = times.lowerBound + Time.dotHead
+            note = Self.note(names, behind: dot, before: end, ruler)
             return
         }
-        let behind = last + air
-        let start = times.lowerBound + radius
-        if let name = Self.note(names, behind: behind, before: times.upperBound, ruler) {
-            (dot, note) = (behind, name)
+        let start = times.lowerBound + Design.DayLine.dot
+        if let name = Self.note(names, behind: last + air, before: times.upperBound, ruler) {
+            (dot, note) = (last + air, name)
         } else if let text = Self.note(names, behind: start, before: first - air, ruler)?.text {
             let left = first - air - text.width
             (dot, note) = (left - Time.nameHead, DayNote(text: text, left: left))
         } else {
-            dot = behind + radius <= times.upperBound ? behind : nil
+            dot = times.lowerBound - (Time.head - Time.date).half * ruler.text
             note = nil
         }
     }
@@ -50,14 +52,8 @@ struct DayOffPlace {
         before end: Double,
         _ ruler: Ruler,
     ) -> DayNote? {
-        let left = dot + Design.DayTime.nameHead
+        let left = dot + Time.nameHead
         return ruler.first(of: names, Design.Text.note, in: end - left)
             .map { DayNote(text: $0, left: left) }
-    }
-
-    /// Returns the dot that has a place in the line of the week.
-    func dot(line: Double) -> DayOffDot {
-        // Without room in the row it goes away beside its place in the line.
-        DayOffDot(line: line, row: dot ?? line, inRow: dot == nil ? 0 : 1)
     }
 }

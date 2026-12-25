@@ -24,7 +24,7 @@ struct WeekTimesTests {
         #expect(scenario.times()?.days.map(\.hasRow) == Weekday.allCases.map(\.isWorkingDay))
         scenario.addCommute(on: monday.advanced(by: 5))
         #expect(scenario.times()?.days.map(\.hasRow) == Weekday.allCases.map { $0 != .sunday })
-        #expect(scenario.times()?.days.count { $0.noEvents != nil } == 5)
+        #expect(scenario.times()?.days.count { !$0.noEvents.isEmpty } == 5)
     }
 
     @Test

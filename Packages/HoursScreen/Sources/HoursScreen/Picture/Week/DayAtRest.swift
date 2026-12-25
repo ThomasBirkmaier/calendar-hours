@@ -14,7 +14,7 @@ struct DayAtRest {
     let isOnSite: Bool
     /// Whether the day has a row in the opened week.
     let hasRow: Bool
-    /// The letter of the weekday, or nil on a day without hours.
+    /// The letter of the weekday, or nil when its block has no room for it.
     let letter: MeasuredText?
     /// The work, from morning to evening.
     let events: [Event]

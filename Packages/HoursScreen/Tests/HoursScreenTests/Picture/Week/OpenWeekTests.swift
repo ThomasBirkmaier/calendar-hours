@@ -78,12 +78,12 @@ struct OpenWeekTests {
     @Test(arguments: [(0.8, 4), (1, 6), (1.4, 6), (1.6, 12), (3.4, 0)])
     mutating func `the larger the text, the fewer hours are written`(text: Double, step: Int) {
         scenario.add("Focus", on: monday, at(0)..<at(24))
-        let space = WeekSpace(.resting(.hours(.week)), in: .usual)
         let hours = scenario.times()
             .map { times in
                 WeekAtRest(
                     times,
-                    in: space,
+                    in: .usual,
+                    most: 40,
                     Formats.british.wholeHours,
                     Ruler(text: text, width: Ruler.width(of:_:)),
                 )
@@ -103,8 +103,56 @@ struct OpenWeekTests {
         #expect(open.rows.first?.id == monday)
     }
 
+    /// The narrowest screens, each with the largest text with which it is no list.
+    @Test(
+        arguments: [
+            (Size(width: 320, height: 600), 1.0), (Size(width: 320, height: 1_000), 1.35),
+            (Size(width: 320, height: 1_000), 1.46), (Size(width: 375, height: 667), 1.0),
+            (Size(width: 440, height: 1_000), 1.5),
+        ]
+    )
+    mutating func `[SR-2c058470ca47/AK-fx1f] it says so in every width and with large text`(
+        screen: Size,
+        text: Double,
+    ) {
+        scenario.addOrdinaryDays(monday.advanced(by: 1)...monday.advanced(by: 4))
+        let room = Room(size: screen, text: text)
+        #expect(room.fits)
+        let note = scenario.drawing(opening: 1, in: room).labels
+            .first { ["No work, no commute", "No events"].contains($0.text) }
+        let width = Double(note?.text.count ?? 0) * 0.6 * 15 * text
+        let right = (note?.mark.label?.room.middle ?? 0) + width / 2
+        // The dash for no hours stands at the margin on the right.
+        #expect(note?.mark.opacity == 1 && right < screen.width - 20 - 10 * text - 9)
+    }
+
+    @Test(arguments: [at(9)..<at(19), at(0)..<at(24)])
+    mutating func `a day off full of work has its dot beside the date`(time: Range<Int>) {
+        scenario.addAllDay("Hiking", on: monday...monday)
+        scenario.add("Release", on: monday, time)
+        let dot = open.marks.first { $0.dot != nil }
+        #expect(dot?.dot?.left == 83 && dot?.opacity == 1)
+        #expect(!open.labels.contains { $0.text == "Hiking" })
+    }
+
     @Test
-    mutating func `[SR-1c33d6fc41d7/AK-y1n9] a Saturday with work has a row`() {
+    mutating func `on its way into the row a name stays clear of its dot and of the hours`() {
+        scenario.addOrdinaryDays(monday...monday.advanced(by: 3))
+        for day in 0..<4 { scenario.add("Late", on: monday.advanced(by: day), at(18)..<at(20)) }
+        scenario.addAllDay("Hiking", on: monday.advanced(by: 4)...monday.advanced(by: 4))
+        let picture = scenario.weekPicture()
+        for step in 0...100 {
+            let pose = Pose.resting().with(.opening, Double(step) / 100)
+            let drawing = picture.drawing(pose, in: .usual, nil, width: Ruler.width(of:_:))
+            guard let name = drawing.labels.first(where: { $0.text == "Hiking" })?.mark,
+                let room = name.label?.room, let dot = drawing.marks.compactMap(\.dot).first
+            else { continue }
+            #expect(room.right < 362 + 4 && dot.left + 3.5 <= room.left + 3.001)
+        }
+    }
+
+    @Test
+    mutating func `a Saturday with work has a row`() {
         #expect(open.rows.map(\.id) == (0..<5).map { monday.advanced(by: $0) })
         scenario.add("Project", on: monday.advanced(by: 5), at(10)..<at(11))
         #expect(open.rows.map(\.id) == (0..<6).map { monday.advanced(by: $0) })

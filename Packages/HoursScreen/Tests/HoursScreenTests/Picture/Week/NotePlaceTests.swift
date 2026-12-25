@@ -33,7 +33,7 @@ struct NotePlaceTests {
         let note = scenario.drawing().note
         #expect(note?.line == 0 && note?.texts.count == 1)
         // The target of the week has a day less.
-        let dot = 20 + (28.8 + 4) * hour
+        let dot = 20 + (28.8 + 3.6) * hour
         #expect(abs((note?.texts.first?.place.spot.left ?? 0) - dot + 27) < 0.001)
         #expect(note?.texts.first?.place.spot.top == foot && note?.texts.first?.width == 54)
     }
@@ -53,20 +53,42 @@ struct NotePlaceTests {
         let note = scenario.drawing().note
         let texts = note?.texts ?? []
         #expect(texts.count == 4 && note?.line == 0)
-        for (text, other) in zip(texts, texts.dropFirst()) {
-            #expect(other.place.spot.left - text.place.spot.left - text.width >= 9.999)
-        }
+        let gaps = zip(texts, texts.dropFirst())
+            .map { text, other in
+                other.place.spot.left - text.place.spot.left - text.width
+            }
+        #expect(gaps.allSatisfy { $0 > 9.999 } && (gaps.min() ?? 0) < 10.001)
         #expect((texts.last.map { $0.place.spot.left + $0.width } ?? 500) <= 306.001)
     }
 
     @Test
     mutating func `where not all have room, fewer stand beside the number of the others`() {
-        let titles = ["Hiking by sea", "Moving a flat", "Garden to dig"]
+        scenario.addAllDay("Hiking", on: monday...monday.advanced(by: 2))
+        for (index, title) in ["Moving", "Garden to dig"].enumerated() {
+            let day = monday.advanced(by: index + 3)
+            scenario.addAllDay(title, on: day...day)
+        }
+        // The last one would push the one before it away from its dot.
+        #expect(scenario.drawing().note?.line == 1)
+        #expect(scenario.drawing().note?.texts.count == 3)
+    }
+
+    @Test
+    mutating func `a reason is not named where it would stand below another day`() throws {
+        try scenario.setTarget(20)
+        let titles = ["Moving to the coast", "Hiking"]
         for (index, title) in titles.enumerated() {
             scenario.addAllDay(title, on: monday.advanced(by: index)...monday.advanced(by: index))
         }
-        #expect(scenario.drawing().note?.line == 1)
-        #expect(scenario.drawing().note?.texts.count == 3)
+        // The first one is 171 wide and covers both dots, which are 27 apart.
+        let note = scenario.drawing().note
+        #expect(note?.line == 1 && note?.texts.map(\.width) == [171, 18])
+        scenario.events = []
+        for (index, title) in ["Tour", "Hike"].enumerated() {
+            let day = monday.advanced(by: 3 * index)
+            scenario.addAllDay(title, on: day...day)
+        }
+        #expect(scenario.drawing().note?.line == 0)
     }
 
     @Test
@@ -81,7 +103,7 @@ struct NotePlaceTests {
     mutating func `the reasons go with the line, and with their week`() {
         scenario.addAllDay("Hiking", on: monday...monday)
         scenario.addAllDay("Moving", on: next...next)
-        let ways = [0, 0.08, 0.16].map { place(at: 0, opening: $0)?.texts.first?.place.opacity }
+        let ways = [0, 0.03, 0.06].map { place(at: 0, opening: $0)?.texts.first?.place.opacity }
         #expect(ways == [1, 0.5, nil])
         let weeks = [0.2, 0.45, 0.55, 0.9].map { place(at: $0) }
         #expect(weeks[1] == nil && weeks[2] == nil)
@@ -131,26 +153,29 @@ struct NotePlaceTests {
     }
 
     @Test
-    mutating func `what is missing is said in every week until the scale takes its place`() {
+    mutating func `what is missing is said below the line of every week, and not while it is open`()
+    {
         scenario.access = .denied
         #expect([0, 0.5, 0.9].map { place(at: $0)?.texts.first?.place.opacity } == [1, 1, 1])
+        // The days on site are unknown as well, so it has the whole width.
+        #expect(place(at: 0)?.texts.first?.width == 400)
         // The calendars may still be known although nobody may read them any more.
         let cause = scenario.week().note
-        var known = Scenario()
-        known.addOrdinaryDays(monday...monday.advanced(by: 4))
-        let notes = [0, 0.08, 0.5]
-            .map { opening in
-                known.weekPicture()
-                    .drawing(
-                        .resting().with(.opening, opening),
-                        in: .usual,
-                        cause,
-                        width: Ruler.width(of:_:),
-                    )
-                    .note
-            }
-        #expect(notes.map { $0?.texts.first?.place.opacity } == [1, 0.5, nil])
-        // The days on site are unknown as well, so it has the whole width.
-        #expect(notes[0]?.texts.first?.width == 400)
+        for hasEvents in [false, true] {
+            var known = Scenario()
+            if hasEvents { known.addOrdinaryDays(monday...monday.advanced(by: 4)) }
+            let notes = [0, 0.08, 0.16]
+                .map { opening in
+                    known.weekPicture()
+                        .drawing(
+                            .resting().with(.opening, opening),
+                            in: .usual,
+                            cause,
+                            width: Ruler.width(of:_:),
+                        )
+                        .note
+                }
+            #expect(notes.map { $0?.texts.first?.place.opacity } == [1, 0.5, nil])
+        }
     }
 }

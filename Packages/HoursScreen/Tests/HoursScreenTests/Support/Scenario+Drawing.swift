@@ -12,13 +12,21 @@ extension Scenario {
     func weekPicture(_ days: Day...) -> WeekPicture {
         let known = facts
         let weeks = (days.isEmpty ? [today] : days)
-            .compactMap { day in
-                WeekTimes(Period(.week, containing: day), known, .british)
-                    .map { (Weeks.number(of: day), $0) }
-            }
-        return WeekPicture(
-            Dictionary(uniqueKeysWithValues: weeks),
+            .map { (Weeks.number(of: $0), Period(.week, containing: $0)) }
+        let columns = weeks.compactMap { number, week in
+            WeekColumn(week, known).map { (number, $0) }
+        }
+        let times = weeks.compactMap { number, week in
+            WeekTimes(week, known, .british).map { (number, $0) }
+        }
+        let strip = StripPicture(
+            Dictionary(uniqueKeysWithValues: columns),
             today: today,
+            formats: .british,
+        )
+        return WeekPicture(
+            Dictionary(uniqueKeysWithValues: times),
+            above: strip,
             formats: .british,
         )
     }
@@ -50,17 +58,5 @@ extension WeekDrawing {
 
 extension Mark {
     /// The space of a block or of an outline, or nil for another form.
-    var space: Box? {
-        guard points.isEmpty else {
-            let (lefts, tops) = (points.map(\.left), points.map(\.top))
-            let (left, top) = (lefts.min() ?? 0, tops.min() ?? 0)
-            return Box(
-                left: left,
-                top: top,
-                width: (lefts.max() ?? 0) - left,
-                height: (tops.max() ?? 0) - top,
-            )
-        }
-        return block
-    }
+    var space: Box? { points.isEmpty ? block : .around(points) }
 }

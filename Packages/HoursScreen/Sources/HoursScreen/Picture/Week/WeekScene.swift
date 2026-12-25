@@ -5,6 +5,7 @@ struct WeekScene {
     private let week: WeekMix
     private let space: WeekSpace
     private let opening: WeekOpening
+    private let line: DayLine
     /// The days from Monday to Sunday.
     private let days: [DayPicture]
 
@@ -14,14 +15,19 @@ struct WeekScene {
         self.week = week
         self.space = space
         opening = way
-        var start = space.columns.left
+        let places = DayLine(
+            week.days.map { ($0.hours, $0.presence) },
+            target: week.target,
+            in: space.columns,
+            most: space.mostHours,
+        )
+        line = places
         days = week.days.enumerated()
             .map { index, day in
-                let place = start...(start + day.hours * space.hour)
-                start = place.upperBound
-                return DayPicture(
+                DayPicture(
                     day,
-                    in: place,
+                    index,
+                    in: places,
                     way.position(of: index, after: space.opening),
                     row: way.height(of: index),
                     block: way.block(of: index),
@@ -43,10 +49,10 @@ struct WeekScene {
             space: space,
             days: opening.top...opening.bottom,
         )
-        let line = DayLinePicture(week: week, space: space)
-        let present = line.today(below: days[today.rawValue].whole, distance)
+        let picture = DayLinePicture(week: week, line: line, space: space)
+        let present = picture.today(below: days[today.rawValue].whole, distance)
         let marks =
-            hours.marks() + days.dropFirst().map(\.hairline) + line.marks()
+            hours.marks() + days.dropFirst().map(\.hairline) + picture.marks()
             + days.flatMap(\.ground) + days.flatMap(\.front)
         return marks.map { $0.faded(to: space.seen) } + [present].compactMap(\.self)
     }

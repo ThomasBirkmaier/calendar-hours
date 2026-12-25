@@ -2,48 +2,43 @@
 /// target itself, and today.
 struct DayLinePicture {
     let week: WeekMix
+    let line: DayLine
     let space: WeekSpace
 
     /// The thin rest from the hours to the target, or from the start when there are none yet.
-    private var rests: [Mark] {
-        let end = space.columns.left + week.hours * space.hour
-        let head = Design.DayLine.railHead.value(at: week.hours.clamped(to: 0...1))
-        return week.targets.map { target in
-            let place = space.columns.left + target.value * space.hour
-            let line = Mark.Line(
-                start: Spot(left: min(end + head, place), top: space.heights.line),
-                end: Spot(left: place, top: space.heights.line),
-                width: Design.Line.fine,
-            )
-            let seen = (place - end).part(of: Design.DayLine.railComes)
-            return Mark(form: .line(line), tone: .rail, opacity: target.part * seen * space.beside)
-        }
+    private var rest: Mark {
+        let hours = week.days.reduce(0) { $0 + $1.hours }
+        let head = Design.DayLine.railHead.value(at: hours.clamped(to: 0...1))
+        let form = Mark.Line(
+            start: Spot(left: min(line.end + head, line.target), top: space.heights.line),
+            end: Spot(left: line.target, top: space.heights.line),
+            width: Design.Line.fine,
+        )
+        let seen = (line.target - line.end).part(of: Design.DayLine.railComes)
+        return Mark(form: .line(form), tone: .rail, opacity: week.restSeen * seen * space.beside)
     }
 
     /// The marks above and below the line at the target.
     private var notches: [Mark] {
-        week.targets.flatMap { target in
-            let place = space.columns.left + target.value * space.hour
-            let away = space.line.half + Design.DayLine.notchAir
-            return [-1.0, 1]
-                .map { side in
-                    let start = space.heights.line + side * away
-                    let line = Mark.Line(
-                        start: Spot(left: place, top: start),
-                        end: Spot(left: place, top: start + side * Design.DayLine.notch),
-                        width: Design.Line.target,
-                    )
-                    return Mark(
-                        form: .line(line),
-                        tone: .ink,
-                        opacity: target.part * space.beside,
-                    )
-                }
-        }
+        let away = space.line.half + Design.DayLine.notchAir
+        return [-1.0, 1]
+            .map { side in
+                let start = space.heights.line + side * away
+                let notch = Mark.Line(
+                    start: Spot(left: line.target, top: start),
+                    end: Spot(left: line.target, top: start + side * Design.DayLine.notch),
+                    width: Design.Line.target,
+                )
+                return Mark(
+                    form: .line(notch),
+                    tone: .ink,
+                    opacity: week.targetSeen * space.beside,
+                )
+            }
     }
 
     /// Returns the marks behind the days.
-    func marks() -> [Mark] { rests + notches }
+    func marks() -> [Mark] { [rest] + notches }
 
     /// Draws the line below today.
     ///
@@ -58,11 +53,11 @@ struct DayLinePicture {
         let length = min(block.length, Design.DayLine.today) * near * space.rest
         guard length > 0 else { return nil }
         let top = space.heights.line + space.line.half + Design.DayLine.todayAir
-        let line = Mark.Line(
+        let form = Mark.Line(
             start: Spot(left: block.middle - length.half, top: top),
             end: Spot(left: block.middle + length.half, top: top),
             width: Design.Line.now,
         )
-        return Mark(form: .line(line), tone: .now, opacity: 1)
+        return Mark(form: .line(form), tone: .now, opacity: 1)
     }
 }

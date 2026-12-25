@@ -1,19 +1,24 @@
-/// A week as it stands at rest in some space: what has room there, and where.
+/// A week as it stands at rest in some room: what has room there, and where.
 ///
-/// All that depends on the widths of texts is decided for each week by itself. So nothing changes
-/// its mind while the strip goes from one week to another.
+/// All that depends on the widths of texts or on a least space is decided for each week by itself,
+/// with nothing else open. So nothing changes its mind on the way, and nothing is half seen at
+/// rest.
 struct WeekAtRest {
     private typealias Scale = Design.DayScale
 
     /// The days from Monday to Sunday.
     let days: [DayAtRest]
+    /// Where the dots of the days off stand in the line, or nil for a day that is not off.
+    let dots: [Double?]
     /// The target hours, or nil when there are none worth a mark.
     let target: Double?
+    /// Whether the thin rest between the hours and the target is long enough to be a line.
+    let hasRest: Bool
     /// The scale of the times of day.
     let scale: TimeScale
     /// The hours of the day that are written above the scale, or nothing without an event.
     let times: [WrittenHour]
-    /// Whether any day holds an event, and whether none does and none is off.
+    /// Whether any day holds an event, and whether the calendars hold nothing for the week.
     let hasEvents: Bool
     let isEmpty: Bool
 
@@ -21,54 +26,99 @@ struct WeekAtRest {
     ///
     /// - Parameters:
     ///   - week: The days and their events.
-    ///   - space: Where it stands.
+    ///   - room: Where it stands.
+    ///   - most: The hours of the longest week on the strip.
     ///   - clock: How each hour of the day is written.
     ///   - ruler: Tells the widths of the texts.
-    init(_ week: WeekTimes, in space: WeekSpace, _ clock: [String], _ ruler: Ruler) {
-        let measure = TimeScale(hours: week.hours, places: space.times)
+    init(
+        _ week: WeekTimes,
+        in room: Room,
+        most: Double,
+        _ clock: [String],
+        _ ruler: Ruler,
+    ) {
+        let columns = Columns(width: room.size.width, open: 0)
+        let goal = week.column.target.flatMap { $0 > Design.DayLine.leastTarget ? $0 : nil }
+        let line = DayLine(
+            week.days.map { ($0.entry.hours, $0.entry.hours > 0 ? 1 : 0) },
+            target: goal ?? 0,
+            in: columns,
+            most: most,
+        )
+        let measure = TimeScale(hours: week.hours, places: room.times)
         let names = EventNames(week.days, on: measure, ruler).names
-        var dots = Self.dots(of: week, in: space).makeIterator()
-        days = zip(week.days, names)
-            .map { day, names in
-                let isOff = !day.dayOff.isEmpty
-                let place = DayOffPlace(
-                    isOff ? day.dayOff : week.isEmpty ? [] : [day.noEvents].compactMap(\.self),
-                    beside: day.times.map(measure.places),
-                    in: space.times,
-                    ruler,
-                )
-                return DayAtRest(
-                    hours: day.entry.hours,
-                    isOnSite: day.entry.isOnSite,
-                    hasRow: day.hasRow,
-                    letter: day.entry.hours > 0
-                        ? ruler.measured(day.entry.weekday.letter, Design.Text.letter) : nil,
-                    events: zip(day.blocks, names)
-                        .map { DayAtRest.Event(times: $0.times, hours: $0.hours, name: $1) },
-                    commutes: day.commutes,
-                    dot: isOff ? dots.next().map(place.dot) : nil,
-                    note: place.note,
-                )
-            }
-        target = week.column.target.flatMap { $0 > Design.DayLine.leastTarget ? $0 : nil }
+        let behind = Self.dots(of: week, behind: line, in: columns)
+        days = week.days.indices.map { number in
+            let day = week.days[number]
+            let place = DayOffPlace(
+                day.dayOff.isEmpty && !week.isEmpty ? day.noEvents : day.dayOff,
+                beside: day.times.map(measure.places),
+                in: room.times,
+                until: columns.right - Self.dash(ruler),
+                ruler,
+            )
+            return DayAtRest(
+                hours: day.entry.hours,
+                isOnSite: day.entry.isOnSite,
+                hasRow: day.hasRow,
+                letter: Self.letter(of: day, in: line.days[number], ruler),
+                events: zip(day.blocks, names[number])
+                    .map { DayAtRest.Event(times: $0.times, hours: $0.hours, name: $1) },
+                commutes: day.commutes,
+                dot: behind[number].map { DayOffDot(behind: $0, row: place.dot) },
+                note: place.note,
+            )
+        }
+        dots = behind.map { $0.map(line.place) }
+        target = goal
+        hasRest = line.target - line.end >= Design.DayLine.railComes.upperBound
         scale = measure
         hasEvents = week.hasEvents
         isEmpty = week.isEmpty
         times = hasEvents ? Self.times(on: measure, clock, ruler) : []
     }
+}
 
-    /// Returns the places of the dots for the days off behind the hours or the target.
+extension WeekAtRest {
+    /// Returns how many hours the dot of each day off stands behind everything else.
     ///
     /// They stand as far from each other as if work was done on them, or closer where a long week
     /// leaves less room.
-    private static func dots(of week: WeekTimes, in space: WeekSpace) -> [Double] {
-        let count = week.days.count { !$0.dayOff.isEmpty }
-        guard count > 0 else { return [] }
-        let hours = max(week.column.hours, week.column.target ?? 0)
-        let start = space.columns.left + hours * space.hour
-        let room = max(space.columns.hours - Design.DayLine.dotsFoot - start, 0)
-        let step = min(Design.DayLine.day * space.hour, room / (Double(count) - 1.0.half))
-        return (0..<count).map { start + (Double($0) + 1.0.half) * step }
+    private static func dots(
+        of week: WeekTimes,
+        behind line: DayLine,
+        in columns: Columns,
+    ) -> [Double?] {
+        let count = Double(week.days.count { !$0.dayOff.isEmpty })
+        let room = line.room(until: columns.hours - Design.DayLine.dotsFoot)
+        let step = min(week.workingDay, room / max(count - 1.0.half, 1.0.half))
+        var place = -step.half
+        return week.days.map { day in
+            guard !day.dayOff.isEmpty else { return nil }
+            place += step
+            return place
+        }
+    }
+
+    /// Returns the letter of a day, or nil when its block in the line has too little room for it.
+    private static func letter(
+        of day: DayTimes,
+        in place: ClosedRange<Double>,
+        _ ruler: Ruler,
+    ) -> MeasuredText? {
+        typealias Line = Design.DayLine
+        guard day.entry.hours > 0 else { return nil }
+        let sides = Line.gap + Line.letterSides.upperBound + Line.letterSides.upperBound
+        return ruler.first(
+            of: [day.entry.weekday.letter],
+            Design.Text.letter,
+            in: place.length - sides,
+        )
+    }
+
+    /// Returns the room at the end of a row for what stands there for no hours.
+    private static func dash(_ ruler: Ruler) -> Double {
+        ruler.measured(Wording.noFigure, Design.Text.hours).width + Design.DayTime.dotAir
     }
 
     /// Returns the hours that are written above the scale: as many as leave space between them.

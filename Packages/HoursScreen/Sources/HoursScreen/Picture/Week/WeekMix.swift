@@ -7,17 +7,17 @@ struct WeekMix {
     let change: WeekChange
     /// The days from Monday to Sunday.
     let days: [DayMix]
-    /// The target hours of both weeks, or of the one that has some.
-    let targets: [WeekChange.Seen<Double>]
+    /// The target hours, which come from nothing or go there when only one of both weeks has some.
+    let target: Double
+    /// How much is seen of the mark at the target, and of the thin rest up to it.
+    let targetSeen: Double
+    let restSeen: Double
     /// The scale of the times, which goes evenly from that of one week to that of the other.
     let scale: TimeScale
     /// The hours of the day that are written above the scale.
     let times: [WeekChange.Seen<WrittenHour>]
     /// How much is seen of the scale, which a week without an event does not have.
     let events: Double
-
-    /// The sum of the hours.
-    var hours: Double { days.reduce(0) { $0 + $1.hours } }
 
     /// Creates the week, or nil when none of the two has been read.
     ///
@@ -30,7 +30,11 @@ struct WeekMix {
             let number = weekday.rawValue
             return DayMix(last?.days[number], next?.days[number], weekday, change)
         }
-        targets = change.seen(last?.target, next?.target) { $0.mixed(with: $1, change.part) }
+        target = (last?.target ?? 0).mixed(with: next?.target ?? 0, change.part)
+        targetSeen = change.presence(last?.target != nil, next?.target != nil)
+            .part(of: Design.WeekChange.comes)
+        restSeen = change.presence(last?.hasRest == true, next?.hasRest == true)
+            .part(of: Design.WeekChange.comes)
         scale = TimeScale(
             hours: start.scale.hours.lowerBound
                 .mixed(

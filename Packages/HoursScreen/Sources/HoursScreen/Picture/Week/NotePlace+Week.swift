@@ -15,20 +15,20 @@ extension NotePlace {
         let seen = isNext ? change.next : change.last
         switch note {
         case .daysOff(let lines):
-            let opacity = seen * space.rest
+            let opacity = seen * space.reasons
             guard opacity > 0, let week else { return nil }
-            self.init(
-                ReasonLine(lines, below: week.days.map(\.dot?.line), in: space, ruler),
-                opacity,
-                space,
-            )
+            // While the days on site open, they go away without finding other places on the way.
+            let columns = Columns(width: space.room.size.width, open: 0)
+            let room = columns.left...columns.hours
+            self.init(ReasonLine(lines, below: week.dots, in: room, ruler), opacity, space)
         case .empty:
             // Two weeks without a day have the same note.
             let stays = last?.isEmpty == true && next?.isEmpty == true
-            self.init(alone: stays ? 1 : seen, until: space.columns.hours, above: week, space)
+            self.init((stays ? 1 : seen) * space.below, until: space.columns.hours, space)
         case .cause:
-            // It counts for all weeks, and nobody knows any days on site beside it.
-            self.init(alone: 1, until: space.columns.right, above: week, space)
+            // It counts for all weeks, and nobody knows any days on site beside it. In the opened
+            // week the scale of the hours comes to its place.
+            self.init(space.rest, until: space.columns.right, space)
         }
     }
 
@@ -41,16 +41,8 @@ extension NotePlace {
         }
     }
 
-    /// Creates the place of a note that stays while the week opens, unless the scale of the hours
-    /// comes to its place.
-    private init?(
-        alone seen: Double,
-        until end: Double,
-        above week: WeekAtRest?,
-        _ space: WeekSpace,
-    ) {
-        let goes = space.opening.part(of: Design.WeekChange.lineGoes)
-        let opacity = seen * space.below * (week?.hasEvents == true ? 1 - goes : 1)
+    /// Creates the place of a note that stands alone and goes up with the figure as the week opens.
+    private init?(_ opacity: Double, until end: Double, _ space: WeekSpace) {
         guard opacity > 0 else { return nil }
         let foot = space.heights.line + Design.DayLine.noteFoot * space.text
         let open = space.open.figure + Design.DayScale.foot * space.text

@@ -7,6 +7,7 @@ public import HoursCore
 public struct WeekPicture: Sendable {
     private let weeks: [Int: WeekTimes]
     private let today: Day
+    private let mostHours: Double
     /// How the hours of the day are written.
     private let clock: [String]
 
@@ -14,11 +15,12 @@ public struct WeekPicture: Sendable {
     ///
     /// - Parameters:
     ///   - weeks: The weeks by their numbers. A week that is missing has not been read yet.
-    ///   - today: The day of today.
+    ///   - strip: The strip below it with the same weeks, whose scale is also that of the line.
     ///   - formats: How the device writes times of day.
-    public init(_ weeks: [Int: WeekTimes], today: Day, formats: Formats) {
+    public init(_ weeks: [Int: WeekTimes], above strip: StripPicture, formats: Formats) {
         self.weeks = weeks
-        self.today = today
+        today = strip.today
+        mostHours = strip.mostHours
         clock = formats.wholeHours
     }
 
@@ -42,11 +44,12 @@ public struct WeekPicture: Sendable {
         let ruler = Ruler(text: room.text, width: width)
         let change = WeekChange(at: pose.week)
         let number = Int(pose.week.rounded(.down))
-        let last = weeks[number].map { WeekAtRest($0, in: space, clock, ruler) }
+        let atRest = { (week: WeekTimes) in
+            WeekAtRest(week, in: room, most: mostHours, clock, ruler)
+        }
+        let last = weeks[number].map(atRest)
         // At rest on a week, nothing of the next one is seen.
-        let next =
-            change.part > 0
-            ? weeks[number + 1].map { WeekAtRest($0, in: space, clock, ruler) } : nil
+        let next = change.part > 0 ? weeks[number + 1].map(atRest) : nil
         let place = note.flatMap { NotePlace($0, last, next, change, in: space, ruler) }
         guard let week = WeekMix(last, next, change) else {
             return WeekDrawing(marks: [], rows: [], note: place)

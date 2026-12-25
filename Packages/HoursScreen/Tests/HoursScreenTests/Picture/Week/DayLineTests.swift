@@ -39,14 +39,28 @@ struct DayLineTests {
     }
 
     @Test
-    mutating func `a day too short for its letter has none, and no day is too short to be seen`() {
-        scenario.add("Call", on: monday, at(8)..<at(8, 1))
-        scenario.add("Call", on: monday.advanced(by: 1), at(8)..<at(10))
-        scenario.add("Call", on: monday.advanced(by: 2), at(8)..<at(12))
-        #expect(drawing.labels.map(\.text) == ["W"])
-        #expect(drawing.blocks.count == 3 && (drawing.blocks.first?.width ?? 0) > 0.3)
-        scenario.add("Call", on: monday, at(9)..<at(9, 30))
-        #expect(abs((drawing.blocks.first?.width ?? 0) - 2) < 0.34)
+    mutating func `a day too short for its letter has none, and a letter is never pale`() {
+        // A letter is 7.8 wide, and 3 stay free on both sides of it.
+        for minutes in stride(from: 110, through: 170, by: 5) {
+            scenario.events = []
+            scenario.add("Call", on: monday, at(8)..<(at(8) + minutes))
+            let letters = drawing.labels.map(\.mark.opacity)
+            #expect(letters == (Double(minutes) / 60 * hour >= 16.3 ? [1] : []))
+        }
+    }
+
+    @Test
+    mutating func `days of a few minutes are seen side by side`() throws {
+        for day in 0..<5 {
+            scenario.add("Call", on: monday.advanced(by: day), at(8)..<at(8, day + 1))
+        }
+        scenario.addAllDay("Hiking", on: monday.advanced(by: 4)...monday.advanced(by: 4))
+        let blocks = drawing.blocks
+        #expect(blocks.count == 5 && blocks.allSatisfy { abs($0.width - 2) < 0.34 })
+        #expect(zip(blocks, blocks.dropFirst()).allSatisfy { $1.left - $0.right > 2 })
+        // What stands behind them makes room as well.
+        try scenario.setTarget(0)
+        #expect(try #require(drawing.marks.compactMap(\.dot?.left).first) > blocks[4].right + 5)
     }
 
     @Test
@@ -73,13 +87,28 @@ struct DayLineTests {
     }
 
     @Test
-    mutating func `a week off has no target, and its dots stand a day apart`() {
+    mutating func `the rest up to the target is there as a line or not at all`() {
+        for minutes in stride(from: 0, through: 120, by: 5) {
+            scenario.events = []
+            scenario.add("Focus", on: monday, at(0)..<at(24))
+            scenario.add("Focus", on: monday.advanced(by: 1), at(0)..<(at(12) - minutes))
+            let rests = drawing.marks.filter { $0.tone == .rail }.map(\.opacity)
+            #expect(rests == (Double(minutes) / 60 * hour >= 7 ? [1] : []))
+        }
+    }
+
+    @Test(arguments: [(36, 7.2), (20, 4), (0, 8)])
+    mutating func `a week off has no target, and its dots stand a day of it apart`(
+        target: Int,
+        day: Double,
+    ) throws {
+        try scenario.setTarget(target)
         scenario.addAllDay("Hiking", on: monday...monday.advanced(by: 4))
         let dots = drawing.marks
-        #expect(dots.count == 5 && dots.allSatisfy { $0.tone == .soft })
+        #expect(dots.count == 5 && dots.allSatisfy { $0.tone == .soft && $0.opacity == 1 })
         let lefts = dots.compactMap(\.dot?.left)
-        #expect(abs((lefts.first ?? 0) - 20 - 4 * hour) < 0.001)
-        #expect(zip(lefts, lefts.dropFirst()).allSatisfy { abs($1 - $0 - 8 * hour) < 0.001 })
+        #expect(abs((lefts.first ?? 0) - 20 - day / 2 * hour) < 0.001)
+        #expect(zip(lefts, lefts.dropFirst()).allSatisfy { abs($1 - $0 - day * hour) < 0.001 })
     }
 
     @Test
@@ -89,8 +118,25 @@ struct DayLineTests {
         }
         scenario.addAllDay("Hiking", on: monday.advanced(by: 3)...monday.advanced(by: 4))
         let lefts = drawing.marks.compactMap(\.dot?.left)
-        #expect(lefts.count == 2 && (lefts.last ?? 0) <= 440 - 20 - 86 - 28 - 8 + 0.001)
+        #expect(lefts.count == 2 && abs((lefts.last ?? 0) - (440 - 20 - 86 - 28 - 8)) < 0.001)
         #expect((lefts.first ?? 0) > 20 + 38 * hour)
+    }
+
+    @Test
+    mutating func `a longer week has its place before the strip has come to its height`() {
+        for day in 0..<5 {
+            scenario.add("Focus", on: monday.advanced(by: day), at(8)..<at(20))
+        }
+        // The strip comes from 40 hours, and this week has 60.
+        #expect(drawing.blocks.allSatisfy { $0.right < 440 - 20 - 86 - 28 })
+        let settled = scenario.weekPicture()
+            .drawing(
+                Pose.resting(on: scenario.today).with(.hours, 60),
+                in: .usual,
+                nil,
+                width: Ruler.width(of:_:),
+            )
+        #expect(settled.blocks == drawing.blocks)
     }
 
     @Test

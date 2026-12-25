@@ -54,6 +54,44 @@ struct WeekToWeekTests {
     }
 
     @Test
+    mutating func `a day that comes is pale as long as it is a sliver`() {
+        scenario.add("Focus", on: next, at(8)..<at(16))
+        let opacities = [0.1, 0.25, 0.4, 0.6]
+            .map { part in
+                drawing(at: part).marks.first { $0.tone == .home }?.opacity ?? 0
+            }
+        #expect(opacities == opacities.sorted() && opacities[0] < 0.1 && opacities[3] == 1)
+    }
+
+    @Test
+    mutating func `the dots stay behind the hours and the target all the way`() throws {
+        try scenario.setTarget(36)
+        for day in 0..<3 { scenario.add("Focus", on: monday.advanced(by: day), at(8)..<at(17)) }
+        scenario.addAllDay("Hiking", on: monday.advanced(by: 3)...monday.advanced(by: 4))
+        scenario.addOrdinaryDays(next...next.advanced(by: 4))
+        for step in 0...40 {
+            let drawing = drawing(at: Double(step) / 40)
+            let end = drawing.blocks.last?.right ?? 0
+            let notch = drawing.marks.first { $0.tone == .ink && !$0.line.isEmpty }?.line[0].left
+            for dot in drawing.marks.compactMap(\.dot?.left) {
+                #expect(dot - 3.5 > end && dot - 3.5 > notch ?? 0)
+            }
+        }
+    }
+
+    @Test
+    mutating func `a target that only one week has comes from the start of the line`() throws {
+        try scenario.setTarget(36)
+        scenario.addAllDay("Hiking", on: monday...monday.advanced(by: 4))
+        let notches = [0, 0.25, 0.5, 1]
+            .map { part in drawing(at: part).marks.first { $0.tone == .ink && !$0.line.isEmpty } }
+        let hour = (440 - 20 - 86 - 28 - 20) / 42.4
+        #expect(notches[0] == nil && (notches[1]?.opacity ?? 1) < 0.5)
+        #expect(abs((notches[2]?.line[0].left ?? 0) - 20 - 18 * hour) < 0.34)
+        #expect(notches[2]?.opacity == 1 && notches[3]?.opacity == 1)
+    }
+
+    @Test
     mutating func `in the opened week events that share time go to each other's times`() {
         scenario.add("Focus", on: monday, at(8)..<at(12))
         scenario.add("Focus", on: next, at(10)..<at(16))
@@ -76,6 +114,23 @@ struct WeekToWeekTests {
         #expect(parts[0].blocks.map(\.width) == drawing(at: 0, opening: 1).blocks.map(\.width))
         #expect(!parts[0].labels.contains { $0.text == "Review" })
         #expect(!parts[2].labels.contains { $0.text == "Focus" })
+    }
+
+    @Test
+    mutating func `an event that goes makes room for one that gets longer`() {
+        scenario.add("Focus", on: monday, at(9)..<at(11))
+        scenario.add("Review", on: monday, at(11, 30)..<at(14))
+        scenario.add("Focus", on: next, at(9)..<at(18))
+        var opacities: [Double] = []
+        for step in 0...40 {
+            let drawing = drawing(at: Double(step) / 40, opening: 1)
+            let blocks = drawing.blocks
+            #expect(zip(blocks, blocks.dropFirst()).allSatisfy { $1.left - $0.right > -0.34 })
+            let review = drawing.marks.last { $0.tone == .home && $0.space == blocks.last }
+            if blocks.count == 2 { opacities.append(review?.opacity ?? 1) }
+        }
+        #expect(opacities.first == 1 && opacities == opacities.sorted(by: >))
+        #expect((opacities.last ?? 1) < 0.3)
     }
 
     @Test
@@ -108,22 +163,5 @@ struct WeekToWeekTests {
         #expect(drawings[2].blocks.count == 10 && drawings[3].blocks.count == 10)
         #expect(drawings.map(\.rows.count) == [0, 0, 5, 5])
         #expect((drawings[2].rows.first?.hours.opacity ?? 1) < 1)
-    }
-
-    @Test
-    mutating func `an event that goes makes room for one that gets longer`() {
-        scenario.add("Focus", on: monday, at(9)..<at(11))
-        scenario.add("Review", on: monday, at(11, 30)..<at(14))
-        scenario.add("Focus", on: next, at(9)..<at(18))
-        var opacities: [Double] = []
-        for step in 0...40 {
-            let drawing = drawing(at: Double(step) / 40, opening: 1)
-            let blocks = drawing.blocks
-            #expect(zip(blocks, blocks.dropFirst()).allSatisfy { $1.left - $0.right > -0.34 })
-            let review = drawing.marks.last { $0.tone == .home && $0.space == blocks.last }
-            if blocks.count == 2 { opacities.append(review?.opacity ?? 1) }
-        }
-        #expect(opacities.first == 1 && opacities == opacities.sorted(by: >))
-        #expect((opacities.last ?? 1) < 0.3)
     }
 }

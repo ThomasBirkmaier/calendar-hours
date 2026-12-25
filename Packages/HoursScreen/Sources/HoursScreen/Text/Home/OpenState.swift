@@ -44,7 +44,7 @@ extension OpenState {
         open = Self.open(at: screen.place, facts)
         shownDay = screen.place.shownDay
         showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
-        showsReasons = showsNote && seen.opening < Design.WeekChange.lineGoes.upperBound
+        showsReasons = showsNote && seen.opening < Design.WeekChange.reasonsGo.upperBound
         showsDays = max(goal.opening, seen.opening) > 0
         showsRates = max(goal.share, seen.share) > 0
     }

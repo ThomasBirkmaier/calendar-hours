@@ -12,8 +12,9 @@ struct DayTimes: Hashable {
     let commutes: [ClosedRange<Double>]
     /// Why the day is off, in ever shorter forms, or nothing when it is not.
     let dayOff: [String]
-    /// What stands in the row of a day that is not off and holds no event.
-    let noEvents: String?
+    /// What stands in the row of a day that is not off and holds no event, in ever shorter forms,
+    /// or nothing for any other day.
+    let noEvents: [String]
     /// Whether the day has a row in the opened week.
     let hasRow: Bool
 
@@ -43,6 +44,6 @@ struct DayTimes: Hashable {
         commutes = parts[1].map(\.times)
         dayOff = text.dayOff.map { EventBlock.shortened($0.title) } ?? []
         hasRow = record.hasRow
-        noEvents = record.hasRow ? text.noEvents : nil
+        noEvents = record.hasRow ? text.noEvents.map { [$0, Wording.Days.noEvents] } ?? [] : []
     }
 }

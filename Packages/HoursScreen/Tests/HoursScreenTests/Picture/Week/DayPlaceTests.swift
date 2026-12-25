@@ -72,6 +72,24 @@ struct DayPlaceTests {
     }
 
     @Test
+    mutating func `they wait until the dot of a day off has left their place as well`() throws {
+        // A target this low puts the first dots of a week off below the names of the days.
+        try scenario.setTarget(10)
+        scenario.events = []
+        scenario.addAllDay("Hiking", on: monday...monday.advanced(by: 4))
+        let picture = scenario.weekPicture()
+        for step in 0...100 {
+            let pose = Pose.resting().with(.opening, Double(step) / 100)
+            let drawing = picture.drawing(pose, in: .usual, nil, width: Ruler.width(of:_:))
+            for (row, dot) in zip(drawing.rows, drawing.marks.compactMap(\.dot))
+            where row.weekday.opacity > 0 {
+                #expect(dot.left - 3.5 > 78)
+            }
+        }
+        #expect(scenario.drawing(opening: 1).rows.allSatisfy { $0.weekday.opacity == 1 })
+    }
+
+    @Test
     func `the texts grow with those of the device`() {
         let room = Room(size: Size(width: 440, height: 1_000), text: 1.3)
         let row = scenario.drawing(opening: 1, in: room).rows.first

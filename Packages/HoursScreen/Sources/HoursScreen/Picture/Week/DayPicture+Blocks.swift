@@ -1,18 +1,11 @@
 extension DayPicture {
     /// The blocks of its events, or the one of the whole day.
-    ///
-    /// Events that only one of two weeks has lie behind the others, which stay.
-    var events: [Mark] {
-        let stays = { (index: Int) in side == 0 || day.events[index].presence == 1 }
-        return (blocks.indices.filter { !stays($0) } + blocks.indices.filter(stays))
-            .flatMap(marks(of:))
-    }
+    var events: [Mark] { blocks.indices.flatMap(marks(of:)) }
 
     /// The letter of the day in its block, which is gone before the block falls apart.
     var letters: [Mark] {
         let breaks = (day.events.reduce(0) { $0 + $1.presence } - 1).clamped(to: 0...1)
-        let goes = side.part(of: Design.Spread.letterGoes)
-            .mixed(with: side.part(of: Design.Spread.letterBreaks), breaks)
+        let goes = side.part(of: Design.Spread.letterGoes).mixed(with: loose, breaks)
         let seen = (1 - goes) * (1 - space.share.part(of: Design.WeekChange.lineGoesForDays))
         guard seen > 0, !blocks.isEmpty else { return [] }
         return day.letters.map { letter in
@@ -59,7 +52,7 @@ extension DayPicture {
         )
         let picture = BlockPicture(
             box: space.room.pixels.box(box),
-            left: end(of: index, to: blocks.indices.prefix(index), isLeft: true),
+            left: end(of: index, to: blocks.indices.prefix(index).reversed(), isLeft: true),
             right: end(of: index, to: blocks.indices.suffix(from: index + 1), isLeft: false),
             radius: radius,
             outline: space.room.pixels
@@ -68,7 +61,7 @@ extension DayPicture {
         let event = day.events[index]
         let seen = side > 0 ? presence(of: event).mixed(with: event.seen, side) : 1
         // Even the smallest block has the width of a pixel, so it does not go by its width alone.
-        let isThere = day.presence.part(of: Design.WeekChange.dayComes)
+        let isThere = day.presence.part(of: Design.WeekChange.comes)
         return picture.marks(onSite: day.onSite, seen: seen * isThere)
     }
 
@@ -83,21 +76,31 @@ extension DayPicture {
 
     /// Returns how a block ends towards the others on one side.
     ///
-    /// One that is about to go or has just come has little to say.
-    private func end(of index: Int, to others: Range<Int>, isLeft: Bool) -> BlockPicture.End {
-        others.reduce(.free) { end, other in
+    /// One that is about to go or has just come has little to say: the outline stays closed as far
+    /// as nothing is seen beside it. The nearest of the others is the first one.
+    private func end(
+        of index: Int,
+        to others: some Sequence<Int>,
+        isLeft: Bool,
+    ) -> BlockPicture.End {
+        var end = BlockPicture.End.free
+        for other in others {
             let gap =
                 isLeft
                 ? blocks[index].lowerBound - blocks[other].upperBound
                 : blocks[other].lowerBound - blocks[index].upperBound
+            // All others are still further away.
+            guard gap < Design.DayTime.rounds.upperBound else { break }
             let event = day.events[other]
-            let inLine = event.presence.part(of: Design.WeekChange.touches)
-            let free = 1 - inLine.mixed(with: event.seen, side)
-            return BlockPicture.End(
-                round: min(end.round, max(gap.part(of: Design.DayTime.rounds), free)),
-                wall: min(end.wall, max(gap.part(of: Design.DayTime.closes), free)),
+            let touches = event.presence.part(of: Design.WeekChange.touches)
+                .mixed(with: event.seen, side)
+            let seen = presence(of: event).mixed(with: event.seen, side)
+            end = BlockPicture.End(
+                round: min(end.round, max(gap.part(of: Design.DayTime.rounds), 1 - touches)),
+                wall: min(end.wall, max(gap.part(of: Design.DayTime.closes), 1 - seen)),
             )
         }
+        return end
     }
 
     /// Returns a text in the middle of a block, which is only seen while it has room there and

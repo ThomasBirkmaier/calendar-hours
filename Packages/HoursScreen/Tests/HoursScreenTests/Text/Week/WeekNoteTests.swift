@@ -98,7 +98,7 @@ struct WeekNoteTests {
             let time = scenario.time + Double(step) / 100
             let state = OpenState(of: screen, at: time, scenario.facts)
             let pose = screen.pose(at: time)
-            let isSeen = pose.opening < 0.16 && pose.settings < 0.14
+            let isSeen = pose.opening < 0.06 && pose.settings < 0.14
             #expect((WeekPage.Note(week, state, scenario.facts, .british) != nil) == isSeen)
         }
     }

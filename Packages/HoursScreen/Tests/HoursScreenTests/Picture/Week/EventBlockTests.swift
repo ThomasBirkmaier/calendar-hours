@@ -36,7 +36,7 @@ struct EventBlockTests {
     @Test
     mutating func `an event without a duration is no block`() {
         scenario.add("Reminder", on: monday, at(9)..<at(9))
-        #expect(blocks().isEmpty && scenario.times()?.days.first?.noEvents == nil)
+        #expect(blocks().isEmpty && scenario.times()?.days.first?.noEvents.isEmpty == true)
     }
 
     @Test

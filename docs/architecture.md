@@ -189,8 +189,9 @@ other. A home day that would have to pass a day on site on its way into the grid
   overlay of the scroll view. A frame has at most about 500 marks.
 - Figures and words that can be tapped are `Text` in a `Button`, above the canvas.
 - `Design` holds every number of the design, once. `Wording` holds every sentence, in English.
-- `Room` gives every height, the two columns, the frame around the open figure and the sizes of the
-  figures for a size of the window and of the text. When the text is too large for the picture, the
+- `Room` gives every height, the two columns, the frames around the open figures and the sizes of the
+  figures for a size of the window and of the text. On the way from one open figure to another there
+  are two frames, so that none goes across the days. When the text is too large for the picture, the
   screen is a list of the same `HomePage`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
@@ -215,14 +216,17 @@ the rows and that of the note. `WeekTimes` is what it needs of a week and change
 - There is one picture and not one for the line and one for the opened week: the line is the opened
   week at the beginning of its way. Each day is one block there, falls into its row and only then
   spreads to its events. `WeekOpening` keeps two days from ever sharing a place on this way.
+- An hour in the line is as wide as one on the strip below it, so the picture is made from the strip
+  and has the same longest week. `DayLine` says where days, target and days off stand in the line.
 - It has no springs and no memory. Between two weeks it is a mix of both by the place of the strip, so
   a finger can stop and turn round everywhere, and on a week it is that week exactly.
-- `WeekAtRest` decides for each week alone what has room: the titles, all of them long or all short,
-  the hours of the scale, the names of days off. So nothing changes its mind on the way.
+- `WeekAtRest` decides for each week alone, with nothing else open, what has room: the letters, the
+  titles, all of them long or all short, the hours of the scale, the names of days off, the thin rest
+  up to the target. So nothing changes its mind on the way, and nothing is half seen at rest.
 - `WeekMix` joins two of them. What both weeks have goes evenly from the one to the other, such as the
   hours of a day, or an event that shares time with one of the other week. What only one has grows out
-  of nothing in the line and fades in the opened week, after what goes has gone. A week that has not
-  been read shows nothing.
+  of nothing in the line and fades in the opened week, after what goes has gone. Such an event makes
+  room for those that both weeks have. A week that has not been read shows nothing.
 - A block is the time without a break, so events that overlap count once and two blocks never cover
   each other. Its times are those of a clock on the wall, also on a day on which the clocks change.
 - Nothing of its widths can be known here. The view hands over a function that measures a text in a
@@ -231,8 +235,11 @@ the rows and that of the note. `WeekTimes` is what it needs of a week and change
   `DayPlace` and `NotePlace` say where their texts stand and how much of them is seen. The whole row
   of a day is one place to tap: it leads to the page with all of its events.
 - With larger text, first the titles in the blocks get short and go, then the names of days off beside
-  work. The scale has fewer hours, and in the line short days lose their letter. The days, their
-  dates, hours and blocks stay as long as the picture has room at all.
+  work, and the sentence of a day without events gets short. The scale has fewer hours, and in the line
+  short days lose their letter. The days, their dates, hours and blocks stay as long as the picture
+  has room at all.
+- Nothing jumps, which the tests see for themselves: they lay the marks of two moments on a sheet of
+  squares and look closer wherever both differ.
 - `BlockPicture` alone says how a day on site differs from one at home, for the line and for the rows.
 
 ## Concurrency
