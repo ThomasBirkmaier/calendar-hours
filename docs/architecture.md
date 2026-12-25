@@ -104,7 +104,8 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
    Three ways that no hand has begun are exceptions: the glide at the start, the way of the strip from
    the settings to the week that a change begins with and back, and the way to the present week when
    the settings close. There the figures already are those of the goal, or of the place before as long as
-   the goal is not near. `Screen.day(at:)` knows which. A hand on the strip ends each of them at once.
+   the goal is not near. `Screen.day(at:)` knows which, and the line of the week shows the same week. A
+   hand on the strip ends each of them at once.
 2. **No figure without a reason.** A `Slot` holds a figure, nothing to show, `waiting`, or `withheld`
    with its cause. Each slot has its own cause: a missing vacation calendar leaves the actual hours, a
    missing work calendar leaves the hours of the other calendars.
@@ -117,7 +118,7 @@ from what it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as
    same frame. What glides afterwards is the view of it. A control shows the stored setting at once.
    When the strip first goes to the week that changes, this frame is the one in which it arrives. Until
    then `Screen.tellsOfLastFacts(at:)` says that the page keeps the `Facts` that were on show when the strip
-   set out. A second change on the way does not replace them.
+   set out. Both pictures keep them on their own. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
    it no longer knows, also below the settings: the events of a calendar that has got a role or has gone
    from the device, and everything about days on site without a commute title.
