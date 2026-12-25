@@ -39,6 +39,7 @@ extension DayPicture {
             }
     }
 
+    /// The radius of the corners of a day or an event.
     private var radius: Double {
         Design.DayLine.radius
             .mixed(with: Design.DayLine.radiusOfDays, space.share)
