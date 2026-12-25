@@ -8,28 +8,16 @@ import Testing
 @Suite("What fades after something has opened or closed")
 struct HomeMemoryTests {
     @Test
-    func `the other calendars are kept while something stands in their place`() async throws {
-        let test = try TestSession()
-        await test.follow()
+    func `the list keeps its length of time until everything rests without it`() {
         var memory = HomeMemory()
-        let rest = try test.figures()
-        memory.keep(rest, beside: nil)
-        test.finish(.tap(.hours(.week)))
-        let open = try test.figures()
-        #expect(open.others == nil && rest.others != nil)
-        memory.keep(open, beside: .hours(.week))
-        #expect(memory.others == rest.others)
-    }
-
-    @Test
-    func `the calendars of another year are forgotten in a year without any`() async throws {
-        let test = try TestSession()
-        await test.follow()
-        var memory = HomeMemory()
-        memory.keep(try test.figures(), beside: nil)
-        test.finish(.move(52))
-        memory.keep(try test.figures(), beside: nil)
-        #expect(memory.others == nil)
+        #expect(memory.list(with: .others(.month)) == .month)
+        memory.keep(.others(.month))
+        memory.rest(with: .others(.month))
+        #expect(memory.list(with: .hours(.month)) == .month)
+        memory.keep(.hours(.month))
+        #expect(memory.list(with: .hours(.month)) == .month)
+        memory.rest(with: .hours(.month))
+        #expect(memory.list(with: .hours(.month)) == nil)
     }
 
     @Test

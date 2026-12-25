@@ -12,10 +12,7 @@ struct TextWidthsTests {
 
     /// Returns the width that SwiftUI gives a text on one line.
     private static func drawnWidth(of text: String, _ style: Style) -> Double {
-        let view = Text(verbatim: text).font(Font(style)).lineLimit(1).fixedSize()
-        var width = 0.0
-        ImageRenderer(content: view).render { size, _ in width = size.width }
-        return width
+        Drawing.width(of: Text(verbatim: text).font(Font(style)).lineLimit(1))
     }
 
     @Test(

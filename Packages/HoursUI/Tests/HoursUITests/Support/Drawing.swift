@@ -61,6 +61,13 @@ struct Drawing {
         self.height = height
     }
 
+    /// Returns how wide a view is when nothing limits it, in points.
+    static func width(of content: some View) -> Double {
+        var ideal = CGSize.zero
+        ImageRenderer(content: content.fixedSize()).render { size, _ in ideal = size }
+        return ideal.width
+    }
+
     /// Returns how bright a point is, from 0 for black to 255 for white.
     func brightness(_ left: Int, _ top: Int) -> UInt8 {
         pixels[top * width + left]

@@ -36,10 +36,16 @@ struct OthersView: View {
         if let others, isListed || hasList {
             OthersList(others: others, measures: measures, turn: turn, take: take)
         }
-        OthersHeader(name: name, closing: closing, measures: measures, take: take)
-            .onChange(of: [isListed, isAtRest], initial: true) {
-                hasLine = !isListed || (hasLine && !isAtRest)
-                hasList = isListed || (hasList && !isAtRest)
-            }
+        OthersHeader(
+            name: name,
+            closing: closing,
+            isLeaving: others == nil && closing == nil,
+            measures: measures,
+            take: take,
+        )
+        .onChange(of: [isListed, isAtRest], initial: true) {
+            hasLine = !isListed || (hasLine && !isAtRest)
+            hasList = isListed || (hasList && !isAtRest)
+        }
     }
 }

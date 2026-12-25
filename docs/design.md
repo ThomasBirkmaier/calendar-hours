@@ -240,7 +240,9 @@ Picture and movement:
 
 - the label of a touched event of the open week. Its row has a place, and a tap on it can lead to
   `DayPage`;
-- the row of a cause with its framed word; `WeekPicture` has only the place of the cause.
+- the row of a cause with its framed word; `WeekPicture` has only the place of the cause;
+- the page of the list of all calendars, which `Session` counts;
+- the calendars behind an open week. While a finger closes it, `Session` asks a closed copy of `Screen`.
 
 ## Still open
 

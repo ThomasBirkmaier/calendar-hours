@@ -7,6 +7,8 @@ import SwiftUI
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
+    /// The calendars without a role, or nil when nothing is seen of them.
+    let others: OtherCalendars?
     /// The days of the week and the places of their texts.
     let week: WeekDrawing
     /// The rows of the days that take a finger.
@@ -23,25 +25,20 @@ struct HomeView: View {
     let turn: () -> Void
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.isAtRest)
+    private var isAtRest
     @State
     private var memory = HomeMemory()
 
-    /// The other calendars, which still fade when something has just opened in their place.
-    private var others: OtherCalendars? {
-        let isHidden = open?.hidesOthers == true || measures.strengthOfOthers < 1
-        return figures.others ?? (isHidden ? memory.others : nil)
-    }
+    /// What closes the list of all calendars, or nil while it is not open.
+    var closing: Step? { open?.unitOfList.map { .tap(.others($0)) } }
+
     /// The name of the period whose hours the other calendars show, or nil when there are none.
     ///
-    /// An open list keeps its name in a year without any, because the name closes it.
+    /// An open list keeps its name in a year without any, because the name closes it. The name then
+    /// goes after the list has closed.
     private var nameOfOthers: String? {
-        if let others { return others.name.title }
-        guard case .others(let unit) = open else { return nil }
-        return figures.name(of: unit).title
-    }
-    /// What closes the list of all calendars, or nil while it is not open.
-    private var closing: Step? {
-        if let open, case .others = open { .tap(open) } else { nil }
+        others?.name.title ?? memory.list(with: open).map { figures.name(of: $0).title }
     }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
@@ -69,14 +66,13 @@ struct HomeView: View {
                         measures: measures,
                         turn: turn,
                     ) { take(.step($0)) }
-                    .transition(OpacityTransition().animation(.calm(Springs.sign)))
                 }
             }
         }
         .environment(\.hasCause, hasCause)
         .accessibilityHidden(true)
         .onChange(of: open, initial: true) { memory.keep($1) }
-        .onChange(of: figures, initial: true) { memory.keep($1, beside: open) }
+        .onChange(of: isAtRest) { if isAtRest { memory.rest(with: open) } }
     }
 
     private var boxes: some View {

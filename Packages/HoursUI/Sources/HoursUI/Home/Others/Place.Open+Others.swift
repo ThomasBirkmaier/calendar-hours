@@ -18,6 +18,9 @@ extension Place.Open {
         }
     }
 
+    /// The length of time that the list of all calendars covers, or nil for everything else.
+    var unitOfList: Period.Unit? { if case .others(let unit) = self { unit } else { nil } }
+
     /// Whether all figures above the strip are as they are with nothing open.
     ///
     /// One other calendar shows its hours on the strip and leaves a month or a year open above it.

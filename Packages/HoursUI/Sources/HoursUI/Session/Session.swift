@@ -146,6 +146,7 @@ public final class Session {
     /// Shows the next page of the list of all calendars.
     func turnList() {
         listPage += 1
+        if screen.reducesMotion { jumps += 1 }
     }
 
     /// Waits until everything has come to rest and lets the frames stop.

@@ -70,4 +70,14 @@ struct SessionRestTests {
         #expect(session.jumps == 2)
         #expect(session.screen.place.open == .hours(.week))
     }
+
+    @Test
+    func `another page of the list is a jump only with less motion`() {
+        session.take(.tap(.others(.week)))
+        session.turnList()
+        #expect(session.jumps == 0)
+        test.adapt(reducesMotion: true)
+        session.turnList()
+        #expect(session.jumps == 1 && session.listPage == 2)
+    }
 }
