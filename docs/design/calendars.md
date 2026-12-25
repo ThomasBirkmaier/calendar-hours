@@ -48,7 +48,9 @@ Errands              2    Family               1.5
 - Two columns with 28 between them, filled row by row. The first row begins 34 below `others`. A row is
   34…44 high, as the space allows. A hairline in `line` lies above each cell.
 - There are as many rows as the calendars with events in the year need. So nothing moves while the strip
-  runs through a year, and into another one the rows and the strip go with spring 0.48.
+  runs through a year, and into another one the rows and the strip go with spring 0.48. So they do for a
+  week that lies in two years when a calendar has events only in its days of the other year, because the
+  list names that one too, but only beside this week.
 - A cell has the name at its left, 15 `soft`, and the hours at its right, 15 semibold. The foot is 5 below
   the middle of the row. The box of a cell is 8 wider at both sides.
 - 6 stay free between the last row and the strip, and the strip stays at least 80 high. When there are

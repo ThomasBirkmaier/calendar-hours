@@ -201,11 +201,11 @@ alike. Then the days glide from the grid into their columns, and only the dots o
   colour. One list of marks serves the app, the widgets, the touches, VoiceOver and the tests. Frames,
   the scale, the fading edges and the sheet below the glass are marks like all others.
 - An open mark takes away what was drawn before it in the same layer.
-- A `Label` carries its text in ever shorter forms, how large and how bold it is, and a room that no
-  other label shares. The first form that fits is drawn.
+- A `Label` carries its text in ever shorter forms, how large and how bold it is, and a room that at rest
+  no other label shares. The first form that fits is drawn.
 - `StripPicture` is made from the `Facts` of a reading and draws the weeks with everything that stands
   below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
-  does, so none differs from that of the page. It makes each for the frame that shows it and keeps none.
+  does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
 - `StripPicture` does not have the events of the opened week with their titles, hours and days off. A
   change of the settings does not yet move the strip to the week it changes.
 - Nothing is drawn by `Pose.onSite` yet. Without days on site their column stays empty, and
@@ -230,9 +230,9 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
   neither an edge nor a shadow, so the app draws both. It is no lens for the strip either, because it
   mirrors and tears figures and fine lines below its rims.
 - So below the glass lie only its sheet and, around it, its contour and its shadows. Above it lies, in
-  this order, what is seen in it: the weeks within its form, the dates and hours within `labelBox`, the
-  names of the months, and the cursor, which reaches beyond the glass. The weeks have a layer of their
-  own, because open marks among them must not take away the sheet.
+  this order, what is seen in it: the weeks within its form, then the dates and hours that it meets, the
+  names of the months and the cursor, which all go on beyond it. The weeks have a layer of their own,
+  because open marks among them must not take away the sheet.
 - `Bend` moves the points of the outlines in the rims, as a round edge moves the light. The view gets
   finished outlines. A mark that touches no rim keeps its form, and nothing is bent below the line of
   the columns. With Reduce Transparency or Increase Contrast the view asks for a runner without bend.

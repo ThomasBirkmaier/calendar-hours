@@ -24,6 +24,7 @@ October                  152.8 h
 | "On site", days on site, upright hairlines, bars | gone | gone |
 | month and year | name and "152.8 h", 17 lower, because they are alone in their row; 6.5 lower in narrow rows | name and "–" |
 | strip | columns without target and ring, short hairline of the cursor | empty scale |
+| grid of days | if it was open, each day with hours keeps its block as an outline and its date. There are no dots, because nobody knows which of the other days are off | empty |
 | other calendars | as always | as always |
 
 Figures and words that are no longer true are cut in the same frame, because someone still reads a figure
