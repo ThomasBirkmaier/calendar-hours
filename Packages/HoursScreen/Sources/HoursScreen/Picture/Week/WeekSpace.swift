@@ -19,7 +19,7 @@ struct WeekSpace {
     let seen: Double
     /// How far down the days go with their line when the settings open.
     let way: Double
-    private let pose: Pose
+    let pose: Pose
 
     /// The columns without the days on site open, whether they are or not.
     var columnsAtRest: Columns { room.columns(pose, of: .week, open: 0) }
