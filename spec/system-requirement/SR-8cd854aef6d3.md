@@ -17,6 +17,7 @@ refines:
   - { id: 6fa0c002-acad-4fa5-b0ef-77adf8d013bd, version: n2:65cc41c68c3e0653, title: "On iPhone, on Mac and in the widget" }
 based-on:
   - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:0c8c3949f8fe42ec, title: What a wide window on a Mac shows }
+  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:e2f905c894d15c5d, title: What the views contain }
 ---
 
 On a Mac the system shall show the settings in a window of their own, beside the window with the week view, the month view and the year view.
