@@ -29,8 +29,10 @@ struct LanguageTests {
     }
 
     /// Returns all texts in a value, with a sign in the place of each number.
+    ///
+    /// A region also says whether a space stands between a number and its percent sign.
     private func words(in value: Any) -> [String] {
-        texts(in: value).map { $0.replacing(/[0-9][0-9.,]*/, with: "#") }
+        texts(in: value).map { $0.replacing(/[0-9][0-9.,]*(?:\u{A0}?%)?/, with: "#") }
     }
 
     @Test(arguments: opened)
