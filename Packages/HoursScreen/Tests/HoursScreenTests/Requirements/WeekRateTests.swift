@@ -29,6 +29,14 @@ struct WeekRateTests {
     }
 
     @Test
+    mutating func `a rate has the digits of the region, also where it is spoken`() {
+        addWork(on: 5, withCommute: 2)
+        let egyptian = scenario.week(of: monday, .egyptian).onSite?.rate
+        #expect(egyptian?.percent == .known("٤٠\u{66A}\u{61C}"))
+        #expect(egyptian?.spoken.hasSuffix(": ٤٠ percent on site") == true)
+    }
+
+    @Test
     mutating func `[SR-34259204ccc7/AK-z5w2] days without a record do not count`() {
         addWork(on: 3, withCommute: 1)
         #expect(rate?.percent == .known("33%"))

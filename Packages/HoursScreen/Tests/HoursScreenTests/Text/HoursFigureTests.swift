@@ -27,6 +27,12 @@ struct HoursFigureTests {
     }
 
     @Test
+    mutating func `a few minutes of work are not none`() {
+        scenario.addWork(lasting: 20, on: [scenario.today])
+        #expect(hours.text == "0.3" && !hours.isZero)
+    }
+
+    @Test
     mutating func `a missing calendar for days off leaves hours that are none`() {
         scenario.removeCalendar(Scenario.vacation)
         #expect(hours.text == "0" && hours.behindActual == "h" && hours.isZero)
@@ -38,6 +44,7 @@ struct HoursFigureTests {
         let monday = Day(12, 10, 2_026)
         scenario.addAllDay("Hiking", on: monday...monday.advanced(by: 4))
         #expect(hours.text == "Off" && hours.isZero && hours.actualNumber == 0)
+        #expect(hours.targetNumber == nil)
         scenario.removeCalendar(Scenario.holidays)
         #expect(hours.text == "0" && hours.behindActual == "h")
     }

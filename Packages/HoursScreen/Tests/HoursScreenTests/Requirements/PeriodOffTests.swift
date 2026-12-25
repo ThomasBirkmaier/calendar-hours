@@ -57,6 +57,16 @@ struct PeriodOffTests {
     }
 
     @Test
+    mutating func `[SR-37fd60dba474/AK-ysdv] a year can be off as well`() throws {
+        try scenario.setTarget(40)
+        let year = Period(.year, containing: scenario.today)
+        scenario.addAllDay("Hiking", on: year.days)
+        #expect(scenario.row(.year).hours.text == "Off")
+        scenario.add("Project", on: year.days.upperBound, at(9)..<at(11))
+        #expect(scenario.row(.year).hours.text == "2")
+    }
+
+    @Test
     mutating func `[SR-37fd60dba474/AK-vwgj] a widget says that the week is off`() throws {
         scenario.addAllDay("Hiking", on: days)
         for form in [WidgetPage.Form.small, .medium, .lockScreen] {
