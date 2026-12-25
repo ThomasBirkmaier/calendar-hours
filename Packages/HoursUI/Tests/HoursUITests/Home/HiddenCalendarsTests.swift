@@ -67,6 +67,18 @@ struct HiddenCalendarsTests {
         #expect(try seen == nil)
     }
 
+    @Test(arguments: [Place.Open.settings(nil), .settings(.goal)])
+    func `they fade with the hours of the week from which the settings open`(open: Place.Open)
+        throws
+    {
+        test.finish(.move(-1))
+        let rest = try seen
+        test.session.take(.tap(open))
+        test.clock.go(on: 0.02)
+        #expect(test.measures.strengthOfOthers > 0.2)
+        #expect(try rest != nil && seen == rest)
+    }
+
     @Test
     func `the name of a year without any goes once nothing is open`() {
         test.finish(.tap(.others(.week)))

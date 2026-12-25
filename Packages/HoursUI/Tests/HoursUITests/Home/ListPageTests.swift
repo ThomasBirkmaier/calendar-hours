@@ -125,6 +125,15 @@ struct ListPageTests {
     }
 
     @Test
+    func `the page is there again once the settings have closed above the list`() {
+        test.finish(.tap(.others(.week)))
+        test.session.turnList()
+        test.finish(.tap(.settings(nil)))
+        test.finish(.tap(.settings(nil)))
+        #expect(test.session.screen.place.showsList && test.session.listPage == 1)
+    }
+
+    @Test
     func `the list opens with its first page`() {
         for opening in [Step.tap(.others(.week)), .tap(.others(.month))] {
             test.finish(.tap(.others(.week)))

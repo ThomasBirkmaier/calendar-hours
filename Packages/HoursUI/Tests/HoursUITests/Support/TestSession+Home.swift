@@ -28,7 +28,7 @@ extension TestSession {
             week: week,
             days: session.days(in: week),
             frames: session.frames(at: clock.now),
-            open: session.screen.place.open,
+            place: session.screen.place,
             measures: measures,
             meter: nil,
             turn: { Issue.record("Nobody has turned a page.") },

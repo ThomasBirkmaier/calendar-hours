@@ -45,9 +45,14 @@ extension Session {
         guard let open = screen.place.open, open.hidesOthers, measures.strengthOfOthers > 0
         else { return figures.others }
         var closed = screen
-        // A question closes together with the settings.
-        let step: Step = if case .settings = open { .tap(.settings(nil)) } else { .tap(open) }
-        closed.take(step, at: moment)
+        if open.isOfSettings {
+            // A question closes together with the settings. They lead to the present week, but the
+            // figures still tell of the one under the cursor.
+            closed.take(.tap(.settings(nil)), at: moment)
+            closed.take(.today, at: moment)
+        } else {
+            closed.take(.tap(open), at: moment)
+        }
         let page = HomePage(closed, at: moment, desk.shown, facts, formats)
         return if case .figures(let behind) = page { behind.others } else { nil }
     }
