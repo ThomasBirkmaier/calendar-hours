@@ -19,20 +19,26 @@ struct FillingLineTests {
         scenario.addAllDay("Hiking", on: Self.monday.advanced(by: 4)...Self.monday.advanced(by: 4))
     }
 
-    /// Returns what is seen once a part of the line is there.
-    private func drawing(_ filling: Double, opening: Double = 0) -> WeekDrawing {
-        let pose = Pose.resting(on: scenario.today).with(.filling, filling)
-        return scenario.weekPicture()
-            .drawing(
-                pose.with(.opening, opening),
+    /// Returns what tells how the week looks once a part of the line is there.
+    ///
+    /// The week is known only once for all parts, as in the app.
+    private func drawings(opening: Double = 0) -> (Double) -> WeekDrawing {
+        let picture = scenario.weekPicture()
+        let note = scenario.week().note
+        let pose = Pose.resting(on: scenario.today).with(.opening, opening)
+        return { filling in
+            picture.drawing(
+                pose.with(.filling, filling),
                 in: Self.room,
-                scenario.week().note,
+                note,
                 width: Ruler.width(of:_:),
             )
+        }
     }
 
     @Test
     func `the days fill one after the other from the left`() throws {
+        let drawing = drawings()
         let whole = drawing(1).blocks.map(\.width)
         #expect(whole.count == 4 && drawing(0).blocks.isEmpty && drawing(0).labels.isEmpty)
         for (part, widths) in [(0.125, [0.5]), (0.5, [1, 1]), (0.875, [1, 1, 1, 0.5])] {
@@ -49,6 +55,7 @@ struct FillingLineTests {
 
     @Test
     func `everything else has its place from the first frame on`() {
+        let drawing = drawings()
         let places = { (drawing: WeekDrawing) in
             drawing.marks.filter { $0.dot != nil || ($0.tone == .ink && !$0.line.isEmpty) }
         }
@@ -59,7 +66,6 @@ struct FillingLineTests {
     @Test(arguments: [36, 20, 0], [0, 0.5])
     mutating func `nothing jumps while the line fills`(target: Int, opening: Double) throws {
         try scenario.setTarget(target)
-        let jump = Seen.jump(from: 0, to: 1) { drawing($0, opening: opening) }
-        #expect(jump == nil)
+        #expect(Seen.jump(from: 0, to: 1, drawings(opening: opening)) == nil)
     }
 }
