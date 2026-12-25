@@ -38,7 +38,13 @@ struct SessionWeekTests {
         let session = office.session
         let pose = session.screen.pose(at: clock.now)
         let above = WeekPicture(above: session.picture)
-            .drawing(pose, in: session.screen.room, nil, width: session.widths.width(of:in:))
+            .drawing(
+                pose,
+                in: session.screen.room,
+                nil,
+                reading: nil,
+                width: session.widths.width(of:in:),
+            )
         #expect(try office.drawing().marks == above.marks)
     }
 
