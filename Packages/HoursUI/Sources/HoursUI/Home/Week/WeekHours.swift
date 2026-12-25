@@ -1,0 +1,82 @@
+import HoursScreen
+import SwiftUI
+
+/// The hours of the week with their target and the sign that figures open.
+struct WeekHours: View {
+    /// From the end of the target to the middle of the chevron, and how far it stands above the
+    /// foot, as a part of the size of the target.
+    private static let chevron = 14.0
+    private static let rise = 0.3
+    /// Half of the width of the chevron.
+    private static let half = 5.0
+
+    /// What the week says.
+    let week: WeekPage
+    /// Whether nothing is open, so that the sign is there.
+    let isAtRest: Bool
+    /// Where everything stands.
+    let measures: HomeMeasures
+    @Environment(\.palette)
+    private var palette
+
+    private var heights: Heights { measures.heights }
+    private var isDash: Bool { week.hours.actual.content == nil }
+    private var size: Double {
+        heights.figureSize * (isDash ? HomeDesign.Week.dash.mixed(with: 1, measures.lining) : 1)
+    }
+    /// How far the hours have turned into days on site.
+    private var share: Double { measures.share.part(of: 0...1) }
+    private var gap: Double {
+        let small = max(share, measures.lining)
+        return HomeDesign.Week.target.mixed(with: HomeDesign.Week.targetInLine, small)
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            if let hours = week.hours.actual.text {
+                FigureText(text: hours)
+                    .tracking(size * HomeDesign.Week.tracking * (1 - measures.lining))
+                    .font(.system(size: size, weight: .medium))
+                    .foregroundStyle(palette.color(of: week.isEmpty || isDash ? .soft : .ink))
+                    .layoutPriority(1)
+                target
+                Chevron(isOpen: false, rise: heights.targetSize * Self.rise)
+                    .padding(.leading, Self.chevron - Self.half)
+                    // Beside the open days on site, the target needs the room of the chevron.
+                    .padding(.leading, -share * (Self.chevron + Self.half))
+                    .opacity(isAtRest ? 1 : 0)
+                    .animation(.calm(Springs.sign), value: isAtRest)
+                    .opacity(measures.strengthOfNotes)
+            }
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(HomeDesign.Week.leastTarget)
+        .modifier(Following(text: week.hours.actual.text ?? "", seconds: Springs.target))
+        .stands(place)
+    }
+
+    @ViewBuilder
+    private var target: some View {
+        if let words = week.hours.behindActual {
+            FigureText(text: words)
+                .font(.system(size: heights.targetSize))
+                .foregroundStyle(palette.color(of: .soft))
+                .padding(.leading, gap)
+        }
+    }
+
+    /// The target ends as far before the end of the hours as the chevron stands behind it.
+    ///
+    /// In the settings it ends where the column does, and the chevron would stand behind that.
+    private var place: TextPlace {
+        let over = size * HomeDesign.Week.hoursOver * (1 - measures.lining)
+        let sign = (Self.half * (1 - share)).mixed(with: Self.chevron + Self.half, measures.lining)
+        return TextPlace(
+            foot: heights.figure,
+            left: measures.columns.left - over,
+            right: measures.columns.hours + sign,
+            lean: .part(measures.lining),
+        )
+    }
+}

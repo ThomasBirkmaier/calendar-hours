@@ -19,13 +19,19 @@ public final class Session {
     private(set) var picture: StripPicture
     /// Whether something is on its way, so that each frame has to be drawn.
     private(set) var isMoving = false
+    /// What has hold of the strip.
+    var hold = Hold()
+    /// How often the picture has jumped, because the person wants less motion.
+    ///
+    /// The view crosses from the old picture to the new one each time.
+    private(set) var jumps = 0
     /// How far the strip is away from the top of the screen once everything rests.
     private(set) var stripTop = 0.0
 
     /// The calendars and what is read from them.
     let model: HoursModel
-    /// The settings of the user.
-    let settings: SettingsStore
+    /// The settings on show and what the person does with them.
+    let desk: SettingsDesk
     /// How the device writes numbers, dates and times.
     let formats: Formats
     /// Says where the scroll view of the strip comes to rest.
@@ -33,8 +39,10 @@ public final class Session {
     /// Measures the movements, or nil when nobody has asked for it.
     let meter: StripMeter?
 
+    /// Returns the time of the device.
+    let now: @Sendable () -> Date
+
     private let turns = Turns()
-    private let now: @Sendable () -> Date
     /// When the screen changed last.
     ///
     /// The first frame after a change can still carry an earlier time.
@@ -69,14 +77,15 @@ public final class Session {
         meter: StripMeter?,
     ) {
         let today = model.moment.today
-        let start = Screen(today: today, room: Room(size: Size(width: 0, height: 0)))
+        let unread = Facts(nil, by: settings.document, at: model.moment)
+        let start = Screen(unread, room: Room(size: Size(width: 0, height: 0)))
         self.model = model
-        self.settings = settings
+        desk = SettingsDesk(settings, on: start, unread, at: now())
         self.now = now
         self.meter = meter
         screen = start
         formats = Formats(locale: locale)
-        facts = Facts(nil, at: model.moment)
+        facts = unread
         landing = StripLanding(screen: start, now: now)
         picture = StripPicture([:], today: today, formats: formats)
     }
@@ -98,7 +107,10 @@ public final class Session {
         edit(&next, moment)
         guard next != screen else { return }
         changed = moment
+        let opensOther = next.place.open != screen.place.open
         screen = next
+        // The app proposes settings only while the settings are open.
+        if opensOther { showSettings() }
         let end = next.restsFrom(at: moment)
         isMoving = end > moment
         landing.follow(next)
@@ -106,6 +118,17 @@ public final class Session {
         if stripTop != heights.strip { stripTop = heights.strip }
         let period = Period(next.place.unit, containing: next.place.day)
         if model.period != period { model.period = period }
+    }
+
+    /// Changes the screen in a way that is a movement, or a jump for who wants less motion.
+    func move(_ edit: @escaping (inout Screen, Date) -> Void) {
+        change { screen, moment in
+            let last = screen
+            edit(&screen, moment)
+            guard screen.reducesMotion else { return }
+            let isSame = screen.pose(at: moment) == last.pose(at: moment)
+            if !isSame || screen.place != last.place { self.jumps += 1 }
+        }
     }
 
     /// Waits until everything has come to rest and lets the frames stop.
@@ -144,7 +167,10 @@ public final class Session {
         await withDiscardingTaskGroup { group in
             group.addTask { await self.model.follow() }
             group.addTask { await self.followSettings() }
-            for await news in Observations({ News(of: self.model) }) { take(news) }
+            group.addTask { await self.followStore() }
+            for await news in Observations({ News(of: self.model) }) {
+                take(news)
+            }
         }
     }
 
@@ -160,6 +186,11 @@ public final class Session {
             }
         }
         facts = news.facts
+        move { screen, moment in
+            screen.follow(news.facts, at: moment)
+            screen.openSettingsAtFirstStart(self.desk.store.document, news.facts, at: moment)
+        }
+        showSettings()
         let columns = news.columns
         picture = StripPicture(columns, today: news.today, formats: formats)
         guard !columns.isEmpty else { return }
@@ -169,11 +200,11 @@ public final class Session {
     }
 
     private func followSettings() async {
-        do { try await settings.follow() } catch { Self.report(error) }
+        do { try await desk.store.follow() } catch { Self.report(error) }
     }
 
     private func exchangeSettings() {
-        do { try settings.exchange() } catch { Self.report(error) }
+        do { try desk.store.exchange() } catch { Self.report(error) }
     }
 
     deinit {

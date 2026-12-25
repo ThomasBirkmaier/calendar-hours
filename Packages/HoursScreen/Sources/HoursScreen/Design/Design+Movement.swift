@@ -40,6 +40,7 @@ extension Design {
         static let opening = 0.61
         static let share = 0.48
         static let shareBounce = 0.1
+        static let onSite = 0.48
         static let settings = 0.51
         static let hours = 0.5
         /// The glass under a finger.
@@ -64,6 +65,7 @@ extension Spring {
         case .share, .monthOpen, .yearOpen:
             // The frame around a figure goes evenly from one to another one only with one spring.
             Self(duration: Movement.share, bounce: Movement.shareBounce)
+        case .onSite: Self(duration: Movement.onSite, bounce: 0)
         case .settings: Self(duration: Movement.settings, bounce: 0)
         case .hours: Self(duration: Movement.hours, bounce: 0)
         case .grasp: Self(duration: Movement.grasp, bounce: Movement.graspBounce)

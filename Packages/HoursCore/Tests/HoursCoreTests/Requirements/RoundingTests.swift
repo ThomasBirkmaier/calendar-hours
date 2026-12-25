@@ -89,6 +89,7 @@ struct RoundingTests {
 
     @Test
     mutating func `the region decides on the digits of the difference and the rate`() throws {
+        scenario.select("Commute", in: .commute)
         scenario.addWork(on: .monday ... .friday)
         scenario.addAllDay("Away", on: .monday ... .tuesday)
         let period = Period(.week, containing: .monday)

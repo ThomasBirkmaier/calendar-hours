@@ -4,7 +4,7 @@ import SwiftUI
 /// Gives each tone a colour.
 ///
 /// All parts of a colour go from 0 to 255.
-struct TonePalette {
+struct TonePalette: Equatable {
     /// How bright a grey is on a light and on a dark background.
     private typealias Grey = (light: Double, dark: Double)
 
@@ -16,10 +16,19 @@ struct TonePalette {
         static let day: Grey = (0x11, 0xF2)
         static let siteAway: Grey = (0x68, 0x8E)
         static let homeAway: Grey = (0x4A, 0xBD)
+        static let rail: Grey = (0x55, 0xA8)
+    }
+
+    /// What lies on what a finger touches: black on a light and white on a dark background, each
+    /// with its strength.
+    private enum Press {
+        static let light = 0.05
+        static let dark = 0.08
     }
 
     private static let white = 255.0
 
+    private static let ground: Grey = (0xF8, 0x07)
     private static let ink: Grey = (0x11, 0xF2)
     private static let soft: Grey = (0x62, 0x98)
     private static let line: Grey = (0xD2, 0x30)
@@ -31,6 +40,9 @@ struct TonePalette {
     private static let homeAway: Grey = (0x76, 0x8C)
     private static let rail: Grey = (0x7C, 0x7A)
     private static let pane: Grey = (0xFF, 0x12)
+    private static let rail: Grey = (0x7C, 0x7A)
+    private static let siteText: Grey = (0xFF, 0x0B)
+    private static let switchOn: Grey = (0x2B, 0x8C)
     private static let greys = [
         Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteText: siteText,
         .siteAway: siteAway, .home: home, .homeAway: homeAway, .rail: rail, .pane: pane,
@@ -47,6 +59,23 @@ struct TonePalette {
 
     private let scheme: ColorScheme
     private let contrast: ColorSchemeContrast
+    /// Whether glass lies on the sheet.
+    private var hasGlass = false
+
+    /// The background of everything.
+    var ground: Color { color(of: Self.ground) }
+    /// The thin rest of a bar up to its target.
+    var rail: Color {
+        color(of: contrast == .increased ? Stronger.rail : Self.rail)
+    }
+    /// A text on the tone of a day on site.
+    var siteText: Color { color(of: Self.siteText) }
+    /// The switch of the system when it is on.
+    var switchOn: Color { color(of: Self.switchOn) }
+    /// What a finger touches.
+    var press: Color {
+        scheme == .dark ? .white.opacity(Press.dark) : .black.opacity(Press.light)
+    }
 
     private var now: Color {
         let parts = scheme == .dark ? Self.nowInDark : Self.now
@@ -64,6 +93,15 @@ struct TonePalette {
         self.contrast = contrast
     }
 
+    /// Returns the same colours for a sheet that has glass above it.
+    ///
+    /// In the dark, the glass of the system adds light of its own. So the sheet is black there.
+    func belowGlass() -> Self {
+        var palette = self
+        palette.hasGlass = true
+        return palette
+    }
+
     /// Returns the colour of a mark, which can lie on the way from one tone to another.
     func color(of mark: Mark) -> Color {
         let color = color(of: mark.tone)
@@ -75,8 +113,13 @@ struct TonePalette {
     ///
     /// Of an open one, which has no colour, only counts how much it covers.
     func color(of tone: Tone) -> Color {
+        if hasGlass, tone == .pane { return scheme == .dark ? .black : .white }
         let all = contrast == .increased ? Self.strongerGreys : Self.greys
         guard let grey = all[tone] else { return tone == .now ? now : .black }
-        return Color(white: (scheme == .dark ? grey.dark : grey.light) / Self.white)
+        return color(of: grey)
+    }
+
+    private func color(of grey: Grey) -> Color {
+        Color(white: (scheme == .dark ? grey.dark : grey.light) / Self.white)
     }
 }

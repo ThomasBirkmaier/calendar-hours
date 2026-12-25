@@ -2,6 +2,12 @@ import HoursCore
 
 /// The titles that can be selected for a list.
 public struct TitlesPage: Hashable, Sendable {
+    /// What a choice does, or nil for the other lists, without a title to choose and once a commute
+    /// title is chosen.
+    ///
+    /// It stands above the titles, because the first commute title takes its time out of the hours
+    /// and begins the use of days on site, which nothing else tells of until then.
+    public let explanation: String?
     /// The titles in the order in which they are offered.
     public let choices: Slot<[TitleChoice]>
     /// Selects all holidays, or clears them when all are selected.
@@ -42,6 +48,8 @@ public struct TitlesPage: Hashable, Sendable {
                 )
             }
         }
+        let isFirst = list == .commute && settings.daysOnSite == nil && !options.isEmpty
+        explanation = isFirst ? Wording.Titles.commutes : nil
         all = list == .holidays ? Self.all(options) : nil
         note =
             if !missing.isEmpty {

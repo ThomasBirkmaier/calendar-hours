@@ -15,7 +15,7 @@ struct OtherFigureTests {
         Size(width: 440, height: 860),
     ]
 
-    private let today: Day
+    private let facts: Facts
     private let picture: WeekPicture
 
     init() {
@@ -23,13 +23,13 @@ struct OtherFigureTests {
         let monday = Day(12, 10, 2_026)
         scenario.addOrdinaryDays(monday...monday.advanced(by: 4))
         scenario.add("Project", on: monday.advanced(by: 5), at(17)..<at(20))
-        today = scenario.today
+        facts = scenario.facts
         picture = scenario.weekPicture()
     }
 
     /// Returns each frame of the way from one open figure to another one.
     private func poses(from: Place.Open, to goal: Place.Open, in room: Room) -> [Pose] {
-        var screen = Screen(today: today, room: room)
+        var screen = Screen(facts, room: room)
         screen.take(.tap(from), at: start)
         let rest = start + 10
         screen.take(.tap(goal), at: rest)

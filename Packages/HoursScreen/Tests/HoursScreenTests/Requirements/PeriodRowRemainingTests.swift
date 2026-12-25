@@ -12,7 +12,7 @@ struct PeriodRowRemainingTests {
     private let february2027 = Month(2, of: 2_027)
 
     /// What the month of today says about the days that are needed.
-    private var remaining: String? { scenario.row(.month).remaining?.text }
+    private var remaining: String? { scenario.row(.month).onSite?.remaining?.text }
 
     init() {
         scenario.setGoal(60)
@@ -22,14 +22,16 @@ struct PeriodRowRemainingTests {
     mutating func `[SR-b0b4788b2c7d/AK-mhjh] days that are needed until the end of the month`() {
         scenario.record(february2027, onSite: 6, atHome: 4)
         #expect(remaining == "6 more days")
-        #expect(scenario.row(.month).remaining?.step == .tap(.remaining))
+        #expect(scenario.row(.month).onSite?.remaining?.step == .tap(.remaining))
     }
 
     @Test
     mutating func `[SR-b0b4788b2c7d/AK-vhps] a coming month with days off`() {
         scenario.today = Day(31, 12, 2_026)
         scenario.addAllDay("Hiking", on: Day(11, 1, 2_027)...Day(15, 1, 2_027))
-        #expect(scenario.row(.month, of: january2027.first).remaining?.text == "8 more days")
+        #expect(
+            scenario.row(.month, of: january2027.first).onSite?.remaining?.text == "8 more days"
+        )
     }
 
     @Test
@@ -41,7 +43,7 @@ struct PeriodRowRemainingTests {
     @Test
     mutating func `[SR-b0b4788b2c7d/AK-fbkr] a goal that is reached needs no text`() {
         scenario.record(february2027, onSite: 9, atHome: 1, empty: 5)
-        #expect(remaining == nil && scenario.row(.month).goal == 0.6)
+        #expect(remaining == nil && scenario.row(.month).onSite?.goal == 0.6)
     }
 
     @Test
@@ -55,23 +57,23 @@ struct PeriodRowRemainingTests {
         scenario.record(january2027, onSite: 1, atHome: 20)
         #expect(remaining == "12 more days")
         scenario.today = february2027.first
-        #expect(scenario.row(.month, of: january2027.first).remaining == nil)
+        #expect(scenario.row(.month, of: january2027.first).onSite?.remaining == nil)
     }
 
     @Test
     mutating func `[SR-b0b4788b2c7d/AK-c3sk] without a goal there is nothing to reach`() {
         scenario.setGoal(nil)
         scenario.record(february2027, onSite: 6, atHome: 4)
-        #expect(remaining == nil && scenario.row(.month).goal == nil)
+        #expect(remaining == nil && scenario.row(.month).onSite?.goal == nil)
     }
 
     @Test
     mutating func `[SR-04466dd7c5a1/AK-p1nj] a goal that is removed leaves no trace`() {
         scenario.record(february2027, onSite: 6, atHome: 4)
-        #expect(remaining != nil && scenario.row(.month).goal == 0.6)
+        #expect(remaining != nil && scenario.row(.month).onSite?.goal == 0.6)
         scenario.setGoal(nil)
-        #expect(remaining == nil && scenario.row(.month).goal == nil)
-        #expect(scenario.row(.month).rate.spoken == "February: 60 percent on site")
+        #expect(remaining == nil && scenario.row(.month).onSite?.goal == nil)
+        #expect(scenario.row(.month).onSite?.rate.spoken == "February: 60 percent on site")
     }
 
     @Test
@@ -79,7 +81,7 @@ struct PeriodRowRemainingTests {
         scenario.setGoal(67)
         scenario.record(january2027, onSite: 14, atHome: 7)
         #expect(remaining == nil)
-        #expect(scenario.row(.month).rate.percent == .known("67\u{202F}%"))
+        #expect(scenario.row(.month).onSite?.rate.percent == .known("67\u{202F}%"))
     }
 
     @Test

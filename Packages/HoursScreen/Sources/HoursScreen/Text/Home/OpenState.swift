@@ -52,12 +52,13 @@ extension OpenState {
     /// Returns what is open at a place.
     ///
     /// Another device can give a calendar a role while its events are open here. It is no other
-    /// calendar any more then, so what lies behind it is on show.
+    /// calendar any more then, so what lies behind it is on show. In the same way it can take the
+    /// last commute title away while an attendance rate is open.
     private static func open(at place: Place, _ facts: Facts) -> Place.Open? {
         if case .other(let calendar, _) = place.open, facts.hasRole(calendar) {
             place.open?.behind
         } else {
-            place.open
+            place.open.flatMap { facts.countsDaysOnSite ? $0 : $0.withoutRates }
         }
     }
 }

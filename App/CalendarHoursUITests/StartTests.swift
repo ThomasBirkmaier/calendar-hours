@@ -7,7 +7,7 @@ final class StartTests: XCTestCase {
     func testStartSR09f5de7985f6AKwpxd() {
         let app = InventedApp()
         XCTAssertTrue(app.frames("This week, 11 to 17 January"))
-        XCTAssertTrue(app.shows(dates: "11 – 17 Jan"))
+        XCTAssertTrue(app.shows(week: "This week, 11 to 17 January"))
         XCTAssertTrue(app.shows(year: "2027"))
     }
 
@@ -21,6 +21,16 @@ final class StartTests: XCTestCase {
     func testUnitedStatesSR09f5de7985f6AKfgdj() {
         let app = InventedApp(on: "2027-01-17", region: "en_US")
         XCTAssertTrue(app.frames("This week, January 11 to 17"))
+    }
+
+    /// A new start closes the hours of the year.
+    func testNewStartSR09f5de7985f6AKbwtz() {
+        let app = InventedApp()
+        app.tap(.hoursOfYear)
+        XCTAssertTrue(app.isOpen(.hoursOfYear))
+        app.startAgain()
+        XCTAssertTrue(app.frames("This week, 11 to 17 January"))
+        XCTAssertTrue(app.isClosed())
     }
 
     deinit {

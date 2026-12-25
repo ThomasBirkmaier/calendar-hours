@@ -15,9 +15,14 @@ extension InventedApp {
     }
 
     /// Goes to the home screen and comes back.
-    func leaveAndComeBack() {
+    ///
+    /// - Returns: Whether the app has been in the background.
+    func leaveAndComeBack() -> Bool {
         XCUIDevice.shared.press(.home)
-        _ = app.wait(for: .runningBackground, timeout: Self.patience)
+        let hasLeft =
+            app.wait(for: .runningBackground, timeout: Self.patience)
+            || app.state == .runningBackgroundSuspended
         app.activate()
+        return hasLeft
     }
 }

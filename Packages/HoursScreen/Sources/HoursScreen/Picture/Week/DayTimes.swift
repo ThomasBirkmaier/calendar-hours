@@ -44,6 +44,6 @@ struct DayTimes: Hashable {
         commutes = parts[1].map(\.times)
         dayOff = text.dayOff.map { EventBlock.shortened($0.title) } ?? []
         hasRow = record.hasRow
-        noEvents = record.hasRow ? text.noEvents.map { [$0, Wording.Days.noEvents] } ?? [] : []
+        noEvents = record.hasRow && text.noEvents != nil ? facts.shorterNoWork : []
     }
 }

@@ -28,6 +28,13 @@ struct WeekTimesTests {
     }
 
     @Test
+    mutating func `a day without an event says so in every form, and names a commute if it can`() {
+        #expect(scenario.times()?.days[0].noEvents == ["No work, no commute", "No events"])
+        scenario.select("Commute", in: .commute, isSelected: false)
+        #expect(scenario.times()?.days[0].noEvents == ["No work"])
+    }
+
+    @Test
     mutating func `a week is empty when nothing is in it and no day is off`() {
         #expect(scenario.times()?.isEmpty == true && scenario.times()?.hasEvents == false)
         scenario.addAllDay("Hiking", on: monday...monday)

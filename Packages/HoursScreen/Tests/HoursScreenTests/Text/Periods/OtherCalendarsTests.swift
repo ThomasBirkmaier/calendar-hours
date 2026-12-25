@@ -55,7 +55,7 @@ struct OtherCalendarsTests {
 
     @Test
     func `before the first reading no calendar is named`() {
-        let unread = Facts(nil, at: scenario.moment)
+        let unread = scenario.unread
         #expect(OtherCalendars(beside: nil, at: scenario.today, unread, .british) == nil)
     }
 }

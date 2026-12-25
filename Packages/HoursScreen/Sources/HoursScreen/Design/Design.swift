@@ -41,7 +41,7 @@ enum Design {
     /// The dates and the names of the months below the strip.
     enum Label {
         /// They have the same size for every size of the text, because the strip has as well.
-        static let size = 12.0
+        static let size = 13.0
         static let text = TextStyle(size: size, weight: .regular)
         static let height = 19.0
         /// The space on each side of a text.

@@ -54,13 +54,13 @@ struct RateSplitTests {
         open: Place.Open?,
         isThere: Bool,
     ) {
-        #expect((scenario.week(beside: open).split != nil) == isThere)
-        #expect((scenario.row(.year, beside: open).split != nil) == isThere)
+        #expect((scenario.week(beside: open).onSite?.split != nil) == isThere)
+        #expect((scenario.row(.year, beside: open).onSite?.split != nil) == isThere)
     }
 
     @Test
     func `before the first reading only the name is spoken`() {
-        let unread = split(Facts(nil, at: scenario.moment))
+        let unread = split(scenario.unread)
         #expect(unread?.text == .waiting && unread?.spoken == "This week, 12 to 18 October")
     }
 }
