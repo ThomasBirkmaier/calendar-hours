@@ -102,7 +102,7 @@ Sat 17   Long ride along the        09:00 – 12:18
 the strip with the hours of Training
 ```
 
-**Header.** The line of the calendars rises until its foot is 25 below `others`. So every other calendar and
+**Header.** The line of the calendars rises, with its foot at `Heights.calendars`. So every other calendar and
 "+2" stay one tap away.
 
 - A chevron up comes 14 behind the hours of the open calendar, its middle 5 above the foot. While it is
@@ -153,7 +153,8 @@ They go the same way back. From one calendar to another the rows switch at once,
 stays where it is.
 
 **From the list of all calendars.** The events take the place of the list, and the list comes back when they
-close. Its cells fade in the first 0.08 s and its chevron stays. The rows of month and year are as narrow in
-both, so they stand still. The strip goes from one height to the other with spring 0.48, and the events come
-in the parts of `events` above. Back it is the same: the events fade in 0.08 s, then the cells come as they
-do when the list opens.
+close. Its cells and the chevron behind the time fade in the first 0.08 s. The time and the rows of month and
+year stand alike in both, so they stay where they are. The calendars of the line come behind the time in
+0.6…0.9 of `events`, with the chevron behind the open one. The strip goes from one height to the other with
+spring 0.48, and the events come in the parts of `events` above. Back it is the same: the events and the
+calendars of the line fade in 0.08 s, then the cells and the chevron come as they do when the list opens.
