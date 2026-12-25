@@ -1,3 +1,5 @@
+import HoursScreen
+
 /// The numbers of the choices in the settings: lengths in points, times in seconds.
 enum ChoiceDesign {
     /// The dot in the colour of a calendar.
@@ -10,7 +12,7 @@ enum ChoiceDesign {
 
     /// The hours of an average week as seven bars.
     enum Week {
-        static let height = 20.0
+        static let height = CalendarChoice.heightOfWeek
         static let bar = 7.0
         static let gap = 2.0
         static let least = 4.0
