@@ -5,7 +5,7 @@ extension ColumnPicture {
     /// The bar is as high as the column of the days, so nothing moves when they melt. All bars are
     /// equally wide on the pixels of the screen, because one more or less is seen among so many.
     func barMarks() -> [Mark] {
-        let width = scale.pixels.width(scale.width - Design.Column.barSides)
+        let width = scale.barWidth
         var foot = scale.base
         return [true, false]
             .compactMap { isOnSite in

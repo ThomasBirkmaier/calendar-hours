@@ -10,7 +10,7 @@ struct ColumnPicture {
     /// The middle of the week.
     var middle: Double { scale.middle(of: number) }
     /// The corners of the blocks in the column.
-    var radius: Double { scale.grown(Design.Column.radius, over: Design.Column.radiusGrows) }
+    var radius: Double { scale.columnRadius }
 
     /// Returns the marks of the week, what lies behind first.
     func marks() -> [Mark] {
