@@ -15,14 +15,16 @@ extension EnvironmentValues {
     /// The colours by which the user knows the calendars of the device.
     @Entry
     var calendarColors: [CalendarID: CGColor] = [:]
-    /// Whether a panel is there, and neither comes nor goes.
-    @Entry
-    var isShown = true
     /// Whether nothing moves and nothing is held, neither the strip nor the rows.
     ///
     /// Only then what a finger touches is filled.
     @Entry
     var isAtRest = true
+    /// Whether the window lies in front of those of other apps, as a phone's always does.
+    ///
+    /// Behind others, the runner has no shadow and no light. All that is read stays as it is.
+    @Entry
+    var isInFront = true
     /// Whether the digits of a figure that changes now roll.
     @Entry
     var rollsDigits = true

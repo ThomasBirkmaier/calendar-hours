@@ -37,9 +37,10 @@ The app is a measuring instrument with one screen.
   `ground` goes on beyond it.
 - Numbers of the package are not repeated. `Heights`, `Columns`, `EventGrid`, `StripPicture`, `Runner` and
   `WeekPicture` give them, for the `Pose` of the moment. `Room` has the boxes that stand still, such as
-  that of a cause or of the sheet of a day. `Design` holds their sources.
-- The package has all that the views for an iPhone need. What those for a Mac need besides is listed at the
-  end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
+  that of the sentences of the settings or of the sheet of a day. `Design` holds their sources.
+- The package has all that the views for an iPhone need, and [Not in the views yet](#not-in-the-views-yet)
+  tells what they do not take from it. What those for a Mac need besides is listed at the end of
+  [Mac](design/mac.md#what-hoursscreen-has-to-give).
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
@@ -156,9 +157,10 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
   so a large figure goes over its edge: the hours by 0.04 of their size to the left, the days on site by
   0.03 to the right.
 - "Off" and "–" in place of the hours have 0.66 of their size and are `soft`.
-- Digits roll in 0.42 s, and only those that change: `.contentTransition(.numericText(value:))`. They roll
-  only when the figure has come to rest: no finger holds the strip and it runs slower than 4 weeks per
-  second. Otherwise the figure switches at once. Between a word and a figure it fades over in 0.26 s.
+- Digits roll in 0.42 s, and only those that change: `.contentTransition(.numericText(value:))` with the
+  number that each figure has beside its text. They roll only when the figure has come to rest: no finger
+  holds the strip and it runs slower than 4 weeks per second. Otherwise the figure switches at once. Between
+  a word and a figure it fades over in 0.26 s.
 - What stands behind a figure, such as its target, moves to the right at once when the figure gets longer,
   and back to the left with spring 0.31.
 - A name that is too long for its room ends with "…". On the strip it takes a shorter form, see `Label`,
@@ -223,6 +225,7 @@ of their own. What only a view knows moves by these springs:
 | --- | --- |
 | bars, rails, notches and marks of now go to a new value | 0.41 |
 | on a Mac: line below the name of the calendar on the strip | 0.42 |
+| the name of the period makes room for that of an open calendar | 0.42 |
 | a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
 | places in the line of other calendars | 0.36 |
@@ -252,22 +255,34 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | --- | --- |
 | `Screen.listPage` and `turnList()`, `Place.hasList` | the pages that `Session` counts, and `leadsToList` |
 | `HomeFigures.coveredOthers` | the closed copy of `Screen` in `Session.others(of:at:_:)` |
-| `SpokenHome(_:showing:)` | the call without the line that has room, so VoiceOver finds no "2 more calendars" |
+| `OtherCalendars.widestHours(of:)`, which gives the open calendar one digit more, in a year with the sign of the region between the thousands | `widestDigit` in `OthersRow` |
+| `Room.text` | the size of the text that `Session.measures(at:text:density:)` takes beside its room |
+| `HomeFigures.shownDay`, which is nil as soon as a finger that closes the week moves the rows of its days | `SheetDesign.stays` and the question for it in `Session.openDay` |
+| `Room.noticesWithoutAccess` | the box in `RootView`, which comes from `Room.notices(_:)`. It is narrower when the settings were open as the access ended |
+| `SpokenHome(_:showing:)`, which takes the line of the other calendars that has room | `HomeMeasures.stops`, which does not give `OthersLineup.line`. So VoiceOver does not come to "2 more calendars" yet, which opens the list |
+| `SpokenHome.figures`, apart from its `foot` | the search for notices and buttons by their words in `HomeMeasures.stops` |
 | `Pose.daysOnSite` | the rate in `HomeMemory` and `Place.Open.rate` |
-| `Room.note` | the numbers in `boxOfCause` |
-| `Room.sentenceLine` | the line in `SettingsGeometry`, which is up to 7 lower |
+| `NotePlace.Word.box` of a cause, which ends where its row does | `cause` and `headOfCause` in `HomeMeasures`, as long as the week is closed |
+| `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it. `PeriodHours` and `PeriodGroup` do not ask for it yet, so the "0" of a month is `ink` there and not `soft` |
+| `actualNumber`, `targetNumber`, `RateFigure.part` and `OtherCalendarFigure.hoursNumber` | `.numericText()` without a value in `Rolling` |
+| `Disclosure.words`, `StripValue.previousName` and `nextName`, `WayToToday.name` | the words in `Disclosure.spoken` and `TimeStep` |
+| `Room.sentenceLine` | `SettingsGeometry.line`, which works out the height of a sentence once more and is up to 7 lower, and `SettingsDesign.Text.sentence` |
+| `ChoiceState.suggested` apart from `evidence` | `ChoiceState.words`, which joins both behind the name. "suggested" belongs below it |
+| `TitlesPage.note` of a missing calendar, which belongs above the titles | its place below them in `TitlesView` |
+| `TitlesPage.explanation`, as it is when the question opens | the text in `TitlesView`, which also comes as soon as the last tick goes and moves all titles |
+| `Design.Choices.week`, how high the bars of an average week can get, which is not public yet | `ChoiceDesign.Week.height`. `WeekShapeTests` holds both together |
+| `WidgetPage` in the forms `month` and `roundMonth` | the page of the medium widget that `OnSiteWidget` asks for, `isOfMonth` and the sentence in `WidgetView` |
+| `WidgetPage.glance` | `Glance` and `WidgetWords`. `foot` is nil while the age has its place, and the round month has whole hours |
+| `WidgetPage.note` without a row: "Only a text" in [Widgets](design/widgets.md#when-something-is-missing), its foot at 31 or 32, its lines 19 apart, above an empty rail | the text at the foot of the figure, 92, without a rail, in `SmallView` and `MediumView` |
 | `Pose.onSite` | the way of the days on site, whose figures and hairline leave at once. A view has to keep the last `OnSiteFigures`, and the hairline with them, as long as it is above 0. A focus on them goes to the hours of the same period |
 | `SettingsSentence.Word.isQuiet` | the look `closed` of `FramedWordStyle`, which has to be regular and `soft` for such a word. The way of its frame to another word has no view yet |
-| `WidgetPage.Row.onSite`, nil in all rows | the feet of `MediumView`, which are those with days on site, the days of its line without letters, and the cause in a column of its own |
+| `WidgetPage.Row.onSite`, nil in all rows | the feet of `MediumView`, which are those with days on site, the days of its line without letters, and the cause in a column of its own. It belongs into a line at the foot, as `WidgetPage.note.text` with the role |
 
-These pages have changed, or say more than the views do:
+This page says more than the views do:
 
 | Page | What the views still do |
 | --- | --- |
-| [Calendars](design/calendars.md) | `CalendarLine` draws the line below an open calendar on a phone too, where a chevron belongs. The cells of the list take 0.36 s instead of 0.08 s to go when one of them is opened |
 | [Month, year and days on site](design/periods.md) | "Target today" lies over the strip on the way from the open week to a year. The split of a year ends with "…" where it has to be smaller than 0.867, and its hours where they have to be smaller than 0.655 |
-| [Widgets](design/widgets.md) | A text alone stands at the height of the figure, and no rail is below it |
-| [Texts in place of figures](design/states.md) | `HomeMeasures.stops(of:_:)` gives a notice the box of the last calendar, and the tap of a question a part of the strip. Both belong into `Room.notices(_:)` |
 
 `OthersRow.width(of:)` asks each line for the words of its rest only to know whether there is one. They are
 made anew each time, and the number of its calendars says the same.

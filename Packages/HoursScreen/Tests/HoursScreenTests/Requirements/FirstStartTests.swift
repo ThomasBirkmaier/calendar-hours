@@ -63,7 +63,7 @@ struct FirstStartTests {
         #expect(
             sentences.prefix(3) == [
                 "Work is in [\(calendars[0])]", "Days off are in [\(calendars[1])]",
-                "plus [no days] from [\(calendars[2])]",
+                "plus [0 days] from [\(calendars[2])]",
             ]
         )
         #expect(page?.introduction == "Found in your calendars. Please check.")
@@ -100,7 +100,7 @@ struct FirstStartTests {
     mutating func `[SR-12ff0158f242/AK-dphn] another calendar can take the place`() throws {
         scenario.calendars = ["Work", "Office"]
         try answer("Office", for: .work)
-        #expect(sentences.first == "Work is in [Office and Work]")
+        #expect(sentences.first == "Work is in [Work and Office]")
         try answer("Work", for: .work)
         #expect(sentences.first == "Work is in [Office]")
         #expect(scenario.settings == SettingsDocument())
@@ -135,7 +135,7 @@ struct FirstStartTests {
         scenario.calendars = ["Work"]
         scenario.add("Office commute", on: monday, at(7)..<at(8), in: "Work")
         #expect(sentences.contains("On site when I see [Office commute]"))
-        #expect(home.figures?.month.onSite?.rate.percent == .known("100\u{202F}%"))
+        #expect(home.figures?.month.onSite?.rate.percent == .known("100%"))
         var closed = screen
         closed.take(.back, at: start)
         let left = scenario.home(on: closed, at: closed.restsFrom(at: start)).figures
@@ -153,15 +153,6 @@ struct FirstStartTests {
         #expect(sentences.contains("Days on site are [not counted]"))
         try confirm()
         #expect(scenario.settings.titles(in: .commute).isEmpty)
-    }
-
-    @Test
-    mutating func `suggestions come back when every role is gone`() {
-        scenario.calendars = ["Work"]
-        scenario.assign(.work, to: "Work")
-        #expect(scenario.home(after: [Self.settings]).settings?.introduction == nil)
-        scenario.assign(nil, to: "Work")
-        #expect(page?.introduction != nil && sentences.first == "Work is in [Work]")
     }
 
     @Test

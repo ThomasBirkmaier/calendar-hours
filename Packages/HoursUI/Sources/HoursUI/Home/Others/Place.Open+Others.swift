@@ -13,6 +13,9 @@ extension Place.Open {
     /// Whether it is the settings, with a question or without one.
     var isOfSettings: Bool { if case .settings = self { true } else { false } }
 
+    /// The other calendar whose events it is, or nil for everything else.
+    var calendar: CalendarID? { if case .other(let calendar, _) = self { calendar } else { nil } }
+
     /// Whether the list of all calendars can be there again after a step back.
     var leadsToList: Bool { isOfSettings || isOfOthers }
 

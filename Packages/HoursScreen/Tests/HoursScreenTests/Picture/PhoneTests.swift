@@ -17,25 +17,25 @@ struct PhoneTests {
         (nil, [172, 263_006.03]),
         (.hours(.week), [205, 292_928.93]),
         (.hours(.month), [217, 230_141.50]),
-        (.hours(.year), [125, 184_470.58]),
+        (.hours(.year), [125, 184_276.58]),
         (.attendance(.week), [192, 291_030.02]),
         (.attendance(.month), [243, 266_585.22]),
         (.attendance(.year), [327, 486_788.06]),
         (.others(.week), [172, 260_396.89]),
-        (.others(.year), [125, 179_990.81]),
-        (.settings(nil), [111, 185_631.44]),
+        (.others(.year), [125, 179_761.47]),
+        (.settings(nil), [111, 185_518.78]),
     ]
     private static let withoutDaysOnSite: [State] = [
         (nil, [163, 281_892.36]),
         (.hours(.week), [195, 307_624.13]),
         (.hours(.month), [200, 261_139.31]),
-        (.hours(.year), [115, 189_158.02]),
+        (.hours(.year), [115, 188_946.02]),
         (.others(.week), [163, 277_860.90]),
         (.others(.month), [200, 256_225.70]),
-        (.others(.year), [115, 181_578.13]),
+        (.others(.year), [115, 181_300.80]),
         (.other(CalendarID("Training"), .week), [113, 203_382.47]),
         (.other(CalendarID("Training"), .month), [142, 172_328.82]),
-        (.settings(nil), [102, 188_371.34]),
+        (.settings(nil), [102, 188_250.67]),
     ]
 
     private var scenario = Scenario()

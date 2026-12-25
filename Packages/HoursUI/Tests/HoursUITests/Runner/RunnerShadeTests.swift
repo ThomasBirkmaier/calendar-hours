@@ -14,10 +14,17 @@ struct RunnerShadeTests {
     private func draw(
         _ box: Box,
         growth: Double = 0,
+        hasShadows: Bool = true,
         on scheme: ColorScheme = .light,
         _ ground: Color = .white,
     ) -> Drawing {
-        let shade = RunnerShade(box: box, radius: 8, growth: growth, meter: nil)
+        let shade = RunnerShade(
+            box: box,
+            radius: 8,
+            growth: growth,
+            hasShadows: hasShadows,
+            meter: nil,
+        )
         return Drawing(of: shade.environment(\.colorScheme, scheme), on: ground)
     }
 
@@ -58,6 +65,14 @@ struct RunnerShadeTests {
         #expect(Int(still.brightness(50, 95)) - Int(held.brightness(50, 95)) >= 4)
         #expect(still.brightness(23, 45) == 255 && held.brightness(23, 45) < 250)
         #expect(held.brightness(50, 45) >= 254)
+    }
+
+    @Test
+    func `without shadows only the contour is left, also while a finger holds the glass`() {
+        let drawing = draw(Self.grown, growth: 1, hasShadows: false)
+        #expect(drawing.brightness(50, 12) < 215)
+        #expect([5, 14, 45, 75, 79, 95].allSatisfy { drawing.brightness(50, $0) == 255 })
+        #expect(drawing.brightness(23, 45) == 255)
     }
 
     @Test

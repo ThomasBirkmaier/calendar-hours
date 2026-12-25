@@ -32,7 +32,7 @@ struct SessionWeekTests {
         let empty = try office.drawing().marks
         let clock = office.clock
         source.createEvent(at: clock.now, isReported: true)
-        await office.until { $0.figures(at: clock.now)?.week.isEmpty == false }
+        await office.until { ($0.figures(at: clock.now)?.week.hours.actualNumber ?? 0) > 0 }
         #expect(try office.drawing().marks != empty)
         // The hours of the week and its days come from the same strip.
         let session = office.session

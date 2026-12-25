@@ -22,7 +22,7 @@ struct WeeksView: View {
                 ListView(session: session, take: take)
             }
         }
-        .background { StepKeys { session.take($0) } }
+        .modifier(StepKeys(session: session))
         .task(id: session.restsFrom) { await session.waitForRest() }
         .task(id: session.desk.undoEnds) { await session.waitForUndo() }
         .sensoryFeedback(.selection, trigger: session.desk.changes)

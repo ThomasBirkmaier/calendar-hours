@@ -17,7 +17,7 @@ struct ListView: View {
                 formats: session.formats,
                 take: take,
             )
-            .overlay(alignment: .bottom) { BottomBar(figures: figures, take: take) }
+            .overlay(alignment: .bottom) { HomeControls(figures: figures, take: take) }
         }
     }
 }

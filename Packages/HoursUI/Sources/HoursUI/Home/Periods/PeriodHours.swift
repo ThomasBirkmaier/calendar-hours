@@ -13,7 +13,7 @@ struct PeriodHours: View {
     private var columns: Columns { measures.columns }
 
     var body: some View {
-        if row.hours.actual.text != nil {
+        if row.hours.text != nil {
             HoursText(
                 hours: row.hours,
                 size: size * measures.text,

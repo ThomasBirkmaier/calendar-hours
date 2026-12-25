@@ -34,6 +34,14 @@ struct SuggestionTests {
     }
 
     @Test
+    mutating func `[SR-81baf2dad1e5/AK-d5hn] a role that is taken away is not suggested again`() {
+        settings.assign(.vacation, to: calendar("Vacation").description, at: .now)
+        settings.assign(nil, to: calendar("Vacation").description, at: .now)
+        #expect(settings.assignedCalendars.isEmpty)
+        #expect(settings.suggestedRoles(for: ["Vacation", "Work"].map(calendar)).isEmpty)
+    }
+
+    @Test
     func `[SR-295d8f228e62/AK-ndfw] only a title with a commute word is suggested`() {
         #expect(suggested(among: "Office commute", "Project work") == ["Office commute"])
     }

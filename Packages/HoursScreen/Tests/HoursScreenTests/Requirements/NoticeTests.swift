@@ -65,7 +65,7 @@ struct NoticeTests {
         #expect(scenario.home(after: []).figures?.week.daysOff.count == 1)
         scenario.removeCalendar(Scenario.vacation)
         #expect(try notices().contains(.updateNeeded))
-        #expect(CauseText(try #require(scenario.facts.cause)).title == "Calendar missing: Vacation")
+        #expect(CauseText(try #require(scenario.facts.cause)).title == "Vacation calendar missing")
     }
 
     @Test

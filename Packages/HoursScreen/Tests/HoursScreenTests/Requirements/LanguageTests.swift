@@ -29,11 +29,13 @@ struct LanguageTests {
     }
 
     /// Checks that two values have the same texts with a sign in the place of each number.
+    ///
+    /// A region also says whether a space stands between a number and its percent sign.
     private func expectSameWords(_ own: Any, _ other: Any) {
         let (texts, others) = (texts(in: own), texts(in: other))
         #expect(!texts.isEmpty && texts.count == others.count)
         for (text, words) in zip(texts, others) where text != words {
-            let numbers = /[0-9]([0-9.,]*[0-9])?/
+            let numbers = /[0-9](?:[0-9.,]*[0-9])?(?:\u{A0}?%)?/
             #expect(text.replacing(numbers, with: "#") == words.replacing(numbers, with: "#"))
         }
     }

@@ -2,26 +2,12 @@ import Testing
 
 @testable import HoursScreen
 
-/// The row for a cause and the place of the notices.
+/// The place of the notices and of the sentences of the settings.
 struct RoomNotesTests {
-    private static let sizes = [
+    static let sizes = [
         Size(width: 375, height: 647), Size(width: 402, height: 778),
         Size(width: 440, height: 860), Size(width: 900, height: 1_600),
     ]
-
-    @Test(arguments: sizes, [0.9, 1])
-    func `the row stands between the line of the week and the text of the month`(
-        size: Size,
-        text: Double,
-    ) {
-        let room = Room(size: size, text: text)
-        let (note, rest) = (room.note, room.rest)
-        #expect(note.left == 20 && note.right == size.width - 20)
-        #expect(abs(note.top - rest.line - 8 * text) < 1e-6)
-        #expect(abs(note.height - 44 * text) < 1e-6)
-        // Its text and its button are lower than the row and end above the month.
-        #expect(note.top + note.height / 2 + 15 * text <= rest.month.top + 1e-6)
-    }
 
     @Test(arguments: sizes)
     func `the sentences of the settings have all the space above the lines`(size: Size) {

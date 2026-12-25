@@ -9,7 +9,7 @@ public struct Room: Hashable, Sendable {
     /// How its parts stand together.
     public internal(set) var arrangement: Arrangement
     /// How much larger than by default the device shows text.
-    let text: Double
+    public let text: Double
     /// The pixels of the screen.
     let pixels: Pixels
     /// How far the screen has grown from a low to a high one, and from a narrow to a wide one, each

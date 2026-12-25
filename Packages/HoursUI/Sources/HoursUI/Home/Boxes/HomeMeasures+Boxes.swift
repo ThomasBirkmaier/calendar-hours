@@ -28,16 +28,35 @@ extension HomeMeasures {
     /// No figure and no day reaches into it. While the week is open, nothing is seen of the cause,
     /// but it is still spoken between the figures and the first day.
     func boxOfCause(above days: [DayPlace]) -> CGRect {
-        let (top, foot) =
-            if let first = days.first {
-                (footOfOpenWeek, first.box.top)
-            } else {
-                (
-                    heights.line + Self.footOfCause,
-                    heights.line + Self.headOfCause + Self.cause * text,
-                )
-            }
-        return box(from: columns.left, to: columns.right, top: top, foot: foot)
+        guard let first = days.first else {
+            return box(
+                from: columns.left,
+                to: columns.right,
+                top: heights.line + Self.footOfCause,
+                foot: heights.line + Self.headOfCause + Self.cause * text,
+            )
+        }
+        return boxOfTimes(above: first)
+    }
+
+    /// Returns the box of the times of day above the first day of the opened week.
+    func boxOfTimes(above first: DayPlace) -> CGRect {
+        box(from: columns.left, to: columns.right, top: footOfOpenWeek, foot: first.box.top)
+    }
+
+    /// Returns the boxes that take a finger: those of all figures, and of the days that are seen.
+    ///
+    /// - Parameters:
+    ///   - figures: What the home screen says.
+    ///   - days: The rows of the days that take a finger.
+    ///   - openDay: The day whose sheet covers some of the others, or nil.
+    /// - Returns: The boxes, those of the days at the end.
+    func boxes(
+        of figures: HomeFigures,
+        _ days: [DayPlace],
+        _ openDay: OpenDay?,
+    ) -> [FigureBox] {
+        boxes(of: figures, days.filter { openDay?.hides($0) != true })
     }
 
     /// Returns the boxes of all figures and of the days of an opened week.

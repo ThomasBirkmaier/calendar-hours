@@ -35,6 +35,22 @@ struct EndOfDaysOnSitePictureTests {
         WeekDrawing(marks: marks, rows: [], note: nil)
     }
 
+    /// Leaves work on every day of the week but Wednesday, which has only a commute.
+    private mutating func leaveOnlyCommuteOnWednesday() {
+        let wednesday = Day(14, 10, 2_026)
+        scenario.events = []
+        scenario.addOrdinaryDays(Day(12, 10, 2_026)...Day(13, 10, 2_026))
+        scenario.addCommute(on: wednesday)
+        scenario.addOrdinaryDays(Day(15, 10, 2_026)...Day(16, 10, 2_026))
+    }
+
+    /// Returns the places of the days that are seen, from top to bottom.
+    ///
+    /// On its way a day is an outline that fills up, in one and the same place.
+    private func places(_ days: [Mark]) -> [Box] {
+        Set(days.filter { $0.opacity > 0.001 }.compactMap(\.block)).sorted { $0.top < $1.top }
+    }
+
     /// Returns whether something is the line of a way to work.
     private func isWay(_ mark: Mark) -> Bool { mark.tone == .site && !mark.line.isEmpty }
 
@@ -95,14 +111,34 @@ struct EndOfDaysOnSitePictureTests {
     ) {
         let change = ChangeOfDaysOnSite(.attendance(unit), in: scenario)
         for part in stride(from: 0.0, through: 1, by: 1 / 32) {
-            // On its way a day is an outline that fills up, in one and the same place.
-            let days = Set(
-                change.days(after: part).filter { $0.opacity > 0.001 }.compactMap(\.block)
-            )
-            .sorted { $0.top < $1.top }
+            let days = places(change.days(after: part))
             #expect(days.count <= 6 && days.allSatisfy { $0.height > 1 })
             #expect(zip(days, days.dropFirst()).allSatisfy { $0.bottom < $1.top })
         }
+    }
+
+    @Test
+    mutating func `a day with only a commute, which is work afterwards, goes there once as well`() {
+        leaveOnlyCommuteOnWednesday()
+        let change = ChangeOfDaysOnSite(.attendance(.month), in: scenario)
+        for part in stride(from: 0.0, through: 1, by: 1 / 64) {
+            let days = places(change.days(after: part))
+            #expect(days.count == 5)
+            #expect(zip(days, days.dropFirst()).allSatisfy { $0.bottom < $1.top })
+        }
+    }
+
+    @Test
+    mutating func `a day whose only commute goes in the same moment fades in the grid`() {
+        leaveOnlyCommuteOnWednesday()
+        let change = ChangeOfDaysOnSite(
+            .attendance(.month),
+            in: scenario,
+            density: 60,
+            losesCommutes: true,
+        )
+        #expect([0.0, 1].map { places(change.days(after: $0)).count } == [5, 4])
+        #expect(Seen.jump(from: 0, to: 1) { drawing(change.days(after: $0)) } == nil)
     }
 
     @Test

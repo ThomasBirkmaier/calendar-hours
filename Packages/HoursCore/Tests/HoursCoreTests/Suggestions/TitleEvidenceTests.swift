@@ -91,7 +91,7 @@ struct TitleEvidenceTests {
         scenario.addAllDay("Sick", on: .newYearsEve ... .newYearsEve, in: Scenario.work)
         let sick = evidence(for: .sickness).first
         #expect(sick?.days == [.monday, .friday, .saturday, .sunday])
-        #expect(sick?.weekdayCount == 2 && sick?.usualStart == nil)
+        #expect(sick?.weekdays.count == 2 && sick?.usualStart == nil)
     }
 
     @Test

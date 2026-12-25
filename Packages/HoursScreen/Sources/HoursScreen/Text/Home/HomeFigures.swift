@@ -28,7 +28,8 @@ public struct HomeFigures: Hashable, Sendable {
     public let dayKey: DayKey?
     /// What stands on the screen only because the person has opened it, or nil.
     public let opened: OpenedPage?
-    /// The day whose events are on show, or nil.
+    /// The day whose events are on show, or nil, also while a finger that closes the week moves the
+    /// rows of its days.
     public let shownDay: DayPage?
     /// The rules by which the app counts, above everything else, or nil until somebody asks.
     public let shownRules: RulesPage?

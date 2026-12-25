@@ -17,15 +17,20 @@ struct EndOfDaysOnSiteTests {
     /// Takes over settings that iCloud delivers, which know no commute title any more.
     private mutating func deliver() {
         var other = scenario.settings
-        other.select(EventTitle("Commute"), in: .commute, isSelected: false, at: .now)
+        for title in other.titles(in: .commute) {
+            other.select(title, in: .commute, isSelected: false, at: .now)
+        }
         scenario.settings = scenario.settings.merged(with: other)
     }
 
-    /// Returns the screen before and after the delivery, once everything rests.
-    private mutating func end(of open: Place.Open) throws -> (
-        before: HomeFigures, after: HomeFigures
-    ) {
+    /// Returns the screen before and after the delivery, once everything rests, with something open
+    /// and maybe the events of a day on show.
+    private mutating func end(
+        of open: Place.Open,
+        showing day: Day? = nil,
+    ) throws -> (before: HomeFigures, after: HomeFigures) {
         var screen = scenario.screen(open)
+        if let day { screen.take(.day(day), at: start) }
         let rest = screen.restsFrom(at: start)
         let before = try #require(scenario.home(on: screen, at: rest).figures)
         deliver()
@@ -60,6 +65,35 @@ struct EndOfDaysOnSiteTests {
         #expect(before.year.onSite?.rate.isOpen == true && !before.year.hours.isOpen)
         #expect(after.year.name.title == "2027" && after.year.hours.isOpen)
         #expect(after.opened == nil && after.parts?.content?.count == 12)
+    }
+
+    @Test
+    mutating func `the sheet of a day stays, and its commutes are work`() throws {
+        scenario.select("Train", in: .commute)
+        scenario.add("Train", on: scenario.today, at(6)..<at(7))
+        let (before, after) = try end(of: .hours(.week), showing: scenario.today)
+        let kinds = [before, after].map { $0.shownDay?.events.content?.compactMap(\.kind) }
+        #expect(kinds == [["Commute"], []])
+        let titles = [before, after].map { $0.shownDay?.events.content?.map(\.title) }
+        #expect(titles[0]?.first == "Train" && titles[0] == titles[1])
+    }
+
+    @Test
+    mutating func `the sheet of a day without an event stays and has no word for a commute`() throws
+    {
+        let friday = Day(12, 2, 2_027)
+        let (before, after) = try end(of: .hours(.week), showing: friday)
+        #expect(before.shownDay?.noEvents == "No work, no commute")
+        #expect(after.shownDay?.noEvents == "No work" && after.week.hours.isOpen)
+    }
+
+    @Test
+    mutating func `the events of a calendar stay open as they are`() throws {
+        scenario.addOther("Training", 18..<20, on: scenario.today)
+        let training = Place.Open.other(CalendarID("Training"), .week)
+        let (before, after) = try end(of: training)
+        #expect(before.others != nil && before.others == after.others)
+        #expect(before.opened != nil && before.opened == after.opened)
     }
 
     @Test

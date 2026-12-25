@@ -33,8 +33,13 @@ extension Room {
 
     /// Where the sentences of the settings scroll, above the three lines with the figures.
     public var sentences: Box {
-        let top = Design.Settings.textHead
-        return across(from: top, height: footOfSentences - top)
+        let (columns, top) = (columns(Pose()), Design.Settings.textHead)
+        return Box(
+            left: columns.left,
+            top: top,
+            width: columns.right - columns.left,
+            height: footOfSentences - top,
+        )
     }
 
     /// The height of a line of the sentences, so that all of them fit with what else stands there.

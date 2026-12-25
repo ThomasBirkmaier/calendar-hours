@@ -83,6 +83,9 @@ public struct Place: Hashable, Sendable {
     var below: Open? { isInSettings ? opened?.onShow : nil }
 
     /// The day whose events are on show, above what is open, or nil.
+    ///
+    /// It stays while a finger closes the week, so that the events come back with a finger that
+    /// turns round. `HomeFigures.shownDay` says whether they are seen.
     public var shownDay: Day? { if case .day(let day) = cover { day } else { nil } }
 
     /// Whether the list of all other calendars is open, or comes back once the events of one of

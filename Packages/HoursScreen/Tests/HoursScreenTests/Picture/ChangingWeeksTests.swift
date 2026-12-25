@@ -102,18 +102,6 @@ struct ChangingWeeksTests {
     }
 
     @Test
-    func `without days on site it also grows and does not fade over another one`() {
-        var column = WeekColumn.of([(8, .onSite), (4, .onSite)])
-        column.isInOrder = true
-        let past = ChangingWeeks<WeekColumn>(now: [:], past: [:], part: 1, lastPart: 1)
-            .past(before: [1: column])
-        let layers = ChangingWeeks(now: [1: column], past: past, part: 0.5, lastPart: 1)
-            .layers(of: 1)
-        #expect(layers.map(\.seen) == [1])
-        #expect(layers.first?.column.days.map(\.hours) == [4, 2])
-    }
-
-    @Test
     func `a week that is not known any more sinks into its line, and its target fades`() {
         let other = StripPicture([Self.week + 9: Self.after], today: Self.today)
         let change = other.replacing(picture(Self.before), on: scale(1))
@@ -194,40 +182,5 @@ struct ChangingWeeksTests {
             #expect(screen.pose(at: start).renewal == (isOpen ? 0 : 1))
             #expect(screen.pose(at: start + 1).renewal > 0.99)
         }
-    }
-
-    @Test
-    func `while days on site go out of use the new column covers the last one`() {
-        let last = WeekColumn.of([(8, .home), (4, .onSite)])
-        var now = WeekColumn.of([(8, .onSite), (4, .onSite)])
-        now.isInOrder = true
-        let past = [1: ChangingWeeks<WeekColumn>.Past(first: last, last: last)]
-        let layers = [0, 0.25, 0.5, 0.75, 1]
-            .map { ChangingWeeks(now: [1: now], past: past, part: $0, lastPart: 1).layers(of: 1) }
-        #expect(layers.map { $0.map(\.seen) } == [[1, 0], [1, 0.5], [1, 1], [0.5, 1], [1]])
-        #expect(layers.dropLast().allSatisfy { $0.map(\.column) == [last, now] })
-        #expect(layers.last?.map(\.column) == [now])
-    }
-
-    @Test
-    func `when they come back on the way, what is seen goes on from there`() {
-        let with = WeekColumn.of([(8, .home), (4, .onSite)])
-        var without = WeekColumn.of([(8, .onSite), (4, .onSite)])
-        without.isInOrder = true
-        let past = [1: ChangingWeeks<WeekColumn>.Past(first: with, last: without)]
-        let layers = { (part: Double, lastPart: Double) in
-            ChangingWeeks(now: [1: with], past: past, part: part, lastPart: lastPart).layers(of: 1)
-        }
-        #expect(layers(0, 0.25).map(\.seen) == [1, 0.5, 0])
-        #expect(layers(0.5, 0.25).map(\.seen) == [1, 0.5, 1])
-        #expect(layers(0.25, 1).map(\.column) == [without, with])
-        #expect(layers(0.25, 0.25).map(\.column) == [with, without, with])
-        #expect(layers(1, 0.25).map(\.seen) == [1])
-        // Another reading of the same kind changes the columns evenly, as ever.
-        let longer = WeekColumn.of([(8, .home), (8, .onSite)])
-        let usual = [1: ChangingWeeks<WeekColumn>.Past(first: with, last: with)]
-        let weeks = ChangingWeeks(now: [1: longer], past: usual, part: 0.5, lastPart: 1)
-        #expect(weeks.layers(of: 1).map(\.column) == [weeks[1]])
-        #expect(weeks.layers(of: 2).isEmpty)
     }
 }

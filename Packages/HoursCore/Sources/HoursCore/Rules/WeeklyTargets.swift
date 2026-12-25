@@ -8,7 +8,7 @@ public struct WeeklyTargets: Hashable, Sendable {
     /// The step in which a weekly target can be set, a tenth of an hour.
     public static let step: Duration = .hours(1) / stepsInHour
 
-    /// The weekly target that applies from each start month.
+    /// The weekly target that applies from each start month, the earliest one also before it.
     public let byStartMonth: [Month: Duration]
 
     /// Creates the list from targets by their start month and leaves out those not allowed.
@@ -25,9 +25,13 @@ public struct WeeklyTargets: Hashable, Sendable {
         return seconds.isMultiple(of: Int(step.components.seconds)) ? seconds : nil
     }
 
-    /// Returns the weekly target that applies on a day, or nil before the first start month.
+    /// Returns the weekly target that applies on a day, or nil without any target.
+    ///
+    /// The earliest one also applies before its month. The user has said how many hours a week asks
+    /// for, and nobody has said that it was ever different.
     public func target(on day: Day) -> Duration? {
         let month = day.month
-        return byStartMonth.filter { $0.key <= month }.max { $0.key < $1.key }?.value
+        let begun = byStartMonth.filter { $0.key <= month }.max { $0.key < $1.key }
+        return (begun ?? byStartMonth.min { $0.key < $1.key })?.value
     }
 }

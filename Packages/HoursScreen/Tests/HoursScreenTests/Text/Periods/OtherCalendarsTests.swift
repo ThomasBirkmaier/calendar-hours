@@ -36,6 +36,19 @@ struct OtherCalendarsTests {
         #expect(widest == ["8.8", "88.8", "888.8"])
     }
 
+    @Test(arguments: [(Period.Unit.week, "88.8"), (.month, "888.8"), (.year, "8,888.8")])
+    mutating func `the open calendar is measured with one digit more`(
+        unit: Period.Unit,
+        widest: String,
+    ) throws {
+        scenario.addOther("Choir", 18..<21, on: scenario.today)
+        let others = try #require(scenario.others(after: .tap(.other(training, unit))))
+        let room = Dictionary(
+            uniqueKeysWithValues: others.all.map { ($0.name, others.widestHours(of: $0)) }
+        )
+        #expect(room == ["Training": widest, "Choir": others.widestHours])
+    }
+
     @Test
     func `an open calendar stays on show in a year without its events`() throws {
         let open = Step.tap(.other(training, .week))
@@ -43,15 +56,6 @@ struct OtherCalendarsTests {
         #expect(scenario.others(after: next) == nil)
         let others = try #require(scenario.others(after: open, next))
         #expect(others.all.map(\.name) == ["Training"] && others.all.map(\.hours) == [.nothing])
-    }
-
-    @Test
-    func `an open list without any calendar in the year can still be closed`() throws {
-        let list = Step.tap(.others(.year))
-        let next = Step.visit(week: Weeks.number(of: Day(14, 10, 2_027)))
-        let others = try #require(scenario.others(after: list, next))
-        #expect(others.all.isEmpty && others.lines.isEmpty && others.closing?.text == "2027")
-        #expect(scenario.others(after: list, next, others.closing?.step) == nil)
     }
 
     @Test(

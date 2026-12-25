@@ -1,0 +1,24 @@
+#if os(macOS)
+    import HoursScreen
+    import Observation
+
+    /// What the bar of the window and the menus tell of the screen.
+    ///
+    /// The screen changes in every frame while something moves, but these change only with a step
+    /// and with each week that passes under the cursor. So neither the bar nor a menu is made anew
+    /// in between.
+    @MainActor
+    @Observable
+    final class WindowState {
+        /// The figures on show.
+        let bar = WindowBar()
+        /// Where the person is, or nil before the window is there.
+        var place: Place?
+        /// What the app has to say while the present week is read, also without any figures.
+        var notices: [Notice] = []
+
+        deinit {
+            // Nothing has to be given back.
+        }
+    }
+#endif

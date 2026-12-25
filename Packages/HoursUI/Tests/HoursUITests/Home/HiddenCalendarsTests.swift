@@ -105,7 +105,9 @@ struct HiddenCalendarsTests {
             let view = OthersView(
                 name: "Week 2",
                 others: nil,
+                lineup: nil,
                 closing: closing,
+                stage: closing == nil ? .line : .list,
                 measures: measures,
             ) {
                 Issue.record("Nobody has turned a page.")

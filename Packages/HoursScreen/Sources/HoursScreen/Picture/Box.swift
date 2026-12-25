@@ -15,9 +15,9 @@ public struct Box: Hashable, Sendable {
     /// The middle between its left and its right edge.
     var middle: Double { left + width.half }
     /// Its right edge.
-    var right: Double { left + width }
+    public var right: Double { left + width }
     /// Its lower edge.
-    var bottom: Double { top + height }
+    public var bottom: Double { top + height }
 
     /// Returns whether a spot lies in it or on its edge.
     func contains(_ spot: Spot) -> Bool {

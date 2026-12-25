@@ -35,8 +35,8 @@ open, and the strip begins below the last line. `Heights` and `Room.calendarCell
 is.
 
 ```text
-October          152.8 / 151.2    │          59 %
-2026           1,427.3 / 1,672    │          63 %
+October          152.8 / 151.2    │           59%
+2026           1,427.3 / 1,672    │           63%
 ──────────────────────────────────────────────────
 This week ⌃
 ──────────────────────    ────────────────────────
@@ -108,8 +108,8 @@ The rows of month and year get as narrow as with the week open and the strip get
 period that the strip frames stand between them. `OtherCalendarPage` has the texts.
 
 ```text
-October          152.8 / 151.2    │          59 %
-2026           1,427.3 / 1,672    │          63 %
+October          152.8 / 151.2    │           59%
+2026           1,427.3 / 1,672    │           63%
 ──────────────────────────────────────────────────
 This week  Training 6.3 ⌃  Study 3             +2
 ──────────────────────────────────────────────────
@@ -130,12 +130,13 @@ the strip with the hours of Training
 - A chevron up comes 14 behind the hours of the open calendar, its middle 5 above the foot. While it is
   there, the rows of month and year have none, also when one of them is open. It keeps its frame.
 - The open calendar has its whole name. Where the name needs more room, the calendars behind it leave the
-  line first and the time goes next. Only a name that is too long for the line alone ends with "…". It
-  stands in full in a row of its own above the list then, at `left`, 15 in `soft`, and does not scroll.
+  line first and the time goes next. Only a name that is too long for the line alone ends with "…", at the
+  same letter for all hours, because `OtherCalendars.widestHours(of:)` gives them one digit more. It stands in
+  full in a row of its own above the list then, at `left`, 15 in `soft`, and does not scroll.
 
 **Rows.** `Room.eventGrid(_:in:)` gives an `EventGrid`. Its `space` begins below the foot of the line, on the
 whole way as well, and ends at the strip. A row holds one event. It is `EventGrid.row` high, with the foot of
-its text 5 below the middle.
+its text 5 below the middle, `EventGrid.foot` below its top.
 
 | Element | Place | Text |
 | --- | --- | --- |
@@ -153,10 +154,12 @@ its text 5 below the middle.
 - The space is the same for any number of events, so nothing moves from week to week. A hairline in `line`
   lies at its top and stays there, and below it the rows scroll. `EventGrid.list(of:below:)` gives the box in
   which they are seen. Where they go on, it ends with a whole line, which dissolves in `ground` over 14.
-  While a finger moves the list, it uses all of the space.
+  Once a finger moves the list, it uses all of the space, until it follows the strip again.
 - The list begins with the week that is read, at the day `OtherCalendarPage.first`, in a month and in a year
   as well. While the strip runs, the events change in the same frame as the hours in the line. In an open
   month or year the list follows the cursor in 0.42 s, unless a finger holds it.
+- Near its end it begins a little earlier, so that its last days fill the space. A list that has room as a
+  whole always begins with its first day.
 - A year can have hundreds of events. `CalendarDay` makes its texts when they are asked for, so the view asks
   only for the rows that are seen: a `LazyVStack` with the days as its elements.
 - Nothing in a row can be touched. The box of the open calendar closes them, as everywhere.

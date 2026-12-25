@@ -20,7 +20,7 @@ extension ChangingWeeks where Week == WeekColumn {
     /// one. On their ways there they would run through one another, so none sets out: the new
     /// column comes in front of the last one, which goes once the new one is there. What is the
     /// same in both stays as it is, and the blocks of the others fill up or get empty where they
-    /// stand.
+    /// stand. A week that is not known any more takes all of its columns with it into the line.
     ///
     /// A third change before the first one has come to its end finds both on their way, and only
     /// one column can be the last. Then the blocks go to where they lie between them at once, which
@@ -30,7 +30,10 @@ extension ChangingWeeks where Week == WeekColumn {
             return now[number].map { [($0, 1)] } ?? []
         }
         let last = Self.next([(before.first, 1)], before.last, lastPart)
-        return Self.next(last, goal(of: number, after: before), part)
+        guard let week = now[number] else {
+            return last.map { ($0.column.mixed(with: $0.column.ungrown, part), $0.seen) }
+        }
+        return Self.next(last, week, part)
     }
 }
 

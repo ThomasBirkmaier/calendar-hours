@@ -71,6 +71,34 @@ final class OfficeSource: CalendarSource {
         if isReported { signal.yield() }
     }
 
+    /// Creates an event of an hour in the calendar for work before the app looks at it.
+    func createWork(_ title: String, at start: Date) {
+        store.withLock { $0.events.append(Self.event(title, in: Self.calendar, at: start)) }
+    }
+
+    /// Creates an event of an hour in the calendar of the first club.
+    func createMatch(_ title: String, at start: Date) {
+        store.withLock { store in
+            guard let club = store.calendars.dropFirst().first else { return }
+            store.events.append(Self.event(title, in: club, at: start))
+        }
+    }
+
+    /// Makes the calendar of the first club that of the vacation, with a day of it.
+    ///
+    /// - Parameters:
+    ///   - day: The day.
+    ///   - settings: The settings, in which the calendar gets its role.
+    func createDayOff(on day: Day, in settings: inout SettingsDocument) {
+        store.withLock { store in
+            guard let club = store.calendars.dropFirst().first else { return }
+            settings.assign(.vacation, to: club.description, at: .now)
+            let time = CalendarEvent.Time.allDay(day...day)
+            let event = CalendarEvent(calendar: club.id, title: EventTitle("Vacation"), time: time)
+            store.events.append(event)
+        }
+    }
+
     func requestAccess() -> CalendarAccess { access }
 
     func snapshot(of days: [ClosedRange<Day>], clock: DayClock) -> Snapshot {

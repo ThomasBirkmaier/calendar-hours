@@ -31,6 +31,9 @@ struct CalendarCell: Identifiable, Equatable {
         if case .calendar(let figure) = content { figure.id } else { nil }
     }
 
+    /// What a tap asks for, or nil when it only turns the page.
+    var tap: Tap? { if case .calendar(let figure) = content { .step(figure.step) } else { nil } }
+
     /// Returns what stands on a page of the list.
     ///
     /// Behind the last page the first one comes again.
@@ -43,7 +46,8 @@ struct CalendarCell: Identifiable, Equatable {
     static func page(_ number: Int, of others: OtherCalendars, in places: Int) -> [Self] {
         let isWhole = others.all.count <= places
         let most = max(isWhole ? places : places - 1, 1)
-        let pages = (others.all.count - 1) / most + 1
+        // The open list has no calendar in a year without any, and then its page is empty.
+        let pages = max(others.all.count - 1, 0) / most + 1
         let shown = others.all.dropFirst(number % pages * most).prefix(most)
         let calendars = shown.enumerated()
             .map { Self(id: Name(place: $0, leadsOn: false), content: .calendar($1)) }

@@ -36,6 +36,11 @@ struct WideLineTests {
         drawing(in: room).marks.first { $0.tone == .ink && !$0.line.isEmpty }?.line[0].left ?? 0
     }
 
+    /// Returns whether a widget has the target of the week above those of the month and the year.
+    private func isInPlace(_ widget: WidgetPage) -> Bool {
+        widget.rows[0].week?.target.map { abs($0 - Design.HoursLine.target) < 1e-9 } == true
+    }
+
     @Test(arguments: [(375.0, 334.9), (402, 360.3), (440, 396)])
     func `[SR-07caefd9bcf7/AK-wqmj] the targets of week, month and year stand in one line`(
         width: Double,
@@ -102,6 +107,33 @@ struct WideLineTests {
         // A dot is 7 wide.
         #expect(try #require(dots.first) - 3.5 > end + 1.5)
         #expect(zip(dots, dots.dropFirst()).allSatisfy { $1 - $0 > 7 + 2 })
+    }
+
+    @Test(arguments: [(18, 28.8), (0, 21.6)])
+    mutating func `a target that begins in the middle of a week leaves its line in one place`(
+        hours: Int,
+        week: Double,
+    ) throws {
+        scenario.today = Day(30, 9, 2_026)
+        scenario.events = []
+        scenario.addWork(lasting: at(9), on: [scenario.today])
+        try scenario.setTarget(hours, from: Month(10, of: 2_026))
+        #expect(abs(target() - 396) < 0.2)
+        // From Monday to Wednesday the last target counts, and then the next one.
+        let end = 20 + 400 * 0.94 * 9 / week
+        #expect(abs((drawing().blocks.last?.right ?? 0) - end + 1.25) < 0.34)
+        #expect(try isInPlace(scenario.widget(.medium)))
+    }
+
+    @Test
+    mutating func `before the month of the first target its line has the same scale`() throws {
+        let days = drawing().blocks
+        scenario.settings = Scenario().settings
+        scenario.select("Commute", in: .commute, isSelected: false)
+        #expect(target() == 0 && drawing().blocks != days)
+        try scenario.setTarget(36, from: Month(1, of: 2_027))
+        #expect(abs(target() - 396) < 0.2 && drawing().blocks == days)
+        #expect(try isInPlace(scenario.widget(.medium)))
     }
 
     @Test(arguments: [(36, 42), (42, 36), (36, 0), (0, 36)])

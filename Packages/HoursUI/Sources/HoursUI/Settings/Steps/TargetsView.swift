@@ -12,12 +12,22 @@ struct TargetsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(page.rows) { row in
-                TargetRowView(row: row, formats: formats, take: take)
-                ListLine()
+            // Either all rows have one line or all have two, so their hours stand below each other.
+            ViewThatFits(in: .horizontal) {
+                rows(haveOneLine: true)
+                rows(haveOneLine: false)
             }
             if let tap = page.addition.tap {
                 WordRow(text: page.addition, size: HomeDesign.Size.name) { take(tap) }
+            }
+        }
+    }
+
+    private func rows(haveOneLine: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(page.rows) { row in
+                TargetRowView(row: row, hasOneLine: haveOneLine, formats: formats, take: take)
+                ListLine()
             }
         }
     }

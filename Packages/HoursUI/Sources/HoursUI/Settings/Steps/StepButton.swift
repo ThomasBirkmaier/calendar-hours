@@ -16,13 +16,14 @@ struct StepButton<Sign: View>: View {
     let sign: Sign
 
     var body: some View {
-        Button {
-            if let tap = text.tap { take(tap) }
-        } label: {
-            sign.opacity(isAtEnd ? StepDesign.weak : 1)
-        }
-        .disabled(text.tap == nil)
-        .accessibilityLabel(Text(verbatim: text.spoken))
-        .accessibilityValue(Text(verbatim: value))
+        Button(action: act) { sign.opacity(isAtEnd ? StepDesign.weak : 1) }
+            .answersKeys(text.tap, isSeen: text.tap != nil, act)
+            .disabled(text.tap == nil)
+            .accessibilityLabel(Text(verbatim: text.spoken))
+            .accessibilityValue(Text(verbatim: value))
+    }
+
+    private func act() {
+        if let tap = text.tap { take(tap) }
     }
 }

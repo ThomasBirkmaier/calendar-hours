@@ -11,13 +11,21 @@ public struct EventGrid: Hashable, Sendable {
     /// With less room than this beside its times, a title that needs more has them below it.
     public let leastTitle: Double
     let lines: Lines
-    /// The height of the space as soon as the rows are open.
-    let whole: Double
+    /// The height of the space as soon as the rows are open, also while they come or go.
+    public let whole: Double
 
     /// The height of a row with one line.
     public var row: Double { lines.row }
     /// From one line of a row to the next one, by which each of them makes the row higher.
     public var line: Double { lines.line }
+    /// From the top of a row to the foot of its first line.
+    public var foot: Double { lines.firstFoot }
+
+    /// Returns the height of a row with so many lines.
+    public func height(ofRow count: Int) -> Double { height(of: [count]) }
+
+    /// Returns the height of rows with so many lines each.
+    public func height(of counts: [Int]) -> Double { lines.height(of: counts) }
 
     /// Returns where the rows are seen and scroll.
     ///
@@ -29,7 +37,7 @@ public struct EventGrid: Hashable, Sendable {
     ///     of the calendars has room for all of it.
     /// - Returns: The box in which the rows are seen, below the name.
     public func list(of counts: [Int], below name: Int) -> Box {
-        let head = name > 0 ? lines.height(of: [name]) : 0
+        let head = name > 0 ? height(ofRow: name) : 0
         let height = min(lines.seen(of: counts, in: whole - head), space.height - head)
         return Box(
             left: space.left,

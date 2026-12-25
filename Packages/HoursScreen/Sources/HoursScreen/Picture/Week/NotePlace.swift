@@ -18,8 +18,7 @@ public struct NotePlace: Hashable, Sendable {
         public let box: Box
     }
 
-    /// Which of the lines with reasons for days off fits, or of the titles of a cause, or 0 for
-    /// another note.
+    /// Which of the lines with reasons for days off fits, or 0 for another note.
     public let line: Int
     /// The places of the reasons in this line and then of the number of the others, or the place of
     /// the only text of another note.

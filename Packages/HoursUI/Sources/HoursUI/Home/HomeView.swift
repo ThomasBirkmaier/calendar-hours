@@ -1,24 +1,36 @@
+import HoursCore
 import HoursScreen
 import SwiftUI
 
 /// Everything above the strip: what is seen and what a finger touches.
 ///
-/// `HomeVoice` speaks for it.
+/// `HomeVoice` speaks for it, also for the events of a day. Only those of an other calendar speak
+/// for themselves.
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
     /// The calendars without a role, or nil when nothing is seen of them.
     let others: OtherCalendars?
+    /// Those of them that fit in one line, or nil without any.
+    let lineup: OthersLineup?
+    /// The events of the one that is open, or nil when none is.
+    let events: OpenEvents?
+    /// Returns where the events of a period of a length stand now.
+    let eventGrid: (Period.Unit) -> EventGrid
     /// The days of the week and the places of their texts.
     let week: WeekDrawing
     /// The rows of the days that take a finger.
     let days: [DayPlace]
+    /// The day whose events are open, or nil.
+    let openDay: OpenDay?
     /// The lines around what is open.
     let frames: [Mark]
     /// Where the person is, which says what is open.
     let place: Place
     /// Where everything stands.
     let measures: HomeMeasures
+    /// Measures the texts.
+    let widths: TextWidths
     /// Measures the drawing, or nil.
     let meter: StripMeter?
     /// Shows the next page of the list of all calendars.
@@ -35,14 +47,31 @@ struct HomeView: View {
 
     /// The name of the period whose hours the other calendars show, or nil when there are none.
     ///
-    /// An open list keeps its name in a year without any, because the name closes it. The name then
-    /// goes after the list has closed.
+    /// An open list has a name in a year without any as well, because the name closes it. The name
+    /// then goes after the list has closed.
     private var nameOfOthers: String? {
         others?.name.title ?? memory.list(at: place).map { figures.name(of: $0).title }
     }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
     var body: some View {
+        ZStack(alignment: .topLeading) {
+            unspoken.accessibilityHidden(true)
+            EventsLayer(
+                events: events,
+                grid: eventGrid,
+                stage: memory.stage(at: place),
+                measures: measures,
+                widths: widths,
+            )
+            .accessibilitySortPriority(VoiceOrder.events)
+        }
+        .environment(\.hasCause, hasCause)
+        .onChange(of: place, initial: true) { memory.keep($1) }
+        .onChange(of: isAtRest) { if isAtRest { memory.rest(at: place) } }
+    }
+
+    private var unspoken: some View {
         ZStack(alignment: .topLeading) {
             boxes
             HomePicture(
@@ -55,6 +84,7 @@ struct HomeView: View {
                 meter: meter,
             )
             .allowsHitTesting(false)
+            DayLayer(day: openDay, marks: week.marks) { take(.step($0)) }
             Board {
                 CauseRow(note: figures.week.note, place: week.note, take: take)
                     .fills(measures.whole)
@@ -62,17 +92,15 @@ struct HomeView: View {
                     OthersView(
                         name: nameOfOthers,
                         others: others,
+                        lineup: lineup,
                         closing: closing,
+                        stage: memory.stage(at: place),
                         measures: measures,
                         turn: turn,
                     ) { take(.step($0)) }
                 }
             }
         }
-        .environment(\.hasCause, hasCause)
-        .accessibilityHidden(true)
-        .onChange(of: place, initial: true) { memory.keep($1) }
-        .onChange(of: isAtRest) { if isAtRest { memory.rest(at: place) } }
     }
 
     private var boxes: some View {
@@ -81,12 +109,25 @@ struct HomeView: View {
             Color.clear
                 .contentShape(.rect)
                 .fills(measures.whole)
-            ForEach(measures.boxes(of: figures, days)) { figure in
+            if openDay != nil {
+                // A tap beside the sheet only takes the sheet away.
+                Button {
+                    take(.step(.back))
+                } label: {
+                    Color.clear.contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                // Escape does the same.
+                .focusable(false)
+                .fills(measures.whole)
+            }
+            ForEach(measures.boxes(of: figures, days, openDay)) { figure in
                 Button {
                     take(.step(figure.id))
                 } label: {
                     Color.clear
                 }
+                .answersKeys(.step(figure.id), isSeen: true) { take(.step(figure.id)) }
                 .fills(figure.box)
             }
         }

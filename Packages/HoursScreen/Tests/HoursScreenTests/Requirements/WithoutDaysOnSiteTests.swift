@@ -143,7 +143,7 @@ struct WithoutDaysOnSiteTests {
     @Test
     mutating func `[SR-07caefd9bcf7/AK-qtmy] a rate goes with the last commute title`() throws {
         scenario.select("Commute", in: .commute)
-        #expect(scenario.week().onSite?.rate.percent == .known("67\u{202F}%"))
+        #expect(scenario.week().onSite?.rate.percent == .known("67%"))
         try scenario.tap("Commute", for: .commute)
         #expect(scenario.settings.titles(in: .commute).isEmpty && scenario.week().onSite == nil)
     }

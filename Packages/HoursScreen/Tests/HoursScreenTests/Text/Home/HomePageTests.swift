@@ -77,7 +77,7 @@ struct HomePageTests {
         #expect(start.figures?.today == nil)
         let today = try #require(scenario.home(after: [.move(weeks)]).figures?.today)
         #expect(today.isAhead == isAhead)
-        #expect(today.button.text == "Today" && today.button.spoken == "Go to today")
+        #expect(today.button.text == "Today" && today.button.spoken == "Go to Today")
         #expect(scenario.home(after: [.move(weeks), today.button.step]) == start)
     }
 

@@ -28,5 +28,7 @@ extension Design {
         static let pad = 6.0
         /// What stays clear below the foot of the figure, whose frame ends there.
         static let head = 20.0
+        /// How far the week has to be open so that the rows of its days still rest.
+        static let stays = 0.9
     }
 }

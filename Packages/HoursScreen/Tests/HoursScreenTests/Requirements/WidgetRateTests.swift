@@ -27,7 +27,7 @@ struct WidgetRateTests {
     mutating func `[SR-d9269c88428c/AK-cth1] 12 of 20 days of the month`() throws {
         addWork(on: 15, withCommute: 9, in: .month)
         let month = try rates()[1]
-        #expect(month.percent == .known("60\u{202F}%") && month.part == 0.6)
+        #expect(month.percent == .known("60%") && month.part == 0.6)
     }
 
     @Test
@@ -39,7 +39,7 @@ struct WidgetRateTests {
     mutating func `[SR-d9269c88428c/AK-zc2b] the rates of the week and of the year`() throws {
         addWork(on: 222, withCommute: 141, in: .year)
         let rates = try rates()
-        #expect(rates[0].percent == .known("60\u{202F}%"))
-        #expect(rates[2].percent == .known("63\u{202F}%"))
+        #expect(rates[0].percent == .known("60%"))
+        #expect(rates[2].percent == .known("63%"))
     }
 }

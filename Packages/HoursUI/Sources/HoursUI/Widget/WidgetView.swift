@@ -35,7 +35,7 @@ struct WidgetView: View {
     /// Those of the page itself tell of the week and the year as well.
     var spoken: String {
         guard isOfMonth else { return page.spoken }
-        return [glance?.spoken, page.note?.text ?? page.age?.spoken].compactMap(\.self)
+        return [glance?.spoken, page.note?.spoken ?? page.age?.spoken].compactMap(\.self)
             .joined(separator: ". ")
     }
 
@@ -64,7 +64,7 @@ struct WidgetView: View {
             CircleView(glance: glance, cause: cause?.short, size: size, grid: grid)
         case .line:
             ViewThatFits {
-                // The cause names the calendar if there is room for it.
+                // The cause tells the role of the calendar if there is room for it.
                 if page.rows.isEmpty, let note = page.note { Text(verbatim: note.text) }
                 Text(verbatim: page.text)
             }

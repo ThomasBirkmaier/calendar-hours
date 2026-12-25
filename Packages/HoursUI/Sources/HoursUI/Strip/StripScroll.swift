@@ -3,17 +3,18 @@ import Observation
 import QuartzCore
 import SwiftUI
 
-/// Tells the session what the scroll view of the strip does.
+/// Tells the session what the scroll view of the strip does, whose part a `StripHand` plays on a
+/// Mac.
 ///
 /// The scroll view has no content of its own. It goes back to its middle at each rest, so nobody
 /// comes to its ends.
 @MainActor
 @Observable
 final class StripScroll {
-    /// The width of its content in points.
-    static let width = middle + middle
     /// Where it rests, further away from its ends than anybody goes without a rest.
-    private static let middle = 500_000.0
+    ///
+    /// Its content is twice as wide.
+    static let middle = 500_000.0
     /// Further than any hand moves it between two frames.
     private static let leap = 100_000.0
     /// How late the scroll view can report that it moves.
@@ -24,7 +25,7 @@ final class StripScroll {
 
     /// Where the scroll view is, which begins at its left end.
     @ObservationIgnored
-    private var offset = 0.0
+    private(set) var offset = 0.0
     @ObservationIgnored
     private var isTouched = false
     /// Where the finger came down on the strip.
@@ -49,8 +50,7 @@ final class StripScroll {
 
     /// Goes to the middle once the scroll view is there.
     ///
-    /// On a Mac, a place that it gets any earlier is sometimes lost, as its content then has no
-    /// width.
+    /// A place that it gets any earlier is sometimes lost, as its content then has no width.
     func appear() {
         position.scrollTo(x: Self.middle)
     }

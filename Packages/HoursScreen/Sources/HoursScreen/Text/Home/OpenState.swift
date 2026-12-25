@@ -24,7 +24,7 @@ struct OpenState: Hashable {
     let below: Place.Open?
     /// Whether what is open has not all of its room.
     let isOnWay: Bool
-    /// The day whose events are on show, or nil.
+    /// The day whose events are on show, or nil, also while its row moves with the week.
     let shownDay: Day?
     /// Whether anything of the note below the line of the week is seen, which the settings cover.
     let showsNote: Bool
@@ -55,7 +55,9 @@ extension OpenState {
         open = place.open
         below = place.below
         isOnWay = max(seen.opening, seen.share, seen.settings) < 1
-        shownDay = place.shownDay
+        // A finger that closes the week moves the rows of the days, so the events go before that.
+        let isRowMoving = goal.opening > 0 && seen.opening <= Design.DaySheet.stays
+        shownDay = isRowMoving ? nil : place.shownDay
         showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
         showsReasons = showsNote && seen.standing < Design.WeekChange.reasonsGo.upperBound
         showsDays = max(goal.standing, seen.standing) > 0

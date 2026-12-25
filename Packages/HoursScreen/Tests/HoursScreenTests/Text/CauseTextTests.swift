@@ -37,42 +37,43 @@ struct CauseTextTests {
     }
 
     @Test
-    func `only a text with names of calendars can need fewer words`() {
+    func `only names of calendars are spoken behind what is wrong`() {
         for cause in [Cause.accessUndecided, .accessDenied, .noWorkCalendar] {
             let text = CauseText(cause)
-            #expect(text.titles == [text.title])
+            #expect(text.spoken == text.title)
         }
     }
 
     @Test
-    func `a missing calendar is named and the way leads to the choice of another one`() {
-        let text = missing(["Vacation": .vacation])
-        #expect(text.title == "Calendar missing: Vacation" && text.detail == nil)
-        #expect(text.titles == [text.title, "Missing: Vacation"])
+    func `a missing calendar has its role and the way leads to the choice of another one`() {
+        let text = missing(["Trips": .vacation])
+        #expect(text.title == "Vacation calendar missing" && text.detail == nil)
+        #expect(text.spoken == "Vacation calendar missing: Trips")
         #expect(text.button.text == "Choose")
         #expect(text.button.tap == .step(.tap(.settings(.calendars(.vacation)))))
+        #expect(missing(["": .holidays]).spoken == "Holiday calendar missing: No name")
     }
 
     @Test
-    func `missing calendars with the same name are named once, and one without a name is told`() {
+    func `missing calendars with the same name are counted, but named once`() {
         let namesakes = ["Cloud", "Mail"]
             .map { (CalendarDescription(title: "Office", account: $0), CalendarRole.work) }
         let same = Cause.missingCalendars(Dictionary(uniqueKeysWithValues: namesakes))
-        #expect(CauseText(same).title == "Calendar missing: Office")
-        #expect(WidgetPage.Note(same).short == "Calendar missing")
-        #expect(missing(["": .holidays]).title == "Calendar missing: No name")
+        #expect(CauseText(same).title == "Work calendars missing")
+        #expect(CauseText(same).spoken == "Work calendars missing: Office")
+        #expect(WidgetPage.Note(same).short == "Calendars missing")
     }
 
     @Test
-    func `all missing calendars are named, those with work first`() {
+    func `all missing calendars are spoken, those with work first`() {
         let two = missing(["Vacation": .vacation, "Holidays": .holidays])
-        #expect(two.title == "Calendars missing: Vacation and Holidays")
-        #expect(two.titles == [two.title, "Missing: Vacation and Holidays"])
+        #expect(two.title == "Calendars missing")
+        #expect(two.spoken == "Calendars missing: Vacation and Holidays")
         #expect(two.button.tap == .step(.tap(.settings(.calendars(.vacation)))))
         let four = missing([
             "Vacation": .vacation, "Shifts": .work, "Holidays": .holidays, "Office": .work,
         ])
-        #expect(four.title == "Calendars missing: Office, Shifts, Vacation and Holidays")
+        #expect(four.spoken == "Calendars missing: Office, Shifts, Vacation and Holidays")
         #expect(four.button.tap == .step(.tap(.settings(.calendars(.work)))))
     }
 }

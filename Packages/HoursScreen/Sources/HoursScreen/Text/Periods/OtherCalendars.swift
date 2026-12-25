@@ -18,6 +18,7 @@ public struct OtherCalendars: Hashable, Sendable {
     public let widestHours: String
     /// What closes the list of all calendars, or nil while only a line of them is on show.
     public let closing: TapText?
+    private let widestOfOpen: String
 
     /// Creates the calendars beside what is open, or nil when there are none and no list of them
     /// is open, or when something else stands in their place.
@@ -27,7 +28,7 @@ public struct OtherCalendars: Hashable, Sendable {
         else { return nil }
         let period = Period(unit, containing: day)
         let periodName = facts.name(of: period, formats)
-        let report = facts.summary(of: period).map(formats.report)
+        let summary = facts.summary(of: period)
         let named = evaluation.otherCalendars(
             among: calendars,
             in: Period(.week, containing: day),
@@ -36,14 +37,16 @@ public struct OtherCalendars: Hashable, Sendable {
         // A calendar whose events are open stays, also in a year without any of them.
         let opened = calendars.filter { open == .other($0.id, unit) && !named.contains($0) }
         let figures = (named + opened)
-            .map { OtherCalendarFigure($0, in: periodName, beside: open, report, formats) }
+            .map { OtherCalendarFigure($0, in: periodName, beside: open, summary, formats) }
         let list = Place.Open.others(unit)
         guard !figures.isEmpty || open == list else { return nil }
         name = periodName
         all = figures
         lines = figures.indices.reversed()
             .map { Line(of: $0 + 1, among: figures, unit, formats) }
-        widestHours = formats.hours.hours(Design.OtherCalendars.widestHours(in: unit))
+        let widest = { Design.OtherCalendars.widestHours(in: unit, isOpen: $0) }
+        widestHours = formats.hours.hours(widest(false))
+        widestOfOpen = formats.hours.hours(widest(true))
         closing =
             open == list
             ? TapText(
@@ -62,5 +65,12 @@ public struct OtherCalendars: Hashable, Sendable {
         case .hours(let unit), .others(let unit), .other(_, let unit): unit
         case .remaining, nil: .week
         }
+    }
+
+    /// Returns hours as wide as those of one of the calendars become.
+    ///
+    /// The open one has a digit more, so its name is cut at the same letter in every week.
+    public func widestHours(of figure: OtherCalendarFigure) -> String {
+        figure.isOpen ? widestOfOpen : widestHours
     }
 }
