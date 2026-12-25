@@ -63,7 +63,7 @@ struct FirstStartTests {
         #expect(
             sentences.prefix(3) == [
                 "Work is in [\(calendars[0])]", "Days off are in [\(calendars[1])]",
-                "plus [no days] from [\(calendars[2])]",
+                "plus [0 days] from [\(calendars[2])]",
             ]
         )
         #expect(page?.introduction == "Found in your calendars. Please check.")

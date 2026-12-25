@@ -55,8 +55,9 @@ is open.
 | --- | --- | --- |
 | no calendar for vacation | "no calendar" | |
 | no calendar for holidays | "plus holidays from" and "no calendar" | |
-| no title | "choose a title" | |
-| no holiday ticked, or a single one | "no days", "1 day" | " from" and the calendar, as always |
+| no title for sick days | "nothing" | |
+| no holiday ticked, or a single one | "0 days", "1 day" | " from" and the calendar, as always |
+| the holidays are not known, because their calendar is missing or nothing has been read yet | "days" | the same |
 | the present target is the earliest one | "36 h" | " a week", and no "since July" |
 | the first target lies ahead | "36 h" | " a week from December" |
 | no target at all | "No weekly target" | nothing |
@@ -174,7 +175,7 @@ The first start opens the same text, filled with what the app has found.
 - Without a commute title "Days on site are" "not counted" stands there, the sentence of the goal is missing
   and the three lines have only hours.
 - Where nothing has been found, the line above says "Choose your calendars.", and the words are "no
-  calendar", "choose a title" and "No weekly target". A word that does not fit behind its text begins the
+  calendar", "nothing" and "No weekly target". A word that does not fit behind its text begins the
   next line; it never breaks. The three lines have "–" in `soft`, without anything below those of the month
   and the year, and the strip has only its scale. "Start" is there all the same. Without a work calendar the screen then asks for it, see
   [Causes, notices and rules](states.md).

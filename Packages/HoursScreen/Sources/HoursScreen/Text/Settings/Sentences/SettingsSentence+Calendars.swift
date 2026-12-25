@@ -23,11 +23,9 @@ extension SettingsSentence {
         // The days of a missing calendar are unknown, not none.
         let titles = calendars.isMissing ? nil : facts.titles(for: .holidays, by: settings).content
         let days =
-            switch titles.map(TitleEvidence.daysOff) {
-            case nil: SpokenText(text: Words.someDays, spoken: Words.spokenSomeDays)
-            case 0: SpokenText(text: Words.noDays, spoken: Words.spokenNoDays)
-            case let count?: SpokenText(context.formats.count(count, Words.days))
-            }
+            titles.map(TitleEvidence.daysOff)
+            .map { SpokenText(context.formats.count($0, Words.days)) }
+            ?? SpokenText(text: Words.someDays, spoken: Words.spokenSomeDays)
         let spoken = Words.spokenDaysOff(days.spoken, calendars.text)
         let word = Word(days.text, .titles(.holidays), spoken: spoken, context)
         return Self(

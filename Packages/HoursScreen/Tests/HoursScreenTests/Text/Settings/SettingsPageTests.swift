@@ -39,7 +39,7 @@ struct SettingsPageTests {
         #expect(
             scenario.sentences == [
                 "Work is in [no calendar]", "Days off are in [no calendar]",
-                "plus holidays from [no calendar]", "and days called [choose a title]",
+                "plus holidays from [no calendar]", "and days called [nothing]",
                 "Days on site are [not counted]", "[No weekly target]",
             ]
         )
@@ -74,7 +74,7 @@ struct SettingsPageTests {
         #expect(
             words.map(\.spoken) == [
                 "Work is in Office", "Days off are in Vacation",
-                "No days off from Holidays", "Holidays are in Holidays",
+                "0 days off from Holidays", "Holidays are in Holidays",
                 "Days off are days called Sick", "On site when I see Commute",
                 "37.5 hours a week", "Goal on site is 60 percent a month",
             ]
@@ -119,7 +119,7 @@ struct SettingsPageTests {
         var scenario = scenario
         scenario.settings = SettingsDocument()
         let spoken = scenario.settingsPage.sentences[3...4].flatMap(\.words).map(\.spoken)
-        #expect(spoken == ["Choose a title for sick days", "Days on site are not counted"])
+        #expect(spoken == ["No title for sick days", "Days on site are not counted"])
     }
 
     @Test
