@@ -7,7 +7,7 @@ struct ChoiceRow<Lead: View>: View {
     let name: String
     /// What stands behind the name because another one is called the same, or nil.
     let account: String?
-    /// The hours of the days of a week, or nothing.
+    /// How high the bar of each day of a week is, as a part of the height of all, or nothing.
     let week: [Double]
     /// What speaks for the choice, and the longest one of all rows, which gives them their room.
     let evidence: String

@@ -268,4 +268,5 @@ Values that are not public:
 - `Design.Settings.sentence`;
 - `Design.Runner.swell`, for the light around the glass that comes with a finger. The view repeats the
   number, and a test holds both together;
+- `Design.Choices.week`, how high the bars of an average week can get. The view repeats it in the same way;
 - the rounding of `Pixels`.
