@@ -34,6 +34,10 @@ public final class Session {
     let desk: SettingsDesk
     /// How the device writes numbers, dates and times.
     let formats: Formats
+    /// Keeps the picture of the weeks above the strip.
+    let weeks: WeekStore
+    /// Measures the texts of this picture.
+    let widths = TextWidths()
     /// Says where the scroll view of the strip comes to rest.
     let landing: StripLanding
     /// Measures the movements, or nil when nobody has asked for it.
@@ -90,7 +94,9 @@ public final class Session {
         formats = Formats(locale: locale)
         facts = unread
         landing = StripLanding(screen: start, now: now)
-        picture = StripPicture([:], today: today, formats: formats)
+        let strip = StripPicture([:], today: today, formats: formats)
+        picture = strip
+        weeks = WeekStore(unread, above: strip, formats: formats)
     }
 
     /// Returns the moment that a frame shows.
@@ -199,7 +205,9 @@ public final class Session {
         }
         showSettings()
         let columns = news.columns
-        picture = StripPicture(columns, today: news.today, formats: formats)
+        let strip = StripPicture(columns, today: news.today, formats: formats)
+        weeks.renew(news.facts, above: strip)
+        picture = strip
         guard !columns.isEmpty else { return }
         // The first figures are there at once, and later ones go to their new heights.
         change { $0.fit(self.picture, at: self.hasFigures ? $1 : .distantPast) }
