@@ -45,8 +45,8 @@ the other and back. `Screen.pose(at:)` and all that follows from it is what is s
 It never replaces the columns at once.
 
 1. `StripPicture(…).replacing(last, on: screen.scale(at: now))` takes over the columns that are seen.
-2. `screen.fit(picture, at: now)` lets them go evenly to the new ones. On the way to a changed week they
-   set out when the strip arrives there. Columns that are on their way from the change before go on to
+2. `screen.fit(picture, at: now)` lets them go evenly to the new ones, and the blocks of one calendar with
+   them. On the way to a changed week they set out when the strip arrives there. Columns that are on their way from the change before go on to
    its end meanwhile, because the figures already tell of it.
 3. While `screen.tellsOfLastFacts(at: now)` is true, `HomePage` is made of the `Facts` that were on show when
    the strip set out: of their reading and their settings, with the `Moment` of now. As soon as it is false,

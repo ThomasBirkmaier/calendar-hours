@@ -1,7 +1,7 @@
 /// Draws the line over the weeks at the height of their target hours, with a fine step from one
 /// week to the next.
 struct TargetPicture {
-    let columns: WeekColumns
+    let columns: ChangingWeeks<WeekColumn>
     let scale: StripScale
 
     /// How much of the line is seen, from 0 to 1, because days have no height that means hours.

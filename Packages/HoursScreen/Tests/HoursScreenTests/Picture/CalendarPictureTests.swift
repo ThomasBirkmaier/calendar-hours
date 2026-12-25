@@ -74,7 +74,7 @@ struct CalendarPictureTests {
                 .compactMap { $0.line.last?.top }
                 .max() ?? 0
         }
-        let picture = CalendarPicture(weeks: scenario.picture.calendars, scale: scale())
+        let picture = CalendarPicture(weeks: scenario.picture.hours(on: scale()), scale: scale())
         #expect(abs(570 - end(0) - picture.height(of: present) - 3) < 0.2)
         #expect(abs(570 - end(-1) - picture.height(of: present - 1) - 3) < 0.2)
         // A week without hours has no block, and the hairline ends above the line of the columns.

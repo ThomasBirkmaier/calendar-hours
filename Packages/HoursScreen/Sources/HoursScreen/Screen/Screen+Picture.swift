@@ -16,7 +16,7 @@ extension Screen {
         hours = picture.mostHours
         calendars = picture.calendars.sizes
         if isFirst { motion.hold(.hours, at: picture.mostHours) }
-        if !picture.past.isEmpty, !isFirst || place.isInSettings { setOut(at: moment) }
+        if picture.changes, !isFirst || place.isInSettings { setOut(at: moment) }
         if isFirst { glideIn(at: moment) }
         if let arrival = arrival(after: moment) {
             renew(at: arrival, after: moment)

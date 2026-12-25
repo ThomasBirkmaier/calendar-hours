@@ -18,7 +18,7 @@ struct TargetPictureTests {
             lastWeek: 52,
         )
         let scale = StripScale(pose)
-        let weeks = WeekColumns(now: Self.columns, past: [:], part: 1, lastPart: 1)
+        let weeks = ChangingWeeks(now: Self.columns, past: [:], part: 1, lastPart: 1)
         return TargetPicture(columns: weeks, scale: scale).marks(of: week)
     }
 
@@ -46,7 +46,7 @@ struct TargetPictureTests {
     func `a step fades with the target of the week from which it leads`() {
         var columns = Self.columns
         columns[1]?.targetPart = 0.25
-        let weeks = WeekColumns(now: columns, past: [:], part: 1, lastPart: 1)
+        let weeks = ChangingWeeks(now: columns, past: [:], part: 1, lastPart: 1)
         let picture = TargetPicture(columns: weeks, scale: StripScale(Pose(week: 1)))
         #expect(picture.marks(of: 2).map(\.opacity) == [1, 1, 0.25])
         #expect(picture.marks(of: 1).map(\.opacity) == [0.25, 0.25])

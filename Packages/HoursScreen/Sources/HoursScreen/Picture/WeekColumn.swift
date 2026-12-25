@@ -1,7 +1,7 @@
 import HoursCore
 
 /// What the strip shows of one week.
-struct WeekColumn: Hashable {
+struct WeekColumn: Changing {
     /// One day.
     struct Entry: Hashable {
         let weekday: Weekday

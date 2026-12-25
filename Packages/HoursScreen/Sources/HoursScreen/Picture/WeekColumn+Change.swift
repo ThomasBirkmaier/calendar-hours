@@ -1,7 +1,6 @@
 import HoursCore
 
 extension WeekColumn {
-    /// The week before anything has grown in it.
     var ungrown: Self {
         let days = days.map { day in
             var look = day.look
@@ -11,7 +10,6 @@ extension WeekColumn {
         return Self(target: target, days: days, targetPart: 0)
     }
 
-    /// Returns the week a part of the way to what is known of it now.
     func mixed(with now: Self, _ part: Double) -> Self {
         Self(
             // A target that comes or goes stays where it is.

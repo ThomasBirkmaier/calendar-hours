@@ -1,6 +1,6 @@
 /// Draws the hours of one calendar: a block for each week that stands on the line of the columns.
 struct CalendarPicture {
-    let weeks: CalendarWeeks
+    let weeks: ChangingWeeks<CalendarHours>
     let scale: StripScale
 
     /// Returns the block of a week, or nil when the calendar has no hours in it.
@@ -27,7 +27,7 @@ struct CalendarPicture {
     /// hours.
     func height(of number: Int) -> Double {
         let most = max(scale.frame.height - Design.Calendar.head, 0)
-        return weeks.hours(of: number, in: scale.pose.calendars) * most
+        return (weeks[number]?.sum(in: scale.pose.calendars) ?? 0) * most
             / (scale.pose.calendarHours * Design.Calendar.spare)
     }
 }

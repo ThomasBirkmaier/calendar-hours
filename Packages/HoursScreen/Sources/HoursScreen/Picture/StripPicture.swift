@@ -10,10 +10,14 @@ public struct StripPicture: Sendable {
     let today: Day
     let texts: StripTexts
     /// The weeks that were otherwise before this picture, as they were.
-    private(set) var past: [Int: WeekColumns.Past] = [:]
+    private(set) var past: [Int: ChangingWeeks<WeekColumn>.Past] = [:]
+    /// The same for the hours of the calendars.
+    private var pastHours: [Int: ChangingWeeks<CalendarHours>.Past] = [:]
 
     /// Whether no week has been read or something withholds all of them.
     public var isEmpty: Bool { columns.isEmpty && calendars.isEmpty }
+    /// Whether anything on the strip has another height than before this picture.
+    var changes: Bool { !past.isEmpty || !pastHours.isEmpty }
     /// The number of the present week.
     var present: Int { Weeks.number(of: today) }
 
@@ -59,25 +63,20 @@ public struct StripPicture: Sendable {
     ///   what it is now, and one that has not been read before grows from its line. `Screen.fit`
     ///   says when they set out. A way on which a week already is goes on meanwhile.
     public func replacing(_ other: Self, on scale: StripScale) -> Self {
-        let seen = other.columns(on: scale)
         var picture = self
-        picture.past = columns.reduce(into: [:]) { past, week in
-            let ungrown = week.value.ungrown
-            let before = seen.past(of: week.key) ?? .init(first: ungrown, last: ungrown)
-            let rests = before.first == week.value && before.last == week.value
-            if !rests { past[week.key] = before }
-        }
+        picture.past = other.columns(on: scale).past(before: columns)
+        picture.pastHours = other.hours(on: scale).past(before: calendars.weeks)
         return picture
     }
 
     /// Returns the weeks as they are at the moment of a scale.
-    func columns(on scale: StripScale) -> WeekColumns {
-        WeekColumns(
-            now: columns,
-            past: past,
-            part: scale.pose.renewal,
-            lastPart: scale.pose.lastRenewal,
-        )
+    func columns(on scale: StripScale) -> ChangingWeeks<WeekColumn> {
+        ChangingWeeks(columns, after: past, in: scale.pose)
+    }
+
+    /// Returns the hours of the calendars as they are at the moment of a scale.
+    func hours(on scale: StripScale) -> ChangingWeeks<CalendarHours> {
+        ChangingWeeks(calendars.weeks, after: pastHours, in: scale.pose)
     }
 
     /// Returns everything that is drawn beside the glass at the moment of a scale, what lies behind
@@ -105,7 +104,7 @@ public struct StripPicture: Sendable {
         let weeks = scale.weeks(in: shape.box)
         let cursor = CursorPicture(
             target: TargetPicture(columns: columns(on: scale), scale: scale),
-            calendar: CalendarPicture(weeks: calendars, scale: scale),
+            calendar: CalendarPicture(weeks: hours(on: scale), scale: scale),
             present: present,
         )
         let marks = self.weeks(weeks, on: scale, isOnGlass: true)
