@@ -14,7 +14,7 @@ public struct OnSiteWidget: Widget {
             WidgetFrame(page: entry.page, isOfMonth: true)
         }
         .configurationDisplayName("This month")
-        .description("Your days on site of this month, or its hours.")
+        .description("The figures of this month.")
         .supportedFamilies(WidgetFamily.ofDaysOnSite)
         .contentMarginsDisabled()
     }

@@ -1,8 +1,12 @@
 import HoursScreen
 
 extension WidgetPage {
-    /// Why figures are absent, or how old they are, or nil when all is well.
-    var words: String? { note?.text ?? age?.text }
+    /// Why figures are absent, or how old they are, in ever shorter forms.
+    ///
+    /// There are none when all is well.
+    var words: [String] {
+        if let note { [note.text, note.short] } else { [age?.text].compactMap(\.self) }
+    }
 }
 
 extension WidgetPage.Row {

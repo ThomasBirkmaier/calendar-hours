@@ -33,7 +33,7 @@ struct WidgetView: View {
     /// The sentences that VoiceOver speaks.
     ///
     /// Those of the page itself tell of the week and the year as well.
-    private var spoken: String {
+    var spoken: String {
         guard isOfMonth else { return page.spoken }
         return [glance?.spoken, page.note?.text ?? page.age?.spoken].compactMap(\.self)
             .joined(separator: ". ")
@@ -62,7 +62,12 @@ struct WidgetView: View {
         case .rectangle: RectangleView(page: page, size: size, grid: grid)
         case .circle:
             CircleView(glance: glance, cause: cause?.short, size: size, grid: grid)
-        case .line: Text(verbatim: page.text)
+        case .line:
+            ViewThatFits {
+                // The cause names the calendar if there is room for it.
+                if page.rows.isEmpty, let note = page.note { Text(verbatim: note.text) }
+                Text(verbatim: page.text)
+            }
         }
     }
 }

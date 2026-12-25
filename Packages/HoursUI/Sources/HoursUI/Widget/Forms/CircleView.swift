@@ -37,7 +37,7 @@ struct CircleView: View {
                     .lettering(WidgetDesign.Size.note, .semibold, .ink)
                     .minimumScaleFactor(Design.least)
                     .multilineTextAlignment(.center)
-                    .frame(width: Design.text)
+                    .frame(width: Design.cause)
             } else if let glance {
                 figures(glance)
             }

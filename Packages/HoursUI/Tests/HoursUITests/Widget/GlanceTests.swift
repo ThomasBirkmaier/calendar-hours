@@ -79,6 +79,7 @@ struct GlanceTests {
         }
         #expect(page.note != nil)
         #expect(Glance(monthOf: page)?.isWithheld == true)
+        #expect(Glance(monthOf: page)?.spoken == "October")
         #expect(Glance(weekOf: page)?.isWithheld == false)
         #expect(Glance(weekOf: page)?.figure == "41.3")
     }

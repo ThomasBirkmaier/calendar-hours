@@ -38,9 +38,9 @@ struct RectangleView: View {
         WeekLineView(
             line: week,
             box: CGRect(
-                x: Design.lineSide,
+                x: Design.lineLeft,
                 y: grid.edge(near: Design.line - Design.day.half),
-                width: max(size.width - Design.lineSide - Design.lineSide, 0),
+                width: max(size.width - Design.lineLeft - Design.lineRight, 0),
                 height: Design.day,
             ),
             hasLetters: true,

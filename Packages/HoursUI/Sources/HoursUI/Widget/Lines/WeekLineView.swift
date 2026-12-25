@@ -70,7 +70,10 @@ struct WeekLineView: View {
     @ViewBuilder
     private func letters(of blocks: [WeekLine.Block]) -> some View {
         if hasLetters {
-            ForEach(blocks) { DayLetter(block: $0, box: $0.box(on: box, grid)) }
+            ForEach(blocks) { block in
+                let day = block.box(on: box, grid)
+                if day.width >= DayLetter.room { DayLetter(block: block, box: day) }
+            }
         }
     }
 }

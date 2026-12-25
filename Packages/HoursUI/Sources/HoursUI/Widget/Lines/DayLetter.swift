@@ -9,6 +9,9 @@ struct DayLetter: View {
     /// What a letter can lose of its size on a short day.
     private static let least = 0.5
 
+    /// The least width of a block in which every letter can be read.
+    static let room = 7.0
+
     /// The day.
     let block: WeekLine.Block
     /// Where its block lies.

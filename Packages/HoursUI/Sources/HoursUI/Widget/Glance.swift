@@ -86,7 +86,8 @@ extension Glance {
             foot: onSite.remaining?.text,
             isWithheld: isWithheld,
             label: WidgetWords.onSite,
-            spoken: onSite.rate.spoken,
+            // The widget speaks the cause itself.
+            spoken: isWithheld ? row.name.spoken : onSite.rate.spoken,
         )
     }
 

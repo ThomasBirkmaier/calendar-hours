@@ -73,6 +73,8 @@ enum WidgetDesign {
         static let onSite = 96.0
         /// Between the name of the week and the age of the figures.
         static let age = 8.0
+        /// What the age can lose of its size before it stands there alone.
+        static let less = 0.9
         /// How many lines a cause can have beside the hours, and what is added between them.
         static let lines = 2
         static let leading = 1.5
@@ -80,9 +82,10 @@ enum WidgetDesign {
 
     /// The rectangle on the Lock Screen.
     enum Rectangle {
-        /// Between the texts and the side, and between the line and the side.
+        /// Between the texts and the side, and between the line and both sides.
         static let side = 2.0
-        static let lineSide = 1.0
+        static let lineLeft = 1.0
+        static let lineRight = 3.0
         /// The foot of the texts, and the middle of the line below them.
         static let foot = 24.0
         static let line = 49.0
@@ -102,8 +105,9 @@ enum WidgetDesign {
         static let line = 5.0
         static let width = 42.0
         static let labelFoot = 24.0
-        /// How wide a text can be.
+        /// How wide a figure and the word at the foot can be, and a cause in the middle.
         static let text = 62.0
+        static let cause = 65.0
         /// How strong the rail is.
         static let rail = 0.6
         /// What a text can lose of its size so that it fits.

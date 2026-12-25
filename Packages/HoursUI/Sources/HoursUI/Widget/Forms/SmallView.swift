@@ -9,8 +9,8 @@ struct SmallView: View {
     let glance: Glance?
     /// The cause that stands in the place of the figure, or nil.
     let cause: String?
-    /// The cause or the age below the figure, or nil.
-    let words: String?
+    /// The cause or the age below the figure, in ever shorter forms, or nothing.
+    let words: [String]
     /// Where things stand.
     let measures: WidgetMeasures
     @Environment(\.palette)
@@ -22,15 +22,16 @@ struct SmallView: View {
             if let glance, cause == nil {
                 figure(glance)
                 line(glance)
-                if let words {
+                if !words.isEmpty {
                     last(words, at: Design.words)
                 } else if let foot = glance.foot {
-                    last(foot, at: Design.foot)
+                    last([foot], at: Design.foot)
                 }
             } else if let cause {
                 Text(verbatim: cause)
                     .lineLimit(Design.lines)
                     .lettering(WidgetDesign.Size.name, .regular, .soft)
+                    .minimumScaleFactor(Design.least)
                     .stands(measures.text(at: Design.figure))
             }
         }
@@ -52,11 +53,12 @@ struct SmallView: View {
             Text(verbatim: glance.figure)
                 .tracking(WidgetDesign.Size.tracking)
                 .lettering(WidgetDesign.Size.figure, .medium, glance.isFaint ? .soft : .ink)
-                .layoutPriority(1)
             if let unit = glance.unit {
                 Text(verbatim: unit)
                     .lettering(WidgetDesign.Size.unit, .regular, .soft)
                     .padding(.leading, Design.gap - WidgetDesign.Size.tracking)
+                    // In a week of a hundred hours the large figure gets smaller.
+                    .layoutPriority(1)
             }
         }
         .minimumScaleFactor(Design.least)
@@ -104,11 +106,8 @@ struct SmallView: View {
         }
     }
 
-    private func last(_ text: String, at foot: Double) -> some View {
-        Text(verbatim: text)
-            .lettering(WidgetDesign.Size.note, .regular, .soft)
-            .minimumScaleFactor(Design.least)
-            .stands(measures.text(at: foot))
+    private func last(_ forms: [String], at foot: Double) -> some View {
+        FittingText(forms: forms).stands(measures.text(at: foot))
     }
 
     private func line(at drawn: Double, height: Double) -> CGRect {

@@ -24,14 +24,9 @@ struct MediumRow: View {
     private var middle: Double { foot + (row.id == .week ? Design.week : Design.bar) }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(verbatim: row.name.title).lettering(WidgetDesign.Size.name, .semibold, .ink)
-            if let age {
-                Text(verbatim: age)
-                    .lettering(WidgetDesign.Size.note, .regular, .soft)
-                    .padding(.leading, Design.age)
-            }
-            Spacer(minLength: Design.age)
+        HStack(alignment: .firstTextBaseline, spacing: Design.age) {
+            MediumName(name: row.name.title, age: age)
+                .frame(maxWidth: .infinity, alignment: .leading)
             HoursText(
                 hours: row.hours,
                 size: WidgetDesign.Size.name,

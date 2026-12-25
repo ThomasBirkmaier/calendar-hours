@@ -11,11 +11,13 @@ extension WidgetReader {
     /// - Parameters:
     ///   - today: The day around which the calendars lie.
     ///   - access: The access to them.
+    ///   - region: How the device writes numbers, dates and times.
     ///   - edit: Changes the settings that fit to them, or nil.
     /// - Throws: What the change throws.
     init(
         on today: Day,
         access: CalendarAccess = .granted,
+        region: String = "en_GB",
         _ edit: ((inout SettingsDocument) throws -> Void)? = nil,
     ) throws {
         var document = try InventedSource.settings(today: today)
@@ -27,7 +29,7 @@ extension WidgetReader {
             source: InventedSource(today: today, access: access),
             settings: { settings },
             now: { (noon, clock) },
-            formats: Formats(locale: Locale(identifier: "en_GB")),
+            formats: Formats(locale: Locale(identifier: region)),
         )
     }
 }

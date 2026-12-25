@@ -93,6 +93,7 @@ struct MediumView: View {
         Text(verbatim: note.text)
             .lineLimit(WidgetDesign.Small.lines)
             .lettering(WidgetDesign.Size.name, .regular, .soft)
+            .minimumScaleFactor(WidgetDesign.Small.least)
             .stands(measures.text(at: WidgetDesign.Small.figure))
     }
 }
