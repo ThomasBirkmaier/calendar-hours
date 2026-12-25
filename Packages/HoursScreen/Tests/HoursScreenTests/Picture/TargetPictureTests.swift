@@ -8,11 +8,17 @@ struct TargetPictureTests {
         .reduce(into: [Int: WeekColumn]()) { $0[$1.offset] = .of([], target: $1.element) }
 
     /// Draws the line over a week, with week 1 in the middle and 3.7 points for each hour.
-    private func marks(_ week: Int, zoom: Double = 0, share: Double = 0) -> [Mark] {
+    private func marks(
+        _ week: Int,
+        zoom: Double = 0,
+        share: Double = 0,
+        onSite: Double = 1,
+    ) -> [Mark] {
         let pose = Pose(
             week: 1,
             zoom: zoom,
             share: share,
+            onSite: onSite,
             hours: 202 / 3.7 - 2.4,
             firstWeek: 0,
             lastWeek: 52,
@@ -64,6 +70,17 @@ struct TargetPictureTests {
         let half = marks(2, zoom: 3)
         #expect(half.map(\.opacity) == [0.5, 1, 0.5])
         #expect(half[1].blend == Mark.Blend(tone: .soft, part: 0.5))
+    }
+
+    @Test
+    func `without days on site the line cuts no day and is dark in a year as well`() {
+        for zoom in [0.0, 1, 3, 5] {
+            let seen = marks(1, zoom: zoom, onSite: 0).filter { $0.opacity > 0 }
+            #expect(seen.map(\.tone) == [.ink] && seen[0].blend == nil && seen[0].opacity == 1)
+        }
+        let way = marks(1, zoom: 3, onSite: 0.5)
+        #expect(way.map(\.opacity) == [0.25, 1])
+        #expect(way[1].blend == Mark.Blend(tone: .soft, part: 0.25))
     }
 
     @Test

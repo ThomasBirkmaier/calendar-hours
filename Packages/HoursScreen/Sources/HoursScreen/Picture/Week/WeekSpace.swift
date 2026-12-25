@@ -3,6 +3,8 @@ struct WeekSpace {
     let room: Room
     /// The columns as they stand now.
     let columns: Columns
+    /// The same without the days on site open, whether they are or not.
+    let columnsAtRest: Columns
     /// Everything as it stands now and with the week open.
     let heights: Heights
     let open: Heights
@@ -44,6 +46,7 @@ struct WeekSpace {
         heights = room.heights(pose)
         open = room.open
         mostHours = pose.hours
+        columnsAtRest = room.columns(pose, open: 0)
         opening = pose.opening.clamped(to: 0...1)
         share = pose.share.clamped(to: 0...1)
         way = heights.line - open.line

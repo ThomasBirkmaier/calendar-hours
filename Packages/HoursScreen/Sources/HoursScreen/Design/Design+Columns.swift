@@ -14,6 +14,9 @@ extension Design {
         static let gapOfDays = 20.0...24
         /// From the hairline to the days on site while they are open.
         static let lineOfDays = 12.0
+        /// How far beyond the edge of the screen the hairline lies when nobody uses them, so that
+        /// no pixel of it is left.
+        static let beyond = 1.0
     }
 
     /// The figures of the week.
@@ -27,6 +30,8 @@ extension Design {
         /// What the target takes beside the hours, and how far a figure can reach into the gap.
         static let target = 74.0...92
         static let over = 2.0
+        /// How much larger the hours are when no days on site stand beside them.
+        static let alone = 1.1
     }
 
     /// The parts of the row of a month or a year, below the foot of its text.

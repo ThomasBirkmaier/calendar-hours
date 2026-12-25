@@ -4,7 +4,7 @@ extension Room {
     /// The strip takes the space of the other calendars, and the days on site are the large figure.
     var days: Heights {
         typealias Days = Design.Days
-        let columns = Columns(width: size.width, open: 1)
+        let columns = Columns(width: size.width, open: 1, onSite: 1)
         let space = columns.right - columns.share
         var heights = rest
         heights.strip = rest.others + Days.stripHead
@@ -14,9 +14,25 @@ extension Room {
         heights.shareSize = min(rest.figureSize, space / Design.Figure.share)
         return heights
     }
+
+    /// The size of the hours for somebody who does not use days on site.
+    ///
+    /// They fill the wide head a little more and grow from their foot into the space above them, at
+    /// most up to the least distance from the headline.
+    var figureAlone: Double {
+        let space = rest.figure - rest.headline - Design.Rest.figureHead * text
+        return min(rest.figureSize * Design.Figure.alone, space / Design.Rest.digit)
+    }
 }
 
 extension Heights {
+    /// Returns the heights with the hours of the week on the way to another size.
+    func mixed(withHoursOf size: Double, _ part: Double) -> Self {
+        var heights = self
+        heights.figureSize = figureSize.mixed(with: size, part)
+        return heights
+    }
+
     /// Returns the heights with the sizes of the figures on the way to those of another state.
     func mixed(withSizesOf other: Self, _ part: Double) -> Self {
         var heights = self

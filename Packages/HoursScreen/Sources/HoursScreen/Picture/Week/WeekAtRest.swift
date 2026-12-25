@@ -29,18 +29,18 @@ struct WeekAtRest {
     ///
     /// - Parameters:
     ///   - week: The days and their events.
-    ///   - room: Where it stands.
+    ///   - space: Where it stands.
     ///   - most: The hours of the longest week on the strip.
     ///   - clock: How each hour of the day is written.
     ///   - ruler: Tells the widths of the texts.
     init(
         _ week: WeekTimes,
-        in room: Room,
+        in space: WeekSpace,
         most: Double,
         _ clock: [String],
         _ ruler: Ruler,
     ) {
-        let columns = Columns(width: room.size.width, open: 0)
+        let (room, columns) = (space.room, space.columnsAtRest)
         let goal = week.column.target.flatMap { $0 > Design.DayLine.leastTarget ? $0 : nil }
         let line = DayLine(
             week.days.map { ($0.entry.hours, $0.entry.look.inColumn) },

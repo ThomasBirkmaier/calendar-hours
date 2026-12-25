@@ -55,6 +55,16 @@ struct NearnessTests {
     }
 
     @Test
+    func `without days on site the weeks of the year stay back behind the one that is read`() {
+        let year = Pose.resting(.hours(.year)).with(.onSite, 0)
+        let weeks = Self.first...Self.last
+        #expect(weeks.allSatisfy { nearness(year, isOnGlass: false).week($0) == 0 })
+        #expect(nearness(year, isOnGlass: true).week(year.nearestWeek) == 1)
+        let month = Pose.resting(.hours(.month)).with(.onSite, 0)
+        #expect(weeks.allSatisfy { nearness(month, isOnGlass: false).week($0) == 0.7 })
+    }
+
+    @Test
     func `no week of a month stands out while the strip goes straight to a year`() {
         let year = Pose.resting(.hours(.year)).with(.passing, 1)
         let tones = (0...100)

@@ -40,7 +40,7 @@ public struct WeekPicture: Sendable {
         let change = WeekChange(at: pose.toldWeek)
         let number = Int(pose.toldWeek.rounded(.down))
         let atRest = { (week: WeekTimes) in
-            WeekAtRest(week, in: room, most: strip.mostHours, clock, ruler)
+            WeekAtRest(week, in: space, most: strip.mostHours, clock, ruler)
         }
         let earlier = strip.times(of: number, in: pose)
         // At rest on a week, nothing of the next one is seen.

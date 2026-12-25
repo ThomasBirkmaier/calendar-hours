@@ -26,10 +26,37 @@ struct ColumnsTests {
     @Test(arguments: [320.0, 411, 440, 1_600])
     func `the columns stay beside one another on the whole way`(width: Double) {
         let ways = stride(from: 0.0, through: 1, by: 0.01)
-            .map { places(Columns(width: width, open: $0)) }
+            .map { places(Columns(width: width, open: $0, onSite: 1)) }
         for (one, next) in zip(ways, ways.dropFirst()) {
             #expect(one == one.sorted() && one[2] - one[1] >= 7)
             #expect(zip(one, next).allSatisfy { abs($0 - $1) < width / 80 })
+        }
+    }
+
+    @Test(arguments: [(375.0, 106.0), (402, 106), (440, 121), (1_000, 121)])
+    func `[SR-07caefd9bcf7/AK-wqmj] without days on site the hours have the room of the rates`(
+        width: Double,
+        away: Double,
+    ) {
+        let room = Room(size: Size(width: width, height: 860))
+        let (with, without) = (room.columns(Pose()), room.columns(Pose(onSite: 0)))
+        #expect(without.left == 20 && without.hours == width - 20 && without.right == width - 20)
+        // The hairline leaves the screen with all that stands behind it.
+        #expect(without.line == width + 1 && without.share == with.share + away)
+        #expect(with.shareEnd == with.right && without.shareEnd == with.right + away)
+        #expect(without.hours - with.hours > 90)
+    }
+
+    @Test(arguments: [0.0, 0.5, 1])
+    func `the days on site go out as one piece while the hours take their room`(open: Double) {
+        let ways = stride(from: 1.0, through: 0, by: -0.01)
+            .map { Columns(width: 402, open: open, onSite: $0) }
+        for (one, next) in zip(ways, ways.dropFirst()) {
+            #expect(next.share - one.share > 1 && next.hours > one.hours)
+            #expect(abs(next.share - next.line - one.share + one.line) < 1e-9)
+            #expect(abs(next.shareEnd - next.share - one.shareEnd + one.share) < 1e-9)
+            // The hours never come over the hairline, not even beside open days.
+            #expect(next.line - next.hours > 7 && next.right == one.right)
         }
     }
 }

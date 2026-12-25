@@ -82,7 +82,7 @@ struct OpenWeekTests {
             .map { times in
                 WeekAtRest(
                     times,
-                    in: .usual,
+                    in: WeekSpace(.resting(), in: .usual),
                     most: 40,
                     Formats.british.wholeHours,
                     Ruler(text: text, width: Ruler.width(of:_:)),

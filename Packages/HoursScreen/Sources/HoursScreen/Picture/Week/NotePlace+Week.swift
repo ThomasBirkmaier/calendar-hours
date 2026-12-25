@@ -18,8 +18,7 @@ extension NotePlace {
             let opacity = seen * space.reasons
             guard opacity > 0, let week else { return nil }
             // While the days on site open, they go away without finding other places on the way.
-            let columns = Columns(width: space.room.size.width, open: 0)
-            let room = columns.left...columns.hours
+            let room = space.columnsAtRest.left...space.columnsAtRest.hours
             self.init(ReasonLine(lines, below: week.dots, in: room, ruler), opacity, space)
         case .empty:
             // Two weeks without a day have the same note.
