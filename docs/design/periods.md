@@ -37,15 +37,15 @@ move into the narrow column on the left. `Pose.share` leads everything and swing
 
 ```text
 This week                    ┌──────────── On site ⌃ ┐
-                             │            60 %       │
+                             │             60%       │
 37.5 / 36                    │                       │
 ▭ ■ ■ ■ ▭ |                  │ ━━━━━━━━━━━━━──────── │
                              │ 3 on site, 2 home     │
 October                      ├───────────────────────┤
-152.8 / 151.2                │ 12 on site, 9 home, 1 off   59 %
+152.8 / 151.2                │ 12 on site, 9 home, 1 off    59%
                              │ ━━━━━━━━━━━━╎────────
 2026                         │                1 more day
-1,427.3 / 1,672              │ 103 on site, 83 home, 41 off  63 %
+1,427.3 / 1,672              │ 103 on site, 83 home, 41 off   63%
 the grid of days
 ```
 

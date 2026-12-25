@@ -5,15 +5,15 @@ Month and year stay in sight as two narrower rows, and the strip gets lower.
 
 ```text
 This week  12 – 18 Oct ⌃                  On site
-37.5 / 36                  +1.5   │          60 %
+37.5 / 36                  +1.5   │           60%
           8:00    12:00    16:00    20:00
 Mon 12     [ Focus   ] [ Project ]             8.5
 Tue 13   ──[Workshop ] [Project]──             7.5
 Wed 14   ──[ Focus  ] [ Project ]──     [ ]    8.5
 Thu 15   ──[ Focus ] [Project]──               6.8
 Fri 16     [ Focus ] [    ]                    6.3
-October          152.8 / 151.2    │          59 %
-2026           1,427.3 / 1,672    │          63 %
+October          152.8 / 151.2    │           59%
+2026           1,427.3 / 1,672    │           63%
 the strip
 ```
 

@@ -8,10 +8,10 @@ runner between them: the week on the left, the time around it on the right.
 This week                                                               ( i )
 12 – 18 Oct
                             │     On site │ October             │ 1 more day
-37.5 / 36  +1.5             │        60 % │ 152.8 / 151.2       │       59 %
+37.5 / 36  +1.5             │         60% │ 152.8 / 151.2       │        59%
           8:00   12:00   16:00            │ ━━━━━━━━|━━━━━━━    │     ━━━╎──
 Mon 12    [ Focus  ][ Project  ]      8.5 │ 2026
-Tue 13   ─[Workshop][ Project ]─      7.5 │ 1,427.3 / 1,672     │       63 %
+Tue 13   ─[Workshop][ Project ]─      7.5 │ 1,427.3 / 1,672     │        63%
 Wed 14   ─[ Focus  ][ Project  ]─     8.5 │ This week        Training    6.3
 Thu 15   ─[ Focus ] [Project]─       6.75 │ Study         3  Errands       2
 Fri 16    [ Focus ] [   ] Project    6.25 │ Family      1.5  Choir       1.5

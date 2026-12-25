@@ -33,8 +33,8 @@ A tap on "+2" shows all calendars in place. The rows of month and year get as na
 open, and the strip gets lower.
 
 ```text
-October          152.8 / 151.2    │          59 %
-2026           1,427.3 / 1,672    │          63 %
+October          152.8 / 151.2    │           59%
+2026           1,427.3 / 1,672    │           63%
 ──────────────────────────────────────────────────
 This week ⌃
 ──────────────────────    ────────────────────────
@@ -86,8 +86,8 @@ The rows of month and year get as narrow as with the week open and the strip get
 period that the strip frames stand between them. `OtherCalendarPage` has the texts.
 
 ```text
-October          152.8 / 151.2    │          59 %
-2026           1,427.3 / 1,672    │          63 %
+October          152.8 / 151.2    │           59%
+2026           1,427.3 / 1,672    │           63%
 ──────────────────────────────────────────────────
 This week  Training 6.3 ⌃  Study 3             +2
 ──────────────────────────────────────────────────

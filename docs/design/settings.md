@@ -11,11 +11,11 @@ plus [ 9 days ] from [ Holidays ]
 and days called [ Sick ]
 On site when I see [ Train ]
 [ 36 h ] a week since July
-Goal on site is [ 60 % ] a month
+Goal on site is [ 60% ] a month
 
-This week                37.5 / 36           60 %
-October              152.8 / 151.2           59 %
-2026               1,427.3 / 1,672           63 %
+This week                37.5 / 36            60%
+October              152.8 / 151.2            59%
+2026               1,427.3 / 1,672            63%
 ══════════════════════════════════════════════════
 the strip with a whole year
 ```
@@ -140,9 +140,9 @@ with a tick of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 
   After a target has been taken away, this row says "Undo" for 5 s. Without any target it is the only row and
   says "Set a weekly target": 40 h from January.
 
-**Goal.** One row: "Days on site", then "− 60 % +" and the switch of the system with `.tint` in
-`switchOn`; the system colours it when it is off. A tap on "−" or "+" is 1 %, from 1 to 100 %, and held
-they go from one 5 % to the next after ten steps. Switched off, there is no figure, no notch and no
+**Goal.** One row: "Days on site", then "− 60% +" and the switch of the system with `.tint` in
+`switchOn`; the system colours it when it is off. A tap on "−" or "+" is 1%, from 1 to 100%, and held
+they go from one 5% to the next after ten steps. Switched off, there is no figure, no notch and no
 remaining day; the figure comes back as it was.
 
 ## What a change does
