@@ -71,8 +71,9 @@ extension Screen {
     /// Returns the week that a tap at a point of the strip means, or nil when the strip runs, the
     /// touch has only stopped it, or the point lies beside the year that stands alone.
     ///
-    /// It is asked for a click and for a finger that leaves without having scrolled. A finger that
-    /// has scrolled is forgotten with the next step.
+    /// It is asked when a finger or the button of a mouse leaves without having scrolled. The touch
+    /// that comes first in both cases says whether it can be a tap. One that has scrolled is
+    /// forgotten with the next step.
     func tappedWeek(at point: Double, _ moment: Date) -> Int? {
         noTaps?.contains(moment) == true ? nil : restingWeek(at: point, moment)
     }
@@ -89,7 +90,7 @@ extension Screen {
     /// Lets the touch that is on the strip leave as no tap, because more has happened meanwhile.
     ///
     /// A tap would undo it and go to a week that nobody aimed at. Without a touch on the strip
-    /// nothing would report its end, and a click would never count again.
+    /// nothing would report its end, and no tap would ever count again.
     mutating func spoilTap() {
         if touch != nil { noTaps = Date.distantPast..<Date.distantFuture }
     }
@@ -97,7 +98,7 @@ extension Screen {
     /// Takes the strip out of the hand, because a step or another finger moves it on.
     ///
     /// A finger that has only rested there may still leave as a tap. One that has scrolled does
-    /// not, so no click waits for the momentum, which runs on unseen for seconds.
+    /// not, so no tap waits for the momentum, which runs on unseen for seconds.
     mutating func letGoOfStrip() {
         if touch?.hasScrolled == true { noTaps = nil } else { spoilTap() }
         touch = nil

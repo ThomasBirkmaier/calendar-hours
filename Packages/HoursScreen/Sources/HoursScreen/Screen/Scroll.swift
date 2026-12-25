@@ -6,7 +6,8 @@ public enum Scroll: Hashable, Sendable {
     /// A person has taken hold of it while it stood at an offset, with a finger at a spot of the
     /// screen or from afar.
     ///
-    /// When this ends the momentum, it is reported before the rest.
+    /// The pressed button of a mouse is such a finger, so a click begins with a touch as a tap
+    /// does. When a touch ends the momentum, it is reported before the rest.
     case touched(Double, finger: Spot? = nil)
     /// Its offset has changed, by hand or by momentum.
     case moved(Double)

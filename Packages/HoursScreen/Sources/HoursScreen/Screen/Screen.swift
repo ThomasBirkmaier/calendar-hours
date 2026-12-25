@@ -36,7 +36,7 @@ public struct Screen: Hashable, Sendable {
     var calendars = CalendarSizes.empty
     /// The touch that moves the strip or can still do so.
     var touch: StripTouch?
-    /// When a touch or a click on the strip is no tap, or nil when each of them can be one.
+    /// When a touch of the strip is no tap, or nil when each of them can be one.
     var noTaps: Range<Date>?
     /// What a finger above the strip holds.
     var grip: Grip?
