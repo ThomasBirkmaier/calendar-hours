@@ -85,6 +85,9 @@ public struct Screen: Hashable, Sendable {
         let speed = abs(motion.speed(of: .week, at: moment)) + pose.pace
         pose.week = dial(at: moment, speed: speed).seen(from: pose.week)
         pose.tellsOfLastFacts = tellsOfLastFacts(at: moment)
+        if let day = dayOfJourney(at: moment) {
+            pose.lead = Double(Weeks.number(of: day)) - pose.week
+        }
         return pose
     }
 
@@ -104,11 +107,7 @@ public struct Screen: Hashable, Sendable {
 
     /// Returns the same day for what is seen at the moment.
     func day(at moment: Date, seen pose: Pose) -> Day {
-        switch journey {
-        case .visit(let visit) where visit.time.contains(moment): visit.day(at: moment)
-        case .stay where isAway(at: moment), nil: day(in: pose.nearestWeek, at: moment)
-        default: place.day
-        }
+        dayOfJourney(at: moment) ?? day(in: pose.nearestWeek, at: moment)
     }
 
     /// Returns the week, the month or the year that the figures tell of at a moment.

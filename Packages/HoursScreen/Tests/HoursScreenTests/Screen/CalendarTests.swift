@@ -27,7 +27,7 @@ struct CalendarTests {
     /// Returns how high the block of the present week is on the strip of a screen.
     private func height(on screen: Screen, after seconds: Double) -> Double {
         let scale = screen.scale(at: start + seconds)
-        let block = CalendarPicture(weeks: scenario.picture.hours(on: scale), scale: scale)
+        let block = CalendarPicture(weeks: scenario.picture.hours(in: scale.pose), scale: scale)
             .block(of: Weeks.number(of: scenario.today), Nearness(scale.pose, isOnGlass: true))
         return block?.block?.height ?? 0
     }

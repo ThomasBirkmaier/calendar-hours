@@ -101,7 +101,7 @@ extension Spring {
     static func moving(_ part: Pose.Part, over weeks: Double) -> Self {
         typealias Movement = Design.Movement
         return switch part {
-        case .week, .firstWeek, .lastWeek, .month:
+        case .week, .lead, .firstWeek, .lastWeek, .month:
             // All of them go alike, so the week at the cursor stays inside the month and the year.
             Self(
                 duration: weeks > Movement.farWeek ? Movement.weekFromAfar : Movement.week,

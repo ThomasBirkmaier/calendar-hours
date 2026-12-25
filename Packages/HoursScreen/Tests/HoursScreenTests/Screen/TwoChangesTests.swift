@@ -49,7 +49,7 @@ struct TwoChangesTests {
 
     /// Returns the targets of both weeks as they are seen.
     private func targets(at moment: Date) -> (first: Double, second: Double) {
-        let columns = picture.columns(on: journeys.screen.scale(at: moment))
+        let columns = picture.columns(in: journeys.screen.pose(at: moment))
         let target = { (week: Int) in columns[week]?.target ?? 0 }
         return (target(Self.weeks.first), target(Self.weeks.second))
     }

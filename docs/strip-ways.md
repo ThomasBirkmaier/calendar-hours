@@ -36,7 +36,9 @@ the other and back. `Screen.pose(at:)` and all that follows from it is what is s
 - A change that comes while a hand holds the strip is only seen in place, and so is each one with Reduce
   Motion and with a text so large that the screen is a list. Who asks for less motion on the way finds
   everything where it belongs with the next step.
-- A hand on the strip ends each way at once, and all that is known is seen at once.
+- The line of the week shows the week that the figures tell of, and not those that the strip passes.
+- A hand on the strip ends each way at once, and all that is known is seen at once. The figures then follow
+  the cursor, and the line of the week goes evenly to the week there.
 - `Pose.filling` says how much of the line of the week is there. No picture of this line uses it yet, see
   [Not in the package yet](design.md#not-in-the-package-yet).
 

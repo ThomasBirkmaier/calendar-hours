@@ -67,8 +67,8 @@ public struct StripPicture: Sendable {
     ///   says when they set out. A way on which a week already is goes on meanwhile.
     public func replacing(_ other: Self, on scale: StripScale) -> Self {
         var picture = self
-        picture.past = other.columns(on: scale).past(before: columns)
-        picture.pastHours = other.hours(on: scale).past(before: calendars.weeks)
+        picture.past = other.columns(in: scale.pose).past(before: columns)
+        picture.pastHours = other.hours(in: scale.pose).past(before: calendars.weeks)
         picture.lastTexts = other.texts(in: scale.pose)
         return picture
     }
@@ -82,14 +82,14 @@ public struct StripPicture: Sendable {
         return waits ? lastTexts ?? texts : texts
     }
 
-    /// Returns the weeks as they are at the moment of a scale.
-    func columns(on scale: StripScale) -> ChangingWeeks<WeekColumn> {
-        ChangingWeeks(columns, after: past, in: scale.pose)
+    /// Returns the weeks as they are in a pose.
+    func columns(in pose: Pose) -> ChangingWeeks<WeekColumn> {
+        ChangingWeeks(columns, after: past, in: pose)
     }
 
-    /// Returns the hours of the calendars as they are at the moment of a scale.
-    func hours(on scale: StripScale) -> ChangingWeeks<CalendarHours> {
-        ChangingWeeks(calendars.weeks, after: pastHours, in: scale.pose)
+    /// Returns the hours of the calendars as they are in a pose.
+    func hours(in pose: Pose) -> ChangingWeeks<CalendarHours> {
+        ChangingWeeks(calendars.weeks, after: pastHours, in: pose)
     }
 
     /// Returns everything that is drawn beside the glass at the moment of a scale, what lies behind
@@ -116,8 +116,8 @@ public struct StripPicture: Sendable {
         let bend = isBent ? Bend(shape, on: scale) : nil
         let weeks = scale.weeks(in: shape.box)
         let cursor = CursorPicture(
-            target: TargetPicture(columns: columns(on: scale), scale: scale),
-            calendar: CalendarPicture(weeks: hours(on: scale), scale: scale),
+            target: TargetPicture(columns: columns(in: scale.pose), scale: scale),
+            calendar: CalendarPicture(weeks: hours(in: scale.pose), scale: scale),
             present: present,
         )
         let marks = self.weeks(weeks, on: scale, isOnGlass: true)

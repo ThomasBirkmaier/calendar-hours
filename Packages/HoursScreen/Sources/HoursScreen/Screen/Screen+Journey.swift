@@ -74,6 +74,16 @@ extension Screen {
         return visit.arrives
     }
 
+    /// Returns the day that the figures tell of on a way that no hand has begun, or nil when they
+    /// follow the cursor.
+    func dayOfJourney(at moment: Date) -> Day? {
+        switch journey {
+        case .visit(let visit) where visit.time.contains(moment): visit.day(at: moment)
+        case .stay where isAway(at: moment), nil: nil
+        default: place.day
+        }
+    }
+
     /// Returns whether a changed setting has led the strip to some weeks, whatever is open.
     func isAway(at moment: Date) -> Bool { journey?.isAway(at: moment) == true }
 
@@ -89,9 +99,15 @@ extension Screen {
     }
 
     /// Ends a journey, so that the figures follow the cursor and all that is known is seen at once.
+    ///
+    /// The line of the week does not jump to the cursor with them. It goes there evenly.
     mutating func endJourney(at moment: Date) {
+        guard journey != nil else { return }
+        let lead = pose(at: moment).lead
         motion.forgetPlans(of: Pose.Part.journey, at: moment)
         journey = nil
+        motion.hold(.lead, at: lead)
+        motion.go(.lead, to: 0, at: moment, atOnce: reducesMotion)
     }
 
     /// Leads the strip home some time after a hand that has ended a visit has left it.

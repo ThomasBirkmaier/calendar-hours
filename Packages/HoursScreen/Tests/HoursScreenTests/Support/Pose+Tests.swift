@@ -5,7 +5,7 @@ import HoursCore
 extension Pose {
     /// The same without what says of what the figures tell, which can change at once.
     var withoutFigures: Self {
-        var pose = self
+        var pose = with(.lead, 0)
         pose.tellsOfLastFacts = false
         return pose
     }

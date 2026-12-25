@@ -14,6 +14,10 @@ struct WeekTimes {
     let workingDay: Double
     /// Whether the calendars hold nothing for the week, which its note says for all days.
     let isEmpty: Bool
+    /// How far its hours still are on their way to those of another reading, from 1 to 0.
+    ///
+    /// What is decided only once for hours at rest waits for that.
+    var settles = 0.0
 
     /// Whether any day holds an event, without which there are no times of day to show.
     var hasEvents: Bool { days.contains { !$0.times.isEmpty } }
@@ -46,9 +50,16 @@ struct WeekTimes {
 }
 
 extension StripPicture {
-    /// Returns what stands above the strip while a week is read, or nil as long as its days are not
-    /// known.
-    func times(of week: Int) -> WeekTimes? {
-        WeekTimes(Weeks.week(week), above: columns[week], texts.facts, texts.formats)
+    /// Returns what stands above the strip in a pose while a week is read, or nil as long as its
+    /// days are not known.
+    func times(of week: Int, in pose: Pose) -> WeekTimes? {
+        let texts = texts(in: pose)
+        let columns = columns(in: pose)
+        let days = Weeks.week(week)
+        var times = WeekTimes(days, above: columns[week], texts.facts, texts.formats)
+        if columns.changes(week) {
+            times?.settles = 1 - columns.part.part(of: Design.WeekChange.settled)
+        }
+        return times
     }
 }

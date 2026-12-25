@@ -51,7 +51,7 @@ struct ChangingWeeksTests {
     @Test
     func `days, bars and the target go evenly to their new heights`() {
         let change = picture(Self.after).replacing(picture(Self.before), on: scale(1))
-        let half = change.columns(on: scale(0.5))[Self.week]
+        let half = change.columns(in: scale(0.5).pose)[Self.week]
         #expect(half?.days.map(\.hours) == [7, 6, 2.5] && half?.target == 33)
         let bars = [0.0, 0.5, 1]
             .map { marks(change, on: scale($0, zoom: 5)).compactMap(\.block?.height) }
@@ -64,7 +64,7 @@ struct ChangingWeeksTests {
         let site = WeekColumn.of([(8, .onSite), (8, .onSite), (8, .home)], target: nil)
         let change = picture(site).replacing(picture(home), on: scale(1))
         let steps = stride(from: 0.0, through: 1, by: 0.05)
-            .map { change.columns(on: scale($0))[Self.week] }
+            .map { change.columns(in: scale($0).pose)[Self.week] }
         // Monday lies on top at first and then between both others.
         let below = steps.compactMap { column in column.map { $0.hours(below: $0.days[0]) } }
         #expect(below.first == 16 && below.last == 8)
@@ -107,7 +107,7 @@ struct ChangingWeeksTests {
         let last = WeekColumn.of([(2, .home), (8, .onSite), (5, .home)], target: 30)
         let second = picture(last).replacing(first, on: scale(0.5))
         let hours = { (part: Double, lastPart: Double) in
-            second.columns(on: scale(part, after: lastPart))[Self.week]?.days.map(\.hours)
+            second.columns(in: scale(part, after: lastPart).pose)[Self.week]?.days.map(\.hours)
         }
         #expect(hours(0, 0.5) == [7, 6, 2.5] && hours(0, 1) == [6, 8, 5])
         #expect(hours(0.5, 1) == [4, 8, 5] && hours(1, 1) == [2, 8, 5])

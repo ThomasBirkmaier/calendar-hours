@@ -13,6 +13,10 @@ public struct Pose: Hashable, Sendable {
 
     /// The week under the cursor; a whole number is the middle of a week.
     public internal(set) var week = 0.0
+    /// How far the week of which the figures tell is away from the one under the cursor, in weeks.
+    ///
+    /// It is 0 but on a way that no hand has begun, and soon after its end.
+    var lead = 0.0
     /// How much of the time the strip shows: 0 for a few weeks, 1 for a quarter, 5 for a year.
     public internal(set) var zoom = 0.0
     /// How far the week is open, from 0 to 1.
@@ -72,6 +76,9 @@ public struct Pose: Hashable, Sendable {
     var renewal = 1.0
     /// The same for the change before, which may still be on its way when the next one waits.
     var lastRenewal = 1.0
+
+    /// The week of which the figures tell, as a place on the strip.
+    var toldWeek: Double { week + lead }
 
     /// Whether all figures still tell of what was known before a changed setting has led the strip
     /// away.
@@ -175,6 +182,7 @@ extension Pose {
     /// The numbers of a pose by their names.
     enum Part: Int, CaseIterable {
         case week
+        case lead
         case zoom
         case opening
         case share
@@ -209,6 +217,7 @@ extension Pose {
         var path: WritableKeyPath<Pose, Double> {
             switch self {
             case .week: \.week
+            case .lead: \.lead
             case .zoom: \.zoom
             case .opening: \.opening
             case .share: \.share

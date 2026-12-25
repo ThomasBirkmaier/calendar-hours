@@ -144,7 +144,10 @@ rows and that of the note. It is made from the strip, so both show the same week
   `Design.Strip.spareHours` fill its width. `DayLine` says where days, target and days off stand in the
   line.
 - It has no springs and no memory. Between two weeks it is a mix of both by the place of the strip, so
-  a finger can stop and turn round everywhere, and on a week it is that week exactly.
+  a finger can stop and turn round everywhere, and on a week it is that week exactly. On a way that no
+  hand has begun it shows the week of which the figures tell, `Pose.toldWeek`.
+- After another reading the days and the target go to their new hours with the columns of the strip.
+  Events and texts are at once those of the new reading, as the figures are.
 - `WeekAtRest` decides for each week alone, with nothing else open, what has room: the letters, the
   titles, all of them long or all short, the hours of the scale, the names of days off, the thin rest
   up to the target. So nothing changes its mind on the way, and nothing is half seen at rest.

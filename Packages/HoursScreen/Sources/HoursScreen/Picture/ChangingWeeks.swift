@@ -44,6 +44,9 @@ struct ChangingWeeks<Week: Changing> {
         return part > 0 ? Past(first: before.mixed(lastPart), last: week) : before
     }
 
+    /// Returns whether a week is on its way to what it is now or waits for it.
+    func changes(_ number: Int) -> Bool { part < 1 && past[number] != nil }
+
     /// Returns what is seen of a week, or nil when it has not been read.
     subscript(number: Int) -> Week? {
         guard let week = now[number], part < 1, let before = past[number] else {
