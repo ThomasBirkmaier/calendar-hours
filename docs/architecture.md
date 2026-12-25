@@ -8,8 +8,6 @@ It changes no calendar, has no server and holds no code of third parties. Requir
 terms in `glossary.md`, the gate in `development.md`, the look and the movement of every screen in
 [`design.md`](design.md).
 
-The widgets are still being built. What this document says about them is the plan that they follow.
-
 ## Packages
 
 ```mermaid
@@ -264,9 +262,10 @@ of the next month, so a widget moves on even when the system does not let it rea
 No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on
 the desktop, figures older than two hours show their time, with the weekday when it was another day
 of this week and with the date from the next week on. The Lock Screen has no room for it. The app asks
-for a reload after each change that it takes over and when it leaves the foreground. A setting from
-another device reaches the widget once the app has run. Filled and outlined carry the meaning, because
-the system tints widgets.
+for a reload after each change, at most once in a second, and when it leaves the foreground. A setting
+from another device reaches the widget once the app has run. Filled and outlined carry the meaning,
+because the system tints widgets, and what is open is cut out and not painted. The small and the round
+widgets show a `Glance` of a page: of the week, or of the month for somebody who chooses that widget.
 
 ## Accessibility
 
