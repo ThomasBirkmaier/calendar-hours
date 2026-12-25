@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The home screen as a list that scrolls, for texts for which the picture has no room.
 ///
-/// It says the same as the picture, in the order in which VoiceOver speaks it.
+/// It says the same as the picture. What needs an answer stands above everything else.
 struct HomeList: View {
     /// What the home screen says.
     let figures: HomeFigures
@@ -35,22 +35,15 @@ struct HomeList: View {
     /// Everything in the list from the top to the bottom.
     var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WeekGroup(
-                week: figures.week,
-                shownDay: figures.shownDay,
-                attendance: attendance,
-                take: take,
-            )
-            ForEach([figures.month, figures.year], id: \.hours.step) { row in
+            if case .cause(let cause) = figures.week.note {
+                CauseLines(cause: cause, take: take)
                 ListLine()
-                PeriodGroup(
-                    row: row,
-                    rateTitle: figures.week.rateTitle,
-                    parts: figures.parts?.content ?? [],
-                    attendance: attendance,
-                    take: take,
-                )
             }
+            week
+            ListLine()
+            month
+            ListLine()
+            year
             if let others = figures.others {
                 ListLine()
                 OthersGroup(others: others, opened: figures.opened, take: take)
@@ -60,5 +53,31 @@ struct HomeList: View {
         }
         .padding(.horizontal, ListDesign.side)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The week with what is open of it.
+    @ViewBuilder
+    var week: some View {
+        WeekGroup(
+            week: figures.week,
+            shownDay: figures.shownDay,
+            attendance: attendance,
+            take: take,
+        )
+    }
+    /// The month with what is open of it.
+    var month: some View { period(figures.month) }
+    /// The year with what is open of it.
+    var year: some View { period(figures.year) }
+
+    @ViewBuilder
+    private func period(_ row: PeriodRow) -> some View {
+        PeriodGroup(
+            row: row,
+            rateTitle: figures.week.rateTitle,
+            parts: figures.parts?.content ?? [],
+            attendance: attendance,
+            take: take,
+        )
     }
 }

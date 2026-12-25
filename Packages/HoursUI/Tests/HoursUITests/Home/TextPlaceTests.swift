@@ -17,9 +17,12 @@ struct TextPlaceTests {
         #expect(place.left(of: 30) == left)
     }
 
-    @Test(arguments: [TextPlace.Lean.part(1), .around(40)])
-    func `a text that is wider than its room begins at the left edge`(lean: TextPlace.Lean) {
-        #expect(TextPlace(foot: 0, left: 10, right: 60, lean: lean).left(of: 80) == 10)
+    @Test(arguments: [(TextPlace.Lean.part(0), 10.0), (.part(1), -20), (.around(40), 10)])
+    func `a text that is wider than its room keeps to the edge it stands at`(
+        lean: TextPlace.Lean,
+        left: Double,
+    ) {
+        #expect(TextPlace(foot: 0, left: 10, right: 60, lean: lean).left(of: 80) == left)
         #expect(TextPlace(foot: 0, left: 60, right: 10, lean: lean).width == 0)
     }
 }

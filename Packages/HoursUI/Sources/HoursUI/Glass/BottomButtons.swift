@@ -6,12 +6,12 @@ import SwiftUI
 struct BottomButtons: View {
     /// What the buttons say and do.
     let figures: HomeFigures
-    /// The room of names in which the button of the rules turns into their panel.
-    let glass: Namespace.ID
     /// Tells whether VoiceOver is at the button of the rules, and leads it there.
     let isAtRules: AccessibilityFocusState<Bool>.Binding
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.accessibilityReduceMotion)
+    private var reducesMotion
 
     /// Whether the settings are open, so that a word stands on their button.
     private var isInSettings: Bool {
@@ -21,23 +21,33 @@ struct BottomButtons: View {
     var body: some View {
         ZStack {
             HStack(spacing: 0) {
-                GlassButton(text: figures.rules, width: GlassDesign.button, take: take) {
-                    InfoSign()
-                }
-                .glassEffectID(GlassDesign.rules, in: glass)
-                .accessibilityFocused(isAtRules)
-                .accessibilityIdentifier("rules")
+                rules
                 Spacer(minLength: 0)
                 SettingsButton(text: figures.settings, isOpen: isInSettings, take: take)
                     .accessibilityIdentifier("settings")
+                    .accessibilitySortPriority(VoiceOrder.settings)
             }
             if let today = figures.today {
                 TodayButton(way: today, take: take)
                     .accessibilityIdentifier("today")
-                    .transition(TodayTransition())
+                    .accessibilitySortPriority(VoiceOrder.today)
+                    .transition(TodayTransition(isStill: reducesMotion))
             }
         }
         .padding(.horizontal, GlassDesign.side)
-        .animation(.easeInOut(duration: GlassDesign.fade), value: figures.today == nil)
+        .animation(
+            reducesMotion ? .crossing : .easeInOut(duration: GlassDesign.fade),
+            value: figures.today == nil,
+        )
+    }
+
+    /// The button of the rules, out of which their panel grows.
+    private var rules: some View {
+        GlassButton(text: figures.rules, width: GlassDesign.button, take: take) {
+            InfoSign()
+        }
+        .accessibilityFocused(isAtRules)
+        .accessibilityIdentifier("rules")
+        .accessibilitySortPriority(VoiceOrder.rules)
     }
 }

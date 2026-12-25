@@ -44,7 +44,8 @@ struct InventedSourceTests {
         let titles = Set(snapshot.events.map(\.title.text))
         #expect(
             titles == [
-                "Project work", "Review", "Office commute", "Running", "Vacation", "Public holiday",
+                "Project work", "Review", "Office commute", "Running", "Course", "Rehearsal",
+                "Garden", "Vacation", "Public holiday",
             ]
         )
     }
@@ -59,7 +60,11 @@ struct InventedSourceTests {
         #expect(summary.actual == .seconds(148_500))
         #expect(summary.target == .seconds(144_000))
         #expect(summary.attendance != nil)
-        #expect(summary.otherCalendars == [CalendarID("Training"): .seconds(12_600)])
+        let others: [CalendarID: Duration] = [
+            CalendarID("Training"): .seconds(12_600), CalendarID("Study"): .seconds(10_800),
+            CalendarID("Choir"): .seconds(7_200), CalendarID("Garden"): .seconds(5_400),
+        ]
+        #expect(summary.otherCalendars == others)
     }
 
     @Test

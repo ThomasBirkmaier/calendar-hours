@@ -7,6 +7,9 @@ enum InventedCalendar: String, CaseIterable {
     case vacation = "Vacation"
     case holidays = "Holidays"
     case training = "Training"
+    case study = "Study"
+    case choir = "Choir"
+    case garden = "Garden"
 
     /// How much red, green or blue the colours have.
     private static let (dark, half, bright) = (0.1, 0.55, 0.95)
@@ -29,6 +32,9 @@ enum InventedCalendar: String, CaseIterable {
             case .vacation: (Self.half, Self.bright, Self.dark)
             case .holidays: (Self.bright, Self.half, Self.bright)
             case .training: (Self.bright, Self.half, Self.dark)
+            case .study: (Self.half, Self.dark, Self.bright)
+            case .choir: (Self.bright, Self.dark, Self.half)
+            case .garden: (Self.dark, Self.bright, Self.half)
             }
         return CGColor(srgbRed: red, green: green, blue: blue, alpha: 1)
     }

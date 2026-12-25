@@ -19,6 +19,12 @@ public final class Session {
     private(set) var picture: StripPicture
     /// Whether something is on its way, so that each frame has to be drawn.
     private(set) var isMoving = false
+    /// What has hold of the strip.
+    var hold = Hold()
+    /// How often the picture has jumped, because the person wants less motion.
+    ///
+    /// The view crosses from the old picture to the new one each time.
+    private(set) var jumps = 0
     /// How far the strip is away from the top of the screen once everything rests.
     private(set) var stripTop = 0.0
 
@@ -114,6 +120,17 @@ public final class Session {
         if model.period != period { model.period = period }
     }
 
+    /// Changes the screen in a way that is a movement, or a jump for who wants less motion.
+    func move(_ edit: @escaping (inout Screen, Date) -> Void) {
+        change { screen, moment in
+            let last = screen
+            edit(&screen, moment)
+            guard screen.reducesMotion else { return }
+            let isSame = screen.pose(at: moment) == last.pose(at: moment)
+            if !isSame || screen.place != last.place { self.jumps += 1 }
+        }
+    }
+
     /// Waits until everything has come to rest and lets the frames stop.
     func waitForRest() async {
         while isMoving {
@@ -168,7 +185,7 @@ public final class Session {
             }
         }
         facts = news.facts
-        change { screen, moment in
+        move { screen, moment in
             screen.follow(news.facts, at: moment)
             screen.openSettingsAtFirstStart(self.desk.store.document, news.facts, at: moment)
         }

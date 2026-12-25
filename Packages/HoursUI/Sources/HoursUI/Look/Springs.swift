@@ -12,6 +12,8 @@ enum Springs {
     static let travel = 0.44
     /// The target comes back when the hours of the week get shorter.
     static let target = 0.31
+    /// The old picture gives way to the new one evenly for who wants less motion.
+    static let crossing = 0.22
     /// The other calendars close up when their figures get shorter.
     static let others = 0.36
 }

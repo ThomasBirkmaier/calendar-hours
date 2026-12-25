@@ -9,6 +9,8 @@ struct WeekName: View {
     ///
     /// Their frame takes the place of the dates.
     let isBesideFrame: Bool
+    /// Whether the frame has come from another figure, or goes there.
+    let travels: Bool
     /// Where everything stands.
     let measures: HomeMeasures
 
@@ -26,6 +28,7 @@ struct WeekName: View {
                 Text(verbatim: dates)
                     .lettering(HomeDesign.Size.name, .regular, .soft)
                     .opacity(strength)
+                    .animation(travels ? .calm(Springs.travel) : nil, value: isBesideFrame)
             }
         }
         .stands(

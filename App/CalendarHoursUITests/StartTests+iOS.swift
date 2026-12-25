@@ -15,7 +15,7 @@ extension StartTests {
         let app = InventedApp()
         app.tap(.hoursOfYear)
         XCTAssertTrue(app.isOpen(.hoursOfYear))
-        app.leaveAndComeBack()
+        XCTAssertTrue(app.leaveAndComeBack())
         XCTAssertTrue(app.frames("2027"))
         XCTAssertTrue(app.isOpen(.hoursOfYear))
     }

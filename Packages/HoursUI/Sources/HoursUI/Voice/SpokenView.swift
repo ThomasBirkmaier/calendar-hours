@@ -8,19 +8,11 @@ struct SpokenView: View {
     /// Does what a tap asks for.
     let take: (Tap) -> Void
 
-    private var state: Text {
-        switch element.disclosure {
-        case .open: Text("Open")
-        case .closed: Text("Closed")
-        case nil: Text(verbatim: "")
-        }
-    }
-
     var body: some View {
         let view = Color.clear
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: element.spoken))
-            .accessibilityValue(state)
+            .accessibilityValue(element.disclosure?.spoken ?? Text(verbatim: ""))
         if let tap = element.tap {
             view.accessibilityAddTraits(.isButton).accessibilityAction { take(tap) }
         } else {

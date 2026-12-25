@@ -7,6 +7,8 @@ struct ListRow: View {
     let name: String
     /// The figure, or nil as long as there is none.
     let value: String?
+    /// The tone of the figure, which is soft for words and a dash in its place.
+    let tone: Tone
     /// Whether the name stands out, because it is the one of today or of the week that is read.
     let isStrong: Bool
 
@@ -30,6 +32,7 @@ struct ListRow: View {
     }
 
     private var figure: some View {
-        Text(verbatim: value ?? "").listText(.subheadline, .semibold, .ink)
+        Text(verbatim: value ?? "")
+            .listText(.subheadline, tone == .ink ? .semibold : .regular, tone)
     }
 }

@@ -7,11 +7,19 @@ struct BottomBar: View {
     let figures: HomeFigures
     /// Does what a tap asks for.
     let take: (Tap) -> Void
-    @Namespace
-    private var glass
+    @Environment(\.accessibilityReduceMotion)
+    private var reducesMotion
     /// Whether VoiceOver is at the button of the rules.
     @AccessibilityFocusState
     private var isAtRules: Bool
+
+    /// How the glass of the panel grows out of its button and goes back.
+    private var change: Animation {
+        typealias Panel = GlassDesign.Panel
+        if reducesMotion { return .crossing }
+        return figures.shownRules == nil
+            ? .calm(Panel.closes) : .spring(duration: Panel.opens, bounce: Panel.swing)
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -28,19 +36,15 @@ struct BottomBar: View {
                 VStack(alignment: .leading, spacing: GlassDesign.Panel.foot) {
                     if let rules = figures.shownRules {
                         RulesPanel(page: rules, close: close)
-                            .glassEffectID(GlassDesign.rules, in: glass)
                             .padding(.horizontal, GlassDesign.Panel.side)
+                            .transition(PanelTransition())
                     }
-                    BottomButtons(
-                        figures: figures,
-                        glass: glass,
-                        isAtRules: $isAtRules,
-                        take: take,
-                    )
-                    .allowsHitTesting(figures.shownRules == nil)
+                    BottomButtons(figures: figures, isAtRules: $isAtRules, take: take)
+                        .allowsHitTesting(figures.shownRules == nil)
                 }
             }
             .padding(.bottom, GlassDesign.foot)
+            .animation(change, value: figures.shownRules == nil)
         }
         .onChange(of: figures.shownRules == nil) { _, isClosed in
             if isClosed { isAtRules = true }

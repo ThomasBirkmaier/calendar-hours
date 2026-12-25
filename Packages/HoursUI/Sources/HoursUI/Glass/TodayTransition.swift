@@ -4,10 +4,13 @@ import SwiftUI
 struct TodayTransition: Transition {
     private typealias Design = GlassDesign.Today
 
+    /// Whether it only fades, because the person wants less motion.
+    let isStill: Bool
+
     func body(content: Content, phase: TransitionPhase) -> some View {
         content
-            .scaleEffect(phase.isIdentity ? 1 : Design.small)
-            .offset(y: phase.isIdentity ? 0 : Design.lower)
+            .scaleEffect(phase.isIdentity || isStill ? 1 : Design.small)
+            .offset(y: phase.isIdentity || isStill ? 0 : Design.lower)
             .opacity(phase.isIdentity ? 1 : 0)
     }
 }

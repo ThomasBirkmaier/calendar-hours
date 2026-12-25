@@ -9,33 +9,42 @@ struct RulesPanel: View {
     let page: RulesPage
     /// Hides the panel.
     let close: () -> Void
-    @State
-    private var isThere = false
     @AccessibilityFocusState
     private var hasFocus: Bool
     @Environment(\.textScale)
     private var scale
+    @Environment(\.isShown)
+    private var isShown
+    @Environment(\.accessibilityReduceMotion)
+    private var reducesMotion
+
+    /// How the texts come and go.
+    ///
+    /// They come once the glass is behind all of them, and go before it leaves them.
+    private var change: Animation {
+        if reducesMotion { return .crossing }
+        return isShown
+            ? .easeOut(duration: Design.comes).delay(Design.delay)
+            : .linear(duration: Design.goes)
+    }
 
     var body: some View {
         ViewThatFits(in: .vertical) {
             button
             ScrollView { button }
         }
-        .opacity(isThere ? 1 : 0)
-        .offset(y: isThere ? 0 : Design.lower)
-        // The texts come once the glass is behind all of them.
-        .animation(.easeOut(duration: Design.comes).delay(Design.delay), value: isThere)
+        .opacity(isShown ? 1 : 0)
+        .offset(y: isShown || reducesMotion ? 0 : Design.lower)
+        .animation(change, value: isShown)
         .frame(maxWidth: Design.widest, alignment: .leading)
-        .glassEffect(.regular, in: .rect(cornerRadius: Design.corner, style: .circular))
+        .background { PanelGlass() }
+        .opacity(isShown || !reducesMotion ? 1 : 0)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, close)
         .accessibilityIdentifier("how it counts")
         .accessibilityFocused($hasFocus)
-        .onAppear {
-            isThere = true
-            hasFocus = true
-        }
+        .onAppear { hasFocus = true }
     }
 
     private var button: some View {

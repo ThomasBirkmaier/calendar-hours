@@ -13,6 +13,15 @@ extension InventedApp {
 
     private static let middle = 0.5
 
+    /// Whether all figures are there and none of them stands there twice.
+    ///
+    /// The texts that can be seen are silent, so only one element speaks for each figure.
+    var hasEachFigureOnce: Bool {
+        Figure.allCases.allSatisfy { figure in
+            app.descendants(matching: .any).matching(identifier: figure.rawValue).count == 1
+        }
+    }
+
     /// Returns the element that speaks a figure.
     func figure(_ figure: Figure) -> XCUIElement {
         app.descendants(matching: .any)[figure.rawValue]
@@ -30,6 +39,11 @@ extension InventedApp {
     /// Returns whether all figures come to be closed.
     func isClosed() -> Bool {
         Figure.allCases.allSatisfy { speaks("Closed", for: $0) }
+    }
+
+    /// Returns whether a figure comes to be spoken with this sentence.
+    func says(_ sentence: String, for figure: Figure) -> Bool {
+        self.figure(figure).wait(for: \.label, toEqual: sentence, timeout: Self.patience)
     }
 
     /// Taps where a figure stands.

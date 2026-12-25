@@ -13,10 +13,16 @@ struct DayRows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(days) { day in
-                ListButton(spoken: day.spoken, step: day.step, take: take) {
+                ListButton(
+                    spoken: day.spoken,
+                    state: .of(isOpen: day.isOpen),
+                    step: day.step,
+                    take: take,
+                ) {
                     ListRow(
                         name: "\(day.weekday) \(day.number)",
                         value: day.hours.content ?? day.dayOff?.title ?? day.noEvents,
+                        tone: day.hours.content == nil ? .soft : .ink,
                         isStrong: day.isToday,
                     )
                 }

@@ -14,9 +14,12 @@ struct FramedWordStyle: ButtonStyle {
 
     @Environment(\.palette)
     private var palette
+    @Environment(\.displayScale)
+    private var density
 
     func makeBody(configuration: Configuration) -> some View {
         let line = RoundedRectangle(cornerRadius: Self.corner, style: .circular)
+        let width = PixelGrid(density: density).width(LineWidth.hair)
         configuration.label
             .lettering(HomeDesign.Size.small, .semibold, .ink)
             .fixedSize()
@@ -24,7 +27,7 @@ struct FramedWordStyle: ButtonStyle {
             .padding(.top, Self.head)
             .padding(.bottom, Self.foot)
             .background { line.fill(palette.press).opacity(configuration.isPressed ? 1 : 0) }
-            .overlay { line.strokeBorder(palette.color(of: .edge), lineWidth: LineWidth.hair) }
+            .overlay { line.strokeBorder(palette.color(of: .edge), lineWidth: width) }
             .padding(.horizontal, Self.wider)
             .padding(.vertical, Self.higher)
             .contentShape(.rect)

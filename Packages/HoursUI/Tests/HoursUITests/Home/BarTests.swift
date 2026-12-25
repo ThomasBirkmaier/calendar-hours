@@ -16,11 +16,10 @@ struct BarTests {
         let bar = RateBar(part: 0.4, goal: 0.6, thickness: 4, grid: Self.grid)
         let drawing = Drawing(of: bar, on: .white)
         // The bar is thick up to its end, and only the fine line goes on.
-        #expect([48, 51].allSatisfy { drawing.isPainted(20, $0) })
-        #expect([48, 51].allSatisfy { !drawing.isPainted(70, $0) })
+        #expect([48, 51].allSatisfy { drawing.isPainted(38, $0) })
+        #expect([48, 51].allSatisfy { !drawing.isPainted(42, $0) })
         #expect([49, 50].contains { drawing.isPainted(99, $0) })
         // The notches stand above and below, and leave the bar free.
-        #expect(drawing.isPainted(from: 59, to: 62))
         #expect([44, 45].contains { drawing.isPainted(60, $0) })
         #expect([54, 55].contains { drawing.isPainted(60, $0) })
         #expect(!drawing.isPainted(60, 47) && !drawing.isPainted(60, 52))

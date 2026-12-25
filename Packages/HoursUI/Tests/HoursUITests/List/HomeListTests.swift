@@ -1,5 +1,7 @@
 import CoreGraphics
+import Foundation
 import HoursCore
+import HoursDevice
 import HoursScreen
 import SwiftUI
 import Testing
@@ -9,52 +11,88 @@ import Testing
 @MainActor
 @Suite("The list for large text")
 struct HomeListTests {
+    private static let width = 390
+    private static let height = 2_600
+
     private let test: TestSession
 
     init() throws {
         test = try TestSession()
     }
 
-    /// Fails, because nobody taps while a list is measured.
+    /// Fails, because nobody taps while a list is drawn.
     private static func isNotTapped(_ tap: Tap) {
         Issue.record("Nobody has asked for \(tap).")
     }
 
-    /// Returns how high the list is now, without its buttons of glass.
-    private func height() throws -> Double {
-        let place = test.session.screen.place
-        let list = HomeList(figures: try test.figures(), unit: place.unit, take: Self.isNotTapped)
-        let renderer = ImageRenderer(content: list.content.frame(width: 390))
-        return try #require(renderer.cgImage.map { Double($0.height) })
+    /// Returns how high a part of the list is.
+    private static func height(of part: some View) throws -> Int {
+        let stack = VStack(alignment: .leading, spacing: 0) { part }
+        let renderer = ImageRenderer(content: stack.frame(width: Double(width)))
+        return try #require(renderer.cgImage).height
     }
 
-    @Test
-    func `the text decides whether there is a list`() {
-        #expect(test.session.screen.room.fits)
-        let room = Room(size: Size(width: 440, height: 860), text: 3)
-        test.session.adapt(to: room, reducesMotion: false)
-        #expect(!test.session.screen.room.fits)
+    /// Draws the list as it is now, without its buttons of glass.
+    private func drawing() throws -> Drawing {
+        let place = test.session.screen.place
+        let list = HomeList(figures: try test.figures(), unit: place.unit, take: Self.isNotTapped)
+        return Drawing(of: list.content, on: .white, width: Self.width, height: Self.height)
+    }
+
+    /// Returns how high the week, the month and the year are in the list now.
+    private func heights() throws -> [Int] {
+        let list = HomeList(figures: try test.figures(), unit: .week, take: Self.isNotTapped)
+        return try [
+            Self.height(of: list.week), Self.height(of: list.month), Self.height(of: list.year),
+        ]
     }
 
     @Test(arguments: [Period.Unit.week, .month, .year])
     func `what opens comes out below its figure`(unit: Period.Unit) async throws {
         await test.follow()
-        let rest = try height()
+        let index = try #require([.week, .month, .year].firstIndex(of: unit))
+        let (rest, closed) = try (drawing(), heights())
         for open in [Place.Open.hours(unit), .attendance(unit)] {
             test.finish(.tap(open))
-            // At least three rows for a finger come out.
-            #expect(try height() >= rest + 3 * 44)
+            // At least three rows for a finger come out, and nowhere else.
+            let growth = try zip(heights(), closed).map { $0 - $1 }
+            #expect(growth.enumerated().allSatisfy { ($1 >= 3 * 44) == ($0 == index) })
             test.finish(.back)
         }
-        #expect(try height() == rest)
+        // What stands above the hours and the hours themselves stay as they are.
+        test.finish(.tap(.hours(unit)))
+        let opened = try drawing()
+        let top = closed.prefix(index).reduce(0, +)
+        #expect((0..<top + 44).allSatisfy { opened.contents(of: $0) == rest.contents(of: $0) })
     }
 
     @Test
     func `a calendar shows its events below it`() async throws {
         await test.follow()
-        let rest = try height()
+        let rest = try drawing()
         let calendar = try #require(test.figures().others?.all.first)
         test.finish(calendar.step)
-        #expect(try height() > rest)
+        #expect(try drawing().foot > rest.foot)
+    }
+
+    @Test
+    func `a missing calendar stands above everything else`() async throws {
+        let gone = try TestSession { settings in
+            let calendar = CalendarDescription(title: "Days off", account: "Cloud")
+            settings.assign(.vacation, to: calendar, at: .now)
+        }
+        await gone.follow()
+        let figures = try gone.figures()
+        guard case .cause(let cause) = figures.week.note else {
+            Issue.record("Something has to be missing.")
+            return
+        }
+        let list = HomeList(figures: figures, unit: .week, take: Self.isNotTapped)
+        let drawing = Drawing(of: list.content, on: .white, width: Self.width, height: Self.height)
+        let lines = CauseLines(cause: cause, take: Self.isNotTapped)
+            .padding(.horizontal, ListDesign.side)
+        let alone = Drawing(of: lines, on: .white, width: Self.width, height: Self.height)
+        #expect(alone.foot > 44)
+        #expect((0..<alone.foot).allSatisfy { alone.contents(of: $0) == drawing.contents(of: $0) })
     }
 }

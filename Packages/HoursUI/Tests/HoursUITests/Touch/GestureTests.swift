@@ -39,7 +39,7 @@ struct GestureTests {
     @Test(arguments: [
         (Drag.begins(.across), true), (.moves(3), true), (.ends(speed: 40), false), (.lost, false),
     ])
-    func `buttons hear nothing only while a finger pulls`(drag: Drag, isHeld: Bool) {
+    func `a finger pulls from its first report to its last`(drag: Drag, isHeld: Bool) {
         #expect(drag.isHeld == isHeld)
     }
 
