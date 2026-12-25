@@ -26,7 +26,8 @@ struct Bend {
         base = scale.base
         // Among the days on site stand dates, and a date that is bent cannot be read.
         across = Design.Bend.across * rim * 1.0.mixed(with: Design.Bend.acrossOfDays, scale.share)
-        raised = Design.Bend.raised * rim * (1 - scale.share)
+        // In a year weeks rest in the rims, and there a height is read.
+        raised = Design.Bend.raised * rim * (1 - scale.share) * (1 - scale.year)
     }
 
     /// Returns a mark as it is seen in the glass, or nil when nothing of it is seen.
