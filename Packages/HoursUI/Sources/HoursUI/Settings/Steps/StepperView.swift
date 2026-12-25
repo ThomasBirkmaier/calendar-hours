@@ -32,10 +32,14 @@ struct StepperView: View {
             Text(verbatim: now.text)
                 .lettering(HomeDesign.Size.name, .semibold, .ink)
                 .frame(minWidth: StepDesign.figure * scale)
-                .accessibilityLabel(Text(verbatim: now.spoken))
+                // The buttons speak the figure as their value.
+                .accessibilityHidden(true)
             button(figure.more, now.spoken, more, isAtEnd: now.more.tap == nil, .more)
         }
         .fixedSize()
+        // The steps belong to the figure for which the finger came.
+        .onChange(of: figure) { endRuns() }
+        .onDisappear(perform: leave)
     }
 
     private func button(
@@ -54,10 +58,14 @@ struct StepperView: View {
         .buttonStyle(HeldStyle(run: run, leave: leave))
     }
 
-    private func leave() {
-        let reached = shown
+    private func endRuns() {
         less.end()
         more.end()
+    }
+
+    private func leave() {
+        let reached = shown
+        endRuns()
         if reached != figure { take(.change(reached.change)) }
     }
 }

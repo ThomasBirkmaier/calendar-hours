@@ -39,4 +39,15 @@ struct HeldRunTests {
         run.rest()
         #expect(!run.hasRun)
     }
+
+    @Test
+    func `a figure that changes otherwise ends the run although the finger stays`() async throws {
+        let touch = Task { await run.run() }
+        try await clock.go(on: .milliseconds(400))
+        #expect(run.steps == 1)
+        run.end()
+        try await clock.go(on: .milliseconds(90))
+        await touch.value
+        #expect(run.steps == 0 && run.hasRun)
+    }
 }

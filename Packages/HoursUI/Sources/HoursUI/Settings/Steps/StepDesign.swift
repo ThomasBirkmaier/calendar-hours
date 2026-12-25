@@ -8,9 +8,8 @@ enum StepDesign {
     static let sign = 10.5
     static let chevron = 9.0
     static let line = 1.6
-    /// The two lines of the cross.
+    /// The height of the cross.
     static let cross = 7.0
-    static let crossLine = 1.3
     /// What is left of a button that can do nothing.
     static let weak = 0.25
     /// How far the first chevron stands over the left edge, and the cross over the right one.
