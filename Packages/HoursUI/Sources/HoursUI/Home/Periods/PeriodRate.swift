@@ -8,8 +8,6 @@ struct PeriodRate: View {
     /// foot.
     private static let chevron = 12.0
     private static let rise = 5.5
-    /// Half of the width of the chevron.
-    private static let half = 4.6
 
     /// The days on site.
     let onSite: OnSiteFigures
@@ -60,7 +58,7 @@ struct PeriodRate: View {
                     .minimumScaleFactor(HomeDesign.Row.leastSplit)
                 if hasSign {
                     Chevron(isOpen: true, rise: Self.rise * measures.text)
-                        .padding(.leading, Self.chevron - Self.half)
+                        .padding(.leading, Self.chevron - Chevron.Size.half)
                         .transition(.opacity)
                 }
             }

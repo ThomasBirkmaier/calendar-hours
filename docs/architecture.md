@@ -208,7 +208,8 @@ alike. Then the days glide from the grid into their columns, and only the dots o
 - `TimelineView(.animation)` drives four `Canvas` and pauses when everything rests: the strip, the contour
   and the shadows of the glass, above the glass what is seen in it, and the week above the strip. The strip
   has about 500 marks at most in a frame on a phone, and up to 1,300 in a wide window.
-- Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear.
+- Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear. Only the
+  events of an other calendar scroll, so one view, `EventsLayer`, does all three for them.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, in English.
 - `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
@@ -266,7 +267,8 @@ widgets show a `Glance` of a page: of the week, or of the month for somebody who
 ## Accessibility
 
 Every figure has one element in `HomeVoice` with its full sentence, which stays the same while something
-opens. The picture and its empty buttons are silent. The strip is one adjustable element with the period
+opens. The picture and its empty buttons are silent, and the events of an other calendar speak for
+themselves. The strip is one adjustable element with the period
 that it goes to. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
 
 ## Tests and evidence

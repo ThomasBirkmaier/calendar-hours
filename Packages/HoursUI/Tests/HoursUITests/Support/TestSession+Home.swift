@@ -22,14 +22,20 @@ extension TestSession {
     /// Returns everything above the strip as it is now, without anybody who taps it.
     func homeView() throws -> HomeView {
         let (week, figures) = (try drawing(), try figures())
+        let others = session.others(of: figures, at: clock.now, measures)
+        let lineup = others.flatMap { measures.lineup(of: $0, session.widths) }
         return HomeView(
             figures: figures,
-            others: session.others(of: figures, at: clock.now, measures),
+            others: others,
+            lineup: lineup,
+            events: session.events(of: figures, at: clock.now, isNamed: lineup?.room != nil),
+            eventGrid: { [session, clock] in session.eventGrid(of: $0, at: clock.now) },
             week: week,
             days: session.days(in: week),
             frames: session.frames(at: clock.now),
             place: session.screen.place,
             measures: measures,
+            widths: session.widths,
             meter: nil,
             turn: { Issue.record("Nobody has turned a page.") },
             take: { Issue.record("Nobody has asked for \($0).") },

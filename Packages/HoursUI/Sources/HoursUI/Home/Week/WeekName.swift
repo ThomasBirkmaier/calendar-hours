@@ -7,8 +7,6 @@ struct WeekName: View {
     /// this stands above the foot.
     private static let chevron = 15.0
     private static let rise = 6.0
-    /// Half of the width of the chevron.
-    private static let half = 4.6
 
     /// The name with the dates.
     let name: PeriodName
@@ -30,7 +28,7 @@ struct WeekName: View {
                 .lettering(HomeDesign.Size.name, .semibold, .ink)
                 .layoutPriority(1)
             if let dates = name.dates {
-                HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Self.half) {
+                HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Chevron.Size.half) {
                     Text(verbatim: dates)
                         .lettering(HomeDesign.Size.name, .regular, .soft)
                         .minimumScaleFactor(HomeDesign.Week.leastDates)

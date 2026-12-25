@@ -27,6 +27,45 @@ struct VoiceStopTests {
         #expect(stops.allSatisfy { !$0.box.isEmpty })
     }
 
+    @Test
+    func `the events of a calendar are spoken between it and the next one`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        let calendar = try #require(try test.figures().others?.all.dropFirst().first)
+        test.finish(calendar.step)
+        let all = SpokenHome(.figures(try test.figures())).elements.map(\.spoken).dropLast(2)
+        let days = (try test.events().page.days.content ?? []).map(\.spoken)
+        let stops = test.stops()
+        let before = stops.filter { !$0.isBehindEvents }.map(\.element)
+        let behind = stops.filter(\.isBehindEvents).map(\.element)
+        #expect(!days.isEmpty)
+        #expect(before.map(\.spoken) + days + behind.map(\.spoken) == Array(all))
+        #expect(behind.first?.tap?.isOfOthers == true)
+        #expect(before.last?.tap == .step(calendar.step))
+        let order = stops.map { VoiceOrder.priority(of: $0, in: stops) }
+        #expect(zip(order, order.dropFirst()).allSatisfy { $0 > $1 })
+        #expect(order.allSatisfy { VoiceOrder.strip < $0 && $0 < VoiceOrder.sentences })
+        #expect(order[before.count - 1] > VoiceOrder.events)
+        #expect(VoiceOrder.events > order[before.count])
+    }
+
+    @Test(arguments: [nil, Step.tap(.hours(.month))])
+    func `the notices speak for themselves`(step: Step?) async throws {
+        let later = try SettingsDocument.later()
+        let test = try TestSession { settings in
+            let holiday = EventTitle("Public holiday")
+            settings = settings.merged(with: later)
+            settings.select(holiday, in: .holidays, isSelected: false, at: .now)
+        }
+        await test.follow()
+        if let step { test.finish(step) }
+        let notices = try test.figures().notices.map(\.words.spoken)
+        #expect(notices.count == 2)
+        let spoken = SpokenHome(.figures(try test.figures())).elements.map(\.spoken)
+        #expect(Set(notices).isSubset(of: spoken))
+        #expect(Set(notices).isDisjoint(with: test.stops().map(\.element.spoken)))
+    }
+
     @Test(arguments: [
         Step.tap(.hours(.week)), .tap(.hours(.month)), .tap(.hours(.year)),
         .tap(.attendance(.week)), .tap(.attendance(.year)),

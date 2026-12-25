@@ -78,7 +78,7 @@ struct ListPageTests {
         var turns = 0
         var steps: [Step] = []
         func list() -> OthersList {
-            OthersList(others: others, measures: test.measures) {
+            OthersList(others: others, stage: .list, measures: test.measures) {
                 turns += 1
                 test.session.turnList()
             } take: { step in

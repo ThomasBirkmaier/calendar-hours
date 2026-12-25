@@ -14,7 +14,8 @@ struct CauseLines: View {
                 .listText(.subheadline, .regular, .soft)
                 .accessibilityLabel(Text(verbatim: cause.spoken))
             if let tap = cause.button.tap {
-                Button(cause.button.text) { take(tap) }.buttonStyle(ListWordStyle())
+                Button(cause.button.text) { take(tap) }
+                    .buttonStyle(ListWordStyle(style: .subheadline))
             }
         }
         .padding(.vertical, ListDesign.air)

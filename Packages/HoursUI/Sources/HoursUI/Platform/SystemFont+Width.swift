@@ -19,6 +19,11 @@ extension SystemFont {
         return NSAttributedString(string: text, attributes: [.font: font]).size().width
     }
 
+    /// Returns the height of a line of a size in the font of the system.
+    static func height(ofLine size: Double) -> Double {
+        NSAttributedString(string: " ", attributes: [.font: systemFont(ofSize: size)]).size().height
+    }
+
     /// Returns how the system names a strength of the picture.
     private static func strength(of weight: HoursScreen.TextStyle.Weight) -> Weight {
         switch weight {
