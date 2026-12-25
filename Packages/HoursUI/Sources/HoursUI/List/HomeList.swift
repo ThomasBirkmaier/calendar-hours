@@ -10,6 +10,8 @@ struct HomeList: View {
     let figures: HomeFigures
     /// The length of time by which the buttons go on.
     let unit: Period.Unit
+    /// How the device writes numbers.
+    let formats: Formats
     /// Does what a tap asks for.
     let take: (Tap) -> Void
 
@@ -29,12 +31,18 @@ struct HomeList: View {
         ScrollView {
             content
         }
+        // The settings stand at the top, so the list begins anew when they open or close.
+        .id(figures.settingsPage != nil)
         .contentMargins(.bottom, ListDesign.foot, for: .scrollContent)
     }
 
     /// Everything in the list from the top to the bottom.
     var content: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if let page = figures.settingsPage {
+                SettingsLines(page: page, formats: formats, take: take)
+                ListLine()
+            }
             if case .cause(let cause) = figures.week.note {
                 CauseLines(cause: cause, take: take)
                 ListLine()

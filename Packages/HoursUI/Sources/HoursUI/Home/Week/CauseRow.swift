@@ -4,6 +4,9 @@ import SwiftUI
 /// Why figures of the week are absent, and the word that leads to them.
 struct CauseRow: View {
     private static let gap = 8.0
+    /// How much wider and higher than its line the box of the word is.
+    private static let wider = 4.0
+    private static let higher = 10.0
     /// How long it takes to come and to go, in seconds.
     private static let comes = 0.25
     private static let goes = 0.1
@@ -38,7 +41,15 @@ struct CauseRow: View {
                 .lettering(HomeDesign.Size.small, .regular, .soft)
             Spacer(minLength: 0)
             if let tap = cause.button.tap {
-                Button(cause.button.text) { take(tap) }.buttonStyle(FramedWordStyle())
+                Button(cause.button.text) { take(tap) }
+                    .buttonStyle(
+                        FramedWordStyle(
+                            size: HomeDesign.Size.small,
+                            look: .closed,
+                            reach: CGSize(width: Self.wider, height: Self.higher),
+                        )
+                    )
+                    .fixedSize()
             }
         }
         .frame(maxHeight: .infinity)

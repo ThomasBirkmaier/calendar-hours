@@ -40,6 +40,7 @@ struct TonePalette: Equatable {
     private static let pane: Grey = (0xFF, 0x12)
     private static let rail: Grey = (0x7C, 0x7A)
     private static let siteText: Grey = (0xFF, 0x0B)
+    private static let switchOn: Grey = (0x2B, 0x8C)
     private static let greys = [
         Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteAway: siteAway,
         .home: home, .homeAway: homeAway, .pane: pane,
@@ -67,6 +68,8 @@ struct TonePalette: Equatable {
     }
     /// A text on the tone of a day on site.
     var siteText: Color { color(of: Self.siteText) }
+    /// The switch of the system when it is on.
+    var switchOn: Color { color(of: Self.switchOn) }
     /// What a finger touches.
     var press: Color {
         scheme == .dark ? .white.opacity(Press.dark) : .black.opacity(Press.light)

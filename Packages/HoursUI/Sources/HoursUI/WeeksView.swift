@@ -25,6 +25,7 @@ struct WeeksView: View {
         .background { StepKeys { session.take($0) } }
         .task(id: session.restsFrom) { await session.waitForRest() }
         .task(id: session.desk.undoEnds) { await session.waitForUndo() }
+        .sensoryFeedback(.selection, trigger: session.desk.changes)
     }
 
     private var picture: some View {
