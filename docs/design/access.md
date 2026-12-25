@@ -19,8 +19,10 @@ bottom.
   | 15 | `.subheadline` |
   | 13 | `.footnote` |
 
-- Each figure has a line of its own, below it what belongs to it: target, difference, remaining days. No
-  text is shortened, it wraps. A unit such as "h" is no figure, so it stands behind its hours as long as both
+- Each figure has a line of its own, below it what belongs to it: target, difference, remaining days. While
+  hours are open, so has the time with the commute: in the week behind the difference, `.body` regular in
+  `soft`, in the month and the year behind "Target today", `.footnote` regular in `soft`. No text is shortened,
+  it wraps. A unit such as "h" is no figure, so it stands behind its hours as long as both
   fit in one line.
 - The small signs beside the texts grow with them up to 1.6 times: the dot of a calendar, the bars of its
   week, ticks and their boxes, the icons of the small buttons and the signs of the rules. Hairlines stay as
@@ -54,7 +56,9 @@ The order is that of the meaning, not of the place:
 8. "Go to Today" or the notices, "How it counts", "Calendars and rules".
 
 - A figure and its target are one button with a full sentence, and it says whether it is open: "This week,
-  12 to 18 October: actual 37.5 hours, target 36 hours". The hairlines, bars and marks are silent, because the
+  12 to 18 October: actual 37.5 hours, target 36 hours". While it is open, the time with the commute stands
+  right behind the actual hours, "actual 37.5 hours, with the commute 42 hours, target 36 hours", and has no
+  stop of its own. The hairlines, bars and marks are silent, because the
   sentences say all of it.
 - The strip is one adjustable element. Its value is the week with its dates, "This week, 12 to 18 October".
   Up and down go a week, a month or a year on, whichever is framed. The action to escape is `Step.back`.

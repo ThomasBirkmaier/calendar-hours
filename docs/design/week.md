@@ -6,6 +6,7 @@ Month and year stay in sight as two narrower rows, and the strip gets lower.
 ```text
 This week  12 – 18 Oct ⌃                  On site
 37.5 / 36                  +1.5   │           60%
+42 with commute                   │
           8:00    12:00    16:00    20:00
 Mon 12     [ Focus   ] [ Project ]             8.5
 Tue 13   ──[Workshop ] [Project]──             7.5
@@ -24,16 +25,25 @@ the strip
 - The difference to the target ends 20 before `Columns.line`, on the foot of the hours: 17 in `soft`,
   "+1.5" or "−0.8". It comes in 0.6…1 of `opening`. Without a target or
   without hours there is none.
+- Below the hours stands the time with the commute, "42 with commute": 13 regular in `soft`, with digits of
+  equal width, from `Columns.left`, its foot 20 below that of the hours. It is one measurement and no sum:
+  the time that work or a commute covers. `HoursFigure.withCommute` has the words, or nil for a week without
+  a commute, and `Room.placeOfCommute(in:_:)` the foot and how much of it is seen. It comes in 0.6…1 as well.
+  While the strip runs it changes, comes and goes as "Target today" does, with `Springs.sign` and without
+  counting up. VoiceOver has no stop of its own for it, because the [sentence of the hours](access.md) says it.
+- Its line is there in every open week, also without a commute and while a calendar is missing. So nothing
+  moves while the strip runs. The strip gives the 16 of this line, and no day of the week gets lower.
 - A chevron up stands 15 behind the dates, with its middle 6 above their foot. It comes in 0.6…1.
 - The upright hairline ends at the foot of the figure.
-- The frame of the open figure lies around name, dates, hours and difference. `Room.frames` draws it.
+- The frame of the open figure lies around name, dates, hours, difference and the time with the commute. It
+  ends 29 below the foot of the hours. `Room.frames` draws it.
 
 ## Scale of the day
 
 - The times of day run from 68 behind `left` to 58 before `right`, both times `text`, which leaves room for
   hours such as "12.75". An hour of a usual day is at least 8 wide, or the screen is a list. The times go
   from 7:00 to 19:00, and further to the whole hours around the earliest and the latest event of the week.
-- "8:00", "12:00" and so on, every four hours, stand 29 below the foot of the figure: 13, `soft`, centred
+- "8:00", "12:00" and so on, every four hours, stand 45 below the foot of the figure: 13, `soft`, centred
   on their time, or "8 AM" and "12 PM" when the device has 12 hours. They come in 0.82…1 of `opening`.
   Where they would stand less than 12 apart there is one every six or every twelve hours.
 - None stands at the two ends of the scale, neither word nor line. A week without any event has no scale.
@@ -42,7 +52,7 @@ the strip
 
 ## Days
 
-Five rows, and one more for a Saturday or a Sunday with an event. The first one begins 42 below the foot
+Five rows, and one more for a Saturday or a Sunday with an event. The first one begins 58 below the foot
 of the figure. `WeekPicture` draws the days, and its `rows` give the box of each day and the places of its
 three words. A hairline in `line` lies above every row but the first.
 
@@ -100,12 +110,13 @@ Fri 16     [ Focus ] [    ]                    6.3
 ```
 
 - The row and its events stand on one sheet in `pane` with a hairline in `edge`, corners 12.
-  `Room.sheet(around:lines:)` takes the `DayPlace.box` of the row and gives a `DaySheet`: the `frame` of the
-  sheet, and the box of the `events` below or above the row, on the side with more room. The row stays where
-  it is, whole and on the sheet, so its weekday and date name the day.
+  `Room.sheet(around:lines:onSite:)` takes the `DayPlace.box` of the row and gives a `DaySheet`: the `frame`
+  of the sheet, and the box of the `events` below or above the row, on the side with more room. The row stays
+  where it is, whole and on the sheet, so its weekday and date name the day.
 - The sheet lies above all other days. A day goes as a whole when the sheet comes closer than 4 to its blocks,
   and so do the times of the scale that it covers in part. A sheet that only lies on the air at the end of a row
-  leaves the day as it is. It never covers the figures of the week or the row of the month.
+  leaves the day as it is. It never covers the figures of the week, the time with the commute below
+  them or the row of the month.
 - With a day go the lines at both of its ends. The blocks of the day itself stay as they are on the sheet,
   without the hairlines of the hours. The hairline of the sheet lies on that between two days.
 - An event is a line `DaySheet.event` high. The title stands at the left of the box, below the beginning of
@@ -145,7 +156,7 @@ Fri 16     [ Focus ] [    ]                    6.3
 | 0…0.4 | bar of the days on site goes |
 | 0…0.5 | a day grows from 22 to `WeekOpening.block` |
 | 0.3…0.9 | the frame comes |
-| 0.6…1 | difference, chevron up, scale of the day |
+| 0.6…1 | difference, time with the commute, chevron up, scale of the day |
 
 While a day goes sideways to its times (`WeekOpening.Position.sideways`), other parts of it follow this
 way: its letter goes in 0…0.25, its events come apart, its corners go from 4 to 5, and the titles come in
@@ -163,9 +174,9 @@ It closes the same way back: a tap on the figures, a pull up, `Step.back`, or a 
 
 ## Box of the figures
 
-The box of the hours goes from 6 to 14 above the foot of the times, from 8 to `Columns.line`. That of the
-days on site has the same height, on the other side of the line. A tap there closes the week and opens the
-days on site.
+The box of the hours goes from 6 to 31 below the foot of the figure, which is 14 above the foot of the
+times, and from 8 to `Columns.line`. That of the days on site has the same height, on the other side of the
+line. A tap there closes the week and opens the days on site.
 
 ## How the package draws it
 

@@ -88,12 +88,16 @@ somebody who does not use days on site. `WidgetPage` has the forms `month` and `
 - **A vacation or holiday calendar missing:** the small widget shows the hours with "h" instead of the
   attendance rate, without " on site" and without a bar, and the cause below them. The round one has room only
   for the cause, and without days on site for the hours.
+- **A calendar for commutes missing:** the small widget shows the hours, and as the target is certain, it stands
+  behind them in place of the "h": "152.8 / 151.2", with the cause at the foot. Both get smaller together to fit
+  between 14 and 154. The round one has only the cause.
 
 ## When something is missing
 
 | State | Small | Medium | Lock Screen |
 | --- | --- | --- | --- |
 | vacation or holiday calendar missing | "37.5 h", days without target; "Calendar missing" at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column "Calendar" and "missing", 13 `soft`, in two lines that end at 348, feet at 32 and 49. [Without days on site](without-on-site.md#widgets) a line at the foot | hours without target |
+| commute calendar missing | "37.5 / 36", rail and notches stay, each day an outline; "Calendar missing" as above | hours, targets, bars and marks of today stay; the right column as above | everything stays, each day an outline |
 | work calendar missing or not chosen, no access | only the cause, in as many lines as it needs | the same over the whole width | the cause in place of the line |
 | nothing planned | "0" in `soft`, empty rail with its notches | the same, days on site "–" | the same |
 | days off alone | "Off" in `soft`; for a week no line, for the month an empty rail | the same for each row, the year like the month | the same |

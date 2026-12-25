@@ -1,9 +1,9 @@
 # Without days on site
 
-Days on site are used as long as at least one title is a commute title. For everybody else nothing of them
-exists, and the hours have their room. This page names what is different then. Everything else is the same:
-all heights, the strip with its scale and its runner, the row and the list of the other calendars, both
-buttons, the names and the dates. WITH and WITHOUT stand for the two states. The wide windows of a
+Days on site are used as long as at least one calendar has the role commute. For everybody else nothing of
+them exists, and the hours have their room. This page names what is different then. Everything else is the
+same: the heights at rest, the strip with its scale and its runner, the row and the list of the other
+calendars, both buttons, the names and the dates. WITH and WITHOUT stand for the two states. The wide windows of a
 [Mac](mac.md#states) have numbers of their own.
 
 ```text
@@ -48,6 +48,11 @@ The days on site lie beyond the right edge of the screen, together with the upri
   target the line has the scale of the strip.
 - **Opened week.** The difference ends 20 before `line` or at `right`, whichever is further left. No way to
   work is drawn, because nothing is a commute, and a day without an event says "No work".
+- **Opened hours.** Those of a week, a month or a year have no time with the commute and no line for it, so what
+  stands below them lies 16 × `text` higher, and the strip is higher by as much. In the opened week the frame
+  ends 13 below the foot of the figure, the box for a finger 15, the times of the day stand at 29, and the
+  first day begins at 42. WITH, these are 29, 31, 45 and 58. No day of the week is lower WITH than WITHOUT, and
+  `Room.fits` says the same.
 
 ## Days
 
@@ -64,7 +69,7 @@ widgets `WeekLine.Block.isFilled` says so.
 
 ## What can be open
 
-| Open when the last commute title goes | Open afterwards |
+| Open when no calendar has commutes any more | Open afterwards |
 | --- | --- |
 | days on site of the week | nothing |
 | days on site of a month or a year | the hours of the same month or year |
@@ -72,8 +77,8 @@ widgets `WeekLine.Block.isFilled` says so.
 | anything else | the same |
 
 - `Screen` does this. When days on site come back, nothing opens by itself.
-- The sheet of a day stays, and so do the events of a calendar. On the sheet the word "Commute" goes, because
-  such an event is work now, and a day without an event says "No work".
+- The sheet of a day stays, and so do the events of a calendar. From the sheet the ways to work go, because
+  they stand in another calendar now, and a day without an event says "No work".
 - The boxes for a finger on the hours and the frame around them go from 8 to `W` − 8.
 - `RulesPage` has three lines: work, days off and the mark of today, see
   [Causes, notices and rules](states.md#how-it-counts).
@@ -83,10 +88,10 @@ widgets `WeekLine.Block.isFilled` says so.
 - The sentence stays in its place: "Days on site are" and the framed word "not counted". Nothing is missing
   and nobody has to answer, so the word is quiet (`SettingsSentence.Word.isQuiet`): 22 regular in `soft`,
   with the frame of every other word. While its question is open it looks like every open word.
-- Above the titles stands what a choice does, only when none is ticked as the question opens, see
-  [Settings](settings.md). `TitlesPage.explanation` goes with the first tick, but the view keeps the text until
-  the question closes. Where the last tick goes while the question is open, the text waits for the next time.
-  So no row moves below the finger.
+- Its question is the one of every role, `CalendarsPage`. Above the calendars stands what a choice does, only when
+  none is ticked as the question opens, see [Settings](settings.md). `CalendarsPage.explanation` goes with the
+  first tick, but the view keeps the text until the question closes. Where the last tick goes while the question
+  is open, the text waits for the next time. So no row moves below the finger.
 - The sentence of the goal is not there. `Room.settings` still has room for seven sentences, so neither the
   strip nor another sentence moves when it goes.
 
@@ -118,7 +123,7 @@ the medium one.
 
 ## From one to the other
 
-It begins with the reading that brings the first commute title or no longer has one, wherever that was
+It begins with the reading that brings the first calendar for commutes or no longer has one, wherever that was
 changed. `Pose.onSite` takes 0.48 s without bounce, so the hours never go over the margin. Nothing is
 announced by VoiceOver. A focus on days on site goes to the hours of the same period, in the picture and for the
 keys on a Mac. In the list for large text these stand right above, and the system finds the next place itself.
@@ -130,7 +135,8 @@ keys on a Mac. In the list for large text these stand right above, and the syste
 | figure of the week | grows from its foot |
 | days in the line and in the opened week | the outline stays, and the day fills up inside it |
 | reasons for days off | go and come with their dots. Where other words have room afterwards, the last ones fade out before these fade in |
-| ways to work | are blocks of work from the first moment. On the way back their lines fade in where they stand |
+| ways to work | go with their calendar in the first moment. On the way back their lines fade in where they stand |
+| time with the commute | fades where it stands, with `Springs.sign`. Its line closes and opens with `Pose.onSite`, so the rows, the days and the strip go up or down by it |
 | columns of the strip | the new column fades in over the last one, which goes in the second half of the way. A grid that was open closes as ever, and its days fill up |
 | frame of a rate | goes out with it and fades; the hours of the same month or year get one of their own |
 
@@ -141,8 +147,9 @@ keys on a Mac. In the list for large text these stand right above, and the syste
 - **What is no longer known.** The figures of a new reading have no days on site any more. A view keeps the
   last `OnSiteFigures` as long as `Pose.onSite` is above 0 and shows them unchanged. `StripPicture` does this
   for the rates of the months. On the way back the new figures come in at once, and none of them counts up.
-- **Hours.** An event that was a commute counts as work afterwards when it lies in the work calendar. The
-  hours change like those of every other reading.
+- **Hours.** They do not change, because a commute never was work. Its calendar is one of the other calendars
+  from the first moment, with its hours in their line and in their list, and leaves them again as soon as it has
+  the role. If its events are open then, they close.
 - **The word in the settings.** The old words fade where they stand in 0…0.11 s. The frame goes to its new
   place and width in 0.10…0.48 s with the curve (0.25, 1, 0.35, 1). The new words come where they will stand
   in 0.24…0.44 s. The sentence is laid out once, for its end, so that it never breaks on the way.

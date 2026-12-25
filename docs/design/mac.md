@@ -26,7 +26,7 @@ in [Strip](strip.md), a day in [Week open](week.md). Toolbar, settings, menus, p
 - Lengths are points. `W` is the width of the window, `H` its height below the toolbar, which is the safe
   area. Heights count down from the lower edge of the toolbar. A text stands on its foot.
 - "24…32 by `W` 680…1040" is 24 up to a width of 680, 32 from 1040 on, and mixed evenly between them.
-- WITH and WITHOUT mean: days on site are counted, or no title is a commute title.
+- WITH and WITHOUT mean: days on site are counted, or no calendar has the role commute.
 
 ## Rule
 
@@ -61,9 +61,10 @@ Only the width of the window chooses the arrangement. The height only chooses si
 - By `W` 400…440, evenly: the days on site 74…86, their air 22…28, their room when open 120…128, a week
   52…56, a week of a month 34…38. The figure keeps 74…92 free for its target.
 - Beyond a width of 440 the days on site take 0.17 of the rest and the hours all other of it.
-- The opened week has the foot of its figure at 46, that of "On site" at 19, that of the times at 77 and the
-  first day at 90. The rows of month and year are 46…60 high, as on the iPhone. No dates stand here, so the
-  chevron behind the target does not go: it turns round and is the way back.
+- The opened week has the foot of its figure at 46, that of "On site" at 19, that of the time with the commute
+  at 66, that of the times at 93 and the first day at 106; WITHOUT the last two are 77 and 90. The rows of
+  month and year are 46…60 high, and 16 higher with open hours WITH, as on the iPhone. No dates stand here, so
+  the chevron behind the target does not go: it turns round and is the way back.
 - A click on a day of the opened week shows its events, a click on another calendar the events of this
   calendar, both as on the iPhone.
 
@@ -95,7 +96,8 @@ the sheet by `S` 300…540, and one of widths by `W` 680…1040 in the page and 
   908…1348. The figure gets smaller where hours such as 38.8 and 122 for target and difference do not fit.
 - **Page.** The calendars have a line 32…48 high below the days, October and 2026 a band 62…80 high below
   it, down to the strip. Name and figure are 17…20 by `W` 680…1040 on one foot, the bar 13 below it. When
-  less than 28 would stay between the name of the month and its hours, the name is short: "Sep".
+  less than 28 would stay between the name of the month and its hours, the name is short: "Sep". The time with
+  the commute has its foot 39 below the bar. For it the open band ends 16 lower WITH, and the strip gives it.
 - **Sheet.** Both leaves share one grid, so the lines of the days go on beyond the index line. A row of the
   right leaf is a day of a week with five days, also when the week on show has more of them. Its lines lie
   above 2026 and above each row of the calendars, none between the two rows of 2026 and none above October.
@@ -104,7 +106,9 @@ the sheet by `S` 300…540, and one of widths by `W` 680…1040 in the page and 
     0.62 of it but at least 17. The name is 20; the remaining days stand at the end of its line.
   - 2026 stands in the middle of the first two rows of the days. Its figure is 22…28, the bar 13 below its
     foot, the name 18 and 14 above its top. The calendars have the next three rows.
-  - "Target today" stands on the foot of the name and ends with the column of the hours.
+  - "Target today" stands on the foot of the name and ends with the column of the hours. The time with the
+    commute has its foot 20 below the bar. For it 2026 stands 10 higher WITH, also with nothing open. Where its
+    two rows have less than 90, it takes the place of "Target today", but VoiceOver speaks both.
 
 To test against, with five days and a toolbar of 52, so `H` is the height of the window less 52. "In a year"
 is the width of a week there. The last column is the figure WITHOUT days on site; all else is the same.
@@ -124,6 +128,7 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 
 - The target stands 10 behind the hours, 28 or smaller as at rest; the difference 20 behind it, 17 `soft`.
   An empty week has its reason in this place: "Nothing planned yet" or "Nothing recorded".
+- The time with the commute stands 20 below the figure, also with nothing open, because the days are there too.
 - "On site" is 15 `soft`, its foot 11 below the top of the figure as in the column. The days on site are 34
   medium. The upright hairline goes from the top of the figure to 3 below the bar. There is no line of the
   week, and no chevron at rest.
@@ -201,7 +206,7 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 - In page and sheet a hairline frame comes around the figure, up to the upright hairline and 12 outside the
   leaf; for the week from 13 above the figure to 14 below the bar, but at least 15 above the foot of the
   times. In the page October and 2026 have the frame of their row. On the sheet that of October begins with
-  that of the week and ends 14 below its bar, and that of 2026 has its two rows.
+  that of the week and ends 14 below its bar, or 26 WITH, and that of 2026 has its two rows.
 - The weeks on the strip get a frame as well. A chevron up stands 14 behind a name or 12 before the days on
   site. "On site" moves 17 to the left for it. Only one thing is open; the frame travels to the next figure.
   Times and springs are those of the iPhone.
@@ -242,7 +247,7 @@ So does the list of all calendars. Page and sheet do not show it, and there `Ste
 - **[WITHOUT days on site](without-on-site.md)** there is no gap. By `onSite` from 1 to 0 the days on site
   fade with their hairline where they are, gone at 0.55. The hours of each leaf go on to its right side. The
   figure of the week gets a tenth larger from its foot, but its top stays at least 3 below the toolbar. All
-  blocks are full. No height changes. ⌘4 and the goal are not there.
+  blocks are full. No height changes but those for the time with the commute. ⌘4 and the goal are not there.
   - In the column the days on site do not fade: they leave over the right edge of the window, with their
     hairline. The hours, their bars and the line of the week go on to the right margin. The target of a full
     week stands at 0.94 of this width then, as those of month and year do. A week with more hours than this
@@ -292,4 +297,4 @@ Views for a Mac need these from the package before they can be built. This secti
 | `Runner`, `Room.frames` | corners 14 and 9, foot 26 in a month; frame on a leaf; index line in a year |
 | `OtherCalendars` | places and pages of the grid, pages of the line, the open one always shown, number of the others; all of them for the menu, also while something else has their place |
 | `DayKey` (new) | names, signs and counts of on site, home and off; `RateSplit` has the counts |
-| `HomePage`, `SpokenHome` | title and subtitle; which figures are buttons now; the days always; `DayKey` |
+| `HomePage`, `SpokenHome` | title and subtitle; which figures are buttons now; the days always; the time with the commute of the week also with nothing open; `DayKey` |

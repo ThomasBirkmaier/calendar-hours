@@ -9,7 +9,7 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Strip](design/strip.md) | weeks, scale, dates, months, cursor and what a hand does with them |
 | [Week open](design/week.md) | the days of the week by time of day |
 | [Month, year and days on site](design/periods.md) | the other figures that open |
-| [Without days on site](design/without-on-site.md) | what is different for somebody without a commute title, and the way between both |
+| [Without days on site](design/without-on-site.md) | what is different for somebody without a calendar for commutes, and the way between both |
 | [Other calendars](design/calendars.md) | the line, the list, one calendar on the strip and its events |
 | [Settings](design/settings.md) | sentences, their questions, first run |
 | [Causes, notices and rules](design/states.md) | a calendar is missing, a change is not saved, no access, how the app counts |
@@ -154,7 +154,7 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 | 20 | semibold; regular for the target | `ink`; `soft` | names and figures of month and year |
 | 17 | semibold for a name or a figure, otherwise regular | `ink`, `soft` | name and dates of the week, choices, buttons |
 | 15 | regular; semibold for a figure | `soft`; `ink` | other calendars, days and events, split of the days, causes |
-| 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, events on the sheet of a day, notices, small notes |
+| 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, events on the sheet of a day, notices, small notes, the time with the commute |
 
 - The two large figures of the week have a tracking of −0.045 of their size. A digit has air at its side,
   so a large figure goes over its edge: the hours by 0.04 of their size to the left, the days on site by
@@ -194,12 +194,13 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 
 | Open | Frame from left to right | Frame from top to bottom |
 | --- | --- | --- |
-| hours of the week | 8 to `Columns.line` | 21 above `Heights.headline` to 13 below `Heights.figure` |
-| hours of a month or a year | 8 to `Columns.line` | the row |
+| hours of the week | 8 to `Columns.line` | 21 above `Heights.headline` to 29 below `Heights.figure` |
+| hours of a month or a year | 8 to `Columns.line` | the row, with the line of the time with the commute |
 | days on site of the week | `Columns.line` to `W` − 8 | 21 above `Heights.headline` to `Heights.month` |
 | days on site of a month or a year | `Columns.line` to `W` − 8 | the row |
 
-[Without days on site](design/without-on-site.md) the frames of the hours end at `W` − 8.
+[Without days on site](design/without-on-site.md) the frames of the hours end at `W` − 8. There is no time with
+the commute then, so that of the week ends 13 below its figure.
 
 The frame of the open week comes with the finger, in 0.3…0.9 of `opening`. The settings have none. The
 list and one calendar on the strip bring no frame of their own, but an open month or year keeps its frame.
@@ -256,3 +257,10 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
+| `HoursFigure.withCommute` with `Room.placeOfCommute(in:_:)` | nothing: a new view beside `HoursText`, and a line in `WeekGroup` and `PeriodGroup` of the list for large text |
+| `Room.lineOfCommute(onSite:)` | in `HomeMeasures+Boxes` the 15 below the foot of the open week, which are 15 and this line |
+| `Heights.year`, `Heights.others` | `month + row` and `month + row + row` in `HomePicture`, `Hairlines` and `HomeMeasures+Boxes` |
+| `Room.sheet(around:lines:onSite:)` | the same without `onSite` in `OpenDay` |
+| `CalendarsPage.explanation` | that of `TitlesPage` in `TitlesView`, `KeptExplanation` and `QuestionPage+Explanation` |
+| `Place.Question.calendars(.commute)` | `.titles(.commute)` in `SentencesView` |
+| `isChosen` of a choice of calendars, titles or holidays | its `state` in `CalendarsView`, `TitlesView` and `HolidayCell`; no choice has a mark such as "suggested" any more |

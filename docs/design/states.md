@@ -2,7 +2,7 @@
 
 ## A calendar is missing
 
-Hours that are certain stay. Whatever depends on the missing calendar goes, and its cause stands in the
+Figures that are certain stay. Whatever depends on the missing calendar goes, and its cause stands in the
 place of the reasons for days off, so nothing below moves. In a wide window on a Mac it stands in another
 place, see [Mac](mac.md#states).
 
@@ -29,7 +29,17 @@ October                  152.8 h
 | other calendars | as always | as always |
 
 A commute makes a day one on site even when it is off. So no missing calendar can change that, and only the
-rate is withheld.
+rate is withheld. The time with the commute stays as well while a calendar of days off is missing.
+
+**A calendar for commutes is missing.** It changes neither the hours nor the target, so both stay with
+everything that compares them: the difference, bars, rails, notches, "Target today", the target line of the
+strip with its ring, and the days off with their dots. What tells of days on site goes as above, and the hours
+keep the room that they have beside them. The row of the cause takes the place of the reasons, which each day
+of the opened week still says.
+
+- A day is filled where a commute is known, which can be with one of two calendars. Each other one is an outline.
+- "42 with commute" is absent, and its line stays empty.
+- A day without an event says "No work", because nobody knows of a commute.
 
 Figures and words that are no longer true are cut in the same frame, because someone still reads a figure
 that fades. Bars, rails, notches, hairlines, the ring and the frame around the days on site fade with
@@ -43,10 +53,10 @@ cause, 15 in `soft`, on the foot that the reasons for days off have. At the righ
 wider at each side. It opens the settings with the question for this calendar.
 
 - The cause has one line that ends 14 before the line around the word. It tells the role of the calendar: "Work
-  calendar missing", "Vacation calendar missing" or "Holiday calendar missing", in the plural where one role
-  lacks several, "Vacation calendars missing", and "Calendars missing" where several roles lack one. So it is
-  never cut. The name of the calendar stands behind the tap, where the settings mark it, and VoiceOver speaks
-  it: "Vacation calendar missing: Trips".
+  calendar missing", "Vacation calendar missing", "Holiday calendar missing" or "Commute calendar missing", in
+  the plural where one role lacks several, "Vacation calendars missing", and "Calendars missing" where several
+  roles lack one. So it is never cut. The name of the calendar stands behind the tap, where the settings mark
+  it, and VoiceOver speaks it: "Vacation calendar missing: Trips".
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
 - It is not there with the week open and in the settings, where the word of the calendar says it. It goes in
   0…0.16 of `opening`. While days on site are open it stays, because nothing else says why the rate is gone.

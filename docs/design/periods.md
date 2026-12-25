@@ -13,6 +13,16 @@ Above the strip almost nothing moves. The figure that is open gets its frame, th
   centred on the mark but stays between `left` and `hours`. It is there only for the present month or
   year. On the way from an open week it comes while `Heights.narrowing` goes from 0.5 to 0, because until
   then the strip is still in its place.
+- "170.8 with commute" has the next line, 16 × `text` below that one: 13 regular in `soft`, with digits of
+  equal width, from `Columns.left` as in the [open week](week.md#head). It keeps this line when there is no
+  mark of today above it, so it is always found in the same place. `HoursFigure.withCommute` has the words,
+  or nil for a period without a commute. `Room.placeOfCommute(in:_:)` has its foot and how much of it is
+  seen: it comes in 0.6…1 of the way and changes with `Springs.sign`.
+- The open row is 16 × `text` higher at its foot for this line, also in a period without a commute. All below
+  it goes down by as much, and the strip gives it. The texts and the bar keep their distance from the upper
+  edge of the row. As the rows can differ in height, `Heights.year` is the upper edge of the row of the year
+  and `Heights.others` the lower one. With a rate, the week, a list, events or the settings open this line
+  has no room, and neither has it [without days on site](without-on-site.md).
 - The chevron down behind the target of the week goes, because the hint has been taken.
 - The line of the other calendars now has the hours of this month or year.
 - The strip has a frame around the same weeks, of the same kind as the one around the figure.
