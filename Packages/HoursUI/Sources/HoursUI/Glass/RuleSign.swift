@@ -33,20 +33,45 @@ struct RuleSign: View {
                 .frame(width: Design.Home.width * scale, height: Design.Home.height * scale)
         case .dayOff:
             Circle().fill(palette.color(of: .soft)).frame(width: Design.dot * scale)
-        case .today: mark
+        case .target: weeks
+        case .today: today
         }
     }
 
-    private var mark: some View {
-        let grid = PixelGrid(density: density)
-        return ZStack {
-            Rectangle()
-                .fill(palette.color(of: .ink))
-                .frame(width: Design.line * scale, height: grid.width(LineWidth.target))
+    private var weeks: some View {
+        HStack(alignment: .bottom, spacing: Design.Target.gap * scale) {
+            VStack(spacing: Design.Target.air * scale) {
+                Rectangle()
+                    .fill(palette.color(of: .soft))
+                    .frame(
+                        width: Design.Target.width * scale,
+                        height: PixelGrid(density: density).width(LineWidth.target),
+                    )
+                block(Design.Target.width, Design.Target.below, corner: Design.Target.corner)
+            }
+            block(Design.Target.width, Design.Target.reached, corner: Design.Target.corner)
+        }
+    }
+
+    private var today: some View {
+        HStack(spacing: Design.Today.gap * scale) {
+            hours
             Rectangle()
                 .fill(palette.color(of: .now))
-                .frame(width: grid.width(LineWidth.now), height: Design.mark * scale)
+                .frame(
+                    width: PixelGrid(density: density).width(LineWidth.now),
+                    height: Design.Today.mark * scale,
+                )
+            hours
         }
+        .frame(width: Design.Today.width * scale)
+    }
+
+    /// The bar on one side of today, which takes the width that is left.
+    private var hours: some View {
+        Rectangle()
+            .fill(palette.color(of: .ink))
+            .frame(height: Design.Today.height * scale)
     }
 
     private func block(_ width: Double, _ height: Double, corner: Double) -> some View {

@@ -33,7 +33,7 @@ struct ListSignsTests {
             && abs(grown.height - usual.height * 2) <= 3 && grown.height > usual.height + 4
     }
 
-    @Test(arguments: [RuleLine.Sign.work, .onSite, .atHome, .dayOff])
+    @Test(arguments: [RuleLine.Sign.work, .onSite, .atHome, .dayOff, .target])
     func `the sign of a rule grows`(sign: RuleLine.Sign) throws {
         #expect(try Self.grows(RuleSign(sign: sign)))
     }

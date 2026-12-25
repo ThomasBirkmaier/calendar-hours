@@ -6,6 +6,7 @@ extension Wording {
         static let atHome = "Home: any other work day."
         static let dayOff = "\(daysOff): less target."
         static let dayOffOnSite = "\(daysOff): less target, count as on site."
+        static let target = "A line above: target not reached."
         static let today = "Where the target stands today."
 
         private static let daysOff = "Vacation, sick days and holidays off"
