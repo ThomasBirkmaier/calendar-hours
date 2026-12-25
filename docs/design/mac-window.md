@@ -147,9 +147,12 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 
 - **Order:** as [on the iPhone](access.md#voiceover). In page and sheet the days follow the figures of the
   week at all times. The toolbar comes last. The hours of the week are a text, and a button only when a
-  click does something.
+  click does something. Of the calendars only those are spoken that are seen.
 - **A day** says what the pointer reads: "Tuesday 13: 7.5 hours, on site. Workshop 8:15 to 12:15, …". The
-  strip is adjustable and has the figures of the label as its value. "+7" says "More calendars".
+  strip is adjustable and has the figures of the label as its value. "+7" says "More calendars". An event
+  that is read follows its day.
+- **The meaning of the days** while days on site are open is one sentence, "October: 12 on site, 9 home, 1
+  off", in place of one for each rate.
 - **Widgets** have the small and the medium size of [Widgets](widgets.md), in full colour on `card` on an
   empty desktop. Behind windows the system takes ground and hue away. Give it opaque greys then: figures,
   bars and full days #FFFFFF, targets #B3B3B3, rails and outlines #999999, letters on a full day #1E1E1E. Red
