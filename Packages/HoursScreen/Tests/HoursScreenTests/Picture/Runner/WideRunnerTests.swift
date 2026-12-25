@@ -43,6 +43,7 @@ struct WideRunnerTests {
         let index = try #require(room.index(pose))
         let line = picture.index(on: scale).sharp(on: room.pixels)
         #expect(line.tone == .edge && line.opacity == 1)
+        #expect(index.tone == .edge && room.index(pose.with(.zoom, 0))?.tone == .line)
         #expect(line.line.first?.left == scale.space.cursor)
         #expect(abs((index.line.last?.left ?? 0) - scale.space.cursor) <= 0.5)
         #expect(abs((line.line.last?.left ?? 0) - scale.cursor) <= 0.5)
