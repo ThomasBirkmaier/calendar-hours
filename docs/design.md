@@ -258,6 +258,6 @@ listed at the end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
 | --- | --- |
 | `WidgetPage` in the forms `month` and `roundMonth` | the page of the medium widget that `OnSiteWidget` asks for, `isOfMonth` and the sentence in `WidgetView` |
 | `WidgetPage.glance` | `Glance` and `WidgetWords`. `foot` is nil while the age has its place, and the round month has whole hours |
-| `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it |
+| `HoursFigure.isZero` | `isFaint` of `WidgetPage.Row`, with the "–" of hours that a cause withholds beside it. `PeriodHours` and `PeriodGroup` do not ask for it yet, so the "0" of a month is `ink` there and not `soft` |
 | `actualNumber`, `targetNumber`, `RateFigure.part` and `OtherCalendarFigure.hoursNumber` | `.numericText()` without a value in `Rolling` |
 | `Disclosure.words`, `StripValue.previousName` and `nextName`, `WayToToday.name` | the words in `Disclosure.spoken` and `TimeStep` |
