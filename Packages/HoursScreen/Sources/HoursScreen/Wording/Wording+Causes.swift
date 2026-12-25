@@ -5,7 +5,7 @@ extension Wording {
         static let whyAccess = "Hours are read from your calendars. Nothing is ever changed there."
         static let askForAccess = "Continue"
         static let openSettings = "Open Settings"
-        static let noWorkCalendar = "Which calendar holds your work?"
+        static let noWorkCalendar = "Which calendar is for work?"
         static let choose = "Choose"
 
         /// Tells that calendars are missing, as far as nobody asks which ones.
@@ -14,6 +14,9 @@ extension Wording {
         }
         static func missing(_ calendars: [String]) -> String {
             "\(missing(calendars.count)): \(list(calendars))"
+        }
+        static func missingShort(_ calendars: [String]) -> String {
+            "Missing: \(list(calendars))"
         }
     }
 }

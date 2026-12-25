@@ -32,6 +32,6 @@ struct SlotTests {
     func `the figure is spoken or why it is absent, but not that it is on its way`() {
         #expect(Slot.known(1).spoken({ "\($0) hour" }, nothing: nil) == "1 hour")
         let words = absent.map { $0.spoken({ "\($0) hours" }, nothing: "no target") }
-        #expect(words == ["no target", nil, "Which calendar holds your work?"])
+        #expect(words == ["no target", nil, "Which calendar is for work?"])
     }
 }

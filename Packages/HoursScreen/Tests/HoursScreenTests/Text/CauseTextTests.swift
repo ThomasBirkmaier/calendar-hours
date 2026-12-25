@@ -31,15 +31,23 @@ struct CauseTextTests {
     @Test
     func `without a work calendar the way leads to its choice`() {
         let text = CauseText(.noWorkCalendar)
-        #expect(text.title == "Which calendar holds your work?" && text.detail == nil)
+        #expect(text.title == "Which calendar is for work?" && text.detail == nil)
         #expect(text.button.text == "Choose")
         #expect(text.button.tap == .step(.tap(.settings(.calendars(.work)))))
+    }
+
+    @Test
+    func `only a text with names of calendars can need fewer words`() {
+        for cause in [Cause.accessUndecided, .accessDenied, .noWorkCalendar] {
+            #expect(CauseText(cause).shortTitle == nil)
+        }
     }
 
     @Test
     func `a missing calendar is named and the way leads to the choice of another one`() {
         let text = missing(["Vacation": .vacation])
         #expect(text.title == "Calendar missing: Vacation" && text.detail == nil)
+        #expect(text.shortTitle == "Missing: Vacation")
         #expect(text.button.text == "Choose")
         #expect(text.button.tap == .step(.tap(.settings(.calendars(.vacation)))))
     }
@@ -58,6 +66,7 @@ struct CauseTextTests {
     func `all missing calendars are named, those with work first`() {
         let two = missing(["Vacation": .vacation, "Holidays": .holidays])
         #expect(two.title == "Calendars missing: Vacation and Holidays")
+        #expect(two.shortTitle == "Missing: Vacation and Holidays")
         #expect(two.button.tap == .step(.tap(.settings(.calendars(.vacation)))))
         let four = missing([
             "Vacation": .vacation, "Shifts": .work, "Holidays": .holidays, "Office": .work,
