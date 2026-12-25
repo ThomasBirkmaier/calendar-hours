@@ -24,20 +24,20 @@ struct DayLine {
     ///   - target: The target hours, or 0 without one.
     ///   - columns: The columns, the first of which holds the line.
     ///   - most: The hours of the longest week on the strip.
-    ///   - whole: The hours for which the line has room without days on site, unless the week is
-    ///     longer.
+    ///   - room: For how much it has room without days on site.
     init(
         _ days: [(hours: Double, presence: Double)],
         target: Double,
         in columns: Columns,
         most: Double,
-        whole: Double,
+        room: LineRoom,
     ) {
         let sum = days.reduce(0) { $0 + $1.hours }
         // Right after a reading the strip is still on its way to the hours of a longer week.
         let onStrip = max(most, target, sum) + Design.Strip.spareHours
-        let part = (1 / max(whole, sum)).mixed(with: 1 / onStrip, columns.onSite)
-        let width = (columns.hours - columns.left) * part
+        let line = columns.hours - columns.left
+        let width = room.hour(on: line, for: sum, beside: most + Design.Strip.spareHours)
+            .mixed(with: line / onStrip, columns.onSite)
         var place = columns.left
         hour = width
         start = place

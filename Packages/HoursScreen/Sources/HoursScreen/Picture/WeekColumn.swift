@@ -16,6 +16,8 @@ struct WeekColumn: Hashable, Sendable {
     let days: [Entry]
     /// How much of a target is seen, from 0 to 1, because it may come or go.
     var targetPart = 1.0
+    /// For how much its line above the strip has room without days on site.
+    var room = LineRoom.usual
     /// Whether it tells days on site from days at home.
     var countsDaysOnSite = true
     /// Whether the days lie in their order, whatever they are, and not those on site below.
@@ -82,6 +84,7 @@ extension WeekColumn {
         let targets = records.compactMap(\.target)
         countsDaysOnSite = facts.countsDaysOnSite
         isInOrder = !facts.countsDaysOnSite
+        room = LineRoom(of: week, records, facts)
         target = targets.isEmpty ? nil : targets.reduce(.zero, +) / .hours(1)
         days = records.map { record in
             Entry(

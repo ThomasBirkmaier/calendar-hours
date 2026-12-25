@@ -15,10 +15,6 @@ struct WeekTimes {
     /// When days on site go out of use the last ones are still here, because they fade where they
     /// stand.
     var commutes: [[ClosedRange<Double>]]
-    /// The hours for which the line has room without days on site, so that the target of a week
-    /// without a day off stands above those of the month and of the year, or nil without a weekly
-    /// target.
-    let whole: Double?
     /// The hours of a whole working day, for which a day off has room in the line.
     let workingDay: Double
     /// Whether the calendars hold nothing for the week, which its note says for all days.
@@ -42,7 +38,6 @@ struct WeekTimes {
         let last = times.map { $0.upperBound.rounded(.up) }.reduce(usual.upperBound, max)
         hours = first...last
         commutes = days.map(\.commutes)
-        whole = facts.wholeLine(of: week).map { $0 / .hours(1) }
         let targets = facts.weeklyTargets(in: week)
         let weeks = targets.count * Design.Open.workingDays
         workingDay =

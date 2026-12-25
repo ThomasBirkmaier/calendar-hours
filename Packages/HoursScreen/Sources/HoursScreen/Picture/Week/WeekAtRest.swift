@@ -12,9 +12,8 @@ struct WeekAtRest {
     let dots: [Double?]
     /// The target hours, or nil when there are none worth a mark.
     let target: Double?
-    /// The hours for which its line has room without days on site, or nil without a weekly target,
-    /// when it keeps the scale of the strip.
-    let whole: Double?
+    /// For how much its line has room without days on site.
+    let room: LineRoom
     /// How far this target has come with another reading, from 0 to 1.
     let targetSeen: Double
     /// How much is seen of the thin rest between the hours and the target, which at rest is a line
@@ -43,10 +42,10 @@ struct WeekAtRest {
         _ clock: [String],
         _ ruler: Ruler,
     ) {
-        let (room, columns) = (space.room, space.columnsAtRest)
+        let columns = space.columnsAtRest
         let goal = week.column.target.flatMap { $0 > Design.DayLine.leastTarget ? $0 : nil }
         let line = Self.line(of: week, to: goal ?? 0, in: columns, most)
-        let measure = TimeScale(hours: week.hours, places: room.times)
+        let measure = TimeScale(hours: week.hours, places: space.room.times)
         let names = EventNames(week.days, on: measure, ruler).names
         let behind = Self.dots(of: week, behind: line, in: columns)
         days = week.days.indices.map { number in
@@ -54,7 +53,7 @@ struct WeekAtRest {
             let place = DayOffPlace(
                 day.dayOff.isEmpty && !week.isEmpty ? day.noEvents : day.dayOff,
                 beside: day.times.map(measure.places),
-                in: room.times,
+                in: space.room.times,
                 until: columns.right - Self.dash(ruler),
                 ruler,
             )
@@ -71,7 +70,7 @@ struct WeekAtRest {
         }
         dots = behind.map { $0.map(line.place) }
         target = goal
-        whole = week.whole
+        room = week.column.room
         targetSeen = goal == nil ? 0 : week.column.seenTarget
         let hasRest = line.target - line.end >= Design.DayLine.railComes.upperBound
         restSeen = (hasRest ? 1 : 0).mixed(with: targetSeen, week.settles)
@@ -95,7 +94,7 @@ extension WeekAtRest {
             target: goal,
             in: columns,
             most: most,
-            whole: week.whole ?? most + Design.Strip.spareHours,
+            room: week.column.room,
         )
     }
 

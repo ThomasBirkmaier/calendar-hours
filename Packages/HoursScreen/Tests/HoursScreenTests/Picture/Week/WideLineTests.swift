@@ -75,6 +75,50 @@ struct WideLineTests {
         #expect(abs((drawing().blocks.last?.right ?? 0) - end + 1.25) < 0.34)
     }
 
+    @Test(arguments: [
+        (36, 13, 1), (36, 13, 2), (36, 13, 4), (30, 8, 1), (36, 9, 1), (0, 11, 2),
+    ])
+    mutating func `behind a long week each dot of a day off has a place of its own`(
+        target: Int,
+        hours: Int,
+        off: Int,
+    ) throws {
+        try scenario.setTarget(target)
+        scenario.events = []
+        for day in 0..<5 {
+            let date = monday.advanced(by: day)
+            if day < 5 - off {
+                scenario.add("Focus", on: date, at(6)..<at(6 + hours))
+            } else {
+                scenario.addAllDay("Hiking", on: date...date)
+            }
+        }
+        let end = try #require(drawing().blocks.last?.right)
+        let dots = drawing().marks.compactMap(\.dot?.left)
+        #expect(dots.count == off && dots.last.map { $0 <= 420 - 8 + 0.01 } == true)
+        // A dot is 7 wide.
+        #expect(try #require(dots.first) - 3.5 > end + 1.5)
+        #expect(zip(dots, dots.dropFirst()).allSatisfy { $1 - $0 > 7 + 2 })
+    }
+
+    @Test(arguments: [(36, 42), (42, 36)])
+    mutating func `another weekly target gives the line another scale evenly`(
+        last: Int,
+        next: Int,
+    ) throws {
+        try scenario.setTarget(last)
+        let before = scenario.picture
+        try scenario.setTarget(next)
+        let pose = Pose.resting(on: scenario.today).with(.onSite, 0)
+        let after = scenario.picture.replacing(before, on: StripScale(pose))
+        let drawing = { (picture: StripPicture, part: Double) in
+            WeekPicture(above: picture)
+                .drawing(pose.with(.renewal, part), in: .usual, nil, width: Ruler.width(of:_:))
+        }
+        #expect(drawing(after, 0).blocks == drawing(before, 1).blocks)
+        #expect(Seen.jump(from: 0, to: 1) { drawing(after, $0) } == nil)
+    }
+
     @Test
     mutating func `on the way to a week with another target its scale changes evenly`() throws {
         let (last, next) = (Day(26, 10, 2_026), Day(2, 11, 2_026))

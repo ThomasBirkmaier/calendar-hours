@@ -33,6 +33,8 @@ extension Design {
         /// A day off, and the space between the last one and the end of the hours.
         static let dot = 3.5
         static let dotsFoot = 8.0
+        /// The width that a long week leaves for each dot where the hours have the whole width.
+        static let dotRoom = 14.0
         /// The hours for which a day off has room in a week without a target.
         static let day = 8.0
 

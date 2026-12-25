@@ -44,7 +44,8 @@ The days on site lie beyond the right edge of the screen, together with the upri
 - **Line of the week.** It has a scale of its own. The target of a week without a day off stands above those of
   the month and of the year, at 0.94 of the width from `left` to `hours`. In a week with a day off it stands
   further left by this day, and the dot stands where its hours would be. A week with more hours than this
-  width holds fills all of it. Without a weekly target the line has the scale of the strip.
+  width holds fills all of it but for 14 for each day off, so that no dot lies under a day. Without a weekly
+  target the line has the scale of the strip.
 - **Opened week.** The difference ends 20 before `line` or at `right`, whichever is further left. No way to
   work is drawn, because nothing is a commute, and a day without an event says "No work".
 

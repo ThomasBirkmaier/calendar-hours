@@ -11,6 +11,7 @@ extension WeekColumn: Changing {
             target: target,
             days: days,
             targetPart: 0,
+            room: room,
             countsDaysOnSite: countsDaysOnSite,
             isInOrder: isInOrder,
         )
@@ -23,6 +24,7 @@ extension WeekColumn: Changing {
                 .map { $0.mixed(with: now.target ?? $0, part) },
             days: zip(days, now.days).map { $0.mixed(with: $1, part) },
             targetPart: seenTarget.mixed(with: now.seenTarget, part),
+            room: room.mixed(with: now.room, part),
             countsDaysOnSite: now.countsDaysOnSite,
             isInOrder: now.isInOrder,
         )
