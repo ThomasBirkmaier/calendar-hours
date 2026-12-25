@@ -30,7 +30,7 @@ extension WeekColumn {
     /// Returns how much another day lies directly or further below a day in the column, or above
     /// it.
     func neighbour(of entry: Entry, isBelow: Bool) -> Double {
-        days.filter { $0.weekday != entry.weekday }
+        days.lazy.filter { $0.weekday != entry.weekday }
             .reduce(0) { most, other in
                 let below = other.part(below: entry)
                 return max(most, other.look.block * (isBelow ? below : 1 - below))
