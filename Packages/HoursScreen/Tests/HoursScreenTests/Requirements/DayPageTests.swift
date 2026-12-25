@@ -45,9 +45,23 @@ struct DayPageTests {
     @Test
     mutating func `[SR-475354f2ee89/AK-njpk] times stand in the format of the device`() {
         scenario.add("Review", on: monday, at(13)..<at(14))
+        #expect(events(on: monday, .american) == [["Review", "1:00 – 2:00\u{202F}PM"]])
         #expect(
-            events(on: monday, .american)
-                == [["Review", "1:00\u{202F}PM – 2:00\u{202F}PM"]]
+            scenario.page(of: monday, .american).events.content?.first?.spoken
+                == "Review from 1:00\u{202F}PM to 2:00\u{202F}PM"
+        )
+    }
+
+    @Test
+    mutating func `a half of the day is named twice when the event does not stay in it`() {
+        for time in [at(9)..<at(12), at(2)..<at(24), at(14)..<at(24)] {
+            scenario.add("Review", on: monday, time)
+        }
+        #expect(
+            events(on: monday, .american).map { $0[1] } == [
+                "2:00\u{202F}AM – 12:00\u{202F}AM", "9:00\u{202F}AM – 12:00\u{202F}PM",
+                "2:00\u{202F}PM – 12:00\u{202F}AM",
+            ]
         )
     }
 
