@@ -6,6 +6,9 @@ set -euo pipefail
 export APPLE_ONLY="HoursDevice HoursUI"
 # The tests of these packages run every line of their sources.
 export FULLY_COVERED="HoursCore HoursScreen"
+# The tests of these packages share the main actor. All at once, each of them would wait for the
+# others while the time that it may take runs out.
+export ONE_BY_ONE="HoursUI"
 
 # Prints the manifests on disk whose name matches the pattern, one per line. It does not enter the
 # hidden folders and DerivedData, where builds that run at the same time add and remove files.

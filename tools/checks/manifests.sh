@@ -14,7 +14,7 @@ STRICT="${TOOLS_DIR}/strict-settings.swift"
 check_names() {
   local name
   [[ "$1" != *" "* ]] || fail "the folder of a package has a space in its name:"$'\n'"$1"
-  for name in ${APPLE_ONLY} ${FULLY_COVERED}; do
+  for name in ${APPLE_ONLY} ${FULLY_COVERED} ${ONE_BY_ONE}; do
     grep -qE "(^|/)${name}\$" <<<"$1" ||
       fail "tools/packages/list.sh names ${name}, but there is no such package"
   done
