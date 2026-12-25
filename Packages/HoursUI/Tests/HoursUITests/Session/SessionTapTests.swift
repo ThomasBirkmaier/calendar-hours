@@ -57,6 +57,23 @@ struct SessionTapTests {
     }
 
     @Test
+    func `one of two fingers that zoom turns no page of the list as it leaves`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        test.finish(.tap(.others(.week)))
+        test.session.pinch(.begins)
+        test.session.pinch(.moves(0.9))
+        test.session.turnList()
+        test.session.pinch(.ends)
+        test.clock.go(on: 0.2)
+        test.session.turnList()
+        #expect(test.session.screen.turnedPages == 0)
+        test.clock.go(on: 0.2)
+        test.session.turnList()
+        #expect(test.session.screen.turnedPages == 1)
+    }
+
+    @Test
     func `a button works at once when the app comes to the front`() throws {
         let test = try TestSession()
         test.session.comes(toFront: false)
