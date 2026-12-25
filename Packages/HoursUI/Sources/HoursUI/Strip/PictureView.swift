@@ -43,7 +43,7 @@ struct PictureView: View {
                         // Nothing in the text slides for who wants less motion. It crosses by
                         // itself, so VoiceOver and the scroll view keep their place in it.
                         .transaction { if reducesMotion { $0.animation = nil } }
-                    BottomBar(figures: figures, take: take)
+                    HomeControls(figures: figures, take: take)
                 }
             }
             .animation(.crossing, value: session.jumps)

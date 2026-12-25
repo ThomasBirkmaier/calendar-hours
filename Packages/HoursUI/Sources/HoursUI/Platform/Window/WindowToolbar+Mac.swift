@@ -1,0 +1,33 @@
+#if os(macOS)
+    import HoursScreen
+    import SwiftUI
+
+    /// The buttons at the right end of the bar of the window.
+    struct WindowToolbar: ToolbarContent {
+        /// What the buttons say and do, or nil while there are no figures.
+        let figures: HomeFigures?
+        /// Does what a click asks for.
+        let take: (Tap) -> Void
+        /// Hides the rules, unless something else has hidden them already.
+        let closeRules: () -> Void
+
+        @ToolbarContentBuilder
+        var body: some ToolbarContent {
+            // The first item of a bar stands at its left end, unless something fills it.
+            ToolbarSpacer(.flexible)
+            ToolbarItem {
+                if let today = figures?.today {
+                    TodayItem(way: today, take: take)
+                }
+            }
+            .hidden(figures?.today == nil)
+            ToolbarSpacer(.fixed)
+            ToolbarItem {
+                if let figures {
+                    RulesItem(figures: figures, take: take, close: closeRules)
+                }
+            }
+            .hidden(figures == nil)
+        }
+    }
+#endif

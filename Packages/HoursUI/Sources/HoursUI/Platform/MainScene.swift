@@ -10,14 +10,11 @@ public struct MainScene: Scene {
     /// The scene itself.
     public var body: some Scene {
         #if os(macOS)
-            Window("Calendar Hours", id: "main") {
-                RootView(session: session)
-                    .frame(minWidth: WindowSize.leastWidth, minHeight: WindowSize.leastHeight)
-            }
-            .windowStyle(.hiddenTitleBar)
-            .windowResizability(.contentMinSize)
-            .defaultSize(width: WindowSize.width, height: WindowSize.height + WindowSize.bar)
-            .commands { TimeCommands(session: session) }
+            Window(MainWindow.name, id: "main") { MainWindow(session: session) }
+                .windowToolbarLabelStyle(fixed: .iconOnly)
+                .windowResizability(.contentMinSize)
+                .defaultSize(width: WindowSize.width, height: WindowSize.height)
+                .commands { TimeCommands(session: session) }
         #else
             WindowGroup { RootView(session: session) }
                 .commands { TimeCommands(session: session) }
