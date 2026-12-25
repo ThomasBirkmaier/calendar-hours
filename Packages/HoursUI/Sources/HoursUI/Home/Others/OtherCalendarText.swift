@@ -15,6 +15,8 @@ struct OtherCalendarText: View {
     let hours: String
     @Environment(\.palette)
     private var palette
+    @Environment(\.displayScale)
+    private var density
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
@@ -34,7 +36,7 @@ struct OtherCalendarText: View {
             if figure.isOpen {
                 Rectangle()
                     .fill(palette.color(of: .ink))
-                    .frame(height: LineWidth.target)
+                    .frame(height: PixelGrid(density: density).width(LineWidth.target))
                     .alignmentGuide(.firstTextBaseline) { _ in -Self.lower }
             }
         }

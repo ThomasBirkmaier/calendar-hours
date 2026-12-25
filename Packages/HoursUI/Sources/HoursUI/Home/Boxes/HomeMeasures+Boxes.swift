@@ -18,6 +18,28 @@ extension HomeMeasures {
     /// How far they reach below the line of the week when a cause stands there.
     private static let footOfCause = 14.0
 
+    /// The height of the row of a cause, and how far it lies below the middle of the line.
+    private static let cause = 44.0
+    private static let headOfCause = 8.0
+
+    /// The box of the row that says why figures are absent.
+    var boxOfCause: CGRect {
+        let top = heights.line + Self.headOfCause
+        return box(
+            from: columns.left,
+            to: columns.right,
+            top: top,
+            foot: top + Self.cause * text,
+        )
+    }
+
+    /// The part of this row that no figure reaches into.
+    var freeBoxOfCause: CGRect {
+        let box = boxOfCause
+        let top = heights.line + Self.footOfCause
+        return self.box(from: box.minX, to: box.maxX, top: top, foot: box.maxY)
+    }
+
     /// Returns the boxes of all figures.
     ///
     /// The boxes of a column touch one another, so no tap falls between two. Without days on site,

@@ -24,9 +24,10 @@ struct WeekHours: View {
     private var size: Double {
         heights.figureSize * (isDash ? HomeDesign.Week.dash : 1)
     }
+    /// How far the hours have turned into days on site.
+    private var share: Double { measures.share.part(of: 0...1) }
     private var gap: Double {
-        let share = min(max(measures.share, 0), 1)
-        return HomeDesign.Week.target.mixed(with: HomeDesign.Week.targetOfDays, share)
+        HomeDesign.Week.target.mixed(with: HomeDesign.Week.targetOfDays, share)
     }
 
     var body: some View {
@@ -40,6 +41,8 @@ struct WeekHours: View {
                 target
                 Chevron(isOpen: false, rise: heights.targetSize * Self.rise)
                     .padding(.leading, Self.chevron - Self.half)
+                    // Beside the open days on site, the target needs the room of the chevron.
+                    .padding(.leading, -share * (Self.chevron + Self.half))
                     .opacity(isAtRest ? 1 : 0)
                     .animation(.calm(Springs.sign), value: isAtRest)
             }
@@ -66,7 +69,7 @@ struct WeekHours: View {
         TextPlace(
             foot: heights.figure,
             left: measures.columns.left - size * HomeDesign.Week.hoursOver,
-            right: measures.columns.hours + Self.half,
+            right: measures.columns.hours + Self.half * (1 - share),
             lean: .part(0),
         )
     }

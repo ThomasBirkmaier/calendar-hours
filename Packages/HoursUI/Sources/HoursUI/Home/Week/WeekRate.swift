@@ -55,7 +55,8 @@ struct WeekRate: View {
                 .tracking(heights.shareSize * HomeDesign.Week.tracking)
                 .font(.system(size: heights.shareSize, weight: .medium))
                 .monospacedDigit()
-                .lineLimit(1)
+                // “100%” can be wider than the column, and is never cut.
+                .fixedSize()
                 .foregroundStyle(palette.color(of: isDash ? .soft : .ink))
                 // The tracking behind the last letter would draw it over the edge.
                 .padding(.trailing, -heights.shareSize * HomeDesign.Week.tracking)

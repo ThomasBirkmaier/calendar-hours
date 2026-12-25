@@ -1,26 +1,29 @@
 import HoursScreen
 import SwiftUI
 
-/// Everything above the strip: what is seen, what a finger touches and what VoiceOver speaks.
+/// Everything above the strip: what is seen and what a finger touches.
+///
+/// `HomeVoice` speaks for it.
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
-    /// The figure that is open, or nil.
-    let open: Step?
+    /// What is open, or nil.
+    let open: Place.Open?
     /// Where everything stands.
     let measures: HomeMeasures
     /// Does what a tap asks for.
     let take: (Tap) -> Void
     @State
     private var trail = FrameTrail()
-    /// The other calendars as they were last seen.
     @State
-    private var lastOthers: OtherCalendars?
+    private var memory = HomeMemory()
 
     /// The other calendars, which still fade when something has just opened in their place.
     private var others: OtherCalendars? {
-        figures.others ?? (open == nil && figures.opened == nil ? nil : lastOthers)
+        let isHidden = open?.hidesOthers == true || measures.strengthOfOthers < 1
+        return figures.others ?? (isHidden ? memory.others : nil)
     }
+    private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -41,8 +44,13 @@ struct HomeView: View {
                 }
             }
             .buttonStyle(PressStyle())
-            HomePicture(figures: figures, trail: trail.followed(by: open), measures: measures)
-                .allowsHitTesting(false)
+            HomePicture(
+                figures: figures,
+                note: memory.note(of: figures.week, opening: measures.opening),
+                trail: trail.followed(by: open?.framedFigure),
+                measures: measures,
+            )
+            .allowsHitTesting(false)
             Board {
                 CauseRow(note: figures.week.note, measures: measures, take: take)
                 if let others {
@@ -50,9 +58,9 @@ struct HomeView: View {
                 }
             }
         }
+        .environment(\.hasCause, hasCause)
         .accessibilityHidden(true)
-        .overlay { HomeVoice(figures: figures, measures: measures, take: take) }
-        .onChange(of: open, initial: true) { trail = trail.followed(by: $1) }
-        .onChange(of: figures.others, initial: true) { lastOthers = $1 ?? lastOthers }
+        .onChange(of: open?.framedFigure, initial: true) { trail = trail.followed(by: $1) }
+        .onChange(of: figures, initial: true) { memory.keep($1) }
     }
 }

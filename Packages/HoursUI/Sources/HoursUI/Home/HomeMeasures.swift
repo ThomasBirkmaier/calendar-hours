@@ -12,6 +12,8 @@ struct HomeMeasures: Equatable {
     let columns: Columns
     /// The width of the window.
     let width: Double
+    /// The height of the window down to the lower edge of the strip.
+    let foot: Double
     /// How far the week is open, from 0 to 1 and a little beyond.
     let opening: Double
     /// How far the hours have turned into days on site.
@@ -37,7 +39,9 @@ struct HomeMeasures: Equatable {
         let pose = screen.pose(at: moment)
         heights = screen.room.heights(pose)
         columns = screen.room.columns(pose)
-        width = screen.room.strip(pose).width
+        let strip = screen.room.strip(pose)
+        width = strip.width
+        foot = strip.top + strip.height
         opening = pose.opening
         share = pose.share
         settings = pose.settings

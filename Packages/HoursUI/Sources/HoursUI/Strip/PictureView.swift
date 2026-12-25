@@ -12,6 +12,8 @@ struct PictureView: View {
     private var contrast
     @Environment(\.accessibilityReduceTransparency)
     private var reducesTransparency
+    @Environment(\.accessibilityReduceMotion)
+    private var reducesMotion
     @Environment(\.palette)
     private var plain
     @Environment(\.textScale)
@@ -26,14 +28,22 @@ struct PictureView: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: nil, paused: !session.isMoving)) { frame in
             let moment = session.moment(ofFrame: frame.date)
-            ZStack(alignment: .topLeading) {
-                weeks(at: moment).allowsHitTesting(false)
-                if let figures = session.figures(at: moment) {
-                    home(figures, at: moment)
+            let figures = session.figures(at: moment)
+            ZStack(alignment: .bottom) {
+                ZStack(alignment: .topLeading) {
+                    weeks(at: moment).allowsHitTesting(false)
+                    if let figures { home(figures, at: moment) }
                 }
+                .transaction { $0.disablesAnimations = reducesMotion }
+                // For who wants less motion, a new picture takes the place of the old one.
+                .id(session.jumps)
+                .transition(.opacity)
+                if let figures { BottomBar(figures: figures, take: take) }
             }
+            .animation(.crossing, value: session.jumps)
+            .environment(\.rollsDigits, session.rolls(at: moment))
         }
-        .environment(\.isAtRest, !session.isMoving)
+        .environment(\.isAtRest, session.isAtRest)
     }
 
     /// Returns the strip with the glass on it.
@@ -56,7 +66,7 @@ struct PictureView: View {
         }
     }
 
-    /// Returns the figures above the strip and the buttons below it.
+    /// Returns the figures above the strip.
     private func home(_ figures: HomeFigures, at moment: Date) -> some View {
         let measures = HomeMeasures(
             of: session.screen,
@@ -66,11 +76,10 @@ struct PictureView: View {
         )
         return HomeView(
             figures: figures,
-            open: session.screen.place.open?.framedFigure,
+            open: session.screen.place.open,
             measures: measures,
             take: take,
         )
         .modifier(Pulling(report: session.drag))
-        .overlay(alignment: .bottom) { BottomBar(figures: figures, take: take) }
     }
 }

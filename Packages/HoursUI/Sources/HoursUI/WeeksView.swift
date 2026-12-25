@@ -9,11 +9,16 @@ struct WeeksView: View {
     /// Does what a tap asks for.
     let take: (Tap) -> Void
 
+    /// Whether the window has told how large it is.
+    private var hasRoom: Bool {
+        session.screen.room.strip(session.screen.pose(at: session.restsFrom)).width > 0
+    }
+
     var body: some View {
         Group {
             if session.screen.room.fits {
                 picture
-            } else {
+            } else if hasRoom {
                 ListView(session: session, take: take)
             }
         }
@@ -25,8 +30,9 @@ struct WeeksView: View {
         ZStack(alignment: .topLeading) {
             StripView(session: session)
                 .padding(.top, session.stripTop)
-                .accessibilitySortPriority(-1)
+                .accessibilitySortPriority(VoiceOrder.strip)
             PictureView(session: session, take: take)
+            RestingVoice(session: session, take: take)
         }
         .accessibilityElement(children: .contain)
         .gesture(PinchGesture(report: session.pinch))
