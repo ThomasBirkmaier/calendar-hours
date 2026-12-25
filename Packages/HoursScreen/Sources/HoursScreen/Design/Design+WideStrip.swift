@@ -32,6 +32,9 @@ extension Design {
         static let besideLine = 6.0
         /// The width of a week from which on a long date fits into the glass beside this line.
         static let longDateFits = 52.0
+        /// The widths of a week between which a long date comes, because in a narrower one it
+        /// touches the next date.
+        static let longDateComes = 40.0...46
         /// The room of a date without its month, so that a long one beside it can take more.
         static let dateRoom = 24.0
         /// The months of a year have their full names when four weeks are wider than this.

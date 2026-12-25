@@ -14,8 +14,10 @@ struct WeekFeet {
     private var pose: Pose { scale.pose }
     private var wide: Double { scale.space.wide }
     /// How much is seen of all texts that belong to weeks in a wide window, because a year has
-    /// other ones.
-    private var beforeYear: Double { 1 - scale.year.part(of: Label.namesGo) }
+    /// other ones, and on the way there the weeks get too narrow for hours.
+    private var beforeYear: Double {
+        (1 - scale.year.part(of: Label.namesGo)) * scale.width.part(of: Label.hoursFit)
+    }
 
     /// Creates it for the moment of a scale.
     init(on scale: StripScale) {

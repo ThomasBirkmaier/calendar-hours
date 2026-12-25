@@ -52,10 +52,13 @@ struct WeekLabels {
         let isShort = date.half == Design.WideLabel.date
         let own = isShort ? width.mixed(with: Design.WideLabel.dateRoom, wide) : width
         let room = room(below: week, width: own, aside: date.aside)
+        let fits = isShort ? 1 : scale.width.part(of: Design.WideLabel.longDateComes)
         let isNow = pose.shownCalendar == nil && week == present && week != pose.nearestWeek
         return mark(date.texts, below: week, in: room, read: isNow ? 1 : read)
             .turned(to: .now, isNow ? 1 : 0)
-            .faded(to: date.seen * opacity(of: room, half: date.half))
+            .faded(
+                to: date.seen * 1.0.mixed(with: fits, wide) * opacity(of: room, half: date.half)
+            )
     }
 
     /// Returns the hours of a week in the frame of the month that is read, or nil when it has none

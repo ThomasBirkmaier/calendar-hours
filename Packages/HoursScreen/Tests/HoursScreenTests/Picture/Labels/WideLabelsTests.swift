@@ -144,6 +144,23 @@ struct WideLabelsTests {
         }
     }
 
+    @Test(arguments: [page, sheet, large], [Place.Open?.none, .hours(.month)])
+    func `on the way to a year no date is seen any more where it would touch the next one`(
+        window: Size,
+        open: Place.Open?,
+    ) {
+        for step in 0...40 {
+            let scale = scale(window, open) { pose in
+                (pose.passing, pose.evenness) = open == nil ? (1, 1) : (0, 0)
+                pose.zoom = pose.zoom.mixed(with: Pose.zooms.upperBound, Double(step) / 40)
+            }
+            let marks = below(scale).sorted { $0.key < $1.key }.map(\.value)
+            let texts = marks.filter(\.isSeen).compactMap(\.label?.drawn)
+            #expect(texts.count > 10 || step > 5)
+            #expect(zip(texts, texts.dropFirst()).allSatisfy { $0.right < $1.left })
+        }
+    }
+
     @Test
     func `the present week has a red date, and a tick where hours stand`() {
         func signs(_ open: Place.Open?, on day: Day) -> (date: Tone?, tick: Double) {
