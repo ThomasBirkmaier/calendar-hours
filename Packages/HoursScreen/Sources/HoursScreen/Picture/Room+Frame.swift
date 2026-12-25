@@ -1,65 +1,73 @@
 extension Room {
-    /// Returns the hairline around the figure above the strip that is open, or nil while none is.
+    private typealias Figure = Design.OpenFigure
+
+    /// Returns the hairlines around the figures above the strip that are open, or nothing while
+    /// none is.
     ///
-    /// It lies on the lines between the rows and takes their place, so it is drawn after them. On
-    /// its way from one figure to another one it is a box between both.
-    public func frame(_ pose: Pose) -> Mark? {
-        // The frame of the week comes with the finger that pulls it open.
-        let week = pose.opening.part(of: Design.OpenFigure.comes)
-        let share = pose.share.clamped(to: 0...1)
-        let (month, year) = (max(pose.monthOpen, 0), max(pose.yearOpen, 0))
-        let periods = min(month + year, 1)
-        let seen = max(week, share, periods)
-        guard seen > 0 else { return nil }
-        // Without the hours of a month or a year, the days on site are those of the week.
-        let rows = [week + max(share - periods, 0), month, year]
-        let onSite = share / (share + week + max(periods - share, 0))
-        let radius = Design.OpenFigure.radius
-        let block = Mark.Block(
-            box: outline(
-                around: box(of: rows, onSite: onSite, heights(pose), columns(pose)),
-                width: Design.Line.hair,
-            ),
-            corners: Corners(upper: radius, lower: radius),
-            outline: pixels.width(Design.Line.hair),
-        )
-        return Mark(form: .block(block), tone: .edge, opacity: seen)
+    /// They lie on the lines between the rows and take their place, so they are drawn after them.
+    /// One goes from figure to figure as long as these stand still. The open week has another one,
+    /// which comes and goes at its place, because a way from there would lead through its days.
+    public func frames(_ pose: Pose) -> [Mark] {
+        let (heights, columns) = (heights(pose), columns(pose))
+        let seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
+        return [week(pose, heights, columns), other(pose, heights, columns)]
+            .compactMap { $0?.faded(to: seen) }
+            .filter(\.isSeen)
     }
 
-    /// Returns the box of a figure, on whose edges the hairlines between the rows and columns lie.
-    ///
-    /// The rows say how much it is that of the week, of the month and of the year, and `onSite` how
-    /// far it is the one of the days on site instead of the one of the hours.
-    private func box(
-        of rows: [Double],
-        onSite: Double,
-        _ heights: Heights,
-        _ columns: Columns,
-    ) -> Box {
-        typealias Figure = Design.OpenFigure
+    /// Returns the frame of the open week, which comes with the finger that pulls it open.
+    private func week(_ pose: Pose, _ heights: Heights, _ columns: Columns) -> Mark {
+        let top = heights.headline - Figure.head * text
+        let box = Box(
+            left: Figure.side,
+            top: top,
+            width: columns.line - Figure.side,
+            height: heights.figure + Figure.foot * text - top,
+        )
+        return frame(around: box, seen: pose.opening.part(of: Figure.comes))
+    }
+
+    /// Returns the frame of the hours of a month or a year and of all days on site, or nil when
+    /// none of them is open.
+    private func other(_ pose: Pose, _ heights: Heights, _ columns: Columns) -> Mark? {
+        let share = pose.share.clamped(to: 0...1)
+        let month = pose.monthOpen.clamped(to: 0...1)
+        let year = pose.yearOpen.clamped(to: 0...1)
+        // Without the hours of a month or a year, the days on site are those of the week.
+        let week = max(share - month - year, 0)
+        let all = week + month + year
+        guard all > 0 else { return nil }
+        let onSite = share / max(share, month + year)
+        let yearTop = heights.month + heights.row
+        let head = heights.headline - Figure.head * text
+        let top = (week * head + month * heights.month + year * yearTop) / all
+        let foot = (week * heights.month + month * yearTop + year * (yearTop + heights.row)) / all
         let left = Figure.side.mixed(with: columns.line, onSite)
         let right = columns.line.mixed(with: size.width - Figure.side, onSite)
-        let foot = (heights.figure + Figure.foot * text).mixed(with: heights.month, onSite)
-        let year = heights.month + heights.row
-        let mean = { (levels: [Double]) in
-            zip(levels, rows).reduce(0) { $0 + $1.0 * $1.1 } / rows.reduce(0, +)
-        }
-        let top = mean([heights.headline - Figure.head * text, heights.month, year])
-        let bottom = mean([foot, year, year + heights.row])
-        return Box(left: left, top: top, width: right - left, height: bottom - top)
+        // That of the week reaches down beside the line, so it waits until the days are back there.
+        let clear = 1 - pose.opening.part(of: Figure.daysReturn)
+        return frame(
+            around: Box(left: left, top: top, width: right - left, height: foot - top),
+            seen: min(share * clear + month + year, 1),
+        )
     }
 
-    /// Returns the outer edges of a line that lies on the edges of a box as every other line there
-    /// does, with both of its sides between two pixels.
-    private func outline(around box: Box, width: Double) -> Box {
-        let half = pixels.width(width).half
-        let left = pixels.side(near: box.left, width: width) - half
-        let top = pixels.middle(near: box.top, width: width) - half
-        return Box(
-            left: left,
-            top: top,
-            width: pixels.side(near: box.right, width: width) + half - left,
-            height: pixels.middle(near: box.bottom, width: width) + half - top,
+    /// Returns the line whose middle lies on the edges of a box, as every other line there does,
+    /// with both of its sides between two pixels.
+    private func frame(around box: Box, seen: Double) -> Mark {
+        let width = pixels.width(Design.Line.hair)
+        let left = pixels.side(near: box.left, width: width) - width.half
+        let top = pixels.middle(near: box.top, width: width) - width.half
+        let block = Mark.Block(
+            box: Box(
+                left: left,
+                top: top,
+                width: pixels.side(near: box.right, width: width) + width.half - left,
+                height: pixels.middle(near: box.bottom, width: width) + width.half - top,
+            ),
+            corners: Corners(upper: Figure.radius, lower: Figure.radius),
+            outline: width,
         )
+        return Mark(form: .block(block), tone: .edge, opacity: seen)
     }
 }

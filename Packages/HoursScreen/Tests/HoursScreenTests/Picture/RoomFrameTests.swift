@@ -7,7 +7,10 @@ import Testing
 struct RoomFrameTests {
     private let room = Room.usual
 
-    private func frame(_ open: Place.Open?) -> Mark? { room.frame(.resting(open)) }
+    private func frame(_ open: Place.Open?) -> Mark? {
+        let frames = room.frames(.resting(open))
+        return frames.count == 1 ? frames.first : nil
+    }
 
     /// Returns whether two boxes are the same but for the pixels of the screen.
     private func isNear(
@@ -53,33 +56,44 @@ struct RoomFrameTests {
 
     @Test(arguments: [nil, .settings(nil)] as [Place.Open?])
     func `nothing has it at rest and in the settings`(open: Place.Open?) {
-        #expect(frame(open) == nil)
+        #expect(room.frames(.resting(open)).isEmpty)
     }
 
     @Test
     func `it goes from one figure to the next one and is seen all the way`() {
-        let (month, year) = (Pose.resting(.hours(.month)), Pose.resting(.hours(.year)))
         let frames = stride(from: 0.0, through: 1, by: 0.05)
             .map { part in
-                room.frame(month.with(.monthOpen, 1 - part).with(.yearOpen, part))
+                room.frames(.resting().with(.monthOpen, 1 - part).with(.yearOpen, part))
             }
-        #expect(frames.first == room.frame(month) && frames.last == room.frame(year))
-        #expect(frames.allSatisfy { ($0?.opacity ?? 0) > 0.999 })
-        let tops = frames.compactMap(\.?.block?.top)
+        #expect(frames.first?.first == frame(.hours(.month)))
+        #expect(frames.last?.first == frame(.hours(.year)))
+        #expect(frames.allSatisfy { $0.count == 1 && $0[0].opacity > 0.999 })
+        let tops = frames.compactMap(\.first?.block?.top)
         #expect(tops == tops.sorted() && tops.count == frames.count)
+    }
+
+    @Test
+    func `it stays as strong on the way between the hours of a month and the days on site`() {
+        let frames = stride(from: 0.0, through: 1, by: 0.05)
+            .flatMap { part in
+                room.frames(.resting().with(.monthOpen, 1 - part).with(.share, part))
+            }
+        #expect(frames.count == 21 && frames.allSatisfy { $0.opacity > 0.999 })
+        #expect(frames.first == frame(.hours(.month)))
+        #expect(frames.last == room.frames(.resting().with(.share, 1)).first)
     }
 
     @Test
     func `it comes with the finger that pulls the week down`() {
         let parts = [0.2, 0.6, 0.95].map { Pose.resting().with(.opening, $0) }
-        let seen = parts.map { room.frame($0)?.opacity }
+        let seen = parts.map { room.frames($0).first?.opacity }
         #expect(seen[0] == nil && abs((seen[1] ?? 0) - 0.5) < 0.001 && seen[2] == 1)
     }
 
     @Test
     func `a swing beyond the ends of the way does not move it`() {
         let pose = Pose.resting(.attendance(.month))
-        #expect(room.frame(pose.with(.share, 1.02).with(.monthOpen, 1.02)) == room.frame(pose))
-        #expect(room.frame(.resting().with(.monthOpen, -0.02)) == nil)
+        #expect(room.frames(pose.with(.share, 1.02).with(.monthOpen, 1.02)) == room.frames(pose))
+        #expect(room.frames(.resting().with(.monthOpen, -0.02)).isEmpty)
     }
 }

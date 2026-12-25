@@ -133,6 +133,8 @@ extension Design {
     enum OpenFigure {
         /// The part of the way of the week on which its frame comes.
         static let comes = 0.3...0.9
+        /// The part on which that of the days on site goes, before a day leaves the line.
+        static let daysReturn = 0.0...0.12
         /// The space on the left and on the right of it.
         static let side = 8.0
         /// From its upper edge to the foot of the headline, and from the foot of the figures to
