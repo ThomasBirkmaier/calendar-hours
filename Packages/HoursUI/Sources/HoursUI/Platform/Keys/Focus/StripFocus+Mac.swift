@@ -22,8 +22,8 @@
 
         /// The session whose weeks the strip shows.
         let session: Session
-        @FocusState
-        private var isFocused: Bool
+        @Environment(\.contentStop)
+        private var stop
 
         /// The glass once everything rests.
         private var runner: Runner {
@@ -35,9 +35,9 @@
             content
                 .contentShape(.focusEffect, Ring(runner: runner, top: session.stripTop))
                 .focusable(interactions: .edit)
-                .focused($isFocused)
+                .focused(stop, equals: .strip)
                 // The strip appears only once the window has a size, too late for a default focus.
-                .onAppear { isFocused = true }
+                .onAppear { stop.wrappedValue = .strip }
         }
     }
 #endif

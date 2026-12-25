@@ -19,6 +19,11 @@
         /// The keys that give each of these another meaning while they are held.
         static let others: EventModifiers = [.command, .control, .option, .shift]
 
+        /// Whether it moves the weeks also while a day has the focus.
+        ///
+        /// The others lead to the day above or below then.
+        var isForStrip: Bool { if case .weeks = self { true } else { false } }
+
         /// Creates what a key does, or nil when it has no meaning.
         init?(_ key: KeyEquivalent) {
             switch key {

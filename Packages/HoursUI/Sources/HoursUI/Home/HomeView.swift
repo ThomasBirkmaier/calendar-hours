@@ -125,6 +125,7 @@ struct HomeView: View {
                 } label: {
                     Color.clear
                 }
+                .answersKeys(figure.id) { take(.step(figure.id)) }
                 .fills(figure.box)
             }
         }

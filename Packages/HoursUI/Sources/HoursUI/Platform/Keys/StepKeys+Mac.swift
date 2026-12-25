@@ -8,12 +8,16 @@
     struct StepKeys: ViewModifier {
         /// The session that takes the steps.
         let session: Session
+        @FocusState
+        private var stop: ContentStop?
 
         func body(content: Content) -> some View {
             content
+                .overlay { DayStop(session: session) }
+                .environment(\.contentStop, $stop)
                 .onKeyPress(keys: ContentKey.all, phases: [.down, .repeat]) { press in
                     guard press.modifiers.isDisjoint(with: ContentKey.others),
-                        let key = ContentKey(press.key)
+                        let key = ContentKey(press.key), key.isForStrip || stop != .days
                     else { return .ignored }
                     session.press(key)
                     return .handled

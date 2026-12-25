@@ -29,6 +29,12 @@ struct ContentKeyTests {
     }
 
     @Test
+    func `while a day has the focus, only up and down are left to it`() {
+        let left = ContentKey.all.filter { ContentKey($0)?.isForStrip == false }
+        #expect(left == [.upArrow, .downArrow])
+    }
+
+    @Test
     func `the arrows go by one week and the page keys by four, also in a month`() throws {
         let start = test.week
         try press(.rightArrow)
