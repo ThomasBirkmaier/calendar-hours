@@ -136,8 +136,10 @@ public struct Screen: Hashable, Sendable {
     /// Goes where a step leads from what lies below the rules, or from the rules back to it.
     private mutating func go(_ step: Step, at moment: Date) {
         switch step {
-        case .tap(let target): place.tap(target, today: today)
-        case .visit(let week): read(day(in: week, at: moment))
+        case .tap(let target): tap(target)
+        case .visit(let week):
+            place.hideDay()
+            read(day(in: week, at: moment))
         case .day(let day):
             let closes = place.shownDay == day
             read(self.day(in: Weeks.number(of: day), at: moment))

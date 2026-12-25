@@ -111,8 +111,13 @@ extension Place {
     /// The settings also close when one of their questions is open. The events of an other calendar
     /// take the place of the list and lead back to it, while the list takes theirs for good. What
     /// is open for another length of time does not close, but goes over to this one.
+    ///
+    /// The events of a day lie as a sheet on the opened week. A tap on anything beside it only
+    /// takes the sheet away, so that nobody loses the week with it.
     mutating func tap(_ target: Open, today: Day) {
+        let isBesideSheet = shownDay != nil && opened == .hours(.week) && !target.isSettings
         hideDay()
+        guard !isBesideSheet else { return }
         if isInSettings, !target.isSettings {
             // No figure below the settings is marked as open, so what is tapped there opens.
             closeSettings(today)

@@ -53,10 +53,6 @@ struct StepTests {
             screen.take(step, at: start)
             #expect(screen.place.shownDay == nil)
         }
-        // The week of the day itself is no other place.
-        screen.take(.day(screen.today), at: start)
-        screen.take(.visit(week: Weeks.number(of: screen.today)), at: start)
-        #expect(screen.place.shownDay == screen.today)
     }
 
     @Test

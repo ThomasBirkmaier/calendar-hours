@@ -114,6 +114,8 @@ Fri 16     [ Focus ] [    ]                    6.3
 - It comes and goes with spring 0.28. The same row touched again closes it, and so do a tap beside it, every
   way to another week and `Step.back`. A tap on another row takes the sheet there in the same time. When the
   row itself goes, because a Saturday has lost its last event, the sheet goes with it.
+- A tap beside the sheet does nothing else: the week stays open. `Place` sees to it for every figure and for
+  the strip. Where nothing can be tapped, the view takes `Step.back`.
 - The box of a row reaches from 8 to `W` − 8.
 
 ## Opening and closing

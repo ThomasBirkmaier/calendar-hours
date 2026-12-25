@@ -12,6 +12,10 @@ picture to it, see [Architecture](architecture.md).
 - Above it lie the settings, with one question or none, or a day with its events, and never both. What
   lies below stays as it was, so it is there again when they go. A figure that is tapped below the
   settings closes them and opens.
+- The events of a day lie as a sheet on the opened week. A tap beside it, on a figure or on the strip, takes
+  only the sheet away, and the next one opens what it hits. Only the settings open at once, because their
+  button lies apart. In a list the events stand below their row and cover nothing, so there a tap opens at
+  once as well, and so it does without an opened week.
 - `Step.back` takes away one thing at a time, from above to below: the rules, the day, the question, the
   settings, one calendar, the list or the open figure.
 - Who closes the settings comes to the present week, because every change can be read there.
