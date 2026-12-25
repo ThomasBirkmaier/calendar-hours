@@ -5,7 +5,10 @@ extension Room {
 
     /// Returns where the notices stand at one moment: between the buttons at the foot of the
     /// screen, as high as these are and in the place of the way back to today.
+    ///
+    /// In a window they end beside the button of its toolbar, see `rows(of:)`.
     public func notices(_ pose: Pose) -> Box {
+        guard !hasTitleBar else { return noticesInToolbar }
         typealias Bar = Design.Bar
         let side = Bar.side + Bar.button + Bar.gap
         let done = (Bar.done - Bar.button) * pose.settings.clamped(to: 0...1)

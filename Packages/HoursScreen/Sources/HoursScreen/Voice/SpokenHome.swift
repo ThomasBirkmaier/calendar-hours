@@ -18,7 +18,7 @@ public struct SpokenHome: Hashable, Sendable {
     /// - Parameters:
     ///   - page: What the home screen says.
     ///   - line: The line of the other calendars that has room, or nil while none is seen. What it
-    ///     leaves out leads to the list of all.
+    ///     leaves out leads to the list of all, or in a wide window to the next ones.
     public init(_ page: HomePage, showing line: OtherCalendars.Line? = nil) {
         switch page {
         case .noAccess(let page):
@@ -39,8 +39,9 @@ public struct SpokenHome: Hashable, Sendable {
         showing line: OtherCalendars.Line?,
     ) -> [Element] {
         let parts = [
-            elements(of: page.week), page.shownDay.map(elements) ?? [], elements(of: page.month),
-            elements(of: page.year),
+            elements(of: page.week, page.dayKey), page.shownDay.map(elements) ?? [],
+            elements(of: page.month, page.dayKey), elements(of: page.year, page.dayKey),
+            page.dayKey.flatMap(Element.init).map { [$0] } ?? [],
             page.others.map { elements(of: $0, showing: line, page.opened) } ?? [],
         ]
         return parts.flatMap(\.self) + days(behind: page.opened)
@@ -53,10 +54,12 @@ public struct SpokenHome: Hashable, Sendable {
         return (page.days.content ?? []).map(Element.init)
     }
 
-    /// Returns the buttons at the end, with the notices between them.
+    /// Returns the buttons at the end, which in a window are those of its toolbar, with the notices
+    /// between them.
     private static func buttons(of page: HomeFigures) -> [Element] {
         let rules = Element(page.rules.spoken, .rules, isOpen: page.shownRules != nil)
         return [page.today?.button].compactMap(\.self).map(Element.init)
-            + elements(of: page.notices) + [rules, Element(page.settings)]
+            + elements(of: page.notices) + [rules]
+            + (page.hasTitleBar ? [] : [Element(page.settings)])
     }
 }

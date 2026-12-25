@@ -22,10 +22,13 @@ public struct DayKey: Hashable, Sendable {
     /// The kinds, in the order in which a `RateSplit` names them.
     public let entries: [Entry]
 
-    /// Creates the key beside what is open, or nil when days on site are not.
+    /// Creates the key beside what is open, or nil when no rate is.
+    ///
+    /// It goes as soon as the rate closes, so its numbers never become those of another period
+    /// while they fade.
     init?(_ state: OpenState, at day: Day, _ facts: Facts, _ formats: Formats) {
-        guard state.showsRates, facts.countsDaysOnSite else { return nil }
-        let period = Period(state.open?.unit ?? .week, containing: day)
+        guard let unit = state.unitOfRate else { return nil }
+        let period = Period(unit, containing: day)
         let kinds = facts.certainRecords(of: period.days).map { $0.compactMap(\.attendance) }
         name = facts.name(of: period, formats)
         entries = DayRecord.Attendance.inOrder.map { kind in

@@ -176,6 +176,8 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 - The calendar on the strip is always among those shown, in the first place if it would not be there. The
   number at the end is that of all calendars that are not shown.
 - The calendar on the strip has a line of 1.33 in `ink` below its name.
+- A calendar keeps its page and its place, whatever is on the strip. The one that gives its place away for the
+  calendar on the strip is in the menu.
 - A name that is cut has its full text as a tooltip.
 - **Its events** stand in the days, because these are where a week shows its events. Its blocks are full in
   `soft`, with names in `siteText`, and its hours stand at the right. Its own name, 13 semibold in `ink` and
@@ -265,7 +267,8 @@ the same WITH and WITHOUT:
 - Several missing calendars are one cause. "Choose" opens the settings at the first of these questions, where
   the calendars have their names.
 - A notice belongs to no week. It stands while the present week is read; in every other week "Today" has the
-  place. Both fade in 0.25 s. It goes when its reason has gone.
+  place. Both fade in 0.25 s. It goes when its reason has gone. It stays while the settings are beside, and
+  while the strip shows the week of a change of theirs: nobody reads that week, so "Today" does not come.
 - Several notices stand one below another in the order of `HomeFigures.notices`, in the middle of the height
   of the toolbar: 17 from line to line, 15 when there are three. The box of the question is 23 high alone and
   19 below another notice. When it stands alone, it takes its click in a height of 36, as the buttons beside it.
@@ -274,13 +277,3 @@ the same WITH and WITHOUT:
   in the place of "Today".
 - Without a work calendar the figures of work are "–". The days stand with their times and "–", without
   blocks, and still show the events of another calendar.
-
-## What `HoursScreen` has to give
-
-Views for a Mac need these from the package before they can be built. This section goes when it has them all.
-
-| Type | Values that it does not give yet |
-| --- | --- |
-| `NotePlace`, `Room.notices` | the cause on the leaf of the week in two lines; the notices in the toolbar, with the same rule for the week as "Today" |
-| `OtherCalendars` | places and pages of the grid, pages of the line, the open one always shown, number of the others; all of them for the menu, also while something else has their place |
-| `HomePage`, `SpokenHome` | title and subtitle; which figures are buttons now; the days always; the page of the settings beside |
