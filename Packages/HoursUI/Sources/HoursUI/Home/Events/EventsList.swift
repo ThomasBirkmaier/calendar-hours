@@ -27,7 +27,12 @@ struct EventsList: View {
     private var reducesMotion
 
     private var goal: EventsGoal {
-        EventsGoal(calendar: events.calendar, period: events.period, day: plan.first)
+        EventsGoal(
+            calendar: events.calendar,
+            period: events.period,
+            week: events.week,
+            day: plan.first,
+        )
     }
     private var goesOn: Bool { events.grid.height(of: plan.counts) > seen }
 

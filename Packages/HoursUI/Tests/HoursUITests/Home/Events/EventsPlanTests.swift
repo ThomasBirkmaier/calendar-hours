@@ -86,6 +86,7 @@ struct EventsPlanTests {
         let named = OpenEvents(
             calendar: events.calendar,
             period: events.period,
+            week: events.week,
             page: events.page,
             isNamed: true,
             grid: events.grid,

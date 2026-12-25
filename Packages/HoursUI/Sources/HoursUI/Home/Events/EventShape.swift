@@ -24,7 +24,7 @@ extension EventShape {
         let size = HomeDesign.Size.small * text
         let all = max(grid.space.left + grid.space.width - grid.titles, 0)
         let times = widths.width(of: event.times, size: size, weight: .regular)
-        let beside = max(all - times - EventDesign.gap * text, 0)
+        let beside = max(all - times - EventDesign.gap, 0)
         let needed = widths.width(of: event.title, size: size, weight: .regular)
         hasTimesBelow = beside < grid.leastTitle && needed > beside
         title = hasTimesBelow ? all : beside

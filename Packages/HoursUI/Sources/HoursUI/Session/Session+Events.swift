@@ -18,6 +18,7 @@ extension Session {
         return OpenEvents(
             calendar: calendar,
             period: screen.period(screen.place.unit, at: moment),
+            week: screen.period(.week, at: moment),
             page: page,
             isNamed: isNamed,
             grid: eventGrid(of: screen.place.unit, at: self.moment(ofFrame: restsFrom)),
