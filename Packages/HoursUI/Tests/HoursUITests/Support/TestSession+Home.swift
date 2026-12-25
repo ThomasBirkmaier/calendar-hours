@@ -6,7 +6,7 @@ import Testing
 extension TestSession {
     /// The places above the strip on a screen with one pixel in a point.
     var measures: HomeMeasures {
-        HomeMeasures(of: session.screen, at: clock.now, text: 1, density: 1)
+        session.measures(at: clock.now, text: 1, density: 1)
     }
 
     /// Returns what the home screen says now.
@@ -17,6 +17,22 @@ extension TestSession {
     /// Returns the days of the week and the places of their texts now.
     func drawing() throws -> WeekDrawing {
         session.week(at: clock.now, try figures().week.note)
+    }
+
+    /// Returns everything above the strip as it is now, without anybody who taps it.
+    func homeView() throws -> HomeView {
+        let week = try drawing()
+        return HomeView(
+            figures: try figures(),
+            week: week,
+            days: session.days(in: week),
+            frames: session.frames(at: clock.now),
+            open: session.screen.place.open,
+            measures: measures,
+            meter: nil,
+            turn: { Issue.record("Nobody has turned a page.") },
+            take: { Issue.record("Nobody has asked for \($0).") },
+        )
     }
 
     /// Returns where a finger opens something now.

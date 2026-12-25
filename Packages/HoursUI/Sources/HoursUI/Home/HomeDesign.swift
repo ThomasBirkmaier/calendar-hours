@@ -55,10 +55,8 @@ enum HomeDesign {
         static let hours = 0.57
         /// What a text can lose of its size so that it fits.
         static let least = 0.7
-        /// How much lower the texts stand when nothing stands below them, in a high and in a
-        /// narrow row.
-        static let alone = 17.0
-        static let aloneInNarrow = 6.5
+        /// How far the foot of the texts is below the middle of their row when they are alone.
+        static let alone = 6.0
         /// How far the hours go down beside the open days on site, and their size there.
         static let below = 20.0
         static let small = 0.655...0.74

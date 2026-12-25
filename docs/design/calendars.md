@@ -46,7 +46,8 @@ Errands              2    Family               1.5
 ```
 
 - The time is the header. It rises until its foot is 25 below `others`, and a chevron up comes 14 behind
-  it, its middle 5 above the foot. The whole width closes the list, 44 high, from 9 above `others`.
+  it, its middle 5 above the foot. The whole width closes the list, from 9 above `others` down to the first
+  row. The header stays in a year in which no other calendar has an event.
 - Two columns with 28 between them, filled row by row. The first row begins 34 below `others`. A row is
   34…44 high, as the space allows. A hairline in `line` lies above each cell.
 - There are as many rows as the calendars with events in the year need. So nothing moves while the strip
@@ -56,7 +57,10 @@ Errands              2    Family               1.5
 - A cell has the name at its left, 15 `soft`, and the hours at its right, 15 semibold. The foot is 5 below
   the middle of the row. The box of a cell is 8 wider at both sides.
 - 6 stay free between the last row and the strip, and the strip stays at least 80 high. When there are
-  more calendars than cells, the last cell says "+3" and leads to the next ones.
+  more calendars than cells, the last cell says "+3", which are all that are not on this page, and leads to
+  the next ones. After the last page comes the first one. A page goes as the calendars of the line do, and
+  the next one comes as the list does.
+- A row that is no longer needed fades while the strip rises over it.
 
 | Time | Opening, 0.5 s |
 | --- | --- |

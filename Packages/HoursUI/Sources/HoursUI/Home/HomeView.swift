@@ -19,6 +19,8 @@ struct HomeView: View {
     let measures: HomeMeasures
     /// Measures the drawing, or nil.
     let meter: StripMeter?
+    /// Shows the next page of the list of all calendars.
+    let turn: () -> Void
     /// Does what a tap asks for.
     let take: (Tap) -> Void
     @State
@@ -28,6 +30,18 @@ struct HomeView: View {
     private var others: OtherCalendars? {
         let isHidden = open?.hidesOthers == true || measures.strengthOfOthers < 1
         return figures.others ?? (isHidden ? memory.others : nil)
+    }
+    /// The name of the period whose hours the other calendars show, or nil when there are none.
+    ///
+    /// An open list keeps its name in a year without any, because the name closes it.
+    private var nameOfOthers: String? {
+        if let others { return others.name.title }
+        guard case .others(let unit) = open else { return nil }
+        return figures.name(of: unit).title
+    }
+    /// What closes the list of all calendars, or nil while it is not open.
+    private var closing: Step? {
+        if let open, case .others = open { .tap(open) } else { nil }
     }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
@@ -47,15 +61,22 @@ struct HomeView: View {
             Board {
                 CauseRow(note: figures.week.note, place: week.note, take: take)
                     .fills(measures.whole)
-                if let others {
-                    OthersLine(others: others, measures: measures) { take(.step($0)) }
+                if let nameOfOthers {
+                    OthersView(
+                        name: nameOfOthers,
+                        others: others,
+                        closing: closing,
+                        measures: measures,
+                        turn: turn,
+                    ) { take(.step($0)) }
+                    .transition(OpacityTransition().animation(.calm(Springs.sign)))
                 }
             }
         }
         .environment(\.hasCause, hasCause)
         .accessibilityHidden(true)
         .onChange(of: open, initial: true) { memory.keep($1) }
-        .onChange(of: figures, initial: true) { memory.keep($1) }
+        .onChange(of: figures, initial: true) { memory.keep($1, beside: open) }
     }
 
     private var boxes: some View {

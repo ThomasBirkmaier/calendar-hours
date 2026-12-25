@@ -7,7 +7,7 @@ extension HomeMeasures {
     func foot(of row: PeriodRow, in top: Double) -> Double {
         let foot = top + heights.rowText
         guard row.line == nil else { return foot }
-        let lower = HomeDesign.Row.alone.mixed(with: HomeDesign.Row.aloneInNarrow, narrowing)
-        return foot + lower * text * (1 - lining)
+        let alone = top + heights.row.half + HomeDesign.Row.alone * text
+        return alone.mixed(with: foot, lining)
     }
 }

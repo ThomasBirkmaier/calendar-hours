@@ -17,13 +17,6 @@ struct HomeList: View {
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
-    private var name: PeriodName {
-        switch unit {
-        case .week: figures.week.name
-        case .month: figures.month.name
-        case .year: figures.year.name
-        }
-    }
     /// The days behind the rate that is open, or none.
     private var attendance: [AttendanceDay] {
         if case .attendance(let page) = figures.opened { page.days.content ?? [] } else { [] }
@@ -67,7 +60,7 @@ struct HomeList: View {
                 OthersGroup(others: others, opened: figures.opened, take: take)
             }
             ListLine()
-            TimeSteps(name: name.title, take: take)
+            TimeSteps(name: figures.name(of: unit).title, take: take)
         }
         .padding(.horizontal, ListDesign.side)
         .fixedSize(horizontal: false, vertical: true)
