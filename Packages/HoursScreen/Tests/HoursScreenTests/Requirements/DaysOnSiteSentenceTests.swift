@@ -30,6 +30,17 @@ struct DaysOnSiteSentenceTests {
         #expect(word?.spoken == "Days on site are not counted" && word?.isMissing == false)
     }
 
+    @Test(arguments: [nil, .titles(.commute)] as [Place.Question?])
+    mutating func `only the word that says that nothing is counted is quiet`(
+        question: Place.Question?
+    ) throws {
+        for quiet in [[], ["not counted"]] {
+            let page = SettingsPage(scenario.shown, question, scenario.facts, .british)
+            #expect(page.sentences.flatMap(\.words).filter(\.isQuiet).map(\.text) == quiet)
+            if quiet.isEmpty { try clear() }
+        }
+    }
+
     @Test
     mutating func `[SR-bbfacb6796b7/AK-v94n] a tap on it offers the titles`() throws {
         try clear()
