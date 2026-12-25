@@ -16,7 +16,7 @@ extension Scenario {
             let shown = ShownSettings(settings, memory, on: screen, facts, at: start)
             screen.follow(Facts(nil, by: shown.document, at: moment), at: start)
         }
-        return home(on: screen, at: screen.restsFrom(at: start), formats)
+        return home(on: screen, at: screen.restsFrom(at: start), facts, formats)
     }
 
     /// Returns the settings that a screen shows at a moment.
@@ -27,7 +27,19 @@ extension Scenario {
     /// Returns the home screen at a moment, as the app makes it: the settings on show first, then
     /// the reading by these settings.
     func home(on screen: Screen, at time: Date, _ formats: Formats = .british) -> HomePage {
-        let shown = shown(on: screen, at: time)
+        home(on: screen, at: time, facts, formats)
+    }
+
+    private func home(
+        on screen: Screen,
+        at time: Date,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) -> HomePage {
+        let shown = ShownSettings(settings, memory, on: screen, facts, at: time)
+        guard shown.document != settings else {
+            return HomePage(screen, at: time, shown, facts, formats)
+        }
         var scenario = self
         scenario.settings = shown.document
         return HomePage(screen, at: time, shown, scenario.facts, formats)

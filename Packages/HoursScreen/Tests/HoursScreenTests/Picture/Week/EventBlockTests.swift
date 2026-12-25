@@ -20,7 +20,7 @@ struct EventBlockTests {
         scenario.add("Review", on: monday, at(12, 3)..<at(14))
         #expect(blocks().map(\.times) == [8.5...12, 12.05...14])
         #expect(blocks().map(\.hours) == [3.5, 1.95])
-        #expect(blocks().map(\.names) == [["Focus"], ["Review"]])
+        #expect(blocks().map(\.names) == [[["Focus"]], [["Review"]]])
     }
 
     @Test
@@ -30,7 +30,9 @@ struct EventBlockTests {
         scenario.add("Review", on: monday, at(11)..<at(12))
         #expect(blocks().map(\.times) == [9...12])
         #expect(blocks().map(\.hours) == [3])
-        #expect(blocks().map(\.names) == [["Focus time +2", "Focus +2"]])
+        #expect(
+            blocks().map(\.names) == [[["Focus time +2", "Focus time"], ["Focus +2", "Focus"]]]
+        )
     }
 
     @Test

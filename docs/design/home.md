@@ -40,7 +40,7 @@ All are in `line`, as wide as `Design.Line.hair`.
 | "On site" | ends at `right`, same foot | 15, `soft` |
 | hours | `left`, foot at `figure` | `figureSize` medium, `ink` |
 | target | 10 behind the hours, same foot | `targetSize`, `soft`: "/ 36". A longer one such as "/ 37.6" gets smaller, so that it ends 14 before `hours` |
-| chevron down | 14 behind the target, 0.3 of `targetSize` above the foot; behind "Off" 14 as well, 10 above the foot | the hint that figures open |
+| chevron down | 14 behind the target, 0.3 of `targetSize` above the foot; behind "Off" 14 as well, 10 above the foot | the hint at rest that figures open |
 | days on site | ends at `right`, foot at `figure` | `shareSize` medium, `ink`; "–" in `soft` |
 
 **Line of the week.** `WeekPicture` draws it. Its middle is at `Heights.line`. The days with hours stand
@@ -91,12 +91,19 @@ Both rows are alike. Their feet are `rowText`, `rowLine` and `rowNote` below the
   1.5 on both sides of it. Only the present month and the present year have it.
 - Without a target the bar goes to 0.94, or only the rail when there are no hours, and there are no
   notches. Without a goal there are no notches and no remaining days.
-- The remaining days go in 0…0.3 of the way when the rows get narrow, for the open week and for the list.
+- `Heights.narrowing` says how far the rows are narrow, for the open week, the list and the events of a
+  calendar alike. The remaining days go in 0…0.3 of it. Where a cause takes the bar away, the texts go with
+  it from their place in a high row to that in a narrow one.
 
 ## Other calendars
 
 One line, on the middle between `Heights.others` and `Heights.strip`: the length of time that the strip
 frames, then as many calendars as fit. [Other calendars](calendars.md) describes it.
+
+## Difference to the target
+
+None stands here. Beside the target there is no room for it, and a line of its own would be one figure more
+in every glance. The line of the week shows it as the way to the notches, and the open week as a figure.
 
 ## What a finger does
 
@@ -125,7 +132,8 @@ under a finger.
 | today | in the middle | 112 wide, "Today" 17 semibold; a chevron, 4 × 8 with a line of 1.9 and round ends, its middle 13.5 beside the word, points to where today lies: on the left while a later week is read, on the right while an earlier one is read |
 
 - "Today" is there only while another week than the present one is read, and never in the settings. It
-  fades in 0.25 s and grows from 0.82 of its size, 8 lower.
+  fades in 0.25 s and grows from 0.82 of its size, 8 lower. In the present week a [notice](states.md#notices)
+  stands in its place when there is one.
 - With the settings open, the button on the right gets 84 wide in 0.45 s, and "Done" takes the place of
   the icon in 0.25 s. The button stays in its corner.
 - Drawn by hand, a button swells to 1.12 of its size and a wide one to 1.07.
@@ -139,13 +147,17 @@ under a finger.
 | all days off, with hours | the hours and "/ 0" | the days, then the dots; no rail, no notches | as recorded |
 | no weekly target applies | the hours and "h" | the days, no rail, no notches | as recorded |
 
-A figure for which there is nothing to say is "–" in `soft`. The rows and heights never change for this,
+A figure for which there is nothing to say is "–", always in `soft` and never in `ink`. The rows and heights never change for this,
 so the strip stays where it is.
 
 ## Start
 
-All figures stand in the first frame and stay those of the present week. The strip glides in by one week
-in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. `Pose.filling` is how much
-of it is there. The thin rest up to the target goes before the hours, and the target and the days off have
-their places from the first frame on. A finger stops the strip at once, but the line fills to its end,
+No figure is stored, so every start waits for its first reading. The names, the hairlines, the scale of the
+strip and the buttons stand there meanwhile. There is no "–", no rail and no sign of waiting, because each
+of them would say something that nobody knows yet. Mostly this is shorter than a glance.
+
+Then all figures stand there in one frame and stay those of the present week. The strip glides in by one
+week in 0.37 s, and the line of the week fills from the left in 0.42 s, fast at first. `Pose.filling` is how
+much of it is there. The thin rest up to the target goes before the hours, and the target and the days off
+have their places from the first frame on. A finger stops the strip at once, but the line fills to its end,
 because a line that is full from one frame to the next is a jump. With Reduce Motion there is neither.

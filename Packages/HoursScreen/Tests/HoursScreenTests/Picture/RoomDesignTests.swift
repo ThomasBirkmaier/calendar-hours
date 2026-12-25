@@ -31,6 +31,20 @@ struct RoomDesignTests {
         #expect(sizes(rest) == [figure, 28, 26])
     }
 
+    @Test(arguments: [
+        (Size(width: 375, height: 647), [47.72, 278.64, 303.64, 440.32]),
+        (Size(width: 402, height: 778), [56.05, 336.48, 361.48, 548.45]),
+        (Size(width: 440, height: 860), [60, 369.79, 394.79, 620]),
+    ])
+    func `above the events of a calendar everything stands where the design has it`(
+        size: Size,
+        expected: [Double],
+    ) {
+        let open = Room(size: size).heights(Pose(events: 1))
+        let heights = [open.row, open.others, open.calendars, open.strip]
+        #expect(zip(heights, expected).allSatisfy { abs($0 - $1) < 0.02 })
+    }
+
     @Test
     func `the hours are never so large that they reach the days on site`() {
         for width in stride(from: 320.0, through: 1_000, by: 20) {

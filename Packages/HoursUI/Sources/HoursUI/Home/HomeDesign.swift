@@ -71,9 +71,7 @@ enum HomeDesign {
         static let leastSplit = 0.867
         /// A window of this width shows the long form of the split.
         static let wide = 410.0
-        /// The part of the way into the open week on which the rows become narrow, and the part of
-        /// this way on which the remaining days go.
-        static let getsNarrow = 0.0...0.72
+        /// The part of the way on which the remaining days go while the rows become narrow.
         static let remainingGo = 0.0...0.3
     }
 }

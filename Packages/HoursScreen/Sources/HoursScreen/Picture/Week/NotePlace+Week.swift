@@ -25,10 +25,7 @@ extension NotePlace {
             // Two weeks without a day have the same note.
             let stays = last?.isEmpty == true && next?.isEmpty == true
             self.init((stays ? 1 : seen) * space.below, until: space.columns.hours, space)
-        case .cause:
-            // It counts for all weeks, and nobody knows any days on site beside it. In the opened
-            // week the scale of the hours comes to its place.
-            self.init(space.rest, until: space.columns.right, space)
+        case .cause(let cause): self.init(cause, space, ruler)
         }
     }
 
@@ -37,8 +34,12 @@ extension NotePlace {
         line = reasons.index
         let foot = space.heights.line + Design.DayLine.noteFoot * space.text
         texts = reasons.texts.map { left, width in
-            Self.text(at: Spot(left: left, top: foot), width: width, opacity, space)
+            Text(
+                place: Self.anchor(at: Spot(left: left, top: foot), opacity, space),
+                width: width,
+            )
         }
+        word = nil
     }
 
     /// Creates the place of a note that stands alone and goes up with the figure as the week opens.
@@ -48,29 +49,41 @@ extension NotePlace {
         let open = space.open.figure + Design.DayScale.foot * space.text
         let start = space.columns.left
         line = 0
-        texts = [
-            Self.text(
-                at: Spot(left: start, top: foot.mixed(with: open, space.opening)),
-                width: end - start,
-                opacity,
-                space,
-            )
-        ]
+        let spot = Spot(left: start, top: foot.mixed(with: open, space.opening))
+        texts = [Text(place: Self.anchor(at: spot, opacity, space), width: end - start)]
+        word = nil
     }
 
-    private static func text(
+    /// Creates the places of a cause and of the word beside it, or nil when they are not seen.
+    ///
+    /// It counts for all weeks, and nobody knows any days on site beside it, so it has the whole
+    /// width. In the opened week the scale of the hours comes to its place.
+    private init?(_ cause: CauseText, _ space: WeekSpace, _ ruler: Ruler) {
+        guard space.rest > 0 else { return nil }
+        let (start, end) = (space.columns.left, space.columns.right)
+        let foot = space.heights.line + Design.DayLine.noteFoot * space.text
+        let word = Word(cause.button.text, endingAt: Spot(left: end, top: foot), space, ruler)
+        let width = word.frame.left - Design.Note.gap - start
+        // In the last form only names of calendars are cut.
+        let last = cause.titles.count - 1
+        line =
+            cause.titles.firstIndex { ruler.measured($0, Design.Text.note).width <= width } ?? last
+        let place = Self.anchor(at: Spot(left: start, top: foot), space.rest, space)
+        texts = [Text(place: place, width: width)]
+        self.word = word
+    }
+
+    private static func anchor(
         at spot: Spot,
-        width: Double,
         _ opacity: Double,
         _ space: WeekSpace,
-    ) -> Text {
-        let place = TextAnchor(
+    ) -> TextAnchor {
+        TextAnchor(
             spot: spot,
             side: .leading,
             style: Design.Text.note.grown(by: space.text),
             tone: .soft,
             opacity: opacity,
         )
-        return Text(place: place, width: width)
     }
 }

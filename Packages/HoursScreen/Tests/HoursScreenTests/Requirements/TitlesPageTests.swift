@@ -58,7 +58,7 @@ struct TitlesPageTests {
         scenario.add("office commute", on: monday, at(17)..<at(18))
         let choices = scenario.titles(for: .commute).choices.content
         #expect(choices?.count == 1)
-        #expect(choices?.first?.evidence?.text == "2 times this year, from 07:00")
+        #expect(choices?.first?.evidence?.text == "2 times, from 07:00")
     }
 
     @Test

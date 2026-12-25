@@ -71,6 +71,10 @@ criterion, so `reqseq evidence enrich-junit` finds the requirement:
 func `[SR-b2fd07b05821/AK-xfw5] overlapping events count once`() { … }
 ```
 
+A test that looks at a whole way or at many days computes each reading and each picture only once,
+takes steps as wide as its limit allows and stays below 1.5 s, so that all tests of
+`Packages/HoursScreen` take less than a minute one after the other.
+
 The tests of `Packages/HoursDevice` create events of EventKit only in memory. They never look for
 events, save one or ask for the calendar access, so the calendars of the computer stay untouched. In
 the folder of the package they also run in the simulator:

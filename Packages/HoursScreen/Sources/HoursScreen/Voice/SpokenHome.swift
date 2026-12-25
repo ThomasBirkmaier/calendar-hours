@@ -13,7 +13,7 @@ public struct SpokenHome: Hashable, Sendable {
         elements =
             switch page {
             case .noAccess(let page):
-                page.notices.flatMap(Self.elements) + Self.elements(of: page.cause)
+                Self.elements(of: page.cause) + Self.elements(of: page.notices)
             case .figures(let figures): Self.elements(of: figures)
             }
     }
@@ -23,8 +23,8 @@ public struct SpokenHome: Hashable, Sendable {
     /// What is open follows the figure that it belongs to.
     private static func elements(of page: HomeFigures) -> [Element] {
         let figures = [
-            page.notices.flatMap(elements), elements(of: page.week),
-            page.shownDay.map(elements) ?? [], elements(of: page.month), elements(of: page.year),
+            elements(of: page.week), page.shownDay.map(elements) ?? [], elements(of: page.month),
+            elements(of: page.year),
             page.others.map { elements(of: $0, page.opened) } ?? [],
         ]
         return figures.flatMap(\.self) + days(behind: page.opened)
@@ -41,6 +41,6 @@ public struct SpokenHome: Hashable, Sendable {
     private static func buttons(of page: HomeFigures) -> [Element] {
         let rules = Element(page.rules.spoken, .rules, isOpen: page.shownRules != nil)
         return [page.today?.button].compactMap(\.self).map(Element.init)
-            + [rules, Element(page.settings)]
+            + elements(of: page.notices) + [rules, Element(page.settings)]
     }
 }

@@ -71,7 +71,7 @@ struct TitleChoiceTests {
                 TitlesPage(for: list, scenario.settings, facts, .british).choices.content ?? []
             }
             .map(\.evidence?.text)
-        #expect(texts == ["once this year, from 05:00", "2 weekdays this year"])
+        #expect(texts == ["once, from 05:00", "2 weekdays"])
     }
 
     @Test
@@ -117,9 +117,9 @@ struct TitleChoiceTests {
     }
 
     @Test(arguments: [
-        (TitleList.commute, "Your work calendar has no events with a time yet."),
-        (.sickness, "Your work calendar has no all-day events yet."),
-        (.holidays, "Your holiday calendar has no all-day events yet."),
+        (TitleList.commute, "No events with a time yet"),
+        (.sickness, "No all-day events yet"),
+        (.holidays, "No all-day events yet"),
     ])
     mutating func `calendars without titles are told`(list: TitleList, note: String) {
         scenario.select("Commute", in: .commute, isSelected: false)
@@ -133,8 +133,7 @@ struct TitleChoiceTests {
         scenario.select("Commute", in: .commute, isSelected: false)
         scenario.addAllDay("Fair", on: monday...monday, in: Scenario.work)
         #expect(scenario.titles(for: .commute).choices == .known([]))
-        let note = "Your work calendar has no events with a time yet."
-        #expect(scenario.titles(for: .commute).note == note)
+        #expect(scenario.titles(for: .commute).note == "No events with a time yet")
     }
 
     @Test(arguments: [
@@ -154,10 +153,7 @@ struct TitleChoiceTests {
         scenario.removeCalendar(Scenario.work)
         #expect(spoken(for: .commute) == ["Commute"])
         #expect(scenario.titles(for: .commute).note == "Calendar missing: Office")
-        #expect(
-            scenario.titles(for: .holidays).note == "Your holiday calendar has no all-day "
-                + "events yet."
-        )
+        #expect(scenario.titles(for: .holidays).note == "No all-day events yet")
     }
 
     @Test
@@ -177,6 +173,6 @@ struct TitleChoiceTests {
                     ?? []
             }
             .compactMap(\.evidence?.text)
-        #expect(texts == ["once this year, from 7:15\u{202F}AM", "Fri Dec 25"])
+        #expect(texts == ["once, from 7:15\u{202F}AM", "Fri Dec 25"])
     }
 }

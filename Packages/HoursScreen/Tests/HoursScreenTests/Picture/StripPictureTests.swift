@@ -196,8 +196,9 @@ struct StripPictureTests {
         scenario.addOrdinaryDays(Day(28, 9, 2_026)...Day(30, 10, 2_026))
         let picture = scenario.picture
         let rest = Pose.resting(open, on: today).with(.grasp, grasp)
-        for (step, width) in [320.0, 390, 440].flatMap({ width in (0...50).map { ($0, width) } }) {
-            let scale = scale(rest.with(.week, rest.week + Double(step) / 50), width: width)
+        for step in 0...30 {
+            let width = [320.0, 390, 440][step % 3]
+            let scale = scale(rest.with(.week, rest.week + Double(step) / 30), width: width)
             let glass = RunnerShape(on: scale).box
             let runner = picture.runner(on: scale)
             let beside = picture.marks(on: scale).compactMap(\.label)

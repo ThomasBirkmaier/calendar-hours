@@ -7,11 +7,15 @@ picture to it, see [Architecture](architecture.md).
 
 ## What is open
 
-- Of the figures one is open at most. The list of other calendars and one of them can be open together,
-  and `showsList` tells whether the list is.
+- Of the figures one is open at most. The events of a calendar take the place of the list of all others.
+  When they came from there, the list is open again after them.
 - Above it lie the settings, with one question or none, or a day with its events, and never both. What
   lies below stays as it was, so it is there again when they go. A figure that is tapped below the
   settings closes them and opens.
+- The events of a day lie as a sheet on the opened week. A tap on a figure beside it, or on the week that
+  the strip already shows, takes only the sheet away, and the next one does what it always does. Only the
+  settings open at once, because their button lies apart. In a list the events stand below their row and
+  cover nothing, so there a tap opens at once as well, and so it does without an opened week.
 - `Step.back` takes away one thing at a time, from above to below: the rules, the day, the question, the
   settings, one calendar, the list or the open figure.
 - Who closes the settings comes to the present week, because every change can be read there.
@@ -21,8 +25,8 @@ picture to it, see [Architecture](architecture.md).
   the goal closes as well.
 
 - A calendar whose events are open closes when it gets a role or goes from the device, also below the
-  settings. The list of the others stays as long as there is any other calendar. While nothing is known of
-  the calendars, nothing of them closes.
+  settings. The list from which it came is open then, as long as there is any other calendar. While nothing
+  is known of the calendars, nothing of them closes.
 - What is open for a week, a month or a year and is tapped for another length of time does not close, but
   goes over to this one.
 

@@ -34,10 +34,7 @@ struct CalendarChoiceTests {
         addWeeks("Office", 0...4, until: 16)
         #expect(choices(for: .work).map(\.name) == ["Office", "Choir", "Archive"])
         #expect(
-            choices(for: .work).map(\.evidence?.text) == [
-                "40\u{202F}h a week",
-                "2\u{202F}h a week", nil,
-            ]
+            choices(for: .work).map(\.evidence?.text) == ["40\u{202F}h", "2\u{202F}h", nil]
         )
         #expect(
             spoken(for: .work) == [
@@ -79,6 +76,8 @@ struct CalendarChoiceTests {
             ]
         )
         #expect(choices(for: .vacation).flatMap(\.week).isEmpty)
+        let days = choices(for: .vacation).prefix(2).map(\.evidence?.text)
+        #expect(days == ["10 full days", "1 full day"])
     }
 
     @Test

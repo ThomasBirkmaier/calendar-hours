@@ -11,10 +11,8 @@ struct RulesPageTests {
     @Test
     func `[SR-f106c3554061/AK-b97n] days off count as on site`() {
         #expect(
-            lines.first { $0.sign == .dayOff }?.text == """
-                Days off lower the target and count as on site: vacation, sick days and \
-                non-working holidays.
-                """
+            lines.first { $0.sign == .dayOff }?.text
+                == "Vacation, sick days and holidays off: less target, count as on site."
         )
     }
 
@@ -31,9 +29,6 @@ struct RulesPageTests {
         scenario.select("Commute", in: .commute, isSelected: false)
         #expect(lines.map(\.sign) == [.work, .dayOff, .today])
         #expect([lines.first, lines.last] == [used.first, used.last])
-        #expect(
-            lines[1].text
-                == "Days off lower the target: vacation, sick days and non-working holidays."
-        )
+        #expect(lines[1].text == "Vacation, sick days and holidays off: less target.")
     }
 }

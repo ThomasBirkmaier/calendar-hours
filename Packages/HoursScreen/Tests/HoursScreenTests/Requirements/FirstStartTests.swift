@@ -66,7 +66,7 @@ struct FirstStartTests {
                 "plus [no days] from [\(calendars[2])]",
             ]
         )
-        #expect(page?.introduction == "Found in your calendars. Choose a word to change it.")
+        #expect(page?.introduction == "Found in your calendars. Please check.")
     }
 
     @Test(arguments: [["Training"], ["Workouts", "Work and vacation"]])

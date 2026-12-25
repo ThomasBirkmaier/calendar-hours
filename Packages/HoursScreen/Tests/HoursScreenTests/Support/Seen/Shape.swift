@@ -2,7 +2,7 @@ import Foundation
 
 @testable import HoursScreen
 
-/// A box with round corners on a sheet of squares with a side of a point.
+/// A box with round corners on a sheet of squares with a side of 1.
 struct Shape {
     /// A row of it: where it begins and ends, and how much of the row it is high.
     struct Row {
@@ -52,6 +52,20 @@ struct Shape {
             start: box.left + Self.inset(left, at: depth),
             end: box.right - Self.inset(right, at: depth),
             part: Self.shared(top, box.top, box.bottom),
+        )
+    }
+
+    /// Returns the shape in another measure.
+    func scaled(by factor: Double) -> Self {
+        Self(
+            box: Box(
+                left: box.left * factor,
+                top: box.top * factor,
+                width: box.width * factor,
+                height: box.height * factor,
+            ),
+            left: left * factor,
+            right: right * factor,
         )
     }
 

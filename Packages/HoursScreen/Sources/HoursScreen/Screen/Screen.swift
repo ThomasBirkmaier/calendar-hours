@@ -136,8 +136,10 @@ public struct Screen: Hashable, Sendable {
     /// Goes where a step leads from what lies below the rules, or from the rules back to it.
     private mutating func go(_ step: Step, at moment: Date) {
         switch step {
-        case .tap(let target): place.tap(target, today: today)
-        case .visit(let week): read(day(in: week, at: moment))
+        case .tap(let target): tap(target)
+        case .visit(let week):
+            place.hideDay()
+            read(day(in: week, at: moment))
         case .day(let day):
             let closes = place.shownDay == day
             read(self.day(in: Weeks.number(of: day), at: moment))
@@ -153,9 +155,9 @@ public struct Screen: Hashable, Sendable {
     ///
     /// The app calls it with all new facts, in the same change in which it shows them. Once the
     /// last commute title has gone, the hours take the room of the rates, and what was open about
-    /// days on site closes. So do the events of a calendar that has got a role or has gone, also
-    /// below the settings. The strip keeps framing the same week, month or year, and a finger keeps
-    /// what it holds.
+    /// days on site closes. So do the events of a calendar that is no other one any more, also
+    /// below the settings, and those of a day without a row. The strip keeps framing the same week,
+    /// month or year, and a finger keeps what it holds.
     public mutating func follow(_ facts: Facts, at moment: Date) {
         let last = place
         place.follow(facts)

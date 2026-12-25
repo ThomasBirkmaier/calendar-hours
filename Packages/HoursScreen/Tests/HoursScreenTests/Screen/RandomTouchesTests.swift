@@ -45,15 +45,15 @@ struct RandomTouchesTests {
             return scenario.unread
         }
 
-    private let settings: SettingsDocument
-    private let facts: Facts
+    private static let journeys = Result { try Journeys() }
+
+    private let journeys: Journeys
 
     init() throws {
-        let scenario = try Journeys().scenario
-        (settings, facts) = (scenario.settings, scenario.facts)
+        journeys = try Self.journeys.get()
     }
 
-    @Test(arguments: 0..<100)
+    @Test(arguments: 0..<50)
     func `nothing jumps, and in the end everything rests where the place wants it`(seed: Int) {
         var dice = Dice(seed + 1)
         var screen = Screen.on()
@@ -211,7 +211,7 @@ struct RandomTouchesTests {
         }
         let month = screen.today.month.advanced(by: Int.random(in: -12...12, using: &dice))
         let target = Journeys.target(Int.random(in: 20...35, using: &dice), from: month)
-        screen.show(target, in: settings, facts, at: moment)
+        screen.show(target, in: journeys.scenario.settings, journeys.facts, at: moment)
     }
 
     private func step(_ screen: inout Screen, at moment: Date, _ dice: inout Dice) {

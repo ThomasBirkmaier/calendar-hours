@@ -1,7 +1,7 @@
 public import Foundation
 
 /// Writes hours and shares as the user reads them, in the number format of a region.
-public struct HoursFormat: Sendable {
+public struct HoursFormat: Hashable, Sendable {
     private static let secondsInTenth: Int64 = 360
     private static let halfTenth: Int64 = 180
     private static let tenthsInHour = 10.0

@@ -3,10 +3,6 @@ import SwiftUI
 
 /// Why figures of the week are absent, and the word that leads to them.
 struct CauseRow: View {
-    private static let gap = 8.0
-    /// How much wider and higher than its line the box of the word is.
-    private static let wider = 4.0
-    private static let higher = 10.0
     /// How long it takes to come and to go, in seconds.
     private static let comes = 0.25
     private static let goes = 0.1
@@ -23,32 +19,46 @@ struct CauseRow: View {
 
     var body: some View {
         Board {
-            if let cause, let room = place?.texts.first {
-                row(cause, room.place)
-                    .opacity(room.place.opacity)
-                    .stands(TextPlace(room.place, width: room.width))
-                    .transition(.opacity)
+            if let cause, let place, let room = place.texts.first {
+                AnchoredText(
+                    text: cause.titles[place.line],
+                    anchor: room.place,
+                    width: room.width,
+                )
+                .transition(.opacity)
+                if let word = place.word, let tap = cause.button.tap {
+                    button(cause.button.text, at: word) { take(tap) }
+                        .transition(.opacity)
+                }
             }
         }
         .animation(.easeOut(duration: isSeen ? Self.comes : Self.goes), value: isSeen)
     }
 
-    private func row(_ cause: CauseText, _ anchor: TextAnchor) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
-            Text(verbatim: cause.title)
-                .modifier(AnchorLettering(anchor: anchor))
-            Spacer(minLength: 0)
-            if let tap = cause.button.tap {
-                Button(cause.button.text) { take(tap) }
-                    .buttonStyle(
-                        FramedWordStyle(
-                            size: HomeDesign.Size.small,
-                            look: .closed,
-                            reach: CGSize(width: Self.wider, height: Self.higher),
-                        )
-                    )
-                    .fixedSize()
-            }
-        }
+    /// Returns the framed word, whose line ends where its frame does.
+    private func button(
+        _ text: String,
+        at word: NotePlace.Word,
+        _ act: @escaping () -> Void,
+    ) -> some View {
+        let (frame, box) = (word.frame, word.box)
+        return Button(text, action: act)
+            .buttonStyle(
+                FramedWordStyle(
+                    size: HomeDesign.Size.small,
+                    look: .closed,
+                    reach: CGSize(width: frame.left - box.left, height: frame.top - box.top),
+                )
+            )
+            .fixedSize()
+            .opacity(word.place.opacity)
+            .stands(
+                TextPlace(
+                    foot: word.place.spot.top,
+                    left: frame.left,
+                    right: frame.left + frame.width,
+                    lean: .part(1),
+                )
+            )
     }
 }

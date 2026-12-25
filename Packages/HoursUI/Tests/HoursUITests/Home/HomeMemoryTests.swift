@@ -57,19 +57,11 @@ struct HomeMemoryTests {
     }
 
     @Test
-    func `only one calendar in a week leaves the figures as they are`() throws {
+    func `the list covers its length of time only while it is open itself`() throws {
         let calendar = try #require(try test.figures().others?.all.first).id
-        #expect(place().leavesFigures && place(.other(calendar, .week)).leavesFigures)
-        #expect(!place(.others(.week)).leavesFigures)
-        #expect(!place(.others(.week), .other(calendar, .week)).leavesFigures)
-        #expect(!place(.other(calendar, .year)).leavesFigures)
-        #expect(!place(.hours(.week)).leavesFigures && !place(.remaining).leavesFigures)
-    }
-
-    @Test
-    func `the list covers its length of time also below one of its calendars`() throws {
-        let calendar = try #require(try test.figures().others?.all.first).id
-        #expect(place(.others(.month), .other(calendar, .month)).unitOfList == .month)
+        #expect(place(.others(.month)).unitOfList == .month)
+        // The events of the calendar have the place of the list then.
+        #expect(place(.others(.month), .other(calendar, .month)).unitOfList == nil)
         #expect(place(.other(calendar, .month)).unitOfList == nil)
         #expect(place(.others(.week), .settings(nil)).unitOfList == nil)
     }

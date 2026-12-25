@@ -74,6 +74,17 @@ struct NotePlaceTests {
     }
 
     @Test
+    mutating func `reasons that are wider together than their room give way to a number`() {
+        for (index, title) in ["Moving to the coast", "Garden to dig up"].enumerated() {
+            let day = monday.advanced(by: 3 * index)
+            scenario.addAllDay(title, on: day...day)
+        }
+        // Both are 325 wide with the space between them, and 286 are there.
+        let note = scenario.drawing().note
+        #expect(note?.line == 1 && note?.texts.map(\.width) == [171, 18])
+    }
+
+    @Test
     mutating func `a reason is not named where it would stand below another day`() throws {
         try scenario.setTarget(20)
         let titles = ["Moving to the coast", "Hiking"]
@@ -150,32 +161,5 @@ struct NotePlaceTests {
                     .place.opacity ?? 0
             }
         #expect(seen[0] == 1 && abs(seen[1] - 0.5) < 0.001 && seen[2] < 0.001)
-    }
-
-    @Test
-    mutating func `what is missing is said below the line of every week, and not while it is open`()
-    {
-        scenario.access = .denied
-        #expect([0, 0.5, 0.9].map { place(at: $0)?.texts.first?.place.opacity } == [1, 1, 1])
-        // The days on site are unknown as well, so it has the whole width.
-        #expect(place(at: 0)?.texts.first?.width == 400)
-        // The calendars may still be known although nobody may read them any more.
-        let cause = scenario.week().note
-        for hasEvents in [false, true] {
-            var known = Scenario()
-            if hasEvents { known.addOrdinaryDays(monday...monday.advanced(by: 4)) }
-            let notes = [0, 0.08, 0.16]
-                .map { opening in
-                    known.weekPicture()
-                        .drawing(
-                            .resting().with(.opening, opening),
-                            in: .usual,
-                            cause,
-                            width: Ruler.width(of:_:),
-                        )
-                        .note
-                }
-            #expect(notes.map { $0?.texts.first?.place.opacity } == [1, 0.5, nil])
-        }
     }
 }

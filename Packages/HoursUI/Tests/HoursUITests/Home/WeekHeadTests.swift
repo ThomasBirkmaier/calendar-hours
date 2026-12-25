@@ -87,4 +87,26 @@ struct WeekHeadTests {
         #expect(try !drawing().isPainted(in: gap))
         #expect(try drawing().isPainted(in: chevron))
     }
+
+    @Test
+    func `the sign that figures open is there only while nothing is open`() throws {
+        let garden = try #require(try test.figures().others?.all.last)
+        // Below the headline and up to the foot of the hours nothing else changes.
+        func head() throws -> [UInt8] {
+            let foot = test.measures.heights.figure
+            let drawing = Drawing(of: try test.homeView(), on: .white, width: 440, height: 860)
+            return drawing.contents(
+                of: CGRect(x: 0, y: foot - 40, width: test.measures.columns.hours, height: 40)
+            )
+        }
+        let rest = try head()
+        test.finish(.tap(.others(.week)))
+        let list = try head()
+        #expect(list != rest)
+        test.finish(garden.step)
+        #expect(try head() == list)
+        test.finish(garden.step)
+        test.finish(.tap(.others(.week)))
+        #expect(try head() == rest)
+    }
 }

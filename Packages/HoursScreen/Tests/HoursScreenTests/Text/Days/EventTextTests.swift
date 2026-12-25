@@ -53,6 +53,15 @@ struct EventTextTests {
         )
     }
 
+    @Test
+    func `times name their half of the day once, before or behind both of them`() {
+        #expect(TimeFormat.range("08:00", "12:00") == "08:00 – 12:00")
+        #expect(TimeFormat.range("6:00 PM", "8:15 PM") == "6:00 – 8:15 PM")
+        #expect(TimeFormat.range("11:00 AM", "1:15 PM") == "11:00 AM – 1:15 PM")
+        #expect(TimeFormat.range("오후 6:00", "오후 8:15") == "오후 6:00 – 8:15")
+        #expect(TimeFormat.range("오전 11:00", "오후 1:15") == "오전 11:00 – 오후 1:15")
+    }
+
     @Test(arguments: [("Commute", nil), ("commute", nil), ("Train", "Commute")])
     mutating func `a commute is marked unless its title says it`(title: String, kind: String?) {
         scenario.select(title, in: .commute)

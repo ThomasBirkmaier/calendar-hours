@@ -20,20 +20,30 @@ extension Screen {
         if let calendar = place.open?.calendar {
             motion.show(calendar, at: moment, atOnce: reducesMotion)
         }
-        if !reducesMotion { openList(goal.list, at: moment) }
+        if !reducesMotion { openList(goal, at: moment) }
         for part in Pose.Part.allCases where !held.contains(part) {
             motion.go(part, to: goal[part], at: moment, atOnce: atOnce.contains(part))
         }
     }
 
     /// Lets the strip make room for the list, or take it back once the rows of the list have gone.
-    private mutating func openList(_ goal: Double, at moment: Date) {
-        guard goal != motion.goal(of: .list) else { return }
+    ///
+    /// The events of a calendar need the same room, so between them and the list nothing waits.
+    /// Both go with the same spring then, and the rows of month and year stay as they are.
+    private mutating func openList(_ goal: Pose, at moment: Date) {
+        guard goal.list != motion.goal(of: .list) else { return }
+        let seen = pose(at: moment)
         // A list that closes right after the tap has no rows yet that have to go.
-        let rows = pose(at: moment).list.part(of: Design.List.rows)
-        let wait = goal > 0 ? Design.List.opens : Design.List.closes * rows
-        let spring = Spring.moving(.list, over: 0)
-        motion.plan(.list, to: goal, by: spring, at: moment + wait, after: moment)
+        let rows = seen.list.part(of: Design.List.rows)
+        let wait = goal.list > 0 ? Design.List.opens : Design.List.closes * rows
+        let hasEvents = max(goal.events, seen.events) > 0
+        motion.plan(
+            .list,
+            to: goal.list,
+            by: .moving(.list, over: 0),
+            at: hasEvents ? moment : moment + wait,
+            after: moment,
+        )
     }
 
     /// Decides whether the strip passes a month, before anything of the month is seen.

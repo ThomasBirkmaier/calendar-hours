@@ -5,8 +5,6 @@ import HoursCore
 ///
 /// The figures stay on show when something is open, also below the sentences of the settings.
 public struct HomeFigures: Hashable, Sendable {
-    /// What needs an answer or has gone wrong, although the figures are there.
-    public let notices: [Notice]
     /// The week under the cursor.
     ///
     /// Its note says why figures are absent, also those of the month and the year.
@@ -26,6 +24,10 @@ public struct HomeFigures: Hashable, Sendable {
     public let shownDay: DayPage?
     /// The rules by which the app counts, above everything else, or nil until somebody asks.
     public let shownRules: RulesPage?
+    /// What needs an answer or has gone wrong although the figures are there.
+    ///
+    /// It belongs to no week, so it gives way to the way back to today, which has the same place.
+    public let notices: [Notice]
     /// The way back to today, or nil in the week of today and in the settings.
     public let today: WayToToday?
     /// What shows and hides the rules; an icon stands for the words.
@@ -45,7 +47,6 @@ public struct HomeFigures: Hashable, Sendable {
     ) {
         let state = OpenState(of: screen, at: time, facts)
         let day = screen.day(at: time)
-        notices = Notice.all(settings, state, facts)
         week = WeekPage(of: day, state, facts, formats)
         month = PeriodRow(of: Period(.month, containing: day), state, facts, formats)
         year = PeriodRow(of: Period(.year, containing: day), state, facts, formats)
@@ -57,6 +58,8 @@ public struct HomeFigures: Hashable, Sendable {
         today =
             state.isInSettings
             ? nil : WayToToday(from: Period(.week, containing: day), today: facts.moment.today)
+        notices =
+            today == nil ? Notice.all(settings, facts, isInSettings: state.isInSettings) : []
         rules = TapText(Wording.Home.rules, .step(.rules))
         self.settings =
             if let proposal = settings.proposal {
