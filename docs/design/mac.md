@@ -229,7 +229,7 @@ So does the list of all calendars. Page and sheet do not show it, and there `Ste
 ## States
 
 - **Days off alone:** "Off" as the figure, without difference.
-- **Nothing planned:** "0" in `soft` with the target, the reason behind it, and "–" for each day.
+- **Nothing planned:** "0" in `soft` with the target, without difference, and the reason behind it.
 - **Weekend with hours:** one or two more rows; all rows get lower together.
 - **A year without today** has no red mark and no "Target today", as a month.
 - **No access:** the page of the iPhone in the middle of the area below the toolbar, its title 30, its text

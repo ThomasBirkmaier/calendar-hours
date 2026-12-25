@@ -22,7 +22,8 @@ the strip
 - Hours, target and days on site are smaller now: `Heights` has the sizes. The target stands 8 behind the
   hours. The line of the week and the bar of the days on site have gone, the bars of month and year stay.
 - The difference to the target ends 20 before `Columns.line`, on the foot of the hours: 17 in `soft`,
-  "+1.5" or "−0.8". It comes in 0.6…1 of `opening`. Without a target there is none.
+  "+1.5" or "−0.8". It comes in 0.6…1 of `opening`. Without a target or
+  without hours there is none.
 - A chevron up stands 15 behind the dates, with its middle 6 above their foot. It comes in 0.6…1.
 - The upright hairline ends at the foot of the figure.
 - The frame of the open figure lies around name, dates, hours and difference.

@@ -126,6 +126,15 @@ struct WeekHoursTests {
     }
 
     @Test
+    mutating func `[SR-b572f767c010/AK-rfdh] without hours there is no difference`() throws {
+        try scenario.setTarget(40, from: january2027)
+        #expect(openWeek?.hours.text == "0" && openWeek?.hours.behindActual == "/ 40")
+        #expect(openWeek?.difference == .nothing)
+        scenario.addAllDay("Hiking", on: days)
+        #expect(openWeek?.hours.text == "Off" && openWeek?.difference == .nothing)
+    }
+
+    @Test
     mutating func `[SR-b572f767c010/AK-c6c2] the difference fits the hours beside it`() throws {
         try scenario.setTarget(40, from: january2027)
         addWork(22, 15)
