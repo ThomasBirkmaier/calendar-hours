@@ -21,12 +21,18 @@ public struct HoursFigure: Hashable, Sendable {
     /// Whether what the hours are made of is open.
     public let isOpen: Bool
 
-    /// Whether the period is off as a whole, so that a word stands in the place of the hours.
-    private let isOff: Bool
-
-    /// What stands in the place of the actual hours: the hours, “Off”, or nil as long as they are
-    /// on their way or withheld.
-    public var text: String? { isOff ? Wording.Hours.off : actual.text }
+    /// What stands in the place of the actual hours: the hours, “Off”, a dash while a cause
+    /// withholds them, or nil as long as they are on their way.
+    ///
+    /// Only hours keep their place like this. A withheld attendance rate goes with its title.
+    public var text: String? {
+        switch actual {
+        case .known(let hours): hours
+        case .nothing: Wording.Hours.off
+        case .waiting: nil
+        case .withheld: Wording.noFigure
+        }
+    }
 
     /// Whether it is certain that nobody worked, so that the figure steps back.
     public var isZero: Bool { actualNumber == 0 }
@@ -54,7 +60,7 @@ public struct HoursFigure: Hashable, Sendable {
         saying statement: String?,
     ) {
         let summary = facts.summary(of: name.period)
-        isOff = facts.isOff(name.period)
+        let isOff = facts.isOff(name.period)
         let report: Slot<ReportText> = isOff ? .nothing : summary.map(formats.report)
         actual = report.flatMap { Slot($0.actual, withheldBy: facts.cause?.ofActualHours) }
         target = report.flatMap { Slot($0.target, withheldBy: facts.cause) }

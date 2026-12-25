@@ -43,12 +43,13 @@ struct HoursFigureTests {
     }
 
     @Test
-    mutating func `hours that are not known are not none`() {
+    mutating func `hours that a cause withholds are a dash, and those on their way nothing`() {
         let unread = WeekPage(of: scenario.today, .nothing, scenario.unread, .british).hours
         scenario.removeCalendar(Scenario.work)
+        #expect([unread.text, hours.text] == [nil, "–"])
         for unknown in [unread, hours] {
-            #expect(unknown.text == nil && unknown.actualNumber == nil && !unknown.isZero)
-            #expect(unknown.targetNumber == nil)
+            #expect(unknown.actualNumber == nil && unknown.targetNumber == nil && !unknown.isZero)
+            #expect(unknown.behindActual == nil)
         }
     }
 }
