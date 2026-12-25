@@ -23,8 +23,9 @@ smaller as a whole, because its rows would touch otherwise.
 
 **Line of the week.** 16 high. Its width stands for the hours or the target, whichever is more, and for 44
 hours at least. Each day has 1 free at both sides and corners of 3: filled in `site`, or an outline of 1
-in `home`. [Without days on site](without-on-site.md#widgets) all are filled. No letters. A rail in `rail` goes on to the target, from 3 behind the last day. The notches in
-`ink` are 3 long and `Design.Line.target` wide, from 2.5 outside the days.
+in `home`. [Without days on site](without-on-site.md#widgets) all are filled. No letters. A rail in `rail`
+goes on to the target, from 3 behind the last day. The notches in `ink` are 3 long and `Design.Line.target`
+wide, from 2.5 outside the days.
 
 ## Medium, 364 × 170
 
