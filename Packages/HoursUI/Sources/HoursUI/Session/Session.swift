@@ -34,9 +34,6 @@ public final class Session {
     /// How far the strip is away from the top of the screen once everything rests.
     private(set) var stripTop = 0.0
 
-    /// How many pages of the list of all calendars have been turned since it opened.
-    private(set) var listPage = 0
-
     /// The calendars and what is read from them.
     let model: HoursModel
     /// The settings on show and what the person does with them.
@@ -123,8 +120,6 @@ public final class Session {
         guard next != screen else { return }
         changed = moment
         let opensOther = next.place.open != screen.place.open
-        // The settings and one of its calendars lead back to the list, which keeps its page then.
-        if opensOther, screen.place.open?.leadsToList != true { listPage = 0 }
         screen = next
         // The app proposes settings only while the settings are open.
         if opensOther { showSettings() }
@@ -143,15 +138,16 @@ public final class Session {
             let last = screen
             edit(&screen, moment)
             guard screen.reducesMotion else { return }
-            let isSame = screen.pose(at: moment) == last.pose(at: moment)
-            if !isSame || screen.place != last.place { self.jumps += 1 }
+            let isSame =
+                screen.place == last.place && screen.listPage == last.listPage
+                && screen.pose(at: moment) == last.pose(at: moment)
+            if !isSame { self.jumps += 1 }
         }
     }
 
     /// Shows the next page of the list of all calendars.
     func turnList() {
-        listPage += 1
-        if screen.reducesMotion { jumps += 1 }
+        move { screen, _ in screen.turnList() }
     }
 
     /// Waits until everything has come to rest and lets the frames stop.

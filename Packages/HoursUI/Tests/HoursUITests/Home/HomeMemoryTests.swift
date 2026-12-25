@@ -73,13 +73,6 @@ struct HomeMemoryTests {
     }
 
     @Test
-    func `only what stands in their place hides the other calendars`() {
-        #expect(Place.Open.hours(.week).hidesOthers && Place.Open.attendance(.year).hidesOthers)
-        #expect(Place.Open.settings(nil).hidesOthers)
-        #expect(!Place.Open.hours(.year).hidesOthers && !Place.Open.others(.week).hidesOthers)
-    }
-
-    @Test
     func `the list covers its length of time only while it is open itself`() throws {
         let calendar = try #require(try test.figures().others?.all.first).id
         #expect(place(.others(.month)).unitOfList == .month)

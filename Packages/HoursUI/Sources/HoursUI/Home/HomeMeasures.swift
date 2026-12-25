@@ -41,10 +41,9 @@ struct HomeMeasures: Equatable {
     /// - Parameters:
     ///   - screen: The state of the screen.
     ///   - moment: The moment that the frame shows.
-    ///   - page: How many pages of the list of all calendars have been turned.
     ///   - text: How much larger than by default the device shows text.
     ///   - density: How many pixels lie side by side in one point of the screen.
-    init(of screen: Screen, at moment: Date, page: Int, text: Double, density: Double) {
+    init(of screen: Screen, at moment: Date, text: Double, density: Double) {
         let pose = screen.pose(at: moment)
         heights = screen.room.heights(pose)
         columns = screen.room.columns(pose)
@@ -55,7 +54,7 @@ struct HomeMeasures: Equatable {
         share = pose.share
         settings = pose.settings
         events = pose.events
-        self.page = page
+        page = screen.listPage
         self.text = text
         isListed = screen.place.unitOfList != nil
         cells = screen.room.calendarCells(pose)

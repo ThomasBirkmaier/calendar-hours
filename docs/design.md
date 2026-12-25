@@ -249,8 +249,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
-| `Screen.listPage` and `turnList()`, `Place.hasList` | the pages that `Session` counts, and `leadsToList` |
-| `HomeFigures.coveredOthers` | the closed copy of `Screen` in `Session.others(of:at:_:)` |
 | `OtherCalendars.widestHours(of:)`, which gives the open calendar one digit more, in a year with the sign of the region between the thousands | `widestDigit` in `OthersRow` |
 | `EventGrid.height(ofRow:)`, `height(of:)`, `foot` and `whole`, `Box.right` and `Box.bottom` | `EventGrid+Height.swift`, and the sums of edge and length in the views of the events |
 | `Room.text` | the size of the text that `Session.measures(at:text:density:)` takes beside its room |

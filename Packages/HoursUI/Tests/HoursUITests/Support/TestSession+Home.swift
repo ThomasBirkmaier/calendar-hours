@@ -22,7 +22,7 @@ extension TestSession {
     /// Returns everything above the strip as it is now, without anybody who taps it.
     func homeView() throws -> HomeView {
         let (week, figures) = (try drawing(), try figures())
-        let others = session.others(of: figures, at: clock.now, measures)
+        let others = figures.seenOthers
         let lineup = others.flatMap { measures.lineup(of: $0, session.widths) }
         return HomeView(
             figures: figures,

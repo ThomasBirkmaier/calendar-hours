@@ -79,7 +79,7 @@ struct PictureView: View {
     private func home(_ figures: HomeFigures, at moment: Date) -> some View {
         let week = session.week(at: moment, figures.week.note)
         let measures = measures(at: moment)
-        let others = session.others(of: figures, at: moment, measures)
+        let others = figures.seenOthers
         let lineup = others.flatMap { measures.lineup(of: $0, session.widths) }
         return HomeView(
             figures: figures,
