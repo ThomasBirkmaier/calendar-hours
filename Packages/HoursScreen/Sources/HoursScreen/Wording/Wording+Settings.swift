@@ -21,6 +21,8 @@ extension Wording {
         static let notCounted = "not counted"
         /// Stands as long as nobody knows how many days they are.
         static let someDays = "days"
+        /// Stands as long as nobody has said which holidays are off.
+        static let openDays = "which days?"
         static let noTarget = "No weekly target"
         static let noGoal = "off"
         static let allOthers = "All"
@@ -47,6 +49,9 @@ extension Wording {
         }
         static func spokenDaysOff(_ days: String, _ calendars: String) -> String {
             "\(days) off from \(calendars)"
+        }
+        static func spokenOpenDays(_ calendars: String) -> String {
+            "Which days from \(calendars) are off?"
         }
         static func spokenMissing(_ sentence: String) -> String { "\(sentence), missing" }
     }

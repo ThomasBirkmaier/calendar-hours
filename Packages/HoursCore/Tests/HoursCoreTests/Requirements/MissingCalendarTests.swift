@@ -8,6 +8,8 @@ struct MissingCalendarTests {
     private var week: ShownFigures {
         get throws { try scenario.shows(.week, of: .monday) }
     }
+    /// Whether somebody still has to say which holidays are off.
+    private var needsHolidays: Bool { scenario.rules.needsHolidays(among: scenario.events) }
 
     init() throws {
         try scenario.setTarget(40, from: .january2027)
@@ -126,15 +128,34 @@ struct MissingCalendarTests {
 
     @Test
     mutating func `[SR-156a9dad08c5/AK-j88j] [SR-156a9dad08c5/AK-hq4w] holidays are asked for`() {
-        #expect(scenario.rules.needsHolidays)
+        for (title, day) in [("New Year", Day.monday), ("Good Friday", .friday)] {
+            scenario.addAllDay(title, on: day...day, in: Scenario.holidays)
+        }
+        #expect(needsHolidays)
         scenario.select("Good Friday", in: .holidays)
-        #expect(!scenario.rules.needsHolidays)
+        #expect(!needsHolidays)
+        scenario.select("Good Friday", in: .holidays, isSelected: false)
+        #expect(needsHolidays)
     }
 
     @Test
-    mutating func `without a holiday calendar no holiday has to be selected`() {
+    mutating func `[SR-156a9dad08c5/AK-r427] a title that no holiday has is no answer`() {
+        scenario.select("Christmas Day", in: .holidays)
+        #expect(!needsHolidays)
+        scenario.addAllDay("Weihnachten", on: .monday ... .monday, in: Scenario.holidays)
+        #expect(needsHolidays)
+        // Neither a day of vacation nor a timed event with this title is a holiday.
+        scenario.addAllDay("Christmas Day", on: .tuesday ... .tuesday)
+        scenario.add("Christmas Day", on: .friday, at(9)..<at(10), in: Scenario.holidays)
+        #expect(needsHolidays)
+    }
+
+    @Test
+    mutating func `without a holiday no holiday has to be selected`() {
+        #expect(!needsHolidays)
+        scenario.addAllDay("Good Friday", on: .friday ... .friday, in: Scenario.holidays)
         scenario.assign(nil, to: Scenario.holidays)
-        #expect(!scenario.rules.needsHolidays)
+        #expect(!needsHolidays)
     }
 
     private func hasNoNumber(in unit: Period.Unit) {

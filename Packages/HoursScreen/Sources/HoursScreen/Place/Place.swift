@@ -123,6 +123,11 @@ public struct Place: Hashable, Sendable {
         self.countsDaysOnSite = countsDaysOnSite
     }
 
+    /// Returns whether a question of the settings is open, above the figures or beside them.
+    func asks(_ question: Question) -> Bool {
+        cover == .settings(question) || beside == .settings(question)
+    }
+
     /// Returns the period of a length that the person reads.
     func period(_ unit: Period.Unit) -> Period {
         Period(unit, containing: day)

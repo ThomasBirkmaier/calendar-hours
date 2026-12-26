@@ -93,8 +93,8 @@ public struct HomeFigures: Hashable, Sendable {
         shownRules = screen.place.showsRules ? RulesPage(facts) : nil
         let read = Period(.week, containing: screen.isAway(at: time) ? screen.place.day : day)
         today = state.isInSettings ? nil : WayToToday(from: read, today: facts.moment.today)
-        notices =
-            today == nil ? Notice.all(settings, facts, isInSettings: state.isInSettings) : []
+        let isAsked = state.isInSettings || screen.place.asks(.titles(.holidays))
+        notices = today == nil ? Notice.all(settings, facts, isAsked: isAsked) : []
         rules = TapText(Wording.Home.rules, .step(.rules))
         self.settings = Self.button(for: settings, isOpen: screen.place.hasSettings)
         hasTitleBar = screen.room.hasTitleBar

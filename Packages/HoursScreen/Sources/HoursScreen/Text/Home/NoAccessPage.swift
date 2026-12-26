@@ -10,7 +10,7 @@ public struct NoAccessPage: Hashable, Sendable {
 
     /// Creates the page for the access that is missing.
     init(_ missingAccess: Cause, _ settings: ShownSettings, _ facts: Facts) {
-        notices = Notice.all(settings, facts, isInSettings: false)
+        notices = Notice.all(settings, facts, isAsked: false)
         cause = CauseText(missingAccess)
     }
 }

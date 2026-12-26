@@ -57,6 +57,8 @@ struct SpokenHomeTests {
 
     @Test
     mutating func `what needs an answer stands before the buttons`() {
+        let friday = Day(3, 4, 2_026)
+        scenario.addAllDay("Good Friday", on: friday...friday, in: Scenario.holidays)
         scenario.select("Good Friday", in: .holidays, isSelected: false)
         scenario.memory.isStored = false
         let elements = scenario.elements().suffix(4)
