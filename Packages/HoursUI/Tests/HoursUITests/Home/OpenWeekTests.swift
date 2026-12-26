@@ -119,12 +119,15 @@ struct OpenWeekTests {
         await cause.follow()
         let row = try cause.figures().month
         #expect(row.line == nil)
-        let rest = cause.measures
-        #expect(abs(rest.foot(of: row, in: 0) - rest.heights.month.figure - 17.5) < 0.01)
+        // Returns how far they stand below the place of texts with a bar.
+        func way() -> Double {
+            let (measures, place) = (cause.measures, cause.measures.month)
+            return measures.foot(of: \.figure, row, in: place) - place.height(of: \.figure)
+        }
+        #expect(abs(way() - 17.5) < 0.01)
         for open in [Step.tap(.hours(.week)), .tap(.others(.week))] {
             cause.finish(open)
-            let narrow = cause.measures
-            #expect(abs(narrow.foot(of: row, in: 0) - narrow.heights.month.figure - 6.5) < 0.01)
+            #expect(abs(way() - 6.5) < 0.01)
             cause.finish(open)
         }
     }

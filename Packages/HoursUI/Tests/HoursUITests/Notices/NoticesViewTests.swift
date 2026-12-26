@@ -35,7 +35,12 @@ struct NoticesViewTests {
 
     /// Draws the page without access as it is once it has come.
     private static func drawing(_ page: NoAccessPage, foot: CGRect?) -> Drawing {
-        let view = NoAccessView(page: page, foot: foot) { tap in
+        let view = NoAccessView(
+            page: page,
+            notices: page.notices,
+            foot: foot,
+            sizes: .screen,
+        ) { tap in
             Issue.record("Nobody has asked for \(tap).")
         }
         return Drawing(of: view.content, on: .white, width: 440, height: 860)

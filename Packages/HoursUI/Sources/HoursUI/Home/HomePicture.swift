@@ -1,3 +1,4 @@
+import CoreGraphics
 import HoursCore
 import HoursScreen
 import SwiftUI
@@ -8,7 +9,7 @@ struct HomePicture: View {
     let figures: HomeFigures
     /// The days of the week and the places of their texts.
     let week: WeekDrawing
-    /// The lines around what is open.
+    /// The line between two leaves, and those around what is open.
     let frames: [Mark]
     /// Whether nothing is open.
     let isAtRest: Bool
@@ -18,36 +19,56 @@ struct HomePicture: View {
     let daysOnSite: Period.Unit?
     /// Where everything stands.
     let measures: HomeMeasures
+    /// Measures the texts.
+    let widths: TextWidths
     /// Measures the drawing, or nil.
     let meter: StripMeter?
 
     private var isBesideRate: Bool { daysOnSite == .week }
+    private var whole: CGRect { measures.whole }
+    private var head: Double { measures.hasTitleBar ? WeekMarks.aboveWindow : 0 }
 
     var body: some View {
         Board {
-            Hairlines(hasRate: onSite != nil, others: figures.seenOthers, measures: measures)
-            WeekName(
-                name: figures.week.name,
-                isBesideRate: isBesideRate,
+            Hairlines(
+                hasRate: onSite != nil,
+                others: figures.seenOthers,
+                hasKey: figures.dayKey != nil,
                 measures: measures,
             )
+            if !measures.hasTitleBar {
+                WeekName(
+                    name: figures.week.name,
+                    isBesideRate: isBesideRate,
+                    measures: measures,
+                )
+            }
             WeekHours(week: figures.week, isAtRest: isAtRest, measures: measures)
             WeekDifference(text: figures.week.difference.content?.text, measures: measures)
             WeekNoteText(note: figures.week.note, place: week.note)
             days
-            if let onSite {
-                WeekRate(
-                    title: onSite.title,
-                    onSite: onSite.week,
-                    isOpen: isBesideRate,
-                    measures: measures,
-                )
-            }
-            WeekRateBar(part: onSite?.week.rate.part, measures: measures)
-            row(.month, figures.month, onSite?.month, top: measures.heights.month.top)
-            row(.year, figures.year, onSite?.year, top: measures.heights.year.top)
-            WeekMarks(marks: week.marks, frames: frames, meter: meter).fills(measures.whole)
+            weekRate
+            row(.month, figures.month, onSite?.month, at: measures.month)
+            row(.year, figures.year, onSite?.year, at: measures.year)
+            WeekMarks(marks: week.marks, frames: frames, head: head, meter: meter)
+                .fills(CGRect(x: 0, y: -head, width: whole.width, height: whole.height + head))
         }
+    }
+
+    /// The days on site of the week, which fade in their place where they do not leave the screen.
+    @ViewBuilder
+    private var weekRate: some View {
+        if let onSite {
+            WeekRate(
+                title: onSite.title,
+                onSite: onSite.week,
+                isOpen: isBesideRate,
+                measures: measures,
+            )
+            .opacity(measures.columns.seen)
+        }
+        WeekRateBar(part: onSite?.week.rate.part, measures: measures)
+            .opacity(measures.columns.seen)
     }
 
     /// The texts of the days of the opened week.
@@ -66,14 +87,15 @@ struct HomePicture: View {
         _ unit: Period.Unit,
         _ row: PeriodRow,
         _ rate: OnSiteFigures?,
-        top: Double,
+        at place: PeriodPlace,
     ) -> some View {
         PeriodRowView(
             row: row,
             onSite: rate,
             hasSign: daysOnSite == unit,
-            top: top,
+            place: place,
             measures: measures,
+            widths: widths,
         )
     }
 }

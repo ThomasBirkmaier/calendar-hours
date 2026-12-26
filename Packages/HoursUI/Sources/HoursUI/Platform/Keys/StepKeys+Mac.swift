@@ -10,11 +10,16 @@
         let session: Session
         @FocusState
         private var stop: ContentStop?
+        @State
+        private var sight = KeySight()
 
         func body(content: Content) -> some View {
             content
                 .overlay { DayStop(session: session) }
                 .environment(\.contentStop, $stop)
+                .environment(\.showsFocus, sight.isByKeys)
+                .onAppear { sight.watch() }
+                .onDisappear { sight.end() }
                 .modifier(FocusKeeper(stop: $stop, session: session))
                 .onKeyPress(keys: ContentKey.all, phases: [.down, .repeat]) { press in
                     guard press.modifiers.isDisjoint(with: ContentKey.others),

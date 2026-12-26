@@ -1,0 +1,29 @@
+# Builds the app for the Mac, starts it, takes pictures of it and runs the UI tests, on a Mac of
+# GitHub that has macOS 27. A minute there costs far more than one on Linux, so only a push to a
+# branch below mac/ starts it: no pull request, no plan and not the main branch.
+name: Mac
+
+on:
+  push:
+    branches: ["mac/**"]
+
+concurrency:
+  group: mac
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  mac:
+    name: App on a Mac
+    # The parts of tools/mac.sh end before that, so whatever hangs, the others still tell something.
+    timeout-minutes: 15
+    runs-on: xcode-27
+    permissions:
+      contents: read # to check the files out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the app, look at it and test it
+        run: tools/mac.sh

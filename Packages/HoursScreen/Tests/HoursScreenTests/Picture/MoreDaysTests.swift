@@ -20,7 +20,8 @@ struct MoreDaysTests {
         for width in stride(from: 664.0, through: 1_200, by: 8) {
             let room = Room.window(width)
             let pose = Pose.resting(.attendance(.month), in: room.arrangement)
-            let text = room.text(of: needed, pose, width: Ruler.width(of:_:))
+            let text = room.space(pose, of: .month)
+                .text(of: needed, width: Ruler.width(of:_:))
             let end = room.columns(pose, of: .month).shareEnd
             let left = end - Ruler.width(of: text, TextStyle(size: 13, weight: .regular))
             let frame = try #require(room.frames(pose).first?.block)
@@ -35,7 +36,8 @@ struct MoreDaysTests {
         let needed = try needed(after: 10)
         for room in [Room.usual, .window(400)] {
             let texts = [Place.Open?.none, .attendance(.month), .hours(.month)]
-                .map { room.text(of: needed, .resting($0), width: Ruler.width(of:_:)) }
+                .map { room.space(.resting($0), of: .month) }
+                .map { $0.text(of: needed, width: Ruler.width(of:_:)) }
             #expect(texts == ["2 more days", "2 more days", "2 more days"])
         }
     }

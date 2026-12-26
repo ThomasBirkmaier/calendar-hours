@@ -29,6 +29,15 @@ struct CauseTextTests {
     }
 
     @Test
+    func `in a window the button has the name that a Mac gives to these settings`() {
+        let button = CauseText(.accessDenied, isInWindow: true).button
+        #expect(button.text == "Open System Settings" && button.tap == .systemSettings)
+        // The question of the system has the same words everywhere.
+        let undecided = CauseText(.accessUndecided, isInWindow: true)
+        #expect(undecided == CauseText(.accessUndecided))
+    }
+
+    @Test
     func `without a work calendar the way leads to its choice`() {
         let text = CauseText(.noWorkCalendar)
         #expect(text.title == "Which calendar is for work?" && text.detail == nil)

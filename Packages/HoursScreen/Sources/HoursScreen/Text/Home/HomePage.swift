@@ -26,7 +26,14 @@ public enum HomePage: Hashable, Sendable {
     ) {
         self =
             if let missingAccess = facts.moment.missingAccess {
-                .noAccess(NoAccessPage(missingAccess, settings, facts))
+                .noAccess(
+                    NoAccessPage(
+                        missingAccess,
+                        settings,
+                        facts,
+                        isInWindow: screen.room.hasTitleBar,
+                    )
+                )
             } else {
                 .figures(HomeFigures(screen, at: time, settings, facts, formats))
             }
