@@ -268,8 +268,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `Pose.daysOnSite`, whose days on site are seen, on every way | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
 | `HoursFigure.withCommute` with `Room.placeOfCommute(in:_:)` and `Room.heightOfCommute(onSite:)` | nothing: a new view beside `HoursText`, and a line in `WeekGroup` and `PeriodGroup` of the list for large text. In `HomeMeasures+Boxes` the 15 below the foot of the open week, which are 15 and this line |
 | `RateSplit.shortestText` | the split of a year in `PeriodRate` where the short form would be smaller than 11, at a width of 375 from a text of 1.24 on |
-| `Facts(_:by:at:use:)`, with it the sentence and the question `.others` in `SettingsPage`, and `ChoiceState.leftOut` | first `SentencesView`, which takes the last sentence for the goal and shows no goal when `.others` is the last one; then `News.facts` without a `CalendarUse`, so that at most "Some" stands there. `HoursModel.look` has to make `CalendarUse(snapshot)` away from the main actor and to keep it beside the snapshot, as it does with `colors`. In `CalendarsView` the widest text of all rows, in `ChoiceRow` the tones of a row that stands back |
-| `Room.calendarDot(in:)`, `Room.calendarText(in:)` | nothing: `CalendarCellView` begins with the name. `CalendarDot` belongs to the settings and has their size |
 
 ### In a window on a Mac
 

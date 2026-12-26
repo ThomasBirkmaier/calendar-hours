@@ -26,7 +26,7 @@ struct TitlesView: View {
                         week: [],
                         evidence: choice.evidence?.text ?? "",
                         widest: "",
-                        isChosen: choice.isChosen,
+                        state: choice.isChosen ? .chosen : .open,
                     ) {
                         EmptyView()
                     }
