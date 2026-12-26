@@ -88,9 +88,9 @@ changes, and back:
 - The label lies in the free band at the top of the strip, 5 below its edge, 18 high, 13 semibold and medium,
   on `ground`, over the middle of its week, 6 clear of the glass and 8 of the window. In the glass is none.
 - Where a side of the glass has no room for it, the label first says less: without the share, without the
-  target; a day without its hours. Then it goes to the other side of the glass. It is never cut by the window.
-  A long reason of a day off gives way to its kind, such as "Holiday". For a day of the week in the glass the
-  label stands on the left of the glass.
+  target; a recorded day without its place, "Tue 13 Oct  7.5"; a day off without its hours, and then a long
+  reason gives way to its kind, such as "Holiday". Then it goes to the other side of the glass. It is never
+  cut by the window. For a day of the week in the glass the label stands on the left of the glass.
 - The label says "Off" for a week without a working day and "h" behind the hours of one without a target. With
   a calendar on the strip it says "Training 1.5", then the hours alone. A day without anything has none.
 - The view keeps a `PointerReading`. It gives it what `Screen.pointed` answers after each move of the pointer
