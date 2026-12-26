@@ -22,6 +22,7 @@ public struct HomeFigures: Hashable, Sendable {
     ///
     /// They are known while the days of a week, a rate or the settings come into their place or
     /// leave it, tell of the same time as all figures, and fade on this way. Nobody can tap them.
+    /// Without other calendars it is the word for the work, also while its month or year closes.
     public let coveredOthers: OtherCalendars?
     /// All other calendars for a menu, also while something else has their place above the strip,
     /// or none on a screen without a title bar, which has no menus.
@@ -74,23 +75,18 @@ public struct HomeFigures: Hashable, Sendable {
         month = PeriodRow(of: Period(.month, containing: day), state, facts, formats)
         year = PeriodRow(of: Period(.year, containing: day), state, facts, formats)
         parts = PeriodPart.all(beside: state.open, at: day, facts, formats)
-        let calendars = { [turns = state.daysStand ? screen.listPage : nil] (unit: Period.Unit) in
-            OtherCalendars(
-                in: unit,
-                beside: state.open,
-                turned: turns,
-                at: day,
-                facts,
-                formats,
-            )
-        }
-        others = state.unitOfOthers.flatMap(calendars)
-        coveredOthers =
-            others == nil && state.isOnWay ? state.unitOfCoveredOthers.flatMap(calendars) : nil
-        let listed = screen.room.hasTitleBar ? others ?? calendars(state.unitOfMenu) : nil
-        allOthers = listed?.all ?? []
+        let calendars = SeenCalendars(on: screen, state, at: day, facts, formats)
+        (others, coveredOthers) = (calendars.shown, calendars.covered)
+        allOthers = calendars.all
         dayKey = state.daysStand ? DayKey(state, at: day, facts, formats) : nil
-        opened = OpenedPage(state.openOnPage, at: day, settings, facts, formats)
+        opened = OpenedPage(
+            state.openOnPage,
+            showing: state.title,
+            at: day,
+            settings,
+            facts,
+            formats,
+        )
         settingsBeside = SettingsPage(beside: screen.place, settings, facts, formats)
         let shown = state.daysStand ? nil : state.shownDay
         shownDay = shown.map { DayPage(of: $0, facts, formats) }

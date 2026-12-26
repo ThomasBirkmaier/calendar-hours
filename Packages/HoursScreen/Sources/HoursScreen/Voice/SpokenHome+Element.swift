@@ -112,4 +112,18 @@ extension SpokenHome.Element {
     init(_ calendar: OtherCalendarFigure) {
         self.init(calendar.spoken, calendar.step, isOpen: calendar.isOpen)
     }
+
+    /// Creates the word that opens the titles of the work.
+    init(_ work: WorkEntry) {
+        self.init(work.spoken, work.step, isOpen: work.isOpen)
+    }
+
+    /// Creates a title with its hours, which is a text when it is the only one and always open.
+    init(_ title: TitleRow) {
+        if let step = title.step {
+            self.init(title.spoken, step, isOpen: title.isOpen)
+        } else {
+            self.init(title.spoken)
+        }
+    }
 }

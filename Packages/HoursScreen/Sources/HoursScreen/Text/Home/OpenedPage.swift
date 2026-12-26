@@ -7,7 +7,7 @@ import HoursCore
 public enum OpenedPage: Hashable, Sendable {
     /// The weekdays behind an attendance rate or behind the on-site goal.
     case attendance(AttendancePage)
-    /// The events of an other calendar.
+    /// The titles of an other calendar or of the work.
     case calendar(OtherCalendarPage)
     /// The settings, above the figures.
     case settings(SettingsPage)
@@ -16,12 +16,14 @@ public enum OpenedPage: Hashable, Sendable {
     ///
     /// - Parameters:
     ///   - open: What is open.
+    ///   - title: The title whose events are open among others, or nil.
     ///   - day: The day that says which week, month and year the figures tell of.
     ///   - settings: What is set, or what the app proposes.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers, dates and times.
     init?(
         _ open: Place.Open?,
+        showing title: EventTitle?,
         at day: Day,
         _ settings: ShownSettings,
         _ facts: Facts,
@@ -33,11 +35,19 @@ public enum OpenedPage: Hashable, Sendable {
         case .attendance, .remaining:
             // The goal belongs to a month and counts the same days as its rate.
             self = .attendance(AttendancePage(of: period, facts, formats))
-        case .other(let calendar, _):
-            self = .calendar(OtherCalendarPage(calendar, in: open.unit, at: day, facts, formats))
+        case .work, .other:
+            let page = OtherCalendarPage(
+                open.calendar,
+                showing: title,
+                in: open.unit,
+                at: day,
+                facts,
+                formats,
+            )
+            self = .calendar(page)
         case .settings(let question):
             self = .settings(SettingsPage(settings, question, facts, formats))
-        case .hours, .work, .others: return nil
+        case .hours, .others: return nil
         }
     }
 }

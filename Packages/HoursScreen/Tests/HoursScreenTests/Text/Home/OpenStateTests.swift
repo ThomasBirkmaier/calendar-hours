@@ -58,7 +58,7 @@ struct OpenStateTests {
         #expect(scenario.home(after: steps).figures?.opened != nil)
         scenario.assign(.work, to: "Training")
         let page = try #require(scenario.home(after: steps).figures)
-        #expect(page.opened == nil && page.others == nil)
+        #expect(page.opened == nil && page.others?.all.isEmpty != false)
         #expect(page == scenario.home(after: [behind.map(Step.tap)]).figures)
     }
 
@@ -78,6 +78,24 @@ struct OpenStateTests {
         screen.take(.tap(.other(Self.training, .week)), at: start)
         let state = OpenState(of: screen, at: start, scenario.unread)
         #expect(state.open == .other(Self.training, .week))
+    }
+
+    @Test
+    func `a title is open as long as the strip shows its period, also under a finger`() {
+        var screen = scenario.screen(.other(Self.training, .week))
+        screen.take(.title(EventTitle("Event")), at: start)
+        let title = { (screen: Screen, moment: Date) in
+            OpenState(of: screen, at: moment, scenario.facts).title
+        }
+        screen.scroll(.touched(0), at: start + 2)
+        screen.scroll(.moved(5), at: start + 2)
+        #expect(title(screen, start + 2) == EventTitle("Event"))
+        screen.scroll(.moved(60), at: start + 2)
+        #expect(title(screen, start + 2) == nil)
+        var other = scenario.screen(.work(.month))
+        other.take(.title(EventTitle("Event")), at: start + 2)
+        other.take(.move(1), at: start + 3)
+        #expect(title(other, start + 3) == nil)
     }
 
     @Test

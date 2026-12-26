@@ -25,15 +25,7 @@ extension Wording {
         static func missing(_ roles: [CalendarRole]) -> String {
             let missing = missing(roles.count)
             guard Set(roles).count == 1, let role = roles.first else { return missing }
-            return "\(kind(of: role)) \(missing.lowercased())"
-        }
-
-        private static func kind(of role: CalendarRole) -> String {
-            switch role {
-            case .work: "Work"
-            case .vacation: "Vacation"
-            case .holidays: "Holiday"
-            }
+            return "\(Calendars.kind(of: role)) \(missing.lowercased())"
         }
     }
 }

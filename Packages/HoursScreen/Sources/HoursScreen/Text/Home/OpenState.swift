@@ -30,6 +30,10 @@ struct OpenState: Hashable {
     private(set) var daysStand = false
     /// The event that is read in these days, or nil.
     private(set) var event: DayEvent?
+    /// The title whose events are open among others, or nil.
+    private(set) var title: EventTitle?
+    /// The hours of a month or a year of which anything is seen, so also those that close, or nil.
+    private(set) var closingHours: Place.Open?
     /// Whether what is open has not all of its room.
     let isOnWay: Bool
     /// The day whose events are on show, or nil, also while its row moves with the week.
@@ -67,6 +71,11 @@ extension OpenState {
         below = place.below
         daysStand = screen.room.arrangement.isWide
         event = daysStand ? place.event : nil
+        // On the way to another period, the title closes in the frame in which this one is read.
+        let isRead = place.period(place.unit).days.contains(screen.day(at: time))
+        title = isRead ? place.title : nil
+        closingHours =
+            seen.monthOpen > 0 ? .hours(.month) : seen.yearOpen > 0 ? .hours(.year) : nil
         isOnWay = max(seen.opening, seen.share, seen.settings) < 1
         // A finger that closes the week moves the rows of the days, so the events go before that.
         let isRowMoving = goal.opening > 0 && seen.opening <= Design.DaySheet.stays

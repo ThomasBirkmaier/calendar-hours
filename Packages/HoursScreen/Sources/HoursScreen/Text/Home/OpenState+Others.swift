@@ -22,6 +22,9 @@ extension OpenState {
         daysStand ? open?.unit : Self.unitOfOthers(inColumnWith: below)
     }
 
+    /// What is open beside the covered calendars: what comes back into sight with them.
+    var openBesideCovered: Place.Open? { daysStand ? open : below }
+
     /// The length of the period of the days behind an open rate, or nil while none is open.
     var unitOfRate: Period.Unit? {
         switch open {

@@ -1,10 +1,10 @@
 import Foundation
 public import HoursCore
 
-/// The events of an other calendar on one day.
+/// The events of a title on one day.
 ///
-/// A year can have hundreds of them, and the page is made anew in each frame while the strip runs.
-/// So the texts are made only when a view asks for them, for the rows that are seen.
+/// A title can have hundreds of them in a year, so the texts are made only when a view asks for
+/// them, for the rows that are seen.
 public struct CalendarDay: Hashable, Sendable, Identifiable {
     /// The day.
     public let id: Day

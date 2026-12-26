@@ -36,7 +36,7 @@ struct HomePageTests {
         arguments: [
             (.hours(.week), nil), (.hours(.month), nil), (.others(.week), nil),
             (.attendance(.week), "attendance"), (.remaining, "attendance"),
-            (.other(training, .week), "calendar"),
+            (.other(training, .week), "calendar"), (.work(.month), "calendar"),
             (.settings(nil), "settings"), (.settings(.calendars(.work)), "calendars"),
             (.settings(.titles(.commute)), "titles"), (.settings(.targets), "targets"),
             (.settings(.goal), "goal"),

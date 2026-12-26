@@ -58,25 +58,37 @@ extension SpokenHome {
             + (day.events.content ?? []).map { Element($0.spoken) }
     }
 
-    /// Returns all other calendars, also those for which a line has no room, each of them with its
-    /// events as long as they are open, and then what opens or closes their list.
+    /// Returns the word for the work and all other calendars.
     ///
-    /// Where the person turns their pages, only those of the page are there.
+    /// - Parameters:
+    ///   - others: The other calendars.
+    ///   - line: The line of them that has room, or nil while none is seen.
+    ///   - hasWork: Whether the word for the work has room in front of them.
+    ///   - opened: What the person has opened.
+    /// - Returns: The word and the calendars, also those for which the line has no room, each with
+    ///   its titles as long as they are open, and then what opens or closes the list. Where the
+    ///   person turns the pages of the calendars, only those of the page are there.
     static func elements(
         of others: OtherCalendars,
         showing line: OtherCalendars.Line?,
+        hasWork: Bool,
         _ opened: OpenedPage?,
     ) -> [Element] {
-        let events: [Element] =
+        let titles: [Element] =
             if case .calendar(let page) = opened { elements(of: page) } else { [] }
+        let work = hasWork ? others.work : nil
         let shown = others.turns == nil ? others.all : line?.figures ?? others.all
-        return shown.flatMap { [Element($0)] + ($0.isOpen ? events : []) }
+        return [work].compactMap(\.self).flatMap { [Element($0)] + ($0.isOpen ? titles : []) }
+            + shown.flatMap { [Element($0)] + ($0.isOpen ? titles : []) }
             + [others.closing ?? line?.rest].compactMap(\.self).map(Element.init)
     }
 
-    /// Returns the events of an other calendar.
+    /// Returns the titles of an other calendar or of the work, the open one with its days.
     private static func elements(of page: OtherCalendarPage) -> [Element] {
-        ((page.days.content ?? []).map(\.spoken) + [page.noEvents].compactMap(\.self))
-            .map(Element.init)
+        let titles = (page.titles.content ?? [])
+            .flatMap { title in
+                [Element(title)] + (title.isOpen ? title.days : []).map { Element($0.spoken) }
+            }
+        return titles + [page.noEvents].compactMap(\.self).map(Element.init)
     }
 }

@@ -50,6 +50,11 @@ public struct Pose: Hashable, Sendable {
     /// The one of the hours stays open below a list of the other calendars and below one of them.
     var monthOpen = 0.0
     var yearOpen = 0.0
+    /// How far a figure of either of them is open, also while the month gives way to its year.
+    ///
+    /// Without other calendars, the word for the work has their line only meanwhile.
+    public var periodOpen: Double { min(monthOpen + yearOpen, 1) }
+
     /// How much of `share` belongs to the days on site of the month, and how much to those of the
     /// year.
     ///
