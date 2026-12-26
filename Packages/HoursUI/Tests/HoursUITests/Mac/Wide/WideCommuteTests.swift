@@ -1,4 +1,4 @@
-import AppKit
+import CoreGraphics
 import HoursCore
 import HoursScreen
 import SwiftUI
@@ -116,21 +116,15 @@ struct WideCommuteTests {
         let line = box(on: row.height(of: \.note), row.columns, atEnd: true)
         // Without a commute the words come, so a picture on their way shows what is seen of them.
         for hasCommute in [false, true] {
-            let host = NSHostingView(rootView: target(closed, hasCommute: false, row))
-            host.frame = Self.low
-            let window = NSWindow()
-            window.isReleasedWhenClosed = false
-            window.contentView?.addSubview(host)
-            host.layoutSubtreeIfNeeded()
+            let window = HiddenWindow(target(closed, hasCommute: false, row), size: Self.low.size)
             try await Task.sleep(for: .seconds(0.05))
-            host.rootView = target(open, hasCommute: hasCommute, row)
+            window.show(target(open, hasCommute: hasCommute, row))
             var isSeen = false
             for _ in 0..<10 {
                 try await Task.sleep(for: .seconds(0.02))
-                let points = try Drawing(of: host, on: .white).contents(of: line)
+                let points = try window.drawing().contents(of: line)
                 isSeen = isSeen || points.contains { $0 < 255 }
             }
-            host.removeFromSuperview()
             #expect(isSeen != hasCommute)
         }
     }

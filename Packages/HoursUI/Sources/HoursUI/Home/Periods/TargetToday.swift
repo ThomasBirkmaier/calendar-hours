@@ -21,29 +21,33 @@ struct TargetToday: View {
         return .around(columns.left + (columns.hours - columns.left) * today.place)
     }
 
+    /// How much of them is seen while nothing else takes their place.
+    private var strength: Double {
+        guard today.isTold else { return 0 }
+        return hasCommute ? place.commute.note : 1
+    }
+
     var body: some View {
-        ZStack {
-            if let text = today.text {
-                Text(verbatim: text)
-                    .lettering(HomeDesign.Size.note, .semibold, .soft)
-                    // Belongs to the words, so that they do not come where they give way.
-                    .opacity(hasCommute ? place.commute.note : 1)
-                    .animation(.calm(Springs.sign), value: hasCommute)
-                    .transition(.opacity)
-            }
-        }
-        .animation(.calm(Springs.sign), value: today.text == nil)
-        .opacity(
-            measures.narrowing.rest(of: HomeDesign.Row.todayGoes) * measures.strengthOfNotes
-                * measures.heights.notes
-        )
-        .stands(
-            TextPlace(
-                foot: place.height(of: \.note),
-                left: columns.left,
-                right: columns.hours,
-                lean: lean,
+        // They are always there, because words that leave the picture stay behind when their row
+        // moves on.
+        Text(verbatim: today.words)
+            .lettering(HomeDesign.Size.note, .semibold, .soft)
+            .opacity(strength)
+            .animation(.calm(Springs.sign), value: today.isTold)
+            .animation(.calm(Springs.sign), value: hasCommute)
+            // Only what is seen of them takes its time, and their place is that of the row.
+            .geometryGroup()
+            .opacity(
+                measures.narrowing.rest(of: HomeDesign.Row.todayGoes) * measures.strengthOfNotes
+                    * measures.heights.notes
             )
-        )
+            .stands(
+                TextPlace(
+                    foot: place.height(of: \.note),
+                    left: columns.left,
+                    right: columns.hours,
+                    lean: lean,
+                )
+            )
     }
 }
