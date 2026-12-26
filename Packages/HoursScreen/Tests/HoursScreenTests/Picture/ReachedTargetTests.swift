@@ -29,13 +29,13 @@ struct ReachedTargetTests {
         }
     }
 
-    /// The strips of a phone and of a window on a display with some pixels in a point.
+    /// The strips of a phone, the lower one below the titles of work as well, and of a window on a
+    /// display with some pixels in a point.
     private static func scales(_ density: Double) -> [StripScale] {
-        [
-            Room(size: Size(width: 402, height: 778), density: density),
-            Room(size: Size(width: 1_120, height: 668), density: density, hasTitleBar: true),
-        ]
-        .map { $0.scale(nil) }
+        let phone = Room(size: Size(width: 402, height: 778), density: density)
+        let size = Size(width: 1_120, height: 668)
+        let window = Room(size: size, density: density, hasTitleBar: true)
+        return [phone.scale(nil), phone.scale(.work(.month)), window.scale(nil)]
     }
 
     /// Draws the change from some hours to others, with a target of 36, on a strip at rest.

@@ -28,14 +28,19 @@ extension Room {
     /// Returns the ways of the days in the column, each with a part of a row from 0 to 1.
     func opening(_ days: [Double]) -> WeekOpening { opening(days, Pose()) }
 
-    /// Returns the scale of the strip at rest with something open on Wednesday, 14 October 2026.
+    /// Returns the scale of the strip at rest with something open, by default on Wednesday,
+    /// 14 October 2026.
     ///
     /// A finger lets the glass grow by a part, which is 1 as soon as it has grown.
-    func scale(_ open: Place.Open?, grasp: Double = 0) -> StripScale {
-        let pose = Pose.resting(open, in: arrangement).with(.grasp, grasp)
+    func scale(
+        _ open: Place.Open?,
+        on day: Day = Day(14, 10, 2_026),
+        grasp: Double = 0,
+    ) -> StripScale {
+        let pose = Pose.resting(open, on: day, in: arrangement).with(.grasp, grasp)
         return StripScale(
             pose,
-            telling: Day(14, 10, 2_026),
+            telling: day,
             in: stripSpace(pose),
             on: pixels,
         )
