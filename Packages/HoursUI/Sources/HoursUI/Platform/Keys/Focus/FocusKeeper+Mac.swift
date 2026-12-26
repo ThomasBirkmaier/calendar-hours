@@ -5,7 +5,8 @@
 
     /// Keeps the focus in the content when the view that has it goes away.
     ///
-    /// The focus goes to the first of the heirs of the last one that is there.
+    /// The focus goes to the first of the heirs of the last one that is there, or else to what is
+    /// always there.
     ///
     /// Without a focus, no key would reach the content any more. So each view that takes it is a
     /// `ContentStop`.
@@ -21,6 +22,8 @@
 
         /// What has the focus.
         let stop: FocusState<ContentStop?>.Binding
+        /// What gets it when none of the heirs is there.
+        let rest: ContentStop
         /// The session that is seen.
         let session: Session
         @State
@@ -51,7 +54,7 @@
         }
 
         private func giveBack() async {
-            for next in last.heirs {
+            for next in last.heirs + [rest] {
                 try? await Task.sleep(for: .seconds(Self.pause))
                 guard !Task.isCancelled, stop.wrappedValue == nil, !isCovered, !isInBar
                 else { return }

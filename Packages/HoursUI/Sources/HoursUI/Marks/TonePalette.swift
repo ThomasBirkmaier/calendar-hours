@@ -58,6 +58,7 @@ struct TonePalette: Equatable {
     private static let rail: Grey = (0x7C, 0x7A)
     private static let pane: Grey = (0xFF, 0x12)
     private static let card: Grey = (0xFF, 0x18)
+    private static let settings: Grey = (0xF8, 0x17)
     private static let switchOn: Grey = (0x2B, 0x8C)
     private static let greys = [
         Tone.ink: ink, .soft: soft, .line: line, .edge: edge, .site: site, .siteText: siteText,
@@ -86,6 +87,10 @@ struct TonePalette: Equatable {
     var ground: Color { color(of: Self.ground) }
     /// The background of a widget.
     var card: Color { color(of: Self.card) }
+    /// The background of the settings in a window of their own.
+    ///
+    /// In the dark no shadow would part black from the black of the window behind it.
+    var settings: Color { color(of: Self.settings) }
     /// The switch of the system when it is on.
     var switchOn: Color { color(of: Self.switchOn) }
     /// What a finger touches.

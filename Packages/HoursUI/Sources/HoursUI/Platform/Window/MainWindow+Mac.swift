@@ -7,6 +7,8 @@
     struct MainWindow: View {
         /// The name of the app, which the window has as long as it shows no week.
         static let name = "Calendar Hours"
+        /// The name by which the system knows the window.
+        static let id = "main"
 
         /// The run of the app that is shown.
         let session: Session
@@ -21,6 +23,7 @@
                 .environment(window.bar)
                 .modifier(FrontWatch())
                 .background { PlaceWatch(session: session, window: window) }
+                .modifier(SettingsCall(session: session, window: window))
                 .frame(minWidth: WindowSize.leastWidth, minHeight: WindowSize.leastHeight)
                 .navigationTitle(Text(verbatim: week?.title ?? Self.name))
                 .navigationSubtitle(Text(verbatim: week?.dates ?? ""))

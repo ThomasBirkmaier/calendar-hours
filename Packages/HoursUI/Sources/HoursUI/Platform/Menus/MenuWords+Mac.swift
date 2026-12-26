@@ -7,6 +7,9 @@
         static let daysOnSite = "Days on Site"
         static let others = "Other Calendars"
         static let rules = "How It Counts"
+        static let settings = "Settings…"
+        static let undo = "Undo"
+        static let redo = "Redo"
 
         /// Returns the name of a length of time.
         static func name(of unit: Period.Unit) -> String {
