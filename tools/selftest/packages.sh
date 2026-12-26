@@ -40,6 +40,16 @@ accepts_after manifests "products of a build and a comment" "" add_harmless_code
 refuses unused-code "a declaration that nothing uses" "unused_declaration" "${SOURCE}" <<'SWIFT'
 func seed() {}
 SWIFT
+add_many_files() {
+  local number
+  for number in {1..101}; do
+    append "${SOURCE%.swift}${number}.swift" "public func seed${number}() {}"
+  done
+  # The last in the alphabet is the last that the analyzer gets.
+  append "${SOURCE%.swift}s.swift" "import Synchronization"
+}
+refuses_after unused-code "an import that the last of many files does not use" "unused_import" \
+  add_many_files
 leave_file_out() {
   append "${SOURCE}" "func seed() {}"
   change_manifest 'package.targets.first?.exclude = ["Seed.swift"]'
