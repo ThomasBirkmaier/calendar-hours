@@ -4,13 +4,16 @@ import Testing
 
 @testable import HoursScreen
 
-/// The whole picture for somebody who uses days on site, in a few numbers for each state.
+/// The whole picture on a phone, in a few numbers for each state.
 ///
-/// What somebody without them sees is made of the same marks, so a change for the one can easily
-/// move something for the other. Such a mark changes a sum, however small its way is.
-struct WithDaysOnSiteTests {
+/// What somebody without days on site sees is made of the same marks as what somebody with them
+/// does, and so is a wide window. So a change for the one can easily move something for the other.
+/// Such a mark changes a sum, however small its way is.
+struct PhoneTests {
     /// What is open, and the number of the marks that are seen with the sum of their places.
-    private static let states: [(open: Place.Open?, sums: [Double])] = [
+    private typealias State = (open: Place.Open?, sums: [Double])
+
+    private static let withDaysOnSite: [State] = [
         (nil, [168, 259_958.14]),
         (.hours(.week), [201, 289_218.06]),
         (.hours(.month), [211, 225_030.25]),
@@ -21,6 +24,18 @@ struct WithDaysOnSiteTests {
         (.others(.week), [168, 257_949.83]),
         (.others(.year), [179, 272_740.84]),
         (.settings(nil), [165, 278_977.19]),
+    ]
+    private static let withoutDaysOnSite: [State] = [
+        (nil, [167, 291_164.95]),
+        (.hours(.week), [199, 316_889.13]),
+        (.hours(.month), [210, 280_641.22]),
+        (.hours(.year), [169, 292_278.31]),
+        (.others(.week), [167, 287_408.34]),
+        (.others(.month), [210, 275_657.27]),
+        (.others(.year), [169, 284_332.36]),
+        (.other(CalendarID("Training"), .week), [113, 203_382.47]),
+        (.other(CalendarID("Training"), .month), [142, 172_328.82]),
+        (.settings(nil), [156, 292_002.22]),
     ]
 
     private var scenario = Scenario()
@@ -36,8 +51,7 @@ struct WithDaysOnSiteTests {
     }
 
     /// Returns all marks above and in the strip once everything rests.
-    private func marks(_ open: Place.Open?) -> [Mark] {
-        let room = Room(size: Size(width: 402, height: 778))
+    private func marks(_ open: Place.Open?, in room: Room) -> [Mark] {
         var screen = Screen(scenario.facts, room: room)
         let strip = scenario.picture
         screen.fit(strip, at: start - 60)
@@ -58,10 +72,26 @@ struct WithDaysOnSiteTests {
         return (box.left + box.right + box.top + box.bottom) * mark.opacity
     }
 
-    @Test(arguments: states)
-    func `nothing has moved for somebody who uses days on site`(open: Place.Open?, sums: [Double]) {
-        let marks = marks(open)
-        let total = marks.reduce(0) { $0 + measure($1) }
-        #expect(Double(marks.count) == sums[0] && abs(total - sums[1]) < 0.01)
+    /// Returns how many marks are seen with something open, and the sum of their places.
+    private func sums(_ open: Place.Open?, on size: Size) -> [Double] {
+        let marks = marks(open, in: Room(size: size))
+        return [Double(marks.count), marks.reduce(0) { $0 + measure($1) }]
+    }
+
+    @Test(arguments: withDaysOnSite)
+    func `nothing has moved on a phone`(open: Place.Open?, sums: [Double]) {
+        let now = self.sums(open, on: Size(width: 402, height: 778))
+        #expect(now[0] == sums[0] && abs(now[1] - sums[1]) < 0.01, "\(now)")
+    }
+
+    @Test(arguments: withoutDaysOnSite)
+    func `nothing has moved on a phone without days on site`(
+        open: Place.Open?,
+        sums: [Double],
+    ) {
+        var test = self
+        test.scenario.select("Commute", in: .commute, isSelected: false)
+        let now = test.sums(open, on: Size(width: 440, height: 860))
+        #expect(now[0] == sums[0] && abs(now[1] - sums[1]) < 0.01, "\(now)")
     }
 }

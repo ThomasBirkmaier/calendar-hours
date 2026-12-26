@@ -120,11 +120,11 @@ struct OpenWeekTests {
         let row = try cause.figures().month
         #expect(row.line == nil)
         let rest = cause.measures
-        #expect(abs(rest.foot(of: row, in: 0) - rest.heights.rowText - 17.5) < 0.01)
+        #expect(abs(rest.foot(of: row, in: 0) - rest.heights.month.figure - 17.5) < 0.01)
         for open in [Step.tap(.hours(.week)), .tap(.others(.week))] {
             cause.finish(open)
             let narrow = cause.measures
-            #expect(abs(narrow.foot(of: row, in: 0) - narrow.heights.rowText - 6.5) < 0.01)
+            #expect(abs(narrow.foot(of: row, in: 0) - narrow.heights.month.figure - 6.5) < 0.01)
             cause.finish(open)
         }
     }

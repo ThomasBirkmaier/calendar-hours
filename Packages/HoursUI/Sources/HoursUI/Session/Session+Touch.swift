@@ -63,9 +63,10 @@ extension Session {
 
     /// Takes over the space, the size of the text and whether the person wants less motion.
     func adapt(to room: Room, reducesMotion: Bool) {
-        change { screen, _ in
-            screen.room = room
+        // A window gets another arrangement when it is wide enough, which is a movement.
+        move { screen, moment in
             screen.reducesMotion = reducesMotion
+            screen.adapt(to: room, at: moment)
         }
     }
 }

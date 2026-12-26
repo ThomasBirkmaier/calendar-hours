@@ -1,6 +1,12 @@
 extension NotePlace.Word {
     /// Creates the place of a word whose frame ends at a spot, which lies on the foot of the word.
-    init(_ text: String, endingAt end: Spot, _ space: WeekSpace, _ ruler: Ruler) {
+    init(
+        _ text: String,
+        endingAt end: Spot,
+        _ opacity: Double,
+        _ space: WeekSpace,
+        _ ruler: Ruler,
+    ) {
         typealias Word = Design.Word
         let style = Design.Text.word.grown(by: space.text)
         let width = ruler.measured(text, Design.Text.word).width
@@ -18,7 +24,7 @@ extension NotePlace.Word {
             side: .trailing,
             style: style,
             tone: .ink,
-            opacity: space.beside,
+            opacity: opacity,
         )
     }
 }

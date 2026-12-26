@@ -11,5 +11,6 @@ extension Place {
         }
         if let others = facts.otherCalendars.content { closeCalendars(except: others) }
         if let day = shownDay, !facts.hasRow(day) { hideDay() }
+        if let read = event, !facts.has(read, of: calendar) { event = nil }
     }
 }

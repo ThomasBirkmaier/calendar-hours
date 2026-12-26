@@ -33,11 +33,14 @@ struct LabelRoomTests {
         )
     }
 
-    /// Returns the largest part that two of some spaces share.
+    /// Returns the largest part that two of some spaces share, or 0 when none do.
     private func overlap(_ boxes: [Box]) -> Double {
-        boxes.enumerated()
-            .flatMap { index, one in boxes.dropFirst(index + 1).map(one.overlap) }
-            .max() ?? 0
+        let sorted = boxes.sorted { $0.left < $1.left }
+        return sorted.enumerated()
+            .flatMap { index, one in
+                sorted.dropFirst(index + 1).prefix { $0.left < one.right }.map(one.overlap)
+            }
+            .reduce(0, max)
     }
 
     @Test(arguments: opens, widths)

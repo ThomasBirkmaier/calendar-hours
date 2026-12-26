@@ -45,8 +45,8 @@ struct HomePictureTests {
         let drawing = try drawing()
         let heights = test.measures.heights
         let feet = [
-            heights.headline, heights.figure, heights.month + heights.rowText,
-            heights.month + heights.row + heights.rowText,
+            heights.headline, heights.figure, heights.month.top + heights.month.figure,
+            heights.year.top + heights.year.figure,
         ]
         for foot in feet {
             #expect(ends(above: foot).allSatisfy(drawing.isPainted(in:)), "at \(foot)")
@@ -70,8 +70,8 @@ struct HomePictureTests {
         let measures = test.measures
         let name = CGRect(x: 0, y: 0, width: 300, height: measures.heights.headline + 6)
         #expect(first.contents(of: name) != second.contents(of: name))
-        let top = measures.heights.month + measures.heights.row
-        let year = CGRect(x: 0, y: top + 1, width: 100, height: measures.heights.rowText)
+        let top = measures.heights.year.top
+        let year = CGRect(x: 0, y: top + 1, width: 100, height: measures.heights.month.figure)
         #expect(first.isPainted(in: year))
         #expect(first.contents(of: year) == second.contents(of: year))
     }

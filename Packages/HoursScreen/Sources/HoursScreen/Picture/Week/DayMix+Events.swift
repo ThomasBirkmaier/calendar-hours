@@ -23,7 +23,7 @@ extension DayMix {
                     times: both.last.times.mixed(with: both.next.times, change.part),
                     presence: 1,
                     seen: 1,
-                    names: change.seen(both.last.name, both.next.name),
+                    names: change.seen(both.last.names, both.next.names),
                 )
             case .last(let event):
                 Self.event(event, 1 - change.part, seen: change.last, in: free(index, ways))
@@ -52,7 +52,7 @@ extension DayMix {
             times: times,
             presence: part * rest,
             seen: seen * rest,
-            names: [event.name].compactMap(\.self).map { WeekChange.Seen(value: $0, part: 1) },
+            names: event.names,
         )
     }
 

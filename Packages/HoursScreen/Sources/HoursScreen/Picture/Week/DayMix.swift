@@ -1,5 +1,3 @@
-import HoursCore
-
 /// One day of the week while the strip goes from one week to the next one.
 struct DayMix {
     /// An event that both weeks have, or that comes or goes.
@@ -15,7 +13,7 @@ struct DayMix {
         let presence: Double
         /// How much of it is seen in the row, from 0 to 1.
         let seen: Double
-        let names: [WeekChange.Seen<MeasuredText>]
+        let names: [WeekChange.Seen<EventName>]
     }
 
     /// The hours of the day in the line.
@@ -24,10 +22,6 @@ struct DayMix {
     let presence: Double
     /// How far it is filled, from 0 for a day at home to 1 for one on site.
     let filled: Double
-    /// How much of a row the day has, from 0 to 1.
-    let row: Double
-    /// How much is seen of the lines and texts of its row.
-    let rowSeen: Double
     let letters: [WeekChange.Seen<MeasuredText>]
     let events: [Event]
     let commutes: [WeekChange.Seen<ClosedRange<Double>>]
@@ -36,7 +30,7 @@ struct DayMix {
 
     /// Creates the day from the same weekday of both weeks, each of them nil when its week has not
     /// been read.
-    init(_ last: DayAtRest?, _ next: DayAtRest?, _ weekday: Weekday, _ change: WeekChange) {
+    init(_ last: DayAtRest?, _ next: DayAtRest?, _ change: WeekChange) {
         hours = (last?.entry.hours ?? 0).mixed(with: next?.entry.hours ?? 0, change.part)
         // A day without hours is neither filled nor outlined, so it has no say in this.
         let (look, nextLook) = (last?.entry.look, next?.entry.look)
@@ -44,18 +38,13 @@ struct DayMix {
         presence = (look?.inColumn ?? 0).mixed(with: nextLook?.inColumn ?? 0, change.part)
         let fill = fills[0] ?? fills[1] ?? 0
         filled = fill.mixed(with: fills[1] ?? fill, change.part)
-        // Without a week the rows stay where they are.
-        row = change.presence(
-            last?.hasRow ?? weekday.isWorkingDay,
-            next?.hasRow ?? weekday.isWorkingDay,
-        )
-        rowSeen = change.seen(last?.hasRow, next?.hasRow) { $0 && $1 ? true : nil }
-            .reduce(0) { $1.value ? max($0, $1.part) : $0 }
         letters = Self.letters(last?.letter, next?.letter, change)
         events = Self.events(last?.events ?? [], next?.events ?? [], change)
         commutes = Self.commutes(last?.commutes ?? [], next?.commutes ?? [], change)
-        dots = change.seen(last?.dot, next?.dot) { $0.mixed(with: $1, change.part) }
-        notes = change.seen(last?.note, next?.note) { $0.mixed(with: $1, change.part) }
+        dots = change.seen(last?.dots ?? [], next?.dots ?? []) { $0.mixed(with: $1, change.part) }
+        notes = change.seen(last?.notes ?? [], next?.notes ?? []) { note, next in
+            note.mixed(with: next, change.part)
+        }
     }
 
     /// Returns the letter that is the same in both weeks and may itself come or go with another

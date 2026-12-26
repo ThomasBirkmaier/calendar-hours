@@ -74,16 +74,16 @@ side by side from Monday on, each as long as its hours.
 
 ## Month and year
 
-Both rows are alike. Their feet are `rowText`, `rowLine` and `rowNote` below the top of the row.
+Both rows are alike. `Heights.month` and `Heights.year` have their places, from the top of the row.
 
 | Element | Place | Text |
 | --- | --- | --- |
-| name | `left`, foot at `rowText` | 20 semibold, `ink`: "October", "2026" |
+| name | `left`, foot at `name` | 20 semibold, `ink`: "October", "2026" |
 | hours and target | end at `hours`, same foot | 20, hours semibold in `ink`, " / 151.2" regular in `soft` |
 | days on site | end at `right`, same foot | 20 semibold, `ink` |
-| bar of hours | `left` to `hours`, middle at `rowLine` | see below |
+| bar of hours | `left` to `hours`, middle at `bar` | see below |
 | bar of days on site | `share` to `right`, same middle | as for the week |
-| remaining days, month only | end at `right`, foot at `rowNote` | 13, `soft`: "1 more day" |
+| remaining days, month only | end at `right`, foot at `note` | 13, `soft`: "1 more day" |
 
 - The target lies at 0.94 of the width from `left` to `hours`. A rail in `rail` goes there, and a bar 4
   high in `ink` as far as the hours. More hours than the target go beyond it, at most to `hours`.

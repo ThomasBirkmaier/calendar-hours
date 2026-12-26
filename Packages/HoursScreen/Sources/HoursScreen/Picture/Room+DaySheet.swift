@@ -12,7 +12,7 @@ extension Room {
     public func sheet(around row: Box, lines: [Int]) -> DaySheet {
         typealias Sheet = Design.DaySheet
         let above = row.top - open.figure - Sheet.head * text
-        let below = open.month - Design.Open.daysFoot - row.bottom
+        let below = open.month.top - Design.Open.daysFoot - row.bottom
         let isBelow = below > above
         let room = max(above, below)
         let pad = Sheet.pad * text

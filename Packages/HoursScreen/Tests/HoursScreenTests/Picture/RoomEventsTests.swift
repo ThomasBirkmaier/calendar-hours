@@ -16,8 +16,8 @@ struct RoomEventsTests {
     func `the events stand between narrow rows and a lower strip`(size: Size, text: Double) {
         let room = Room(size: size, text: text)
         let (rest, open) = (room.rest, room.heights(Pose(events: 1)))
-        #expect(open.month == rest.month && open.row == room.open.row)
-        #expect(open.others == open.month + 2 * open.row && open.rowText == room.open.rowText)
+        #expect(open.month.top == rest.month.top && open.month.height == room.open.month.height)
+        #expect(open.others == open.year.bottom && open.month.name == room.open.month.name)
         #expect(
             [open.headline, open.figure, open.line] == [rest.headline, rest.figure, rest.line]
         )

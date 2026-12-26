@@ -83,8 +83,8 @@ extension Design {
 
     /// The scale above the days of the opened week.
     enum DayScale {
-        /// From the foot of the figure to that of the times.
-        static let foot = 29.0
+        /// From the foot of the times to the first day.
+        static let foot = 13.0
         static let tick = 3.0
         static let line = 0.8
         /// The hours between two times, of which the first one is taken that leaves this space.

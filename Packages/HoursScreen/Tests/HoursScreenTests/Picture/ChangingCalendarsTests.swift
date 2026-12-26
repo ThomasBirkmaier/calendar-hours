@@ -29,7 +29,7 @@ struct ChangingCalendarsTests {
 
     /// Returns how high the block of the week is.
     private func height(_ picture: StripPicture, on scale: StripScale) -> Double {
-        let blocks = picture.weeks(Self.week...Self.week, on: scale, isOnGlass: true)
+        let blocks = picture.weeks(Self.week...Self.week, on: scale, isOnGlass: true, isBent: true)
             .compactMap(\.block)
         #expect(blocks.count <= 1)
         return blocks.first?.height ?? 0

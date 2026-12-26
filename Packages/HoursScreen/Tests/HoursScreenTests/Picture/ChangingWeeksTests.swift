@@ -35,7 +35,8 @@ struct ChangingWeeksTests {
 
     /// Returns the marks of the week and of its target that are seen.
     private func marks(_ picture: StripPicture, on scale: StripScale) -> [Mark] {
-        picture.weeks(Self.week...Self.week, on: scale, isOnGlass: true).filter(\.isSeen)
+        picture.weeks(Self.week...Self.week, on: scale, isOnGlass: true, isBent: true)
+            .filter(\.isSeen)
     }
 
     /// Returns the heights of the days or of the parts of the bar.

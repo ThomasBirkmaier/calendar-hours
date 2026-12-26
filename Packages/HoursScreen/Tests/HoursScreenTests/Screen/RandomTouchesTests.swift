@@ -94,10 +94,10 @@ struct RandomTouchesTests {
         screen.scroll(.rested, at: moment)
         // A strip that shows a changed setting takes longer.
         #expect(screen.rests(soonAfter: moment, within: 4))
-        // No touch before it keeps a click from counting for good.
-        let click = moment + 5
-        let cursor = screen.scale(at: click).cursor
-        #expect(screen.tappedWeek(at: cursor, click) == Weeks.number(of: screen.place.day))
+        // No touch before it keeps a tap from counting for good.
+        let tap = moment + 5
+        let cursor = screen.scale(at: tap).cursor
+        #expect(screen.tappedWeek(at: cursor, tap) == Weeks.number(of: screen.place.day))
     }
 
     /// Returns whether something is open that nobody without a commute title can open.

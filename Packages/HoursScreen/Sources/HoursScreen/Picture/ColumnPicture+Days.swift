@@ -32,7 +32,7 @@ extension ColumnPicture {
 
     /// Returns the blocks of the days with hours from the foot of the column to its top.
     private func stackedBlocks() -> [DayBlock] {
-        let gap = scale.grown(Design.Column.gap, over: Design.Column.gapGrows)
+        let gap = scale.gap
         return column.stack.flatMap { entry in
             let height = scale.height(of: entry.hours)
             let top = scale.base - scale.height(of: column.hours(below: entry)) - height
@@ -87,9 +87,9 @@ extension ColumnPicture {
         part: Double,
         _ opacity: Double,
     ) -> DayBlock {
-        let low = 1.0.mixed(with: Design.Column.homeInYear, scale.year)
+        let low = 1.0.mixed(with: Design.Column.homeInYear, scale.melting)
         let height = cell.height * low.mixed(with: 1, entry.look.filled)
-        let round = min(Design.Column.cellRadius, cell.width * Design.Column.roundest)
+        let round = corner(of: height)
         let place = Box(
             left: box.left.mixed(with: middle - cell.width.half, part),
             top: box.top.mixed(with: scale.level(of: entry.weekday) - height.half, part),
@@ -107,13 +107,22 @@ extension ColumnPicture {
         return DayBlock(entry: entry, box: place, opacity: opacity, marks: marks)
     }
 
+    /// Returns the corner of a day in the grid with a height.
+    private func corner(of height: Double) -> Double {
+        let widest = min(Design.Column.cellRadius, cell.width * Design.Column.roundest)
+        let ratio = scale.space.canvas.cellOverRadius
+        return ratio > 0 ? min(widest, height / ratio) : widest
+    }
+
     /// Returns the dot of a weekday that has no block in the grid, or nil for every other day.
     private func dot(of entry: WeekColumn.Entry) -> Mark? {
         let look = entry.look
         guard look.dot > 0 else { return nil }
         let radius = scale.grown(Design.Column.dot, over: Design.Column.outlineGrows)
         // The date of a day off with work stands beside its dot, which makes room for it.
-        let aside = scale.grown(0...Design.Grid.dotAside, over: Design.Grid.datesFit) * look.dated
+        let aside =
+            scale.grown(0...Design.Grid.dotAside, over: Design.Grid.datesFit)
+            * look.dated * (1 - scale.datesGo)
         let dot = Mark.Dot(
             middle: Spot(left: middle - aside, top: scale.level(of: entry.weekday)),
             radius: Design.Column.smallDot.mixed(with: radius, look.off),
@@ -137,6 +146,20 @@ extension WeekColumn.Entry {
 }
 
 extension StripScale {
+    /// The space between two days of a week.
+    ///
+    /// In a wide window it has whole pixels. So between two days there always is at least one, and
+    /// everywhere as many.
+    var gap: Double {
+        let space = grown(Design.Column.gap, over: Design.Column.gapGrows)
+        return space.mixed(with: pixels.width(space), self.space.wide)
+    }
+
+    /// How far the dates in the grid have gone in a year of a wide window, from 0 to 1.
+    ///
+    /// They would have room there, but a year is a pattern.
+    var datesGo: Double { year.part(of: Design.WideYear.datesGo) * space.wide }
+
     /// Returns the middle of a weekday in the grid of days, Monday on top.
     func level(of weekday: Weekday) -> Double {
         base - row * Double(Design.Open.workingDays - weekday.rawValue) + row.half

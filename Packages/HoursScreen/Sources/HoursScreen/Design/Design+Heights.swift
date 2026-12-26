@@ -1,13 +1,9 @@
 extension Design {
-    /// The heights of what stands above one another, from the top of the safe area to its foot.
+    /// The heights of what stands above one another, and the sizes of its texts.
     ///
-    /// Each one but those of the strip grows with the size of the text.
+    /// They grow with the size of the text. Those that depend on what the column stands in are the
+    /// numbers of a `Canvas`.
     enum Rest {
-        /// The heights of the small and of the large screen.
-        static let screens = 620.0...840
-        static let headline = 27.0
-        /// From the headline to the top of the figure.
-        static let figureHead = 15.0
         static let figure = 82.0...112
         /// The height of a digit, as a part of the size of the text.
         static let digit = 0.727
@@ -15,38 +11,20 @@ extension Design {
         static let lineHead = 29.0
         /// From the line of the week to the row of the month.
         static let monthHead = 45.0
-        /// The rows of the month and of the year.
-        static let row = 62.0
-        /// From the middle of such a row to the foot of its text.
+        /// From the middle of the row of the month or the year to the foot of its text.
         static let rowText = -11.5
+        /// The size of its text.
+        static let rowSize = 20.0
         /// The sizes of the text of the target and of the days on site.
         static let target = 28.0
         static let share = 26.0
-        static let others = 44.0
-        static let strip = 164.0...226
         /// The dates and months below the strip.
         static let foot = 46.0
-        /// The buttons at the bottom of the screen.
-        static let bottom = 62.0...70
-
-        /// Everything above the strip but the figure.
-        static let texts = headline + figureHead + lineHead + monthHead + row + row + others
-        /// The parts of the space left over that go above each of these, and into each row.
-        static let air = (headline: 0.06, figure: 0.09, line: 0.1, month: 0.15, row: 0.19)
-        /// The most space that goes there.
-        ///
-        /// With more, the row of the month would lie so low at rest that it had to go up when the
-        /// week opens.
-        static let mostAir = 265.0
     }
 
     /// The heights while the week is open.
     enum Open {
         static let figure = 44.0
-        /// From the headline to the foot of the figure.
-        static let figureHead = 46.0
-        /// From there to the first day, with the times of day between them.
-        static let daysHead = 42.0
         /// From the last day to the row of the month.
         static let daysFoot = 5.0
         /// The rows of the month and of the year.

@@ -15,7 +15,8 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Causes, notices and rules](design/states.md) | a calendar is missing, a change is not saved, no access, how the app counts |
 | [Widgets](design/widgets.md) | Home Screen and Lock Screen |
 | [Everyone and every window](design/access.md) | large text, VoiceOver, an iPhone with a keyboard or a pointer |
-| [Mac](design/mac.md) | what stands where in a narrow, a wide and a very wide window, and how one becomes the other |
+| [Mac](design/mac.md) | what stands where in a narrow, a wide and a very wide window |
+| [From one arrangement to the next](design/mac-ways.md) | how one of these windows becomes the other |
 | [Window on a Mac](design/mac-window.md) | toolbar, settings, menus, pointer, hand, keys, what only a Mac can judge |
 
 ## Idea
@@ -38,8 +39,8 @@ The app is a measuring instrument with one screen.
 - Numbers of the package are not repeated. `Heights`, `Columns`, `EventGrid`, `StripPicture`, `Runner` and
   `WeekPicture` give them, for the `Pose` of the moment. `Room` has the boxes that stand still, such as
   that of the sentences of the settings or of the sheet of a day. `Design` holds their sources.
-- The package has all that the views for an iPhone need. What those for a Mac need besides is listed at the
-  end of [Mac](design/mac.md#what-hoursscreen-has-to-give).
+- The package has all that the views need, for an iPhone and for a Mac.
+  [Not in the views yet](#not-in-the-views-yet) tells what they do not take from it.
 - Sizes of text and distances from a foot or from the middle of a line are those of the default text size.
   Above the strip they grow with the factor that `Room` gets as `text`: `.system(size: 15 * text)`. So
   does the height of all that holds a text, such as a day of the week or a row of the settings. Widths,
@@ -248,3 +249,39 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
   `colorSchemeContrast`.
 - **Large text.** The picture fits as long as `Room.fits` says so. Above that the screen is a list, see
   [Everyone and every window](design/access.md).
+
+## Not in the views yet
+
+`HoursScreen` has these, and views in `HoursUI` still go a way of their own. A line goes with its view.
+
+| `HoursScreen` | What it replaces in `HoursUI` |
+| --- | --- |
+| `Pose.daysOnSite`, whose days on site are seen, on every way | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
+| `RateSplit.shortestText` | the split of a year in `PeriodRate` where the short form would be smaller than 11, at a width of 375 from a text of 1.24 on |
+
+### In a window on a Mac
+
+There the views still show the iPhone below a toolbar. `hasTitleBar: true`, for the first `Room` and each one
+after it, turns on all that [Mac](design/mac.md) tells, so it comes with the views for it and not before.
+
+| `HoursScreen` | What it replaces in `HoursUI` on a Mac |
+| --- | --- |
+| `Room` with `hasTitleBar`: no headline, no buttons at the foot | `WindowSize.leastHeight` of 620, which is 548 then. A lower one is the list for large text today |
+| `Room.columns(_:of:)`, `Heights.month` and `Heights.year` with `stacked` and `seen` | the one set of columns in `HomeMeasures`, and rows whose hours always end at the right |
+| `Pose.standing` | `Pose.opening` for the difference and the space between hours and target |
+| `Heights.opened` | `Pose.opening` for the bar of the days on site of the week, the line of the calendars and the hairline above it, which a page has although its days stand |
+| `Pose.shareAbove` | `Pose.share` in `HomeMeasures` for all above the strip: hours, bars, signs, names and splits of the three periods and the line of the calendars, which stay as they are in a page. Only the strip goes on with `share` |
+| `HoursFigure.isButton` | the hint at rest, the box and the stop of the hours of the week, which are always there |
+| `Place.open(in:)` | `Place.open` in `Session.days(in:)` and wherever the open week is meant |
+| `WeekDrawing.event(at:)`, `Step.event` and `EventReading`, whose `seen` is a fade of 0.24 s | the sheet of a day. For the pointer over an event there is no view yet, nor for a click on one |
+| `PointerReading`, `Screen.pointed`, `StripPicture.read(by:at:)` and `label(on:width:)` | nothing: a pointer over the strip shows nothing yet |
+| `Room.index(_:)`, `Room.besideChevron(_:)`, `Room.rateTitle(_:)` | nothing: the index line above the strip, the room of a chevron behind "On site" and how much is seen of these words |
+| `Room.title(of:before:_:width:)`, `Room.size(ofHours:behind:_:width:)`, `Room.text(of:_:width:)` | nothing: the short name of a month, smaller hours behind it and the short form of the days that it still needs |
+| `OtherCalendars.grid` in `Room.calendarGrid(_:)`, and while that is empty `OtherCalendars.page(where:)` in `Room.others(_:)`; `DayKey` in both | the list of all calendars and the chevron behind an open one, below whose name a line stands instead |
+| `Heights.othersSeen` for all that stands there, also the list and the events of a calendar; `Heights.notes` for "Target today" | nothing: both are 1 on an iPhone |
+| `HomeFigures.allOthers` | `others?.all` in the menu, which is empty while something else has their place |
+| `Place.beside`, `HomeFigures.settingsBeside`, `ShownSettings.undo` | the settings above the figures; Undo in the menu, which does nothing yet |
+| `Step.frame` | `Place.step(toFrame:)` |
+| `Room.rows(of:)` | the heights in `NoticeItem` |
+| `StripValue.valueWithFigures` | `StripValue.value` for VoiceOver |
+| `SpokenHome`, in which the hours of the week can be a text and a day can have nothing to tap | `HomeMeasures.stops`, which finds the place of an element by what a tap does |

@@ -50,7 +50,7 @@ extension Screen {
     private mutating func decidePassing(at moment: Date) {
         let seen = pose(at: moment)
         guard seen.hasNoMonth else { return }
-        let isOnWay = seen.zoom != Pose(at: place).zoom
+        let isOnWay = seen.zoom != rest.zoom || pinchedWidth != nil
         motion.hold(.passing, at: isOnWay && !showsMonth ? 1 : 0)
     }
 

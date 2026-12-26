@@ -7,6 +7,8 @@ struct ColumnsTests {
         [columns.left, columns.hours, columns.line, columns.share, columns.right]
     }
 
+    private func leaf(_ width: Double) -> Leaf { Room(size: Size(width: width, height: 860)).leaf }
+
     @Test(arguments: [
         (375.0, [20.0, 259, 270, 281, 355], [20.0, 120, 128, 140, 355]),
         (402.0, [20.0, 286, 297, 308, 382], [20.0, 120, 128, 140, 382]),
@@ -26,7 +28,7 @@ struct ColumnsTests {
     @Test(arguments: [320.0, 411, 440, 1_600])
     func `the columns stay beside one another on the whole way`(width: Double) {
         let ways = stride(from: 0.0, through: 1, by: 0.01)
-            .map { places(Columns(width: width, open: $0, onSite: 1)) }
+            .map { places(Columns(in: leaf(width), open: $0, onSite: 1)) }
         for (one, next) in zip(ways, ways.dropFirst()) {
             #expect(one == one.sorted() && one[2] - one[1] >= 7)
             #expect(zip(one, next).allSatisfy { abs($0 - $1) < width / 80 })
@@ -50,7 +52,7 @@ struct ColumnsTests {
     @Test(arguments: [0.0, 0.5, 1])
     func `the days on site go out as one piece while the hours take their room`(open: Double) {
         let ways = stride(from: 1.0, through: 0, by: -0.01)
-            .map { Columns(width: 402, open: open, onSite: $0) }
+            .map { Columns(in: leaf(402), open: open, onSite: $0) }
         for (one, next) in zip(ways, ways.dropFirst()) {
             #expect(next.share - one.share > 1 && next.hours > one.hours)
             #expect(abs(next.share - next.line - one.share + one.line) < 1e-9)

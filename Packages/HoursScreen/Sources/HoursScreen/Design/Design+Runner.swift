@@ -7,6 +7,8 @@ extension Design {
         /// on a large screen, where it stays clear of the longest dates beside it.
         static let besideMonth = 1.5
         static let besideWeek = 2.0...4
+        /// The same beside a week, a month and a year in a wide window.
+        static let besideWhenWide = 4.0
         /// Half of its width in a year, in weeks.
         static let weeksInYear = 1.75
         /// The least space between it and the edge of the screen.
@@ -14,6 +16,8 @@ extension Design {
         /// How far it reaches below the line of the columns, without and with a figure in it.
         static let foot = 5.0...26
         static let radius = 8.0...16
+        /// The same in a wide window, in a year and otherwise.
+        static let radiusWhenWide = 9.0...14
         /// How much the glass of the system grows under a finger at its top and at its foot.
         static let swell = 7.0
         /// How much it grows on each side: always, and for each point of its width.

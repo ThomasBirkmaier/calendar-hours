@@ -9,12 +9,12 @@ struct PullTests {
     @Test
     func `the row of the month stays under the finger that pulls the week open`() {
         var screen = Screen.on()
-        let rest = screen.room.rest.month
-        let whole = screen.room.open.month - rest
+        let rest = screen.room.rest.month.top
+        let whole = screen.room.open.month.top - rest
         screen.drag(.begins(.down), at: start)
         for way in stride(from: 0.0, through: 160, by: 5) {
             screen.drag(.moves(way), at: start)
-            let month = screen.room.heights(screen.pose(at: start)).month
+            let month = screen.room.heights(screen.pose(at: start)).month.top
             #expect(abs(month - rest - min(way, whole)) < 0.001)
         }
     }

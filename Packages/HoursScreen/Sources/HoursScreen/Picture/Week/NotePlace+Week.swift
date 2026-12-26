@@ -29,8 +29,13 @@ extension NotePlace {
         case .empty:
             // Two weeks without a day have the same note.
             let stays = last?.isEmpty == true && next?.isEmpty == true
-            self.init((stays ? 1 : seen) * space.below, until: space.columns.hours, space)
-        case .cause(let cause): self.init(cause, space, ruler)
+            self.init((stays ? 1 : seen) * space.belowFigure, until: space.columns.hours, space)
+        case .cause(let cause):
+            if space.beside > 0 {
+                self.init(cause, space, ruler)
+            } else {
+                self.init(cause, onLeafOf: space, ruler)
+            }
         }
     }
 
@@ -51,24 +56,30 @@ extension NotePlace {
     private init?(_ opacity: Double, until end: Double, _ space: WeekSpace) {
         guard opacity > 0 else { return nil }
         let foot = space.heights.line + Design.DayLine.noteFoot * space.text
-        let open = space.open.figure + Design.DayScale.foot * space.text
+        let open = space.timesFoot
         let start = space.columns.left
         line = 0
         let spot = Spot(left: start, top: foot.mixed(with: open, space.opening))
-        texts = [Text(place: Self.anchor(at: spot, opacity, space), width: end - start)]
+        let place = Self.anchor(at: spot, opacity, space)
+        texts = [Text(place: place, width: end - start)]
         word = nil
     }
 
-    /// Creates the places of a cause and of the word beside it, or nil when they are not seen.
+    /// Creates the places of a cause and of the word beside it.
     ///
     /// It counts for all weeks, and nobody knows any days on site beside it, so it has the whole
     /// width and stays while they are open. In the opened week the scale of the hours comes to its
     /// place.
-    private init?(_ cause: CauseText, _ space: WeekSpace, _ ruler: Ruler) {
-        guard space.beside > 0 else { return nil }
+    private init(_ cause: CauseText, _ space: WeekSpace, _ ruler: Ruler) {
         let (start, end) = (space.columns.left, space.columns.right)
         let foot = space.heights.line + Design.DayLine.noteFoot * space.text
-        let word = Word(cause.button.text, endingAt: Spot(left: end, top: foot), space, ruler)
+        let word = Word(
+            cause.button.text,
+            endingAt: Spot(left: end, top: foot),
+            space.beside,
+            space,
+            ruler,
+        )
         line = 0
         let place = Self.anchor(at: Spot(left: start, top: foot), space.beside, space)
         texts = [Text(place: place, width: word.frame.left - Design.Note.gap - start)]

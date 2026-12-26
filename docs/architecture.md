@@ -182,12 +182,6 @@ pinch changes the zoom and frames the nearest period. Two touches never hold the
 last one takes it over from where it is seen. When the app leaves the front, no finger holds anything
 any more, because the system tells the end of a pinch only once the fingers are lifted.
 
-The days of a week come loose from the last to the first and spread only when they are clear of each
-other. A home day that would have to pass a day on site on its way into the grid fades over instead.
-
-When days on site end while a rate is open, the first frame still shows every day where and as it was. Then
-each day goes from its row to its place in the new column and fills up on the way.
-
 ## Drawing
 
 - A `Mark` has a form, such as a block, a line or a label, and a `Tone` that names a meaning and not a
@@ -199,8 +193,8 @@ each day goes from its row to its place in the new column and fills up on the wa
 - `StripPicture` is made from the `Facts` of a reading and draws the weeks with everything that stands
   below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
   does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
-- `WeekPicture` is made from the strip and draws the week above it, by the rules in
-  [`week.md`](design/week.md).
+- A pointer reads without moving anything. So `PointerReading` stands beside `Screen` and not in it.
+- `WeekPicture` is made from the strip and draws the week above it, see [`week.md`](design/week.md).
 - `Pose.onSite` gives the hours the room of the days on site, see [the page](design/without-on-site.md).
   Most days have another place then, so `ChangingWeeks.layers(of:)` draws both columns of a week meanwhile.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
@@ -216,6 +210,8 @@ each day goes from its row to its place in the new column and fills up on the wa
 - `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
   the boxes for lists, the sheet of a day and notices, for a size of the window and of the text. The view
   only measures how many lines a title takes. When the text is too large, the screen is a list instead.
+- `Arrangement` says whether a window is a column, a page or a sheet, see [Mac](design/mac.md). `WideRoom` has
+  the places of page and sheet, and `Room` mixes all three by `Pose.page` and `Pose.sheet`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 
@@ -269,8 +265,8 @@ widgets show a `Glance` of a page: of the week, or of the month for somebody who
 
 Every figure has one element in `HomeVoice` with its full sentence, which stays the same while something
 opens. The picture and its empty buttons are silent, and the events of an other calendar speak for
-themselves. The strip is one adjustable element with the period
-that it goes to. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
+themselves. The strip is one adjustable element with the period that it goes to, on a Mac with its
+figures. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
 
 ## Tests and evidence
 

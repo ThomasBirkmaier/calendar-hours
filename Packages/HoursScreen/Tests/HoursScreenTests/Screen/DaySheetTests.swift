@@ -44,7 +44,7 @@ struct DaySheetTests {
     @Test
     func `in a list the events of a day cover nothing, so a tap beside them opens at once`() {
         var screen = Screen.on()
-        screen.room = Room(size: screen.room.size, text: 3)
+        screen.adapt(to: Room(size: screen.room.size, text: 3), at: start)
         screen.take(.tap(.hours(.week)), at: start)
         screen.take(.day(screen.today), at: start)
         screen.take(.tap(.hours(.month)), at: start)

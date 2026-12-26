@@ -1,6 +1,7 @@
 /// Draws one week of the strip: days as a column of hours, as a grid of days, or between both.
 ///
-/// In a year of hours, all days of a week melt into one bar.
+/// In a year of hours, all days of a week melt into one bar, unless a wide window has room for
+/// them.
 struct ColumnPicture {
     /// All days of the week in one form: as blocks or as one bar.
     struct Body {
@@ -23,14 +24,16 @@ struct ColumnPicture {
 
     /// The middle of the week.
     var middle: Double { scale.middle(of: number) }
+    /// How far a pointer reads the week, from 0 to 1.
+    var pointer: Double { nearness.pointer(on: number) }
     /// The corners of the blocks in the column.
     var radius: Double { scale.columnRadius }
 
     /// The forms in which the days are seen now, what lies behind first.
     var bodies: [Body] {
         // Only a year of hours has bars, and there nothing is left of the days.
-        let bars = scale.year * (1 - scale.share.part(of: Design.Column.barsGo))
-        let days = 1 - scale.year * (1 - scale.share)
+        let bars = scale.melting * (1 - scale.share.part(of: Design.Column.barsGo))
+        let days = 1 - scale.melting * (1 - scale.share)
         return (days > 0 ? [Body(dayMarks(), seen: days * seen)] : [])
             + (bars > 0 ? [Body(barMarks(), seen: bars * seen)] : [])
     }

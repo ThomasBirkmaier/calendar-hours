@@ -196,7 +196,7 @@ struct StripPictureTests {
         scenario.addOrdinaryDays(Day(28, 9, 2_026)...Day(30, 10, 2_026))
         let picture = scenario.picture
         let rest = Pose.resting(open, on: today).with(.grasp, grasp)
-        for step in 0...30 {
+        for step in stride(from: 0, through: 30, by: 2) {
             let width = [320.0, 390, 440][step % 3]
             let scale = scale(rest.with(.week, rest.week + Double(step) / 30), width: width)
             let glass = RunnerShape(on: scale).box

@@ -4,9 +4,13 @@ import HoursCore
 extension Screen {
     /// Returns where the weeks lie on the strip at a moment.
     public func scale(at moment: Date) -> StripScale {
-        let pose = pose(at: moment)
+        scale(of: pose(at: moment), at: moment)
+    }
+
+    /// Returns where they lie in a pose at a moment.
+    func scale(of pose: Pose, at moment: Date) -> StripScale {
         let day = day(at: moment, seen: pose)
-        return StripScale(pose, telling: day, in: room.strip(pose), on: room.pixels)
+        return StripScale(pose, telling: day, in: room.stripSpace(pose), on: room.pixels)
     }
 
     /// Follows the scroll view of the strip.
@@ -39,9 +43,8 @@ extension Screen {
             touch?.lift()
             settle(at: moment)
         case .rested:
-            // The finger that has stopped the strip leaves about now. A mouse may click soon after,
-            // and it does not report that it touches the strip. The wait also has a beginning, so
-            // that a clock which is set back ends it.
+            // The finger that has stopped the strip leaves about now, and this may be reported
+            // later. The wait also has a beginning, so that a clock which is set back ends it.
             let leaving = moment - Design.Touch.leaving..<moment + Design.Touch.leaving
             noTaps = noTaps?.clamped(to: leaving)
             guard touch != nil else { return }
@@ -81,49 +84,26 @@ extension Screen {
     /// Returns the week that a tap at a point of the strip means, or nil when the strip runs, the
     /// touch has only stopped it, or the point lies beside the year that stands alone.
     ///
-    /// It is asked for a click and for a finger that leaves without having scrolled. A finger that
-    /// has scrolled is forgotten with the next step.
+    /// It is asked when a finger or the button of a mouse leaves without having scrolled. The touch
+    /// that comes first in both cases says whether it can be a tap. One that has scrolled is
+    /// forgotten with the next step.
     func tappedWeek(at point: Double, _ moment: Date) -> Int? {
-        // A touch has stopped the strip before it is asked about, but a click has not.
-        guard noTaps?.contains(moment) != true, !runs(at: moment) else { return nil }
+        noTaps?.contains(moment) == true ? nil : restingWeek(at: point, moment)
+    }
+
+    /// Returns the week that lies at a point of the strip, or nil when the strip runs or the point
+    /// lies beside the year that stands alone.
+    func restingWeek(at point: Double, _ moment: Date) -> Int? {
+        guard !runs(at: moment) else { return nil }
         let scale = scale(at: moment)
         let week = scale.week(at: point)
         return scale.visibility(of: week) == 0 ? nil : week
     }
 
-    /// Follows two fingers that zoom the strip.
-    ///
-    /// When they are lifted, the strip frames the period that is nearest.
-    public mutating func pinch(_ pinch: Pinch, at moment: Date) {
-        switch pinch {
-        case .begins:
-            // They take over what one finger holds above the strip.
-            grip = nil
-            touch?.hasZoomed = true
-            spoilTap()
-            pinchedWidth = scale(at: moment).width
-            let seen = pose(at: moment)
-            for part in Pose.Part.pinched { motion.hold(part, at: seen[part]) }
-            endJourney(at: moment)
-            stop(at: moment)
-        case .moves(let factor):
-            // Two fingers are never at the same place, so a factor of 0 is a mistake.
-            guard let pinchedWidth, factor > 0 else { return }
-            // The strip may have come into another year. From the quarter on the year is seen.
-            settle(at: moment)
-            motion.hold(.zoom, at: scale(at: moment).zoom(forWidth: pinchedWidth * factor))
-        case .ends, .lost:
-            guard pinchedWidth != nil else { return }
-            pinchedWidth = nil
-            if pinch == .ends { place.frame(pose(at: moment).unit) }
-            settle(at: moment)
-        }
-    }
-
     /// Lets the touch that is on the strip leave as no tap, because more has happened meanwhile.
     ///
     /// A tap would undo it and go to a week that nobody aimed at. Without a touch on the strip
-    /// nothing would report its end, and a click would never count again.
+    /// nothing would report its end, and no tap would ever count again.
     mutating func spoilTap() {
         if touch != nil { noTaps = Date.distantPast..<Date.distantFuture }
     }
@@ -131,7 +111,7 @@ extension Screen {
     /// Takes the strip out of the hand, because a step or another finger moves it on.
     ///
     /// A finger that has only rested there may still leave as a tap. One that has scrolled does
-    /// not, so no click waits for the momentum, which runs on unseen for seconds.
+    /// not, so no tap waits for the momentum, which runs on unseen for seconds.
     mutating func letGoOfStrip() {
         if touch?.hasScrolled == true { noTaps = nil } else { spoilTap() }
         touch = nil
@@ -147,7 +127,7 @@ extension Screen {
     }
 
     /// Holds the strip where it is seen, so that the person reads the week that is there.
-    private mutating func stop(at moment: Date) {
+    mutating func stop(at moment: Date) {
         takeHold(at: moment)
         readWeek(at: moment)
         settle(at: moment)
@@ -165,7 +145,7 @@ extension Screen {
     /// A strip that was stopped beyond the year goes back only as far as the finger leads it.
     private func withinYear(_ week: Double, from last: Double, at moment: Date) -> Double {
         guard staysInYear(at: moment) else { return week }
-        let year = Pose(at: place)
-        return week.clamped(to: min(year.firstWeek, last)...max(year.lastWeek, last))
+        let (first, end) = (rest.firstWeek, rest.lastWeek)
+        return week.clamped(to: min(first, last)...max(end, last))
     }
 }

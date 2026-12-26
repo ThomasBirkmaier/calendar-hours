@@ -6,12 +6,16 @@ struct WeekScene {
     private let space: WeekSpace
     private let opening: WeekOpening
     private let line: DayLine
+    /// The scale of the times of day.
+    private let scale: TimeScale
     /// The days from Monday to Sunday.
     private let days: [DayPicture]
+    /// The event that is read, or nil.
+    private let read: HoursPicture.Read?
 
-    /// Creates the days of a week in a space.
-    init(_ week: WeekMix, in space: WeekSpace) {
-        let way = space.room.opening(week.days.map(\.row))
+    /// Creates the days of a week in a space, in which an event may be read.
+    init(_ week: WeekMix, reading event: ReadEvent?, in space: WeekSpace) {
+        let way = space.ways(of: week.frame.rows.map(\.height))
         self.week = week
         self.space = space
         opening = way
@@ -23,19 +27,26 @@ struct WeekScene {
             room: week.room,
         )
         line = places
-        days = week.days.enumerated()
+        let times = TimeScale(hours: week.frame.hours, places: space.times)
+        scale = times
+        let pictures = week.days.enumerated()
             .map { index, day in
                 DayPicture(
                     day,
                     index,
                     in: places,
                     way.position(of: index, after: space.opening),
-                    row: way.height(of: index),
-                    block: way.block(of: index),
-                    week.scale,
+                    DayPicture.Row(
+                        height: way.height(of: index),
+                        block: way.block(of: index),
+                        seen: week.frame.rows[index].seen,
+                    ),
+                    times,
                     space,
                 )
             }
+        days = pictures
+        read = event.map { ($0, pictures[$0.day].top(of: $0)) }
     }
 
     /// Draws the week.
@@ -47,9 +58,12 @@ struct WeekScene {
     func marks(today: Weekday, _ distance: Double) -> [Mark] {
         guard space.seen > 0 else { return [] }
         let hours = HoursPicture(
-            week: week,
+            frame: week.frame,
+            calendar: week.calendar,
+            scale: scale,
             space: space,
             days: opening.top...opening.bottom,
+            read: read,
         )
         let picture = DayLinePicture(week: week, line: line, space: space)
         let present = picture.today(below: days[today.rawValue].whole, distance)

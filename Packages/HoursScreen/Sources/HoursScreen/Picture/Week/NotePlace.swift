@@ -1,4 +1,8 @@
 /// Where the note of a week stands: below the line of the week, or above its days while it is open.
+///
+/// In a wide window, where the days always stand, a cause has its place beside the figure of the
+/// week. There the words of a week without events stand where the difference would, whose place
+/// only the view knows.
 public struct NotePlace: Hashable, Sendable {
     /// A text of the note, which is cut or goes on in another line where its room ends.
     public struct Text: Hashable, Sendable {
@@ -8,7 +12,8 @@ public struct NotePlace: Hashable, Sendable {
         public let width: Double
     }
 
-    /// The framed word at the end of the row of a cause, which leads to what is missing.
+    /// The framed word at the end of the row of a cause, or below its text in a wide window, which
+    /// leads to what is missing.
     public struct Word: Hashable, Sendable {
         /// Where it stands.
         public let place: TextAnchor

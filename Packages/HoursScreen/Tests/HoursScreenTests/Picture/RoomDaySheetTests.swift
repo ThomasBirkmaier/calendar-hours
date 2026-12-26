@@ -58,7 +58,7 @@ struct RoomDaySheetTests {
             let sheet = room.sheet(around: row.box, lines: Array(repeating: 1, count: 40))
             let isBelow = index < days / 2
             let end = isBelow ? sheet.frame.bottom : sheet.frame.top
-            let edge = isBelow ? room.open.month - 5 : room.open.figure + 20 * room.text
+            let edge = isBelow ? room.open.month.top - 5 : room.open.figure + 20 * room.text
             #expect(abs(end - edge) < 1e-6)
             // The last line that is seen is a whole one, and it stands in the sheet.
             let lines = (sheet.events.height / room.text - 21 / 2 - 13 * 0.355) / 21

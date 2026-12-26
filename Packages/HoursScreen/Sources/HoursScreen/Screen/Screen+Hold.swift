@@ -1,18 +1,22 @@
 import Foundation
 
 extension Screen {
-    /// Returns the hold of the weeks at a moment, for a strip that goes with a speed, in weeks per
+    /// Returns the hold of the weeks in a pose, for a strip that goes with a speed, in weeks per
     /// second.
-    func dial(at moment: Date, speed: Double) -> Dial {
-        let pose = motion.pose(at: moment)
-        let scale = StripScale(pose, telling: place.day, in: room.strip(pose), on: room.pixels)
+    func dial(in pose: Pose, speed: Double) -> Dial {
+        let scale = StripScale(
+            pose,
+            telling: place.day,
+            in: room.stripSpace(pose),
+            on: room.pixels,
+        )
         return scale.dial(at: speed)
     }
 
     /// Returns the place that the strip needs so that it stays where it is seen when a hand lets it
     /// go with a speed.
     func place(goingAt speed: Double, at moment: Date) -> Double {
-        dial(at: moment, speed: abs(speed)).place(seen: pose(at: moment).week)
+        dial(in: motion.pose(at: moment), speed: abs(speed)).place(seen: pose(at: moment).week)
     }
 
     /// Lets a hand take hold of the strip where it is seen.
@@ -45,11 +49,9 @@ extension StripScale {
     /// Weeks that are too narrow to be counted do not hold the cursor, and those that run past hold
     /// it less, otherwise the strip would shake.
     func dial(at speed: Double) -> Dial {
-        typealias Strip = Design.Strip
         typealias Hold = Design.Hold
-        let growth = Strip.growth(frame.width)
-        let narrowest = Strip.weekInQuarter.value(at: growth) * Hold.narrowest
-        let part = width.part(of: narrowest...Strip.week.value(at: growth))
+        let narrowest = space.weekInQuarter * Hold.narrowest
+        let part = width.part(of: narrowest...space.week)
         return Dial(depth: Hold.depth * part / (1 + speed / Hold.speed))
     }
 }

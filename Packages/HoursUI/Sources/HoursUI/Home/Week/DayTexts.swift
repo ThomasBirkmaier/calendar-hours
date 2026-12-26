@@ -11,6 +11,6 @@ struct DayTexts: View {
     var body: some View {
         AnchoredText(text: day.weekday, anchor: place.weekday, width: nil)
         AnchoredText(text: day.number, anchor: place.number, width: nil)
-        AnchoredText(text: day.hours.text ?? "", anchor: place.hours, width: nil)
+        AnchoredText(text: day.text ?? "", anchor: place.hours, width: nil)
     }
 }

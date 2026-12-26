@@ -22,11 +22,14 @@ struct Grip: Hashable {
 
 extension Screen {
     /// Follows a finger above the strip.
+    ///
+    /// Where the days of the week always stand, there is nothing to pull open, and the strip has
+    /// its own hand.
     public mutating func drag(_ drag: Drag, at moment: Date) {
         switch drag {
         case .begins(let axis):
             // One of two fingers that zoom the strip may lie above it, so it holds nothing itself.
-            guard pinchedWidth == nil else { return }
+            guard pinchedWidth == nil, !room.arrangement.isWide else { return }
             // It takes over from another finger above the strip.
             grip = nil
             spoilTap()
@@ -59,7 +62,7 @@ extension Screen {
                 read(day(at: moment))
             }
             takeHold(at: moment)
-            let from = Pose(at: place).week
+            let from = rest.week
             grip = Grip(axis: axis, from: from, rest: motion.goal(of: .week) - from)
         }
         // Holds a movement that still runs, before the finger has gone any further.
@@ -131,7 +134,7 @@ extension Screen {
         at moment: Date,
     ) {
         if !reducesMotion {
-            let goal = Pose(at: place)[part]
+            let goal = rest[part]
             let push = speed.clamped(to: -most...most)
             if part == .week { motion.hold(part, at: place(goingAt: push, at: moment)) }
             motion.release(part, to: goal, speed: push, at: moment)

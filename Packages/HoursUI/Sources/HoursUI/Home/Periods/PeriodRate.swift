@@ -35,7 +35,7 @@ struct PeriodRate: View {
                     .fixedSize()
             }
         }
-        .stands(place(top + heights.rowText))
+        .stands(place(top + heights.month.figure))
         if let remaining = onSite.remaining {
             Text(verbatim: remaining.text)
                 .lettering(HomeDesign.Size.note, .regular, .soft)
@@ -44,7 +44,7 @@ struct PeriodRate: View {
                     measures.narrowing.rest(of: HomeDesign.Row.remainingGo)
                         * measures.strengthOfNotes
                 )
-                .stands(place(top + heights.rowNote))
+                .stands(place(top + heights.month.note))
         }
     }
 

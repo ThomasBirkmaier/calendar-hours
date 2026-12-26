@@ -5,7 +5,7 @@ import Testing
 /// The events of a day between two weeks.
 struct DayMixTests {
     private func event(_ times: ClosedRange<Double>, hours: Double) -> DayAtRest.Event {
-        DayAtRest.Event(times: times, hours: hours, name: nil)
+        DayAtRest.Event(times: times, hours: hours, names: [])
     }
 
     @Test

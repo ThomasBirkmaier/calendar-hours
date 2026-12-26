@@ -45,4 +45,23 @@ struct StripValueTests {
         screen.scroll(.moved(-2 * width), at: start)
         #expect(screen.strip.value == "Week 40, 28 September to 4 October")
     }
+
+    @Test
+    func `the value has the figures that a pointer reads on the strip`() {
+        var scenario = Scenario()
+        let monday = Day(12, 10, 2_026)
+        scenario.addOrdinaryDays(monday...monday)
+        scenario.calendars.append("Training")
+        scenario.add("Run", on: monday, at(18)..<at(19, 30), in: "Training")
+        var screen = Screen.on(scenario.today)
+        let value = { StripValue(screen.place, scenario.facts, .british) }
+        let week = "This week, 12 to 18 October"
+        #expect(value().valueWithFigures == "\(week): actual 8.5 hours, 0 percent on site")
+        screen.take(.tap(.other(CalendarID("Training"), .week)), at: start)
+        #expect(value().valueWithFigures == "Training, \(week): 1.5 hours")
+        #expect(value().value == week)
+        screen.take(.back, at: start)
+        screen.take(.visit(week: Weeks.number(of: Day(1, 1, 2_050))), at: start)
+        #expect(value().valueWithFigures == "Week 52, 27 December to 2 January")
+    }
 }

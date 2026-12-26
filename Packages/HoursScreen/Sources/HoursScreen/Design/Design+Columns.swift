@@ -7,6 +7,8 @@ extension Design {
         static let margin = 20.0
         /// The width of the days on site.
         static let share = 74.0...86
+        /// How much more it takes at most in a wider window.
+        static let wider = 64.0
         /// From the end of the hours to there.
         static let gap = 22.0...28
         /// The width of the hours while the days on site are open, together with the gap.
@@ -17,6 +19,10 @@ extension Design {
         /// How far beyond the edge of the screen the hairline lies when nobody uses them, so that
         /// no pixel of it is left.
         static let beyond = 1.0
+        /// On a leaf over whose edge they cannot go, how much room the days on site have from where
+        /// on something of them is seen to where all is, and before how much of it is taken.
+        static let seen = 0.55...1
+        static let taken = 0.0...0.55
     }
 
     /// The figures of the week.
@@ -30,8 +36,10 @@ extension Design {
         /// What the target takes beside the hours, and how far a figure can reach into the gap.
         static let target = 74.0...92
         static let over = 2.0
-        /// How much larger the hours are when no days on site stand beside them.
+        /// How much larger the hours are when no days on site stand beside them, and how high they
+        /// reach at most where no headline stands above them.
         static let alone = 1.1
+        static let highest = 3.0
     }
 
     /// The parts of the row of a month or a year, below the foot of its text.

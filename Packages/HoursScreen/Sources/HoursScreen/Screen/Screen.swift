@@ -13,7 +13,7 @@ public struct Screen: Hashable, Sendable {
         didSet { anchor() }
     }
     /// The space, which changes with the window and with the size of the text.
-    public var room: Room
+    public internal(set) var room: Room
     /// Whether the person wants less motion, so that everything is where it belongs at once.
     public var reducesMotion = false
 
@@ -42,7 +42,7 @@ public struct Screen: Hashable, Sendable {
     var calendars = CalendarSizes.empty
     /// The touch that moves the strip or can still do so.
     var touch: StripTouch?
-    /// When a touch or a click on the strip is no tap, or nil when each of them can be one.
+    /// When a touch of the strip is no tap, or nil when each of them can be one.
     var noTaps: Range<Date>?
     /// What a finger above the strip holds.
     var grip: Grip?
@@ -58,12 +58,12 @@ public struct Screen: Hashable, Sendable {
         return parts.compactMap(\.self) + (pinchedWidth == nil ? [] : Pose.Part.pinched)
     }
 
-    /// Whether the strip goes to a month or can stay there, as two fingers can whatever is open.
-    var showsMonth: Bool { place.unit == .month || pinchedWidth != nil }
+    /// The pose of the place alone.
+    var rest: Pose { Pose(at: place, in: room.arrangement) }
 
-    /// Where the picture comes to rest.
+    /// Where the picture comes to rest, with the sizes of what the newest reading has.
     var goal: Pose {
-        var pose = Pose(at: place)
+        var pose = rest
         pose.hours = hours ?? pose.hours
         pose.daysKnown = withholdsDays ? 0 : 1
         // A calendar that leaves the strip keeps its heights, and a list that closes its lines.
@@ -87,7 +87,7 @@ public struct Screen: Hashable, Sendable {
         today = facts.moment.today
         place = Place(today: today, countsDaysOnSite: facts.countsDaysOnSite)
         self.room = room
-        motion = Motion(at: Pose(at: place))
+        motion = Motion(at: Pose(at: place, in: room.arrangement))
     }
 
     /// Returns what is seen at a moment.
@@ -97,7 +97,7 @@ public struct Screen: Hashable, Sendable {
     public func pose(at moment: Date) -> Pose {
         var pose = motion.pose(at: moment)
         let speed = abs(motion.speed(of: .week, at: moment)) + pose.pace
-        pose.week = dial(at: moment, speed: speed).seen(from: pose.week)
+        pose.week = dial(in: pose, speed: speed).seen(from: pose.week)
         pose.tellsOfLastFacts = tellsOfLastFacts(at: moment)
         pose.leavesOpenGrid = hadOpenGrid && pose.share > 0
         if let day = dayOfJourney(at: moment) {
@@ -134,7 +134,7 @@ public struct Screen: Hashable, Sendable {
     public mutating func take(_ step: Step, at moment: Date) {
         letGoOfAll()
         if step.goesThroughTime { endJourney(at: moment) }
-        let (wasInSettings, hadList) = (place.isInSettings, place.hasList)
+        let (isAway, last) = (isAway(at: moment), place)
         if step == .rules, !place.showsRules {
             place.showsRules = true
         } else {
@@ -142,9 +142,10 @@ public struct Screen: Hashable, Sendable {
             place.showsRules = false
         }
         // A list that closes keeps its page as long as something is seen of it.
-        if place.hasList, !hadList { pagesBefore = turnedPages }
-        if wasInSettings, !place.isInSettings, !step.goesThroughTime {
-            // The present week is where every change can be read, so nobody has to wait for it.
+        if place.hasList, !last.hasList { turnListBack() }
+        let leaves = last.isInSettings || isAway && last.open != place.open
+        if leaves, !place.isInSettings, !step.goesThroughTime {
+            // The place is where every change can be read, so nobody has to wait for it.
             endJourney(at: moment)
             journey = .home
         }
@@ -156,21 +157,19 @@ public struct Screen: Hashable, Sendable {
     /// The list keeps its page while the events of one of them or the settings take its place.
     public mutating func turnList() { turnedPages += 1 }
 
+    /// Shows the first page of the list again.
+    mutating func turnListBack() { pagesBefore = turnedPages }
+
     /// Goes where a step leads from what lies below the rules, or from the rules back to it.
     private mutating func go(_ step: Step, at moment: Date) {
         switch step {
         case .tap(let target): tap(target)
-        case .visit(let week):
-            place.hideDay()
-            read(day(in: week, at: moment))
-        case .day(let day):
-            let closes = place.shownDay == day
-            read(self.day(in: Weeks.number(of: day), at: moment))
-            if closes { place.hideDay() } else { place.show(day) }
-        case .hours(let day): place.openHours(of: day)
+        case .hours(let day): place.openHours(of: day, in: room.arrangement)
+        case .frame(let unit): place.frame(unit)
         case .move(let count): place.move(by: count, today: today)
         case .today: place.goToToday(today)
-        case .back, .rules: place.goBack(today: today)
+        case .back, .rules: place.goBack(today: today, in: room.arrangement)
+        case .visit, .day, .event, .nextEvent: read(step, at: moment)
         }
     }
 
@@ -204,7 +203,7 @@ public struct Screen: Hashable, Sendable {
         noTaps = nil
         if today != self.today {
             self.today = today
-            place = Place(today: today, countsDaysOnSite: place.countsDaysOnSite)
+            place.restart(on: today)
             journey = nil
             motion = Motion(at: goal)
             knowsWhetherFirstStart = false
@@ -235,7 +234,10 @@ extension Screen {
     }
 
     /// Returns the length of the period that the strip frames at a moment.
-    func unit(at moment: Date) -> Period.Unit { isAway(at: moment) ? .week : place.unit }
+    ///
+    /// Unlike that of the place, it knows the weeks to which a changed setting has led the strip.
+    /// In a year the cursor follows a hand, and no momentum counts.
+    public func unit(at moment: Date) -> Period.Unit { isAway(at: moment) ? .week : place.unit }
 
     /// Lets a week that no month and no year frames tell of the month and the year of today or of
     /// its Thursday.

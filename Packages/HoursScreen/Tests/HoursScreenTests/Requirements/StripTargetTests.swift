@@ -7,18 +7,17 @@ import Testing
 struct StripTargetTests {
     private var scenario = Scenario()
 
-    /// Whether the week of today has a line that its days do not hide: while it is read and while
-    /// the next one is, in a few weeks, a month and a year.
+    /// Whether the week of today has a line that its days do not hide while the next one is
+    /// selected, in a few weeks, a month and a year.
     private var marks: Set<Bool> {
         let picture = scenario.picture
         let week = Weeks.number(of: scenario.today)
-        let days = [scenario.today, scenario.today.advanced(by: 7)]
         let opens: [Place.Open?] = [nil, .hours(.month), .hours(.year)]
-        let scales = days.flatMap { day in opens.map { scenario.scale($0, at: day) } }
+        let scales = opens.map { scenario.scale($0, at: scenario.today.advanced(by: 7)) }
         let looks = scales.flatMap { scale in
             [false, true]
                 .map { isOnGlass in
-                    picture.weeks(week...week, on: scale, isOnGlass: isOnGlass)
+                    picture.weeks(week...week, on: scale, isOnGlass: isOnGlass, isBent: true)
                         .map { $0.sharp(on: scale.pixels) }
                 }
         }
@@ -47,6 +46,23 @@ struct StripTargetTests {
         try scenario.setTarget(40)
         work([8, 8, 8, 8, 7.5])
         #expect(marks == [true])
+    }
+
+    @Test(arguments: [(nil, true), (Place.Open.hours(.month), true), (.hours(.year), false)])
+    mutating func `the selected week says its hours, also where the ring hides its line`(
+        open: Place.Open?,
+        hasLine: Bool,
+    ) throws {
+        try scenario.setTarget(40)
+        work([8, 8, 8, 8, 7.5])
+        let week = scenario.home(after: [open.map(Step.tap)]).figures?.week.hours
+        #expect(week?.actual == .known("39.5") && week?.target == .known("40"))
+        let glass = scenario.picture.runner(on: scenario.scale(open)).marks
+        let line = try #require(glass.first { $0.tone == .ink && $0.weight != nil }?.line.first)
+        // What the ring takes from the weeks is the only dot among them.
+        let ring = try #require(glass.first { $0.dot != nil })
+        #expect(line.top == ring.dot?.top)
+        #expect((line.left < (ring.dot?.left ?? 0) - (ring.radius ?? 0)) == hasLine)
     }
 
     @Test

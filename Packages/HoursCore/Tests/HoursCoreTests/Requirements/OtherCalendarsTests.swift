@@ -111,6 +111,21 @@ struct OtherCalendarsTests {
     }
 
     @Test
+    mutating func `an event stands on each day that it touches`() {
+        scenario.add("Night ride", on: .monday, at(22)..<at(26), in: Scenario.training)
+        scenario.add("Run", on: .monday, at(6)..<at(7), in: Scenario.training)
+        scenario.add("Swim", on: .monday.advanced(by: 2), at(6)..<at(7), in: Scenario.training)
+        let evaluation = scenario.evaluation(of: .monday ... .tuesday)
+        let titles = (0...2)
+            .map { day in
+                evaluation.events(of: Scenario.training, on: .monday.advanced(by: day))
+                    .map(\.title.text)
+            }
+        #expect(titles == [["Run", "Night ride"], ["Night ride"], []])
+        #expect(evaluation.events(of: Scenario.household, on: .monday).isEmpty)
+    }
+
+    @Test
     mutating func `[SR-eb5ae3eec25f/AK-hy0s] an all-day event is not among them`() {
         scenario.addAllDay("Rest week", on: .monday ... .sunday, in: Scenario.training)
         #expect(events(of: Scenario.training).isEmpty)

@@ -26,16 +26,17 @@ struct Bend {
         base = scale.base
         // Among the days on site stand dates, and a date that is bent cannot be read.
         across = Design.Bend.across * rim * 1.0.mixed(with: Design.Bend.acrossOfDays, scale.share)
-        // In a year weeks rest in the rims, and there a height is read.
-        raised = Design.Bend.raised * rim * (1 - scale.share) * (1 - scale.year)
+        // In a year on a phone weeks rest in the rims, and there a height is read. The glass of a
+        // wide window covers no other week.
+        let rests = scale.year * (1 - scale.space.wide)
+        raised = Design.Bend.raised * rim * (1 - scale.share) * (1 - rests)
     }
 
     /// Returns a mark as it is seen in the glass, or nil when nothing of it is seen.
     ///
     /// A mark that touches no rim keeps its form.
     func seen(_ mark: Mark, on pixels: Pixels) -> Mark? {
-        // In a rim an edge does not go from pixel to pixel, because the rim makes leaps of that.
-        let between = Pixels(density: pixels.density, sides: middle)
+        let between = between(pixels)
         if case .line(let line) = mark.form, line.end.top < base {
             return seen(line.sharp(on: between)).map { mark.formed(.line($0)) }
         }
@@ -46,6 +47,11 @@ struct Bend {
         return sharp.form.inPieces.flatMap { seen($0, of: sharp.form) }
             .map { sharp.formed(.outline($0)) }
     }
+
+    /// Returns the pixels between which the edges lie that are seen in the glass.
+    ///
+    /// In a rim an edge does not go from pixel to pixel, because the rim makes leaps of that.
+    func between(_ pixels: Pixels) -> Pixels { Pixels(density: pixels.density, sides: middle) }
 
     /// Returns where a point of the strip is seen, which can be beside the glass.
     ///
@@ -61,6 +67,13 @@ struct Bend {
             left: isLeft ? spot.left - way : spot.left + way,
             top: spot.top + height - height / (1 - raised * bend * bend),
         )
+    }
+
+    /// Returns how far from the middle of the glass something may reach that is to be seen clear of
+    /// both edges by some space.
+    func reach(clear space: Double) -> Double {
+        let bend = max(1 - space / rim, 0)
+        return box.width.half - space - across * bend * bend
     }
 
     /// Returns how strongly that is bent which lies at a depth in a rim: from 1 for what is seen at

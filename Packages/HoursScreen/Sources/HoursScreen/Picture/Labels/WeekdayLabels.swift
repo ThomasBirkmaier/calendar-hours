@@ -31,7 +31,8 @@ extension StripScale {
     var letters: Double {
         typealias Grid = Design.Grid
         let first = place(of: pose.firstWeek) - width.half
-        let inYear = max(first - Grid.lettersBesideYear, frame.left + Grid.leastLetters)
-        return (frame.left + Grid.letters).mixed(with: inYear, year)
+        let beside = Grid.lettersBesideYear.value(at: space.wide)
+        let inYear = max(first - beside, frame.left + Grid.leastLetters)
+        return (frame.left + Grid.letters.value(at: space.wide)).mixed(with: inYear, year)
     }
 }

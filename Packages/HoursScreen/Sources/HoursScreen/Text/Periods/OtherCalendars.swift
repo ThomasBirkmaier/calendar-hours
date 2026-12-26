@@ -10,7 +10,8 @@ public struct OtherCalendars: Hashable, Sendable {
     /// The calendars in ever shorter lines, each with at least one of them.
     ///
     /// The first line that fits is shown. The width of a text is known only where it is drawn, and
-    /// narrower hours than `widestHours` count with the width of these.
+    /// narrower hours than `widestHours` count with the width of these. In a wide window they are
+    /// the lines of the first page, see `page(where:)`.
     public let lines: [Line]
     /// Hours as wide as they become in a period of this length, such as “88.8” in a month.
     ///
@@ -18,12 +19,31 @@ public struct OtherCalendars: Hashable, Sendable {
     public let widestHours: String
     /// What closes the list of all calendars, or nil while only a line of them is on show.
     public let closing: TapText?
+    /// How many pages of them have been turned, or nil where the number of the others opens the
+    /// list of all.
+    let turns: Int?
+    let formats: Formats
     private let widestOfOpen: String
 
-    /// Creates the calendars beside what is open, or nil when there are none and no list of them
-    /// is open, or when something else stands in their place.
-    init?(beside open: Place.Open?, at day: Day, _ facts: Facts, _ formats: Formats) {
-        guard let unit = Self.unit(beside: open), let evaluation = facts.evaluation.content,
+    /// Creates the calendars with their hours in a period, or nil when there are none and no list
+    /// of them is open.
+    ///
+    /// - Parameters:
+    ///   - unit: The length of the period.
+    ///   - open: What is open.
+    ///   - turns: How many pages have been turned, or nil where a tap opens the list.
+    ///   - day: A day of the period.
+    ///   - facts: What is known.
+    ///   - formats: How the device writes numbers and dates.
+    init?(
+        in unit: Period.Unit,
+        beside open: Place.Open?,
+        turned turns: Int?,
+        at day: Day,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
+        guard let evaluation = facts.evaluation.content,
             let calendars = facts.snapshot.content?.calendars
         else { return nil }
         let period = Period(unit, containing: day)
@@ -42,8 +62,9 @@ public struct OtherCalendars: Hashable, Sendable {
         guard !figures.isEmpty || open == list else { return nil }
         name = periodName
         all = figures
-        lines = figures.indices.reversed()
-            .map { Line(of: $0 + 1, among: figures, unit, formats) }
+        self.turns = turns
+        self.formats = formats
+        lines = Self.lines(of: figures, unit, formats, isPage: turns != nil)
         let widest = { Design.OtherCalendars.widestHours(in: unit, isOpen: $0) }
         widestHours = formats.hours.hours(widest(false))
         widestOfOpen = formats.hours.hours(widest(true))
@@ -55,16 +76,6 @@ public struct OtherCalendars: Hashable, Sendable {
                 tap: .step(.tap(list)),
             )
             : nil
-    }
-
-    /// Returns the length of the period whose hours stand beside what is open, or nil when the days
-    /// of a week, a rate or the settings need the room.
-    private static func unit(beside open: Place.Open?) -> Period.Unit? {
-        switch open {
-        case .hours(.week), .attendance, .settings: nil
-        case .hours(let unit), .others(let unit), .other(_, let unit): unit
-        case .remaining, nil: .week
-        }
     }
 
     /// Returns hours as wide as those of one of the calendars become.

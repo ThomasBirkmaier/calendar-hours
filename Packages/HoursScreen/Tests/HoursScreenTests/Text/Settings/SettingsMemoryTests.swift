@@ -39,6 +39,19 @@ struct SettingsMemoryTests {
     }
 
     @Test
+    mutating func `[SR-93d00e07a1fa/AK-g0rh] [SR-93d00e07a1fa/AK-hf0w] so it does by a command`()
+        throws
+    {
+        let rowsBefore = scenario.targets.rows
+        try scenario.apply(rowsBefore.last?.removal?.change)
+        let screen = Screen.on(scenario.today)
+        #expect(scenario.shown(on: screen, at: start + 5).undo == nil)
+        let command = scenario.shown(on: screen, at: start + 4).undo
+        try scenario.apply(command.map(SettingsChange.target))
+        #expect(scenario.targets.rows == rowsBefore)
+    }
+
+    @Test
     mutating func `the only target can come back as well`() throws {
         try scenario.apply(scenario.targets.rows.last?.removal?.change)
         try scenario.apply(scenario.targets.rows.last?.removal?.change)

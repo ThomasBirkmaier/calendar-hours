@@ -5,6 +5,10 @@ the line of the columns. Its dates and months stand below this line. `StripPictu
 order in which they are drawn, and a view only paints them. A mark that is a text brings its forms, its
 size, its weight and its room.
 
+This page tells of the iPhone and of a narrow window. What is different beside the figures of a wide one
+stands in [Mac](mac.md#strip-in-page-and-sheet): the glass, a year with its days, and the texts. One value,
+`StripSpace.wide`, leads from the one to the other.
+
 ## Three lengths of time
 
 `Place.unit` says which one the strip frames. The settings always frame a year, but not on a Mac, where
@@ -28,15 +32,23 @@ each week, see [Month, year and days on site](periods.md).
 - The target of a week is a level line that lies behind its days and is as wide as they are. Days that
   reach the target hide it, also when only a few minutes are missing and the figures say "37.2 / 37.2". So
   a line above a week says that the target is not reached, and a week without one needs no second look. The
-  days keep half of the width of the line free above them, in whole pixels, on their way into the grid as
-  well. So the line is thinner above a week that misses its target by less than half an hour, and no day is
-  ever cut. In a year the days rise out of their bar before much of them is seen. They hide only as much of
-  a line as is seen of them, so all lines fade evenly there.
+  days keep about half of the width of the line free above them, and always a pixel, on their way into the
+  grid as well. Where the whole line has no room above this space it is thinner from end to end, and no day
+  is ever cut. On an iPhone this is so when about a quarter of an hour or less is missing. In a year the
+  days rise out of their bar before much of them is seen. They hide only as much of a line as is seen of
+  them, so all lines fade evenly there.
 - The line is `soft`. Near the cursor it turns to `ink` as the date of its week does, and goes on for
   `Design.Target.ends` beside the days, which keep the same space free there. So the ring of the cursor
   stands on it also in a week that has reached its target. Narrow weeks have shorter ends, and those of a
   year on an iPhone have none: the ring hides the line of its own week, and one beside the ring belongs to
   the week beside it. On the way to a year the ends go before the bar is seen, which is wider than the days.
+- The ring stands around the middle of this line, also of a thinner one. The hours say how thick
+  the line is and not the days, so it stays the same while these rise past it into the grid. The same few
+  minutes give the same line at every height, also while the strip moves. Line and days find their pixels
+  by themselves, so the space between them can be one pixel wider or narrower.
+- When a change lets the week reach its target, or miss it, its line goes evenly from thin to whole or
+  back, and the ring with it. When hours and target change together, as with a new day off, a line comes or
+  goes at most once.
 - A week without a target, or with nothing to work because every day is off, has no line.
 - A day off has no block. It is seen as a lower target, and as a dot in the grid.
 - The strip fades out at both edges of the screen, because it goes on there. A year does not fade.
@@ -143,8 +155,9 @@ glass. The layers from below:
   already: the view paints finished outlines. The outer edge is bent and the line of a day at home lies
   just inside it, so days on site and at home end at the same place. The line at a target goes to the side
   with the edges of its days and stays at its height, because this height is a value. So days that rise in
-  a rim can hide the line of a small miss there, but only while their week passes: in a year, whose weeks
-  rest below the rims, nothing rises. No text is bent, and neither are the small lines below the columns.
+  a rim can hide the line of a small miss there, but only while their week passes: in a year on an iPhone,
+  whose weeks rest below the rims, nothing rises. No text is bent, and neither are the small lines below the
+  columns.
 - The glass swells by `Design.Runner.swell` at both ends when a finger comes down on it, and by
   `swellOfSide` on each side, as that of the system does. It stays so until the finger leaves. A finger
   beside it moves the strip and leaves the glass as it is, because the glass of the system answers only a
@@ -187,6 +200,8 @@ the present week comes under it.
 | two fingers | the zoom follows them and the week under the cursor stays, however unevenly they move; when they leave, the nearest of the three lengths of time is framed, nothing runs on, and no button is pressed on which one of them came down; one that stays longer moves nothing |
 
 - What is open stays open for the new length of time: hours, days on site, list or one calendar.
+- In a window with page or sheet a month has weeks as wide as a week alone. So two fingers lead from the one
+  that is framed to a year, or from a year to a week, and what is not framed never shows on the way.
 - Each week holds the cursor for a short moment, as a dial does. The strip is seen at
   `week − depth · sin(2π · week) / 2π`. The depth is 0.5 for a few weeks and 0 once a week is as narrow as
   0.8 of its width in a month. It is divided by 1 + speed / 14, in weeks per second, when the strip

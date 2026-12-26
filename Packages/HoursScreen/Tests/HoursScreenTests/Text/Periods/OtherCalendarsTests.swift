@@ -58,6 +58,14 @@ struct OtherCalendarsTests {
         #expect(others.all.map(\.name) == ["Training"] && others.all.map(\.hours) == [.nothing])
     }
 
+    @Test
+    mutating func `where nobody turns pages, there is only the first one`() {
+        scenario.addOther("Choir", 18..<19, on: scenario.today)
+        let others = scenario.others(after: .tap(.others(.week)))
+        #expect(others?.page { _ in true } == others?.lines.first)
+        #expect(others?.page { $0.figures.count == 1 } == others?.lines.last)
+    }
+
     @Test(
         arguments: [
             ([.hours(.week)], .week), ([.hours(.month), .attendance(.month)], .week),
@@ -79,6 +87,22 @@ struct OtherCalendarsTests {
         #expect(rest?.others == nil && rest?.coveredOthers == nil)
     }
 
+    @Test(
+        arguments: [
+            [.others(.week)], [.other(CalendarID("Training"), .week)],
+            [.others(.month), .other(CalendarID("Training"), .month)],
+        ] as [[Place.Open]]
+    )
+    mutating func `they are the same while the settings come above them`(taps: [Place.Open]) {
+        scenario.addOther("Choir", 18..<21, on: scenario.today)
+        var screen = Screen.on(scenario.today)
+        for tap in taps { screen.take(.tap(tap), at: start - 9) }
+        let before = scenario.home(on: screen, at: start).figures?.others
+        screen.take(.tap(.settings(nil)), at: start)
+        let covered = scenario.home(on: screen, at: start + 0.1).figures?.coveredOthers
+        #expect(covered != nil && covered == before)
+    }
+
     @Test
     mutating func `a calendar without a name has the same words wherever it stands`() {
         scenario.addOther("", 8..<10, on: scenario.today)
@@ -91,6 +115,7 @@ struct OtherCalendarsTests {
     @Test
     func `before the first reading no calendar is named`() {
         let unread = scenario.unread
-        #expect(OtherCalendars(beside: nil, at: scenario.today, unread, .british) == nil)
+        let shown = scenario.shown
+        #expect(HomePage(.on(), at: start, shown, unread, .british).figures?.others == nil)
     }
 }

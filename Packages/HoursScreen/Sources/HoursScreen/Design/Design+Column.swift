@@ -17,8 +17,6 @@ extension Design {
         /// The widths of a week between which outlines and dots grow.
         static let outlineGrows = 8.0...34
 
-        /// The space above the grid.
-        static let gridHead = 10.0
         /// The space between two rows of the grid.
         static let rowGap = 6.0
         static let largestCell = (width: 42.0, height: 34.0)

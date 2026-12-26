@@ -196,7 +196,10 @@ struct VisitTests {
         calm.screen.reducesMotion = true
         closed.screen.take(.back, at: start - 5)
         // The screen is a list then and has no strip.
-        large.screen.room = Room(size: Size(width: 440, height: 860), text: 3)
+        large.screen.adapt(
+            to: Room(size: Size(width: 440, height: 860), text: 3),
+            at: start,
+        )
         for before in [held, calm, closed, large] {
             var changed = before
             changed.change()

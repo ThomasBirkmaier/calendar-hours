@@ -42,7 +42,7 @@ struct HoldTests {
         let (screen, moment) = scrolled(weeks: 14, in: 1, after: flick)
         let speed = screen.pose(at: moment).pace
         #expect(abs(speed - 14) < 1)
-        #expect(abs(screen.dial(at: moment, speed: speed).depth - 0.25) < 0.01)
+        #expect(abs(screen.dial(in: screen.pose(at: moment), speed: speed).depth - 0.25) < 0.01)
         #expect(screen.pose(at: moment + 0.1).pace < 6)
         #expect(screen.restsFrom(at: moment) > moment + 0.3)
         #expect(screen.pose(at: screen.restsFrom(at: moment)).pace == 0)

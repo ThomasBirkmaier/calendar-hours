@@ -54,4 +54,21 @@ struct LanguageTests {
             expectSameWords(SpokenHome(german), SpokenHome(british))
         }
     }
+
+    @Test
+    func `no text says what a finger does, because it can be a mouse`() {
+        var first = Scenario()
+        first.settings = SettingsDocument()
+        var words: Set<String> = []
+        for person in [first, scenario] {
+            for step in [Step.rules, .tap(.settings(nil))] {
+                let page = person.home(after: [step])
+                for text in texts(in: page) + texts(in: SpokenHome(page)) {
+                    words.formUnion(text.lowercased().split { !$0.isLetter }.map(String.init))
+                }
+            }
+        }
+        #expect(words.contains("calendars"))
+        #expect(words.isDisjoint(with: ["tap", "touch", "swipe", "press", "click"]))
+    }
 }

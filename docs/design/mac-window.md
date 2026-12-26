@@ -8,8 +8,6 @@ WITHOUT.
 
 - One window, its toolbar also in full screen. Closing it ends the app. The system keeps its size and place.
 - The least size is a content of 400 × (600 − height of the toolbar), or 400 × 600 as `minSize` of the window.
-  Until `Room` has the heights of a window, the content is at least 620 high: in a lower one, `Room.fits` is
-  false and the list for large text would come.
 - The title is "This week" or "Week 38", the subtitle "12 – 18 Oct". The toolbar has no ground and no line.
 - On the right stand "Today" and "How it counts", an i, each in the glass of the system. "Today" is there only
   while another week is read, never dimmed, with a chevron to the side on which today lies. In the present
@@ -83,20 +81,28 @@ changes, and back:
 | Over | What it shows | Shape |
 | --- | --- | --- |
 | a figure that opens | `press` behind it, and the chevron down | arrow |
-| a week on the strip | the week in `ink`, date semibold; label "5 – 11 Oct  38.8 / 36  40%" | open hand |
+| a week on the strip | the week and the line at its target in `ink`, date semibold; label "5 – 11 Oct  38.8 / 36  40%" | open hand |
 | a day of the grid | the day in full tone; label "Tue 13 Oct  On site  7.5" | open hand |
 | an event in page and sheet | its begin and end in `ink` on the line of the times, a hairline from each to the row | arrow |
 
 - The label lies in the free band at the top of the strip, 5 below its edge, 18 high, 13 semibold and medium,
   on `ground`, over the middle of its week, 6 clear of the glass and 8 of the window. In the glass is none.
 - Where a side of the glass has no room for it, the label first says less: without the share, without the
-  target; a day without its hours. Then it goes to the other side of the glass. It is never cut by the window.
+  target; a recorded day without its place, "Tue 13 Oct  7.5"; a day off without its hours, and then a long
+  reason gives way to its kind, such as "Holiday". Then it goes to the other side of the glass. It is never
+  cut by the window. For a day of the week in the glass the label stands on the left of the glass.
+- The label says "Off" for a week without a working day and "h" behind the hours of one without a target. With
+  a calendar on the strip it says "Training 1.5", then the hours alone. A day without anything has none.
+- The view keeps a `PointerReading`. It gives it what `Screen.pointed` answers after each move of the pointer
+  and each change of the screen, or nil for a window behind, and draws as long as `restsFrom` says:
+  `StripPicture.read(by:at:)`, then `marks(on:)` and above them `label(on:width:)`.
 - The two hairlines of an event lie over those of the times and end at the upper edge of its block, those of
   a way to work at its line. Times of the scale beside those of the event fade.
-- The name of the event stands 12 behind the times, or 12 before them without room there, when its block does
-  not say all of it. The reason of a day off stands before the name when its row has no room for it. A way to
-  work says so: "Train, commute".
-- Nothing else dims, because a pointer passes many events.
+- The name of the event stands 12 behind the times, or 12 before them without room there, when its row does
+  not say all of it. For an event that takes nearly the whole scale it stands between them. The reason of a
+  day off stands before the name when its row has no room for it. A way to work says so: "Train, commute".
+- An event is met in the whole height of its row and up to 3 beside it, by the pointer and by a click. Where
+  two are, it is the shorter one. Nothing else dims, because a pointer passes many events.
 - Nothing opens or moves by the pointer alone. It shows nothing while the strip runs, while a button is held
   and in a window behind. All that it shows comes and goes in 0.24 s.
 
@@ -153,9 +159,12 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 
 - **Order:** as [on the iPhone](access.md#voiceover). In page and sheet the days follow the figures of the
   week at all times. The toolbar comes last. The hours of the week are a text, and a button only when a
-  click does something.
-- **A day** says what the pointer reads: "Tuesday 13: 7.5 hours, on site. Workshop 8:15 to 12:15, …". The
-  strip is adjustable and has the figures of the label as its value. "+7" says "More calendars".
+  click does something. Of the calendars only those are spoken that are seen.
+- **A day** says all that the pointer reads in it: "Tuesday, 13 October: 7.5 hours, on site, Commute from
+  07:15 to 08:00, Project from 08:15 to 12:30, …". The strip is adjustable and has the figures of the label in
+  its value, `StripValue.valueWithFigures`. "+7" says "More calendars". An event that is read follows its day.
+- **The meaning of the days** while days on site are open is one sentence, "October: 12 on site, 9 home, 1
+  off", in place of one for each rate.
 - **Widgets** have the small and the medium size of [Widgets](widgets.md), in full colour on `card` on an
   empty desktop. Behind windows the system takes ground and hue away. Give it opaque greys then: figures,
   bars and full days #FFFFFF, targets #B3B3B3, rails and outlines #999999, letters on a full day #1E1E1E. Red

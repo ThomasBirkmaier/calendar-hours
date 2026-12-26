@@ -4,7 +4,7 @@ extension Room {
     /// The strip takes the space of the other calendars, and the days on site are the large figure.
     var days: Heights {
         typealias Days = Design.Days
-        let columns = Columns(width: size.width, open: 1, onSite: 1)
+        let columns = Columns(in: leaf, open: 1, onSite: 1)
         let space = columns.right - columns.share
         var heights = rest
         heights.strip = rest.others + Days.stripHead
@@ -15,13 +15,17 @@ extension Room {
         return heights
     }
 
-    /// The size of the hours for somebody who does not use days on site.
+    /// Returns the size of the hours for somebody who does not use days on site.
     ///
     /// They fill the wide head a little more and grow from their foot into the space above them, at
-    /// most up to the least distance from the headline.
-    var figureAlone: Double {
-        let space = rest.figure - rest.headline - Design.Rest.figureHead * text
-        return min(rest.figureSize * Design.Figure.alone, space / Design.Rest.digit)
+    /// most up to the least distance from the headline or from the title bar.
+    func figureAlone(_ heights: Heights) -> Double {
+        let highest =
+            hasTitleBar
+            ? Design.Figure.highest
+            : heights.headline + canvas.figureHead * text
+        let space = heights.figure - highest
+        return min(heights.figureSize * Design.Figure.alone, space / Design.Rest.digit)
     }
 }
 
@@ -46,7 +50,10 @@ extension Heights {
     /// line of its label.
     func mixed(withSettings settings: Self, _ part: Double) -> Self {
         typealias Settings = Design.Settings
-        var heights = mixed(with: settings, part, figure: part.part(of: Settings.shrinks).eased)
+        let shrinks = part.part(of: Settings.shrinks)
+        var heights = mixed(with: settings, part, figure: shrinks.eased)
+        heights.month = month.mixed(with: settings.month, part, sizes: shrinks)
+        heights.year = year.mixed(with: settings.year, part, sizes: shrinks)
         let rises = part.part(of: Settings.rises).eased
         // Until it rises, it keeps its distance from the label.
         let way = heights.headline - headline - (figure - headline) * rises

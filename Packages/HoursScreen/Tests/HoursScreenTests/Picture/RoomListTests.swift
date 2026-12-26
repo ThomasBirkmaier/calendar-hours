@@ -27,9 +27,9 @@ struct RoomListTests {
     ) {
         let room = Room(size: size)
         let open = room.heights(pose(1))
-        #expect(open.month == room.rest.month && open.figure == room.rest.figure)
+        #expect(open.month.top == room.rest.month.top && open.figure == room.rest.figure)
         let strips = [1.0, 3, 5, 20].map { room.heights(pose($0)).strip }
-        let heights = [open.row, open.others] + strips
+        let heights = [open.month.height, open.others] + strips
         #expect(zip(heights, expected).allSatisfy { abs($0 - $1) < 0.02 })
     }
 
