@@ -17,10 +17,13 @@ The line stands in the middle between `Heights.others` and `Heights.strip`. `Hei
 | rest | ends at `right` | 15 semibold `ink`: "+2" |
 
 - As many calendars stand there as fit when all their figures are as wide as possible: "8.8" in a week,
-  "88.8" in a month, "888.8" in a year. So none of them comes or goes while the strip runs.
+  "88.8" in a month, "888.8" in a year. So their hours let none of them come or go
+  while the strip runs.
 - A long name ends with "…". It is at most 130 wide, and less when two calendars would not fit otherwise.
 - A calendar without hours in this period keeps its place with "–".
 - When a figure changes its width, what stands behind it follows by spring 0.36 and never overlaps.
+- Between a long and a short name of a month there can be room for one calendar more. It comes in its place
+  from 0.18 s in 0.14 s, when the others are out of it. One that has no room any more goes at once.
 - The line has gone while the week is open, the days on site are open or the settings are open. It goes in
   0…0.18 of `Heights.opened`, in 0…0.25 of `settings` and in 0…0.4 of `Pose.shareAbove`. Meanwhile
   `HomeFigures.coveredOthers` has its texts, also "Work" and the chevron of what is open below the settings.

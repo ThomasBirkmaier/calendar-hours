@@ -10,6 +10,11 @@ struct OthersRow: View {
     /// right.
     static let rest = 44.0
     private static let end = 12.0
+    /// How long a calendar for which there is room now waits, so that the others have made it, and
+    /// how long it takes to come, in seconds.
+    static let wait = 0.18
+    private static let comes = 0.14
+    private static let arrives = Animation.easeOut(duration: comes).delay(wait)
 
     /// The name of the period whose hours these are.
     let name: String
@@ -27,9 +32,10 @@ struct OthersRow: View {
     var body: some View {
         HStack(spacing: 0) {
             if lineup.hasPeriod { period }
-            if let work = lineup.work { button(of: work) }
+            // What has no room any more goes at once, so nothing moves over it.
+            if let work = lineup.work { button(of: work).fades(in: Self.arrives, out: nil) }
             ForEach(lineup.figures) { figure in
-                button(of: figure)
+                button(of: figure).fades(in: Self.arrives, out: nil)
             }
             Spacer(minLength: 0)
             rest
@@ -62,6 +68,7 @@ struct OthersRow: View {
                 take(step)
             } label: {
                 Text(verbatim: others.text)
+                    .contentTransition(.identity)
                     .lettering(HomeDesign.Size.small, .semibold, .ink)
                     .fixedSize()
                     .modifier(OnMiddle())
