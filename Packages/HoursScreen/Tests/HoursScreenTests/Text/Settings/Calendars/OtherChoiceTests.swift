@@ -67,6 +67,18 @@ struct OtherChoiceTests {
     }
 
     @Test
+    mutating func `one that is left out stays offered when its events are long ago`() throws {
+        scenario = Scenario()
+        scenario.addOther("Choir", 18..<20, on: Day(4, 3, 2_024))
+        #expect(rows.isEmpty)
+        scenario.leaveOut("Choir")
+        #expect(rows.map(\.spoken) == ["Choir, none this year"])
+        #expect(scenario.sentenceOfOthers == "[No] other calendars shown")
+        try scenario.tapOthers("Choir")
+        #expect(rows.isEmpty)
+    }
+
+    @Test
     mutating func `twins go together, and namesakes say their account`() throws {
         scenario = Scenario()
         for (index, name) in ["Diary@Home@1", "Diary@Home@2", "Diary@Club", "Garden"].enumerated() {
