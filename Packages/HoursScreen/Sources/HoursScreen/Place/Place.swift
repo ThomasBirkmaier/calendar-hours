@@ -130,13 +130,6 @@ public struct Place: Hashable, Sendable {
 }
 
 extension Place {
-    /// Closes each calendar that is none of the others any more, and a list without any of them.
-    ///
-    /// It does so also below the settings, and the person stays in the same week, month or year.
-    mutating func closeCalendars(except others: Set<CalendarID>) {
-        opened = opened?.among(others)
-    }
-
     /// Notes whether days on site are counted.
     ///
     /// When they no longer are, what is open about them closes, also the question for the goal.

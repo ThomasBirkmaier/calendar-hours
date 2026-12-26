@@ -22,6 +22,19 @@ struct OthersQuestionTests {
         for (name, _) in Scenario.nine { scenario.leaveOut(name) }
     }
 
+    /// Returns what the app knows while a year is on show.
+    private func facts(showing year: Int) -> Facts {
+        let period = Period(.year, containing: Day(1, 1, year))
+        let snapshot = Snapshot(
+            of: period.daysToRead(today: scenario.today),
+            clock: scenario.clock,
+            at: scenario.time,
+            in: scenario.store,
+        )
+        let reading = Reading(snapshot, settings: scenario.settings)
+        return Facts(reading, by: scenario.settings, at: scenario.moment)
+    }
+
     @Test(arguments: [true, false])
     mutating func `the titles close, and the list stays without the calendar`(isFromList: Bool) {
         let titles = Place.Open.other(Self.garden, .week)
@@ -54,6 +67,34 @@ struct OthersQuestionTests {
         screen.take(.tap(.others(unit)), at: start)
         screen.follow(scenario.facts, at: start)
         #expect(screen.place.open == .others(unit))
+    }
+
+    @Test(arguments: [.others(.year), .other(CalendarID("Training"), .year)] as [Place.Open])
+    mutating func `what is open stays in years without an hour, whatever is left out`(
+        open: Place.Open
+    ) {
+        // The years around today are read, and those around the one on show.
+        scenario = Scenario()
+        scenario.addOther("Garden", 18..<20, on: scenario.today)
+        scenario.addOther("Training", 18..<20, on: Day(14, 6, 2_023))
+        scenario.leaveOut("Garden")
+        var screen = screen(after: open)
+        for year in 2_023...2_026 {
+            screen.follow(facts(showing: year), at: start)
+            #expect(screen.place.open == open)
+        }
+    }
+
+    @Test
+    mutating func `titles stay while their calendar has only full days, whatever is left out`() {
+        scenario = Scenario()
+        scenario.calendars += ["Garden", "Training"]
+        scenario.addAllDay("Camp", on: scenario.today...scenario.today, in: "Training")
+        scenario.leaveOut("Garden")
+        let titles = Place.Open.other(CalendarID("Training"), .year)
+        var screen = screen(after: titles)
+        screen.follow(scenario.facts, at: start)
+        #expect(screen.place.open == titles)
     }
 
     @Test

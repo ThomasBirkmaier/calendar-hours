@@ -30,9 +30,9 @@ picture to it, see [Architecture](architecture.md).
   period, and the hours take the room with the movement that every other change has. The question for
   the goal closes as well.
 - A calendar whose titles are open closes when it gets a role, is left out or goes from the device, also below
-  the settings. The list from which it came is open then, as long as there is any other calendar. A list also
-  closes when each calendar with an hour is left out. While nothing is known of the calendars, nothing of them
-  closes.
+  the settings. The list from which it came is open then, as long as there is any other calendar. Once one is
+  left out, those with only full days do not keep the list open. A year without an event closes nothing.
+  While nothing is known of the calendars, nothing of them closes.
 - The question for the other calendars closes when the settings can ask for none any more, also in a window of
   their own. The settings stay open.
 - What is open for a week, a month or a year and is tapped for another length of time does not close, but

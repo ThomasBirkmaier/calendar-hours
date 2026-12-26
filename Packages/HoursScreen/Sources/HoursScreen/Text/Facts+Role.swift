@@ -1,20 +1,27 @@
 import HoursCore
 
 extension Facts {
-    /// The calendars of the device that have no role and that the user has not left out, or none
-    /// once each one with an hour is left out.
-    ///
-    /// One with nothing but birthdays cannot be left out, and alone it would keep an empty list
-    /// open.
+    /// The calendars of the device that have no role and that the user has not left out.
     var otherCalendars: Slot<Set<CalendarID>> {
         reading.map { reading in
-            let assignment = reading.assignment
-            let hasHours = reading.evaluation?.hasOtherCalendars != false
-            guard assignment.leftOut.isEmpty || hasHours else { return [] }
-            return Set(reading.snapshot.calendars.map(\.id))
-                .subtracting(assignment.roles.keys)
-                .subtracting(assignment.leftOut)
+            Set(reading.snapshot.calendars.map(\.id))
+                .subtracting(reading.assignment.roles.keys)
+                .subtracting(reading.assignment.leftOut)
         }
+    }
+
+    /// Whether the calendars are known and the list of the other ones has nothing to name.
+    ///
+    /// Once one is left out, those with nothing but full days do not count, such as birthdays:
+    /// they cannot be left out, and alone they would keep an empty list open. One of which nothing
+    /// has been read does count, because its hours can lie in another year.
+    var listsNoCalendar: Bool {
+        guard let reading = reading.content, let others = otherCalendars.content else {
+            return false
+        }
+        guard !reading.assignment.leftOut.isEmpty else { return others.isEmpty }
+        return reading.evaluation?.hasOtherCalendars == false
+            && others.isSubset(of: reading.snapshot.events.map(\.calendar))
     }
 
     /// The names that more than one other calendar has, so that VoiceOver speaks their account.

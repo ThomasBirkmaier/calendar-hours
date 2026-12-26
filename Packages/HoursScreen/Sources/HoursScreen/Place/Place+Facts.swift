@@ -13,7 +13,8 @@ extension Place {
         if facts.countsDaysOnSite != countsDaysOnSite {
             count(daysOnSite: facts.countsDaysOnSite)
         }
-        if let others = facts.otherCalendars.content { closeCalendars(except: others) }
+        if let others = facts.otherCalendars.content { opened = opened?.among(others) }
+        if facts.listsNoCalendar { opened = opened?.withoutList }
         if facts.offersNoCalendar { close(.others) }
         if facts.reading.content?.cause?.ofActualHours != nil { opened = opened?.withoutWork }
         if let day = shownDay, !facts.hasRow(day) { hideDay() }

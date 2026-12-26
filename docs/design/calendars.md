@@ -73,9 +73,9 @@ This week ⌃
   the calendars of the line do, and the next one comes as the list does. The hours of another week change
   at once.
 - A row that is no longer needed fades while the strip rises over it.
-- The open list closes with its last calendar, also below the settings. That is so when all of them get a role
-  or go from the device, and when each one with an hour is left out. One with nothing but birthdays cannot be
-  left out, and alone it would keep an empty list open.
+- The open list closes with its last calendar, also below the settings: when each of them has got a role, is
+  left out or has gone from the device. Nobody can leave out a calendar with only full days, such as
+  birthdays, so once another one is left out it does not keep the list open.
 
 | Time | Opening, 0.5 s |
 | --- | --- |
