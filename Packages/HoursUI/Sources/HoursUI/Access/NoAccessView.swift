@@ -6,9 +6,13 @@ import SwiftUI
 struct NoAccessView: View {
     /// What the page says.
     let page: NoAccessPage
+    /// What is wrong beside the access, or nothing when the bar of a window has it.
+    let notices: [Notice]
     /// The box for the notices at the foot, or nil when the text is too large for anything but a
     /// list.
     let foot: CGRect?
+    /// How large everything is.
+    let sizes: AccessSizes
     /// Does what a tap asks for.
     let take: (Tap) -> Void
     @State
@@ -31,27 +35,27 @@ struct NoAccessView: View {
             ScrollView { column }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(.bottom, width * AccessDesign.free)
+        .padding(.bottom, width * sizes.free)
         .overlay {
-            if let foot { FootNotices(notices: page.notices, box: foot, take: take) }
+            if let foot { FootNotices(notices: notices, box: foot, take: take) }
         }
     }
 
     private var column: some View {
         VStack(alignment: .leading, spacing: 0) {
             EmptyWeek()
-            AccessText(cause: page.cause)
+            AccessText(cause: page.cause, sizes: sizes)
                 .padding(.horizontal, AccessDesign.left)
             if let tap = page.cause.button.tap {
                 Button(page.cause.button.text) { take(tap) }
-                    .buttonStyle(FilledButtonStyle())
+                    .buttonStyle(FilledButtonStyle(sizes: sizes))
                     .answersKeys(tap, isSeen: true) { take(tap) }
                     .accessibilityIdentifier("access")
                     .padding(.horizontal, AccessDesign.left)
                     .padding(.top, AccessDesign.Button.head)
             }
-            if foot == nil, !page.notices.isEmpty {
-                NoticeLines(notices: page.notices, take: take)
+            if foot == nil, !notices.isEmpty {
+                NoticeLines(notices: notices, take: take)
                     .padding(.horizontal, AccessDesign.left)
             }
         }

@@ -5,6 +5,8 @@ import SwiftUI
 struct FilledButtonStyle: ButtonStyle {
     private typealias Design = AccessDesign.Button
 
+    /// How large it is.
+    let sizes: AccessSizes
     @Environment(\.palette)
     private var palette
     @Environment(\.textScale)
@@ -12,11 +14,11 @@ struct FilledButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: HomeDesign.Size.name * scale, weight: .semibold))
+            .font(.system(size: sizes.detail * scale, weight: .semibold))
             .foregroundStyle(palette.color(of: .siteText))
             .padding(.horizontal, Design.side)
-            .padding(.vertical, Design.air)
-            .frame(minHeight: Design.height)
+            .padding(.vertical, sizes.air)
+            .frame(minHeight: sizes.button)
             .background(palette.color(of: .site), in: .capsule)
             .opacity(configuration.isPressed ? Design.pressed : 1)
     }

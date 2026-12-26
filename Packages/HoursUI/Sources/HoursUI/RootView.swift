@@ -62,7 +62,13 @@ struct RootView: View {
     var body: some View {
         Group {
             if let page = session.missingAccess {
-                NoAccessView(page: page, foot: boxOfNotices, take: take)
+                NoAccessView(
+                    page: page,
+                    notices: bar == nil ? page.notices : [],
+                    foot: boxOfNotices,
+                    sizes: bar == nil ? .screen : .window,
+                    take: take,
+                )
             } else {
                 WeeksView(session: session, take: take)
             }
