@@ -78,16 +78,17 @@ struct TargetPicture {
         scale.pixels.edge(near: level - air) + whole.half
     }
 
-    /// Returns how far the line above a week has gone up, because its days would touch it.
+    /// Returns how far the middle of the line above a week has gone up, because the days leave less
+    /// room for it.
     ///
     /// The ring of the cursor goes with it. The hours decide and not the days, which leave their
     /// height on the way into the grid.
     func lift(of number: Int) -> Double {
         guard let column = columns[number], let level = level(of: number) else { return 0 }
         let upper = level - air
-        let top = scale.base - scale.height(of: column.hours)
-        let line = rest(from: upper, to: column.reachesTarget ? upper : top - air)
-        return line.map { upper - $0.upper } ?? 0
+        let foot = foot(below: scale.base - scale.height(of: column.hours), column, upper)
+        let line = rest(from: upper, to: foot, column.reached)
+        return upper - line.upper + (whole - line.thick).half
     }
 }
 
@@ -115,26 +116,34 @@ extension TargetPicture {
         let near = 1 - abs(Double(layer.week.number) - scale.pose.week)
         let come = near.part(of: Design.Target.endsCome)
         let ends = come > 0 ? come * room : 0
-        let (middle, upper) = (layer.week.middle, level - air)
-        let feet = layer.bodies.map { body in
-            // Days that reach the target hide the line, also when a pixel is missing.
-            min(top(of: body.marks) - air, layer.week.column.reachesTarget ? upper : .infinity)
-        }
-        let rests = feet.map { rest(from: upper, to: $0) }
+        let (middle, upper, column) = (layer.week.middle, level - air, layer.week.column)
+        let feet = layer.bodies.map { foot(below: top(of: $0.marks), column, upper) }
         // The last of them is the one in front.
-        let (top, thick) = rests.last.flatMap(\.self) ?? (upper, whole)
-        let line = line(from: top, thick, around: middle, ends)
+        let front = rest(from: upper, to: feet.last ?? .infinity, column.reached)
+        let thick = scale.pixels.width(front.thick)
+        let line = line(from: front.upper, thick, around: middle, ends)
             .turned(to: .ink, max(near.part(of: Design.Label.turns), layer.week.pointer))
         let corners = layer.bodies.map { ends > 0 ? corner(of: $0.marks) : 0 }
-        let spaces = zip(corners, zip(feet, rests))
-            .map { corner, place in
-                let (foot, rest) = place
-                guard let rest else { return space(from: foot, around: middle, ends, corner) }
-                return space(from: max(foot, rest.upper + rest.thick), around: middle, 0, corner)
+        let spaces = zip(corners, feet)
+            .map { corner, foot in
+                let left = rest(from: upper, to: foot, 0)
+                let start = foot > upper ? max(foot, left.upper + left.thick) : foot
+                // Ends that reach further down than this keep clear of the days beside them.
+                let isBeside =
+                    scale.pixels.edge(near: front.upper) + thick
+                    > scale.pixels.edge(near: start) + scale.pixels.width(0).half
+                return space(from: start, around: middle, isBeside ? ends : 0, corner)
             }
         // The one in front hides the line as a whole, the other one as far as it is seen.
         let parts = layer.bodies.dropLast().map(\.seen) + [layer.week.seen]
         return (line.faded(to: layer.week.seen), zip(spaces, parts).map { $0.faded(to: $1) })
+    }
+
+    /// Returns where the space of the days of a column begins, which end at a height.
+    ///
+    /// Days that reach the target hide the line, also when a pixel is missing.
+    private func foot(below top: Double, _ column: WeekColumn, _ upper: Double) -> Double {
+        min(top - air, column.reachesTarget ? upper : .infinity)
     }
 
     /// Returns where the highest of some days ends, on its way into the grid as well.
@@ -157,17 +166,25 @@ extension TargetPicture {
         return blocks.map { $0.corners.upper + $0.box.top - top }.min() ?? 0
     }
 
-    /// Returns what is seen of a line with its upper edge at one height, while the space of the
-    /// days begins at another one, or nil when they reach the line.
+    /// Returns what is left of a line with its upper edge at one height, while the space of the
+    /// days begins at another one.
     ///
     /// A line that this space would cut is thinner from end to end, and always has a pixel. Where
-    /// the days keep no more than one free, this pixel goes above it.
-    private func rest(from upper: Double, to foot: Double) -> (upper: Double, thick: Double)? {
-        guard foot > upper else { return nil }
+    /// the days keep no more than one free, this pixel goes above it. Of a week that reaches its
+    /// target only the ends are seen, so there the line is whole. While a change leads from the one
+    /// to the other, it goes evenly between both.
+    private func rest(
+        from upper: Double,
+        to foot: Double,
+        _ reached: Double,
+    ) -> (upper: Double, thick: Double) {
         let (pixels, pixel) = (scale.pixels, scale.pixels.width(0))
-        let thick = pixels.edge(near: foot) - pixels.edge(near: upper)
-        let isInTheWay = thick < pixel.half && air <= pixel
-        return (isInTheWay ? upper - pixel : upper, thick.clamped(to: pixel...whole))
+        let free = pixels.edge(near: foot) - pixels.edge(near: upper)
+        let isInTheWay = foot > upper && free < pixel.half && air <= pixel
+        return (
+            (isInTheWay ? upper - pixel : upper).mixed(with: upper, reached),
+            free.clamped(to: pixel...whole).mixed(with: whole, reached),
+        )
     }
 
     /// Returns the line below its upper edge, with a part of its ends.

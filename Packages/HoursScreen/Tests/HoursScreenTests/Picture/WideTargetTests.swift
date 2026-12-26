@@ -116,8 +116,7 @@ struct WideTargetTests {
                 .runner(on: scale)
                 let line = try #require(runner.marks.first { $0.tone == .ink }?.line.first?.top)
                 let ring = try #require(runner.cursor.compactMap(\.dot).first?.top)
-                // The middle of a line of one pixel lies half a pixel beside that of a whole one.
-                #expect(abs(line - ring) * density < 0.51)
+                #expect(abs(line - ring) < 1e-6)
             }
         }
     }

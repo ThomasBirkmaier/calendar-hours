@@ -20,6 +20,9 @@ struct WeekColumn: Hashable, Sendable {
     let days: [Entry]
     /// How much of a target is seen, from 0 to 1, because it may come or go.
     var targetPart = 1.0
+    /// How far a change has come to a week that reaches its target, from 0 to 1, or nil when
+    /// nothing changes.
+    var reaching: Double?
     /// For how much its line above the strip has room without days on site.
     var room = LineRoom.usual
     /// Whether it tells days on site from days at home.
@@ -52,6 +55,8 @@ struct WeekColumn: Hashable, Sendable {
     var reachesTarget: Bool {
         target.map { Self.tenths(hours) >= Self.tenths($0) } ?? false
     }
+    /// How much the week is one that reaches its target, from 0 to 1.
+    var reached: Double { reaching ?? (reachesTarget ? 1 : 0) }
     /// How much of any full day there is in the column, from 0 to 1.
     var filled: Double { days.reduce(0) { max($0, $1.look.filledInColumn) } }
 
