@@ -8,7 +8,8 @@ extension HomeMeasures {
         switch subject {
         case .hoursOfWeek: wide?.hoursOfWeek
         case .day(let day): days.first { $0.id == day }.map { CGRect($0.box) }
-        case .dayKey: places.map(CGRect.init).reduce(boxOfLine) { $0.union($1) }
+        case .dayKey:
+            places.isEmpty ? boxOfLine : places.map(CGRect.init).reduce(.null) { $0.union($1) }
         }
     }
 

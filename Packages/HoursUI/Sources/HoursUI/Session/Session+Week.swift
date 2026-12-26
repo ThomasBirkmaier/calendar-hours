@@ -20,13 +20,14 @@ extension Session {
         )
     }
 
-    /// Returns the rows of an opened week that take a finger.
+    /// Returns the rows of an opened week that take a finger, or a click on their events where the
+    /// days always stand.
     ///
     /// A day does as soon as it can be read in its row. None does while the week closes, because
     /// all rows go back to the same line, or while the strip still runs to another week, because
     /// a tap would lead back to the one that passes.
     func days(in week: WeekDrawing) -> [DayPlace] {
-        guard !screen.room.arrangement.isWide, screen.open == .hours(.week) else { return [] }
+        guard screen.room.arrangement.isWide || screen.open == .hours(.week) else { return [] }
         let goal = Period(.week, containing: screen.place.day)
         return week.rows.filter { row in
             goal.days.contains(row.id) && row.weekday.opacity > 1.0.half

@@ -139,8 +139,8 @@ extension HomeMeasures {
         }
         let known = Set(found.map(\.0))
         // What is open on the strip stands there one behind the other: the weeks of a month, the
-        // months of a year, or the days behind a rate.
-        let parts = taps.filter { !known.contains($0) }
+        // months of a year, or the days behind a rate. The days of the week stand above it.
+        let parts = taps.filter { !known.contains($0) && !$0.isOfNextEvent }
         let strip = CGRect(x: 0, y: heights.strip, width: width, height: foot - heights.strip)
         found += zip(parts, strip.columns(parts.count))
         return Dictionary(found) { first, _ in first }

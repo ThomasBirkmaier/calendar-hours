@@ -61,6 +61,17 @@ struct WideStopTests {
     }
 
     @Test(arguments: WideWindow.allCases)
+    func `the weeks of an open month share the whole strip`(window: WideWindow) throws {
+        window.open(test)
+        test.finish(.tap(.hours(.month)))
+        let top = test.measures.heights.strip
+        let boxes = test.stops().filter { $0.box.minY >= top && $0.element.tap != nil }.map(\.box)
+        let (first, last) = (try #require(boxes.first), try #require(boxes.last))
+        #expect(boxes.count >= 4 && first.minX == 0 && abs(last.maxX - window.box.width) < 1e-6)
+        #expect(zip(boxes, boxes.dropFirst()).allSatisfy { abs($0.maxX - $1.minX) < 1e-6 })
+    }
+
+    @Test(arguments: WideWindow.allCases)
     func `an event that is read has the place of its day`(window: WideWindow) throws {
         window.open(test)
         let day = try #require(test.stops().first { $0.element.tap?.isOfNextEvent == true })
@@ -83,12 +94,7 @@ struct WideStopTests {
         #expect(zip(calendars, places.dropFirst()).allSatisfy { $0.box == $1 })
         test.finish(.tap(.attendance(.month)))
         let key = try #require(stop(at: .dayKey))
-        #expect(places.allSatisfy(key.box.contains))
+        #expect(key.box == places.reduce(.null) { $0.union($1) })
         #expect(test.stops().allSatisfy { $0.element.tap?.isOfOthers != true })
     }
-}
-
-extension Tap {
-    /// Whether it reads the next event of a day.
-    var isOfNextEvent: Bool { if case .step(.nextEvent) = self { true } else { false } }
 }

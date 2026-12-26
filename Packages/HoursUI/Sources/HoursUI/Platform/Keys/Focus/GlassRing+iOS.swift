@@ -2,7 +2,7 @@
     import HoursScreen
     import SwiftUI
 
-    /// Draws nothing, because no key moves the strip of a phone.
+    /// Draws nothing, because the strip of a phone has the ring of the system.
     struct GlassRing: ViewModifier {
         /// The glass.
         let runner: Runner
