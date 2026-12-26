@@ -74,6 +74,10 @@ enum Opened: Hashable {
     /// of their month or year say what is wrong.
     var withoutWork: Self? { if case .work = self { behind } else { self } }
 
+    /// What is open once the list of the other calendars has nothing to name: the hours of its
+    /// month or year, and in a week nothing.
+    var withoutList: Self? { if case .others = self { behind } else { self } }
+
     /// Creates what a tap opens, or nil for the settings, which lie above all of this, and for the
     /// titles of the work in a week, which has none.
     ///
@@ -100,12 +104,12 @@ enum Opened: Hashable {
         unit == .week ? nil : .hours(unit)
     }
 
-    /// Returns what is left of this when only some calendars are without a role on the device.
+    /// Returns what is left of this when only some calendars are other calendars.
     func among(_ others: Set<CalendarID>) -> Self? {
-        switch self {
-        case .others where others.isEmpty: behind
-        case .other(let calendar, _, _) where !others.contains(calendar): behind?.among(others)
-        case .hours, .attendance, .remaining, .work, .others, .other: self
+        if case .other(let calendar, _, _) = self, !others.contains(calendar) {
+            behind
+        } else {
+            self
         }
     }
 

@@ -30,6 +30,23 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(app.offers("Work is in Office and Training"))
     }
 
+    /// A calendar without its tick leaves the line and stays in the question.
+    func testCalendarThatIsLeftOutCanComeBack() {
+        let app = InventedApp()
+        let training = "Training, 20.8 hours this year"
+        app.press("settings")
+        XCTAssertTrue(app.offers("All other calendars shown"))
+        app.press("All other calendars shown")
+        XCTAssertTrue(app.offers(training))
+        XCTAssertTrue(app.app.buttons[training].isSelected)
+        app.press(training)
+        XCTAssertTrue(app.offers("4 of 5 other calendars shown"))
+        XCTAssertFalse(app.app.buttons[training].isSelected)
+        app.press(training)
+        XCTAssertTrue(app.offers("All other calendars shown"))
+        XCTAssertTrue(app.app.buttons[training].isSelected)
+    }
+
     deinit {
         // Nothing has to be given back.
     }

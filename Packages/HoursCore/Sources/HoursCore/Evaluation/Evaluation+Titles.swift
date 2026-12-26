@@ -5,7 +5,7 @@ extension Evaluation {
     /// change places. Where events with different titles overlap, the time counts for each title.
     ///
     /// - Parameters:
-    ///   - calendar: A calendar without a role, or nil for the work events of all work calendars.
+    ///   - calendar: An other calendar, or nil for the work events of all work calendars.
     ///   - period: The period. Of an event that goes beyond it only the part within it counts.
     /// - Returns: The titles, or none when not all days of the period are evaluated or, for the
     ///   work, a work calendar is missing.

@@ -50,6 +50,24 @@ struct OtherCalendarsOrderTests {
     }
 
     @Test
+    mutating func `namesakes with the same hours follow their accounts, as in the settings`() {
+        let namesakes = ["Home", "Club"]
+            .map { account in
+                DeviceCalendar(
+                    id: CalendarID(account),
+                    description: CalendarDescription(title: "Diary", account: account),
+                )
+            }
+        for calendar in namesakes { add(1, on: .monday, in: calendar.id.rawValue) }
+        let year = Period(.year, containing: .monday)
+        for all in [namesakes, namesakes.reversed()] {
+            let named = scenario.evaluation(of: year.days)
+                .otherCalendars(among: all, in: Period(.week, containing: .monday), year)
+            #expect(named.map(\.description.account) == ["Club", "Home"])
+        }
+    }
+
+    @Test
     mutating func `[SR-a12787a3bdfc/AK-jxgb] a calendar with events only in the year is named`() {
         add(1, on: Month.march2027.first, in: "Training")
         #expect(named() == ["Training"])

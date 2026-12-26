@@ -40,8 +40,7 @@ struct CalendarChoices {
             clock: snapshot.clock,
             today: today,
         )
-        let names = (missing + calendars.map(\.description)).map(\.name)
-        sharedNames = Set(Dictionary(grouping: names) { $0 }.filter { $0.value.count > 1 }.keys)
+        sharedNames = (missing + calendars.map(\.description)).sharedNames
     }
 
     /// Returns all choices in their order, or nothing when no calendar can have the role.
@@ -83,18 +82,11 @@ struct CalendarChoices {
             id: .device(calendar.id),
             name: calendar.description.name,
             account: account(of: calendar.description),
-            week: week(of: calendar.id),
+            week: role == .work ? evidence[calendar.id]?.week ?? [] : [],
             evidence: evidence[calendar.id]?.words(for: role, formats),
             state: assignment.roles[calendar.id] == role ? .chosen : .open,
             change: change(of: calendar),
         )
-    }
-
-    /// Returns how high the bars of an average week are, or nothing without an hour.
-    private func week(of calendar: CalendarID) -> [Double] {
-        guard role == .work, let known = evidence[calendar], known.hours > .zero else { return [] }
-        let hour = Design.Choices.hour / Design.Choices.week
-        return known.hoursOfDays.map { min($0 / .hours(1) * hour, 1) }
     }
 
     private func account(of calendar: CalendarDescription) -> String? {

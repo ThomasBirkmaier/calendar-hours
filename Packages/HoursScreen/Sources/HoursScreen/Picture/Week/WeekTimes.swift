@@ -46,7 +46,7 @@ extension StripPicture {
     ///
     /// - Parameters:
     ///   - week: The number of the week.
-    ///   - calendar: A calendar without a role, or nil for the work.
+    ///   - calendar: An other calendar, or nil for the work.
     ///   - pose: The pose.
     /// - Returns: The week, or nil as long as its days are not known.
     func times(of week: Int, for calendar: CalendarID?, in pose: Pose) -> WeekTimes? {

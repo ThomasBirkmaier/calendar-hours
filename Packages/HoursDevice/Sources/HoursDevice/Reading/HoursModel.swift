@@ -17,10 +17,22 @@ public final class HoursModel {
         let changes: Int
     }
 
+    /// What a look at the calendars has found.
+    private struct Look: Equatable {
+        let snapshot: Snapshot
+        let use: CalendarUse
+    }
+
     /// Everything that a reading depends on.
     private struct Basis: Equatable {
-        let snapshot: Snapshot
+        let look: Look
         let settings: SettingsDocument
+    }
+
+    /// A reading with what its look has found besides.
+    private struct Answer {
+        let reading: Reading
+        let use: CalendarUse
     }
 
     /// The day, the time zone and the access as they are now.
@@ -34,7 +46,13 @@ public final class HoursModel {
     /// back to today it already has the figures. After a jump further away, `summary(of:)` of the
     /// period is nil until the next reading, which means that the figures are on their way.
     public var reading: Reading? {
-        readings.answer
+        answers.answer?.reading
+    }
+    /// How long each calendar of `reading` has been used, or nil until the first one is there.
+    ///
+    /// The settings offer the other calendars by it. No figure needs it.
+    public var use: CalendarUse? {
+        answers.answer?.use
     }
 
     /// The colours by which the user knows the calendars of the device.
@@ -55,8 +73,8 @@ public final class HoursModel {
     /// A step to another period and a setting of the user do not count.
     public private(set) var changes = 0
 
-    private let snapshots = Newest<Snapshot>()
-    private let readings = Newest<Reading>()
+    private let looks = Newest<Look>()
+    private let answers = Newest<Answer>()
     private let source: any CalendarSource
     private let settings: SettingsStore
     private let currentMoment: @Sendable () -> Moment
@@ -68,7 +86,7 @@ public final class HoursModel {
     }
 
     private var basis: Basis? {
-        snapshots.answer.map { Basis(snapshot: $0, settings: document) }
+        looks.answer.map { Basis(look: $0, settings: document) }
     }
 
     /// Creates the model, which reads nothing before `follow` runs.
@@ -103,21 +121,26 @@ public final class HoursModel {
 
     /// Evaluates a snapshot away from the main actor.
     @concurrent
-    private static func evaluate(_ basis: Basis) async -> Reading {
-        Reading(basis.snapshot, settings: basis.settings)
+    private static func evaluate(_ basis: Basis) async -> Answer {
+        Answer(
+            reading: Reading(basis.look.snapshot, settings: basis.settings),
+            use: basis.look.use,
+        )
     }
 
-    /// Looks at the calendars away from the main actor, because the first look can take seconds.
+    /// Looks at the calendars and adds up what they hold, away from the main actor.
     ///
-    /// A source cannot promise that. When its function is neither async nor isolated, it runs where
-    /// it is called.
+    /// The first look can take seconds, and the sum of many events takes longer than a frame. A
+    /// source cannot promise to stay away itself: when its function is neither async nor isolated,
+    /// it runs where it is called.
     @concurrent
     private static func look(
         at source: any CalendarSource,
         for demand: Demand,
         clock: DayClock,
-    ) async -> Snapshot {
-        await source.snapshot(of: demand.days, clock: clock)
+    ) async -> Look {
+        let snapshot = await source.snapshot(of: demand.days, clock: clock)
+        return Look(snapshot: snapshot, use: CalendarUse(snapshot))
     }
 
     /// Asks for the colours away from the main actor, like for everything else.
@@ -140,9 +163,9 @@ public final class HoursModel {
                 }
             }
             group.addTask {
-                await self.readings.follow({ self.basis }, pause: .zero, ask: Self.evaluate)
+                await self.answers.follow({ self.basis }, pause: .zero, ask: Self.evaluate)
             }
-            await snapshots.follow({ self.demand }, pause: pause, ask: look)
+            await looks.follow({ self.demand }, pause: pause, ask: look)
         }
     }
 
@@ -163,16 +186,16 @@ public final class HoursModel {
         refresh()
     }
 
-    /// Asks for a snapshot and takes over what has changed meanwhile without a report.
+    /// Looks at the calendars and takes over what has changed meanwhile without a report.
     ///
     /// Otherwise the moment and the reading could contradict each other for good, and a view would
     /// show neither figures nor a cause.
-    private func look(_ demand: Demand) async -> Snapshot {
-        let snapshot = await Self.look(at: source, for: demand, clock: moment.clock)
+    private func look(_ demand: Demand) async -> Look {
+        let look = await Self.look(at: source, for: demand, clock: moment.clock)
         let found = await Self.colors(of: source)
         if colors != found { colors = found }
         if !Task.isCancelled, currentMoment() != moment { refresh() }
-        return snapshot
+        return look
     }
 
     deinit {

@@ -38,7 +38,7 @@ public struct Screen: Hashable, Sendable {
     ///
     /// It is not taken away when it is over, because by then it says the same as nil.
     var journey: Journey?
-    /// How large the calendars without a role are in the newest picture.
+    /// How large the other calendars are in the newest picture.
     var calendars = CalendarSizes.empty
     /// The touch that moves the strip or can still do so.
     var touch: StripTouch?
@@ -180,9 +180,9 @@ public struct Screen: Hashable, Sendable {
     /// The app calls it with all new facts, in the same change in which it shows them. Once the
     /// last commute title has gone, the hours take the room of the rates, and what was open about
     /// days on site closes. So do the titles of a calendar that is no other one any more and those
-    /// of the work once one of its calendars is missing, also below the settings, and the events of
-    /// a day without a row. The strip keeps framing the same week, month or year, and a finger
-    /// keeps what it holds.
+    /// of the work once one of its calendars is missing, also below the settings, the question for
+    /// the other calendars without any, and the events of a day without a row. The strip keeps
+    /// framing the same week, month or year, and a finger keeps what it holds.
     public mutating func follow(_ facts: Facts, at moment: Date) {
         let last = (place, withholdsDays)
         place.follow(facts)

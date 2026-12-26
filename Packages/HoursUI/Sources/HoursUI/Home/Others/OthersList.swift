@@ -49,7 +49,7 @@ struct OthersList: View {
         return Button {
             press(cell)
         } label: {
-            CalendarCellView(content: cell.content)
+            CalendarCellView(content: cell.content, space: measures.inCell)
                 .padding(.horizontal, HomeMeasures.besideCell)
         }
         .buttonStyle(PressStyle())

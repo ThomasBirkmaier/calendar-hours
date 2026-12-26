@@ -12,14 +12,24 @@ extension Scenario {
         let settings: SettingsDocument
     }
 
-    /// The readings that are known.
+    /// What a look at the calendars brings.
+    private struct Look {
+        let reading: Reading
+        let use: CalendarUse
+    }
+
+    /// The looks that are known.
     ///
     /// The evaluation of a year takes longer than most of what is looked at in it, and many tests
     /// ask for the same one again and again.
-    private static let known = Mutex<[Question: Reading]>([:])
+    private static let known = Mutex<[Question: Look]>([:])
 
     /// The reading of a look at the calendars, which covers at least the year of today.
-    var reading: Reading {
+    var reading: Reading { look.reading }
+    /// How much each calendar has been used, as the same look says.
+    var use: CalendarUse { look.use }
+
+    private var look: Look {
         let question = Question(
             today: today,
             clock: clock,
@@ -35,7 +45,7 @@ extension Scenario {
             at: time,
             in: store,
         )
-        let new = Reading(snapshot, settings: settings)
+        let new = Look(reading: Reading(snapshot, settings: settings), use: CalendarUse(snapshot))
         Self.known.withLock { $0[question] = new }
         return new
     }

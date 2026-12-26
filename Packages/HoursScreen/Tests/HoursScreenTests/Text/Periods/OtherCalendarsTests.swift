@@ -36,6 +36,27 @@ struct OtherCalendarsTests {
         #expect(widest == ["8.8", "88.8", "888.8"])
     }
 
+    @Test
+    mutating func `[SR-c7b9b036cd57/AK-c65c] only VoiceOver tells namesakes from each other`() {
+        let month = Step.tap(.hours(.month))
+        scenario.addOther("Diary@Home", 8..<14, on: scenario.today)
+        scenario.addOther("Diary@Club", 8..<9, on: scenario.today)
+        let all = { (scenario: Scenario) in scenario.others(after: month)?.all }
+        #expect(
+            all(scenario)?.map(\.spoken) == [
+                "Diary, Home, October: 6 hours", "Training, October: 2 hours",
+                "Diary, Club, October: 1 hour",
+            ]
+        )
+        #expect(all(scenario)?.map(\.name) == ["Diary", "Training", "Diary"])
+        // One that is left out or has a role is no other calendar, so nothing is mixed up.
+        scenario.leaveOut("Diary@Club")
+        #expect(all(scenario)?.first?.spoken == "Diary, October: 6 hours")
+        scenario.assign(.work, to: "Diary@Club")
+        #expect(all(scenario)?.first?.spoken == "Diary, October: 6 hours")
+        #expect(scenario.unread.namesakes.isEmpty)
+    }
+
     @Test(arguments: [(Period.Unit.week, "88.8"), (.month, "888.8"), (.year, "8,888.8")])
     mutating func `the open calendar is measured with one digit more`(
         unit: Period.Unit,

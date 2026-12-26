@@ -39,7 +39,7 @@ struct HomePageTests {
             (.other(training, .week), "calendar"), (.work(.month), "calendar"),
             (.settings(nil), "settings"), (.settings(.calendars(.work)), "calendars"),
             (.settings(.titles(.commute)), "titles"), (.settings(.targets), "targets"),
-            (.settings(.goal), "goal"),
+            (.settings(.goal), "goal"), (.settings(.others), "calendars"),
         ] as [Opened]
     )
     mutating func `what is open stands there beside the figures`(opened: Opened) throws {

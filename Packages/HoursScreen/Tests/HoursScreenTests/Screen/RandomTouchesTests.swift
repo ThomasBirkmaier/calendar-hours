@@ -33,7 +33,7 @@ struct RandomTouchesTests {
     private static let opens: [Place.Open] = [
         .hours(.week), .hours(.month), .hours(.year), .attendance(.week), .attendance(.month),
         .attendance(.year), .settings(nil), .settings(.targets), .others(.week), .remaining,
-        .settings(.goal), .other(CalendarID("Training"), .week),
+        .settings(.goal), .settings(.others), .other(CalendarID("Training"), .week),
         .other(CalendarID("Study"), .month), .work(.month), .work(.year),
     ]
 

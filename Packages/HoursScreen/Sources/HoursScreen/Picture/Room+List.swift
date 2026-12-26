@@ -24,6 +24,26 @@ extension Room {
         return cells(in: count, first)
     }
 
+    /// Returns where the dot in the colour of a calendar stands in one of these cells.
+    ///
+    /// It begins where the cell does and stands in the middle of its height. It is no letter, so it
+    /// stays as it is in larger text.
+    public func calendarDot(in cell: Box) -> Box {
+        Box(
+            left: cell.left,
+            top: cell.top + (cell.height - List.dot).half,
+            width: List.dot,
+            height: List.dot,
+        )
+    }
+
+    /// Returns where the name of a calendar and its hours stand in one of these cells, behind the
+    /// dot.
+    public func calendarText(in cell: Box) -> Box {
+        let left = calendarDot(in: cell).right + List.behindDot
+        return Box(left: left, top: cell.top, width: cell.right - left, height: cell.height)
+    }
+
     /// Returns where the name of the period, the other calendars and what leads to the next ones
     /// stand on the sheet, in the order in which one reads them, or none while they stand in one
     /// line.
