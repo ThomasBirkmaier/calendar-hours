@@ -1,5 +1,4 @@
 import Foundation
-import HoursCore
 import HoursScreen
 
 /// What is read in a window beside the figures: a week or a day of the strip, and an event.
