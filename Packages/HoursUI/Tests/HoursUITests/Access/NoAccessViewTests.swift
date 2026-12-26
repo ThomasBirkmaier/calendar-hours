@@ -39,6 +39,23 @@ struct NoAccessViewTests {
     }
 
     @Test
+    func `what does not fit goes on to the lower edge, so that nobody misses it`()
+        async throws
+    {
+        let page = try #require(try TestSession(access: .denied).session.missingAccess)
+        let view = NoAccessView(page: page, notices: [], foot: nil, sizes: .screen) { tap in
+            Issue.record("Nobody has asked for \(tap).")
+        }
+        // At one of these heights, a line or the button lies across the edge.
+        let windows = stride(from: 200, to: 300, by: 20)
+            .map { HiddenWindow(view, size: CGSize(width: 440, height: $0)) }
+        // The page comes slowly.
+        try await Task.sleep(for: .seconds(1))
+        let drawings = try windows.map { try $0.drawing() }
+        #expect(drawings.contains { $0.foot == $0.height })
+    }
+
+    @Test
     func `it is lower in a window, where a pointer needs less room than a finger`() throws {
         #expect(try rows(.window).count < rows(.screen).count)
         let session = try TestSession(access: .denied).session
