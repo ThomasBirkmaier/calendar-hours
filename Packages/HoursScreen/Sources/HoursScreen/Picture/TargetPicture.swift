@@ -100,10 +100,12 @@ extension TargetPicture {
         let (top, thick) = rests.last.flatMap(\.self) ?? (upper, whole)
         let line = line(from: top, thick, around: middle, ends)
             .turned(to: .ink, max(near.part(of: Design.Label.turns), layer.week.pointer))
-        let spaces = zip(feet, rests)
-            .map { foot, rest in
-                rest.map { space(from: max(foot, $0.upper + $0.thick), around: middle, 0) }
-                    ?? space(from: foot, around: middle, ends)
+        let corners = layer.bodies.map { ends > 0 ? corner(of: $0.marks) : 0 }
+        let spaces = zip(corners, zip(feet, rests))
+            .map { corner, place in
+                let (foot, rest) = place
+                guard let rest else { return space(from: foot, around: middle, ends, corner) }
+                return space(from: max(foot, rest.upper + rest.thick), around: middle, 0, corner)
             }
         // The one in front hides the line as a whole, the other one as far as it is seen.
         let parts = layer.bodies.dropLast().map(\.seen) + [layer.week.seen]
@@ -115,6 +117,19 @@ extension TargetPicture {
         days.reduce(scale.base) { top, day in
             if case .block(let block) = day.form { min(top, block.box.top) } else { top }
         }
+    }
+
+    /// Returns how round the space beside some days is: like the highest of them, whose corners are
+    /// small when it is short.
+    ///
+    /// A lower one has a say as well, by how far it lies below, so that nothing leaps and no day is
+    /// touched while two of them pass one another.
+    private func corner(of days: [Mark]) -> Double {
+        let blocks = days.compactMap { day in
+            if case .block(let block) = day.form { block.sharp(on: scale.pixels) } else { nil }
+        }
+        let top = blocks.map(\.box.top).min() ?? 0
+        return blocks.map { $0.corners.upper + $0.box.top - top }.min() ?? 0
     }
 
     /// Returns what is seen of a line with its upper edge at one height, while the space of the
@@ -150,7 +165,12 @@ extension TargetPicture {
     ///
     /// It is as wide as they are. Only where the line goes on beside them with a part of its ends,
     /// it keeps these clear of the days and is round beside their corners.
-    private func space(from upper: Double, around middle: Double, _ ends: Double) -> Mark {
+    private func space(
+        from upper: Double,
+        around middle: Double,
+        _ ends: Double,
+        _ corner: Double,
+    ) -> Mark {
         let side = ends > 0 ? air : 0
         let way = hiding + side
         let block = Mark.Block(
@@ -160,7 +180,7 @@ extension TargetPicture {
                 width: way + way,
                 height: scale.base - upper,
             ),
-            corners: Corners(upper: ends * scale.columnRadius + side, lower: 0),
+            corners: Corners(upper: ends * corner + side, lower: 0),
             outline: nil,
         )
         // It does not fade with the line, otherwise this would shine through the days.

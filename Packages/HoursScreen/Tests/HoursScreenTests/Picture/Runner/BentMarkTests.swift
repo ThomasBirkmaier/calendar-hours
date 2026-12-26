@@ -60,8 +60,12 @@ struct BentMarkTests {
         let start = Spot(left: 190.1, top: 570)
         let tick = seen(line(from: start, to: Spot(left: 190.1, top: 576)))
         #expect(tick?.line.map(\.top) == [570, 576] && tick?.line.first?.left != 190.1)
-        let base = Spot(left: 0, top: 570.1)
-        #expect(outline(seen(line(from: base, to: Spot(left: 440, top: 570.1)))) == nil)
+    }
+
+    @Test
+    func `the line of the columns itself is never bent`() {
+        let base = line(from: Spot(left: 0, top: 570), to: Spot(left: 440, top: 570))
+        #expect(seen(base)?.line.map(\.left) == [0, 440])
     }
 
     @Test
