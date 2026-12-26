@@ -62,10 +62,11 @@ flowchart LR
 5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
    made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
    the marks from the reading, the screen and the moment. No text and no sum is kept. The texts of
-   events, hundreds in a year, are made only for the rows that are seen.
+   titles and events, hundreds in a year, are made only for the rows that are seen.
 
-`Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
-less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
+`Evaluation` keeps one record for each day, and the events of each title with its hours of each day. Every
+sum is asked for when it is shown: a year costs less than 0.1 ms. So no cache of sums or texts exists that
+could disagree with the days.
 
 ## Where the person is
 
@@ -121,8 +122,9 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
    set out. `Session` has them as `lastNews`, with the `Moment` of now. Both pictures keep them on their
    own. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
-   it no longer knows, also below the settings: the events of a calendar that has got a role or has gone
-   from the device, those of a day without a row, and everything about days on site without a commute title.
+   it no longer knows, also below the settings: the titles of a calendar that has got a role or has gone from
+   the device, those of work without all of its calendars, the events of a day without a row, and everything
+   about days on site without a commute title.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 
@@ -203,8 +205,8 @@ any more, because the system tells the end of a pinch only once the fingers are 
   and the shadows of the glass, above the glass its rims and what is seen in it, and the week above the
   strip. The strip has about 500 marks at most in a frame on a phone, and up to 1,300 in a wide window.
 - Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear. The
-  sheet of a day, `DayLayer`, lies above the first two, and `HomeVoice` speaks for it too. Only for the events
-  of an other calendar one view, `EventsLayer`, does all three.
+  sheet of a day, `DayLayer`, lies above the first two, and `HomeVoice` speaks for it too. Only for the titles
+  of a calendar or of work one view, `EventsLayer`, does all three.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, `MenuWords` the menus.
 - `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
@@ -264,7 +266,7 @@ widgets show a `Glance` of a page: of the week, or of the month for somebody who
 ## Accessibility
 
 Every figure has one element in `HomeVoice` with its full sentence, which stays the same while something
-opens. The picture and its empty buttons are silent, and the events of an other calendar speak for
+opens. The picture and its empty buttons are silent, and the titles of a calendar or of work speak for
 themselves. The strip is one adjustable element with the period that it goes to, on a Mac with its
 figures. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
 

@@ -28,7 +28,7 @@ extension Screen {
 
     /// Lets the strip make room for the list, or take it back once the rows of the list have gone.
     ///
-    /// The events of a calendar need the same room, so between them and the list nothing waits.
+    /// The titles of a calendar need the same room, so between them and the list nothing waits.
     /// Both go with the same spring then, and the rows of month and year stay as they are.
     private mutating func openList(_ goal: Pose, at moment: Date) {
         guard goal.list != motion.goal(of: .list) else { return }

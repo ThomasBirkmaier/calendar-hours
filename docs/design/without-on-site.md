@@ -72,8 +72,9 @@ widgets `WeekLine.Block.isFilled` says so.
 | anything else | the same |
 
 - `Screen` does this. When days on site come back, nothing opens by itself.
-- The sheet of a day stays, and so do the events of a calendar. On the sheet the word "Commute" goes, because
-  such an event is work now, and a day without an event says "No work".
+- The sheet of a day stays, and so do the titles of a calendar or of work. On the sheet the word "Commute" goes,
+  because such an event is work now, and a day without an event says "No work". For the same reason its title is
+  among the titles of work.
 - The boxes for a finger on the hours and the frame around them go from 8 to `W` − 8.
 - `RulesPage` has three lines: work, days off and the mark of today, see
   [Causes, notices and rules](states.md#how-it-counts).

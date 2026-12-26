@@ -9,7 +9,7 @@ enum Opened: Hashable {
     case work(Period.Unit)
     /// The list of all other calendars.
     case others(Period.Unit)
-    /// The events of one of them, which know whether they came from the list.
+    /// The titles of one of them, which know whether they came from the list.
     case other(CalendarID, isFromList: Bool, Period.Unit)
 
     /// What the person sees of it.

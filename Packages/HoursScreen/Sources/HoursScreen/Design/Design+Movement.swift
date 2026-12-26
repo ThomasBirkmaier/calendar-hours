@@ -60,9 +60,9 @@ extension Design {
         /// One calendar that comes in place of the work, and one that gives way to another.
         static let calendar = 0.42
         static let betweenCalendars = 0.57
-        /// The list of all calendars, its lines from year to year, and the events of one of them.
+        /// The list of all calendars, its lines from year to year, and the titles of one of them.
         ///
-        /// The list and the events make room in the same way, so one takes the place of the other
+        /// The list and the titles make room in the same way, so one takes the place of the other
         /// without a change of the rows above both.
         static let list = 0.48
         /// The glass under a finger.

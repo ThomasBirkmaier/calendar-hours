@@ -178,7 +178,8 @@ the present week comes under it.
 | drag in a year | the strip stands still and the cursor follows the finger |
 | two fingers | the zoom follows them and the week under the cursor stays, however unevenly they move; when they leave, the nearest of the three lengths of time is framed, nothing runs on, and no button is pressed on which one of them came down; one that stays longer moves nothing |
 
-- What is open stays open for the new length of time: hours, days on site, list or one calendar.
+- What is open stays open for the new length of time: hours, days on site, list or one calendar. The titles
+  of work do so for a month and a year.
 - In a window with page or sheet a month has weeks as wide as a week alone. So two fingers lead from the one
   that is framed to a year, or from a year to a week, and what is not framed never shows on the way.
 - Each week holds the cursor for a short moment, as a dial does. The strip is seen at

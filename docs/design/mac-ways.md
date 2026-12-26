@@ -37,5 +37,5 @@ counts only by `W` 520…660: its halves by 500…630, side by side by 630…650
 
 ## What is open meanwhile
 
-A week open in the column opens there again. So does the list of all calendars. Page and sheet do not show
-it, and there `Step.back` passes it over.
+A week open in the column opens there again. So do the list of all calendars and the titles of work. Page
+and sheet do not show them: the hours behind them are read there, and `Step.back` passes both over.

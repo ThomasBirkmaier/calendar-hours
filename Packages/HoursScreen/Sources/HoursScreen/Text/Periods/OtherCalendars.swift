@@ -58,7 +58,7 @@ public struct OtherCalendars: Hashable, Sendable {
             in: Period(.week, containing: day),
             Period(.year, containing: day),
         )
-        // A calendar whose events are open stays, also in a year without any of them.
+        // A calendar whose titles are open stays, also in a year without any of them.
         let opened = calendars.filter { open == .other($0.id, unit) && !named.contains($0) }
         let figures = (named + opened)
             .map { OtherCalendarFigure($0, in: periodName, beside: open, summary, formats) }

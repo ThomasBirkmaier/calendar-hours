@@ -4,7 +4,7 @@ extension Design {
     /// The line of the other calendars.
     enum OtherCalendars {
         /// From the middle of a row to the foot of its text, in the line of the calendars and in
-        /// the events of one of them.
+        /// the rows of its titles and events.
         static let foot = 5.0
         /// From the upper edge of the row to this foot while the line is the header of a list.
         static let head = 25.0

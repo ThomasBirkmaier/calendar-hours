@@ -68,8 +68,8 @@ Only the width of the window chooses the arrangement. The height only chooses si
 - The opened week has the foot of its figure at 46, that of "On site" at 19, that of the times at 77 and the
   first day at 90. The rows of month and year are 46…60 high, as on the iPhone. No dates stand here, so the
   chevron behind the target does not go: it turns round and is the way back.
-- A click on a day of the opened week shows its events, a click on another calendar the events of this
-  calendar, both as on the iPhone.
+- A click on a day of the opened week shows its events, a click on another calendar or on "Work" the titles
+  with their hours, all as on the iPhone.
 
 ## Page and sheet
 
@@ -221,7 +221,8 @@ size on the foot of the hours. In page and sheet the first week of a year with d
   at most 78 wide, stands at the left on the foot of the times. All figures keep the hours of work. The rows
   change together with the strip: the old blocks go in the first half of its way, the new ones come in the
   second, and a row for a Saturday or an earlier first hour goes with them. With a month or a year open the
-  days still show the week in the glass. The list of events of the iPhone is for the column only.
+  days still show the week in the glass. The titles with their hours and "Work", which opens those of work, are
+  for the column only.
 - While days on site are open, the same place says what the blocks mean and counts them for the period: a
   full block "On site 3", an outline "Home 2", a dot "Off 0".
 
@@ -232,7 +233,8 @@ size on the foot of the hours. In page and sheet the first week of a year with d
 | hours of the week | opens and closes the days | back to the week when something else is open, else nothing |
 | hours of October or 2026 | weeks or months on the strip | the same; no figure moves |
 | days on site | the grid; the share gets large | the grid; nothing above the strip moves |
-| a calendar | its hours on the strip | the same, and its events in the days |
+| a calendar | its hours on the strip, and above it those of its titles | its hours on the strip, and its events in the days |
+| "Work", a title | the titles of work, the events of the title | neither is there |
 | a week on the strip | goes there | the same |
 | a day of the grid of a week or a month | goes to its week, closes the grid, opens the hours | the same; the days show this week |
 | a day of the grid of a year | goes to its week, the grid stays | the same |
