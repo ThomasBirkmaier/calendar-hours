@@ -56,7 +56,7 @@ extension Screen {
         // The fingers of the tests leave up to 0.1 s after the moment, which begins the last way.
         let last = moment + 0.1
         let rest = max(restsFrom(at: last), last)
-        return rest < moment + seconds && pose(at: rest) == Pose(at: place)
+        return rest < moment + seconds && pose(at: rest) == Pose(at: place, in: room.arrangement)
             && day(at: rest) == place.day
     }
 

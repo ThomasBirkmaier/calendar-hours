@@ -80,4 +80,16 @@ struct SessionRestTests {
         session.turnList()
         #expect(session.jumps == 1 && session.screen.listPage == 2)
     }
+
+    @Test
+    func `a title that opens is no jump, so the list keeps its place`() async throws {
+        let club = try await TestSession.club(playing: [1], in: .month)
+        club.adapt(reducesMotion: true)
+        club.rest()
+        let jumps = club.session.jumps
+        club.finish(title: "Match")
+        #expect(try club.titles().map(\.isOpen) == [true] && club.session.jumps == jumps)
+        club.finish(.tap(.hours(.month)))
+        #expect(club.session.jumps > jumps)
+    }
 }

@@ -16,9 +16,16 @@ struct RoomStatesTests {
         let open = room.heights(Pose(share: 1))
         #expect(open.strip == room.rest.others + 6)
         #expect(room.strip(Pose(share: 1)).height > room.strip(Pose()).height)
-        let rows = [open.headline, open.figure, open.line, open.month, open.row, open.others]
+        let rows = [
+            open.headline, open.figure, open.line, open.month.top, open.month.height, open.others,
+        ]
         let rest = room.rest
-        #expect(rows == [rest.headline, rest.figure, rest.line, rest.month, rest.row, rest.others])
+        #expect(
+            rows == [
+                rest.headline, rest.figure, rest.line, rest.month.top, rest.month.height,
+                rest.others,
+            ]
+        )
     }
 
     @Test
@@ -38,26 +45,29 @@ struct RoomStatesTests {
         let room = Room(size: size)
         let open = room.heights(Pose(settings: 1))
         #expect(abs(open.strip - strip) < 0.1 && open.others == open.strip)
-        #expect(open.month + 2 * open.row == open.strip && open.row == open.row.rounded())
+        #expect(open.year.bottom == open.strip && open.month.height == open.month.height.rounded())
         // The label of the week and its figure stand in one line of text.
         #expect(abs(open.headline - open.figure) < 1e-6 && open.figureSize == 17)
-        #expect(open.headline > open.month - open.row && open.headline < open.month)
-        #expect(open.line > open.headline && abs(open.month - open.line - 3) < 1e-6)
+        #expect(
+            open.headline > open.month.top - open.month.height && open.headline < open.month.top
+        )
+        #expect(open.line > open.headline && abs(open.month.top - open.line - 3) < 1e-6)
     }
 
     @Test(arguments: sizes)
     func `the sentences of the settings fit above the lines`(size: Size) {
         let open = Room(size: size).heights(Pose(settings: 1))
-        let lines = open.month - open.row
+        let lines = open.month.top - open.month.height
         // Where it gets tight, first the strip gives way and then the lines of the text.
-        #expect(lines >= 7 * 37 + 80 + 8)
+        #expect(lines >= 8 * 37 + 38 + 8)
         #expect(Room(size: size).strip(Pose(settings: 1)).height >= 80)
-        #expect(lines >= 7 * 42 + 80 + 8 || Room(size: size).base - open.strip == 80)
+        #expect(lines >= 8 * 42 + 38 + 8 || Room(size: size).base - open.strip == 80)
     }
 
     @Test(arguments: [
-        (Size(width: 375, height: 667), 42.0), (Size(width: 390, height: 640), 40.0),
-        (Size(width: 402, height: 874), 52.0), (Size(width: 440, height: 700), 42.5),
+        (Size(width: 375, height: 667), 42.0), (Size(width: 390, height: 640), 40.5),
+        (Size(width: 402, height: 778), 49.5), (Size(width: 402, height: 874), 52.0),
+        (Size(width: 440, height: 700), 42.0),
         (Size(width: 440, height: 860), 52.0), (Size(width: 440, height: 560), 37.0),
     ])
     func `a line of the sentences takes the space that there is, within limits`(
@@ -68,14 +78,16 @@ struct RoomStatesTests {
     }
 
     @Test(arguments: [1.0, 1.2, 1.35])
-    func `seven lines of the sentences and the links fit above the lines at every size of text`(
+    func `eight lines of the sentences and the links fit above the lines at every size of text`(
         text: Double
     ) {
         for size in Self.sizes {
             let room = Room(size: size, text: text)
             guard room.fits else { continue }
             let open = room.heights(Pose(settings: 1))
-            #expect(7 * room.sentenceLine + 80 * text + 8 <= open.month - open.row + 1e-6)
+            #expect(
+                8 * room.sentenceLine + 38 * text + 8 <= open.month.top - open.month.height + 1e-6
+            )
             #expect(room.sentenceLine >= 37 * text - 0.5)
         }
     }
@@ -84,7 +96,7 @@ struct RoomStatesTests {
     func `the lines of the settings grow with the text`() {
         let size = Size(width: 900, height: 1_600)
         let (plain, large) = (Room(size: size), Room(size: size, text: 2))
-        #expect(plain.settings.row == 31 && large.settings.row == 62)
+        #expect(plain.settings.month.height == 31 && large.settings.month.height == 62)
         #expect(large.settings.figureSize == 34)
     }
 
@@ -106,8 +118,9 @@ struct RoomStatesTests {
         let way = [0, 0.1, 0.5, 1].map { room.heights(Pose().with(part, $0)) }
         #expect(way.first?.narrowing == 0 && way.last?.narrowing == 1)
         for heights in way {
-            let row = room.rest.row.mixed(with: room.open(onSite: 1).row, heights.narrowing)
-            #expect(abs(heights.row - row) < 1e-9)
+            let open = room.open(onSite: 1).month.height
+            let row = room.rest.month.height.mixed(with: open, heights.narrowing)
+            #expect(abs(heights.month.height - row) < 1e-9)
         }
         let others = [Pose(share: 1), Pose(settings: 1)].map { room.heights($0).narrowing }
         #expect(others == [0, 0])
@@ -120,9 +133,11 @@ struct RoomStatesTests {
             let ways = stride(from: 0.0, through: 1, by: 0.01)
                 .map { room.heights(Pose().with(part, $0)) }
             for (one, next) in zip(ways, ways.dropFirst()) {
-                #expect(abs(one.strip - next.strip) < 10 && abs(one.month - next.month) < 15)
+                #expect(
+                    abs(one.strip - next.strip) < 10 && abs(one.month.top - next.month.top) < 15
+                )
                 #expect(abs(one.figure - next.figure) < 30)
-                #expect(next.month + 2 * next.row <= next.strip + 1e-6)
+                #expect(next.year.bottom <= next.strip + 1e-6)
             }
         }
     }

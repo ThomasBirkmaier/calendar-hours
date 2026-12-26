@@ -36,10 +36,10 @@ struct HomePageTests {
         arguments: [
             (.hours(.week), nil), (.hours(.month), nil), (.others(.week), nil),
             (.attendance(.week), "attendance"), (.remaining, "attendance"),
-            (.other(training, .week), "calendar"),
+            (.other(training, .week), "calendar"), (.work(.month), "calendar"),
             (.settings(nil), "settings"), (.settings(.calendars(.work)), "calendars"),
             (.settings(.titles(.sickness)), "titles"), (.settings(.targets), "targets"),
-            (.settings(.goal), "goal"),
+            (.settings(.goal), "goal"), (.settings(.others), "calendars"),
         ] as [Opened]
     )
     mutating func `what is open stands there beside the figures`(opened: Opened) throws {

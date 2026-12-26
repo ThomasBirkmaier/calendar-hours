@@ -23,6 +23,12 @@ public struct Pose: Hashable, Sendable {
     ///
     /// A push can lead a little beyond the ends.
     public internal(set) var opening = 0.0
+    /// How far the days of the week stand below its figure whether it is open or not, with month
+    /// and year side by side, from 0 for the column to 1 for a page or a sheet.
+    public internal(set) var page = 0.0
+    /// How far month, year and other calendars stand beside the week on a leaf of their own, from 0
+    /// to 1.
+    public internal(set) var sheet = 0.0
     /// How far the hours have turned into days on site, from 0 to 1.
     public internal(set) var share = 0.0
     /// How much room days on site have beside the hours, from 0 to 1.
@@ -36,7 +42,7 @@ public struct Pose: Hashable, Sendable {
     var daysKnown = 1.0
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
-    /// How far the events of an other calendar are open, from 0 to 1.
+    /// How far the titles of an other calendar or of the work are open, from 0 to 1.
     public internal(set) var events = 0.0
 
     /// How far a figure of the month is open and how far one of the year, each from 0 to 1.
@@ -44,6 +50,17 @@ public struct Pose: Hashable, Sendable {
     /// The one of the hours stays open below a list of the other calendars and below one of them.
     var monthOpen = 0.0
     var yearOpen = 0.0
+    /// How far a figure of either of them is open, also while the month gives way to its year.
+    ///
+    /// Without other calendars, the word for the work has their line only meanwhile.
+    public var periodOpen: Double { min(monthOpen + yearOpen, 1) }
+
+    /// How much of `share` belongs to the days on site of the month, and how much to those of the
+    /// year.
+    ///
+    /// The rest belongs to those of the week.
+    var monthShare = 0.0
+    var yearShare = 0.0
 
     /// How far one calendar has the strip in place of the work, from 0 to 1.
     var calendar = 0.0
@@ -54,7 +71,7 @@ public struct Pose: Hashable, Sendable {
     /// The hours of the longest week of this calendar.
     var calendarHours = Design.Calendar.leastHours
 
-    /// How far the list of all calendars without a role is open, from 0 to 1.
+    /// How far the list of all other calendars is open, from 0 to 1.
     var list = 0.0
     /// How many lines these calendars need in the list.
     var lines = 1.0
@@ -154,8 +171,10 @@ public struct Pose: Hashable, Sendable {
 }
 
 extension Pose {
-    /// Creates the pose in which the picture comes to rest at a place.
-    init(at place: Place) {
+    /// Creates the pose in which the picture comes to rest at a place in an arrangement.
+    init(at place: Place, in arrangement: Arrangement) {
+        page = arrangement.isWide ? 1 : 0
+        sheet = arrangement == .sheet ? 1 : 0
         week = Double(Weeks.number(of: place.day))
         month = Double(Months.number(of: place.day.month))
         onSite = place.countsDaysOnSite ? 1 : 0
@@ -167,6 +186,9 @@ extension Pose {
             }
         show(place.open)
         show(place.period(.year))
+        // Where the days of the week stand, they show the events of a calendar, and all calendars
+        // have a place of their own.
+        if arrangement.isWide { (events, list) = (0, 0) }
     }
 
     /// Lets the picture show what is open.
@@ -177,9 +199,10 @@ extension Pose {
         }
         switch open {
         case .hours(.week): opening = 1
-        case .attendance, .remaining: share = 1
+        case .attendance, .remaining: (share, monthShare, yearShare) = (1, monthOpen, yearOpen)
         case .settings: settings = 1
         case .others: list = 1
+        case .work: events = 1
         case .other(let shown, _):
             events = 1
             calendar = 1
@@ -193,85 +216,5 @@ extension Pose {
         let weeks = Weeks.touching(year)
         firstWeek = Double(weeks.lowerBound)
         lastWeek = Double(weeks.upperBound)
-    }
-}
-
-extension Pose {
-    /// The numbers of a pose by their names.
-    enum Part: Int, CaseIterable {
-        case week
-        case lead
-        case zoom
-        case opening
-        case share
-        case onSite
-        case daysKnown
-        case settings
-        case events
-        case monthOpen
-        case yearOpen
-        case calendar
-        case calendarHours
-        case list
-        case lines
-        case hours
-        case firstWeek
-        case lastWeek
-        case month
-        case passing
-        case evenness
-        case grasp
-        case pace
-        case filling
-        case renewal
-        case lastRenewal
-
-        /// The numbers that say which year the strip shows.
-        static let year = [Self.firstWeek, .lastWeek]
-        /// The numbers that say where in time the strip is.
-        static let time = [.week, .month] + year
-        /// The numbers that say how wide a week is, which two fingers hold.
-        static let pinched = [Self.zoom, .evenness]
-
-        /// The numbers for which a journey plans a way that begins later.
-        static let journey = time + [.zoom, .hours, .renewal]
-
-        /// Where the number lies in a pose.
-        var path: WritableKeyPath<Pose, Double> {
-            switch self {
-            case .week: \.week
-            case .lead: \.lead
-            case .zoom: \.zoom
-            case .opening: \.opening
-            case .share: \.share
-            case .onSite: \.onSite
-            case .daysKnown: \.daysKnown
-            case .settings: \.settings
-            case .events: \.events
-            case .monthOpen: \.monthOpen
-            case .yearOpen: \.yearOpen
-            case .calendar: \.calendar
-            case .calendarHours: \.calendarHours
-            case .list: \.list
-            case .lines: \.lines
-            case .hours: \.hours
-            case .firstWeek: \.firstWeek
-            case .lastWeek: \.lastWeek
-            case .month: \.month
-            case .passing: \.passing
-            case .evenness: \.evenness
-            case .grasp: \.grasp
-            case .pace: \.pace
-            case .filling: \.filling
-            case .renewal: \.renewal
-            case .lastRenewal: \.lastRenewal
-            }
-        }
-    }
-
-    /// One of the numbers.
-    subscript(part: Part) -> Double {
-        get { self[keyPath: part.path] }
-        set { self[keyPath: part.path] = newValue }
     }
 }

@@ -6,11 +6,12 @@ struct HoursBar: View {
     /// How far the rail goes when there is no target, as a part of the width.
     nonisolated static let rail = 0.94
 
-    private static let thickness = 4.0
+    static let thickness = 4.0
+    /// The length of the mark of today, and how far the bar is open on both sides of it.
+    static let mark = 12.0
+    static let gap = 1.5
+
     private static let notch = 2.8
-    private static let mark = 12.0
-    /// The bar is open on both sides of the mark of today.
-    private static let gap = 1.5
 
     /// What the bar shows, in parts of the width.
     let line: HoursLine

@@ -53,8 +53,8 @@ struct OtherFigureTests {
             for pose in poses(from: from, to: goal, in: room) {
                 let heights = room.heights(pose)
                 let blocks = drawing(pose, in: room).blocks
-                #expect(blocks.allSatisfy { $0.bottom <= heights.month })
-                #expect(heights.strip >= heights.month + heights.row + heights.row - 0.001)
+                #expect(blocks.allSatisfy { $0.bottom <= heights.month.top })
+                #expect(heights.strip >= heights.year.bottom - 0.001)
                 guard pose.opening > 0 else { continue }
                 for edge in room.frames(pose).compactMap(\.block).flatMap(edges(of:)) {
                     #expect(blocks.allSatisfy { edge.overlap(with: $0) < 0.1 })
@@ -76,7 +76,7 @@ struct OtherFigureTests {
             let goal = room.frames(pose.with(.opening, 0)).first?.block
             seen.append(zip(room.frames(pose), boxes).first { isAtHead($1) }?.0.opacity ?? 0)
             // The row of the month still moves, but nothing goes up or down to it.
-            let tops = [heights.headline - 21, heights.month, heights.year]
+            let tops = [heights.headline - 21, heights.month.top, heights.year.top]
             #expect(boxes.allSatisfy { box in tops.contains { abs($0 - box.top) < 0.67 } })
             #expect(boxes.filter { !isAtHead($0) }.allSatisfy { $0.left == goal?.left })
         }

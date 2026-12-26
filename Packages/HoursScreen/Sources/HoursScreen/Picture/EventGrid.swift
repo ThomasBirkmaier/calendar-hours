@@ -1,15 +1,13 @@
-/// Where the events of an other calendar stand, below the line that names it.
+/// Where the titles of an other calendar or of the work stand, with the events of the open one,
+/// below the line that names the calendar.
 public struct EventGrid: Hashable, Sendable {
     /// The space for the rows, from the hairline above the first of them down to the strip.
     ///
-    /// The times end at its right edge.
+    /// The titles begin at its left edge, and their hours and the times of the events end at its
+    /// right edge.
     public let space: Box
     /// Where the dates end.
     public let dates: Double
-    /// Where the titles begin.
-    public let titles: Double
-    /// With less room than this beside its times, a title that needs more has them below it.
-    public let leastTitle: Double
     let lines: Lines
     /// The height of the space as soon as the rows are open, also while they come or go.
     public let whole: Double
@@ -37,8 +35,8 @@ public struct EventGrid: Hashable, Sendable {
     ///     of the calendars has room for all of it.
     /// - Returns: The box in which the rows are seen, below the name.
     public func list(of counts: [Int], below name: Int) -> Box {
-        let head = name > 0 ? height(ofRow: name) : 0
-        let height = min(lines.seen(of: counts, in: whole - head), space.height - head)
+        let head = head(of: name)
+        let height = min(lines.seen(of: counts, in: room(below: name)), space.height - head)
         return Box(
             left: space.left,
             top: space.top + head,
@@ -46,4 +44,30 @@ public struct EventGrid: Hashable, Sendable {
             height: max(height, 0),
         )
     }
+
+    /// Returns how far the list is scrolled once a title has opened.
+    ///
+    /// - Parameters:
+    ///   - offset: How far the list is scrolled now.
+    ///   - title: From the top of the list to the top of the title.
+    ///   - end: From there to the end of its last event.
+    ///   - name: How many lines the name of the calendar takes above the rows, or 0.
+    /// - Returns: Only as far as needed for the title and all of its events to be in sight. If they
+    ///   are higher than the space, the title stands at its top.
+    public func offset(
+        from offset: Double,
+        showing title: Double,
+        to end: Double,
+        below name: Int,
+    ) -> Double {
+        max(min(offset, title), min(title, end - room(below: name)))
+    }
+
+    /// Returns how high the space for the rows is below the name of the calendar.
+    ///
+    /// - Parameter name: How many lines the name takes above the rows, or 0.
+    /// - Returns: The height once the rows are open.
+    public func room(below name: Int) -> Double { whole - head(of: name) }
+
+    private func head(of name: Int) -> Double { name > 0 ? height(ofRow: name) : 0 }
 }

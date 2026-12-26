@@ -1,6 +1,6 @@
 # Settings
 
-The settings are a text of seven sentences. The words that can be changed are framed. The figures stay in
+The settings are a text of eight sentences. The words that can be changed are framed. The figures stay in
 sight below them as three plain lines above the year, so every change is seen at once. On a Mac the same
 sentences are [a window of their own](mac-window.md#settings-and-first-run) beside the figures.
 
@@ -12,6 +12,7 @@ and days called [ Sick ]
 Commutes are in [ Commute ]
 [ 36 h ] a week since July
 Goal on site is [ 60% ] a month
+[ 6 of 9 ] other calendars shown
 
 This week                37.5 / 36            60%
 October              152.8 / 151.2            59%
@@ -84,7 +85,8 @@ time. 4 stay free above the choices and 14 below.
 
 **Choice.** A row at least 44 high with a hairline in `line` between two rows, 17 in `ink`.
 
-- At the left, 11 before the name, a calendar has a dot of 8.8 in its own colour.
+- At the left, 11 before the name, a calendar has a dot of 8.8 in its own colour, with `rim` inside its edge.
+  As long as the colour has not been read, its place stays empty.
 - At the right stands what speaks for the choice, 15 in `soft`, and behind it a tick: 20 wide, a line of
   1.8 with round ends in `ink`. It is drawn in 0.28 s. The room for it is there on every row.
 - A touched row is filled with `press`.
@@ -95,6 +97,7 @@ time. 4 stay free above the choices and 14 below.
 | Vacation, Holidays | calendars, those with the most full days first, then "None" | "24 full days" |
 | Sick | titles of full days in the work calendar | "3 weekdays", or for a single day its date: "Fri 25 Dec" |
 | Commute | calendars, those with the most hours first, then "None" | the same as for work: "6.3 h" |
+| 6 of 9 | [other calendars](#other-calendars), those with the most hours in this year first | an average week as seven bars, and the hours of this year: "373.8 h" |
 
 - What speaks for a choice has one line and is never cut or wrapped. It leaves out what goes without saying:
   only VoiceOver speaks "a week" and "this year". A name that is too long for the rest goes on in further
@@ -108,8 +111,8 @@ time. 4 stay free above the choices and 14 below.
 - Of two calendars with the same name each says its account in the same place, as the device has it:
   "iCloud". This line is never wrapped; an account that is too long for it ends with "…".
 - **A calendar that is missing** stands first and keeps its tick, so that it can be taken away. In place of
-  the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide, because its colour is not known. "missing"
-  is what speaks about it.
+  the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide and without `rim`. So a ring always means a
+  missing calendar, never a colour that has not been read. "missing" is what speaks about it.
 - **Nothing to choose from.** One row in place of the choices says why, 44 high, 15 in `soft`: "This device
   has no calendars.", "All calendars are in use.", "Choose your work calendar first.", "Choose your holiday
   calendar first." or "No all-day events yet".
@@ -160,6 +163,35 @@ of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 15 semibold.
 they go from one 5% to the next after ten steps. Switched off, there is no figure, no notch and no
 remaining day. The figure comes back as it was, and after a new start of the app with 60%.
 
+## Other calendars
+
+The last sentence says how many of the [other calendars](calendars.md) are shown, and a tick in its question
+means shown. It is the only sentence that changes no figure of the work, so it stands below all others.
+
+| Case | Word |
+| --- | --- |
+| all are shown | "All" |
+| some are left out | "6 of 9", the ticks and the rows of the question |
+| all are left out | "No", regular and `soft` as "not counted" |
+| nobody knows the calendars yet, but some are left out | "Some" |
+
+- The sentence is there while two calendars can be chosen or one is left out, because a single one leaves
+  nothing to choose. It stays as long as its own question is open, so it never goes from below a finger. While
+  nobody knows the calendars it is there only when some are left out. It comes and goes as that of the goal.
+- **What can be chosen:** each calendar without a role that has an event with a time in the last, this or the
+  next year, and each one that is left out. It is three years because in January this year is empty. A calendar
+  with only full days never shows hours, so it is not offered.
+- The calendar with the most hours in this year stands first, those with none come last, and otherwise the
+  alphabet decides. A tick changes nothing about the order, so a second tap brings a calendar back. Only one
+  without an event in these three years goes with the tap that shows it, because then it is not offered.
+- The hours are those that the opened year shows. A calendar without any says "none this year" and has no bars.
+  The bars end at the same place, before the widest text among the rows that have bars.
+- **A row that is left out stands back:** its name is `soft` and its bars are `rail`. Its dot keeps its colour.
+  In the question for a role a name without a tick stays `ink`, because that calendar is only not work.
+- Two calendars with the same name in the same account are one for the settings. A tap on one changes both, and
+  both count.
+- When nothing can be chosen any more, the question closes and the settings stay open.
+
 ## What a change does
 
 - A setting that belongs to a week, such as a holiday or a target, shows itself on the strip. The strip
@@ -171,7 +203,7 @@ remaining day. The figure comes back as it was, and after a new start of the app
   or counts otherwise for the days on site. A day that is off anyway does not count, so nobody is led to a
   week in which nothing happens. The week has the month and the year of its Thursday.
 - When another year is on show, the strip sets out from there and comes home to the present one.
-- Every other setting changes the whole year in place: the target line glides, bars grow and shrink,
+- Every other setting changes the whole year in place: the lines of the targets glide, bars grow and shrink,
   figures roll. While the strip is on its way to a week or stays there, it goes home at once for this.
 - A hand on the strip goes first: the figures are right at once and the strip stays until the hand has
   left, and 1.05 s longer. While a hand holds it, a change is only seen in place.
@@ -198,6 +230,7 @@ The first start opens the same text, filled with what the app has found.
 - "Start" stands in place of "Done". Nothing is set before it is pressed.
 - Without a commute calendar "Days on site are" "not counted" stands there, the sentence of the goal is missing
   and the three lines have only hours.
+- All other calendars are shown, and there is no sentence about them before "Start" has been pressed.
 - Where nothing has been found, the line above says "Choose your calendars.", and the words are "no
   calendar", "nothing" and "No weekly target". A word that does not fit behind its text begins the
   next line; it never breaks. The three lines have "–" in `soft`, without anything below those of the month

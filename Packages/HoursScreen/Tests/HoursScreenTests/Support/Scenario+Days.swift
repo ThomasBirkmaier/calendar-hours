@@ -19,7 +19,7 @@ extension Scenario {
 
     /// Returns what the person has opened for the period of a day, by default of today.
     func opened(_ open: Place.Open, at day: Day? = nil) -> OpenedPage? {
-        OpenedPage(open, at: day ?? today, shown, facts, .british)
+        OpenedPage(open, showing: nil, at: day ?? today, shown, facts, .british)
     }
 
     /// Returns the days of the week of a day, by default of this week.
@@ -48,14 +48,6 @@ extension Scenario {
     func attendance(of open: Place.Open, at day: Day? = nil) -> [AttendanceDay] {
         attendancePage(of: open, at: day)?.days.content ?? []
     }
-
-    /// Returns what is behind the hours of an other calendar in the period of a length around a
-    /// day, by default around today.
-    func other(_ calendar: String, in unit: Period.Unit, at day: Day? = nil) -> OtherCalendarPage? {
-        let open = Place.Open.other(CalendarID(calendar), unit)
-        return if case .calendar(let page) = opened(open, at: day) { page } else { nil }
-    }
-
     /// Returns the page of a day.
     func page(of day: Day, _ formats: Formats = .british) -> DayPage {
         DayPage(of: day, facts, formats)

@@ -53,7 +53,9 @@ flowchart LR
    call. It looks a second time when the store changes meanwhile, so an access that ends or a
    calendar that goes never leaves zero hours behind, but a cause.
 2. `Reading(snapshot, settings)` evaluates it. A changed setting evaluates the same snapshot again,
-   without another look at the calendars.
+   without another look at the calendars. `CalendarUse(snapshot)` says how long each calendar has been used. No
+   figure depends on it: `Facts` take it only for the settings, which offer the other calendars by it. The app
+   does not make it [yet](design.md#not-in-the-views-yet).
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
@@ -62,10 +64,11 @@ flowchart LR
 5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
    made from the reading, the settings with what `SettingsMemory` remembers, the screen and the moment,
    the marks from the reading, the screen and the moment. No text and no sum is kept. The texts of
-   events, hundreds in a year, are made only for the rows that are seen.
+   titles and events, hundreds in a year, are made only for the rows that are seen.
 
-`Evaluation` keeps one record for each day. Every sum is asked for when it is shown: a year costs
-less than 0.1 ms. So no cache of sums or texts exists that could disagree with the days.
+`Evaluation` keeps one record for each day, and the events of each title with its hours of each day. Every
+sum is asked for when it is shown: a year costs less than 0.1 ms, and its titles up to 0.5 ms when each of
+1,500 events has its own. So no cache of sums or texts exists that could disagree with the days.
 
 ## Where the person is
 
@@ -121,8 +124,9 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
    set out. `Session` has them as `lastNews`, with the `Moment` of now. Both pictures keep them on their
    own. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
-   it no longer knows, also below the settings: the events of a calendar that has got a role or has gone
-   from the device, those of a day without a row, and all about days on site without a commute calendar.
+   it no longer knows, also below the settings: the titles of a calendar that has got a role, is left out or
+   has gone from the device, those of work without all of its calendars, the events of a day without a row, and
+   everything about days on site without a commute calendar.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 
@@ -182,12 +186,6 @@ pinch changes the zoom and frames the nearest period. Two touches never hold the
 last one takes it over from where it is seen. When the app leaves the front, no finger holds anything
 any more, because the system tells the end of a pinch only once the fingers are lifted.
 
-The days of a week come loose from the last to the first and spread only when they are clear of each
-other. A home day that would have to pass a day on site on its way into the grid fades over instead.
-
-When days on site end while a rate is open, the first frame still shows every day where and as it was. Then
-each day goes from its row to its place in the new column and fills up on the way.
-
 ## Drawing
 
 - A `Mark` has a form, such as a block, a line or a label, and a `Tone` that names a meaning and not a
@@ -199,8 +197,8 @@ each day goes from its row to its place in the new column and fills up on the wa
 - `StripPicture` is made from the `Facts` of a reading and draws the weeks with everything that stands
   below them. It takes its figures from `Facts.hours(of:in:of:)` and `Facts.rate(of:)`, as `PeriodPart`
   does, so none differs from that of the page. It makes each for its frame and keeps only day numbers.
-- `WeekPicture` is made from the strip and draws the week above it, by the rules in
-  [`week.md`](design/week.md).
+- A pointer reads without moving anything. So `PointerReading` stands beside `Screen` and not in it.
+- `WeekPicture` is made from the strip and draws the week above it, see [`week.md`](design/week.md).
 - `Pose.onSite` gives the hours the room of the days on site, see [the page](design/without-on-site.md).
   Most days have another place then, so `ChangingWeeks.layers(of:)` draws both columns of a week meanwhile.
 - `Pixels` lays all straight edges between two pixels of the screen. The strip itself stays where the
@@ -209,13 +207,15 @@ each day goes from its row to its place in the new column and fills up on the wa
   and the shadows of the glass, above the glass its rims and what is seen in it, and the week above the
   strip. The strip has about 500 marks at most in a frame on a phone, and up to 1,300 in a wide window.
 - Three layers lie above the strip: empty buttons to touch, `HomePicture` to see, `HomeVoice` to hear. The
-  sheet of a day, `DayLayer`, lies above the first two, and `HomeVoice` speaks for it too. Only for the events
-  of an other calendar one view, `EventsLayer`, does all three.
+  sheet of a day, `DayLayer`, lies above the first two, and `HomeVoice` speaks for it too. Only for the titles
+  of a calendar or of work one view, `EventsLayer`, does all three.
 - `Design` holds every number of the design that a value needs, once. Fonts, colours, glass and all that only
   a view can do stand in [`design.md`](design.md). `Wording` holds every sentence, `MenuWords` the menus.
 - `Room` gives every height, the two columns, the frames around the open figures, the sizes of figures and
   the boxes for lists, the sheet of a day and notices, for a size of the window and of the text. The view
   only measures how many lines a title takes. When the text is too large, the screen is a list instead.
+- `Arrangement` says whether a window is a column, a page or a sheet, see [Mac](design/mac.md). `WideRoom` has
+  the places of page and sheet, and `Room` mixes all three by `Pose.page` and `Pose.sheet`.
 - 120 frames per second need `CADisableMinimumFrameDurationOnPhone` in the `Info.plist`. The limit is
   5 ms of hitches per second on an iPhone. A nearly empty strip missed none of 2,884 frames there.
 
@@ -268,9 +268,9 @@ widgets show a `Glance` of a page: of the week, or of the month for somebody who
 ## Accessibility
 
 Every figure has one element in `HomeVoice` with its full sentence, which stays the same while something
-opens. The picture and its empty buttons are silent, and the events of an other calendar speak for
-themselves. The strip is one adjustable element with the period
-that it goes to. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
+opens. The picture and its empty buttons are silent, and the titles of a calendar or of work speak for
+themselves. The strip is one adjustable element with the period that it goes to, on a Mac with its
+figures. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`, `AttendanceDay`.
 
 ## Tests and evidence
 

@@ -58,7 +58,7 @@ struct OpenStateTests {
         #expect(scenario.home(after: steps).figures?.opened != nil)
         scenario.assign(.work, to: "Training")
         let page = try #require(scenario.home(after: steps).figures)
-        #expect(page.opened == nil && page.others == nil)
+        #expect(page.opened == nil && page.others?.all.isEmpty != false)
         #expect(page == scenario.home(after: [behind.map(Step.tap)]).figures)
     }
 
@@ -78,6 +78,47 @@ struct OpenStateTests {
         screen.take(.tap(.other(Self.training, .week)), at: start)
         let state = OpenState(of: screen, at: start, scenario.unread)
         #expect(state.open == .other(Self.training, .week))
+    }
+
+    @Test(arguments: [.other(training, .week), .work(.month), .work(.year)] as [Place.Open])
+    func `a title closes in the frame in which the figures turn to another period`(
+        open: Place.Open
+    ) {
+        var scenario = scenario
+        // Two titles in each period, of which one can be open.
+        for period in -1...0 {
+            let day = Period(open.unit, containing: scenario.today).advanced(by: period)
+                .days.lowerBound
+            for (hour, title) in [(8, "Event"), (18, "Ride")] {
+                scenario.add(title, on: day, at(hour)..<at(hour + 2), in: Scenario.work)
+                scenario.add(title, on: day, at(hour)..<at(hour + 2), in: "Training")
+            }
+        }
+        var screen = scenario.screen(open)
+        screen.take(.title(EventTitle("Event")), at: start + 1)
+        let before = scenario.home(on: screen, at: start + 2).figures
+        screen.take(.move(-1), at: start + 2)
+        let after = scenario.home(on: screen, at: start + 9).figures
+        #expect(before?.opened != after?.opened && before?.others?.name != after?.others?.name)
+        for count in 0...60 {
+            let shown = scenario.home(on: screen, at: start + 2 + Double(count) * frame).figures
+            let hasTurned = shown?.others?.name == after?.others?.name
+            #expect(shown?.opened == (hasTurned ? after : before)?.opened)
+        }
+    }
+
+    @Test
+    func `a title is open as long as the strip shows its period, also under a finger`() {
+        var screen = scenario.screen(.other(Self.training, .week))
+        let title = { (screen: Screen, moment: Date) in
+            OpenState(of: screen, at: moment, scenario.facts).title
+        }
+        screen.take(.title(EventTitle("Event")), at: start)
+        screen.scroll(.touched(0), at: start + 2)
+        for (way, name) in [(5.0, "Event"), (60, nil), (0, nil)] {
+            screen.scroll(.moved(way), at: start + 2)
+            #expect(title(screen, start + 2)?.text == name)
+        }
     }
 
     @Test

@@ -7,7 +7,10 @@ import Testing
 /// The language of the app on a device that is set to another one.
 struct LanguageTests {
     private static let opened: [Place.Open?] =
-        [nil, .remaining, .settings(nil), .settings(.targets), .settings(.goal)]
+        [
+            nil, .remaining, .work(.month), .work(.year), .settings(nil), .settings(.targets),
+            .settings(.goal), .settings(.others),
+        ]
         + CalendarRole.allCases.map { .settings(.calendars($0)) }
         + TitleList.allCases.map { .settings(.titles($0)) }
         + Period.Unit.allCases.flatMap { unit in
@@ -26,6 +29,10 @@ struct LanguageTests {
         let holiday = Day(5, 10, 2_026)
         scenario.addAllDay("Harvest", on: holiday...holiday, in: Scenario.holidays)
         scenario.addOther("Training", 18..<20, on: scenario.today)
+        // A title with a single event, which has a day beside it.
+        for calendar in [Scenario.work, "Training"] {
+            scenario.add("Review", on: Day(8, 9, 2_026), at(9)..<at(10, 20), in: calendar)
+        }
     }
 
     /// Checks that two values have the same texts with a sign in the place of each number.
@@ -53,5 +60,22 @@ struct LanguageTests {
             expectSameWords(german, british)
             expectSameWords(SpokenHome(german), SpokenHome(british))
         }
+    }
+
+    @Test
+    func `no text says what a finger does, because it can be a mouse`() {
+        var first = Scenario()
+        first.settings = SettingsDocument()
+        var words: Set<String> = []
+        for person in [first, scenario] {
+            for step in [Step.rules, .tap(.settings(nil))] {
+                let page = person.home(after: [step])
+                for text in texts(in: page) + texts(in: SpokenHome(page)) {
+                    words.formUnion(text.lowercased().split { !$0.isLetter }.map(String.init))
+                }
+            }
+        }
+        #expect(words.contains("calendars"))
+        #expect(words.isDisjoint(with: ["tap", "touch", "swipe", "press", "click"]))
     }
 }

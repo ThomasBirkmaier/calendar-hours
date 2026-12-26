@@ -66,7 +66,7 @@ extension Facts {
     /// Returns the hours of a week or a month as a part of a longer period.
     ///
     /// - Parameters:
-    ///   - calendar: A calendar without a role, or nil for the actual hours.
+    ///   - calendar: An other calendar, or nil for the actual hours.
     ///   - part: The week or the month.
     ///   - period: The period. Only its days count, so its weeks add up to it.
     /// - Returns: The hours, or nothing when no event has any.
@@ -84,7 +84,7 @@ extension Facts {
     /// can differ from another one of the same time.
     ///
     /// - Parameters:
-    ///   - calendar: A calendar without a role, or nil for the actual hours.
+    ///   - calendar: An other calendar, or nil for the actual hours.
     ///   - days: The days.
     /// - Returns: The hours, or nothing when no event has any.
     func hours(of calendar: CalendarID?, on days: ClosedRange<Day>) -> Slot<Duration> {

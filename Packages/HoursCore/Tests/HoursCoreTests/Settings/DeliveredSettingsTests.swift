@@ -52,6 +52,46 @@ struct DeliveredSettingsTests {
     }
 
     @Test
+    mutating func `[SR-076b2c2da5c4/AK-jgjp] a calendar is left out until it is shown again`()
+        throws
+    {
+        let garden = DeviceCalendar(
+            id: CalendarID("garden"),
+            description: CalendarDescription(title: "Garden", account: "Cloud"),
+        )
+        let assignment = CalendarAssignment(phone, calendars: [garden])
+        phone.leaveOut(garden, true, in: assignment, at: Self.earlier)
+        #expect(
+            try Self.settings(of: mac, receiving: phone).leftOutCalendars == [garden.description]
+        )
+        // Both without a connection: the later choice counts.
+        mac.leaveOut(garden, false, in: assignment, at: Self.later)
+        #expect(try Self.settings(of: mac, receiving: phone).leftOutCalendars.isEmpty)
+        #expect(try Self.settings(of: phone, receiving: mac).leftOutCalendars.isEmpty)
+    }
+
+    @Test(arguments: [[earlier, later], [later, earlier]])
+    mutating func `[SR-48a4cedc4c57/AK-bqsf] a role goes before the choice to leave out`(
+        times: [Date]
+    ) throws {
+        let garden = DeviceCalendar(
+            id: CalendarID("garden"),
+            description: CalendarDescription(title: "Garden", account: "Cloud"),
+        )
+        phone.assign(.work, to: garden.description, at: times[0])
+        mac.leaveOut(garden, true, in: CalendarAssignment(mac, calendars: [garden]), at: times[1])
+        let merged = try Self.settings(of: phone, receiving: mac)
+        #expect(try merged == Self.settings(of: mac, receiving: phone))
+        let assignment = CalendarAssignment(merged, calendars: [garden])
+        #expect(assignment.roles == [garden.id: .work])
+        #expect(assignment.leftOut.isEmpty)
+
+        phone = merged
+        phone.assign(nil, to: garden, in: assignment, at: Self.later)
+        #expect(CalendarAssignment(phone, calendars: [garden]).leftOut.isEmpty)
+    }
+
+    @Test
     mutating func `[SR-076b2c2da5c4/AK-btjz] [SR-397a4b8e269a/AK-wyyr] a goal applies`() throws {
         phone.setOnSiteGoal(try #require(OnSiteGoal(percent: 60)), at: Self.later)
         #expect(try Self.settings(of: mac, receiving: phone).onSiteGoal?.percent == 60)

@@ -77,7 +77,7 @@ struct SharpMarkTests {
             Label(texts: ["12"], Design.Label.plain, room: Self.box, .center)
         )
         let outline = Mark.Form.outline(
-            Mark.Outline(points: [spot], isClosed: true, width: nil)
+            Mark.Outline(points: [spot], width: nil)
         )
         #expect(sharp(label) == label && sharp(outline) == outline)
     }

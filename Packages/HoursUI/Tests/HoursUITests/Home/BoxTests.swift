@@ -73,7 +73,7 @@ struct BoxTests {
         #expect(zip(days, days.dropFirst()).allSatisfy { abs($0.box.maxY - $1.box.minY) < 0.001 })
         let first = try #require(days.first)
         let last = try #require(days.last)
-        #expect(first.box.minY >= boxes[0].box.maxY && last.box.maxY <= measures.heights.month)
+        #expect(first.box.minY >= boxes[0].box.maxY && last.box.maxY <= measures.heights.month.top)
     }
 
     @Test
@@ -86,7 +86,7 @@ struct BoxTests {
             test.clock.go(on: 0.04)
             let boxes = try test.boxes()
             #expect(boxes.map(\.id) == Self.steps)
-            #expect(abs(boxes[0].box.maxY - test.measures.heights.month) < 0.001)
+            #expect(abs(boxes[0].box.maxY - test.measures.heights.month.top) < 0.001)
         }
     }
 

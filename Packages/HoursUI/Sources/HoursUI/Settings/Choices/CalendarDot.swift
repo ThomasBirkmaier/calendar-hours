@@ -9,24 +9,37 @@ struct CalendarDot: View {
     private var colors
     @Environment(\.palette)
     private var palette
+    @Environment(\.displayScale)
+    private var density
     @Environment(\.signScale)
     private var scale
 
-    private var color: Color? {
-        guard case .device(let id) = calendar else { return nil }
-        return colors[id].map(Color.init(cgColor:))
-    }
-
     var body: some View {
         ZStack {
-            if let color {
-                Circle().fill(color)
-            } else {
+            switch calendar {
+            case .device(let id):
+                // A ring would say that the calendar is missing, so its place stays empty until its
+                // colour is known.
+                if let color = colors[id] { dot(in: Color(cgColor: color)) }
+            case .missing:
                 Circle().strokeBorder(palette.color(of: .home), lineWidth: LineWidth.plain)
+            case .noCalendar: EmptyView()
             }
         }
         .frame(width: ChoiceDesign.Dot.size * scale, height: ChoiceDesign.Dot.size * scale)
         .padding(.leading, ChoiceDesign.Dot.left)
         .padding(.trailing, ChoiceDesign.Dot.right)
+    }
+
+    private func dot(in color: Color) -> some View {
+        Circle()
+            .fill(color)
+            .overlay {
+                Circle()
+                    .strokeBorder(
+                        palette.rim,
+                        lineWidth: PixelGrid(density: density).width(palette.rimWidth),
+                    )
+            }
     }
 }

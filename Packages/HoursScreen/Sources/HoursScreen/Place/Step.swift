@@ -11,9 +11,22 @@ public enum Step: Hashable, Sendable {
     /// Goes to the week with a number.
     case visit(week: Int)
     /// Shows the events of a day, or hides them when they are on show.
+    ///
+    /// Where the days of the week always stand, their rows say all of it, and nothing comes.
     case day(Day)
+    /// Reads an event in the days of its week, or lets go of the one that is read.
+    ///
+    /// In the column it shows the events of its day.
+    case event(DayEvent)
+    /// Reads the next event of the day that ends with this one, and after it the first again.
+    case nextEvent(last: DayEvent)
+    /// Shows the events of a title of the calendar or of the work that is open, or hides them when
+    /// they are on show.
+    case title(EventTitle)
     /// Opens the hours of the week that holds a day.
     case hours(Day)
+    /// Lets the strip frame weeks, months or years, with what is open kept for this length.
+    case frame(Period.Unit)
     /// Goes a number of the weeks, months or years on that the strip frames, or back for a
     /// negative number.
     case move(Int)
@@ -27,8 +40,8 @@ extension Step {
     /// Whether it leads to a week, a month or a year, and not only to something that opens.
     var goesThroughTime: Bool {
         switch self {
-        case .visit, .day, .hours, .move, .today: true
-        case .tap, .rules, .back: false
+        case .visit, .day, .event, .nextEvent, .hours, .move, .today: true
+        case .tap, .frame, .title, .rules, .back: false
         }
     }
 

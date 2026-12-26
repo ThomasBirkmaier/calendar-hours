@@ -34,12 +34,12 @@ struct HomeMemory: Equatable {
 
     /// Returns what stands in the row of the other calendars.
     ///
-    /// The events of one of them take the place of the list only when it was open right before.
+    /// The titles of one of them take the place of the list only when it was open right before.
     func stage(at place: Place) -> OthersStage {
         switch place.open {
         case .others: stage.tiesLineToEvents ? .listAfterEvents : .list
         case .other: stage == .line ? .line : .eventsAfterList
-        case .hours, .attendance, .remaining, .settings, nil: .line
+        case .hours, .attendance, .remaining, .work, .settings, nil: .line
         }
     }
 }

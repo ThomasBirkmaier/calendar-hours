@@ -17,28 +17,31 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Difference | The shown actual hours minus the shown target hours of a week. |
 | Holiday | An all-day event in a holiday calendar. |
 | Holiday calendar | A calendar with the calendar role holidays. |
+| Hours of a title | The time within a period that is covered by at least one event of a calendar with this title; for the work calendar, by at least one work event with it. All-day events do not count. |
 | Hours summary | The actual hours and the target hours of a period side by side. |
+| Left-out calendar | A calendar in the device calendar without a calendar role that the user has left out. The app shows it only in the settings. |
 | Medium widget | The widget in the medium of the sizes that the operating system offers. |
 | Non-working holiday | A holiday whose title the user has selected as non-working. |
 | On-site goal | The attendance rate that the user wants to reach in every month, in whole percent. It counts as long as at least one calendar has the calendar role commute. |
-| Open a number | Let the app show in place what the number is made of: the actual hours and the target hours of a week open its days, those of a month its weeks, those of a year its months, an attendance rate its days, and the remaining on-site days the weekdays of the month. The requirements state what the calendar hours of an other calendar open. In a wide window the actual hours and the target hours of the selected week are open as long as the user has opened no other number; there, “no number is open” means that no other one is. |
+| Open a number | Let the app show in place what the number is made of: the actual hours and the target hours of a week open its days, those of a month its weeks, those of a year its months, an attendance rate its days, the remaining on-site days the weekdays of the month, and the hours of a title its events. The requirements state what the calendar hours of an other calendar open. In a wide window the actual hours and the target hours of the selected week are open as long as the user has opened no other number; there, “no number is open” means that no other one is. |
 | Open day | A weekday from today on that is not a recorded day. |
-| Other calendar | A calendar in the device calendar without a calendar role. |
+| Other calendar | A calendar in the device calendar without a calendar role that the user has not left out. |
 | Recorded day | A weekday on which a work event or a commute event starts or that is a day off. |
 | Remaining on-site days | The smallest number of further attendance days with which the attendance rate of a month, rounded to whole percent, reaches the on-site goal when all its open days have become recorded days. |
 | Role word | A whole word in the name of a calendar, in upper or lower case, that points to a calendar role: “work”, “job” or “Arbeit” to work, “vacation” or “Urlaub” to vacation, “holidays” or “Feiertage” to holidays, “commute”, “commutes”, “commuting”, “Pendeln” or “Arbeitsweg” to commute. |
 | Round widget | The widget in the round size that the operating system offers for the Lock Screen of the iPhone. |
-| Setting | What the user sets in the app: calendar roles, weekly targets, sick titles, non-working holidays and on-site goal. Each calendar, each start month and each title is a setting of its own. |
+| Setting | What the user sets in the app: calendar roles, left-out calendars, weekly targets, sick titles, non-working holidays and on-site goal. Each calendar role, each choice to leave a calendar out, each start month and each title is a setting of its own. |
 | Sick day | A weekday on which an all-day event with a sick title in the work calendar falls. |
 | Sick title | A title that the user has selected as sickness. |
 | Small widget | The widget in the smallest of the sizes that the operating system offers for the Home Screen of the iPhone and the desktop of the Mac. |
 | Start month | The month from whose first day a weekly target applies. The earliest weekly target also applies before it. |
+| Strip | The weeks side by side at the bottom of the screen. The week under its cursor is the selected week. |
 | Target hours | The hours to be worked in a period. Each weekday contributes one fifth of the weekly target that applies on that day; days off lower the target hours. |
 | Target hours up to today | The target hours of all days of a period up to and including today. |
 | Text size | The size of the text that the user has set in the operating system, from the smallest to the largest of the sizes for accessibility. |
 | Time with the commute | The time within a period that is covered by at least one work event or commute event, whether past or future. |
 | Timed event | An event with a start time and an end time, so not an all-day event. |
-| Title | The title of an event in the device calendar. Titles that differ only in upper and lower case or in spaces at either end are the same title. |
+| Title | The title of an event in the device calendar. Titles that differ only in upper and lower case or in spaces at either end are the same title. All events without a title have the same title. |
 | Vacation calendar | A calendar with the calendar role vacation. “The vacation calendar” means all of them, if there are several. |
 | View | Week view, month view or year view: the part of the screen with the numbers of the selected week, month or year. All three stand together on one screen. |
 | VoiceOver | The screen reader of the operating system: it speaks what stands on the screen and lets the user operate it without seeing it. |

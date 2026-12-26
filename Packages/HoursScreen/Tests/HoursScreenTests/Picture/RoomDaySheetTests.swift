@@ -64,7 +64,7 @@ struct RoomDaySheetTests {
             let end = isBelow ? sheet.frame.bottom : sheet.frame.top
             let open = room.open(onSite: 1)
             // The time with the commute has the 16 above the edge.
-            let edge = isBelow ? open.month - 5 : open.figure + 36 * room.text
+            let edge = isBelow ? open.month.top - 5 : open.figure + 36 * room.text
             #expect(abs(end - edge) < 1e-6)
             // The last line that is seen is a whole one, and it stands in the sheet.
             let lines = (sheet.events.height / room.text - 21 / 2 - 13 * 0.355) / 21

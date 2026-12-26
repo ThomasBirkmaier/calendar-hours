@@ -48,7 +48,7 @@ struct OnSiteWayTests {
         #expect(abs(test.measures.columns.share - share - Double(way)) < 1)
         let after = Drawing(of: try test.homeView(), on: .white, width: 440, height: 400)
         // The upright hairline and the bar beside the month.
-        let row = Int(test.measures.heights.month) + 20
+        let row = Int(test.measures.heights.month.top) + 20
         func darkest(_ drawing: Drawing, around left: Double) -> UInt8? {
             drawing.contents(of: CGRect(x: left - 2, y: Double(row), width: 4, height: 1)).min()
         }
@@ -56,7 +56,7 @@ struct OnSiteWayTests {
             darkest(before, around: line), darkest(after, around: line + Double(way)),
         ]
         #expect(hairline[0] == hairline[1] && hairline[0].map { $0 < 240 } == true)
-        for middle in [test.measures.heights.line, test.measures.heights.month + 40] {
+        for middle in [test.measures.heights.line, test.measures.heights.month.top + 40] {
             let bar = CGRect(x: share + 2, y: middle - 10, width: 30, height: 20)
             let there = bar.offsetBy(dx: Double(way), dy: 0)
             let tones = (before.contents(of: bar).min(), after.contents(of: there).min())

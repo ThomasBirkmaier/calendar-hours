@@ -9,6 +9,10 @@ public struct RateSplit: Hashable, Sendable {
     public let text: Slot<String>
     /// A shorter form of the same for a narrow row, such as “12 site, 9 home, 1 off”.
     public let shortText: Slot<String>
+    /// The days that count as on site and all of them, such as “13 of 22 days”.
+    ///
+    /// It is for a year beside large text, where the short form would be smaller than 11 points.
+    public let shortestText: Slot<String>
     /// The sentence that VoiceOver speaks.
     public let spoken: String
 
@@ -23,6 +27,7 @@ public struct RateSplit: Hashable, Sendable {
         }
         text = split(DayRecord.Attendance.onSite.name)
         shortText = split(Wording.Days.shortOnSite)
+        shortestText = kinds.map { $0.isEmpty ? noDays : Self.sum($0, formats) }
         let statement = text.spoken({ $0.lowercased() }, nothing: nil)
         spoken = Wording.sentence(name.spoken, [statement])
     }
@@ -33,12 +38,18 @@ public struct RateSplit: Hashable, Sendable {
         onSite: String,
         _ formats: Formats,
     ) -> String {
-        let counts = [DayRecord.Attendance.onSite, .atHome, .dayOff]
+        let counts = DayRecord.Attendance.inOrder
             .compactMap { kind in
                 let count = kinds.count { $0 == kind }
                 let name = kind == .onSite ? onSite : kind.name
                 return count == 0 ? nil : Wording.Days.count(formats.dates.number(count), name)
             }
         return Wording.joined(counts)
+    }
+
+    /// Returns how many days are no days at home, of all of them.
+    private static func sum(_ kinds: [DayRecord.Attendance], _ formats: Formats) -> String {
+        let attended = formats.dates.number(kinds.count { $0 != .atHome })
+        return Wording.Days.part(attended, of: formats.count(kinds.count, Wording.Days.counted))
     }
 }

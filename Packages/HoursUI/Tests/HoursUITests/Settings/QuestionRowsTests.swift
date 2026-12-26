@@ -12,16 +12,9 @@ struct QuestionRowsTests {
 
     private let test: TestSession
 
-    /// The questions of invented settings in which nobody has chosen a title for the commute.
+    /// The questions of invented settings in which nobody has chosen a commute calendar.
     init() async throws {
-        test = try TestSession(on: Day(14, in: Month(10, of: 2_026))) { settings in
-            settings.select(
-                EventTitle("Office commute"),
-                in: .commute,
-                isSelected: false,
-                at: .distantFuture,
-            )
-        }
+        test = try TestSession(on: Day(14, in: Month(10, of: 2_026))) { $0.countDaysOnSite(false) }
         await test.follow()
     }
 
@@ -40,7 +33,7 @@ struct QuestionRowsTests {
         return height
     }
 
-    @Test(arguments: [Place.Question.calendars(.work), .titles(.commute), .titles(.holidays)])
+    @Test(arguments: [Place.Question.calendars(.work), .calendars(.commute), .titles(.holidays)])
     func `the counted rows fill the question`(kind: Place.Question) throws {
         let question = try test.ask(kind)
         let rows = QuestionRows(question, explanation: question.explanation, scale: 1)
@@ -51,8 +44,8 @@ struct QuestionRowsTests {
     }
 
     @Test
-    func `the explanation stands above the first title`() throws {
-        let question = try test.ask(.titles(.commute))
+    func `the explanation stands above the first calendar`() throws {
+        let question = try test.ask(.calendars(.commute))
         let rows = QuestionRows(question, explanation: question.explanation, scale: 1)
         #expect(rows.texts == 1 && rows.height == 44)
         #expect(rows.start(in: height(of: question)) > 4 + 16)

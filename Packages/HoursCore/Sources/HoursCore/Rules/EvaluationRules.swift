@@ -5,6 +5,8 @@ public struct EvaluationRules: Hashable, Sendable {
     /// The weekly targets.
     public let targets: WeeklyTargets
 
+    /// The calendars whose events count nowhere, because the user has left them out.
+    let leftOut: Set<CalendarID>
     /// Whether the user uses days on site.
     let countsDaysOnSite: Bool
 
@@ -26,6 +28,7 @@ public struct EvaluationRules: Hashable, Sendable {
     /// Creates the rules from what the user has set and the calendars that the device has.
     public init(_ settings: SettingsDocument, calendars: CalendarAssignment) {
         roles = calendars.roles
+        leftOut = calendars.leftOut
         known = Set(Figure.allCases.filter(calendars.knows))
         targets = settings.weeklyTargets
         countsDaysOnSite = settings.daysOnSite != nil

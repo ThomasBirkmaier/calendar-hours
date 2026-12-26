@@ -9,7 +9,7 @@ extension TitleEvidence {
     /// VoiceOver says that all of it is about this year, because the title needs the room.
     func words(_ formats: Formats) -> SpokenText {
         typealias Words = Wording.Titles
-        guard !days.isEmpty else { return SpokenText(Words.noneThisYear) }
+        guard !days.isEmpty else { return SpokenText(Wording.noneThisYear) }
         guard let first = weekdays.first else {
             return SpokenText(text: Words.noWeekday, spoken: Wording.thisYear(Words.noWeekday))
         }

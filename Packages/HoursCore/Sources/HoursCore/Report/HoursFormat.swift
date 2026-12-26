@@ -42,8 +42,8 @@ public struct HoursFormat: Hashable, Sendable {
         .seconds((tenths(actual) - tenths(target)) * Double(Self.secondsInTenth))
     }
 
-    /// Returns the hours of a single day without the unit, with up to two decimal places and
-    /// without zeros at the end, such as “6.75” or “8.5”.
+    /// Returns the hours of a single day or of a title without the unit, with up to two decimal
+    /// places and without zeros at the end, such as “6.75” or “8.5”.
     ///
     /// Half a hundredth is rounded up.
     public func hoursOfDay(_ duration: Duration) -> String {

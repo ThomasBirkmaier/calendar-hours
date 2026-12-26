@@ -30,7 +30,7 @@ struct OpenWeekTests {
         for (block, time) in zip(blocks(of: 0), times) {
             #expect(abs(block.left - place(time.0)) < 0.34)
             #expect(abs(block.right - place(time.1)) < 0.34)
-            #expect(abs(block.height - Room.usual.opening(.rows(5), onSite: 1).block) < 0.34)
+            #expect(abs(block.height - Room.usual.opening(.rows(5)).block) < 0.34)
         }
         // The afternoon of Friday has no room for its name.
         #expect(open.labels.count { $0.text == "Project" } == 9)
@@ -80,16 +80,15 @@ struct OpenWeekTests {
         scenario.add("Focus", on: monday, at(0)..<at(24))
         let hours = scenario.times()
             .map { times in
-                WeekAtRest(
+                WeekRows(
                     times,
-                    after: WeekSteps(all: [.init(column: times.column, most: 40)], ways: []),
-                    in: WeekSpace(.resting(), in: .usual),
+                    in: RowSpace(.column, in: .usual),
                     Formats.british.wholeHours,
                     Ruler(text: text, width: Ruler.width(of:_:)),
                 )
             }
         #expect(
-            hours?.times.map { Int($0.hour) }
+            hours?.frame.times.map { Int($0.value.hour) }
                 == (step == 0 ? [] : Array(stride(from: 0, to: 24, by: step)))
         )
     }

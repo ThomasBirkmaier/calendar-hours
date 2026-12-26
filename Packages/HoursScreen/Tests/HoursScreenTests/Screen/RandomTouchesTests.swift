@@ -33,8 +33,8 @@ struct RandomTouchesTests {
     private static let opens: [Place.Open] = [
         .hours(.week), .hours(.month), .hours(.year), .attendance(.week), .attendance(.month),
         .attendance(.year), .settings(nil), .settings(.targets), .others(.week), .remaining,
-        .settings(.goal), .other(CalendarID("Training"), .week),
-        .other(CalendarID("Study"), .month),
+        .settings(.goal), .settings(.others), .other(CalendarID("Training"), .week),
+        .other(CalendarID("Study"), .month), .work(.month), .work(.year),
     ]
 
     /// What is known with and without a commute calendar.
@@ -94,10 +94,10 @@ struct RandomTouchesTests {
         screen.scroll(.rested, at: moment)
         // A strip that shows a changed setting takes longer.
         #expect(screen.rests(soonAfter: moment, within: 4))
-        // No touch before it keeps a click from counting for good.
-        let click = moment + 5
-        let cursor = screen.scale(at: click).cursor
-        #expect(screen.tappedWeek(at: cursor, click) == Weeks.number(of: screen.place.day))
+        // No touch before it keeps a tap from counting for good.
+        let tap = moment + 5
+        let cursor = screen.scale(at: tap).cursor
+        #expect(screen.tappedWeek(at: cursor, tap) == Weeks.number(of: screen.place.day))
     }
 
     /// Returns whether something is open that nobody without a commute calendar can open.
@@ -220,7 +220,7 @@ struct RandomTouchesTests {
         let day = screen.today.advanced(by: Int.random(in: -900...900, using: &dice))
         let steps: [Step] = [
             .tap(open), .day(day), .move(Int.random(in: -3...3, using: &dice)), .today, .back,
-            .rules,
+            .rules, .title(EventTitle("Run")),
             .visit(week: Weeks.number(of: day)),
         ]
         screen.take(steps.randomElement(using: &dice) ?? .back, at: moment)

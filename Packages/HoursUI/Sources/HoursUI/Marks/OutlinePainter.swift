@@ -10,7 +10,7 @@ struct OutlinePainter {
     func paint(_ color: Color, in context: GraphicsContext) {
         let path = Path { path in
             path.addLines(outline.points.map(CGPoint.init))
-            if outline.isClosed { path.closeSubpath() }
+            path.closeSubpath()
         }
         if let width = outline.width {
             context.stroke(path, with: .color(color), lineWidth: width)

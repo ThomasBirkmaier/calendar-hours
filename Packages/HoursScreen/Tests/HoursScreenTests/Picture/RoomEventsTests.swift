@@ -16,10 +16,9 @@ struct RoomEventsTests {
     func `the events stand between narrow rows and a lower strip`(size: Size, text: Double) {
         let room = Room(size: size, text: text)
         let (rest, open) = (room.rest, room.heights(Pose(events: 1)))
-        #expect(open.month == rest.month && open.row == room.open(onSite: 1).row)
-        #expect(
-            open.others == open.month + 2 * open.row && open.rowText == room.open(onSite: 1).rowText
-        )
+        let hours = room.open(onSite: 1).month
+        #expect(open.month.top == rest.month.top && open.month.height == hours.height)
+        #expect(open.others == open.year.bottom && open.month.name == hours.name)
         #expect(
             [open.headline, open.figure, open.line] == [rest.headline, rest.figure, rest.line]
         )
@@ -64,9 +63,7 @@ struct RoomEventsTests {
             let rows = room.eventGrid(Pose(events: 1), in: unit)
             let isYear = unit == .year
             #expect(abs(rows.dates - 20 - (isYear ? 88 : 56) * text) < 1e-6)
-            #expect(abs(rows.titles - 20 - (isYear ? 100 : 68) * text) < 1e-6)
             #expect(abs(rows.row - 34 * text) < 1e-6 && abs(rows.line - 19 * text) < 1e-6)
-            #expect(abs(rows.leastTitle - 90 * text) < 1e-6)
         }
     }
 

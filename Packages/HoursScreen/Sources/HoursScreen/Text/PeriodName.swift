@@ -8,6 +8,8 @@ public struct PeriodName: Hashable, Sendable {
     let period: Period
     /// The name, such as “This week”, “Week 43”, “October” or “2026”.
     public let title: String
+    /// The name in fewer letters, such as “Oct”, or the same where there is no shorter one.
+    let shortTitle: String
     /// The first and the last day of a week, such as “19 – 25 Oct”, or nil for a longer period,
     /// whose name says it all.
     public let dates: String?
@@ -27,14 +29,17 @@ public struct PeriodName: Hashable, Sendable {
                 period.days.contains(today)
                 ? Wording.Dates.thisWeek
                 : Wording.Dates.week(format.number(Self.number(of: period)))
+            shortTitle = title
             dates = format.dates(period.days)
             spoken = Wording.joined([title, format.spoken(period.days)])
         case .month:
             title = first.month.name
+            shortTitle = first.month.shortName
             dates = nil
             spoken = title
         case .year:
             title = format.number(first.month.year)
+            shortTitle = title
             dates = nil
             spoken = title
         }

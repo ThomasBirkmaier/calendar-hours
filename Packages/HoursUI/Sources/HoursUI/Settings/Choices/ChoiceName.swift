@@ -7,7 +7,7 @@ struct ChoiceName: View {
 
     /// The name.
     let name: String
-    /// That the app suggests it, or the account of one of two calendars with the same name, or nil.
+    /// The account of one of two calendars with the same name, or nil.
     let mark: String?
     /// What speaks for the choice, or nil when this stands beside the name.
     let evidence: String?

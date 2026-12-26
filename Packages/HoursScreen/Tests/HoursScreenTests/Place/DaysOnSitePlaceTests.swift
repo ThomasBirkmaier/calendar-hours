@@ -17,7 +17,7 @@ struct DaysOnSitePlaceTests {
             (.attendance(.year), .hours(.year)), (.remaining, .hours(.month)),
             // These say nothing about days on site.
             (nil, nil), (.hours(.week), .hours(.week)), (.others(.year), .others(.year)),
-            (.other(training, .month), .other(training, .month)),
+            (.other(training, .month), .other(training, .month)), (.work(.year), .work(.year)),
             (.settings(.calendars(.commute)), .settings(.calendars(.commute))),
         ] as [PlaceTests.Change]
     )

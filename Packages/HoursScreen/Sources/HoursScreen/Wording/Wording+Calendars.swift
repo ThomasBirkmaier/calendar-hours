@@ -1,3 +1,5 @@
+import HoursCore
+
 extension Wording {
     /// The choice of the calendars and what speaks for each one.
     enum Calendars {
@@ -16,5 +18,15 @@ extension Wording {
         static let fullDays = Counted(one: "full day", many: "full days")
 
         static func hoursAWeek(_ hours: String) -> String { "\(hours) a week" }
+
+        /// Returns the word for all calendars with a role, such as “Work”.
+        static func kind(of role: CalendarRole) -> String {
+            switch role {
+            case .work: "Work"
+            case .vacation: "Vacation"
+            case .holidays: "Holiday"
+            case .commute: "Commute"
+            }
+        }
     }
 }

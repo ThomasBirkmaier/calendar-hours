@@ -1,18 +1,23 @@
-import Foundation
-
 /// Evaluates the events of the device calendars by the rules that the user has set.
 ///
-/// It keeps one record of each day, and every sum is made from them when it is asked for. So no
-/// sum can disagree with its days.
+/// It keeps one record of each day and the days of each title, and every sum is made from them when
+/// it is asked for. So no sum can disagree with its days.
 ///
 /// While a calendar that a figure depends on is missing, the evaluation leaves the figure out.
 public struct Evaluation: Sendable {
+    /// The titles of the timed events of each other calendar, and under nil those of the work
+    /// events, in the order of the alphabet.
+    let titles: [CalendarID?: [TitleEvents]]
+    let clock: DayClock
+
     /// The record of each day, also of those whose figures a missing work calendar withholds.
     private let records: [Day: DayRecord]
-    /// The calendars without a role that have a timed event.
+    /// The other calendars that have a timed event.
     private let others: [CalendarID: OtherCalendar]
     private let rules: EvaluationRules
-    private let clock: DayClock
+
+    /// Whether any other calendar has a timed event.
+    public var hasOtherCalendars: Bool { !others.isEmpty }
 
     /// Creates an evaluation.
     ///
@@ -30,6 +35,7 @@ public struct Evaluation: Sendable {
         let index = EventIndex(events, rules: rules, clock: clock)
         records = days.reduce(into: [:]) { $0[$1] = DayRecord(of: $1, in: index, rules: rules) }
         others = index.others
+        titles = index.titles
         self.rules = rules
         self.clock = clock
     }
@@ -94,15 +100,10 @@ public struct Evaluation: Sendable {
         return Self.target(of: found.filter { $0.day <= day }) ?? .zero
     }
 
-    /// Returns the timed events of an other calendar that touch a period, each one once, or none
-    /// when not all days of the period are evaluated.
-    public func events(of calendar: CalendarID, in period: Period) -> [CountedEvent] {
-        let days = period.days
-        guard let events = others[calendar]?.events, !evaluated(days).isEmpty else { return [] }
-        return days.flatMap { day in
-            events[day, default: []]
-                .filter { day == days.lowerBound || clock.day(of: $0.time.start) == day }
-        }
+    /// Returns the timed events of an other calendar that touch a day, the earliest one first, or
+    /// none when the day is not evaluated.
+    public func events(of calendar: CalendarID, on day: Day) -> [CountedEvent] {
+        covers(day...day) ? others[calendar]?.events[day] ?? [] : []
     }
 
     /// Returns the smallest number of further attendance days with which a month reaches the goal,
@@ -125,6 +126,7 @@ public struct Evaluation: Sendable {
 
     /// Returns the records of some days, or none when not all of them are evaluated.
     private func evaluated(_ days: ClosedRange<Day>) -> [DayRecord] {
-        covers(days) ? days.compactMap { records[$0] } : []
+        let found = days.compactMap { records[$0] }
+        return found.count == days.count ? found : []
     }
 }

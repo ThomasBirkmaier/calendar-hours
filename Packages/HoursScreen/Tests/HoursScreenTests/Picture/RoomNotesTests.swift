@@ -14,7 +14,7 @@ struct RoomNotesTests {
         let room = Room(size: size)
         let text = room.sentences
         #expect(text.top == 6 && text.left == 20 && text.right == size.width - 20)
-        #expect(abs(room.settings.month - room.settings.row - text.bottom - 8) < 1e-6)
+        #expect(abs(room.settings.month.top - room.settings.month.height - text.bottom - 8) < 1e-6)
     }
 
     @Test(arguments: sizes)

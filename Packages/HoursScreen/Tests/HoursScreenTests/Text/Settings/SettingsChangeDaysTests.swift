@@ -147,7 +147,14 @@ struct SettingsChangeDaysTests {
     @Test
     func `every other change belongs to no week`() {
         let target = Journeys.target(38, from: Month(8, of: 2_026))
-        for change in [SettingsChange.goal(nil), .all([]), .all([target, .goal(nil)])] {
+        let garden = DeviceCalendar(
+            id: CalendarID("Garden"),
+            description: CalendarDescription(title: "Garden", account: "Home"),
+        )
+        let leaving = OtherChange(calendar: garden, calendars: [garden], isLeftOut: true)
+        for change in [
+            SettingsChange.goal(nil), .all([]), .all([target, .goal(nil)]), .other(leaving),
+        ] {
             #expect(firstDay(change) == nil)
         }
     }

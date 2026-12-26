@@ -5,7 +5,7 @@ public struct StripPicture: Sendable {
     /// The hours that the longest of all weeks needs, or a few more when all are short.
     let mostHours: Double
     let columns: [Int: WeekColumn]
-    /// The hours of the calendars without a role.
+    /// The hours of the other calendars.
     let calendars: CalendarWeeks
     let today: Day
     /// What it writes from what is known now.
@@ -20,6 +20,8 @@ public struct StripPicture: Sendable {
     private(set) var past: [Int: ChangingWeeks<WeekColumn>.Past] = [:]
     /// The same for the hours of the calendars.
     private var pastHours: [Int: ChangingWeeks<CalendarHours>.Past] = [:]
+    /// What a pointer reads at the moment of the drawing.
+    var pointer = PointerReading.Seen()
 
     /// Whether no reading counts, so that nothing is known of any week.
     ///
@@ -128,8 +130,8 @@ public struct StripPicture: Sendable {
         let picture = FramePicture(scale: scale)
         let shape = RunnerShape(on: scale)
         let marks =
-            [hairline(at: scale.frame.top, on: scale)]
-            + weeks(scale.visible, on: scale, isOnGlass: false)
+            [hairline(at: scale.frame.top, on: scale), index(on: scale)]
+            + weeks(scale.visible, on: scale, isOnGlass: false, isBent: false)
             + [TickPicture(scale: scale).now(present)]
             + labels(on: scale, isOnGlass: false) + picture.fades
             + WeekdayLabels(scale: scale).marks + [picture.frame, shape.sheet]
@@ -148,7 +150,7 @@ public struct StripPicture: Sendable {
             calendar: CalendarPicture(weeks: hours(in: scale.pose), scale: scale),
             present: present,
         )
-        let marks = self.weeks(weeks, on: scale, isOnGlass: true)
+        let marks = self.weeks(weeks, on: scale, isOnGlass: true, isBent: isBent)
             .filter(\.isSeen)
             .compactMap { mark in
                 guard let bend else { return mark.sharp(on: scale.pixels) }

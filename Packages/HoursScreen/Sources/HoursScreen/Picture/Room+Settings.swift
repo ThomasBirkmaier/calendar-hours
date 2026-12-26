@@ -14,12 +14,16 @@ extension Room {
         heights.strip = base - room.clamped(to: Settings.leastStrip...most)
         heights.others = heights.strip
         heights.centerCalendars()
-        heights.row = row
-        heights.rowText = row.half + Settings.rowText * text
-        heights.year = heights.strip - row
-        heights.month = heights.year - row
-        heights.line = heights.month - Settings.weekFoot
-        heights.headline = heights.strip - rows + heights.rowText
+        heights.month = RowHeights(
+            from: heights.strip - row - row,
+            height: row,
+            foot: row.half + Settings.rowText * text,
+            size: Settings.text,
+            text: text,
+        )
+        heights.year = heights.month.next
+        heights.line = heights.month.top - Settings.weekFoot
+        heights.headline = heights.strip - rows + heights.month.name
         heights.figure = heights.headline
         heights.figureSize = Settings.text * text
         heights.targetSize = heights.figureSize
@@ -49,6 +53,6 @@ extension Room {
 
     /// The foot of the space above week, month and year, which the sentences share.
     private var footOfSentences: Double {
-        settings.month - settings.row - Design.Settings.rowsHead
+        settings.month.top - settings.month.height - Design.Settings.rowsHead
     }
 }

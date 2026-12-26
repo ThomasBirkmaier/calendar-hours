@@ -27,19 +27,6 @@ extension DayPicture {
         return (middle - left)...(middle + right)
     }
 
-    /// The names in the events.
-    var titles: [Mark] {
-        let seen = side.part(of: Design.Spread.titleComes)
-        guard seen > 0 else { return [] }
-        return zip(day.events, blocks)
-            .flatMap { event, place in
-                event.names.map { name in
-                    text(name, Design.Text.title, in: place, Design.DayTime.titleSides)
-                        .faded(to: seen * event.seen)
-                }
-            }
-    }
-
     /// The radius of the corners of a day or an event.
     private var radius: Double {
         Design.DayLine.radius
@@ -53,7 +40,7 @@ extension DayPicture {
     }
 
     private func marks(of index: Int) -> [Mark] {
-        let height = space.block(to: block)
+        let height = space.block(to: row.block)
         let box = Box(
             left: blocks[index].lowerBound,
             top: level - height.half,
@@ -66,11 +53,13 @@ extension DayPicture {
             right: end(of: index, to: blocks.indices.suffix(from: index + 1), isLeft: false),
             radius: radius,
             outline: outline,
+            tone: space.source.tone,
         )
         // Even the smallest block has the width of a pixel, so it does not go by its width alone.
         let isWide = whole.length.part(of: 0...Design.DayLine.least)
         let isThere = day.presence.part(of: Design.WeekChange.comes) * max(isWide, side)
-        return picture.marks(filled: day.filled, seen: seen(of: index) * isThere)
+        let seen = seen(of: index) * isThere * space.source.seen
+        return picture.marks(filled: day.filled, seen: seen)
     }
 
     /// Returns how much is seen of a block, whatever its width tells.
@@ -135,7 +124,7 @@ extension DayPicture {
 
     /// Returns a text in the middle of a block, which is only seen while it has room there and
     /// the block is black or white and not in between.
-    private func text(
+    func text(
         _ text: WeekChange.Seen<MeasuredText>,
         _ style: TextStyle,
         in place: ClosedRange<Double>,

@@ -1,6 +1,13 @@
 import HoursCore
 
 extension CalendarEvidence {
+    /// How high the bars of an average week are, or nothing without an hour.
+    var week: [Double] {
+        guard hours > .zero else { return [] }
+        let hour = Design.Choices.hour / Design.Choices.week
+        return hoursOfDays.map { min($0 / .hours(1) * hour, 1) }
+    }
+
     /// Returns what speaks for a role, such as “37.5 h” or “24 full days”, or nil for nothing.
     ///
     /// Work and commutes are known by their hours, and days off by all-day events. Only VoiceOver

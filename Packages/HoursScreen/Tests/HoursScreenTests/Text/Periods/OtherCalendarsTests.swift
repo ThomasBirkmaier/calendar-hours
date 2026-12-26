@@ -36,6 +36,27 @@ struct OtherCalendarsTests {
         #expect(widest == ["8.8", "88.8", "888.8"])
     }
 
+    @Test
+    mutating func `[SR-c7b9b036cd57/AK-c65c] only VoiceOver tells namesakes from each other`() {
+        let month = Step.tap(.hours(.month))
+        scenario.addOther("Diary@Home", 8..<14, on: scenario.today)
+        scenario.addOther("Diary@Club", 8..<9, on: scenario.today)
+        let all = { (scenario: Scenario) in scenario.others(after: month)?.all }
+        #expect(
+            all(scenario)?.map(\.spoken) == [
+                "Diary, Home, October: 6 hours", "Training, October: 2 hours",
+                "Diary, Club, October: 1 hour",
+            ]
+        )
+        #expect(all(scenario)?.map(\.name) == ["Diary", "Training", "Diary"])
+        // One that is left out or has a role is no other calendar, so nothing is mixed up.
+        scenario.leaveOut("Diary@Club")
+        #expect(all(scenario)?.first?.spoken == "Diary, October: 6 hours")
+        scenario.assign(.work, to: "Diary@Club")
+        #expect(all(scenario)?.first?.spoken == "Diary, October: 6 hours")
+        #expect(scenario.unread.namesakes.isEmpty)
+    }
+
     @Test(arguments: [(Period.Unit.week, "88.8"), (.month, "888.8"), (.year, "8,888.8")])
     mutating func `the open calendar is measured with one digit more`(
         unit: Period.Unit,
@@ -56,6 +77,14 @@ struct OtherCalendarsTests {
         #expect(scenario.others(after: next) == nil)
         let others = try #require(scenario.others(after: open, next))
         #expect(others.all.map(\.name) == ["Training"] && others.all.map(\.hours) == [.nothing])
+    }
+
+    @Test
+    mutating func `where nobody turns pages, there is only the first one`() {
+        scenario.addOther("Choir", 18..<19, on: scenario.today)
+        let others = scenario.others(after: .tap(.others(.week)))
+        #expect(others?.page { _ in true } == others?.lines.first)
+        #expect(others?.page { $0.figures.count == 1 } == others?.lines.last)
     }
 
     @Test(
@@ -79,6 +108,22 @@ struct OtherCalendarsTests {
         #expect(rest?.others == nil && rest?.coveredOthers == nil)
     }
 
+    @Test(
+        arguments: [
+            [.others(.week)], [.other(CalendarID("Training"), .week)],
+            [.others(.month), .other(CalendarID("Training"), .month)],
+        ] as [[Place.Open]]
+    )
+    mutating func `they are the same while the settings come above them`(taps: [Place.Open]) {
+        scenario.addOther("Choir", 18..<21, on: scenario.today)
+        var screen = Screen.on(scenario.today)
+        for tap in taps { screen.take(.tap(tap), at: start - 9) }
+        let before = scenario.home(on: screen, at: start).figures?.others
+        screen.take(.tap(.settings(nil)), at: start)
+        let covered = scenario.home(on: screen, at: start + 0.1).figures?.coveredOthers
+        #expect(covered != nil && covered == before)
+    }
+
     @Test
     mutating func `a calendar without a name has the same words wherever it stands`() {
         scenario.addOther("", 8..<10, on: scenario.today)
@@ -91,6 +136,7 @@ struct OtherCalendarsTests {
     @Test
     func `before the first reading no calendar is named`() {
         let unread = scenario.unread
-        #expect(OtherCalendars(beside: nil, at: scenario.today, unread, .british) == nil)
+        let shown = scenario.shown
+        #expect(HomePage(.on(), at: start, shown, unread, .british).figures?.others == nil)
     }
 }

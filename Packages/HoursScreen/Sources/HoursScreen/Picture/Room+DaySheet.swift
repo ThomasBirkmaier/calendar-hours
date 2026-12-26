@@ -16,7 +16,7 @@ extension Room {
         let open = open(onSite: onSite)
         let figures = open.figure + Sheet.head * text + heightOfCommute(onSite: onSite)
         let above = row.top - figures
-        let below = open.month - Design.Open.daysFoot - row.bottom
+        let below = open.month.top - Design.Open.daysFoot - row.bottom
         let isBelow = below > above
         let room = max(above, below)
         let pad = Sheet.pad * text

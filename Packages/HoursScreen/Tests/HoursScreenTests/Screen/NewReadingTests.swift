@@ -44,7 +44,7 @@ struct NewReadingTests {
         let rest = screen.restsFrom(at: start + 5)
         #expect(screen.pose(at: rest).events == 0)
         let page = scenario.home(on: screen, at: rest).figures
-        #expect(page?.opened == nil && page?.others == nil)
+        #expect(page?.opened == nil && page?.others?.all.isEmpty != false)
     }
 
     @Test
@@ -77,6 +77,32 @@ struct NewReadingTests {
         // Without the work calendar nothing is known about the hours of a day.
         scenario.removeCalendar(Scenario.work)
         #expect(followed(open).place.shownDay == nil)
+    }
+
+    @Test
+    mutating func `an event that is read ends when its row has it no more`() {
+        let friday = saturday.advanced(by: -1)
+        scenario.add("Review", on: friday, at(9)..<at(10))
+        scenario.add("Workshop", on: friday, at(13)..<at(15))
+        scenario.addOther("Training", 18..<20, on: friday)
+        var open = scenario.screen(nil)
+        open.adapt(to: .window(1_120), at: start)
+        open.take(.event(DayEvent(day: friday, position: 1)), at: start)
+        #expect(followed(open) == open)
+        var ofTraining = scenario.screen(.other(Self.training, .week))
+        ofTraining.adapt(to: .window(1_120), at: start)
+        ofTraining.take(.event(DayEvent(day: friday, position: 0)), at: start)
+        #expect(followed(ofTraining) == ofTraining)
+        var unread = open
+        unread.follow(scenario.unread, at: start + 5)
+        #expect(unread.place.event != nil)
+        scenario.events.removeAll { $0.title.text == "Review" }
+        #expect(followed(open).place.event == nil && followed(open).place.day == open.place.day)
+        #expect(followed(ofTraining).place.event != nil)
+        // Without the work calendar nothing is known about the hours of a day.
+        scenario.removeCalendar(Scenario.work)
+        open.take(.event(DayEvent(day: friday, position: 0)), at: start)
+        #expect(followed(open).place.event == nil)
     }
 
     @Test

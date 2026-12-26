@@ -14,7 +14,9 @@ extension Screen {
     ) {
         guard !knowsWhetherFirstStart, facts.snapshot.content != nil else { return }
         knowsWhetherFirstStart = true
-        guard settings.decidedCalendars.isEmpty, place.open == nil else { return }
+        guard settings.decidedCalendars.isEmpty, place.open == nil, !place.hasSettings else {
+            return
+        }
         take(.tap(.settings(nil)), at: moment)
     }
 }

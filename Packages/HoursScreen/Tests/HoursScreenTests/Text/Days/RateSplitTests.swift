@@ -24,11 +24,13 @@ struct RateSplitTests {
         scenario.addAllDay("Hiking", on: week.days.lowerBound...week.days.lowerBound)
         #expect(split?.text == .known("3 on site, 1 home, 1 off"))
         #expect(split?.shortText == .known("3 site, 1 home, 1 off"))
+        #expect(split?.shortestText == .known("4 of 5 days"))
     }
 
     @Test
     mutating func `a period without a recorded day says whether one can still come`() {
-        #expect(split?.text == .known("No days yet") && split?.shortText == split?.text)
+        #expect(split?.text == .known("No days yet"))
+        #expect(split?.shortText == split?.text && split?.shortestText == split?.text)
         #expect(split?.spoken == "This week, 12 to 18 October: no days yet")
         let period = week
         scenario.today = Day(19, 10, 2_026)

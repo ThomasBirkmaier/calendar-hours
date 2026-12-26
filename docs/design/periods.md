@@ -7,12 +7,13 @@ All of them open on the strip, so they look alike and lead back the same way.
 
 Above the strip almost nothing moves. The figure that is open gets its frame, the strip shows the time.
 
-- A chevron up stands 14 behind the name, with its middle 6.5 above the foot. While a list or the events of
-  a calendar are open below, it is away, because these have the way back at their own head.
-- "Target today 72" comes below the mark in `now`: 13 semibold in `soft`, foot at `Heights.rowNote`. It is
-  centred on the mark but stays between `left` and `hours`. It is there only for the present month or
-  year. On the way from an open week it comes while `Heights.narrowing` goes from 0.5 to 0, because until
-  then the strip is still in its place.
+- A chevron up stands 14 behind the name, with its middle 6.5 above the foot. While the list of all calendars or
+  the titles of a calendar or of work are open below, it is away, because these have the way back at their own
+  head. The frame stays.
+- "Target today 72" comes below the mark in `now`: 13 semibold in `soft`, foot at `RowHeights.note`. It is
+  centred on the mark but stays between `left` and `hours`. It is there only for the present month or year, and
+  not while titles are open below. On the way from an open week it comes while `Heights.narrowing` goes from 0.5
+  to 0, because until then the strip is still in its place.
 - "170.8 with commute" has the next line, 16 × `text` below that one: 13 regular in `soft`, with digits of
   equal width, from `Columns.left` as in the [open week](week.md#head). It keeps this line when there is no
   mark of today above it, so it is always found in the same place. `HoursFigure.withCommute` has the words,
@@ -20,13 +21,13 @@ Above the strip almost nothing moves. The figure that is open gets its frame, th
   seen: it comes in 0.6…1 of the way and changes with `Springs.sign`.
 - The open row is 16 × `text` higher at its foot for this line, also in a period without a commute. All below
   it goes down by as much, and the strip gives it. The texts and the bar keep their distance from the upper
-  edge of the row. As the rows can differ in height, `Heights.year` is the upper edge of the row of the year
-  and `Heights.others` the lower one. With a rate, the week, a list, events or the settings open this line
-  has no room, and neither has it [without days on site](without-on-site.md). On the way each of them takes
-  as much of this room as it is open itself. So a tap on "59%" moves no row, though the hours of this month
-  open with their rate.
+  edge of the row. With a rate, the week, the list of all calendars, the titles of a calendar or of work or
+  the settings open this line has no room, and neither has it [without days on site](without-on-site.md). On
+  the way each of them takes as much of this room as it is open itself. So a tap on "59%" moves no row, though
+  the hours of this month open with their rate.
 - The chevron down behind the target of the week goes, because the hint has been taken.
-- The line of the other calendars now has the hours of this month or year.
+- The line of the other calendars now has the hours of this month or year, and before them "Work", which
+  opens the titles of work with their hours, see [Work](calendars.md#work).
 - The strip has a frame around the same weeks, of the same kind as the one around the figure.
 
 On the strip an open month has the hours of its weeks in place of their dates, and an open year the hours
@@ -82,7 +83,7 @@ the grid of days
 | hours and target | below the name: 20 further down, from `left`, made smaller to fit up to `Columns.hours`, between 0.57 and 0.74 of their size, so that two decimals fit too. This least size is divided by the factor of the text, because the column does not grow with it | down in 0…0.42, smaller in 0…0.62 |
 | bar of hours | gone, because its column has become too narrow | in 0…0.3 |
 | bar of days on site | from the new `share` to `right`, with the notches of the goal | |
-| split | `share`, on the foot of the name, 15 in `soft`: "12 on site, 9 home, 1 off". Where it would come closer than 10 to the figure, it gets smaller, as far as it must and at most to 0.67 of its size divided by the factor of the text, and never ends with "…". On a narrow screen "site" stands for "on site" | in 0.6…1 |
+| split | `share`, on the foot of the name, 15 in `soft`: "12 on site, 9 home, 1 off". Where it would come closer than 10 to the figure, it gets smaller, as far as it must and at most to 0.67 of its size divided by the factor of the text, and never ends with "…". On a narrow screen "site" stands for "on site". Where even this would be smaller than 11, it says "13 of 22 days": those that count as on site, and all | in 0.6…1 |
 | chevron up | 12 behind the split, its middle 5.5 above the foot, for the row that is open | in 0.6…1 |
 | remaining days | as at rest | |
 

@@ -26,7 +26,7 @@ October                  152.8 h
 | month and year | name and "152.8 h", alone in the middle of their row, their foot 6 below it | name and "–" |
 | strip | columns without target and ring, their days filled as in the line of the week; short hairline of the cursor | empty scale |
 | grid of days | if it was open, each day with hours or a commute keeps its block, filled or as an outline as above, and its date. There are no dots, because nobody knows which of the other days are off | empty |
-| other calendars | as always | as always |
+| other calendars | as always | as always, but without "Work"; its titles close, and the month or the year stays open |
 
 A commute makes a day one on site even when it is off. So no missing calendar can change that, and only the
 rate is withheld. The time with the commute stays as well while a calendar of days off is missing.
@@ -125,8 +125,10 @@ gets dark.
 
 - It stands 12 from the left and 10 above the buttons, at most 372 wide and 12 clear of the right edge,
   with corners of 28. Its text keeps 9 from top and foot, 14 from the left and 24 from the right.
-- Five rows, each at least 40 high: a sign of 34 × 20, 12 behind it a text, 15 in `ink`, its lines 1.25 of
-  the size apart. The one about days off has two lines on a phone, with its sign on their middle.
+- Six rows, each at least 40 high: a sign of 34 × 20, 12 behind it a text, 15 in `ink`, its lines 1.25 of
+  the size apart. The one about days off has two lines on a phone, with its sign on their middle. With large
+  text more of them wrap. Then at least 11 stay free between two rules, hardly less than at the default size
+  between the one about days off and its neighbours.
 
 | Sign | Text |
 | --- | --- |
@@ -134,9 +136,10 @@ gets dark.
 | a block, 20 × 14, corners 3.5, `site` | On site: a day with a commute. |
 | an outline, 17 × 11, corners 2.6, 1 wide, `home` | Home: any other work day. |
 | a dot, radius 3.2, `soft` | Vacation, sick days and holidays off: less target, count as on site. |
-| a level line, 30 long, `Design.Line.target`, `ink`, with an upright mark, 12 high, `Design.Line.now`, `now` | Where the target stands today. |
+| two weeks side by side, 12 wide, 4 apart, corners 2, `site`: one 8 high with a level line 4 above it, as wide, `Design.Line.target`, `soft`, and one 16 high without a line | A line above a week: below target. |
+| a [bar of hours](home.md#month-and-year), 30 long, with the mark of today in its middle | Where the target stands today. |
 
-[Without days on site](without-on-site.md) there are three rows. Those with a block and an outline are
+[Without days on site](without-on-site.md) there are four rows. Those with a block and an outline are
 missing, and the dot says
 "Vacation, sick days and holidays off: less target."
 

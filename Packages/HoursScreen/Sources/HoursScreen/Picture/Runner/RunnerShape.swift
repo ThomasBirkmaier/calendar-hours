@@ -19,26 +19,31 @@ struct RunnerShape {
     /// Creates the form at the moment of a scale.
     init(on scale: StripScale) {
         typealias Runner = Design.Runner
-        let (pose, year) = (scale.pose, scale.year)
-        let besideWeek = Runner.besideWeek.value(at: Design.Strip.growth(scale.frame.width))
+        let (pose, year, wide) = (scale.pose, scale.year, scale.space.wide)
+        let besideWeek = Runner.besideWeek.value(at: scale.space.growth)
         let weeks = scale.width.half + Runner.besideMonth.mixed(with: besideWeek, pose.oneWeek)
+        let whenNarrow = weeks.mixed(with: Runner.weeksInYear * scale.width, year)
         let least = pose.grasp * Runner.swellOfSide.least
         let part = pose.grasp * Runner.swellOfSide.part
         // It gets narrow rather than leave the screen, also when it grows under a finger. So the
         // cursor stays in its middle.
         let space = min(scale.cursor - scale.frame.left, scale.frame.right - scale.cursor)
         let half = min(
-            weeks.mixed(with: Runner.weeksInYear * scale.width, year),
+            whenNarrow.mixed(with: scale.width.half + Runner.besideWhenWide, wide),
             max((space - Runner.margin - least) / (1 + part + part), scale.width),
         )
-        // A date or the hours of a week stand in it, but not the sum of a month.
-        let figure = max(pose.oneWeek, (1 - year) * (1 - scale.share))
+        // A date or the hours of a week stand in it, but not the sum of a month. In a wide window
+        // it is the same over a week and over one of a month, with and without days on site.
+        let figure = max(pose.oneWeek, (1 - year) * (1 - scale.share * (1 - wide)))
         let top = scale.frame.top + Runner.top
         let foot = scale.base + Runner.foot.value(at: figure)
         rest = Box(left: scale.cursor - half, top: top, width: half + half, height: foot - top)
         box = rest.grown(by: least + part * rest.width, atEnds: pose.grasp * Runner.swell)
-        radius = min(Runner.radius.value(at: pose.oneWeek), half)
-        let most = Runner.rim.value(at: pose.oneWeek).mixed(with: Runner.rimInYear, year)
+        let round = Runner.radius.value(at: pose.oneWeek)
+            .mixed(with: Runner.radiusWhenWide.value(at: 1 - year), wide)
+        radius = min(round, half)
+        let most = Runner.rim.value(at: pose.oneWeek.mixed(with: 1, wide))
+            .mixed(with: Runner.rimInYear, year)
         // In a very narrow window both rims meet in the middle.
         rim = min(most + pose.grasp * Runner.swellOfRim, box.width.half)
     }

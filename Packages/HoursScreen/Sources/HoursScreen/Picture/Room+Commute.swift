@@ -15,12 +15,12 @@ extension Room {
     /// at one moment.
     public func placeOfCommute(in unit: Period.Unit, _ pose: Pose) -> CommutePlace {
         let heights = heights(pose)
-        let note = heights.rowNote + Design.Open.withCommute * text
+        let below = Design.Open.withCommute * text
         let foot =
             switch unit {
             case .week: heights.figure + Design.Open.commuteFoot * text
-            case .month: heights.month + note
-            case .year: heights.year + note
+            case .month: heights.month.top + heights.month.note + below
+            case .year: heights.year.top + heights.year.note + below
             }
         let open = pose.openHours(of: unit).part(of: Design.Open.commuteComes)
         return CommutePlace(foot: foot, opacity: open * pose.besideSettings * pose.onSite)
@@ -35,10 +35,12 @@ extension Heights {
         let month = line * pose.openHours(of: .month)
         let year = line * pose.openHours(of: .year)
         var heights = self
-        heights.year += month
-        heights.others += month + year
-        heights.calendars += month + year
-        heights.strip += month + year
+        heights.month.height += month
+        heights.year.top += month
+        heights.year.height += year
+        for edge in [\Self.others, \.othersEnd, \.calendars, \.strip] {
+            heights[keyPath: edge] += month + year
+        }
         return heights
     }
 }

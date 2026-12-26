@@ -63,7 +63,7 @@ struct CausePlaceTests {
         #expect(word.frame.left == 348 && word.frame.right == 420)
         #expect(abs(word.frame.height - 25) < 1e-9)
         #expect(word.box == word.frame.grown(by: 4, atEnds: 10))
-        #expect(word.box.bottom <= Room.usual.rest.month)
+        #expect(word.box.bottom <= Room.usual.rest.month.top)
         #expect(text.width == 348 - 14 - 20)
     }
 
@@ -92,7 +92,7 @@ struct CausePlaceTests {
         // The cause stands on the foot that the reasons for days off have.
         #expect(abs(words.place.spot.top - room.rest.line - 34 * text) < 1e-9)
         #expect(word.place.spot.top == words.place.spot.top)
-        #expect(word.box.top > room.rest.line && word.frame.bottom <= room.rest.month)
+        #expect(word.box.top > room.rest.line && word.frame.bottom <= room.rest.month.top)
     }
 
     @Test

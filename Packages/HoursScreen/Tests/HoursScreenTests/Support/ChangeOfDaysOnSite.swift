@@ -68,7 +68,9 @@ struct ChangeOfDaysOnSite {
     func days(after part: Double) -> [Mark] {
         let scale = screen.scale(at: moment + part * seconds)
         let week = after.present
-        return after.weeks(week...week, on: scale, isOnGlass: true).filter { $0.block != nil }
+        // The space that the days take from the line of their target is a block as well.
+        return after.weeks(week...week, on: scale, isOnGlass: true, isBent: true)
+            .filter { $0.block != nil && $0.tone != .open }
     }
 
     /// Returns the week above the strip after a part of this time.

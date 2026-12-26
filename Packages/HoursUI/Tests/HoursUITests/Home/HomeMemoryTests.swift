@@ -50,7 +50,7 @@ struct HomeMemoryTests {
     }
 
     @Test
-    func `the events of a calendar take the place of the list only when it was open before`()
+    func `the titles of a calendar take the place of the list only when it was open before`()
         throws
     {
         let calendar = try #require(try test.figures().others?.all.first).id
@@ -76,7 +76,7 @@ struct HomeMemoryTests {
     func `the list covers its length of time only while it is open itself`() throws {
         let calendar = try #require(try test.figures().others?.all.first).id
         #expect(place(.others(.month)).unitOfList == .month)
-        // The events of the calendar have the place of the list then.
+        // The titles of the calendar have the place of the list then.
         #expect(place(.others(.month), .other(calendar, .month)).unitOfList == nil)
         #expect(place(.other(calendar, .month)).unitOfList == nil)
         #expect(place(.others(.week), .settings(nil)).unitOfList == nil)

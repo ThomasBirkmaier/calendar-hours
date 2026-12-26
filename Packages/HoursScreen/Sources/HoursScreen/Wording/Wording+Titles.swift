@@ -5,7 +5,6 @@ extension Wording {
         static let noTitle = "No title"
         /// Tells that all days of this year with the title lie at a weekend, where nothing is off.
         static let noWeekday = "no weekday"
-        static let noneThisYear = "none this year"
         static let tickAll = "Tick all"
         static let clearAll = "Clear all"
 

@@ -21,8 +21,8 @@ struct RoomTests {
             let pose = Pose(opening: Double(step) / 100)
             let heights = room.heights(pose)
             let order = [
-                heights.figure - heights.figureSize * 0.727, heights.figure, heights.month,
-                heights.month + 2 * heights.row, heights.strip + 0.001, room.base - 60,
+                heights.figure - heights.figureSize * 0.727, heights.figure, heights.month.top,
+                heights.year.bottom, heights.strip + 0.001, room.base - 60,
             ]
             #expect(zip(order, order.dropFirst()).allSatisfy { $0 <= $1 })
             let strip = room.strip(pose)
@@ -53,7 +53,9 @@ struct RoomTests {
         let room = Room(size: Self.sizes[4])
         let (rest, open) = (room.rest, room.open(onSite: 1))
         let first = room.heights(Pose(opening: 0.072))
-        #expect(abs((first.month - rest.month) / (open.month - rest.month) - 0.1) < 1e-6)
+        #expect(
+            abs((first.month.top - rest.month.top) / (open.month.top - rest.month.top) - 0.1) < 1e-6
+        )
         #expect(abs((first.figure - rest.figure) / (open.figure - rest.figure) - 0.028) < 1e-6)
         #expect(room.heights(Pose()) == rest)
         #expect(abs(room.heights(Pose(opening: 0.72)).others - open.others) < 1e-6)
@@ -65,9 +67,9 @@ struct RoomTests {
         days: Int,
     ) {
         let room = Room(size: size)
-        let opening = room.opening(.rows(days), onSite: 1)
+        let opening = room.opening(.rows(days))
         let end = opening.middle(of: days - 1) + opening.row / 2
-        #expect(abs(room.open(onSite: 1).month - end - 5) < 0.001)
+        #expect(abs(room.open(onSite: 1).month.top - end - 5) < 0.001)
         #expect(opening.row >= 28 && opening.block <= opening.row - 14)
     }
 
@@ -82,15 +84,16 @@ struct RoomTests {
     @Test
     func `the rows of the open week share its height and grow with the text`() {
         let size = Size(width: 440, height: 1_000)
-        let openings = [5, 6, 7].map { Room(size: size).opening(.rows($0), onSite: 1) }
+        let openings = [5, 6, 7].map { Room(size: size).opening(.rows($0)) }
         #expect(openings.map(\.row) == [54, 45, 270 / 7])
         #expect(openings.map(\.block) == [26, 26, 270 / 7 - 14])
         let large = Room(size: size, text: 1.5)
-        #expect(large.open(onSite: 1).row == 90 && large.open(onSite: 1).figureSize == 66)
+        #expect(large.open(onSite: 1).month.height == 90)
+        #expect(large.open(onSite: 1).figureSize == 66)
         // Seven days with the least height need more than five with the usual one.
         #expect(
-            large.opening(.rows(7), onSite: 1).row == 42
-                && large.opening(.rows(5), onSite: 1).block == 39
+            large.opening(.rows(7)).row == 42
+                && large.opening(.rows(5)).block == 39
         )
     }
 

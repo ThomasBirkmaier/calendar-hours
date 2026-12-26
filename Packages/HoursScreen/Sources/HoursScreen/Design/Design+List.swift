@@ -1,9 +1,12 @@
 extension Design {
-    /// The list of all calendars without a role, below the line that names their period.
+    /// The list of all other calendars, below the line that names their period.
     enum List {
         /// So many calendars stand beside one another in a line, with a gap between them.
         static let columns = 2
         static let gap = 28.0
+        /// The dot in the colour of a calendar, and what stays free between it and the name.
+        static let dot = 8.0
+        static let behindDot = 8.0
         /// From the upper edge of the row of the other calendars to the first line of the list.
         static let head = 34.0
         /// How high a line is, as the space allows.

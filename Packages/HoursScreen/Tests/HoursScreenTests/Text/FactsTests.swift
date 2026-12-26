@@ -30,6 +30,20 @@ struct FactsTests {
     }
 
     @Test
+    mutating func `the use of the calendars is known with the figures and never without them`() {
+        let (reading, use) = (scenario.reading, scenario.use)
+        #expect(scenario.facts.use == .known(use))
+        let facts = { (scenario: Scenario, reading: Reading?, use: CalendarUse?) in
+            Facts(reading, by: scenario.settings, at: scenario.moment, use: use)
+        }
+        #expect(facts(scenario, nil, use).use == .waiting)
+        // A widget does not ask for it.
+        #expect(facts(scenario, reading, nil).use == .waiting)
+        scenario.access = .denied
+        #expect(facts(scenario, reading, use).use == .withheld(.accessDenied))
+    }
+
+    @Test
     mutating func `figures go as soon as the access ends`() {
         let reading = scenario.reading
         scenario.access = .denied
@@ -82,6 +96,15 @@ struct FactsTests {
         #expect(scenario.facts.summary(of: later) == .waiting)
         #expect(scenario.facts.records(of: later.days) == .waiting)
         #expect(scenario.facts.records(of: later.days, for: .attendance) == .waiting)
+    }
+
+    @Test
+    func `the events of an other calendar on a day are on their way until it is read`() {
+        let later = week.advanced(by: 500).days.lowerBound
+        #expect(scenario.facts.events(of: CalendarID("Training"), on: later) == .waiting)
+        #expect(
+            scenario.facts.events(of: CalendarID("Training"), on: scenario.today) == .known([])
+        )
     }
 
     @Test

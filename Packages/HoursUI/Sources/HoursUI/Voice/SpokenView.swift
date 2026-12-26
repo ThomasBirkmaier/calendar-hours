@@ -9,14 +9,12 @@ struct SpokenView: View {
     let take: (Tap) -> Void
 
     var body: some View {
-        let view = Color.clear
-            .accessibilityElement()
-            .accessibilityLabel(Text(verbatim: element.spoken))
-            .accessibilityValue(Text(verbatim: element.disclosure?.words ?? ""))
-        if let tap = element.tap {
-            view.accessibilityAddTraits(.isButton).accessibilityAction { take(tap) }
-        } else {
-            view.accessibilityAddTraits(.isStaticText)
-        }
+        Color.clear.modifier(
+            Spoken(
+                words: element.spoken,
+                state: element.disclosure,
+                act: element.tap.map { tap in { take(tap) } },
+            )
+        )
     }
 }

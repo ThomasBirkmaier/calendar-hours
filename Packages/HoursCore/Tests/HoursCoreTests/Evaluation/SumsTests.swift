@@ -7,6 +7,9 @@ struct SumsTests {
     private static let days = Day(1, in: .december2026)...Day(31, in: Month(12, of: 2_027))
     private static let weekly = [Month.january2027: 40, .april2027: 32, .may2027: 0]
     private static let others = [Scenario.training, Scenario.household]
+    private static let titles = [
+        "Project", " project", "Commute", "Sick", "Epiphany", "Elan", "Élan", "",
+    ]
 
     /// Returns 400 events with any title and length in any calendar.
     private static func scenario(_ dice: inout Dice) throws -> Scenario {
@@ -22,9 +25,7 @@ struct SumsTests {
             + others
         for _ in 1...400 {
             let day = days.lowerBound.advanced(by: .random(in: -3...399, using: &dice))
-            let title = ["Project", "Commute", "Sick", "Epiphany"][
-                .random(in: 0...3, using: &dice)
-            ]
+            let title = Self.titles[.random(in: 0..<Self.titles.count, using: &dice)]
             let calendar = calendars[.random(in: 0..<calendars.count, using: &dice)]
             if Int.random(in: 1...4, using: &dice) == 1 {
                 let last = day.advanced(by: .random(in: 0...3, using: &dice))
@@ -58,9 +59,39 @@ struct SumsTests {
             #expect(summary.attendance?.recordedDays ?? 0 == direct.attendance[1])
             for calendar in Self.others {
                 #expect(summary.otherCalendars[calendar] == direct.hours(of: calendar))
-                let events = evaluation.events(of: calendar, in: period)
-                #expect(events.map(\.time) == direct.events(of: calendar))
             }
+            for calendar in Self.others + [nil] {
+                let found = evaluation.titles(of: calendar, in: period).map(DirectSums.Title.init)
+                #expect(found == direct.titles(of: calendar))
+            }
+        }
+    }
+
+    @Test(arguments: 1...8 as ClosedRange<UInt64>)
+    func `whatever is left out, no figure of work and of the others changes`(seed: UInt64) throws {
+        var dice = Dice(seed: seed)
+        var scenario = try Self.scenario(&dice)
+        scenario.calendars += Self.others
+        let before = scenario.evaluation(of: Self.days)
+        let leftOut = seed.isMultiple(of: 2) ? Self.others : [Scenario.training]
+        for calendar in leftOut { scenario.leaveOut(calendar) }
+        let after = scenario.evaluation(of: Self.days)
+        for day in Self.days {
+            #expect(after.record(of: day) == before.record(of: day))
+        }
+        let goal = try #require(OnSiteGoal(percent: 60))
+        for month in (1...12).map({ Month($0, of: 2_027) }) {
+            let period = Period(.month, containing: month.first)
+            let (sums, known) = (after.summary(of: period), before.summary(of: period))
+            #expect(sums?.actual == known?.actual && sums?.target == known?.target)
+            #expect(sums?.attendance == known?.attendance)
+            #expect(
+                sums?.otherCalendars == known?.otherCalendars.filter { !leftOut.contains($0.key) }
+            )
+            #expect(after.titles(of: nil, in: period) == before.titles(of: nil, in: period))
+            let remaining = [after, before]
+                .map { $0.remainingDays(in: month, goal: goal, today: month.first) }
+            #expect(remaining[0] == remaining[1])
         }
     }
 

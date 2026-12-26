@@ -78,10 +78,15 @@ extension OpenDay {
             let place = rows.first(where: { $0.id == row.id })
         else { return nil }
         // The width of the events does not hang on how many there are.
-        let width = room.sheet(around: place.box, lines: []).events.width
+        let width = room.sheet(around: place.box, lines: [], onSite: measures.onSite)
+            .events.width
         let lines = SheetText.all(of: page)
             .map { SheetLine($0, in: width, scale: measures.text, widths) }
-        let sheet = room.sheet(around: place.box, lines: lines.map(\.lines))
+        let sheet = room.sheet(
+            around: place.box,
+            lines: lines.map(\.lines),
+            onSite: measures.onSite,
+        )
         let frame = CGRect(sheet.frame)
         let times = measures.boxOfTimes(above: first)
         let isClear = times.intersection(frame).height <= SheetDesign.line

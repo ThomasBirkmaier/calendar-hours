@@ -61,7 +61,7 @@ struct SentencesView: View {
 
     @ViewBuilder
     private func line(_ sentence: SettingsSentence, isResting: Bool) -> some View {
-        if sentence.id == .titles(.commute) {
+        if sentence.id == .calendars(.commute) {
             ChangingSentence(sentence: sentence, isResting: isResting) { take(.step($0)) }
         } else {
             SentenceView(

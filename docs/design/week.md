@@ -161,8 +161,9 @@ Fri 16     [ Focus ] [    ]                    6.3
 While a day goes sideways to its times (`WeekOpening.Position.sideways`), other parts of it follow this
 way: its letter goes in 0…0.25, its events come apart, its corners go from 4 to 5, and the titles come in
 0.5…0.8. The letter of a day of several events is gone before that, while the day comes clear of the
-others (`Position.loose`). Weekday, date, hours and the hairline above come with it. The name of the day
-waits until its block and its dot have left this place. The ways to work come in 0.7…1.
+others (`Position.loose`): from the last to the first, and it spreads only when it is clear. Weekday, date,
+hours and the hairline above come with it. The name of the day waits until its block and its dot have left
+this place. The ways to work come in 0.7…1.
 
 It closes the same way back: a tap on the figures, a pull up, `Step.back`, or a tap on another figure.
 
@@ -215,6 +216,11 @@ rows and that of the note. It is made from the strip, so both show the same week
   work, and the sentence of a day without events gets short. The scale has fewer hours, and in the line
   short days lose their letter. The days, their dates, hours and blocks stay as long as the picture
   has room at all.
+- In a [wide window](mac.md#week-in-page-and-sheet) the same picture stands at the end of its way. What
+  depends on the widths of texts is decided there for page and sheet by itself, so nothing changes its mind
+  while the window gets wider. Another calendar on the strip takes the rows from the work as one week takes
+  them from another. The view says with `EventReading` which event is read and how much of it is seen, and
+  asks `WeekDrawing.event(at:)` which one lies below the pointer.
 - Nothing jumps, which the tests see for themselves: they lay the marks of two moments on a sheet of
   squares and look closer wherever both differ.
 - `BlockPicture` alone says how a day on site differs from one at home, for the line and for the rows.

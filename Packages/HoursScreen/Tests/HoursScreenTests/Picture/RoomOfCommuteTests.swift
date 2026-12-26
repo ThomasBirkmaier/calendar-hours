@@ -47,10 +47,11 @@ struct RoomOfCommuteTests {
         screen: Screen
     ) {
         let (room, line) = (screen.room, 16 * screen.room.text)
-        #expect(abs(room.opening(.rows(5), onSite: 1).top - screen.firstDay) < 0.05)
+        #expect(abs(room.opening(.rows(5)).top - screen.firstDay) < 0.05)
         #expect(abs(strip(room, .hours(.week), onSite: 1) - screen.week) < 0.05)
         // Without days on site everything has the place that it had without this line.
-        #expect(abs(room.opening(.rows(5), onSite: 0).top - screen.firstDay + line) < 0.05)
+        let without = Pose().with(.onSite, 0)
+        #expect(abs(room.opening(.rows(5), without).top - screen.firstDay + line) < 0.05)
         #expect(abs(strip(room, .hours(.week), onSite: 0) - screen.week - line) < 0.05)
         for unit in Self.lengths {
             #expect(abs(strip(room, .hours(unit), onSite: 1) - screen.others) < 0.05)
@@ -63,7 +64,7 @@ struct RoomOfCommuteTests {
         for height in stride(from: 620.0, through: 1_100, by: 40) {
             let room = Room(size: Size(width: 440, height: height), text: text)
             let (with, without) =
-                (room.opening(.rows(days), onSite: 1), room.opening(.rows(days), onSite: 0))
+                (room.opening(.rows(days)), room.opening(.rows(days), Pose().with(.onSite, 0)))
             #expect(with.row == without.row && with.block == without.block)
             #expect(abs(with.top - without.top - 16 * text) < 1e-6)
             let ways = [1, 0].map { room.open(onSite: $0).strip }
@@ -78,9 +79,12 @@ struct RoomOfCommuteTests {
     ) {
         let room = Room(size: Size(width: 440, height: 860), text: text)
         let (rest, open) = (room.rest, room.heights(.resting(.hours(unit))))
-        #expect(open.month == rest.month && open.line == rest.line)
-        #expect(open.row == rest.row && open.rowText == rest.rowText)
-        #expect(abs(open.year - rest.year - (unit == .month ? 16 * text : 0)) < 1e-6)
+        let (row, still) = unit == .month ? (open.month, rest.month) : (open.year, rest.year)
+        #expect(open.line == rest.line && row.top == still.top)
+        #expect(abs(row.height - still.height - 16 * text) < 1e-6)
+        // All in the row keeps its distance from the upper edge.
+        #expect([row.name, row.figure, row.note] == [still.name, still.figure, still.note])
+        #expect(open.year.top == open.month.bottom)
         let ways = [
             open.others - rest.others, open.calendars - rest.calendars, open.strip - rest.strip,
         ]
@@ -114,13 +118,13 @@ struct RoomOfCommuteTests {
         #expect(abs(week.foot - room.open(onSite: 1).figure - 20 * text) < 1e-6)
         for unit in Self.lengths {
             let heights = room.heights(.resting(.hours(unit)))
-            let (top, end) =
-                unit == .month ? (heights.month, heights.year) : (heights.year, heights.others)
+            let row = unit == .month ? heights.month : heights.year
             let place = room.placeOfCommute(in: unit, .resting(.hours(unit)))
             #expect(place.opacity == 1)
-            #expect(abs(place.foot - top - heights.rowNote - 16 * text) < 1e-6)
+            #expect(abs(place.foot - row.top - row.note - 16 * text) < 1e-6)
             // It has as much room above the hairline as the note of the row has at rest.
-            #expect(abs(end - place.foot - room.rest.row + room.rest.rowNote) < 1e-6)
+            let rest = room.rest.month
+            #expect(abs(row.bottom - place.foot - rest.height + rest.note) < 1e-6)
         }
     }
 

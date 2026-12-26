@@ -10,7 +10,7 @@ struct HolidayCell: View {
     @Environment(\.textScale)
     private var scale
 
-    private var isChosen: Bool { holiday.state == .chosen }
+    private var isChosen: Bool { holiday.isChosen }
 
     var body: some View {
         ChoiceButton(

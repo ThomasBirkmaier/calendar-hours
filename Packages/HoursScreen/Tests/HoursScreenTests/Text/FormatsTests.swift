@@ -26,7 +26,7 @@ struct FormatsTests {
             [1, 2].map { Formats.egyptian.count($0, Wording.Periods.moreDays) }
                 == ["١ more day", "٢ more days"]
         )
-        #expect(Formats.british.count(0, Wording.Settings.days) == "0 days")
+        #expect(Formats.british.count(0, Wording.Days.counted) == "0 days")
     }
 
     @Test

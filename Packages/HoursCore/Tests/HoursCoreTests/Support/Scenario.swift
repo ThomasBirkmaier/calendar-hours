@@ -13,11 +13,12 @@ struct Scenario {
     static let secondCommute = CalendarID("commute 2")
     static let training = CalendarID("training")
     static let household = CalendarID("household")
+    static let garden = CalendarID("garden")
 
     private static let secondsInMinute = 60.0
 
     var clock = DayClock(timeZone: .current)
-    /// The calendars of the device that have a role or can get one.
+    /// The calendars of the device about which the settings can say something.
     var calendars = [work, vacation, holidays, commute]
     var events: [CalendarEvent] = []
     var settings = SettingsDocument()
@@ -54,6 +55,12 @@ struct Scenario {
     mutating func addCalendar(_ calendar: CalendarID, as role: CalendarRole) {
         calendars.append(calendar)
         assign(role, to: calendar)
+    }
+
+    /// Leaves a calendar of the device out, or shows it again.
+    mutating func leaveOut(_ calendar: CalendarID, isLeftOut: Bool = true) {
+        let found = DeviceCalendar(id: calendar, description: Self.description(of: calendar))
+        settings.leaveOut(found, isLeftOut, in: assignment, at: .now)
     }
 
     /// Removes a calendar and its events from the device.

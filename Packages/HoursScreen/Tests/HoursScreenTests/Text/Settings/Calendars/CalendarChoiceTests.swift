@@ -68,7 +68,8 @@ struct CalendarChoiceTests {
         addWeeks("Office", 0...4, until: 16)
         addWeeks("Night watch", 5...6, until: 22)
         scenario.addAllDay("Birthday", on: Day(4, 8, 2_026)...Day(4, 8, 2_026), in: "Birthdays")
-        let points = choices(for: .work).map { $0.week.map { ($0 * 20 * 10).rounded() / 10 } }
+        let points = choices(for: .work)
+            .map { $0.week.map { ($0 * CalendarChoice.heightOfWeek * 10).rounded() / 10 } }
         #expect(
             points == [
                 [17.6, 17.6, 17.6, 17.6, 17.6, 0, 0], [0, 0, 0, 0, 0, 20, 20],
@@ -110,7 +111,7 @@ struct CalendarChoiceTests {
         let names = [CalendarRole.vacation: "Vacation", .holidays: "Holidays", .commute: "Commute"]
         for (role, name) in names {
             #expect(spoken(for: role) == [name, "None"])
-            #expect(choices(for: role).map(\.isChosen) == [true, false])
+            #expect(choices(for: role).map(\.state) == [.chosen, .open])
             let none = try #require(choices(for: role).last)
             #expect(none.id == .noCalendar && none.evidence == nil && none.week.isEmpty)
         }
@@ -120,7 +121,7 @@ struct CalendarChoiceTests {
     mutating func `as long as only a missing calendar has the role, “None” is not chosen`() {
         scenario.removeCalendar(Scenario.vacation)
         #expect(spoken(for: .vacation) == ["Vacation, missing", "None"])
-        #expect(choices(for: .vacation).map(\.isChosen) == [true, false])
+        #expect(choices(for: .vacation).map(\.state) == [.chosen, .open])
     }
 
     @Test
@@ -129,7 +130,7 @@ struct CalendarChoiceTests {
         #expect(choices(for: .vacation).map(\.name) == ["Trips", "Vacation", "None"])
         try scenario.tap("None", for: .vacation)
         #expect(scenario.sentences[1] == "Days off are in [no calendar]")
-        #expect(choices(for: .vacation).map(\.isChosen) == [false, true])
+        #expect(choices(for: .vacation).map(\.state) == [.open, .chosen])
         // A second tap changes nothing.
         let settings = scenario.settings
         try scenario.tap("None", for: .vacation)

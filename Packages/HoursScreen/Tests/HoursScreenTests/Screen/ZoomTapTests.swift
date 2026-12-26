@@ -4,13 +4,13 @@ import Testing
 
 @testable import HoursScreen
 
-/// What a touch and a click mean while the strip zooms.
+/// What a touch means while the strip zooms.
 struct ZoomTapTests {
     private static let units: [Place.Open] = [.hours(.week), .hours(.month), .hours(.year)]
 
     /// The week under the cursor stands still, but the others run, those at the edges the fastest.
     @Test(arguments: units, units)
-    func `a click on a strip that zooms goes to no week that is not almost at its place`(
+    func `a tap on a strip that zooms goes to no week that is not almost at its place`(
         first: Place.Open,
         second: Place.Open,
     ) {

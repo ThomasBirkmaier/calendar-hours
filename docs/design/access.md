@@ -31,10 +31,11 @@ bottom.
   not: two buttons lead back and on, as `Step.move` does, with the name of the period between them. They say
   "Previous Week" and "Next Week", or what else the strip would frame.
 - What opens comes out right below its own figure or row, because in one column nobody looks for it further
-  down: days, weeks, months, days on site, calendars with their events. So the events of an open day stand
-  between it and the next day. In the picture the days stand side by side, and there VoiceOver speaks all
-  of them before the events, and what is open on the strip after all figures.
+  down: days, weeks, months, days on site, calendars with their titles, a title with its events. So the
+  events of an open day stand between it and the next day. In the picture the days stand side by side, and
+  there VoiceOver speaks all of them before the events, and what is open on the strip after all figures.
   Each is a row with its name on the left and its figure on the right, or below it when both do not fit.
+- "Work" is a row above the calendars whenever it would stand in their line. Its titles come out below it.
 - The settings are the same sentences. A sentence may take several lines, its words stay whole.
 - The buttons at the bottom keep their places and their size. The system blurs the texts that go on below
   them, as it does at the top.
@@ -48,8 +49,10 @@ The order is that of the meaning, not of the place:
    the week open, each day, then the events of the day that is touched;
 3. the month: hours and target, target up to today, attendance rate, remaining days, split;
 4. the year in the same way;
-5. the other calendars, each with the period, then "2 more calendars" or "Close the list"; behind the open
-   one its events, day by day;
+5. "Work" with the period, "Work, October", while it stands in the line, and the other calendars, each with the
+   period; behind the open one of them its titles, and behind the open title its events, day by day; then
+   "2 more calendars" or "Close the list". Of two with the same name each says its account, because on the
+   screen nothing but a dot in the opened list tells them apart: "Calendar, Home, October: 6 hours";
 6. what is open on the strip: the days behind an attendance rate, the weeks of a month, the months of a
    year;
 7. the strip;
@@ -60,6 +63,9 @@ The order is that of the meaning, not of the place:
   right behind the actual hours, "actual 37.5 hours, with the commute 42 hours, target 36 hours", and has no
   stop of its own. The hairlines, bars and marks are silent, because the
   sentences say all of it.
+- A title is a button that says whether it is open: "Fishing, 11.5 hours", or with a single event "Fishing,
+  Saturday, 17 October, 3.75 hours". The only title of a period is a text. An event says its day, its title and
+  its times: "Saturday, 17 October: Fishing from 06:00 to 09:45".
 - The strip is one adjustable element. Its value is the week with its dates, "This week, 12 to 18 October".
   Up and down go a week, a month or a year on, whichever is framed. The action to escape is `Step.back`.
 - An attendance rate says "This week, 12 to 18 October: 60 percent on site", and once a rate is open, its
@@ -68,7 +74,10 @@ The order is that of the meaning, not of the place:
 - A week or a month that is off as a whole has "–" on the strip, like every one without hours. VoiceOver says
   "off" for it, as beside its own figure.
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says
-  what speaks for it and whether it is selected. A "−" or "+" speaks the new value.
+  what speaks for it and whether it is selected. A calendar that is left out is not: "Garden, 45 hours this
+  year". A "−" or "+" speaks the new value.
+- The dots of the calendars are silent. With Differentiate Without Colour they need nothing more, because the
+  name stands behind each.
 - The panel "How it counts" takes the focus when it opens and gives it back to its button.
 
 ## An iPhone with a keyboard or a pointer
@@ -80,7 +89,8 @@ The order is that of the meaning, not of the place:
 | Home, or ⌘T | to today |
 | ↑ and ↓ on the strip | a longer or a shorter period |
 | Escape | one step back, `Step.back` |
-| Tab | from one figure to the next |
+| Tab | from one figure to the next, also through the titles |
+| Space | opens or closes a figure or a title |
 
 - ⌘← and ⌘→ do the same as the arrows. With ⌘T they are the commands under "Go". The focus has the ring of
   the system.

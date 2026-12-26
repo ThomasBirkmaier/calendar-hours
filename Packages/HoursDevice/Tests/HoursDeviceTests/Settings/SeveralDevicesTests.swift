@@ -35,6 +35,16 @@ struct SeveralDevicesTests {
     }
 
     @Test
+    func `[SR-076b2c2da5c4/AK-jgjp] a calendar is left out on the other device too`() throws {
+        try onPhone.change { $0.leaveOutGarden() }
+        try onComputer.change { try $0.setGoal() }
+        phone.replace(computer)
+        try onComputer.exchange()
+        #expect(onComputer.document.leavesOutGarden)
+        #expect(onComputer.document.onSiteGoal?.percent == 60)
+    }
+
+    @Test
     func `what arrives while a change is made is not replaced`() throws {
         try onPhone.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: .now) }
         try onComputer.change { settings in

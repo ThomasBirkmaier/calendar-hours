@@ -21,7 +21,7 @@ struct StripDaysTests {
     private func looks(_ open: Place.Open, at day: Day) -> [Look] {
         let scale = scenario.scale(open, at: day)
         let week = Weeks.number(of: day)
-        let marks = scenario.picture.weeks(week...week, on: scale, isOnGlass: true)
+        let marks = scenario.picture.weeks(week...week, on: scale, isOnGlass: true, isBent: true)
             .filter { $0.opacity == 1 }
         return Weekday.allCases.prefix(5)
             .map { weekday in

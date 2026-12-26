@@ -62,10 +62,13 @@ struct Drawing {
     }
 
     /// Returns how wide a view is when nothing limits it, in points.
-    static func width(of content: some View) -> Double {
-        var ideal = CGSize.zero
-        ImageRenderer(content: content.fixedSize()).render { size, _ in ideal = size }
-        return ideal.width
+    static func width(of content: some View) -> Double { size(of: content.fixedSize()).width }
+
+    /// Returns the size that a view takes, in points.
+    static func size(of content: some View) -> CGSize {
+        var size = CGSize.zero
+        ImageRenderer(content: content).render { taken, _ in size = taken }
+        return size
     }
 
     /// Returns how bright a point is, from 0 for black to 255 for white.

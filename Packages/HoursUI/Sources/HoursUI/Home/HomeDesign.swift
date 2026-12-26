@@ -4,8 +4,6 @@
 enum HomeDesign {
     /// The sizes of the texts.
     enum Size {
-        /// The names and figures of month and year.
-        static let row = 20.0
         /// The name and the dates of the week, and the buttons.
         static let name = 17.0
         /// The other calendars, the split of the days, causes and notes.

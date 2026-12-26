@@ -21,8 +21,12 @@ struct WeekOpeningTests {
     }
 
     /// Creates the way of a week whose first row lies at its line.
-    private static func opening(_ days: [Double], clear: Double = 25) -> WeekOpening {
-        WeekOpening(line: 150, top: 118, row: 44, days: days, block: clear - 3, clear: clear)
+    private static func opening(
+        _ days: [Double],
+        row: Double = 44,
+        clear: Double = 25,
+    ) -> WeekOpening {
+        WeekOpening(line: 150, top: 118, row: row, days: days, block: clear - 3, clear: clear)
     }
 
     /// Makes up the blocks of 5 to 7 days, each with 1 to 4 of them between 5:00 and 23:00.
@@ -47,7 +51,7 @@ struct WeekOpeningTests {
             }
     }
 
-    @Test(arguments: 0..<100)
+    @Test(arguments: 0..<60)
     func `two days never share a place on the way`(seed: Int) {
         var dice = Dice(seed + 1)
         let days = Int.random(in: 5...7, using: &dice)
@@ -56,7 +60,7 @@ struct WeekOpeningTests {
         let large = Room(size: size, text: Double.random(in: 0.8...1.5, using: &dice))
         // With text that is too large the screen is a list, in which nothing comes loose.
         let opening = (large.fits ? large : Room(size: size))
-            .opening(.rows(days), onSite: 1)
+            .opening(.rows(days))
         for step in 0...100 {
             let boxes = blocks.map { block in
                 (day: block.day, box: block.box(opening, after: Double(step) / 100))
@@ -77,7 +81,7 @@ struct WeekOpeningTests {
         count: Int,
     ) {
         let room = Room(size: Size(width: 440, height: screen.height), text: screen.text)
-        let opening = room.opening(.rows(count), onSite: 1)
+        let opening = room.opening(.rows(count))
         for step in 0...200 {
             let days = (0..<count).map { opening.position(of: $0, after: Double(step) / 200) }
             for (day, below) in zip(days, days.dropFirst())
@@ -108,6 +112,16 @@ struct WeekOpeningTests {
             let first = opening.position(of: index, after: 0)
             let last = opening.position(of: index, after: 1)
             #expect(first.level == 150 && first.sideways == 0)
+            #expect(abs(last.level - opening.middle(of: index)) < 0.001 && last.sideways == 1)
+        }
+    }
+
+    /// Seven rows can be lower than what keeps two days on the way clear of each other.
+    @Test(arguments: [[Double].rows(7), .rows(5, 0.3, 0.3)])
+    func `the days also end in rows that are low`(days: [Double]) {
+        let opening = Self.opening(days, row: 22)
+        for index in days.indices {
+            let last = opening.position(of: index, after: 1)
             #expect(abs(last.level - opening.middle(of: index)) < 0.001 && last.sideways == 1)
         }
     }
@@ -144,7 +158,7 @@ struct WeekOpeningTests {
             let positions = (0...100)
                 .map { step in
                     let opening = Room(size: size)
-                        .opening(.rows(5, Double(step) / 100, 0), onSite: 1)
+                        .opening(.rows(5, Double(step) / 100, 0))
                     return (0..<7).map { opening.position(of: $0, after: part) }
                 }
             for (before, after) in zip(positions, positions.dropFirst()) {

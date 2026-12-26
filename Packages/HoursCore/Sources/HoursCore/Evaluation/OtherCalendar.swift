@@ -1,5 +1,5 @@
-/// What an evaluation keeps of a calendar without a role, for the days on which it has a timed
-/// event.
+/// What an evaluation keeps of a calendar that has no role and is not left out, for the days on
+/// which it has a timed event.
 struct OtherCalendar: Sendable {
     /// The time on each day that at least one of the events covers.
     let hours: [Day: Duration]

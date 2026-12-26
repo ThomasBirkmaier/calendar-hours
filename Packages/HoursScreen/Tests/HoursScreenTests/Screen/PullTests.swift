@@ -11,12 +11,12 @@ struct PullTests {
         countsDaysOnSite: Bool
     ) {
         var screen = Screen.on(Day(14, 10, 2_026), countsDaysOnSite ? .withCommute : .init())
-        let rest = screen.room.rest.month
-        let whole = screen.room.open(onSite: countsDaysOnSite ? 1 : 0).month - rest
+        let rest = screen.room.rest.month.top
+        let whole = screen.room.open(onSite: countsDaysOnSite ? 1 : 0).month.top - rest
         screen.drag(.begins(.down), at: start)
         for way in stride(from: 0.0, through: 160, by: 5) {
             screen.drag(.moves(way), at: start)
-            let month = screen.room.heights(screen.pose(at: start)).month
+            let month = screen.room.heights(screen.pose(at: start)).month.top
             #expect(abs(month - rest - min(way, whole)) < 0.001)
         }
     }

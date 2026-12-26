@@ -32,11 +32,6 @@ struct Pixels: Hashable, Sendable {
         return edge(near: place - half) + half
     }
 
-    /// Returns the same for an upright line.
-    func side(near place: Double, width: Double) -> Double {
-        sides.contains(place) ? middle(near: place, width: width) : place
-    }
-
     /// Returns the box with all of its edges between two pixels.
     ///
     /// Each edge finds its place by itself, so boxes that touch still touch. None vanishes.

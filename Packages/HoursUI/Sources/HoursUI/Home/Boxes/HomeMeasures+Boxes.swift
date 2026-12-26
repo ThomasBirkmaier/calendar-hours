@@ -35,7 +35,7 @@ extension HomeMeasures {
                 from: columns.left,
                 to: columns.right,
                 top: heights.line + Self.footOfCause,
-                foot: word?.box.bottom ?? heights.month,
+                foot: word?.box.bottom ?? heights.month.top,
             )
         }
         return boxOfTimes(above: first)
@@ -73,12 +73,21 @@ extension HomeMeasures {
     func boxes(of figures: HomeFigures, _ days: [DayPlace]) -> [FigureBox] {
         let (week, month, year) = (figures.week, figures.month, figures.year)
         let rate = figures.hasDaysOnSite ? week.onSite?.rate : nil
-        let second = heights.month + heights.row
         // The sentences of the settings stand above the line of the week.
         let first = settings > 0 ? headOfLines : Self.head
         return row(week.hours, rate, first, foot(of: week))
-            + row(month.hours, figures.onSite(beside: month)?.rate, heights.month, second)
-            + row(year.hours, figures.onSite(beside: year)?.rate, second, second + heights.row)
+            + row(
+                month.hours,
+                figures.onSite(beside: month)?.rate,
+                heights.month.top,
+                heights.month.bottom,
+            )
+            + row(
+                year.hours,
+                figures.onSite(beside: year)?.rate,
+                heights.year.top,
+                heights.year.bottom,
+            )
             + days.map { FigureBox(id: .day($0.id), box: CGRect($0.box)) }
     }
 
@@ -86,7 +95,7 @@ extension HomeMeasures {
     private func foot(of week: WeekPage) -> Double {
         if week.hours.isOpen { return footOfOpenWeek }
         if settings <= 0, case .cause = week.note { return heights.line + Self.footOfCause }
-        return heights.month
+        return heights.month.top
     }
 
     /// Returns the box of the hours and the one of the days on site, if there are any.

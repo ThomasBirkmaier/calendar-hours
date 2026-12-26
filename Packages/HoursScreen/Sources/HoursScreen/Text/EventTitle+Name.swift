@@ -13,5 +13,8 @@ extension EventTitle {
     }
 
     /// The text of the title in one line, or what stands for an event without one.
-    var name: String { line.isEmpty ? Wording.Titles.noTitle : line }
+    var name: String {
+        let written = line
+        return written.isEmpty ? Wording.Titles.noTitle : written
+    }
 }

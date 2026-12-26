@@ -1,0 +1,37 @@
+import HoursCore
+
+/// The other calendars of the home screen, wherever they stand on it.
+struct SeenCalendars {
+    /// Those on show, or nil when there are none or something else stands in their place.
+    let shown: OtherCalendars?
+    /// Those that something else covers and that are still seen while it comes or goes, or nil.
+    let covered: OtherCalendars?
+    /// All of them for a menu, or none on a screen without a title bar.
+    let all: [OtherCalendarFigure]
+
+    /// Creates the calendars that a screen shows in a state, at the day of which its figures tell.
+    init(
+        on screen: Screen,
+        _ state: OpenState,
+        at day: Day,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
+        let turns = state.daysStand ? screen.listPage : nil
+        let calendars = { (unit: Period.Unit, open: Place.Open?) in
+            OtherCalendars(in: unit, beside: open, turned: turns, at: day, facts, formats)
+        }
+        let present = state.unitOfOthers.flatMap { calendars($0, state.open) }
+        shown = present
+        covered =
+            if present == nil, state.isOnWay {
+                state.unitOfCoveredOthers.flatMap { calendars($0, state.covered) }
+                    ?? state.closingHours.flatMap { calendars($0.unit, $0) }
+            } else {
+                nil
+            }
+        let listed =
+            screen.room.hasTitleBar ? present ?? calendars(state.unitOfMenu, state.open) : nil
+        all = listed?.all ?? []
+    }
+}

@@ -54,7 +54,11 @@ extension SpokenHome.Element {
     /// Creates the hours of a period, or nil when nothing can be said about them.
     init?(_ hours: HoursFigure) {
         guard hours.actual.hasAnswer else { return nil }
-        self.init(hours.spoken, hours.step, isOpen: hours.isOpen)
+        if hours.isButton {
+            self.init(hours.spoken, hours.step, isOpen: hours.isOpen)
+        } else {
+            self.init(hours.spoken)
+        }
     }
 
     /// Creates the attendance rate of a period, or nil when nothing can be said about it.
@@ -69,9 +73,29 @@ extension SpokenHome.Element {
         self.init(split.spoken)
     }
 
+    /// Creates what the signs of the days on the strip mean, or nil while nobody knows how many
+    /// there are.
+    init?(_ key: DayKey) {
+        let counts = key.entries.compactMap { entry in
+            entry.count.content.map { Wording.Days.count($0, entry.name) }
+        }
+        guard counts.count == key.entries.count else { return nil }
+        self.init(Wording.sentence(key.name.spoken, counts))
+    }
+
     /// Creates a day of the opened week.
     init(_ day: DayRow) {
         self.init(day.spoken, day.step, isOpen: day.isOpen)
+    }
+
+    /// Creates a day of the week where the days always stand: a tap reads its next event there, and
+    /// one without an event has nothing to tap.
+    init(standing day: DayRow) {
+        if case .nextEvent = day.step {
+            self.init(spoken: day.spoken, tap: .step(day.step), disclosure: nil)
+        } else {
+            self.init(day.spoken)
+        }
     }
 
     /// Creates a day behind an attendance rate.
@@ -87,5 +111,19 @@ extension SpokenHome.Element {
     /// Creates the hours of an other calendar.
     init(_ calendar: OtherCalendarFigure) {
         self.init(calendar.spoken, calendar.step, isOpen: calendar.isOpen)
+    }
+
+    /// Creates the word that opens the titles of the work.
+    init(_ work: WorkEntry) {
+        self.init(work.spoken, work.step, isOpen: work.isOpen)
+    }
+
+    /// Creates a title with its hours, which is a text when it is the only one and always open.
+    init(_ title: TitleRow) {
+        if let step = title.step {
+            self.init(title.spoken, step, isOpen: title.isOpen)
+        } else {
+            self.init(title.spoken)
+        }
     }
 }

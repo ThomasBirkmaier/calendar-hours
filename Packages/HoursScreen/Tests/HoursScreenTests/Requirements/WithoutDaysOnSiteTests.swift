@@ -115,7 +115,7 @@ struct WithoutDaysOnSiteTests {
     @Test
     func `[SR-07caefd9bcf7/AK-w4qf] the settings show no goal`() {
         #expect(!scenario.sentences.contains { $0.contains("Goal") })
-        #expect(scenario.settingsPage.sentences.map(\.id).last == .targets)
+        #expect(scenario.settingsPage.sentences.map(\.id).suffix(2) == [.targets, .others])
         let page = SettingsPage(scenario.shown, .goal, scenario.facts, .british)
         #expect(page.question == nil)
     }

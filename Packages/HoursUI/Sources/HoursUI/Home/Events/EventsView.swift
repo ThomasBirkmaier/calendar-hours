@@ -1,9 +1,9 @@
 import HoursScreen
 import SwiftUI
 
-/// The events of an other calendar between the line that names it and the strip.
+/// The titles of a calendar or of the work between the line that names it and the strip.
 struct EventsView: View {
-    /// The events.
+    /// The titles.
     let events: OpenEvents
     /// Where their texts stand at this moment, while the space for them opens or closes.
     let grid: EventGrid
@@ -11,6 +11,8 @@ struct EventsView: View {
     let measures: HomeMeasures
     /// Measures the texts.
     let widths: TextWidths
+    /// Does what a tap asks for.
+    let take: (Step) -> Void
 
     var body: some View {
         let plan = EventsPlan(for: events, text: measures.text, widths)
@@ -40,6 +42,7 @@ struct EventsView: View {
             seen: list.height,
             measures: measures,
             widths: widths,
+            take: take,
         )
         .fills(
             measures.box(

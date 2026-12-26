@@ -7,16 +7,19 @@ struct WeekTimesTests {
     private var scenario = Scenario()
     private let monday = Day(12, 10, 2_026)
 
+    /// From when to when the times of day go on a scale that has eight hours of its own.
+    private var hours: ClosedRange<Double>? { scenario.times()?.hours(besides: 9...17) }
+
     @Test
     mutating func `the scale has the usual hours of a day, and more when there are events`() {
-        #expect(scenario.times()?.hours == 7...19)
-        scenario.addOrdinaryDays(monday...monday.advanced(by: 4))
-        #expect(scenario.times()?.hours == 7...19)
+        #expect(hours == 9...17)
+        scenario.add("Focus", on: monday, at(9)..<at(17))
+        #expect(hours == 9...17)
         scenario.add("Early", on: monday, at(5, 30)..<at(7))
         scenario.add("Late", on: monday.advanced(by: 3), at(20)..<at(21, 1))
-        #expect(scenario.times()?.hours == 5...22)
+        #expect(hours == 5...22)
         scenario.add("Train", on: monday, at(4)..<at(5), in: Scenario.commute)
-        #expect(scenario.times()?.hours == 4...22)
+        #expect(hours == 4...22)
     }
 
     @Test

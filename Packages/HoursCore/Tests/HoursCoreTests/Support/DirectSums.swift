@@ -6,7 +6,34 @@ import HoursCore
 /// It knows nothing of the rules of the package: “Sick” is a sick title, “Epiphany” a non-working
 /// holiday, and each calendar of a scenario has the role with which its name begins.
 struct DirectSums {
+    /// A title with what it holds in the period.
+    struct Title: Equatable {
+        /// The first of its spellings.
+        let text: String
+        let hours: Duration
+        /// The times of its events, the earliest one first.
+        let times: [DateInterval]
+
+        init(text: String, hours: Duration, times: [DateInterval]) {
+            self.text = text
+            self.hours = hours
+            self.times = times
+        }
+
+        init(_ found: TitleHours) {
+            self.init(
+                text: found.title.text,
+                hours: found.hours,
+                times: found.events.map(\.time),
+            )
+        }
+    }
+
     private static let secondsInMinute = 60
+    /// The titles that a scenario can have, in the order of the alphabet, each with its spellings.
+    private static let spellings = [
+        [""], ["Commute"], ["Elan"], ["Élan"], ["Epiphany"], [" project", "Project"], ["Sick"],
+    ]
 
     private let period: Period
     private let scenario: Scenario
@@ -20,7 +47,7 @@ struct DirectSums {
 
     /// The time that the work events cover.
     var actual: Duration {
-        covered(by: timed(in: Scenario.work))
+        covered(by: timed(in: Scenario.work).map(\.time))
     }
 
     /// The time that work events and commute events cover, or nil without a commute event.
@@ -42,7 +69,7 @@ struct DirectSums {
     var attendance: [Int] {
         let starts = [Scenario.commute, Scenario.work]
             .map { calendar in
-                Set(timed(in: calendar).map { scenario.clock.day(of: $0.start) })
+                Set(timed(in: calendar).map { scenario.clock.day(of: $0.time.start) })
             }
         let attended = weekdays.filter { starts[0].contains($0) || daysOff.contains($0) }
         let atHome = weekdays.filter { starts[1].contains($0) && !attended.contains($0) }
@@ -81,19 +108,36 @@ struct DirectSums {
         events(of: calendar).isEmpty ? nil : covered(by: events(of: calendar))
     }
 
-    /// The times of the events of a calendar that touch the period, the earliest one first.
-    func events(of calendar: CalendarID) -> [DateInterval] {
-        timed(in: calendar)
-            .filter { $0.start < whole.end && ($0.end > whole.start || $0.start == whole.start) }
-            .sorted()
+    /// The titles of a calendar without a role, or of the work, the one with the most hours first.
+    func titles(of calendar: CalendarID?) -> [Title] {
+        let events = timed(in: calendar ?? Scenario.work).filter { touches($0.time) }
+        var titles: [Title] = []
+        for texts in Self.spellings {
+            let found = events.filter { texts.contains($0.title) }
+            guard let first = found.map(\.title).min() else { continue }
+            let times = found.map(\.time).sorted()
+            titles.append(Title(text: first, hours: covered(by: times), times: times))
+        }
+        // Titles with the same hours stay in the order of the alphabet.
+        let lengths = Set(titles.map(\.hours)).sorted(by: >)
+        return lengths.flatMap { length in titles.filter { $0.hours == length } }
     }
 
-    private func timed(in calendar: CalendarID) -> [DateInterval] {
+    /// The times of the events of a calendar that touch the period.
+    private func events(of calendar: CalendarID) -> [DateInterval] {
+        timed(in: calendar).map(\.time).filter(touches)
+    }
+
+    private func touches(_ time: DateInterval) -> Bool {
+        time.start < whole.end && (time.end > whole.start || time.start == whole.start)
+    }
+
+    private func timed(in calendar: CalendarID) -> [(title: String, time: DateInterval)] {
         scenario.events.compactMap { event in
             guard event.calendar.rawValue.hasPrefix(calendar.rawValue),
                 case .timed(let time) = event.time
             else { return nil }
-            return time
+            return (event.title.text, time)
         }
     }
 

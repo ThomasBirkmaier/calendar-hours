@@ -57,11 +57,17 @@ builds it and the app; elsewhere the gate names them as skipped, and CI does not
 The tests of a package in `ONE_BY_ONE` there run one after another: they share the main actor, and all at
 once each of them would wait for the others while its own time runs out.
 
+CI runs the gate in two halves side by side: `tools/gate.sh 1/2` is `unused-code`, which takes as long
+as all others, and `2/2` is all others.
+
 `tools/selftest.sh` seeds one mistake for each kind of finding and expects the gate to refuse it.
 With `1/2` or `2/2` it runs every second case. CI runs both halves side by side, and only when
 something changes that the gate is made of. The gate of a pull request runs the tools of that pull
 request, so a person looks at every change to `tools/`, `.githooks/`, `.github/` and the
 configuration of the tools.
+
+After a merge, the checks on `main` run again only when its files are not exactly those with which the
+pull request has passed.
 
 ## Tests
 

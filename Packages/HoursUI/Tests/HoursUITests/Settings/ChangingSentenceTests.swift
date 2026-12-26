@@ -41,13 +41,13 @@ struct ChangingSentenceTests {
         Issue.record("Nobody has asked for \(step).")
     }
 
-    /// Returns the sentence about the commute, after its title has been selected or cleared.
+    /// Returns the sentence about the commute, after its calendar has got its role or lost it.
     private func sentence(_ isCounted: Bool) async throws -> SettingsSentence {
         if test.session.screen.place.countsDaysOnSite != isCounted {
             try await test.countDaysOnSite(isCounted)
             test.rest()
         }
-        return try #require(test.page?.sentences.first { $0.id == .titles(.commute) })
+        return try #require(test.page?.sentences.first { $0.id == .calendars(.commute) })
     }
 
     /// Returns a sentence as the settings show it, or on two lines as the list for large text does.
@@ -135,7 +135,7 @@ struct ChangingSentenceTests {
         #expect(quiet.isQuiet && !quiet.isMissing)
         #expect(FramedWordStyle.Look(of: quiet, isResting: false) == .quiet)
         #expect(FramedWordStyle.Look(of: quiet, isResting: true) == .resting)
-        _ = try test.ask(.titles(.commute))
+        _ = try test.ask(.calendars(.commute))
         let open = try #require(try await sentence(false).words.first)
         #expect(FramedWordStyle.Look(of: open, isResting: false) == .open)
         #expect(try #require(try await sentence(true).words.first).isQuiet == false)
@@ -145,10 +145,10 @@ struct ChangingSentenceTests {
     func `only the letters of the quiet word get wider as its question opens`() async throws {
         for isCounted in [false, true] {
             let closed = width(of: try await sentence(isCounted))
-            _ = try test.ask(.titles(.commute))
+            _ = try test.ask(.calendars(.commute))
             let open = width(of: try await sentence(isCounted))
             #expect(isCounted ? open == closed : open > closed + 1)
-            test.finish(.tap(.settings(.titles(.commute))))
+            test.finish(.tap(.settings(.calendars(.commute))))
         }
     }
 

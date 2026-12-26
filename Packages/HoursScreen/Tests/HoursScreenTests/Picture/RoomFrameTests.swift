@@ -39,25 +39,39 @@ struct RoomFrameTests {
     @Test(arguments: [Period.Unit.month, .year])
     func `a month and a year have it around their row`(unit: Period.Unit) {
         let (rest, line) = (room.rest, room.columns(.resting()).line)
-        let top = rest.month + (unit == .year ? rest.row : 0)
+        let top = rest.month.top + (unit == .year ? rest.month.height : 0)
         // Its lower edge goes with the row, which has a line more for the time with the commute.
-        #expect(isNear(frame(.hours(unit))?.block, 8, top, line, top + rest.row + 16))
+        #expect(isNear(frame(.hours(unit))?.block, 8, top, line, top + rest.month.height + 16))
         // Above the events of a calendar the rows are narrow, and the frame stays around its own.
         let narrow = room.heights(.resting(.other(.init("Sport"), unit)))
-        let edge = narrow.month + (unit == .year ? narrow.row : 0)
+        let edge = narrow.month.top + (unit == .year ? narrow.month.height : 0)
         #expect(
-            isNear(frame(.other(.init("Sport"), unit))?.block, 8, edge, line, edge + narrow.row)
+            isNear(
+                frame(.other(.init("Sport"), unit))?.block,
+                8,
+                edge,
+                line,
+                edge + narrow.month.height,
+            )
         )
         #expect(frame(.remaining) == frame(.attendance(.month)))
         let columns = room.columns(.resting(.attendance(unit)))
-        #expect(isNear(frame(.attendance(unit))?.block, columns.line, top, 432, top + rest.row))
+        #expect(
+            isNear(
+                frame(.attendance(unit))?.block,
+                columns.line,
+                top,
+                432,
+                top + rest.month.height,
+            )
+        )
     }
 
     @Test
     func `the days on site of a week have it down to the row of the month`() {
         let (rest, columns) = (room.rest, room.columns(.resting(.attendance(.week))))
         let box = frame(.attendance(.week))?.block
-        #expect(isNear(box, columns.line, rest.headline - 21, 432, rest.month))
+        #expect(isNear(box, columns.line, rest.headline - 21, 432, rest.month.top))
     }
 
     @Test(arguments: [nil, .settings(nil)] as [Place.Open?])

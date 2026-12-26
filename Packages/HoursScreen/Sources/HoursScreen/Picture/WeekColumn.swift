@@ -10,12 +10,19 @@ struct WeekColumn: Hashable, Sendable {
         let look: DayLook
     }
 
+    private static let tenthsInHour = 10.0
+    /// More than what a sum of hours can have lost in its last digits, in tenths.
+    private static let noise = 0.000001
+
     /// The target hours as a decimal number, or nil without a target.
     let target: Double?
     /// The days from Monday to Sunday.
     let days: [Entry]
     /// How much of a target is seen, from 0 to 1, because it may come or go.
     var targetPart = 1.0
+    /// How much a week that changes is one that reaches its target, from 0 to 1, or nil when its
+    /// hours say it.
+    var reaching: Double?
     /// For how much its line above the strip has room without days on site.
     var room = LineRoom.usual
     /// Whether it tells days on site from days at home.
@@ -42,8 +49,27 @@ struct WeekColumn: Hashable, Sendable {
 
     /// The sum of the hours.
     var hours: Double { days.reduce(0) { $0 + $1.hours } }
+    /// Whether the hours reach the target as both are written: in tenths, a half rounded up.
+    ///
+    /// So the picture never says that a week falls short whose figures are equal. A week that
+    /// changes does so only if it does before and after.
+    var reachesTarget: Bool { reached >= 1 }
+    /// How much the week is one that reaches its target, from 0 to 1.
+    var reached: Double { reached(target) }
     /// How much of any full day there is in the column, from 0 to 1.
     var filled: Double { days.reduce(0) { max($0, $1.look.filledInColumn) } }
+
+    private static func tenths(_ hours: Double) -> Double {
+        (hours * tenthsInHour + noise).rounded()
+    }
+
+    /// Returns how much it is one that reaches a target, which it may have only before or after a
+    /// change.
+    func reached(_ target: Double?) -> Double { reaching ?? (reaches(target) ? 1 : 0) }
+
+    private func reaches(_ target: Double?) -> Bool {
+        target.map { Self.tenths(hours) >= Self.tenths($0) } ?? false
+    }
 
     /// Returns how much of the block of a day has a height in the column, from which it goes into
     /// the grid.

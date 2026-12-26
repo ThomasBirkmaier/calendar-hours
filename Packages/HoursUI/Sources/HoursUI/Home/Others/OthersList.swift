@@ -63,7 +63,7 @@ struct OthersList: View {
         .transition(
             // The hours of another week are cut when their calendar is not there any more.
             AsymmetricTransition(
-                insertion: Falling().animation(time.animation(opens: true)),
+                insertion: Falling(depth: Falling.way).animation(time.animation(opens: true)),
                 removal: .identity,
             )
         )

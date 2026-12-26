@@ -19,9 +19,9 @@ struct GoalQuestionTests {
         return HomePage(screen, at: time, shown, facts, .british).settings
     }
 
-    /// Taps the word for the goal, which is the last one, and lets the screen follow what is known.
+    /// Taps the word for the goal and lets the screen follow what is known.
     private func tapGoal(on screen: inout Screen, _ facts: Facts) throws {
-        let sentence = try #require(page(on: screen, facts)?.sentences.last)
+        let sentence = try #require(page(on: screen, facts)?.sentences.last { $0.id == .goal })
         #expect(sentence.written == "Goal on site is [off]")
         screen.take(try #require(sentence.words.first).step, at: start)
         screen.follow(facts, at: start)
