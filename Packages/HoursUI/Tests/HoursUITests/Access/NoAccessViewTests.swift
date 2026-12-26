@@ -15,14 +15,27 @@ struct NoAccessViewTests {
         let view = NoAccessView(page: page, notices: [], foot: .zero, sizes: sizes) { tap in
             Issue.record("Nobody has asked for \(tap).")
         }
-        let drawing = Drawing(of: view.content, on: .white, width: 440, height: 860)
+        return rows(of: view.content)
+    }
+
+    private func rows(of view: some View) -> [Int] {
+        let drawing = Drawing(of: view, on: .white, width: 440, height: 860)
         return (0..<860).filter { drawing.contents(of: $0).contains { $0 < 150 } }
     }
 
+    /// Returns how far the box of the last words goes on below them.
+    private func air() throws -> Int {
+        let page = try #require(try TestSession(access: .denied).session.missingAccess)
+        let line = SettingsLinks(links: page.links) { Issue.record("Nobody has asked for \($0).") }
+        return Int(SettingsDesign.Links.height) - 1 - (try #require(rows(of: line).last))
+    }
+
     @Test
-    func `it stands in the middle of a window`() throws {
-        let rows = try rows(.window)
-        #expect(abs(try #require(rows.first) + (try #require(rows.last)) - 859) <= 2)
+    func `it stands in the middle of a window with the box of its last words`() throws {
+        let (rows, air) = (try rows(.window), try air())
+        let (head, foot) = (try #require(rows.first), try #require(rows.last) + air)
+        #expect((5...15).contains(air))
+        #expect(abs(head + foot - 859) <= 2)
     }
 
     @Test
