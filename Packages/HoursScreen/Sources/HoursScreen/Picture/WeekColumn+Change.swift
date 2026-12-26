@@ -18,17 +18,21 @@ extension WeekColumn: Changing {
     }
 
     func mixed(with now: Self, _ part: Double) -> Self {
-        Self(
-            // A target that comes or goes stays where it is.
-            target: (target ?? now.target)
-                .map { $0.mixed(with: now.target ?? $0, part) },
+        // A target that comes or goes stays where it is.
+        let (first, last) = (target ?? now.target, now.target ?? target)
+        var column = Self(
+            target: first.map { $0.mixed(with: last ?? $0, part) },
             days: zip(days, now.days).map { $0.mixed(with: $1, part) },
             targetPart: seenTarget.mixed(with: now.seenTarget, part),
-            reaching: reached == now.reached ? nil : reached.mixed(with: now.reached, part),
             room: room.mixed(with: now.room, part),
             countsDaysOnSite: now.countsDaysOnSite,
             isInOrder: now.isInOrder,
         )
+        // The tenths of what is on its way would say again and again that the week reaches its
+        // target and that it does not.
+        let share = reached(first).mixed(with: now.reached(last), part)
+        if column.reached != share { column.reaching = share }
+        return column
     }
 }
 

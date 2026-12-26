@@ -25,6 +25,10 @@ struct TargetPicture {
 
     /// How much of the lines is seen, from 0 to 1, because days have no height that means hours.
     var opacity: Double { 1 - scale.share.part(of: Design.Target.goes) }
+    /// The pixels between which the sides of the days lie.
+    private var sides: Pixels {
+        isBent ? Bend(RunnerShape(on: scale), on: scale).between(scale.pixels) : scale.pixels
+    }
     /// Half of the width of the days of a week, which can be one bar in a year.
     private var half: Double { scale.columnWidth.mixed(with: scale.barWidth, scale.melting).half }
     /// Half of what they hide of a line, which is as wide as this bar before much of it is seen.
@@ -81,14 +85,11 @@ struct TargetPicture {
     /// Returns how far the middle of the line above a week has gone up, because the days leave less
     /// room for it.
     ///
-    /// The ring of the cursor goes with it. The hours decide and not the days, which leave their
-    /// height on the way into the grid.
+    /// The ring of the cursor goes with it.
     func lift(of number: Int) -> Double {
         guard let column = columns[number], let level = level(of: number) else { return 0 }
-        let upper = level - air
-        let foot = foot(below: scale.base - scale.height(of: column.hours), column, upper)
-        let line = rest(from: upper, to: foot, column.reached)
-        return upper - line.upper + (whole - line.thick).half
+        let line = rest(from: level - air, above: column)
+        return line.lift + (whole - line.thick).half
     }
 }
 
@@ -109,28 +110,29 @@ extension TargetPicture {
 
     /// Returns the line at a height behind a column, and the spaces that its days take from it.
     ///
-    /// While the days of a year come out of their bar, this bar alone says how thick the line is.
-    /// They rise before much of them is seen, so they hide only as much of the line as is seen of
-    /// them, and it goes as evenly as the bar.
+    /// While the days of a year come out of their bar, they rise before much of them is seen. So
+    /// they hide only as much of the line as is seen of them, and it goes as evenly as the bar.
     private func marks(at level: Double, behind layer: Layer) -> (line: Mark, spaces: [Mark]) {
         let near = 1 - abs(Double(layer.week.number) - scale.pose.week)
         let come = near.part(of: Design.Target.endsCome)
         let ends = come > 0 ? come * room : 0
         let (middle, upper, column) = (layer.week.middle, level - air, layer.week.column)
         let feet = layer.bodies.map { foot(below: top(of: $0.marks), column, upper) }
-        // The last of them is the one in front.
-        let front = rest(from: upper, to: feet.reduce(.infinity) { $1 }, column.reached)
+        let front = rest(from: upper, above: column)
         let thick = scale.pixels.width(front.thick)
-        let line = line(from: front.upper, thick, around: middle, ends)
+        // It goes up by a whole pixel at once. With a part of one, every frame would decide anew
+        // whether the days hide it.
+        let edge = upper - scale.pixels.edge(near: front.lift)
+        let line = line(from: edge, thick, around: middle, ends)
             .turned(to: .ink, max(near.part(of: Design.Label.turns), layer.week.pointer))
         let corners = layer.bodies.map { ends > 0 ? corner(of: $0.marks) : 0 }
         let spaces = zip(corners, feet)
             .map { corner, foot in
                 let left = rest(from: upper, to: foot, 0)
-                let start = foot > upper ? max(foot, left.upper + left.thick) : foot
+                let start = foot > upper ? max(foot, upper - left.lift + left.thick) : foot
                 // Ends that reach further down than this keep clear of the days beside them.
                 let isBeside =
-                    scale.pixels.edge(near: front.upper) + thick
+                    scale.pixels.edge(near: edge) + thick
                     > scale.pixels.edge(near: start) + scale.pixels.width(0).half
                 return space(from: start, around: middle, isBeside ? ends : 0, corner)
             }
@@ -139,11 +141,26 @@ extension TargetPicture {
         return (line.faded(to: layer.week.seen), zip(spaces, parts).map { $0.faded(to: $1) })
     }
 
+    /// Returns what is left of a line with its upper edge at a height above a column.
+    ///
+    /// The hours decide and not the days, which leave their height on the way into the grid.
+    /// Otherwise the line would get thinner at once as they rise past it.
+    private func rest(
+        from upper: Double,
+        above column: WeekColumn,
+    ) -> (lift: Double, thick: Double) {
+        let foot = scale.base - scale.height(of: column.hours) - air
+        return rest(from: upper, to: foot, column.reached)
+    }
+
     /// Returns where the space of the days of a column begins, which end at a height.
     ///
-    /// Days that reach the target hide the line, also when a pixel is missing.
+    /// Days that reach the target hide the line, also when a pixel is missing. While a change leads
+    /// there or away, they do so on the half of the way that lies nearer to this.
     private func foot(below top: Double, _ column: WeekColumn, _ upper: Double) -> Double {
-        min(top - air, column.reachesTarget ? upper : .infinity)
+        let foot = top - air
+        let isNear = column.reached.rounded() > 0 && foot < upper + scale.pixels.width(0)
+        return column.reachesTarget || isNear ? min(foot, upper) : foot
     }
 
     /// Returns where the highest of some days ends, on its way into the grid as well.
@@ -170,19 +187,19 @@ extension TargetPicture {
     /// days begins at another one.
     ///
     /// A line that this space would cut is thinner from end to end, and always has a pixel. Where
-    /// the days keep no more than one free, this pixel goes above it. Of a week that reaches its
+    /// the days keep no more than one free, it goes up by this pixel. Of a week that reaches its
     /// target only the ends are seen, so there the line is whole. While a change leads from the one
     /// to the other, it goes evenly between both.
     private func rest(
         from upper: Double,
         to foot: Double,
         _ reached: Double,
-    ) -> (upper: Double, thick: Double) {
+    ) -> (lift: Double, thick: Double) {
         let (pixels, pixel) = (scale.pixels, scale.pixels.width(0))
         let free = pixels.edge(near: foot) - pixels.edge(near: upper)
         let isInTheWay = foot > upper && free < pixel.half && air <= pixel
         return (
-            (isInTheWay ? upper - pixel : upper).mixed(with: upper, reached),
+            (isInTheWay ? pixel : 0).mixed(with: 0, reached),
             free.clamped(to: pixel...whole).mixed(with: whole, reached),
         )
     }
@@ -206,20 +223,22 @@ extension TargetPicture {
     /// Returns the space of the days, which takes away what lies behind it.
     ///
     /// It is as wide as they are. Only where the line goes on beside them with a part of its ends,
-    /// it keeps these clear of the days and is round beside their corners.
+    /// it keeps these clear of the days and is round beside their corners. It is measured from
+    /// where the days are seen, because a rim of the glass can begin between both.
     private func space(
         from upper: Double,
         around middle: Double,
         _ ends: Double,
         _ corner: Double,
     ) -> Mark {
-        let side = ends > 0 ? air : 0
-        let way = hiding + side
+        let (side, pixels) = (ends > 0 ? air : 0, sides)
+        let left = pixels.side(near: middle - hiding)
+        let right = pixels.side(near: middle + hiding)
         let block = Mark.Block(
             box: Box(
-                left: middle - way,
+                left: left - side,
                 top: upper,
-                width: way + way,
+                width: right - left + side + side,
                 height: scale.base - upper,
             ),
             corners: Corners(upper: ends * corner + side, lower: 0),

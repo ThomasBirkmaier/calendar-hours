@@ -20,8 +20,8 @@ struct WeekColumn: Hashable, Sendable {
     let days: [Entry]
     /// How much of a target is seen, from 0 to 1, because it may come or go.
     var targetPart = 1.0
-    /// How far a change has come to a week that reaches its target, from 0 to 1, or nil when
-    /// nothing changes.
+    /// How much a week that changes is one that reaches its target, from 0 to 1, or nil when its
+    /// hours say it.
     var reaching: Double?
     /// For how much its line above the strip has room without days on site.
     var room = LineRoom.usual
@@ -51,17 +51,24 @@ struct WeekColumn: Hashable, Sendable {
     var hours: Double { days.reduce(0) { $0 + $1.hours } }
     /// Whether the hours reach the target as both are written: in tenths, a half rounded up.
     ///
-    /// So the picture never says that a week falls short whose figures are equal.
-    var reachesTarget: Bool {
-        target.map { Self.tenths(hours) >= Self.tenths($0) } ?? false
-    }
+    /// So the picture never says that a week falls short whose figures are equal. A week that
+    /// changes does so only if it does before and after.
+    var reachesTarget: Bool { reached >= 1 }
     /// How much the week is one that reaches its target, from 0 to 1.
-    var reached: Double { reaching ?? (reachesTarget ? 1 : 0) }
+    var reached: Double { reached(target) }
     /// How much of any full day there is in the column, from 0 to 1.
     var filled: Double { days.reduce(0) { max($0, $1.look.filledInColumn) } }
 
     private static func tenths(_ hours: Double) -> Double {
         (hours * tenthsInHour + noise).rounded()
+    }
+
+    /// Returns how much it is one that reaches a target, which it may have only before or after a
+    /// change.
+    func reached(_ target: Double?) -> Double { reaching ?? (reaches(target) ? 1 : 0) }
+
+    private func reaches(_ target: Double?) -> Bool {
+        target.map { Self.tenths(hours) >= Self.tenths($0) } ?? false
     }
 
     /// Returns how much of the block of a day has a height in the column, from which it goes into

@@ -38,13 +38,25 @@ struct ReachedTargetTests {
         return [phone.scale(nil), phone.scale(.work(.month)), window.scale(nil)]
     }
 
-    /// Draws the change from some hours to others, with a target of 36, on a strip at rest.
+    /// Returns how far something goes from each look to the next one.
+    private static func steps(_ looks: [Look], _ place: (Look) -> Double) -> [Double] {
+        zip(looks, looks.dropFirst()).map { place($1) - place($0) }
+    }
+
+    /// Draws the change from some hours to others, by default with a target of 36, on a strip at
+    /// rest.
     ///
     /// - Returns: The glass at each step of the change, about as many as a display shows.
-    private func change(from last: Double, to next: Double, on scale: StripScale) -> [Runner] {
-        let pictures = [last, next]
-            .map { hours in
-                let week = [scale.pose.nearestWeek: WeekColumn.of([(hours, .onSite)])]
+    private func change(
+        from last: Double,
+        to next: Double,
+        on scale: StripScale,
+        of targets: (Double, Double) = (36, 36),
+    ) -> [Runner] {
+        let pictures = [(last, targets.0), (next, targets.1)]
+            .map { hours, target in
+                let column = WeekColumn.of([(hours, .onSite)], target: target)
+                let week = [scale.pose.nearestWeek: column]
                 return StripPicture(week, today: Day(14, 10, 2_026))
             }
         let picture = pictures[1].replacing(pictures[0], on: scale)
@@ -71,6 +83,49 @@ struct ReachedTargetTests {
                 // Only the line goes from pixel to pixel.
                 #expect(looks.allSatisfy { $0.offset * density < 0.76 })
                 #expect(looks[0].offset < 1e-6 && looks[looks.count - 1].offset < 1e-6)
+            }
+        }
+    }
+
+    @Test(arguments: [1.0, 2, 3], [(0.03, 0.03), (0.08, 0.08), (0.03, 0.08), (0.08, 0.03)])
+    func `line and ring do not tremble while the hours change with the target`(
+        density: Double,
+        missing: (Double, Double),
+    ) throws {
+        // An hour less to work. The figures call the week reached when 0.03 of an hour is missing.
+        let (last, next) = (40 - missing.0, 39 - missing.1)
+        for scale in Self.scales(density) {
+            for looks in try [
+                change(from: last, to: next, on: scale, of: (40, 39)).map(Look.init),
+                change(from: next, to: last, on: scale, of: (39, 40)).map(Look.init).reversed(),
+            ] {
+                #expect(Self.steps(looks, \.thick).allSatisfy { abs($0) * density < 1.01 })
+                #expect(Self.steps(looks, \.ring).allSatisfy { $0 * density > -0.1 })
+            }
+        }
+    }
+
+    @Test(arguments: [1.0, 2, 3], [(0, 0.1), (0.03, 0.08), (0, 0.2), (-0.1, 0.06)])
+    func `the line above the days comes or goes once and never touches them`(
+        density: Double,
+        missing: (Double, Double),
+    ) throws {
+        // An hour less to work, or more. Only one of both weeks reaches its target.
+        let (last, next) = (40 - missing.0, 39 - missing.1)
+        for scale in Self.scales(density) {
+            for change in [
+                change(from: last, to: next, on: scale, of: (40, 39)),
+                change(from: next, to: last, on: scale, of: (39, 40)),
+            ] {
+                let gaps = try change.map { glass in
+                    let look = try Look(glass)
+                    let day = try #require(glass.marks.first { $0.tone == .site }?.block)
+                    let space = try #require(glass.marks.first { $0.tone == .open }?.block)
+                    return (seen: space.top - look.upper, clear: day.top - space.top)
+                }
+                let isSeen = gaps.map { $0.seen * density > 0.5 }
+                #expect(zip(isSeen, isSeen.dropFirst()).filter { $0 != $1 }.count == 1)
+                #expect(gaps.allSatisfy { $0.clear * density > 0.99 })
             }
         }
     }

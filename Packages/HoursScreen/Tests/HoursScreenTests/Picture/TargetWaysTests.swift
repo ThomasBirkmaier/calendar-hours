@@ -89,6 +89,22 @@ struct TargetWaysTests {
         }
     }
 
+    @Test(arguments: [Pixels(density: 2), .sharpest], [0.0, 1, 2.5, 4, 5])
+    func `a line stays as thick while the days rise past it, also out of a year`(
+        screen: Pixels,
+        zoom: Double,
+    ) throws {
+        for missing in [0, 0.1, 0.2, 4] {
+            let lines = try stride(from: 0.0, to: 0.44, by: 0.02)
+                .map { share in
+                    let scale = scale(on: screen, zoom: zoom, share: share)
+                    return try #require(look(36 - missing, of: 36, on: scale)).line
+                }
+            #expect(lines.allSatisfy { $0.weight == lines[0].weight })
+            #expect(lines.allSatisfy { $0.line[0].top == lines[0].line[0].top })
+        }
+    }
+
     @Test(arguments: [Pixels(density: 2), .sharpest], [0.0, 1, 5])
     func `a line above a week never stands on its days`(screen: Pixels, zoom: Double) {
         for target in stride(from: 30.0, to: 33, by: 0.1) {

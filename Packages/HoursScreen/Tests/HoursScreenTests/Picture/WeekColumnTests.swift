@@ -74,4 +74,43 @@ struct WeekColumnTests {
         }
         #expect(!WeekColumn.of([(8, .home)], target: nil).reachesTarget)
     }
+
+    @Test(arguments: [40.0, 39.97, 39.92, 36], [32.0, 31.97, 31.92, 28])
+    func `on the way to other hours and another target a week reaches it or misses it once`(
+        last: Double,
+        next: Double,
+    ) {
+        let weeks = [
+            WeekColumn.of([(last, .home)], target: 40), .of([(next, .home)], target: 32),
+        ]
+        for (first, second) in [(weeks[0], weeks[1]), (weeks[1], weeks[0])] {
+            let way = stride(from: 0.0, to: 1, by: 0.01).map { first.mixed(with: second, $0) }
+            let reaches = (way + [second]).map(\.reachesTarget)
+            let turns = zip(reaches, reaches.dropFirst()).filter { $0 != $1 }.count
+            #expect(reaches[0] == first.reachesTarget)
+            #expect(turns == (first.reachesTarget == second.reachesTarget ? 0 : 1))
+            // How much it is one of both goes evenly.
+            let parts = (way + [second]).map(\.reached)
+            let steps = zip(parts, parts.dropFirst()).map { abs($1 - $0) }
+            #expect(steps.allSatisfy { $0 < 0.011 })
+        }
+    }
+
+    @Test(
+        arguments: [(40.0, 1.0), (39.97, 1), (39.92, 0), (36, 0)],
+        [(39.97, 1.0), (32, 0)],
+    )
+    func `a week without a target yet or any more is measured by the one that comes or goes`(
+        last: (hours: Double, reached: Double),
+        next: (hours: Double, reached: Double),
+    ) {
+        let before = WeekColumn.of([(last.hours, .home)], target: 40)
+        let after = WeekColumn.of([(next.hours, .home)], target: nil)
+        for part in [0.0, 0.01, 0.5, 0.99] {
+            let columns = [before.mixed(with: after, part), after.mixed(with: before, 1 - part)]
+            let share = last.reached.mixed(with: next.reached, part)
+            #expect(columns.allSatisfy { abs($0.reached - share) < 1e-6 })
+            #expect(columns.allSatisfy { $0.reachesTarget == (share == 1) })
+        }
+    }
 }
