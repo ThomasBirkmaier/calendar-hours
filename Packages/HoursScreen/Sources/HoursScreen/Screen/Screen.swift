@@ -165,6 +165,7 @@ public struct Screen: Hashable, Sendable {
         switch step {
         case .tap(let target): tap(target)
         case .hours(let day): place.openHours(of: day, in: room.arrangement)
+        case .title(let title): place.toggle(title)
         case .frame(let unit): place.frame(unit)
         case .move(let count): place.move(by: count, today: today)
         case .today: place.goToToday(today)

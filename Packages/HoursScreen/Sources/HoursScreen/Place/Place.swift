@@ -13,9 +13,11 @@ public struct Place: Hashable, Sendable {
         case attendance(Period.Unit)
         /// The weekdays of the month and what they mean for the on-site goal.
         case remaining
+        /// The hours of each title of the work in a month or a year.
+        case work(Period.Unit)
         /// The totals of all other calendars.
         case others(Period.Unit)
-        /// The events of one other calendar.
+        /// The hours of each title of one other calendar.
         case other(CalendarID, Period.Unit)
         /// The settings, with one of their questions open or none.
         case settings(Question?)
@@ -45,7 +47,11 @@ public struct Place: Hashable, Sendable {
     /// As long as the strip frames weeks, it is today in the week of today and the Thursday of any
     /// other one, also when the person has chosen another day.
     public internal(set) var day: Day {
-        didSet { if Weeks.number(of: day) != Weeks.number(of: oldValue) { event = nil } }
+        didSet {
+            if Weeks.number(of: day) != Weeks.number(of: oldValue) { event = nil }
+            guard let read = opened.map({ Period($0.unit, containing: oldValue) }) else { return }
+            if period(read.unit) != read { title = nil }
+        }
     }
     /// Whether the rules by which the app counts are on show, above everything else.
     public internal(set) var showsRules = false
@@ -58,8 +64,16 @@ public struct Place: Hashable, Sendable {
     /// be: it belongs to the settings on show, which can be ahead of the figures, and
     /// `SettingsPage` leaves it out without a commute title.
     var opened: Opened? {
-        didSet { if opened?.calendar != oldValue?.calendar { event = nil } }
+        didSet {
+            if opened?.calendar != oldValue?.calendar { event = nil }
+            if opened?.onShow != oldValue?.onShow { title = nil }
+        }
     }
+    /// The title whose events are on show among those of the open calendar or of the work, or nil.
+    ///
+    /// It closes with its calendar and when another period or another length of time is read. A
+    /// title that is the only one of its period needs none of this, because it is always open.
+    var title: EventTitle?
     /// The event that is read in its day, where the days of the week always stand, or nil.
     ///
     /// It stays while something else opens, until the person reads another one or goes to another
@@ -262,7 +276,9 @@ extension Place.Open {
     /// The length of the period that the strip frames meanwhile.
     var unit: Period.Unit {
         switch self {
-        case .hours(let unit), .attendance(let unit), .others(let unit), .other(_, let unit): unit
+        case .hours(let unit), .attendance(let unit), .work(let unit), .others(let unit),
+            .other(_, let unit):
+            unit
         case .remaining: .month
         case .settings: .year
         }

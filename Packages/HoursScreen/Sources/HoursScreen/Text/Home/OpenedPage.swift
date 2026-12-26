@@ -37,7 +37,7 @@ public enum OpenedPage: Hashable, Sendable {
             self = .calendar(OtherCalendarPage(calendar, in: open.unit, at: day, facts, formats))
         case .settings(let question):
             self = .settings(SettingsPage(settings, question, facts, formats))
-        case .hours, .others: return nil
+        case .hours, .work, .others: return nil
         }
     }
 }

@@ -4,13 +4,13 @@ extension Place {
     /// Returns what is open as it is read in an arrangement, or nil at rest in the column.
     ///
     /// Where the days of the week always stand, the hours of the week are read as long as nothing
-    /// else is open. The list of all calendars has no place of its own there, so the hours behind
-    /// it are read. Both open again in the column.
+    /// else is open. The list of all calendars and the titles of the work have no place there, so
+    /// the hours behind them are read. All of them open again in the column.
     public func open(in arrangement: Arrangement) -> Open? {
         guard arrangement.isWide else { return open }
         return switch open {
         case nil: .hours(.week)
-        case .others(let unit): .hours(unit)
+        case .others(let unit), .work(let unit): .hours(unit)
         default: open
         }
     }

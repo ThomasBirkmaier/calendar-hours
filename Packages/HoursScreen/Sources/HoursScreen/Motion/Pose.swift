@@ -42,7 +42,7 @@ public struct Pose: Hashable, Sendable {
     var daysKnown = 1.0
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
-    /// How far the events of an other calendar are open, from 0 to 1.
+    /// How far the titles of an other calendar or of the work are open, from 0 to 1.
     public internal(set) var events = 0.0
 
     /// How far a figure of the month is open and how far one of the year, each from 0 to 1.
@@ -197,6 +197,7 @@ extension Pose {
         case .attendance, .remaining: (share, monthShare, yearShare) = (1, monthOpen, yearOpen)
         case .settings: settings = 1
         case .others: list = 1
+        case .work: events = 1
         case .other(let shown, _):
             events = 1
             calendar = 1
