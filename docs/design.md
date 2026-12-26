@@ -257,8 +257,7 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
   it reads `accessibilityReduceTransparency`.
 - **Increase Contrast.** The same sheets, and the colours for high contrast. The view reads
   `colorSchemeContrast`.
-- **Large text.** The picture fits as long as `Room.fits` says so. Above that the screen is a list, see
-  [Everyone and every window](design/access.md).
+- **Large text.** Where `Room.fits` says that the picture does not fit, the screen is a [list](design/access.md).
 
 ## Not in the views yet
 
@@ -291,6 +290,7 @@ after it, turns on all that [Mac](design/mac.md) tells, so it comes with the vie
 | `Room.index(_:)`, `Room.besideChevron(_:)`, `Room.rateTitle(_:)` | nothing: the index line above the strip, the room of a chevron behind "On site" and how much is seen of these words |
 | `Room.title(of:before:_:width:)`, `Room.size(ofHours:behind:_:width:)`, `Room.text(of:_:width:)` | nothing: the short name of a month, smaller hours behind it and the short form of the days that it still needs |
 | `OtherCalendars.grid` in `Room.calendarGrid(_:)`, and while that is empty `OtherCalendars.page(where:)` in `Room.others(_:)`; `DayKey` in both | the list of all calendars and the chevron behind an open one, below whose name a line stands instead |
+| `Room.placeOfCommute(in:_:)` in a page and a sheet, with `besideName` and `note` | nothing: below the week it is there at all times. In the year of a low sheet it ends at `Columns.hours` on the foot of the name, as far as `besideName` says. "Target today" goes by `note` as well, but only beside a time with the commute |
 | `Heights.othersSeen` for all that stands there, also the list and the titles; `Heights.notes` for "Target today" | nothing: both are 1 on an iPhone |
 | `HomeFigures.allOthers` | `others?.all` in the menu, which is empty while something else has their place |
 | `Place.beside`, `HomeFigures.settingsBeside`, `ShownSettings.undo` | the settings above the figures; Undo in the menu, which does nothing yet |

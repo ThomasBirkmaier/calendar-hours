@@ -68,8 +68,6 @@ Only the width of the window chooses the arrangement. The height only chooses si
   at 66, that of the times at 93 and the first day at 106; WITHOUT the last two are 77 and 90. The rows of
   month and year are 46…60 high, and 16 higher with open hours WITH, as on the iPhone. No dates stand here, so
   the chevron behind the target does not go: it turns round and is the way back.
-- A click on a day of the opened week shows its events, a click on another calendar or on "Work" the titles
-  with their hours, all as on the iPhone.
 
 ## Page and sheet
 
@@ -102,8 +100,8 @@ the sheet by `S` 300…540, and one of widths by `W` 680…1040 in the page and 
   less than 28 would stay between the name of the month and its hours, the name is short: "Sep". Where even
   that is not enough, as in a narrow page for a target of 1,672.5, the hours get smaller until 28 stay. The
   days that October still needs have a short form too, "10 more", when the words would come closer than 3 to
-  the frame around its days on site. The time with the commute has its foot 39 below the bar. For it the open
-  band ends 16 lower WITH, and the strip gives it.
+  the frame around its days on site. The time with the commute has its foot 39 below the bar. For it both
+  rows end 16 lower WITH while the hours of one are open. The strip gives this, and its weeks keep their width.
 - **Sheet.** Both leaves share one grid, so the lines of the days go on beyond the index line. A row of the
   right leaf is a day of a week with five days, also when the week on show has more of them. Its lines lie
   above 2026 and above each row of the calendars, none between the two rows of 2026 and none above October.
@@ -113,8 +111,9 @@ the sheet by `S` 300…540, and one of widths by `W` 680…1040 in the page and 
   - 2026 stands in the middle of the first two rows of the days. Its figure is 22…28, the bar 13 below its
     foot, the name 18 and 14 above its top. The calendars have the next three rows.
   - "Target today" stands on the foot of the name and ends with the column of the hours. The time with the
-    commute has its foot 20 below the bar. For it 2026 stands 10 higher WITH, also with nothing open. Where its
-    two rows have less than 90, it replaces "Target today" in the open year. The mark stays, and both are spoken.
+    commute has its foot 20 below the bar. For it 2026 stands 10 higher WITH, also with nothing open. Where
+    these rows have less than 90, it [replaces "Target today"](mac-ways.md#a-sheet-that-gets-lower) in the open
+    year instead. The mark stays, and both are spoken.
 
 To test against, with five days and a toolbar of 52, so `H` is the height of the window less 52. "In a year"
 is the width of a week there. The last column is the figure WITHOUT days on site; all else is the same.
@@ -144,6 +143,7 @@ The same windows with their columns: from where to where the hours stand, then t
 
 And their rows: "20, 172.3" is a size and its foot, a number alone in the third and in the sixth place a
 size on the foot of the hours. In page and sheet the first week of a year with days begins 34 from the left.
+WITH, all feet and the bar of 2026 are 10 less in these sheets, where its two rows have 93 to 184.
 
 | Window | Block | Days on site | October: name | Hours, foot | Target, on site | Bar | 2026: name | Hours, foot | Target, on site | Bar |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -161,6 +161,7 @@ size on the foot of the hours. In page and sheet the first week of a year with d
 - The target stands 10 behind the hours, 28 or smaller as at rest; the difference 20 behind it, 17 `soft`.
   An empty week has its reason in this place: "Nothing planned yet" or "Nothing recorded".
 - The time with the commute stands 20 below the figure, also with nothing open, because the days are there too.
+  October and 2026 have theirs only with their own hours, not with days on site or a calendar on the strip.
 - "On site" is 15 `soft`, its foot 11 below the top of the figure as in the column. The days on site are 34
   medium. The upright hairline goes from the top of the figure to 3 below the bar. There is no line of the
   week, and no chevron at rest.
@@ -251,10 +252,9 @@ size on the foot of the hours. In page and sheet the first week of a year with d
 - In page and sheet a hairline frame comes around the figure, up to the upright hairline and 12 outside the
   leaf; for the week from 13 above the figure to 14 below the bar, but at least 15 above the foot of the
   times. In the page October and 2026 have the frame of their row. On the sheet that of October begins with
-  that of the week and ends 14 below its bar, or 26 WITH, and that of 2026 has its two rows.
+  that of the week and ends 14 below its bar, or 26 for its hours WITH, and that of 2026 has its two rows.
 - The weeks on the strip get a frame as well. A chevron up stands 14 behind a name or 12 before the days on
-  site. "On site" moves 17 to the left for it. Only one thing is open; the frame travels to the next figure.
-  Times and springs are those of the iPhone.
+  site. "On site" moves 17 to the left for it. The frame travels to the next figure by the springs of the iPhone.
 - The pointer reads other events meanwhile, and the one that was clicked comes back. It stays until a click on
   it or on another one, Escape or another week. `DayPage` is not used: the rows say all of it.
 

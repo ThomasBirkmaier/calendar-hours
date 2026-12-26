@@ -29,11 +29,26 @@ This goes by `sheet` from 0 to 1 and back, and nothing passes over something els
   0…0.2 and 0.5…0.8. So do a dot and its reason that stand on the other side of the events there. From the
   line of a closed week they go straight to their new place.
 
+## The time with the commute meanwhile
+
+That of the week goes with its days: from a column it comes as when the week opens, and between page and sheet
+it stays 20 below the figure. That of October or 2026 has gone in 0…0.1 from the column, before its row gets
+lower, and in 0…0.2 from a page or a sheet. It comes with "Target today" in 0.85…1.
+
+## A sheet that gets lower
+
+By the height of the two rows of 2026, one after the other, so nothing jumps while an edge moves, and no two
+texts share a place at any height at which it rests:
+
+- 90…89: "Target today" goes. 89…88: the time with the commute fades below the bar and comes in that place.
+- 88…86: 2026 goes down by 10 and stands in the middle of its rows, as WITHOUT.
+
 ## A window that gets narrow at once
 
 The way of a window that is narrow already would draw the days over its edges. So what is left of a page
 counts only by `W` 520…660: its halves by 500…630, side by side by 630…650, the calendars above them by
 650…656. What is left of a sheet counts by 860…1020.
+The time with the commute of October and 2026 comes there only in the column.
 
 ## What is open meanwhile
 

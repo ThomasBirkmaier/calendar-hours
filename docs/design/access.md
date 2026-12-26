@@ -61,8 +61,8 @@ The order is that of the meaning, not of the place:
 - A figure and its target are one button with a full sentence, and it says whether it is open: "This week,
   12 to 18 October: actual 37.5 hours, target 36 hours". While it is open, the time with the commute stands
   right behind the actual hours, "actual 37.5 hours, with the commute 42 hours, target 36 hours", and has no
-  stop of its own. The hairlines, bars and marks are silent, because the
-  sentences say all of it.
+  stop of its own. In a page and a sheet of a Mac the week says it at all times, because it is seen there. The
+  hairlines, bars and marks are silent, because the sentences say all of it.
 - A title is a button that says whether it is open: "Fishing, 11.5 hours", or with a single event "Fishing,
   Saturday, 17 October, 3.75 hours". The only title of a period is a text. An event says its day, its title and
   its times: "Saturday, 17 October: Fishing from 06:00 to 09:45".
