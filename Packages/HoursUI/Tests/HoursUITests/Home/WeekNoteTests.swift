@@ -77,6 +77,32 @@ struct WeekNoteTests {
     }
 
     @Test
+    func `a cause gets a little smaller before it is cut`() {
+        let commute = CalendarDescription(title: "Commute", account: "Cloud")
+        let cause = CauseText(.missingCalendars([commute: .commute]))
+        let anchor = TextAnchor(
+            spot: Spot(left: 0, top: 40),
+            side: .leading,
+            style: TextStyle(size: 30, weight: .regular),
+            tone: .ink,
+            opacity: 1,
+        )
+        let text = Text(verbatim: cause.title).modifier(AnchorLettering(anchor: anchor))
+        let width = Drawing.width(of: text)
+        // Only the last letter goes below the foot, so nothing does once the text is cut.
+        let isWhole = { (part: Double) in
+            let room = NotePlace.Text(place: anchor, width: width * part)
+            let place = NotePlace(line: 0, texts: [room], word: nil)
+            let row = CauseRow(note: .cause(cause), place: place) { tap in
+                Issue.record("Nobody has asked for \(tap).")
+            }
+            let drawing = Drawing(of: row, on: .white, width: 440, height: 80)
+            return drawing.isPainted(in: CGRect(x: 0, y: 42, width: width, height: 5))
+        }
+        #expect(isWhole(1.01) && isWhole(0.93) && !isWhole(0.6))
+    }
+
+    @Test
     func `a text is seen as far as its place says`() throws {
         test.finish(.tap(.hours(.week)))
         let row = try #require(try test.drawing().rows.last)

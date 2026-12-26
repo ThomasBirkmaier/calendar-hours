@@ -11,6 +11,8 @@ struct ChoiceName: View {
     let mark: String?
     /// What speaks for the choice, or nil when this stands beside the name.
     let evidence: String?
+    /// The colour of the name.
+    let tone: Tone
     @Environment(\.textScale)
     private var scale
     @Environment(\.accessibilityReduceMotion)
@@ -25,7 +27,7 @@ struct ChoiceName: View {
                 .modifier(
                     WrappedLettering(
                         size: HomeDesign.Size.name,
-                        tone: .ink,
+                        tone: tone,
                         line: Design.line * scale,
                     )
                 )

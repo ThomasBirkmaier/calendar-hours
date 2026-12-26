@@ -18,12 +18,11 @@ struct CalendarDotTests {
         of calendar: CalendarChoice.Identity,
         in color: CGColor = .black,
         _ palette: TonePalette = TonePalette(.light, .standard),
-        grown scale: Double = 1,
+        size: Double = ChoiceDesign.Dot.size,
     ) -> Drawing {
-        let dot = CalendarDot(calendar: calendar)
+        let dot = CalendarDot(calendar: calendar, size: size)
             .environment(\.calendarColors, [known: color])
             .environment(\.palette, palette)
-            .environment(\.signScale, scale)
         return Drawing(of: dot, on: palette.ground, width: side, height: side)
     }
 
@@ -53,11 +52,11 @@ struct CalendarDotTests {
     }
 
     @Test
-    func `its rim lies over the colour and does not grow with the text`() throws {
+    func `its rim lies over the colour and does not grow with it`() throws {
         let white = CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
-        let drawing = Self.drawing(of: .device(Self.known), in: white, grown: 5)
+        let drawing = Self.drawing(of: .device(Self.known), in: white, size: 44)
         let box = try Self.box(of: drawing)
-        #expect(abs(box.width - 5 * ChoiceDesign.Dot.size) <= 1)
+        #expect(abs(box.width - 44) <= 1)
         let middle = CGRect(x: box.minX, y: box.midY, width: box.width, height: 1)
         let points = drawing.contents(of: middle)
         #expect(points.dropFirst(2).dropLast(2).allSatisfy { $0 == 255 })
@@ -72,11 +71,11 @@ struct CalendarDotTests {
         let white = CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
         let seen = [(ColorSchemeContrast.standard, 0.35), (.increased, 0.6)]
             .map { contrast, strength in
-                let dot = CalendarDot(calendar: .device(Self.known))
+                let dot = CalendarDot(calendar: .device(Self.known), size: ChoiceDesign.Dot.size)
                     .environment(\.calendarColors, [Self.known: white])
                     .environment(\.palette, TonePalette(.light, contrast))
                     .environment(\.displayScale, density)
-                    .frame(width: 20, height: 20)
+                    .frame(width: 20, height: 20, alignment: .leading)
                     .scaleEffect(density, anchor: .topLeading)
                 let drawing = Drawing(of: dot, on: .white, width: Self.side, height: Self.side)
                 // The row through the middle up to the middle of the dot crosses the rim once.
@@ -93,8 +92,6 @@ struct CalendarDotTests {
         let ring = Circle()
             .strokeBorder(palette.color(of: .home), lineWidth: 1)
             .frame(width: ChoiceDesign.Dot.size, height: ChoiceDesign.Dot.size)
-            .padding(.leading, ChoiceDesign.Dot.left)
-            .padding(.trailing, ChoiceDesign.Dot.right)
         let all = CGRect(x: 0, y: 0, width: Self.side, height: Self.side)
         let alone = Drawing(of: ring, on: palette.ground, width: Self.side, height: Self.side)
         let drawing = Self.drawing(of: .missing(Self.missing), palette)
@@ -107,7 +104,8 @@ struct CalendarDotTests {
         let drawing = Self.drawing(of: unknown)
         let all = CGRect(x: 0, y: 0, width: Self.side, height: Self.side)
         #expect(Set(drawing.contents(of: all)).count == 1)
-        let ring = CalendarDot(calendar: .missing(Self.missing))
-        #expect(Drawing.width(of: CalendarDot(calendar: unknown)) == Drawing.width(of: ring))
+        let ring = CalendarDot(calendar: .missing(Self.missing), size: 8)
+        let empty = CalendarDot(calendar: unknown, size: 8)
+        #expect(Drawing.width(of: empty) == 8 && Drawing.width(of: ring) == 8)
     }
 }

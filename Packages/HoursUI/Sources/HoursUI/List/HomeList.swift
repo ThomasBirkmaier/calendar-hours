@@ -25,16 +25,18 @@ struct HomeList: View {
         if case .attendance(let page) = figures.opened { page.days.content ?? [] } else { [] }
     }
 
-    /// The place of the sentence whose question is open, or nil.
-    private var openPlace: Int? { figures.settingsPage?.openPlace }
+    /// The sentence whose question is open, or nil.
+    private var openSentence: SettingsSentence.ID? {
+        figures.settingsPage?.sentences.first { $0.openWord != nil }?.id
+    }
 
     var body: some View {
         ScrollViewReader { reader in
             ScrollView {
                 content
             }
-            .task(id: openPlace) {
-                if let openPlace { await bringIntoView(openPlace, reader) }
+            .task(id: openSentence) {
+                if let openSentence { await bringIntoView(openSentence, reader) }
             }
         }
         // The settings stand at the top, so the list begins anew when they open or close.
@@ -91,11 +93,14 @@ struct HomeList: View {
     var year: some View { period(figures.year, .year) }
 
     /// Scrolls to a sentence once its question has unfolded, because there is room only then.
-    private func bringIntoView(_ place: Int, _ reader: ScrollViewProxy) async {
+    private func bringIntoView(
+        _ sentence: SettingsSentence.ID,
+        _ reader: ScrollViewProxy,
+    ) async {
         typealias Design = SettingsDesign.Question
         guard (try? await Task.sleep(for: .seconds(Design.unfolds))) != nil else { return }
         withAnimation(reducesMotion ? nil : .easeInOut(duration: Design.scrolls)) {
-            reader.scrollTo(SentencePlace(number: place), anchor: .top)
+            reader.scrollTo(SentencePlace(sentence: sentence), anchor: .top)
         }
     }
 

@@ -9,10 +9,11 @@ struct SettingsGeometryTests {
 
     private let geometry = SettingsGeometry(area: 360, text: 1, line: 40)
 
+    // The last one, about the other calendars, comes once the introduction has gone.
     @Test
-    func `seven sentences fit without a question`() {
-        let foot = geometry.top(of: 7, isIntroduced: true)
-        #expect(foot < geometry.area)
+    func `all sentences fit without a question`() {
+        #expect(geometry.top(of: 7, isIntroduced: true) < geometry.area)
+        #expect(geometry.top(of: 8, isIntroduced: false) < geometry.area)
     }
 
     @Test(arguments: [
@@ -53,7 +54,7 @@ struct SettingsGeometryTests {
         #expect(offset == top - 18)
     }
 
-    @Test(arguments: 0..<7, [(44.0, 0.0), (44, 57), (48, 0)])
+    @Test(arguments: 0..<8, [(44.0, 0.0), (44, 57), (48, 0)])
     func `the edge cuts a row in the middle when the choices go on`(
         place: Int,
         row: (height: Double, text: Double),

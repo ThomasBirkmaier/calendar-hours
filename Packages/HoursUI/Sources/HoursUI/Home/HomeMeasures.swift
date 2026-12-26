@@ -35,6 +35,8 @@ struct HomeMeasures: Equatable {
     let turnedPages: Int
     /// The places in this list.
     let cells: [Box]
+    /// The room for the dot of a calendar in each of them, or nil while there are none.
+    let inCell: CalendarCell.Space?
     /// The pixels of the screen.
     let grid: PixelGrid
 
@@ -69,6 +71,7 @@ struct HomeMeasures: Equatable {
         text = screen.room.text
         isListed = screen.place.unitOfList != nil
         cells = screen.room.calendarCells(pose)
+        inCell = cells.first.map { CalendarCell.Space(in: $0, on: screen.room) }
         grid = PixelGrid(density: density)
     }
 

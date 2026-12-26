@@ -18,8 +18,9 @@ Above the strip almost nothing moves. The figure that is open gets its frame, th
   equal width, from `Columns.left` as in the [open week](week.md#head). It keeps this line when there is no
   mark of today above it, so it is always found in the same place. `HoursFigure.withCommute` has the words,
   or nil for a period without a commute. `Room.placeOfCommute(in:_:)` has its foot and how much of it is
-  seen: it comes in 0.6…1 of the way and changes with `Springs.sign`. A page and a sheet of a Mac have
-  [other places](mac.md#page-and-sheet) for it.
+  seen: it comes in 0.6…1 of the way and changes with `Springs.sign`. The lower edge of its row moves
+  meanwhile, so it is seen as a whole only where this edge is 5 × `text` below its foot, and not at all where
+  the edge reaches its digits. A page and a sheet of a Mac have [other places](mac.md#page-and-sheet) for it.
 - The open row is 16 × `text` higher at its foot for this line, also in a period without a commute. All below
   it goes down by as much, and the strip gives it. The texts and the bar keep their distance from the upper
   edge of the row. With a rate, the week, the list of all calendars, the titles of a calendar or of work or
