@@ -140,10 +140,11 @@ html:not(.js) #hand{display:none}
 .source picture{display:block;width:var(--stage);margin:10px calc(8px - 25px) 0}
 
 /* 7. widgets in the sizes they have relative to each other. Their corners are a part of their height, so they fit at every size */
-.widgets{display:grid;gap:14px;margin-top:36px}
+.widgets{--w:calc((var(--stage) - 34px)/364);display:grid;grid-template-columns:1fr calc(170*var(--w));gap:14px;margin-top:36px;align-items:center}
 .widgets p{margin-top:6px;font-size:var(--small)}
 .widgets picture{overflow:hidden;box-shadow:0 0 0 var(--hair) var(--line)}
-.widgets .medium{border-radius:8.2%/17.5%}
+.widgets .small{border-radius:17.5%}
+.widgets .medium,.widgets .lock{grid-column:1/-1;border-radius:8.2%/17.5%}
 .widgets .lock{border-radius:9.4%/14.7%;box-shadow:none}
 
 /* 8. what it does not do, where to get it */
@@ -197,8 +198,9 @@ html:not(.js) #hand{display:none}
   .source{padding-top:calc(64*var(--u))}
   .source p{max-width:36em}
   .source picture{margin:calc(18*var(--u)) 0 0 calc(-20*var(--pt))}
-  .widgets{--w:calc(.94*var(--u));grid-template-columns:1fr calc(364*var(--w)) calc(364*var(--w));gap:calc(14*var(--u));margin-top:var(--gap);align-items:end}
+  .widgets{--w:calc(.94*var(--u));grid-template-columns:1fr calc(170*var(--w)) calc(364*var(--w)) calc(364*var(--w));gap:calc(14*var(--u));margin-top:var(--gap);align-items:end}
   .widgets>div{padding-right:calc(16*var(--u))}
+  .widgets .medium,.widgets .lock{grid-column:auto}
   .facts{margin-top:var(--gap);display:grid;grid-template-columns:1fr var(--stage);column-gap:calc(56*var(--u));align-items:start}
   .facts h2{font-size:var(--h1);letter-spacing:-.022em;line-height:1.08}
   .facts p:first-child{margin-top:calc(9*var(--u))}
