@@ -295,4 +295,5 @@ with warnings as errors, because `swift build` never compiles that code.
 | the app bends the weeks in the glass itself | sharp in every frame, and the points are tested | the glass as a lens: it mirrors and tears what lies below its rims. Slices of the picture: 4 ms for a frame, and they look torn |
 | closed formulas for movement | any moment can be asked, by a frame and by a test | `withAnimation`: a finger cannot catch what is seen |
 | settings in `UserDefaults` and the key-value store of iCloud | a few kilobytes, merged by the time of each choice | CloudKit or a database: more than the data needs |
+| a deletion of all settings is a time, stored beside them, that ends every older choice | no device can bring them back, however late it comes | an empty place: the next device would fill it again |
 | English words as Swift literals | the app has one language | a string catalog: a second place for each sentence |
