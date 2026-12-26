@@ -61,6 +61,9 @@ enum GlassDesign {
         static let sign = 12.0
         /// From one line of a rule to the next one.
         static let line = 18.75
+        /// The least that stays free between two rules, as it is between one with two lines and one
+        /// with a single line in rows of the least height.
+        static let gap = 11.875
         /// How long the glass takes to come out of its button, how much it swings at the end, and
         /// how long it takes to go back.
         static let opens = 0.45
