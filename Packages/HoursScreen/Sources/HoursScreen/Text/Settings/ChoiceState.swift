@@ -6,6 +6,8 @@ public enum ChoiceState: Hashable, Sendable {
     case suggested
     /// It can be chosen.
     case open
+    /// The person has left it out, so it stands back behind those that are chosen.
+    case leftOut
 
     /// The word that stands beside a suggestion, or nil for the others.
     ///

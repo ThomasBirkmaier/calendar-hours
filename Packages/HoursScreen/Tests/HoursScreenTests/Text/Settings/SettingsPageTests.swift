@@ -15,6 +15,9 @@ struct SettingsPageTests {
 
     @Test
     mutating func `everything that is set reads as one text`() throws {
+        for other in ["Training", "Choir"] {
+            scenario.addOther(other, 18..<20, on: scenario.today)
+        }
         for (title, day) in [("New Year", Day(1, 1, 2_026)), ("Good Friday", Day(3, 4, 2_026))] {
             scenario.addAllDay(title, on: day...day, in: Scenario.holidays)
             scenario.select(title, in: .holidays)
@@ -27,7 +30,7 @@ struct SettingsPageTests {
                 "Work is in [Office]", "Days off are in [Vacation]",
                 "plus [2 days] from [Holidays]", "and days called [Sick]",
                 "On site when I see [Commute]", "[36\u{202F}h] a week since July",
-                "Goal on site is [60%] a month",
+                "Goal on site is [60%] a month", "[All] other calendars shown",
             ]
         )
         #expect(scenario.settingsPage.introduction == nil)

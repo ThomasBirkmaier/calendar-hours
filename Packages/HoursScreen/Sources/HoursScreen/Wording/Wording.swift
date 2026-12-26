@@ -5,6 +5,8 @@
 enum Wording {
     /// Stands in the place of a figure that does not exist.
     static let noFigure = "–"
+    /// Stands beside a title or a calendar without an event in this year.
+    static let noneThisYear = "none this year"
 
     /// Returns a sentence for VoiceOver, such as “October: actual 152.8 hours, target 151.2 hours”,
     /// or only its subject when there is nothing to say about it.
@@ -19,7 +21,7 @@ enum Wording {
         words.compactMap(\.self).joined(separator: ", ")
     }
 
-    /// Returns a count of events for VoiceOver, such as “3 weekdays this year”.
+    /// Returns a count for VoiceOver, such as “3 weekdays this year” or “45 hours this year”.
     static func thisYear(_ count: String) -> String { "\(count) this year" }
 
     /// Returns how many more there are than those that are named, such as “+3”.

@@ -1,6 +1,7 @@
 public import HoursCore
 
-/// A calendar that can have the role that is asked for, or the choice of none.
+/// A calendar that can have the role that is asked for, or the choice of none, or an other calendar
+/// that can be shown.
 public struct CalendarChoice: Hashable, Sendable, Identifiable {
     /// What tells the calendar from all others.
     public enum Identity: Hashable, Sendable {
@@ -27,15 +28,18 @@ public struct CalendarChoice: Hashable, Sendable, Identifiable {
     /// An hour is as high in every calendar. It is empty without hours and where they say nothing
     /// about the role.
     public let week: [Double]
-    /// What there is to say about the calendar, such as “37.5 h”, “12 full days” or “missing”, or
-    /// nil for nothing.
+    /// What there is to say about the calendar, such as “37.5 h”, “12 full days”, “none this year”
+    /// or “missing”, or nil for nothing.
     public let evidence: SpokenText?
     /// Whether the calendar has the role, or whether none has it.
     ///
+    /// An other calendar is chosen as long as it is not left out.
     /// It is never a suggestion: what the app finds at the first start is chosen already, and later
     /// on the person has decided.
     public let state: ChoiceState
     /// Gives the calendar the role or takes it away, and for “None” takes it away from all.
+    ///
+    /// An other calendar is left out or shown again.
     public let change: SettingsChange
 
     /// What VoiceOver speaks, such as “Office, 37.5 hours a week”.

@@ -13,7 +13,7 @@ extension TitleEvidence {
     /// Returns how often the title is used and from when as a rule.
     private func times(_ clock: DayClock, _ formats: Formats) -> SpokenText {
         typealias Words = Wording.Titles
-        guard let usualStart else { return SpokenText(Words.noneThisYear) }
+        guard let usualStart else { return SpokenText(Wording.noneThisYear) }
         let count = timedCount == 1 ? Words.once : Words.times(formats.dates.number(timedCount))
         let start = formats.times.time(usualStart, clock: clock)
         return SpokenText(
@@ -28,7 +28,7 @@ extension TitleEvidence {
     /// So a holiday on a Sunday does not stand there with a date like one that is off.
     private func wholeDays(_ formats: Formats) -> SpokenText {
         typealias Words = Wording.Titles
-        guard !days.isEmpty else { return SpokenText(Words.noneThisYear) }
+        guard !days.isEmpty else { return SpokenText(Wording.noneThisYear) }
         guard let first = weekdays.first else {
             return SpokenText(text: Words.noWeekday, spoken: Wording.thisYear(Words.noWeekday))
         }

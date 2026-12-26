@@ -1,11 +1,14 @@
 import HoursCore
 
-/// The calendars that can have a role, each with a tick of its own, because several can have the
-/// same one.
+/// The calendars that can have a role or that are shown beside the work, each with a tick of its
+/// own, because several can have the same role and any number can be shown.
 public struct CalendarsPage: Hashable, Sendable {
     /// The calendars with the role that are missing on the device, then all calendars of the
     /// device without another role, those first for which more speaks, and “None” at last where the
     /// role can stay empty.
+    ///
+    /// Of the other calendars it is each one that the settings offer to leave out or to show again,
+    /// in the order of their list, so that a row keeps its place when its tick goes.
     public let choices: Slot<[CalendarChoice]>
     /// Why there is no calendar to choose, or nil when there is one.
     public let note: String?
@@ -27,6 +30,21 @@ public struct CalendarsPage: Hashable, Sendable {
             CalendarChoices(for: role, settings, snapshot, today: facts.moment.today).all(formats)
         }
         note = choices.content?.isEmpty == true ? Self.noChoices(facts.snapshot.content) : nil
+    }
+
+    /// Creates the page of the other calendars, where a tick means that a calendar is shown.
+    ///
+    /// - Parameters:
+    ///   - settings: What is set.
+    ///   - facts: What is known.
+    ///   - formats: How the device writes numbers.
+    init(ofOthers settings: SettingsDocument, _ facts: Facts, _ formats: Formats) {
+        choices = facts.use.flatMap { use in
+            facts.snapshot.map { snapshot in
+                OtherChoices(settings, snapshot, use, today: facts.moment.today).all(formats)
+            }
+        }
+        note = nil
     }
 
     /// Returns why none of the calendars of the device can be chosen.

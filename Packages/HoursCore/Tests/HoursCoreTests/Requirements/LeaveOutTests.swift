@@ -62,8 +62,10 @@ struct LeaveOutTests {
     @Test
     mutating func `[SR-48a4cedc4c57/AK-yzmh] all of them can be left out`() throws {
         scenario.leaveOut(Scenario.training)
+        #expect(scenario.evaluation(of: .monday ... .sunday).hasOtherCalendars)
         scenario.leaveOut(Scenario.garden)
         #expect(try week.otherCalendars.isEmpty)
+        #expect(!scenario.evaluation(of: .monday ... .sunday).hasOtherCalendars)
     }
 
     @Test

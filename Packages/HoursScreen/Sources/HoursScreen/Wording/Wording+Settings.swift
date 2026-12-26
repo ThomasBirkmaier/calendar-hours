@@ -14,6 +14,7 @@ extension Wording {
         static let aWeek = "a week"
         static let goal = "Goal on site is"
         static let aMonth = "a month"
+        static let othersShown = "other calendars shown"
 
         /// Marks what the app has found and nobody has confirmed.
         static let suggested = "suggested"
@@ -24,6 +25,10 @@ extension Wording {
         static let someDays = "days"
         static let noTarget = "No weekly target"
         static let noGoal = "off"
+        static let allOthers = "All"
+        static let noOthers = "No"
+        /// Stands as long as nobody knows how many calendars there are.
+        static let someOthers = "Some"
 
         static let spokenSomeDays = "Days"
         static let spokenSickness = "Days off are days called"
@@ -35,6 +40,7 @@ extension Wording {
         static func both(_ one: String, _ other: String) -> String { "\(one) and \(other)" }
         static func either(_ one: String, _ other: String) -> String { "\(one) or \(other)" }
         static func more(_ number: String) -> String { "\(number) more" }
+        static func some(_ shown: String, of all: String) -> String { "\(shown) of \(all)" }
         static func since(_ month: String) -> String { "\(aWeek) since \(month)" }
 
         static func spoken(_ words: String, _ word: String) -> String { "\(words) \(word)" }

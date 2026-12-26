@@ -9,7 +9,7 @@ struct LanguageTests {
     private static let opened: [Place.Open?] =
         [
             nil, .remaining, .work(.month), .work(.year), .settings(nil), .settings(.targets),
-            .settings(.goal),
+            .settings(.goal), .settings(.others),
         ]
         + CalendarRole.allCases.map { .settings(.calendars($0)) }
         + TitleList.allCases.map { .settings(.titles($0)) }

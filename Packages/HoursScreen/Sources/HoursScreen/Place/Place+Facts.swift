@@ -6,13 +6,15 @@ extension Place {
     /// Settings and calendars also change on other devices. Without a commute title there are no
     /// rates, a calendar can get a role or leave the device while its titles are open here, one of
     /// the work calendars can go missing, and the row of a day at the weekend goes with its last
-    /// event. What lies behind it is on show then. As long as nothing is known of the calendars or
-    /// of the day, nothing of them closes.
+    /// event. What lies behind it is on show then. The question for the other calendars closes with
+    /// the last one that it can ask for. As long as nothing is known of the calendars or of the
+    /// day, nothing of them closes.
     mutating func follow(_ facts: Facts) {
         if facts.countsDaysOnSite != countsDaysOnSite {
             count(daysOnSite: facts.countsDaysOnSite)
         }
         if let others = facts.otherCalendars.content { closeCalendars(except: others) }
+        if facts.offersNoCalendar { close(.others) }
         if facts.reading.content?.cause?.ofActualHours != nil { opened = opened?.withoutWork }
         if let day = shownDay, !facts.hasRow(day) { hideDay() }
         if let read = event, !facts.has(read, of: calendar) { event = nil }

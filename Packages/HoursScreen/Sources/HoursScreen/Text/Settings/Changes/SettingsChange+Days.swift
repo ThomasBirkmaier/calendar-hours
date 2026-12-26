@@ -16,7 +16,7 @@ extension SettingsChange {
         switch self {
         case .target: true
         case .all(let changes): changes.allSatisfy(\.isTarget)
-        case .role, .release, .title, .goal: false
+        case .role, .release, .other, .title, .goal: false
         }
     }
 

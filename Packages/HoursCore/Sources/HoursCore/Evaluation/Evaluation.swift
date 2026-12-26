@@ -17,6 +17,9 @@ public struct Evaluation: Sendable {
     private let known: CalendarAssignment.Known
     private let countsAttendance: Bool
 
+    /// Whether any other calendar has a timed event.
+    public var hasOtherCalendars: Bool { !others.isEmpty }
+
     /// Creates an evaluation.
     ///
     /// - Parameters:

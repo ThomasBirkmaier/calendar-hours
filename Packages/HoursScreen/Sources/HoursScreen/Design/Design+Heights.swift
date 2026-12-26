@@ -67,12 +67,12 @@ extension Design {
         static let leastStrip = 80.0
         /// What stands above the three lines: the sentences, the links below them with the space
         /// above the text, and the space between all this and the first line.
-        static let sentences = 7.0
+        static let sentences = 8.0
         /// The height of a line of the sentences for which the strip gives way, and how high it can
         /// be where there is less or more space.
         static let sentence = 42.0
         static let sentenceLines = 37.0...52
-        static let links = 80.0
+        static let links = 38.0
         static let rowsHead = 8.0
         /// The space above the text.
         static let textHead = 6.0
