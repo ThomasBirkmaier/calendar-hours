@@ -5,9 +5,8 @@
 
     /// The button in the bar of the window that shows the rules by which the app counts.
     struct RulesItem: View {
-        /// How wide the rules are, in points: with days on site and without them.
+        /// How wide the rules are, in points.
         private static let width = 342.0
-        private static let plainWidth = 310.0
 
         /// What the button says and does, and the rules while they are on show.
         let figures: HomeFigures
@@ -37,15 +36,11 @@
                 .popover(isPresented: isShown, arrowEdge: .bottom) {
                     if let page = figures.shownRules {
                         RulesText(page: page)
-                            .frame(width: tellsOfSite(page) ? Self.width : Self.plainWidth)
+                            .frame(width: Self.width)
                             .modifier(Look())
                             .accessibilityIdentifier("how it counts")
                     }
                 }
-        }
-
-        private func tellsOfSite(_ page: RulesPage) -> Bool {
-            page.lines.contains { $0.sign == .onSite }
         }
 
         private func press() {

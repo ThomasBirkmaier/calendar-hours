@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -56,5 +57,21 @@ struct WeekColumnTests {
     @Test
     func `a week that has not been read has no column`() {
         #expect(WeekColumn(week.advanced(by: 500), scenario.facts) == nil)
+    }
+
+    @Test
+    func `a week reaches its target when its figures say so`() {
+        let format = HoursFormat(locale: Locale(identifier: "en_US"))
+        for target in [37.2, 29.84, 40] {
+            for minutes in stride(from: 1_700.0, through: 2_460, by: 1) {
+                let column = WeekColumn.of([(minutes / 60, .home)], target: target)
+                let missing = format.shownDifference(
+                    .seconds(minutes * 60),
+                    .seconds((target * 3_600).rounded()),
+                )
+                #expect(column.reachesTarget == (missing >= .zero))
+            }
+        }
+        #expect(!WeekColumn.of([(8, .home)], target: nil).reachesTarget)
     }
 }

@@ -97,14 +97,14 @@ struct MarkPainterTests {
         let corners = [
             Spot(left: 20, top: 20), Spot(left: 80, top: 20), Spot(left: 50, top: 60),
         ]
-        let triangle = Mark.Outline(points: corners, isClosed: true, width: nil)
+        let triangle = Mark.Outline(points: corners, width: nil)
         let area = Drawing([Mark(.outline(triangle), .ink)])
         #expect(area.isPainted(50, 30) && !area.isPainted(25, 50))
-        let pieces = Mark.Outline(points: corners, isClosed: false, width: 4)
+        let pieces = Mark.Outline(points: corners, width: 4)
         let drawnPieces = Drawing([Mark(.outline(pieces), .ink)])
         #expect(drawnPieces.isPainted(50, 20) && !drawnPieces.isPainted(50, 35))
-        // An open line has no piece from its end back to its beginning.
-        #expect(drawnPieces.isPainted(65, 39) && !drawnPieces.isPainted(35, 39))
+        // The last piece leads back to the beginning.
+        #expect(drawnPieces.isPainted(65, 39) && drawnPieces.isPainted(35, 39))
     }
 
     @Test

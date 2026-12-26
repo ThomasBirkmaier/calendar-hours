@@ -185,7 +185,7 @@ size on the foot of the hours. In page and sheet the first week of a year with d
 - The glass has 4 beside the week, corners of 14 and ends 26 below the line of the columns, also for a month.
 - A year fills the window between 24 on both sides, 34 on the left with letters of the weekdays. Its weeks
   are at most 0.75 of a week wide, so opening it never zooms in. In a wider window it stands in the middle.
-  The weeks of other years are not drawn, nor the step of the target line towards them.
+  The weeks of other years are not drawn.
 - A week of the year keeps its days from a width of 15 on, else it is one bar. Between 14.8 and 15 both are
   seen, so nothing jumps while an edge of the window moves. Between two days there is always at least one
   pixel of the display, the same everywhere.

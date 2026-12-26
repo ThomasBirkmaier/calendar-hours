@@ -14,7 +14,7 @@ struct RulesTextTests {
         test.finish(.rules)
         let rules = try #require(try test.figures().shownRules)
         let place = try #require(rules.lines.firstIndex { $0.sign == .dayOff })
-        let drawing = Drawing(of: RulesText(page: rules), on: .white, width: 372, height: 240)
+        let drawing = Drawing(of: RulesText(page: rules), on: .white, width: 372, height: 280)
         let feet = drawing.feet(from: 60, to: 372)
         // All others have one line.
         #expect(feet.count == rules.lines.count + 1)

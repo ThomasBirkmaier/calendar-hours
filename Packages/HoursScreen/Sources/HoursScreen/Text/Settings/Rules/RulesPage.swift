@@ -15,6 +15,9 @@ public struct RulesPage: Hashable, Sendable {
             ] : [RuleLine(sign: .dayOff, text: Words.dayOff)]
         lines =
             [RuleLine(sign: .work, text: Words.work)] + days
-            + [RuleLine(sign: .today, text: Words.today)]
+            + [
+                RuleLine(sign: .target, text: Words.target),
+                RuleLine(sign: .today, text: Words.today),
+            ]
     }
 }

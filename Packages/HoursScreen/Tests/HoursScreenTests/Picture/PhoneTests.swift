@@ -14,28 +14,28 @@ struct PhoneTests {
     private typealias State = (open: Place.Open?, sums: [Double])
 
     private static let withDaysOnSite: [State] = [
-        (nil, [172, 263_006.03]),
-        (.hours(.week), [205, 292_928.93]),
-        (.hours(.month), [217, 230_141.50]),
-        (.hours(.year), [125, 184_276.58]),
+        (nil, [168, 259_958.14]),
+        (.hours(.week), [201, 289_218.06]),
+        (.hours(.month), [211, 225_030.25]),
+        (.hours(.year), [179, 277_400.81]),
         (.attendance(.week), [192, 291_030.02]),
         (.attendance(.month), [243, 266_585.22]),
         (.attendance(.year), [327, 486_788.06]),
-        (.others(.week), [172, 260_396.89]),
-        (.others(.year), [125, 179_761.47]),
-        (.settings(nil), [111, 185_518.78]),
+        (.others(.week), [168, 257_949.83]),
+        (.others(.year), [179, 272_740.84]),
+        (.settings(nil), [165, 278_977.19]),
     ]
     private static let withoutDaysOnSite: [State] = [
-        (nil, [163, 281_892.36]),
-        (.hours(.week), [195, 307_624.13]),
-        (.hours(.month), [200, 261_139.31]),
-        (.hours(.year), [115, 188_946.02]),
-        (.others(.week), [163, 277_860.90]),
-        (.others(.month), [200, 256_225.70]),
-        (.others(.year), [115, 181_300.80]),
+        (nil, [167, 291_164.95]),
+        (.hours(.week), [199, 316_889.13]),
+        (.hours(.month), [210, 280_641.22]),
+        (.hours(.year), [169, 292_278.31]),
+        (.others(.week), [167, 287_408.34]),
+        (.others(.month), [210, 275_657.27]),
+        (.others(.year), [169, 284_332.36]),
         (.other(CalendarID("Training"), .week), [113, 203_382.47]),
         (.other(CalendarID("Training"), .month), [142, 172_328.82]),
-        (.settings(nil), [102, 188_250.67]),
+        (.settings(nil), [156, 292_002.22]),
     ]
 
     private var scenario = Scenario()
