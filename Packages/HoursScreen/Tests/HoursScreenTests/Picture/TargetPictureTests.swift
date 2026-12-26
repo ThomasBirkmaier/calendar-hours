@@ -168,7 +168,7 @@ struct TargetPictureTests {
                 #expect(marks[1].corners == Corners(upper: 0, lower: 0))
                 return (width * screen.density).rounded()
             }
-        #expect(widths == (screen == .sharpest ? [4, 3, 3, 2, 1] : [3, 2, 2, 1, 1]))
+        #expect(widths == (screen == .sharpest ? [4, 3, 3, 2, 1] : [3, 1, 1, 1, 1]))
     }
 
     @Test(arguments: [0.0, 1])

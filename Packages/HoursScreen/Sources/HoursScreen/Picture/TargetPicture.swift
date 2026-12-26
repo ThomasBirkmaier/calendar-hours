@@ -24,8 +24,8 @@ struct TargetPicture {
     private var half: Double { scale.columnWidth.mixed(with: scale.barWidth, scale.year).half }
     /// How thick a line is of which all is seen.
     private var whole: Double { scale.pixels.width(Design.Line.target) }
-    /// What stays free between the days and a line.
-    private var air: Double { whole.half }
+    /// What stays free between the days and a line: whole pixels, so that it is never less.
+    private var air: Double { scale.pixels.width(whole.half) }
 
     /// Returns the marks of the target of a week.
     ///
@@ -60,6 +60,12 @@ struct TargetPicture {
             .map { hours in
                 scale.base - max(scale.height(of: hours), Design.Target.lowest)
             }
+    }
+
+    /// Returns the middle of a line that is seen whole at a height, around which the ring of the
+    /// cursor stands.
+    func middle(at level: Double) -> Double {
+        scale.pixels.edge(near: level - air) + whole.half
     }
 }
 
