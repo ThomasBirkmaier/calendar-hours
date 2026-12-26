@@ -204,7 +204,8 @@ open question does not dim it.
   changed. The first word begins at `left`, 24 lie between both. The box of each is as high as the line and 8
   wider at both sides. If both do not fit side by side, they stand below each other.
 - With text of the default size, 40 stay free for it below eight sentences on every screen that has the
-  picture.
+  picture. With larger text it can go up to 15 below the edge where the picture only just has room, such as at
+  375 × 667 with a text of 1.11 to 1.14. The text then scrolls to it.
 - "Privacy policy" opens the page in the browser. The app itself connects to nothing.
 - "Delete all settings" is always there: a device that has just got the app does not know yet what iCloud holds.
   A tap changes nothing, it only shows an alert of the system.

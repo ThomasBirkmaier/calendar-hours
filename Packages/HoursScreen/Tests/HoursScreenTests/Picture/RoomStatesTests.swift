@@ -92,6 +92,27 @@ struct RoomStatesTests {
         }
     }
 
+    @Test(arguments: [
+        (Size(width: 375, height: 647), 9.6), (Size(width: 375, height: 667), 14.6),
+        (Size(width: 440, height: 620), 0.0), (Size(width: 440, height: 700), 6.6),
+        (Size(width: 440, height: 860), 0.0),
+    ])
+    func `only where the picture hardly fits, larger text pushes the last line below the edge`(
+        size: Size,
+        expected: Double,
+    ) {
+        var most = 0.0
+        for percent in 100...150 {
+            let room = Room(size: size, text: Double(percent) / 100)
+            guard room.fits else { break }
+            let over = 8 * room.sentenceLine + 40 * room.text - room.sentences.height
+            // With text of the default size, the whole line is in sight.
+            #expect(over <= 0 || percent > 100)
+            most = max(most, over)
+        }
+        #expect(abs(most - expected) < 0.1)
+    }
+
     @Test
     func `the lines of the settings grow with the text`() {
         let size = Size(width: 900, height: 1_600)
