@@ -3,8 +3,9 @@ import SwiftUI
 
 /// What VoiceOver comes to above the strip, one element after the other.
 ///
-/// The order is that of the meaning, and not that of the places. The events of an other calendar
-/// speak for themselves in the middle of it, as the buttons at the foot do behind it.
+/// The order is that of the meaning, and not that of the places. The titles of an other calendar
+/// or of the work speak for themselves in the middle of it, as the buttons at the foot do behind
+/// it.
 struct HomeVoice: View {
     /// Where VoiceOver stops.
     let stops: [HomeMeasures.VoiceStop]

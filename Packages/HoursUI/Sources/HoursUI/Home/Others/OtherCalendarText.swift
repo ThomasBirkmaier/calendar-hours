@@ -1,7 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// The name of a calendar and its hours, with a sign behind them that closes its events.
+/// The name of a calendar and its hours, with a sign behind them that closes its titles.
 struct OtherCalendarText: View {
     /// The most room for a name, but not for that of an open calendar.
     static let widest = 130.0

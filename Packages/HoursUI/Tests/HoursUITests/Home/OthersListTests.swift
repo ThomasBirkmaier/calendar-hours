@@ -114,7 +114,7 @@ struct OthersListTests {
     }
 
     @Test
-    func `for the events of a calendar all of the list goes at once`() {
+    func `for the titles of a calendar all of the list goes at once`() {
         let (row, sign) = (ListTime.row(3), ListTime.sign)
         let quickly = ListTime.line.animation(opens: true)
         for time in [row, sign] {

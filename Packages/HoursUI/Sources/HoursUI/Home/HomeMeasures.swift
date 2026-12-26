@@ -22,7 +22,7 @@ struct HomeMeasures: Equatable {
     let onSite: Double
     /// How far the settings are open.
     let settings: Double
-    /// How far the events of an other calendar are open.
+    /// How far the titles of an other calendar or of the work are open.
     let events: Double
     /// How far a month or a year is open, from 0 to 1.
     let periodOpen: Double
