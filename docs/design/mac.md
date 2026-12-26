@@ -199,9 +199,9 @@ size on the foot of the hours. In page and sheet the first week of a year with d
 - The grid of days begins 20 below the top of the strip in every arrangement, 10 lower than on the iPhone,
   so the label of the pointer covers no box. In a low window its days are low as well, so their corner is at
   most their height divided by 2.8, else they would be pills.
-- The line at a target is 1.2 wide in every arrangement, which is two pixels here, and a pixel stays free
-  above the days. Above a week that misses its target by a few minutes the line has one pixel, which goes a
-  pixel up where it would touch them, and the ring goes with it. This ring keeps the 1.333 of the iPhone,
+- The line at a target is 1.2 wide in every arrangement, which is two pixels here, and at least a pixel
+  stays free above the days. Above a week that misses its target by a few minutes the line has one pixel. It
+  goes a pixel up where the hours leave it less than a whole one, and the ring goes with it. This ring keeps the 1.333 of the iPhone,
   which has four pixels for both.
 - In page and sheet the week that is read has ends of this line in a year as well. Where the glass has no room
   for the whole of them, they are seen up to 2 from its edge, with and without bend.

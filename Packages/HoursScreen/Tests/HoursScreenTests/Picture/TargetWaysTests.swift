@@ -1,3 +1,4 @@
+import HoursCore
 import Testing
 
 @testable import HoursScreen
@@ -73,6 +74,27 @@ struct TargetWaysTests {
                 }
             #expect(lines.allSatisfy { $0.weight == lines[0].weight })
             #expect(lines.allSatisfy { $0.line[0].top == lines[0].line[0].top })
+        }
+    }
+
+    @Test(arguments: [Pixels(density: 1), Pixels(density: 2), .sharpest], [0.0, 1])
+    func `a line stays as thick and clear of its days while the strip goes up or down`(
+        screen: Pixels,
+        zoom: Double,
+    ) throws {
+        let pose = scale(on: screen, zoom: zoom).pose
+        for missing in [0.051, 0.1, 0.17, 0.25, 0.3] {
+            let looks = try stride(from: 0.0, to: 2, by: 0.07)
+                .map { way in
+                    let frame = Box(left: 0, top: 368 + way, width: 440, height: 202)
+                    let day = Day(14, 10, 2_026)
+                    let scale = StripScale(pose, telling: day, in: frame, on: screen)
+                    return try #require(look(36 - missing, of: 36, on: scale))
+                }
+            #expect(looks.allSatisfy { $0.line.weight == looks[0].line.weight })
+            // Line and days still find their pixels by themselves.
+            let gaps = looks.map { $0.air * screen.density }
+            #expect((gaps.max() ?? 0) - (gaps.min() ?? 0) < 1.01 && gaps.allSatisfy { $0 > 0.99 })
         }
     }
 

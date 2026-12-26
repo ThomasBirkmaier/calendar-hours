@@ -38,7 +38,10 @@ struct TargetPicture {
     }
     /// How thick a line is of which all is seen.
     private var whole: Double { scale.pixels.width(scale.space.canvas.targetLine) }
-    /// What stays free between the days and a line: whole pixels, so that it is never less.
+    /// What stays free between the days and a line, in whole pixels.
+    ///
+    /// Line and days find their pixels by themselves, so it can be one more or less, but where it
+    /// is only one it is never less.
     private var air: Double { scale.pixels.width(whole.half) }
 
     /// Returns the marks of the target of a week.
@@ -190,14 +193,22 @@ extension TargetPicture {
     /// the days keep no more than one free, it goes up by this pixel. Of a week that reaches its
     /// target only the ends are seen, so there the line is whole. While a change leads from the one
     /// to the other, it goes evenly between both.
+    ///
+    /// Only what lies between both heights counts, not the pixels in which they lie. While both
+    /// move, these would make the line thicker and thinner again in turn.
     private func rest(
         from upper: Double,
         to foot: Double,
         _ reached: Double,
     ) -> (lift: Double, thick: Double) {
         let (pixels, pixel) = (scale.pixels, scale.pixels.width(0))
-        let free = pixels.edge(near: foot) - pixels.edge(near: upper)
-        let isInTheWay = foot > upper && free < pixel.half && air <= pixel
+        // Where the days keep only one pixel free, no part of another one is given to the line.
+        let isTight = air <= pixel
+        let height = foot - upper - (isTight ? pixel.half : 0)
+        let isInTheWay = isTight && foot > upper && pixels.edge(near: height) <= 0
+        // On the way to the target the line gets whole pixels only once, when it is drawn.
+        let isOnTheWay = reached > 0 && reached < 1
+        let free = isOnTheWay ? height : pixels.edge(near: height)
         return (
             (isInTheWay ? pixel : 0).mixed(with: 0, reached),
             free.clamped(to: pixel...whole).mixed(with: whole, reached),
