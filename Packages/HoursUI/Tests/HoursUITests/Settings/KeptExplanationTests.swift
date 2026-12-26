@@ -57,6 +57,27 @@ struct KeptExplanationTests {
     }
 
     @Test
+    func `it stands above the words that all calendars are in use`() async throws {
+        let full = try TestSession { settings in
+            for calendar in EvenCalendar.allCases where calendar != .work {
+                settings.assign(.vacation, to: calendar.description, at: .now)
+            }
+        }
+        await full.follow()
+        let question = try full.ask(.calendars(.commute))
+        guard case .calendars(let page) = question else {
+            Issue.record("The question about the commute offers calendars.")
+            return
+        }
+        #expect(page.choices.content?.isEmpty == true && page.note != nil)
+        var kept = KeptExplanation()
+        kept.keep(question)
+        // It is not yet decided, because nothing can be ticked.
+        #expect(kept == KeptExplanation())
+        #expect(kept.text(of: question) == page.explanation && page.explanation != nil)
+    }
+
+    @Test
     func `no calendar moves with a tick`() async throws {
         func slot(_ question: QuestionPage?) -> some View {
             QuestionSlot(

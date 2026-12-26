@@ -11,17 +11,18 @@ import Testing
 struct ChangingSentenceTests {
     /// The paper that a sentence is drawn on.
     private struct Page: ViewModifier {
-        let isList: Bool
+        /// How wide the list for large text is, or nil for the settings.
+        let list: Double?
         /// Whether what moves does so at once, so that it is seen.
         let isAtOnce: Bool
 
         func body(content: Content) -> some View {
             content
-                .frame(width: isList ? 160 : nil, alignment: .leading)
+                .frame(width: list.map { CGFloat($0) }, alignment: .leading)
                 .padding(6)
                 .frame(width: 400, height: 90, alignment: .topLeading)
                 .background(.white)
-                .environment(\.isList, isList)
+                .environment(\.isList, list != nil)
                 .environment(\.palette, TonePalette(.light, .standard))
                 .transaction { $0.disablesAnimations = isAtOnce }
         }
@@ -54,18 +55,18 @@ struct ChangingSentenceTests {
     private func view(
         of sentence: SettingsSentence,
         isResting: Bool = false,
-        isList: Bool = false,
+        list: Double? = nil,
         isAtOnce: Bool = true,
     ) -> some View {
         ChangingSentence(sentence: sentence, isResting: isResting, take: Self.isNotTapped)
-            .modifier(Page(isList: isList, isAtOnce: isAtOnce))
+            .modifier(Page(list: list, isAtOnce: isAtOnce))
     }
 
     /// Returns the same sentence with a word that has its own frame.
     private func usual(
         _ sentence: SettingsSentence,
         isResting: Bool = false,
-        isList: Bool = false,
+        list: Double? = nil,
     ) -> some View {
         SentenceView(
             sentence: sentence,
@@ -73,7 +74,7 @@ struct ChangingSentenceTests {
             take: Self.isNotTapped,
             place: nil,
         )
-        .modifier(Page(isList: isList, isAtOnce: true))
+        .modifier(Page(list: list, isAtOnce: true))
     }
 
     private func width(of sentence: SettingsSentence) -> Double {
@@ -93,20 +94,20 @@ struct ChangingSentenceTests {
         return host
     }
 
-    /// Returns what stands there after some sentences that follow each other in a window, where
-    /// everything takes its time.
+    /// Returns what stands there after sentences that follow each other in a window, each while the
+    /// one before it still fades.
     private func settled(
         after sentences: [SettingsSentence],
-        each seconds: Double,
+        list: Double?,
     ) async throws -> Drawing {
-        let host = host(view(of: try #require(sentences.first), isAtOnce: false))
+        let host = host(view(of: try #require(sentences.first), list: list, isAtOnce: false))
         let window = NSWindow()
         window.isReleasedWhenClosed = false
         window.contentView?.addSubview(host)
         for sentence in sentences {
-            host.rootView = view(of: sentence, isAtOnce: false)
+            host.rootView = view(of: sentence, list: list, isAtOnce: false)
             host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .seconds(seconds))
+            try await Task.sleep(for: .seconds(0.03))
         }
         try await Task.sleep(for: .seconds(0.7))
         host.removeFromSuperview()
@@ -116,10 +117,11 @@ struct ChangingSentenceTests {
     @Test(arguments: [false, true], [false, true])
     func `it looks like every other sentence`(isCounted: Bool, isList: Bool) async throws {
         let sentence = try await sentence(isCounted)
+        let list = isList ? 160.0 : nil
         for isResting in [false, true] {
-            let view = view(of: sentence, isResting: isResting, isList: isList)
+            let view = view(of: sentence, isResting: isResting, list: list)
             let drawing = try Drawing(of: host(view), on: .white)
-            let other = host(usual(sentence, isResting: isResting, isList: isList))
+            let other = host(usual(sentence, isResting: isResting, list: list))
             let usual = try Drawing(of: other, on: .white)
             #expect(drawing.contents(of: Self.area) == usual.contents(of: Self.area))
             // In the list the word stands below the rest.
@@ -147,14 +149,22 @@ struct ChangingSentenceTests {
         #expect(after.contents(of: Self.area) != before.contents(of: Self.area))
     }
 
-    @Test(arguments: [0.03, 0.5])
-    func `the frame is around the word that comes back`(seconds: Double) async throws {
-        let (last, next) = (try await sentence(true), try await sentence(false))
-        let still = try await settled(after: [last], each: seconds)
-        let back = try await settled(after: [last, next, last], each: seconds)
-        #expect(back.contents(of: Self.area) == still.contents(of: Self.area))
-        let other = try await settled(after: [last, next], each: seconds)
-        #expect(other.contents(of: Self.area) != still.contents(of: Self.area))
+    @Test
+    func `the frame is around the word that comes last, also one that comes back`() async throws {
+        let (first, second) = (try await sentence(true), try await sentence(false))
+        // In a list of this width only one of them needs a second line. So the other one, which
+        // still fades, moves in their middle and tells its place once more.
+        let between = (width(of: first) + width(of: second)).half
+        for list in [nil, between] {
+            for (last, other) in [(first, second), (second, first)] {
+                let still = try await settled(after: [last], list: list)
+                for ways in [[other, last], [last, other, last]] {
+                    let moved = try await settled(after: ways, list: list)
+                    let isAlike = moved.contents(of: Self.area) == still.contents(of: Self.area)
+                    #expect(isAlike, "\(ways.compactMap(\.words.first?.text)), \(list ?? 0)")
+                }
+            }
+        }
     }
 
     @Test
