@@ -18,6 +18,7 @@ extension EventIndex {
             .map { meaning, spellings in
                 let shares = spellings.flatMap(\.value)
                 return TitleEvents(
+                    meaning: meaning,
                     place: [meaning.sortedText] + spellings.map(\.key.text).sorted(),
                     hours: Dictionary(grouping: shares, by: \.day)
                         .mapValues { hours(of: $0.map(\.share)) },

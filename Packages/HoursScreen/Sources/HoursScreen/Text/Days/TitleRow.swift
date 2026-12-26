@@ -57,13 +57,11 @@ public struct TitleRow: Hashable, Sendable, Identifiable {
         _ formats: Formats,
     ) -> [Self] {
         let isSole = titles.count == 1
-        // A new reading can spell it differently, but the same text is found much sooner.
-        let opened = open.flatMap { title in
-            titles.first { $0.title == title } ?? titles.first { $0.title.isSame(as: title) }
-        }
+        // A new reading can spell it differently.
+        let opened = open.flatMap(titles.first(with:))?.title
         return titles.map { title in
             Self(
-                isOpen: isSole || title.title == opened?.title,
+                isOpen: isSole || title.title == opened,
                 isOnly: isSole,
                 title: title,
                 period: period,

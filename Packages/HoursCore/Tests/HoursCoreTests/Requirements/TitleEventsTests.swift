@@ -39,6 +39,13 @@ struct TitleEventsTests {
     }
 
     @Test
+    mutating func `a title is found among others however it is written`() {
+        for title in ["Swim", " run", "Ride"] { train(title, on: .tuesday, at(18)..<at(19)) }
+        for text in ["Run", " run", "RUN "] { #expect(times(of: text).count == 1) }
+        for text in ["Runs", ""] { #expect(times(of: text).isEmpty) }
+    }
+
+    @Test
     mutating func `a night on which the clocks change has the time that passes`() throws {
         let zone = try #require(TimeZone(identifier: "Europe/Berlin"))
         scenario.clock = DayClock(timeZone: zone)
@@ -63,7 +70,7 @@ struct TitleEventsTests {
     private func times(of title: String) -> [DateInterval] {
         let week = Period(.week, containing: .monday)
         let titles = scenario.evaluation(of: week.days).titles(of: Scenario.training, in: week)
-        return titles.first { $0.title.isSame(as: EventTitle(title)) }?.events.map(\.time) ?? []
+        return titles.first(with: EventTitle(title))?.events.map(\.time) ?? []
     }
 
     /// Returns a time in minutes since the start of a day.

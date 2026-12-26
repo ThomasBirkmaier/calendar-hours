@@ -14,8 +14,6 @@ public struct EventTitle: Hashable, Sendable {
     }
 
     /// Returns whether another title is the same one, no matter how it is written.
-    ///
-    /// It reads both texts anew, so a long list is searched for the text itself first.
     public func isSame(as other: Self) -> Bool {
         meaning == other.meaning
     }

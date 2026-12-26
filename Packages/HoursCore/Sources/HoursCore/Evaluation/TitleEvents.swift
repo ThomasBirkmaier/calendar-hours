@@ -2,6 +2,8 @@ import Foundation
 
 /// What an evaluation keeps of a title in one calendar, or in all work calendars together.
 struct TitleEvents: Sendable {
+    /// What all spellings of the title mean.
+    let meaning: TitleMeaning
     /// What decides about the place of the title in the alphabet: its text without capital letters
     /// and accents, and then the text itself in each of its spellings.
     let place: [String]
@@ -26,6 +28,7 @@ struct TitleEvents: Sendable {
             title: EventTitle(first),
             hours: hours.reduce(.zero) { days.contains($1.key) ? $0 + $1.value : $0 },
             events: touching,
+            meaning: meaning,
         )
     }
 }
