@@ -118,6 +118,9 @@ struct WorkInLineTests {
         }
         test.rest()
         #expect(test.measures.strengthOfLine(of: others) == 0)
+        let top = test.measures.heights.others
+        let above = CGRect(x: 100, y: top - 2, width: 200, height: 4)
+        #expect(try !Self.drawing(test).isPainted(in: above))
     }
 
     @Test
