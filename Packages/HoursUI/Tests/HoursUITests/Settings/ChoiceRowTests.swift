@@ -1,5 +1,6 @@
 import AppKit
 import CoreGraphics
+import HoursScreen
 import SwiftUI
 import Testing
 
@@ -23,7 +24,7 @@ struct ChoiceRowTests {
             week: week,
             evidence: "41.6\u{202F}h",
             widest: "24 full days",
-            isChosen: true,
+            state: .chosen,
         ) {
             // Nothing stands in front of the name.
             EmptyView()

@@ -31,7 +31,7 @@ struct TitlesView: View {
                         week: [],
                         evidence: choice.evidence?.text ?? "",
                         widest: "",
-                        isChosen: choice.state == .chosen,
+                        state: choice.state,
                     ) {
                         EmptyView()
                     }
