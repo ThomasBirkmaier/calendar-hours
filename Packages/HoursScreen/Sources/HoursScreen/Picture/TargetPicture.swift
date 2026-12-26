@@ -94,8 +94,9 @@ extension TargetPicture {
             min(top(of: body.marks) - air, layer.week.column.reachesTarget ? upper : .infinity)
         }
         let rests = feet.map { rest(from: upper, to: $0) }
-        let front = rests.last ?? 0
-        let line = line(from: upper, front > 0 ? front : whole, around: middle, ends)
+        // The last of them is the one in front.
+        let thick = rests.reduce(whole) { $1 > 0 ? $1 : whole }
+        let line = line(from: upper, thick, around: middle, ends)
             .turned(to: .ink, near.part(of: Design.Label.turns))
         let spaces = zip(feet, rests)
             .map { foot, rest in

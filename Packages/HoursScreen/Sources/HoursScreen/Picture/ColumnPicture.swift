@@ -35,9 +35,6 @@ struct ColumnPicture {
             + (bars > 0 ? [Body(barMarks(), seen: bars * seen)] : [])
     }
 
-    /// Returns the marks of the week, what lies behind first.
-    func marks() -> [Mark] { bodies.flatMap(\.marks) }
-
     /// Returns a block in the form of days on site or at home, in a tone that is more or less full.
     func block(_ box: Box, _ corners: Corners, isFilled: Bool, near: Double) -> Mark {
         let outline = scale.grown(Design.Column.outline, over: Design.Column.outlineGrows)
