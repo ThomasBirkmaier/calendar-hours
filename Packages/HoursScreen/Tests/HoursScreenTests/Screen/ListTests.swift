@@ -4,7 +4,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// How the strip makes room for the list of all calendars without a role.
+/// How the strip makes room for the list of all other calendars.
 struct ListTests {
     private var scenario = Scenario()
 

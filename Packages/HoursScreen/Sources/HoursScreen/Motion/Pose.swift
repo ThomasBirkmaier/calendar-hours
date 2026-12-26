@@ -71,7 +71,7 @@ public struct Pose: Hashable, Sendable {
     /// The hours of the longest week of this calendar.
     var calendarHours = Design.Calendar.leastHours
 
-    /// How far the list of all calendars without a role is open, from 0 to 1.
+    /// How far the list of all other calendars is open, from 0 to 1.
     var list = 0.0
     /// How many lines these calendars need in the list.
     var lines = 1.0

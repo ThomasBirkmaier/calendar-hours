@@ -1,6 +1,6 @@
 import HoursCore
 
-/// The hours of the calendars without a role in all weeks that have been read.
+/// The hours of the other calendars in all weeks that have been read.
 struct CalendarWeeks {
     /// The hours by the numbers of the weeks.
     let weeks: [Int: CalendarHours]

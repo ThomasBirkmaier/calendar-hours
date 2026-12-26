@@ -5,7 +5,7 @@ public struct StripPicture: Sendable {
     /// The hours that the longest of all weeks needs, or a few more when all are short.
     let mostHours: Double
     let columns: [Int: WeekColumn]
-    /// The hours of the calendars without a role.
+    /// The hours of the other calendars.
     let calendars: CalendarWeeks
     let today: Day
     /// What it writes from what is known now.

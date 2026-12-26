@@ -1,6 +1,6 @@
 import HoursCore
 
-/// The hours of the calendars without a role in one week, as decimal numbers.
+/// The hours of the other calendars in one week, as decimal numbers.
 struct CalendarHours: Changing {
     /// Those of each calendar with an event.
     let hours: [CalendarID: Double]
