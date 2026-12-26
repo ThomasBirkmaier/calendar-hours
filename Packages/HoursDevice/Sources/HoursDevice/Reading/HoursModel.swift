@@ -39,6 +39,10 @@ public final class HoursModel {
 
     /// The colours by which the user knows the calendars of the device.
     public private(set) var colors: [CalendarID: CGColor] = [:]
+    /// What the calendars of the newest look hold, or nil until the first one is there.
+    ///
+    /// The settings offer the other calendars by it. No figure needs it.
+    public private(set) var use: CalendarUse?
 
     /// Settings that nobody has confirmed yet and that the calendars are read by meanwhile, or nil.
     ///
@@ -126,6 +130,13 @@ public final class HoursModel {
         await source.colors()
     }
 
+    /// Adds up what the calendars hold away from the main actor, because that takes longer than a
+    /// frame.
+    @concurrent
+    private static func use(in snapshot: Snapshot) async -> CalendarUse {
+        CalendarUse(snapshot)
+    }
+
     /// Reads the calendars now and after each change, until the task is cancelled.
     public func follow() async {
         let signals = [
@@ -169,8 +180,11 @@ public final class HoursModel {
     /// show neither figures nor a cause.
     private func look(_ demand: Demand) async -> Snapshot {
         let snapshot = await Self.look(at: source, for: demand, clock: moment.clock)
-        let found = await Self.colors(of: source)
-        if colors != found { colors = found }
+        async let nextColors = Self.colors(of: source)
+        async let nextUse = Self.use(in: snapshot)
+        let (foundColors, foundUse) = await (nextColors, nextUse)
+        if colors != foundColors { colors = foundColors }
+        if use != foundUse { use = foundUse }
         if !Task.isCancelled, currentMoment() != moment { refresh() }
         return snapshot
     }

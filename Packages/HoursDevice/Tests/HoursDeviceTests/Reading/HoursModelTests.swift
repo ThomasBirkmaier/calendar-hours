@@ -58,6 +58,16 @@ struct HoursModelTests {
     }
 
     @Test
+    func `each look says what the calendars hold`() async {
+        #expect(followed.model.use == nil)
+        await followed.untilReading()
+        #expect(followed.model.use == followed.model.reading.map { CalendarUse($0.snapshot) })
+        await followed.source.addEvent()
+        await followed.untilReading { !$0.snapshot.events.isEmpty }
+        #expect(followed.model.use == followed.model.reading.map { CalendarUse($0.snapshot) })
+    }
+
+    @Test
     func `a granted access`() async throws {
         await followed.source.change(access: .undecided)
         await followed.untilReading { $0.cause == .accessUndecided }
