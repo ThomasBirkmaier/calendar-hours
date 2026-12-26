@@ -26,7 +26,9 @@ enum InventedCalendar: String, CaseIterable {
     }
 
     /// The calendar as the device lists it.
-    var onDevice: DeviceCalendar { onDevice(called: rawValue) }
+    var onDevice: DeviceCalendar {
+        DeviceCalendar(id: CalendarID(rawValue), description: description)
+    }
 
     /// The colour of the calendar.
     var color: CGColor {
@@ -43,13 +45,5 @@ enum InventedCalendar: String, CaseIterable {
             case .choir: (Self.black, Self.black, Self.black)
             }
         return CGColor(srgbRed: red, green: green, blue: blue, alpha: 1)
-    }
-
-    /// Returns the calendar as a device lists it on which it has another name.
-    func onDevice(called title: String) -> DeviceCalendar {
-        DeviceCalendar(
-            id: CalendarID(rawValue),
-            description: CalendarDescription(title: title, account: description.account),
-        )
     }
 }

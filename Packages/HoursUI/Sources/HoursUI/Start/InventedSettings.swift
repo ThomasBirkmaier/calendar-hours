@@ -11,11 +11,6 @@ enum InventedSettings: String {
     /// The calendar with the vacation is not on this device any more.
     case missing
 
-    /// The name of the calendar for work, or nil for the usual one.
-    ///
-    /// The app can only find what the name of a calendar tells, so it tells it at the first start.
-    var work: String? { self == .empty ? "Work" : nil }
-
     /// Lets the vacation lie in a calendar that this device does not have, and in no other one.
     private static func replaceVacation(in settings: inout SettingsDocument) {
         let later = Date.distantPast.addingTimeInterval(1)

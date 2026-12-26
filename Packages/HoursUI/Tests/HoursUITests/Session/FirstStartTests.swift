@@ -30,12 +30,12 @@ struct FirstStartTests {
 
     @Test
     func `the invented calendars can be found as well`() async throws {
-        let source = InventedSource(today: .wednesday, work: InventedSettings.empty.work)
+        let source = InventedSource(today: .wednesday)
         let first = try TestSession(source: source) { $0 = SettingsDocument() }
         await first.follow { $0.figures(at: $0.restsFrom)?.year.hours.actual.content != nil }
         first.rest()
         let words = try #require(first.page).sentences.flatMap(\.words).map(\.spoken)
-        #expect(words.first == "Work is in Work")
+        #expect(words.first == "Work is in Office")
         #expect(words.contains("Commutes are in Commute"))
     }
 
