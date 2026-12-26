@@ -55,8 +55,8 @@ public struct HomeFigures: Hashable, Sendable {
     public let rules: TapText
     /// What opens and closes the settings, and at the first start confirms them.
     ///
-    /// As long as nobody has said which holidays are off, it opens them before it confirms
-    /// anything. An icon stands for the words until the settings are open.
+    /// There, with a calendar for work, it first opens the question which holidays are off, as long
+    /// as nobody has answered it. An icon stands for the words until the settings are open.
     public let settings: TapText
     /// Whether all of this stands in a window, whose menu leads to the settings.
     let hasTitleBar: Bool
