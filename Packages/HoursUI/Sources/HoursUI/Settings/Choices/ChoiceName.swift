@@ -13,6 +13,8 @@ struct ChoiceName: View {
     let evidence: String?
     /// The colour of the name.
     let tone: Tone
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
     @Environment(\.accessibilityReduceMotion)
@@ -20,25 +22,25 @@ struct ChoiceName: View {
 
     var body: some View {
         ChoiceNameLayout(
-            row: SettingsDesign.Question.box(SettingsDesign.Question.choice, scale),
-            scale: scale,
+            row: sizes.box(sizes.choice, scale),
+            scale: scale * sizes.letters,
         ) {
             Text(verbatim: name)
                 .modifier(
                     WrappedLettering(
-                        size: HomeDesign.Size.name,
+                        size: sizes.name,
                         tone: tone,
-                        line: Design.line * scale,
+                        line: Design.line * scale * sizes.letters,
                     )
                 )
             if let mark {
                 Text(verbatim: mark)
-                    .lettering(HomeDesign.Size.note, .regular, .soft)
+                    .lettering(sizes.note, .regular, .soft)
                     .transition(.opacity.animation(.easeOut(duration: Design.goes)))
             }
             if let evidence {
                 Text(verbatim: evidence)
-                    .lettering(HomeDesign.Size.small, .regular, .soft)
+                    .lettering(sizes.evidence, .regular, .soft)
                     .layoutValue(key: ChoiceNameLayout.Below.self, value: Design.evidence)
             }
         }

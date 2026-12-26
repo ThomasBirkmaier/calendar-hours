@@ -7,7 +7,13 @@ import Testing
 struct SettingsGeometryTests {
     private static let rows = QuestionRows(count: 12, height: 44, texts: 0)
 
-    private let geometry = SettingsGeometry(area: 360, text: 1, line: 40)
+    private let geometry = SettingsGeometry(
+        area: 360,
+        fitsText: false,
+        text: 1,
+        line: 40,
+        sizes: .touch,
+    )
 
     // The last one, about the other calendars, comes once the introduction has gone.
     @Test
@@ -24,7 +30,13 @@ struct SettingsGeometryTests {
     {
         let room = Room(size: size, text: 1.2)
         let area = room.sentences.height
-        let fitted = SettingsGeometry(area: area, text: 1.2, line: room.sentenceLine)
+        let fitted = SettingsGeometry(
+            area: area,
+            fitsText: false,
+            text: 1.2,
+            line: room.sentenceLine,
+            sizes: .touch,
+        )
         #expect(fitted.top(of: 7, isIntroduced: true) <= area)
         #expect(fitted.top(of: 8, isIntroduced: false) <= area)
     }

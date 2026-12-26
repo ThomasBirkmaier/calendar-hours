@@ -1,12 +1,16 @@
 import HoursScreen
 import SwiftUI
 
-/// The one button on a page without figures: a filled capsule, which is not glass.
+/// The one button on a page without figures or below the first settings: a filled capsule, which is
+/// not glass.
 struct FilledButtonStyle: ButtonStyle {
     private typealias Design = AccessDesign.Button
 
-    /// How large it is.
-    let sizes: AccessSizes
+    /// The size of its words.
+    let size: Double
+    /// Its least height, and its least room above and below large words.
+    let height: Double
+    let air: Double
     @Environment(\.palette)
     private var palette
     @Environment(\.textScale)
@@ -14,11 +18,11 @@ struct FilledButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: sizes.detail * scale, weight: .semibold))
+            .font(.system(size: size * scale, weight: .semibold))
             .foregroundStyle(palette.color(of: .siteText))
             .padding(.horizontal, Design.side)
-            .padding(.vertical, sizes.air)
-            .frame(minHeight: sizes.button)
+            .padding(.vertical, air)
+            .frame(minHeight: height)
             .background(palette.color(of: .site), in: .capsule)
             .opacity(configuration.isPressed ? Design.pressed : 1)
     }

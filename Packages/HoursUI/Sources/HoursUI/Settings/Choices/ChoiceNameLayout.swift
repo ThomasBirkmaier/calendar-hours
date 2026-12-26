@@ -15,7 +15,7 @@ struct ChoiceNameLayout: Layout {
 
     /// The height of a row whose name has one line, in points.
     let row: Double
-    /// How much larger than by default the device shows text.
+    /// How much larger than by default for a finger the letters are.
     let scale: Double
 
     func sizeThatFits(

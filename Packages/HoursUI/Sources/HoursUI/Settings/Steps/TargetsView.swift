@@ -9,6 +9,8 @@ struct TargetsView: View {
     let formats: Formats
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.settingsSizes)
+    private var sizes
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -18,7 +20,7 @@ struct TargetsView: View {
                 rows(haveOneLine: false)
             }
             if let tap = page.addition.tap {
-                WordRow(text: page.addition, size: HomeDesign.Size.name) { take(tap) }
+                WordRow(text: page.addition, size: sizes.name, height: sizes.target) { take(tap) }
             }
         }
     }

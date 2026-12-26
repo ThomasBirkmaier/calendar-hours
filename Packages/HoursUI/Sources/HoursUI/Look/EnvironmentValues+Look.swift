@@ -14,6 +14,9 @@ extension EnvironmentValues {
     /// They grow only in the list for large text, because the picture has no room for that.
     @Entry
     var signScale = 1.0
+    /// How large the texts and the buttons of the settings are.
+    @Entry
+    var settingsSizes = SettingsSizes.touch
     /// Whether the texts stand in the list for large text, where they wrap.
     @Entry
     var isList = false

@@ -14,6 +14,8 @@ struct SentenceView: View {
     let take: (Step) -> Void
     /// Is told where the framed word stands by the sentence that draws its frame, or nil.
     let place: ((WordPlace) -> Void)?
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
     @Environment(\.isList)
@@ -21,7 +23,7 @@ struct SentenceView: View {
 
     var body: some View {
         if isList {
-            WrappingLayout(space: Design.space * scale) { parts(of: Design.size) }
+            WrappingLayout(space: Design.space * scale) { parts(of: sizes.sentence) }
         } else {
             // A long sentence gets smaller as a whole.
             ViewThatFits(in: .horizontal) {
@@ -36,7 +38,7 @@ struct SentenceView: View {
     /// Returns the sentence in a line, at a part of its size.
     private func line(_ part: Double) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Design.space * scale * part) {
-            parts(of: Design.size * part)
+            parts(of: sizes.sentence * part)
         }
     }
 

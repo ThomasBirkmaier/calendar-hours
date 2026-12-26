@@ -20,6 +20,9 @@ struct SettingsText: View {
     /// The height of the open question, or nil until it is known and while none is open.
     @State
     private var question: Double?
+    /// The height of the text as it stands now, or nil until it is known and where nobody asks.
+    @State
+    private var height: Double?
     /// The least height of the text, which keeps the room of a question while it moves.
     ///
     /// Otherwise the text could not scroll to a question that has yet to unfold, and would jump
@@ -46,11 +49,16 @@ struct SettingsText: View {
                 take: take,
                 measure: measure,
             )
+            .onGeometryChange(for: Double?.self) { area in
+                geometry.fitsText ? area.size.height : nil
+            } action: { new in
+                height = new
+            }
             .padding(.leading, sides.lowerBound)
             .frame(width: sides.upperBound, alignment: .leading)
             .frame(
                 maxWidth: .infinity,
-                minHeight: max(geometry.area, least),
+                minHeight: max(geometry.least, least),
                 alignment: .topLeading,
             )
             .background { ClosingButton(page: page, take: take) }
@@ -62,6 +70,7 @@ struct SettingsText: View {
             watch.reach = new
         }
         .mask { ScrollFade(watch: watch) }
+        .frame(height: geometry.height(for: height ?? plain))
         .onChange(of: page.openPlace) { if $1 == nil { goBack() } }
         .onChange(of: geometry) { if let question { keepInView(question) } }
         // The text has the new room only after the change that has given it.
@@ -77,11 +86,16 @@ struct SettingsText: View {
     /// Scrolls to a question that has just been opened.
     private func bringIntoView(_ height: Double) {
         guard let place = page.openPlace, let open = page.question else { return }
-        least = plain + height
+        least = geometry.room(for: plain + height)
         let offset = geometry.offset(
             top: geometry.top(of: place, isIntroduced: page.introduction != nil),
             question: height,
-            rows: QuestionRows(open, explanation: open.explanation, scale: geometry.text),
+            rows: QuestionRows(
+                open,
+                explanation: open.explanation,
+                scale: geometry.text,
+                geometry.sizes,
+            ),
             now: watch.reach.offset,
         )
         goal = ScrollGoal(offset: offset, room: least)
@@ -91,8 +105,8 @@ struct SettingsText: View {
     ///
     /// Otherwise the choices would run away from under the finger.
     private func keepInView(_ height: Double) {
-        let room = plain + height
-        let highest = max(room - geometry.area, 0)
+        let highest = max(plain + height - geometry.area, 0)
+        let room = geometry.room(for: plain + height)
         if watch.reach.offset > highest {
             goal = ScrollGoal(offset: highest, room: room)
         } else {

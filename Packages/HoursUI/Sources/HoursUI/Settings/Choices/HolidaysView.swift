@@ -7,6 +7,8 @@ struct HolidaysView: View {
     let page: TitlesPage
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.isList)
     private var isList
 
@@ -21,8 +23,10 @@ struct HolidaysView: View {
                         .modifier(LineAbove(isThere: index >= columns))
                 }
                 if let all = page.all, let tap = all.tap {
-                    WordRow(text: all, size: HomeDesign.Size.small) { take(tap) }
-                        .modifier(LineAbove(isThere: holidays.count >= columns))
+                    WordRow(text: all, size: sizes.nameOfHoliday, height: sizes.holiday) {
+                        take(tap)
+                    }
+                    .modifier(LineAbove(isThere: holidays.count >= columns))
                 }
             }
         }

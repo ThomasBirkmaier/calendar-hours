@@ -18,6 +18,8 @@ struct SentencesView: View {
     /// Whether nothing has been seen yet.
     @State
     private var isNew = true
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
 
@@ -25,9 +27,9 @@ struct SentencesView: View {
         VStack(alignment: .leading, spacing: 0) {
             if let introduction = page.introduction {
                 Text(verbatim: introduction)
-                    .lettering(HomeDesign.Size.name, .regular, .soft)
+                    .lettering(sizes.name, .regular, .soft)
                     .minimumScaleFactor(SettingsDesign.Text.least)
-                    .frame(minHeight: SettingsDesign.Text.introduction * scale)
+                    .frame(minHeight: sizes.introduction * scale)
             }
             ForEach(Array(page.sentences.enumerated()), id: \.element.id) { place, sentence in
                 if ![.goal, .others].contains(sentence.id) { part(sentence, at: place) }

@@ -20,6 +20,8 @@ struct ChoiceRow<Lead: View>: View {
     let lead: Lead
     @Environment(\.palette)
     private var palette
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
     @Environment(\.signScale)
@@ -112,7 +114,7 @@ struct ChoiceRow<Lead: View>: View {
 
     private func words(_ text: String) -> some View {
         Text(verbatim: text)
-            .lettering(HomeDesign.Size.small, .regular, .soft)
+            .lettering(sizes.evidence, .regular, .soft)
             .modifier(OnMiddle())
     }
 }

@@ -7,6 +7,8 @@ struct HolidayCell: View {
     let holiday: TitleChoice
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
 
@@ -23,15 +25,15 @@ struct HolidayCell: View {
                 TickBox(isChosen: isChosen)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: holiday.title)
-                        .lettering(HomeDesign.Size.small, .regular, isChosen ? .ink : .soft)
+                        .lettering(sizes.nameOfHoliday, .regular, isChosen ? .ink : .soft)
                     if let day = holiday.evidence {
-                        Text(verbatim: day.text).lettering(HomeDesign.Size.note, .regular, .soft)
+                        Text(verbatim: day.text).lettering(sizes.note, .regular, .soft)
                     }
                 }
             }
             .frame(
                 maxWidth: .infinity,
-                minHeight: SettingsDesign.Question.box(SettingsDesign.Question.row, scale),
+                minHeight: sizes.box(sizes.holiday, scale),
                 alignment: .leading,
             )
         }

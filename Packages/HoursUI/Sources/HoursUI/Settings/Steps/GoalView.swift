@@ -11,6 +11,8 @@ struct GoalView: View {
     let take: (Tap) -> Void
     @Environment(\.palette)
     private var palette
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
 
@@ -36,16 +38,16 @@ struct GoalView: View {
                     Spacer(minLength: 0)
                     toggle
                 }
-                stepper.padding(.leading, -StepDesign.left)
+                stepper.padding(.leading, -sizes.left)
             }
         }
-        .frame(minHeight: SettingsDesign.Question.box(SettingsDesign.Question.row, scale))
+        .frame(minHeight: sizes.box(sizes.target, scale))
         .accessibilityElement(children: .contain)
     }
 
     private var title: some View {
         Text(verbatim: page.title)
-            .lettering(HomeDesign.Size.name, .regular, .ink)
+            .lettering(sizes.name, .regular, .ink)
             .accessibilityHidden(true)
     }
 
