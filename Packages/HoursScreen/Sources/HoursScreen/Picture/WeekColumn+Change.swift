@@ -21,7 +21,7 @@ extension WeekColumn: Changing {
         // A target that comes or goes stays where it is.
         let (first, last) = (target ?? now.target, now.target ?? target)
         var column = Self(
-            target: first.map { $0.mixed(with: last ?? $0, part) },
+            target: first.flatMap { start in last.map { start.mixed(with: $0, part) } },
             days: zip(days, now.days).map { $0.mixed(with: $1, part) },
             targetPart: seenTarget.mixed(with: now.seenTarget, part),
             room: room.mixed(with: now.room, part),
