@@ -60,7 +60,7 @@
             Binding {
                 next == unit
             } set: { _ in
-                take(place?.step(toFrame: next))
+                take(.frame(next))
             }
         }
     }
