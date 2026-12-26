@@ -14,12 +14,16 @@ extension OpenState {
         }
     }
 
-    /// The same for the calendars that something else covers, once it has gone.
+    /// What is open while something else covers the calendars, so that nothing about them changes
+    /// as they fade.
     ///
-    /// Where the days of the week always stand, a rate covers them and tells of the same period,
-    /// so nothing changes while they fade.
+    /// Where the days of the week always stand, only a rate covers them, and it tells of the same
+    /// period. In the column it is what lies below the settings.
+    var covered: Place.Open? { daysStand ? open : below }
+
+    /// The length of the period whose hours the covered calendars show, or nil for none.
     var unitOfCoveredOthers: Period.Unit? {
-        daysStand ? open?.unit : Self.unitOfOthers(inColumnWith: below)
+        daysStand ? covered?.unit : Self.unitOfOthers(inColumnWith: covered)
     }
 
     /// The length of the period of the days behind an open rate, or nil while none is open.

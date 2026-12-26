@@ -74,20 +74,23 @@ public struct HomeFigures: Hashable, Sendable {
         month = PeriodRow(of: Period(.month, containing: day), state, facts, formats)
         year = PeriodRow(of: Period(.year, containing: day), state, facts, formats)
         parts = PeriodPart.all(beside: state.open, at: day, facts, formats)
-        let calendars = { [turns = state.daysStand ? screen.listPage : nil] (unit: Period.Unit) in
+        let turns = state.daysStand ? screen.listPage : nil
+        let calendars = { (unit: Period.Unit, open: Place.Open?) in
             OtherCalendars(
                 in: unit,
-                beside: state.open,
+                beside: open,
                 turned: turns,
                 at: day,
                 facts,
                 formats,
             )
         }
-        others = state.unitOfOthers.flatMap(calendars)
+        others = state.unitOfOthers.flatMap { calendars($0, state.open) }
         coveredOthers =
-            others == nil && state.isOnWay ? state.unitOfCoveredOthers.flatMap(calendars) : nil
-        let listed = screen.room.hasTitleBar ? others ?? calendars(state.unitOfMenu) : nil
+            others == nil && state.isOnWay
+            ? state.unitOfCoveredOthers.flatMap { calendars($0, state.covered) } : nil
+        let hasMenu = screen.room.hasTitleBar
+        let listed = hasMenu ? others ?? calendars(state.unitOfMenu, state.open) : nil
         allOthers = listed?.all ?? []
         dayKey = state.daysStand ? DayKey(state, at: day, facts, formats) : nil
         opened = OpenedPage(state.openOnPage, at: day, settings, facts, formats)
