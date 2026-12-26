@@ -51,11 +51,11 @@ struct CalendarChoiceTests {
     @Test
     mutating func `commutes are known by their hours, as work is`() {
         scenario.calendars = ["Choir", "Car", Scenario.commute]
-        addWeeks("Choir", 1...1, until: 10)
-        addWeeks("Car", 0...4, until: 9)
+        addWeeks("Choir", 0...4, until: 9)
+        addWeeks("Car", 1...1, until: 10)
         #expect(
             spoken(for: .commute) == [
-                "Car, 5 hours a week", "Choir, 2 hours a week", "Commute", "None",
+                "Choir, 5 hours a week", "Car, 2 hours a week", "Commute", "None",
             ]
         )
         #expect(choices(for: .commute).map(\.week.count) == [7, 7, 0, 0])

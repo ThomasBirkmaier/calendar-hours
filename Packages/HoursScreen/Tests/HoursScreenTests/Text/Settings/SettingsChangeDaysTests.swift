@@ -135,9 +135,13 @@ struct SettingsChangeDaysTests {
     }
 
     @Test
-    mutating func `while a calendar is missing no target changes a day`() {
+    mutating func `a target changes no day only while a calendar for days off is missing`() {
+        let target = Journeys.target(20, from: Month(8, of: 2_026))
+        // No commute changes a target, so it stays on show without the calendar of the commutes.
+        scenario.removeCalendar(Scenario.commute)
+        #expect(scenario.facts.cause != nil && firstDay(target) == Day(3, 8, 2_026))
         scenario.removeCalendar(Scenario.vacation)
-        #expect(firstDay(Journeys.target(20, from: Month(8, of: 2_026))) == nil)
+        #expect(firstDay(target) == nil)
     }
 
     @Test

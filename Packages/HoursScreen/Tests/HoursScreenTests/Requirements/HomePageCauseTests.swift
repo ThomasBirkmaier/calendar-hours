@@ -79,7 +79,8 @@ struct HomePageCauseTests {
         #expect(row.line == known.line && row.upToToday == known.upToToday)
         #expect(row.onSite?.rate.percent == .withheld(cause))
         #expect(row.onSite?.goal == nil && row.onSite?.remaining == nil)
-        #expect(row.onSite?.split?.text.content == nil)
+        let open = scenario.row(unit, beside: .attendance(unit))
+        #expect(open.onSite?.split?.text == .withheld(cause))
     }
 
     @Test(arguments: units)

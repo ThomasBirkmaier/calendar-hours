@@ -65,7 +65,11 @@ struct OtherCalendarsTests {
 
     @Test
     mutating func `[SR-a12787a3bdfc/AK-khbm] calendars with a role have no total`() throws {
-        for calendar in [Scenario.work, Scenario.vacation, Scenario.holidays] {
+        scenario.assign(.commute, to: Scenario.commute)
+        let calendars = [
+            Scenario.work, Scenario.vacation, Scenario.holidays, Scenario.commute,
+        ]
+        for calendar in calendars {
             scenario.add("Event", on: .tuesday, at(18)..<at(19), in: calendar)
         }
         #expect(try week.isEmpty)

@@ -128,6 +128,15 @@ struct TimeWithCommuteTests {
         #expect(hours().withCommute == "1.8 with commute")
     }
 
+    @Test(arguments: zip([.month, .year] as [Period.Unit], ["October", "2026"]))
+    mutating func `a month or a year that is off has none`(unit: Period.Unit, name: String) {
+        scenario.addAllDay("Hiking", on: Period(unit, containing: monday).days)
+        scenario.addCommute(on: monday)
+        let hours = scenario.row(unit, beside: .hours(unit)).hours
+        #expect(hours.isOpen && hours.text == "Off" && hours.withCommute == nil)
+        #expect(hours.spoken == "\(name): off")
+    }
+
     @Test
     mutating func `[SR-ffd7e36d99bb/AK-knxf] a missing vacation calendar changes nothing of it`() {
         addWork(at(8)..<at(12))

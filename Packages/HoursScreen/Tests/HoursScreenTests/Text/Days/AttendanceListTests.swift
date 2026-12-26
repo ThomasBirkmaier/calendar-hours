@@ -45,11 +45,19 @@ struct AttendanceListTests {
         #expect(page?.days.content?.prefix(3).map(\.number) == ["1", "2", "5"])
     }
 
-    @Test
-    mutating func `a missing vacation calendar withholds what the days are`() throws {
-        scenario.removeCalendar(Scenario.vacation)
+    @Test(arguments: [Scenario.vacation, Scenario.commute])
+    mutating func `a missing calendar withholds what the days are`(calendar: String) throws {
+        scenario.removeCalendar(calendar)
         let cause = try #require(scenario.facts.cause)
         let page = scenario.attendancePage(of: .attendance(.year))
+        #expect(page?.days == .withheld(cause))
+    }
+
+    @Test
+    mutating func `days on site from one of two commute calendars are not shown as all`() throws {
+        scenario.assign(.commute, to: "Car")
+        let cause = try #require(scenario.facts.cause)
+        let page = scenario.attendancePage(of: .attendance(.month))
         #expect(page?.days == .withheld(cause))
     }
 

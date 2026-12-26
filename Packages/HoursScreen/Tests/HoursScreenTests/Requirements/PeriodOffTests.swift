@@ -67,6 +67,23 @@ struct PeriodOffTests {
     }
 
     @Test
+    mutating func `a missing commute calendar leaves a period that is off as it is`() {
+        let year = Period(.year, containing: scenario.today)
+        scenario.addAllDay("Hiking", on: year.days)
+        scenario.assign(.commute, to: "Car")
+        #expect(scenario.facts.cause != nil)
+        let hours = [
+            scenario.week().hours, scenario.row(.month).hours, scenario.row(.year).hours,
+        ]
+        #expect(hours.allSatisfy { $0.text == "Off" && $0.target == .nothing })
+        #expect(
+            hours.map(\.spoken) == [
+                "This week, 11 to 17 January: off", "January: off", "2027: off",
+            ]
+        )
+    }
+
+    @Test
     mutating func `[SR-37fd60dba474/AK-vwgj] a widget says that the week is off`() throws {
         scenario.addAllDay("Hiking", on: days)
         for form in [WidgetPage.Form.small, .medium, .lockScreen] {
