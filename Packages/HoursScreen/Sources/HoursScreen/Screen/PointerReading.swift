@@ -20,7 +20,9 @@ public struct PointerReading: Hashable, Sendable {
         var label: Double { parts.values.reduce(0, +).clamped(to: 0...1) }
     }
 
-    private static let spring = Spring(duration: Design.Pointer.fades, bounce: 0)
+    /// How long all that a pointer brings takes to come and to go, in seconds.
+    public static let fades = Design.Pointer.fades
+    private static let spring = Spring(duration: fades, bounce: 0)
 
     private var last: Pointed?
     private var tracks: [Pointed: Track] = [:]

@@ -20,6 +20,12 @@ extension Session {
         }
     }
 
+    /// Shows the next page of the list of all calendars, unless the tap belongs to a zoom.
+    func turnList() {
+        guard hold.meansButton(at: now()) else { return }
+        move { screen, _ in screen.turnList() }
+    }
+
     private func askForAccess() async {
         do { try await model.requestAccess() } catch { Self.report(error) }
     }

@@ -142,11 +142,9 @@ public final class Session {
         pointing.read(next, at: moment)
         // The app proposes settings only while the settings are open.
         if opensOther { showSettings() }
-        let end = restsFrom(at: moment)
-        isMoving = end > moment
-        isUnderWay = next.restsFrom(at: moment) > moment
+        noteMovements(at: moment)
         landing.follow(next)
-        let heights = next.room.heights(next.pose(at: max(end, moment)))
+        let heights = next.room.heights(next.pose(at: max(restsFrom, moment)))
         if stripTop != heights.strip { stripTop = heights.strip }
         let period = next.periodToRead(at: moment)
         if model.period != period { model.period = period }
@@ -180,14 +178,13 @@ public final class Session {
         var next = pointing
         next.read(screen, at: moment)
         if next != self.pointing { (self.pointing, changed) = (next, moment) }
-        isMoving = restsFrom(at: moment) > moment
-        isUnderWay = screen.restsFrom(at: moment) > moment
+        noteMovements(at: moment)
     }
 
-    /// Shows the next page of the list of all calendars, unless the tap belongs to a zoom.
-    func turnList() {
-        guard hold.meansButton(at: now()) else { return }
-        move { screen, _ in screen.turnList() }
+    /// Notes what is still on its way at a moment.
+    private func noteMovements(at moment: Date) {
+        isMoving = restsFrom(at: moment) > moment
+        isUnderWay = screen.restsFrom(at: moment) > moment
     }
 
     /// Waits until everything has come to rest and lets the frames stop.
@@ -281,14 +278,6 @@ public final class Session {
             if !screen.tellsOfLastFacts(at: moment) { self.lastNews = self.news }
             screen.show(setting, in: settings, self.news.facts, at: moment)
         }
-    }
-
-    private func followSettings() async {
-        do { try await desk.store.follow() } catch { Self.report(error) }
-    }
-
-    private func exchangeSettings() {
-        do { try desk.store.exchange() } catch { Self.report(error) }
     }
 
     deinit {

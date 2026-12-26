@@ -1,3 +1,4 @@
+import HoursScreen
 import SwiftUI
 
 /// Fills the box of a button while a finger or a pointer lies on it, and makes all of the box take
@@ -10,8 +11,6 @@ struct PressFill: ViewModifier {
 
     private static let comes = 0.05
     private static let goes = 0.35
-    /// How long it takes when only a pointer comes over the box or leaves it.
-    private static let passes = 0.24
 
     /// Whether a finger lies on the button.
     let isPressed: Bool
@@ -38,7 +37,7 @@ struct PressFill: ViewModifier {
             }
             .contentShape(.rect)
             .onHover { isOver in
-                withAnimation(.easeOut(duration: Self.passes)) { hasPointer = isOver }
+                withAnimation(.easeOut(duration: PointerReading.fades)) { hasPointer = isOver }
             }
     }
 }
