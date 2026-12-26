@@ -22,7 +22,9 @@ Above the strip almost nothing moves. The figure that is open gets its frame, th
   it goes down by as much, and the strip gives it. The texts and the bar keep their distance from the upper
   edge of the row. As the rows can differ in height, `Heights.year` is the upper edge of the row of the year
   and `Heights.others` the lower one. With a rate, the week, a list, events or the settings open this line
-  has no room, and neither has it [without days on site](without-on-site.md).
+  has no room, and neither has it [without days on site](without-on-site.md). On the way each of them takes
+  as much of this room as it is open itself. So a tap on "59%" moves no row, though the hours of this month
+  open with their rate.
 - The chevron down behind the target of the week goes, because the hint has been taken.
 - The line of the other calendars now has the hours of this month or year.
 - The strip has a frame around the same weeks, of the same kind as the one around the figure.

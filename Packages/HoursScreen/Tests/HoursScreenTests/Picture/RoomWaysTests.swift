@@ -17,13 +17,29 @@ struct RoomWaysTests {
         nil, .hours(.week), .attendance(.week), .others(.week),
         .other(CalendarID("Training"), .week), .settings(nil),
     ]
-    private static let ways = places.flatMap { start in
-        places.map { Way(start: start, goal: $0) }
-    }
+    private static let ways = ways(from: places, to: places)
+    /// The ways between two places without a line for the time with the commute, although the hours
+    /// of a month or a year open or close behind them.
+    ///
+    /// The calendars of a month or a year only open while its hours are open or one of them is.
+    private static let waysWithoutLine: [Way] = {
+        let training = CalendarID("Training")
+        let figures: [Place.Open?] =
+            [nil, .remaining, .attendance(.week), .attendance(.month), .attendance(.year)]
+        let week: [Place.Open?] = [.others(.week), .other(training, .week)]
+        let month: [Place.Open?] = [.others(.month), .other(training, .month)]
+        let year: [Place.Open?] = [.others(.year), .other(training, .year)]
+        return ways(from: figures + week + month + year, to: figures + week)
+            + ways(from: month, to: month) + ways(from: year, to: year)
+    }()
     private static let sizes = [
         Size(width: 375, height: 647), Size(width: 402, height: 778),
         Size(width: 440, height: 860),
     ]
+
+    private static func ways(from starts: [Place.Open?], to goals: [Place.Open?]) -> [Way] {
+        starts.flatMap { start in goals.map { Way(start: start, goal: $0) } }
+    }
 
     /// Returns the poses of a way in steps of 10 ms, as the springs have them.
     private func poses(_ way: Way) -> [Pose] {
@@ -63,6 +79,16 @@ struct RoomWaysTests {
             // breathe by a point. Between those two they stay as they are.
             let isAlike = ![way.start, way.goal].contains(.hours(.week))
             #expect(heights.row < room.open(onSite: 1).row + (isAlike ? 0.1 : 3))
+        }
+    }
+
+    @Test(arguments: waysWithoutLine)
+    func `hours that open or close behind something else move no row on the way`(way: Way) {
+        let room = Room(size: Self.sizes[1])
+        for pose in poses(way) {
+            let (seen, still) =
+                (room.heights(pose), room.heights(pose.with(.monthOpen, 0).with(.yearOpen, 0)))
+            #expect(abs(seen.year - still.year) < 0.1 && abs(seen.strip - still.strip) < 0.1)
         }
     }
 }
