@@ -202,8 +202,8 @@ size on the foot of the hours. In page and sheet the first week of a year with d
 - The line at a target is 1.2 wide in every arrangement, which is two pixels here, and a pixel stays free
   above the days. Above a week that misses its target by a few minutes the line has one pixel, which goes a
   pixel up where it would touch them. Its ring keeps the 1.333 of the iPhone, which has four pixels for both.
-- In page and sheet the week that is read has ends of this line in a year as well. They grow by a width of a
-  week of 6…17, so that they stay clear of the glass.
+- In page and sheet the week that is read has ends of this line in a year as well. Where the glass has no room
+  for the whole of them, they are seen up to 2 from its edge, with and without bend.
 - In page and sheet the letters of the weekdays are centred 14 from the left edge of the window, in a year 20
   before its first week.
 

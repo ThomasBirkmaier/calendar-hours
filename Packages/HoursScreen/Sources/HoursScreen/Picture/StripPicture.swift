@@ -131,7 +131,7 @@ public struct StripPicture: Sendable {
         let shape = RunnerShape(on: scale)
         let marks =
             [hairline(at: scale.frame.top, on: scale), index(on: scale)]
-            + weeks(scale.visible, on: scale, isOnGlass: false)
+            + weeks(scale.visible, on: scale, isOnGlass: false, isBent: false)
             + [TickPicture(scale: scale).now(present)]
             + labels(on: scale, isOnGlass: false) + picture.fades
             + WeekdayLabels(scale: scale).marks + [picture.frame, shape.sheet]
@@ -150,7 +150,7 @@ public struct StripPicture: Sendable {
             calendar: CalendarPicture(weeks: hours(in: scale.pose), scale: scale),
             present: present,
         )
-        let marks = self.weeks(weeks, on: scale, isOnGlass: true)
+        let marks = self.weeks(weeks, on: scale, isOnGlass: true, isBent: isBent)
             .filter(\.isSeen)
             .compactMap { mark in
                 guard let bend else { return mark.sharp(on: scale.pixels) }

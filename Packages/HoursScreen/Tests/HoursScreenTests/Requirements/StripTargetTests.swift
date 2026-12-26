@@ -18,7 +18,7 @@ struct StripTargetTests {
         let looks = scales.flatMap { scale in
             [false, true]
                 .map { isOnGlass in
-                    picture.weeks(week...week, on: scale, isOnGlass: isOnGlass)
+                    picture.weeks(week...week, on: scale, isOnGlass: isOnGlass, isBent: true)
                         .map { $0.sharp(on: scale.pixels) }
                 }
         }

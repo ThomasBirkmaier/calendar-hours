@@ -65,6 +65,13 @@ struct Bend {
         )
     }
 
+    /// Returns how far from the middle of the glass something may reach that is to be seen clear of
+    /// both edges by some space.
+    func reach(clear space: Double) -> Double {
+        let bend = max(1 - space / rim, 0)
+        return box.width.half - space - across * bend * bend
+    }
+
     /// Returns how strongly that is bent which lies at a depth in a rim: from 1 for what is seen at
     /// the very edge to 0 for what is seen where it lies.
     ///

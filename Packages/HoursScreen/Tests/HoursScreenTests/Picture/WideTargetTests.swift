@@ -47,7 +47,7 @@ struct WideTargetTests {
     }
 
     @Test(arguments: windows, opens)
-    func `in a year as well a line has ends that are seen, and they stay clear of the glass`(
+    func `in a year as well a line has ends that are seen beside its days`(
         window: Size,
         open: Place.Open?,
     ) throws {
@@ -56,9 +56,46 @@ struct WideTargetTests {
         let day = try #require(look.days.first?.block)
         #expect(day.left - look.side == 0.5)
         #expect((1.5...3).contains(look.side - look.end))
-        let shape = RunnerShape(on: scale)
-        let end = Bend(shape, on: scale).seen(Spot(left: look.end, top: look.line.line[0].top))
-        #expect(end.left > shape.box.left + 2)
+    }
+
+    @Test(arguments: opens)
+    func `the space of the days goes round the small corners of a short one`(
+        open: Place.Open?
+    ) throws {
+        let scale = Room.window(1_512).scale(open)
+        let days = WeekColumn.of([(0.5, .home), (35.5, .onSite)])
+        let marks = StripPicture([scale.pose.nearestWeek: days], today: Day(14, 10, 2_026))
+            .marks(on: scale)
+        let day = try #require(marks.first { $0.tone == .homeAway }?.corners?.upper)
+        let space = try #require(marks.first { $0.tone == .open }?.corners?.upper)
+        #expect(day < scale.columnRadius && space <= day + 0.51)
+    }
+
+    @Test(arguments: [0.0, 1], [true, false])
+    func `the ends are seen beside the ring and clear of the glass in every page`(
+        grasp: Double,
+        isBent: Bool,
+    ) throws {
+        // A page gets as narrow as this before it is a column.
+        for width in stride(from: 664.0, through: 860, by: 2) {
+            let room = Room.window(width).following(.window(860))
+            let scale = room.scale(.hours(.year), grasp: grasp)
+            let week = [scale.pose.nearestWeek: WeekColumn.of([(40, .onSite)])]
+            let marks = StripPicture(week, today: Day(14, 10, 2_026))
+                .runner(on: scale, isBent: isBent).marks
+            let ends = try #require(marks.first { $0.tone == .ink }?.line.map(\.left))
+            // What stays free around the days and around the ring hides the line between its ends.
+            let hidden = marks.filter { $0.tone == .open && $0.weight == nil }.map(\.bounds)
+            let seen = [
+                (hidden.map(\.left).min() ?? 0) - ends[0],
+                ends[1] - (hidden.map(\.right).max() ?? .infinity),
+            ]
+            #expect(seen.allSatisfy { $0 > 1.25 }, "\(width) \(seen)")
+            // Without a bend they go to the nearest pixel.
+            let clear = isBent ? 1.99 : 1.74
+            let glass = RunnerShape(on: scale).box
+            #expect(min(ends[0] - glass.left, glass.right - ends[1]) > clear, "\(width) \(ends)")
+        }
     }
 
     @Test
@@ -71,7 +108,7 @@ struct WideTargetTests {
             // Both are seen for a few of these widths, and less is kept free beside a pale bar.
             let days = near.days.filter { $0.opacity > 0.2 }.compactMap(\.block?.left)
             #expect((0.5...1.5).contains((days.min() ?? 0) - near.side))
-            #expect((0.5...2).contains(near.side - near.end))
+            #expect((0.5...2.5).contains(near.side - near.end))
             let look = try #require(TargetLook(32, of: 36, in: week + 3, on: scale))
             #expect(abs(look.thickness(on: scale.pixels) - 2) < 0.01)
         }

@@ -20,6 +20,8 @@ struct TargetPicture {
 
     let columns: ChangingWeeks<WeekColumn>
     let scale: StripScale
+    /// Whether the rims of the glass bend what lies below them.
+    var isBent = true
 
     /// How much of the lines is seen, from 0 to 1, because days have no height that means hours.
     var opacity: Double { 1 - scale.share.part(of: Design.Target.goes) }
@@ -78,6 +80,20 @@ struct TargetPicture {
 }
 
 extension TargetPicture {
+    /// How much of the ends has room beside the days of the week that is read, from 0 to 1.
+    ///
+    /// On a phone there is less of it where weeks are narrow. The glass of a wide window makes room
+    /// for itself, so there the ends go on until they are seen near its edge.
+    private var room: Double {
+        let part = scale.width.part(of: Design.Column.radiusGrows)
+        guard scale.space.wide > 0 else { return part }
+        let (glass, clear) = (RunnerShape(on: scale), Design.WideYear.endsClear)
+        let reach =
+            isBent ? Bend(glass, on: scale).reach(clear: clear) : glass.box.width.half - clear
+        let ends = ((reach - half) / Design.Target.ends).clamped(to: 0...1)
+        return part.mixed(with: ends, scale.space.wide)
+    }
+
     /// Returns the line at a height behind a column, and the spaces that its days take from it.
     ///
     /// While the days of a year come out of their bar, this bar alone says how thick the line is.
@@ -85,11 +101,8 @@ extension TargetPicture {
     /// them, and it goes as evenly as the bar.
     private func marks(at level: Double, behind layer: Layer) -> (line: Mark, spaces: [Mark]) {
         let near = 1 - abs(Double(layer.week.number) - scale.pose.week)
-        // Where weeks are narrow, there is no room for ends beside the days. In a wide window the
-        // glass makes room for itself.
-        let room = scale.width.part(of: Design.Column.radiusGrows)
-            .mixed(with: scale.width.part(of: Design.WideYear.endsGrow), scale.space.wide)
-        let ends = near.part(of: Design.Target.endsCome) * room
+        let come = near.part(of: Design.Target.endsCome)
+        let ends = come > 0 ? come * room : 0
         let (middle, upper) = (layer.week.middle, level - air)
         let feet = layer.bodies.map { body in
             // Days that reach the target hide the line, also when a pixel is missing.
