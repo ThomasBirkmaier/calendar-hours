@@ -21,6 +21,9 @@ struct RulesTextTests {
         #expect(feet.count == rules.lines.count + 1)
         let top = 9 + 40 * place
         #expect(feet.filter { top..<top + 40 ~= $0 }.count == 2)
+        // It needs no more room than the others, so the panel is as high as their rows.
+        let size = Drawing.size(of: RulesText(page: rules).frame(width: 372))
+        #expect(abs(size.height - Double(2 * 9 + 40 * rules.lines.count)) < 0.01)
     }
 
     @Test

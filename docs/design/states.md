@@ -117,8 +117,8 @@ gets dark.
   with corners of 28. Its text keeps 9 from top and foot, 14 from the left and 24 from the right.
 - Six rows, each at least 40 high: a sign of 34 × 20, 12 behind it a text, 15 in `ink`, its lines 1.25 of
   the size apart. The one about days off has two lines on a phone, with its sign on their middle. With large
-  text more of them wrap. Then 11.875 stay free between two texts, as they do at the default size between the
-  one about days off and its neighbours.
+  text more of them wrap. Then at least 11 stay free between two rules, hardly less than at the default size
+  between the one about days off and its neighbours.
 
 | Sign | Text |
 | --- | --- |
