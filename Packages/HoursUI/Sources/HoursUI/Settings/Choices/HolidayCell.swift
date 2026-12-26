@@ -10,20 +10,22 @@ struct HolidayCell: View {
     @Environment(\.textScale)
     private var scale
 
-    private var isChosen: Bool { holiday.isChosen }
-
     var body: some View {
         ChoiceButton(
             spoken: holiday.spoken,
-            isChosen: isChosen,
+            isChosen: holiday.isChosen,
             change: holiday.change,
             take: take,
         ) {
             HStack(spacing: ChoiceDesign.Box.right) {
-                TickBox(isChosen: isChosen)
+                TickBox(isChosen: holiday.isChosen)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: holiday.title)
-                        .lettering(HomeDesign.Size.small, .regular, isChosen ? .ink : .soft)
+                        .lettering(
+                            HomeDesign.Size.small,
+                            .regular,
+                            holiday.isChosen ? .ink : .soft,
+                        )
                     if let day = holiday.evidence {
                         Text(verbatim: day.text).lettering(HomeDesign.Size.note, .regular, .soft)
                     }
