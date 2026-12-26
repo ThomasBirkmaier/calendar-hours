@@ -98,6 +98,30 @@ struct WideTargetTests {
         }
     }
 
+    @Test(arguments: [1.0, 2])
+    func `the ring goes up with a line that days would touch`(density: Double) throws {
+        let room = Room(
+            size: Size(width: 1_120, height: 668),
+            density: density,
+            hasTitleBar: true,
+        )
+        let scale = room.scale(nil)
+        for target in stride(from: 30.0, to: 33, by: 0.1) {
+            for missing in [0.0, 0.051, 0.1, 0.2, 0.3, 4] {
+                let column = WeekColumn.of([(target - missing, .onSite)], target: target)
+                let runner = StripPicture(
+                    [scale.pose.nearestWeek: column],
+                    today: Day(14, 10, 2_026),
+                )
+                .runner(on: scale)
+                let line = try #require(runner.marks.first { $0.tone == .ink }?.line.first?.top)
+                let ring = try #require(runner.cursor.compactMap(\.dot).first?.top)
+                // The middle of a line of one pixel lies half a pixel beside that of a whole one.
+                #expect(abs(line - ring) * density < 0.51)
+            }
+        }
+    }
+
     @Test
     func `while the days of a year give way to bars, a line keeps its thickness, air and ends`()
         throws

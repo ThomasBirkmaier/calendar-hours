@@ -77,6 +77,18 @@ struct TargetPicture {
     func middle(at level: Double) -> Double {
         scale.pixels.edge(near: level - air) + whole.half
     }
+
+    /// Returns how far the line above a week has gone up, because its days would touch it.
+    ///
+    /// The ring of the cursor goes with it. The hours decide and not the days, which leave their
+    /// height on the way into the grid.
+    func lift(of number: Int) -> Double {
+        guard let column = columns[number], let level = level(of: number) else { return 0 }
+        let upper = level - air
+        let top = scale.base - scale.height(of: column.hours)
+        let line = rest(from: upper, to: column.reachesTarget ? upper : top - air)
+        return line.map { upper - $0.upper } ?? 0
+    }
 }
 
 extension TargetPicture {
