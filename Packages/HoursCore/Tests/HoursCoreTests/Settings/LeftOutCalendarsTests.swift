@@ -92,6 +92,15 @@ struct LeftOutCalendarsTests {
     }
 
     @Test
+    mutating func `a calendar stays left out although a namesake is shown again`() {
+        leaveOut(Self.club, among: Self.club)
+        leaveOut(Self.home, among: Self.home, Self.club)
+        leaveOut(Self.home, among: Self.home, Self.club, isLeftOut: false)
+        #expect(leftOut(among: Self.club) == [Self.club.id])
+        #expect(leftOut(among: Self.home, Self.club) == [Self.club.id])
+    }
+
+    @Test
     mutating func `a calendar in an account with two names follows the later choice on both`() {
         for isLeftOut in [true, false, true] {
             leaveOut(Self.home, among: Self.home, isLeftOut: !isLeftOut)
