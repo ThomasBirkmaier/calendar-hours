@@ -74,7 +74,7 @@ struct StandingDayOffTests {
     mutating func `without any room the dot stands alone beside the date, and the names stay`() {
         scenario.add("Focus", on: monday, at(7)..<at(10))
         scenario.add("Review", on: monday, at(16)..<at(17))
-        scenario.add("Commute", on: monday, at(18)..<at(20))
+        scenario.add("Train", on: monday, at(18)..<at(20), in: Scenario.commute)
         #expect(names == ["Focus", "Review"] && dots == [94] && notes.isEmpty)
     }
 }

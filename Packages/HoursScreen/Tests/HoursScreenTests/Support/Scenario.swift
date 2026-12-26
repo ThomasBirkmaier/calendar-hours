@@ -12,12 +12,13 @@ struct Scenario {
     static let work = "Office"
     static let vacation = "Vacation"
     static let holidays = "Holidays"
+    static let commute = "Commute"
 
     var today = Day(14, 10, 2_026)
     var clock = DayClock(timeZone: .current)
     var access = CalendarAccess.granted
     /// The titles of the calendars on the device.
-    var calendars = [work, vacation, holidays]
+    var calendars = [work, vacation, holidays, commute]
     var events: [CalendarEvent] = []
     var settings = SettingsDocument()
     /// What the app remembers beside the settings.
@@ -43,7 +44,7 @@ struct Scenario {
         assign(.work, to: Self.work)
         assign(.vacation, to: Self.vacation)
         assign(.holidays, to: Self.holidays)
-        select("Commute", in: .commute)
+        assign(.commute, to: Self.commute)
         select("Sick", in: .sickness)
     }
 

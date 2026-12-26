@@ -94,7 +94,7 @@ struct WeekInNumbersTests {
         #expect(title?.label?.room.height == 15.6 && title?.tone == .ink)
         let time = open.labels.first { $0.text == "12:00" }?.mark
         #expect(time?.label?.style == TextStyle(size: 13, weight: .regular) && time?.tone == .soft)
-        #expect(same(time?.label?.room.level, Room.usual.open.figure + 29 - 4.615))
+        #expect(same(time?.label?.room.level, Room.usual.open(onSite: 1).figure + 45 - 4.615))
         let note = open.labels.first { $0.text == "No work, no commute" }?.mark
         #expect(note?.label?.style == TextStyle(size: 15, weight: .regular) && note?.tone == .soft)
         // It has 3 beside it, and so has the ground below it.
@@ -107,6 +107,19 @@ struct WeekInNumbersTests {
             }
         )
         #expect(open.rows.first?.hours.style == TextStyle(size: 17, weight: .semibold))
+    }
+
+    @Test
+    func `without days on site the times of the day stand higher, as no line is above them`() {
+        let times = scenario.weekPicture()
+            .drawing(
+                .resting(.hours(.week)).with(.onSite, 0),
+                in: .usual,
+                nil,
+                width: Ruler.width(of:_:),
+            )
+        let time = times.labels.first { $0.text == "12:00" }?.mark.label
+        #expect(same(time?.room.level, Room.usual.open(onSite: 0).figure + 29 - 4.615))
     }
 
     @Test

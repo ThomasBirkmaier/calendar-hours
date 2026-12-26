@@ -55,7 +55,7 @@ extension WidgetPage.Glance {
                 self.init(row, onSite, showsAge: showsAge)
             } else {
                 let hours = form == .month ? row.hours.text : Self.shortHours(row, facts, formats)
-                self.init(ofMonth: row, hours, showsAge: showsAge)
+                self.init(ofMonth: row, hours, showsAge: showsAge, facts)
             }
         }
     }
@@ -82,16 +82,25 @@ extension WidgetPage.Glance {
         label = Wording.Widgets.onSite
     }
 
+    /// Creates the hours of a month.
+    ///
     /// The target hours stand at the foot, because the number of a month is too long to have them
-    /// behind it.
-    private init(ofMonth row: WidgetPage.Row, _ hours: String?, showsAge: Bool) {
+    /// behind it. Only where a cause takes this place they stand there, and the large figure gets
+    /// smaller for them.
+    private init(
+        ofMonth row: WidgetPage.Row,
+        _ hours: String?,
+        showsAge: Bool,
+        _ facts: Facts,
+    ) {
+        let hasFoot = facts.cause == nil && !showsAge
         name = row.name.title
         subject = nil
         figure = hours
         isFaint = row.hours.isZero
-        unit = row.hours.behindActual.map { _ in Wording.Hours.unit }
+        unit = row.hours.behindActual.map { facts.cause == nil ? Wording.Hours.unit : $0 }
         line = row.line.map(Line.hours)
-        foot = showsAge ? nil : row.hours.target.content.map(Wording.Widgets.target)
+        foot = hasFoot ? row.hours.target.content.map(Wording.Widgets.target) : nil
         label = row.name.period.days.lowerBound.month.shortName
     }
 

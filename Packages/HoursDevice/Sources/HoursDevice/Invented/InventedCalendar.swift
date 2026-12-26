@@ -6,6 +6,7 @@ enum InventedCalendar: String, CaseIterable {
     case office = "Office"
     case vacation = "Vacation"
     case holidays = "Holidays"
+    case commute = "Commute"
     case training = "Training"
     case study = "Study"
     case family = "Family"
@@ -34,6 +35,7 @@ enum InventedCalendar: String, CaseIterable {
             case .office: (Self.dark, Self.half, Self.bright)
             case .vacation: (Self.half, Self.bright, Self.dark)
             case .holidays: (Self.dark, Self.bright, Self.half)
+            case .commute: (Self.dark, Self.half, Self.half)
             case .training: (Self.bright, Self.half, Self.dark)
             case .study: (Self.half, Self.dark, Self.bright)
             case .family: (Self.half, Self.half, Self.dark)

@@ -5,6 +5,7 @@ extension DayRecord {
         self.init(
             day: day,
             actual: index.actual(on: day),
+            withCommute: index.withCommute(on: day),
             target: Self.target(on: day, isOff: dayOff != nil, rules: rules),
             dayOff: dayOff,
             attendance: Self.attendance(on: day, in: index, rules: rules),
@@ -13,7 +14,7 @@ extension DayRecord {
     }
 
     private static func target(on day: Day, isOff: Bool, rules: EvaluationRules) -> Duration? {
-        guard rules.known == .everything, day.weekday.isWorkingDay,
+        guard rules.knows(.targetHours), day.weekday.isWorkingDay,
             let weekly = rules.targets.target(on: day)
         else { return nil }
         return isOff ? .zero : weekly / Weekday.workingDayCount

@@ -118,7 +118,7 @@ struct SeveralDevicesTests {
         ] {
             let time = Date(timeIntervalSinceReferenceDate: 0)
             try store.change { settings in
-                settings.select(EventTitle(text), in: .commute, isSelected: true, at: time)
+                settings.select(EventTitle(text), in: .sickness, isSelected: true, at: time)
             }
         }
         #expect(try onPhone.document.stored() != onComputer.document.stored())

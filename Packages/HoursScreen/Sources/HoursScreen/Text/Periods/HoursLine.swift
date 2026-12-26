@@ -12,7 +12,7 @@ extension HoursLine {
     /// Creates the line of a period, or nil when a cause withholds the target hours, without which
     /// a length says nothing.
     init?(of period: Period, _ facts: Facts) {
-        guard facts.cause == nil else { return nil }
+        guard facts.knows(.targetHours) else { return nil }
         let summary = facts.summary(of: period).content
         filled = Self.place(of: summary?.actual ?? .zero, target: summary?.target)
         target = summary?.target.flatMap { $0 > .zero ? Design.HoursLine.target : nil }

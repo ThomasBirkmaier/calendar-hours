@@ -53,9 +53,6 @@ enum ChoiceDesign {
         static let note = 16.0
         static let evidence = 20.0
         static let line = 20.0
-        /// How long a mark takes to go, and the name to take its place.
-        static let goes = 0.12
-        static let moves = 0.28
         /// The least room beside what speaks for the choice.
         static let least = 120.0
     }

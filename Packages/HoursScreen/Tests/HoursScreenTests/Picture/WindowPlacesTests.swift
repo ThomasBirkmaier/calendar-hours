@@ -130,7 +130,9 @@ struct WindowPlacesTests {
                 ]
             }
         for (index, (value, number)) in zip(found, numbers).enumerated() {
-            if let number { #expect(abs(value - number) < 0.051, "\(index)") }
+            // With a commute calendar the texts and the bar of a year stand 10 higher in a sheet.
+            let way = room.arrangement == .sheet && [10, 12, 15].contains(index) ? 10.0 : 0
+            if let number { #expect(abs(value + way - number) < 0.051, "\(index)") }
         }
         #expect(numbers.count == found.count)
     }
@@ -167,10 +169,14 @@ struct WindowPlacesTests {
         Size(width: 440, height: 944),
     ])
     func `the opened week of a narrow window hangs from the toolbar`(window: Size) {
-        let (room, open) = (Room.window(window), Pose.resting(.hours(.week)))
-        let (heights, days) = (room.heights(open), room.opening(.rows(5), open))
-        let found = [heights.headline, heights.figure, days.top - 13, days.top]
-        #expect(zip(found, [19, 46, 77, 90]).allSatisfy { abs($0 - $1) < 1e-9 })
-        #expect((46...60).contains(heights.month.height))
+        let room = Room.window(window)
+        // With days on site the time with the commute has 16 between the figure and the times.
+        for (onSite, places) in [(1.0, [19.0, 46, 93, 106]), (0, [19, 46, 77, 90])] {
+            let open = Pose.resting(.hours(.week)).with(.onSite, onSite)
+            let (heights, days) = (room.heights(open), room.opening(.rows(5), open))
+            let found = [heights.headline, heights.figure, days.top - 13, days.top]
+            #expect(zip(found, places).allSatisfy { abs($0 - $1) < 1e-9 })
+            #expect((46...60).contains(heights.month.height))
+        }
     }
 }

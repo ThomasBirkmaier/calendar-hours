@@ -38,7 +38,7 @@ struct CancelledEventsTests {
     @Test
     func `[SR-d6056e19299d/AK-txd8] a cancelled commute makes no day on site`() throws {
         let work = calendars.event("Project work")
-        let commute = calendars.event("Commute")
+        let commute = calendars.event("Train", in: calendars.commute)
         #expect(try calendars.week(of: [work, commute]).attendance == "100")
         commute.cancel()
         #expect(try calendars.week(of: [work, commute]).attendance == "0")

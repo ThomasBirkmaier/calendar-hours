@@ -33,7 +33,9 @@ struct LeapOfWidthTests {
         height: Double,
     ) {
         let room = Room.window(Size(width: width, height: height))
-        for open in [nil, Place.Open.hours(.week), .attendance(.month)] {
+        for open in [
+            nil, Place.Open.hours(.week), .hours(.month), .hours(.year), .attendance(.month),
+        ] {
             for pose in Self.way(open) {
                 let (shared, heights) = (Standing(room, pose).shared, room.heights(pose))
                 #expect(shared == nil, "\(pose.page)")

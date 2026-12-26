@@ -30,7 +30,7 @@ struct OthersSentenceTests {
     @Test
     mutating func `it is the last one with and without days on site`() {
         #expect(scenario.settingsPage.sentences.suffix(2).map(\.id) == [.goal, .others])
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         #expect(scenario.settingsPage.sentences.suffix(2).map(\.id) == [.targets, .others])
     }
 

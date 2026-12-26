@@ -15,7 +15,7 @@ acceptance-criteria:
   - key: xtm2
     text: Given the calendar “Training” holds only an all-day event in the week, when the week view of this week is shown, then it shows no total for “Training”.
   - key: khbm
-    text: Given events exist only in the work calendar, the vacation calendar and a holiday calendar, when the week view of this week is shown, then it shows no calendar hours of an other calendar.
+    text: Given events exist only in the work calendar, the vacation calendar, a holiday calendar and a commute calendar, when the week view of this week is shown, then it shows no calendar hours of an other calendar.
   - key: x1cr
     text: Given the calendar “Training” holds events of 20 h in total in February 2027, when the user opens the actual hours of February 2027, then the app shows 20 h for “Training”.
   - key: v2kt

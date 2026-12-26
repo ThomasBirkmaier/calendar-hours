@@ -75,7 +75,7 @@ struct PeriodPartListTests {
         scenario.removeCalendar(Scenario.vacation)
         #expect(scenario.parts(of: .hours(.year))[9].value == .known("8"))
         scenario.removeCalendar(Scenario.work)
-        let cause = try #require(scenario.facts.cause?.ofActualHours)
+        let cause = try #require(scenario.facts.cause?.of(.actualHours))
         #expect(scenario.strip(beside: .hours(.month)) == .withheld(cause))
     }
 

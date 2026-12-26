@@ -24,5 +24,5 @@ extension HomeMeasures {
     /// How far the figures have gone to their places in the plain lines, from 0 to 1.
     var lining: Double { settings.part(of: Self.linesUp) }
     /// The upper edge of the line of the week, which is only seen with the settings open.
-    var headOfLines: Double { heights.month.top - heights.month.height }
+    var headOfLines: Double { heights.month.top - heights.month.closedHeight }
 }

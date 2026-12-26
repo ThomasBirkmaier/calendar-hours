@@ -11,14 +11,13 @@ struct WideLineTests {
 
     init() throws {
         try scenario.setTarget(36)
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         addWork(on: monday)
     }
 
     /// Adds 31.25 hours of work from Monday to Thursday.
     private mutating func addWork(on monday: Day) {
         scenario.addOrdinaryDays(monday...monday.advanced(by: 3))
-        scenario.events.removeAll { $0.title == EventTitle("Commute") }
     }
 
     private func drawing(in room: Room = .usual) -> WeekDrawing {
@@ -129,7 +128,7 @@ struct WideLineTests {
     mutating func `before the month of the first target its line has the same scale`() throws {
         let days = drawing().blocks
         scenario.settings = Scenario().settings
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         #expect(target() == 0 && drawing().blocks != days)
         try scenario.setTarget(36, from: Month(1, of: 2_027))
         #expect(abs(target() - 396) < 0.2 && drawing().blocks == days)

@@ -36,7 +36,7 @@ struct FirstStartTests {
         first.rest()
         let words = try #require(first.page).sentences.flatMap(\.words).map(\.spoken)
         #expect(words.first == "Work is in Work")
-        #expect(words.contains("On site when I see Train"))
+        #expect(words.contains("Commutes are in Commute"))
     }
 
     @Test

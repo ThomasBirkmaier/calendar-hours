@@ -89,16 +89,16 @@ struct HoursModelTests {
     @Test
     func `the titles of today are on offer while another year is on display`() async throws {
         let period = Period(.year, containing: Day(1, in: Month(1, of: 2_030)))
-        await followed.source.addEvent()
+        await followed.source.addSickDay()
         followed.model.period = period
         await followed.untilReading { $0.evaluation?.summary(of: period) != nil }
         let reading = try #require(followed.model.reading)
         let options = TitleOption.options(
-            for: .commute,
+            for: .sickness,
             in: reading.snapshot.events,
             rules: reading.rules,
         )
-        #expect(options.map(\.title) == [EventTitle("Review")])
+        #expect(options.map(\.title) == [EventTitle("Sick")])
     }
 
     @Test

@@ -79,6 +79,8 @@ struct SettingsChangeDaysTests {
             on: Day(17, 10, 2_026)...Day(18, 10, 2_026),
             in: Scenario.holidays,
         )
+        let monday = Day(12, 10, 2_026)
+        scenario.addAllDay("Sick", on: monday...monday, in: Scenario.work)
         let change = { (title: String, list: TitleList) in
             SettingsChange.title(
                 TitleChange(title: EventTitle(title), list: list, isSelected: true)
@@ -87,7 +89,7 @@ struct SettingsChangeDaysTests {
         #expect(firstDay(change("Boxing Day", .holidays)) == Day(25, 12, 2_026))
         #expect(firstDay(change("Half Term", .holidays)) == nil)
         #expect(firstDay(change("Easter", .holidays)) == nil)
-        #expect(firstDay(change("Commute", .commute)) == nil)
+        #expect(firstDay(change("Sick", .sickness)) == nil)
     }
 
     @Test
@@ -133,9 +135,13 @@ struct SettingsChangeDaysTests {
     }
 
     @Test
-    mutating func `while a calendar is missing no target changes a day`() {
+    mutating func `a target changes no day only while a calendar for days off is missing`() {
+        let target = Journeys.target(20, from: Month(8, of: 2_026))
+        // No commute changes a target, so it stays on show without the calendar of the commutes.
+        scenario.removeCalendar(Scenario.commute)
+        #expect(scenario.facts.cause != nil && firstDay(target) == Day(3, 8, 2_026))
         scenario.removeCalendar(Scenario.vacation)
-        #expect(firstDay(Journeys.target(20, from: Month(8, of: 2_026))) == nil)
+        #expect(firstDay(target) == nil)
     }
 
     @Test

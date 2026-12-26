@@ -60,10 +60,12 @@ struct ListSignsTests {
             return
         }
         // The missing calendar is the first one, and its ring stands before its name.
-        let ring = CalendarsView(page: page) { Issue.record("Nobody has asked for \($0).") }
-            .frame(width: 300)
-            .frame(width: 20, height: 44, alignment: .topLeading)
-            .clipped()
+        let ring = CalendarsView(page: page, explanation: nil) { tap in
+            Issue.record("Nobody has asked for \(tap).")
+        }
+        .frame(width: 300)
+        .frame(width: 20, height: 44, alignment: .topLeading)
+        .clipped()
         #expect(try Self.grows(ring))
     }
 

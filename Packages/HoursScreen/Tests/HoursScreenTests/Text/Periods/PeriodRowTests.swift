@@ -18,6 +18,11 @@ struct PeriodRowTests {
         #expect(month.name.title == "October" && month.name.dates == nil)
         #expect(month.hours.behindActual == "/ 158.4")
         #expect(month.line?.target != nil && month.upToToday != nil)
+        // Its words are not told yet, and are there all the same for the way back.
+        #expect(month.upToToday?.text == nil)
+        #expect(
+            month.upToToday?.words == scenario.row(.month, beside: .hours(.month)).upToToday?.text
+        )
         #expect(month.onSite?.goal == 0.6 && month.onSite?.remaining != nil)
         #expect(month.hours.step == .tap(.hours(.month)))
     }

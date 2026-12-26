@@ -85,7 +85,7 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
 - A figure and a day carry their `Step`, a choice its `SettingsChange`, and any other words a `Tap`.
   Whoever shows them hands it on and decides nothing.
 - Days on site are optional. `SettingsDocument.daysOnSite` is the only place that says whether they are
-  used: as long as at least one title is a commute title. Without them no `DayRecord` has an
+  used: as long as a calendar has the role commute. Without them no `DayRecord` has an
   attendance, and a page has no `OnSiteFigures`, its one part with the rate, the split and the goal.
   `Facts` take it from the reading, so it changes with the figures, and before the first one from the
   settings, so nothing comes and goes at the start.
@@ -127,7 +127,7 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
    it no longer knows, also below the settings: the titles of a calendar that has got a role, is left out or
    has gone from the device, those of work without all of its calendars, the events of a day without a row, and
-   everything about days on site without a commute title.
+   everything about days on site without a commute calendar.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 

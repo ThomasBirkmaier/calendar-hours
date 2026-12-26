@@ -39,7 +39,7 @@ public struct SettingsPage: Hashable, Sendable {
         sentences =
             [
                 .work(context), .vacation(context), .holidays(context), .sickness(context),
-                .commute(context), .target(context),
+                .commutes(context), .target(context),
             ]
             + [
                 document.daysOnSite.map { .goal($0, context) },

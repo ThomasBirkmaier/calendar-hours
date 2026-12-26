@@ -29,10 +29,7 @@ struct BoxTests {
 
     @Test
     func `without days on site the hours have the whole width`() async throws {
-        let test = try TestSession { settings in
-            let title = EventTitle("Office commute")
-            settings.select(title, in: .commute, isSelected: false, at: .now)
-        }
+        let test = try TestSession { $0.countDaysOnSite(false) }
         await test.follow()
         let figures = try test.figures()
         #expect(!figures.hasDaysOnSite && figures.onSite(beside: figures.month) == nil)
@@ -67,7 +64,7 @@ struct BoxTests {
         test.finish(.tap(.hours(.week)))
         let measures = test.measures
         let boxes = try test.boxes()
-        #expect(abs(boxes[0].box.maxY - (measures.heights.figure + 15)) < 0.001)
+        #expect(abs(boxes[0].box.maxY - (measures.heights.figure + 15 + 16)) < 0.001)
         // Each day has a row of its own, one below the other and above the row of the month.
         let days = boxes.dropFirst(6)
         let known = try #require(try test.figures().week.days.content)
@@ -77,6 +74,9 @@ struct BoxTests {
         let first = try #require(days.first)
         let last = try #require(days.last)
         #expect(first.box.minY >= boxes[0].box.maxY && last.box.maxY <= measures.heights.month.top)
+        // The times of day begin where it ends.
+        let row = try #require(try test.drawing().rows.first)
+        #expect(measures.boxOfTimes(above: row).minY == boxes[0].box.maxY)
     }
 
     @Test

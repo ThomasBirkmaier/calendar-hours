@@ -37,13 +37,23 @@ struct RateSplitTests {
         #expect(split(scenario.facts, of: period)?.text == .known("No recorded days"))
     }
 
-    @Test
-    mutating func `a missing calendar withholds the split, because it could make days off`() {
+    @Test(arguments: [Scenario.vacation, Scenario.commute])
+    mutating func `a missing calendar withholds the split, because it could change days`(
+        calendar: String
+    ) throws {
         scenario.addOrdinaryDays(week.days)
-        scenario.removeCalendar(Scenario.vacation)
-        #expect(split?.text.content == nil && split?.shortText.content == nil)
-        let cause = "Vacation calendar missing: Vacation"
-        #expect(split?.spoken == "This week, 12 to 18 October: \(cause)")
+        scenario.removeCalendar(calendar)
+        let cause = try #require(scenario.facts.cause)
+        #expect(split?.text == .withheld(cause) && split?.shortText == .withheld(cause))
+        let words = "\(calendar) calendar missing: \(calendar)"
+        #expect(split?.spoken == "This week, 12 to 18 October: \(words)")
+    }
+
+    @Test
+    mutating func `the days on site from one of two commute calendars are no split`() throws {
+        scenario.addOrdinaryDays(week.days)
+        scenario.assign(.commute, to: "Car")
+        #expect(split?.text == .withheld(try #require(scenario.facts.cause)))
     }
 
     @Test(

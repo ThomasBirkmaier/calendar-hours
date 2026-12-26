@@ -23,8 +23,8 @@ struct WorkTitlesTests {
 
     @Test
     mutating func `[SR-f27c6a7804ae/AK-rj2j] a commute is none of them`() throws {
-        scenario.select("Train", in: .commute)
-        scenario.add("Train", on: .monday, at(7, 15)..<at(8))
+        scenario.assign(.commute, to: Scenario.commute)
+        scenario.add("Train", on: .monday, at(7, 15)..<at(8), in: Scenario.commute)
         scenario.add("Focus", on: .monday, at(8)..<at(12))
         scenario.add("Focus", on: .monday, at(14)..<at(16))
         #expect(january == ["Focus 6: 11, 11"])
@@ -37,6 +37,14 @@ struct WorkTitlesTests {
         #expect(january == ["Project 8: 11"])
         scenario.assign(.work, to: Scenario.household)
         #expect(january.isEmpty)
+    }
+
+    @Test
+    mutating func `[SR-f27c6a7804ae/AK-n9sm] a missing commute calendar leaves them`() {
+        scenario.assign(.commute, to: Scenario.commute)
+        scenario.addWork(on: [.monday])
+        scenario.removeCalendar(Scenario.commute)
+        #expect(january == ["Project 8: 11"])
     }
 
     @Test

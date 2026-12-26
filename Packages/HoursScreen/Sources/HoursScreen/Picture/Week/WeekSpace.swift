@@ -63,7 +63,7 @@ struct WeekSpace {
         share = pose.shareAbove
         way = heights.line - room.rest.line
         filling = pose.filling
-        seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
+        seen = pose.besideSettings
         source = pose.rowSource
     }
 

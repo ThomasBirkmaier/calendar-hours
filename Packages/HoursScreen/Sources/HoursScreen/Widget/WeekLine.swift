@@ -19,7 +19,7 @@ public struct WeekLine: Hashable, Sendable {
             return nil
         }
         let actual = records.map(\.actual).reduce(.zero, +)
-        let summary = facts.cause == nil ? facts.summary(of: week).content : nil
+        let summary = facts.knows(.targetHours) ? facts.summary(of: week).content : nil
         let expected = summary?.target ?? .zero
         // In two such weeks the same hours are equally long. Only where the line has taken the
         // width of the rates its target stands above those of the month and of the year, as in the
