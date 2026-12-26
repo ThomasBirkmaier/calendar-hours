@@ -34,7 +34,7 @@
                         .keyboardShortcut("4")
                         .disabled(figures?.hasDaysOnSite != true)
                 }
-                OtherCalendarsMenu(calendars: figures?.others?.all ?? [], take: take)
+                OtherCalendarsMenu(calendars: figures?.allOthers ?? [], take: take)
                 Divider()
                 Button(WayToToday.name) { take(.today) }
                     .keyboardShortcut("t")

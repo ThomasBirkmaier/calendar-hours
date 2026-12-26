@@ -269,23 +269,13 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 ### In a window on a Mac
 
-The views draw the column of a narrow window as [Mac](design/mac.md) tells. A page and a sheet have their
-places from `HoursScreen` too, but what the views do not take from it yet stands wrong in them.
+The views draw every arrangement of a window as [Mac](design/mac.md) tells. What they do not take from
+`HoursScreen` yet is missing in it.
 
 | `HoursScreen` | What it replaces in `HoursUI` on a Mac |
 | --- | --- |
-| `Room.columns(_:of:)`, `Heights.month` and `Heights.year` with `stacked` and `seen` | the one set of columns in `HomeMeasures`, and rows whose hours always end at the right |
-| `HoursFigure.isButton` | the box and the stop of the hours of the week, which are always there |
-| `Place.open(in:)` | `Place.open` in `HomeMemory` and wherever the open week is meant |
-| `WeekDrawing.event(at:)`, `Step.event` and `EventReading`, whose `seen` is a fade of 0.24 s | the sheet of a day. For the pointer over an event there is no view yet, nor for a click on one |
+| `WeekDrawing.event(at:)` for a pointer | nothing: a click reads an event, a pointer over it does not yet |
 | `PointerReading`, `Screen.pointed`, `StripPicture.read(by:at:)` and `label(on:width:)` | nothing: a pointer over the strip shows nothing yet |
-| `Room.index(_:)` | nothing: the index line above the strip |
-| `Room.title(of:before:_:width:)`, `Room.size(ofHours:behind:_:width:)`, `Room.text(of:_:width:)` | nothing: the short name of a month, smaller hours behind it and the short form of the days that it still needs |
-| `OtherCalendars.grid` in `Room.calendarGrid(_:)`, and while that is empty `OtherCalendars.page(where:)` in `Room.others(_:)`; `DayKey` in both | the list of all calendars and the chevron behind an open one, below whose name a line stands instead |
-| `Heights.othersSeen` for all that stands there, also the list and the titles; `Heights.notes` for "Target today" | nothing: both are 1 on an iPhone |
-| `HomeFigures.allOthers` | `others?.all` in the menu, which is empty while something else has their place |
 | `Place.beside`, `HomeFigures.settingsBeside`, `ShownSettings.undo` | the settings above the figures; Undo in the menu, which does nothing yet |
 | `Step.frame` | `Place.step(toFrame:)` |
 | `Room.rows(of:)` | the heights in `NoticeItem` |
-| `StripValue.valueWithFigures` | `StripValue.value` for VoiceOver |
-| `SpokenHome`, in which the hours of the week can be a text and a day can have nothing to tap | `HomeMeasures.stops`, which finds the place of an element by what a tap does |
