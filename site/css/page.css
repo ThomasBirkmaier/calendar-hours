@@ -31,7 +31,7 @@ h1{margin-top:4px}
 .day .now{left:0;right:calc(2*var(--air));height:1px;background:var(--now)}
 .day .now::before{content:"";position:absolute;left:-2px;top:-2px;width:5px;height:5px;border-radius:50%;background:inherit}
 .clock span{left:calc(20*var(--pt));right:0;font-variant-numeric:tabular-nums;font-size:var(--label);line-height:0;color:var(--soft)}
-.clock span::after{content:"";position:absolute;left:calc(var(--gut) - 20*var(--pt));right:0;top:0;height:var(--hair);background:var(--line);z-index:-1}
+.clock span::after{content:"";position:absolute;left:calc(var(--gut) - 20*var(--pt));right:0;top:0;border-top:var(--hair) solid var(--line);z-index:-1}
 
 /* the glass: a clear pane over one day. What lies under it turns from grey to ink exactly at its edge, and is seen the way the app reads it */
 .glass{--over:calc(4*var(--pt));position:absolute;left:0;top:calc(-1*var(--over));height:calc(100% + 2.4*var(--over));border-radius:calc(4*var(--over));background:var(--pane);pointer-events:none;
@@ -67,6 +67,7 @@ html:not(.js) #hand{display:none}
 .key i{width:20px;height:12px;border-radius:3px;border:1px solid var(--home)}
 .key .site{background:var(--site);border-color:var(--site)}
 .key .way{height:1.67px;border:0;background:var(--site);border-radius:0;width:16px}
+@media (max-width:999px) and (max-height:700px){.sheet .top{min-height:44px}h1{margin-top:0}.lead{margin-top:4px}.week{margin-top:6px}.key{padding-block:5px 4px}} /* an iPhone with the bars of Safari: the days in the line of the app stay in the first view */
 
 /* 4. the app: its picture, and at its head the same as text while the hand moves */
 .app{position:relative;z-index:1;scroll-margin-top:8px;width:var(--stage);margin-inline:calc(8px - 25px);border-radius:calc(30*var(--pt));background:var(--ground);box-shadow:0 0 0 var(--hair) var(--edge);display:grid}
@@ -173,18 +174,20 @@ html:not(.js) #hand{display:none}
   .week{--cap:calc(38*var(--u));--head:calc(30*var(--u));--hour:calc((494.33*var(--pt) - var(--cap) - var(--head))/13.75);--gut:calc(34*var(--u));--air:calc(4*var(--u));--label:max(12px,13*var(--u));
     width:auto;margin:0}
   .caption{padding:0;line-height:var(--cap)}
+  .hint{line-height:calc(var(--cap) - 5px)} /* smaller letters on the same baseline would make the row higher */
   .days{right:calc(-2*var(--air))}
   .ev{padding:calc(3*var(--u)) 0 0 calc(8*var(--u))}
   .day>p{padding-left:calc(8*var(--u))}
   .clock span{left:0}
   .clock span::after{left:var(--gut)}
   .view .work{padding:calc(2*var(--u)) 0 0 calc(7*var(--u))}
-  /* the two hairlines of the app, across the whole window. They pass behind the app and meet its own */
-  .week::before,.week::after{content:"";position:absolute;inset:0 -100vw auto;height:var(--hair);background:var(--line)}
+  /* the two hairlines of the app, across the whole window. They pass behind the app and meet its own. A border is never rounded to nothing, a height of half a pixel can be */
+  .week::before,.week::after{content:"";position:absolute;inset:0 -100vw auto;border-top:var(--hair) solid var(--line)}
   .week::after{top:100%}
   .app{grid-area:1/2/6/3;align-self:start;margin:var(--top) 0 0;position:sticky;top:min(var(--top),100vh - 869*var(--pt))}
-  .app::after{content:"";position:absolute;z-index:1;inset:calc(242.67*var(--pt)) 0 auto;height:var(--hair);background:linear-gradient(90deg,var(--line) calc(20*var(--pt)),transparent 0 calc(100% - 20*var(--pt)),var(--line) 0)}
-  .sheet:has(#o-week:checked,#o-month:checked) .app::after{display:none}
+  .app::before,.app::after{content:"";position:absolute;z-index:2;top:calc(242.67*var(--pt));left:0;width:calc(20*var(--pt));border-top:var(--hair) solid var(--line)}
+  .app::after{left:auto;right:0}
+  .sheet:has(#o-week:checked,#o-month:checked) .app::before,.sheet:has(#o-week:checked,#o-month:checked) .app::after{display:none}
   .key{padding-block:calc(20*var(--u)) 0;font-size:var(--small)}
   .key ul{gap:0 calc(20*var(--u))}
   .key p{margin-top:calc(6*var(--u))}
