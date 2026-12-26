@@ -30,6 +30,8 @@ acceptance-criteria:
     text: Given “Vacation” has the calendar role vacation and is missing in the device calendar and a week has a work event 08:00–12:00 and a commute event 07:00–08:00 on Monday, when the user opens the actual hours of this week, then the app shows 5 h with the commute.
   - key: rsjr
     text: Given “Commute” and “Car” have the calendar role commute and “Car” is missing in the device calendar, when the user opens the actual hours of a week with an event in “Commute”, then the app shows no time with the commute.
+  - key: ggfm
+    text: Given February 2027 has 168 h with the commute, when the user opens the titles of work in this month outside a wide window, then the app shows no time with the commute until the user closes them.
 verification-method: test
 refines:
   - { id: 8c348f77-ae7e-4651-a23d-96190bcfc579, version: n2:7a0ce75ed9b1b258, title: See the time with the commute }
@@ -37,6 +39,7 @@ based-on:
   - { id: e54624a4-52fa-4db1-97df-2ccdc3026727, version: n2:92eb5711e2370fc8, title: How working hours are counted }
   - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:505d694bf69766c9, title: What the views contain }
   - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:260de6288d578c2b, title: What a wide window on a Mac shows }
+  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:a9d213748bd0f146, title: Hour totals of other calendars }
 ---
 
-While the actual hours or the target hours of a week, a month or a year are open, the system shall show the time with the commute of this period, if a commute event touches it and the system does not show that it is off. In a wide window it shows that of the selected week also while another number or none is open.
+While the actual hours or the target hours of a week, a month or a year are open, the system shall show the time with the commute of this period, if a commute event touches it and the system does not show that it is off. In a wide window it shows that of the selected week also while another number or none is open. Outside a wide window it makes room while the hours of titles are open.
