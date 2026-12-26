@@ -4,6 +4,9 @@ import SwiftUI
 struct PressFill: ViewModifier {
     /// The radius of the corners.
     static let corner = 14.0
+    /// The box itself.
+    static var form: RoundedRectangle { RoundedRectangle(cornerRadius: corner, style: .circular) }
+
     private static let comes = 0.05
     private static let goes = 0.35
 
@@ -20,7 +23,7 @@ struct PressFill: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background {
-                RoundedRectangle(cornerRadius: Self.corner, style: .circular)
+                Self.form
                     .fill(palette.press)
                     .opacity(isPressed && isAtRest ? 1 : 0)
                     .animation(

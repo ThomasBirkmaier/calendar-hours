@@ -20,12 +20,14 @@
 
         func body(content: Content) -> some View {
             content
-                .contentShape(.focusEffect, .rect(cornerRadius: PressFill.corner))
                 .focusable(isStop, interactions: .activate)
-                .focused(stop, equals: .button(tap))
+                .stands(for: .button(tap), in: stop)
+                .modifier(FocusRing(stop: .button(tap), form: PressFill.form))
                 .onChange(of: tap) { last, next in
                     // It is the same button, but the click now asks for something else.
-                    if stop.wrappedValue == .button(last) { stop.wrappedValue = .button(next) }
+                    if let stop, stop.wrappedValue == .button(last) {
+                        stop.wrappedValue = .button(next)
+                    }
                 }
                 // Further inside, it would not be asked.
                 .onKeyPress(keys: [.space, .return], phases: .down) { press in

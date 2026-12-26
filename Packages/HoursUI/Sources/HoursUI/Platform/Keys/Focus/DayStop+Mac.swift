@@ -47,9 +47,9 @@
 
         private var ring: some View {
             Color.clear
-                .contentShape(.focusEffect, .rect(cornerRadius: PressFill.corner))
                 .focusable(interactions: .edit)
-                .focused(stop, equals: .days)
+                .stands(for: .days, in: stop)
+                .modifier(FocusRing(stop: .days, form: PressFill.form))
         }
     }
 #endif
