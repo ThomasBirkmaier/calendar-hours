@@ -48,4 +48,9 @@ struct RestartTests {
         let title = "Sick"
         #expect(try titles(in: .sickness, afterSelecting: title) == [EventTitle(title)])
     }
+
+    @Test
+    func `[SR-48a4cedc4c57/AK-gj9q] a calendar stays left out`() throws {
+        #expect(try restarted { $0.leaveOutGarden() }.leavesOutGarden)
+    }
 }
