@@ -4,7 +4,7 @@ extension Evaluation {
     /// These are the ones with a timed event in the week or in the year beside it, which does not
     /// hold all days of a week at its ends. The one with the most hours in the year comes first,
     /// so each calendar keeps its place from week to week. Those with the same hours follow the
-    /// alphabet.
+    /// alphabet, and those with the same title as well follow their accounts.
     ///
     /// - Parameters:
     ///   - calendars: The calendars of the device, which have the names.
@@ -27,7 +27,9 @@ extension Evaluation {
             }
             .sorted { first, second in
                 guard first.inYear == second.inYear else { return first.inYear > second.inYear }
-                return first.calendar.sortedTitle < second.calendar.sortedTitle
+                let (left, right) = (first.calendar, second.calendar)
+                return (left.sortedTitle, left.description.account)
+                    < (right.sortedTitle, right.description.account)
             }
             .map(\.calendar)
     }
