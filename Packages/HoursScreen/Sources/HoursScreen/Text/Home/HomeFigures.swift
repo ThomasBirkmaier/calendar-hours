@@ -55,7 +55,8 @@ public struct HomeFigures: Hashable, Sendable {
     public let rules: TapText
     /// What opens and closes the settings, and at the first start confirms them.
     ///
-    /// An icon stands for the words until the settings are open.
+    /// Before it confirms anything, it asks once which holidays are off. An icon stands for the
+    /// words until the settings are open.
     public let settings: TapText
     /// Whether all of this stands in a window, whose menu leads to the settings.
     let hasTitleBar: Bool
@@ -96,16 +97,35 @@ public struct HomeFigures: Hashable, Sendable {
         let isAsked = state.isInSettings || screen.place.asks(.titles(.holidays))
         notices = today == nil ? Notice.all(settings, facts, isAsked: isAsked) : []
         rules = TapText(Wording.Home.rules, .step(.rules))
-        self.settings = Self.button(for: settings, isOpen: screen.place.hasSettings)
+        self.settings = Self.button(for: settings, screen.place, facts)
         hasTitleBar = screen.room.hasTitleBar
     }
 
     /// Returns what opens and closes the settings, or confirms what they propose.
-    private static func button(for settings: ShownSettings, isOpen: Bool) -> TapText {
-        if let proposal = settings.proposal {
-            return TapText(Wording.Home.start, .start(proposal.change))
+    ///
+    /// Without a calendar for work there are no hours that a holiday could change, so nothing is
+    /// asked before the confirmation. While the holidays are open, it confirms with ticks or
+    /// without.
+    private static func button(
+        for settings: ShownSettings,
+        _ place: Place,
+        _ facts: Facts,
+    ) -> TapText {
+        typealias Words = Wording.Home
+        guard let proposal = settings.proposal else {
+            let words = place.hasSettings ? Words.done : Words.settings
+            return TapText(words, .step(.tap(.settings(nil))))
         }
-        let words = isOpen ? Wording.Home.done : Wording.Home.settings
-        return TapText(words, .step(.tap(.settings(nil))))
+        let question = Place.Question.titles(.holidays)
+        let asksFirst =
+            settings.document.assignedCalendars.values.contains(.work)
+            && !place.asks(question) && facts.asksForHolidays(by: settings.document)
+        return asksFirst
+            ? TapText(
+                text: Words.start,
+                spoken: Words.spokenStart,
+                tap: .step(.tap(.settings(question))),
+            )
+            : TapText(Words.start, .start(proposal.change))
     }
 }

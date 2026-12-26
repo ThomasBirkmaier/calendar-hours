@@ -72,6 +72,18 @@ struct SpokenHomeTests {
     }
 
     @Test
+    mutating func `“Start” says when it asks first`() {
+        let friday = Day(3, 4, 2_026)
+        scenario.settings = SettingsDocument()
+        scenario.addAllDay("Good Friday", on: friday...friday, in: Scenario.holidays)
+        let start = { [scenario] (question: Place.Question?) in
+            scenario.elements(.settings(question)).last?.spoken
+        }
+        #expect(start(nil) == "Start, asks which holidays are off")
+        #expect(start(.titles(.holidays)) == "Start")
+    }
+
+    @Test
     mutating func `what stands at the foot is apart from the figures`() throws {
         scenario.memory.isStored = false
         let home = scenario.home(after: [.tap(.hours(.month))])
