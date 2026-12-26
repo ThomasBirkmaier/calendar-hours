@@ -22,14 +22,15 @@ extension CommutePlace {
     /// - Parameters:
     ///   - foot: The foot of the text below the hours.
     ///   - seen: How much of it is seen, from 0 to 1.
+    ///   - air: How much of the space that it needs below itself it has there, from 0 to 1.
     ///   - lack: How much of the height of its line is missing there, from 0 to 1. In the middle
     ///     between room and none the text is below the hours and the target has gone, so these two
     ///     never share a place.
-    init(foot: Double, seen: Double, lacking lack: Double) {
+    init(foot: Double, seen: Double, above air: Double, lacking lack: Double) {
         let away = lack.part(of: 1.0.half...1)
         self.init(
             foot: foot,
-            opacity: seen * (1 - away),
+            opacity: seen * air * (1 - away),
             besideName: seen * away,
             note: 1 - lack.part(of: 0...1.0.half),
         )

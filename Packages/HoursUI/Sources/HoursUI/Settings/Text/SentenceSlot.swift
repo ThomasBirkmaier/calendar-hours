@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The place of a sentence that is not always there, which has no height while it is not.
 ///
-/// The place opens and closes, while the sentence fades where it stands.
+/// The place opens and closes, while the sentence fades where it stands. With Reduce Motion the
+/// next sentence takes and leaves that line at once, and so does this one.
 struct SentenceSlot<Content: View>: View {
     private typealias Change = SettingsDesign.Change
 
@@ -20,8 +21,8 @@ struct SentenceSlot<Content: View>: View {
             KeptRoom(isThere: isThere) {
                 content
                     .fades(
-                        in: reducesMotion ? .crossing : .even(Change.goalComes),
-                        out: reducesMotion ? .crossing : .even(Change.goalGoes),
+                        in: reducesMotion ? nil : .even(Change.goalComes),
+                        out: reducesMotion ? nil : .even(Change.goalGoes),
                     )
             }
         }

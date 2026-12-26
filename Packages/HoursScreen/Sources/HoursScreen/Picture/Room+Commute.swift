@@ -16,7 +16,7 @@ extension Room {
     ///
     /// That of a week goes with its days, so in a page and in a sheet it is always there. That of a
     /// month or a year waits like all their small texts while its row is on the way to another
-    /// arrangement or has no room for it.
+    /// arrangement or has no room for it, so the edge of the row never crosses its digits.
     public func placeOfCommute(in unit: Period.Unit, _ pose: Pose) -> CommutePlace {
         let heights = heights(pose)
         let seen =
@@ -24,15 +24,17 @@ extension Room {
             * pose.onSite
         guard unit != .week else {
             let foot = heights.figure + Design.Open.commuteFoot * text
-            return CommutePlace(foot: foot, seen: seen, lacking: 0)
+            return CommutePlace(foot: foot, seen: seen, above: 1, lacking: 0)
         }
         let row = unit == .month ? heights.month : heights.year
         let below = (Design.Row.note - Design.Row.line + Design.Open.withCommute) * text
         let way = arrangementWay(pose)
         let isLow = unit == .year && way.hasPlacesOfSheet
+        let foot = row.top + row.bar + below.mixed(with: Design.Open.commuteFoot, row.stacked)
         return CommutePlace(
-            foot: row.top + row.bar + below.mixed(with: Design.Open.commuteFoot, row.stacked),
+            foot: foot,
             seen: seen * way.commute,
+            above: ((row.bottom - foot) / text).part(of: Design.Open.commuteAir),
             lacking: isLow ? 1 - restOfSheet.lineOfYear : 0,
         )
     }

@@ -1,7 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// The calendars without a role: a line with some of them behind the word for the work, or the list
+/// The other calendars: a line with some of them behind the word for the work, or the list
 /// of all.
 struct OthersView: View {
     /// The name of the period whose hours they show.

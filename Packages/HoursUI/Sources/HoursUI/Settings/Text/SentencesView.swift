@@ -29,16 +29,21 @@ struct SentencesView: View {
                     .minimumScaleFactor(SettingsDesign.Text.least)
                     .frame(minHeight: SettingsDesign.Text.introduction * scale)
             }
-            ForEach(Array(page.sentences.enumerated()), id: \.offset) { place, sentence in
-                if sentence.id != .goal { part(sentence, at: place) }
+            ForEach(Array(page.sentences.enumerated()), id: \.element.id) { place, sentence in
+                if ![.goal, .others].contains(sentence.id) { part(sentence, at: place) }
             }
-            SentenceSlot(isThere: page.sentences.last?.id == .goal) {
-                if let goal = page.sentences.last {
-                    part(goal, at: page.sentences.count - 1)
-                }
-            }
+            slot(of: .goal)
+            slot(of: .others)
         }
         .onAppear { isNew = false }
+    }
+
+    /// Returns the place of a sentence that a choice brings and takes away.
+    private func slot(of id: SettingsSentence.ID) -> some View {
+        let place = page.sentences.firstIndex { $0.id == id }
+        return SentenceSlot(isThere: place != nil) {
+            if let place { part(page.sentences[place], at: place) }
+        }
     }
 
     /// Returns a sentence with the places of its questions below it.
@@ -47,7 +52,7 @@ struct SentencesView: View {
             line(sentence, isResting: page.openPlace.map { $0 != place } ?? false)
                 .frame(maxWidth: .infinity, minHeight: line, alignment: .leading)
                 .modifier(Arriving(after: delay(of: place)))
-                .id(SentencePlace(number: place))
+                .id(SentencePlace(sentence: sentence.id))
             ForEach(sentence.words, id: \.step) { word in
                 QuestionSlot(
                     question: word.isOpen ? page.question : nil,

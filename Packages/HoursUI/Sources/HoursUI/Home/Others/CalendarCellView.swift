@@ -1,12 +1,14 @@
 import HoursScreen
 import SwiftUI
 
-/// A place of the list of all calendars: a name with its hours below a hairline.
+/// A place of the list of all calendars: a dot, a name and its hours below a hairline.
 struct CalendarCellView: View {
     private static let gap = 8.0
 
     /// What stands there.
     let content: CalendarCell.Content
+    /// The room for the dot, or nil for none.
+    let space: CalendarCell.Space?
     @Environment(\.palette)
     private var palette
     @Environment(\.displayScale)
@@ -31,6 +33,10 @@ struct CalendarCellView: View {
 
     @ViewBuilder
     private func calendar(_ figure: OtherCalendarFigure) -> some View {
+        if let space {
+            CalendarDot(calendar: .device(figure.id), size: space.dot)
+                .frame(width: space.name, alignment: .leading)
+        }
         Text(verbatim: figure.name)
             .lettering(HomeDesign.Size.small, .regular, .soft)
             .modifier(OnMiddle())

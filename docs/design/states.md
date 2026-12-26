@@ -55,8 +55,9 @@ wider at each side. It opens the settings with the question for this calendar.
 - The cause has one line that ends 14 before the line around the word. It tells the role of the calendar: "Work
   calendar missing", "Vacation calendar missing", "Holiday calendar missing" or "Commute calendar missing", in
   the plural where one role lacks several, "Vacation calendars missing", and "Calendars missing" where several
-  roles lack one. So it is never cut. The name of the calendar stands behind the tap, where the settings mark
-  it, and VoiceOver speaks it: "Vacation calendar missing: Trips".
+  roles lack one. So it is never cut: where larger text just misses its room, it gets at most a tenth smaller.
+  The name of the calendar stands behind the tap, where the settings mark it, and VoiceOver speaks it:
+  "Vacation calendar missing: Trips".
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
 - It is not there with the week open and in the settings, where the word of the calendar says it. It goes in
   0…0.16 of `opening`. While days on site are open it stays, because nothing else says why the rate is gone.

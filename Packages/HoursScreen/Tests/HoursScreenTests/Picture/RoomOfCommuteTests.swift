@@ -151,8 +151,12 @@ struct RoomOfCommuteTests {
         let seen = { (pose: Pose) in Room.usual.placeOfCommute(in: unit, pose).opacity }
         #expect([0, 0.6, 1].map { seen(open.with(part, $0)) } == [0, 0, 1])
         #expect(abs(seen(open.with(part, 0.8)) - 0.5) < 1e-6)
-        // It leaves with days on site, and before the figures are on their way into the settings.
-        #expect([0, 0.5].map { seen(open.with(.onSite, $0)) } == [0, 0.5])
+        // It leaves with days on site. A month or a year gives back the line meanwhile, so there it
+        // is gone a little sooner.
+        let half = seen(open.with(.onSite, 0.5))
+        #expect(unit == .week ? half == 0.5 : half > 0.3 && half < 0.4)
+        #expect(seen(open.with(.onSite, 0)) == 0)
+        // It has gone before the figures are on their way into the settings.
         #expect(seen(open.with(.settings, 0.14)) == 0)
         for other in Period.Unit.allCases where other != unit {
             #expect(Room.usual.placeOfCommute(in: other, open).opacity == 0)

@@ -51,11 +51,14 @@ extension Design {
         static let commuteFoot = 20.0
         /// The part of the way into these hours on which it comes, like the difference of the week.
         static let commuteComes = 0.6...1
-        /// How much of a calendar on the strip of a page or a sheet has gone when hours begin to
-        /// have this line again.
+        /// The space between this line and the lower edge of its row in which it comes, because the
+        /// edge moves while hours open and while they give way to something else.
+        static let commuteAir = 0.0...5
+        /// How much of a calendar is on the strip of a page or a sheet while hours have less of
+        /// this line.
         ///
-        /// A rate that takes its place comes a little slower than it goes, and no row moves
-        /// between both.
+        /// With more of it they have none. A rate that takes its place comes a little slower than
+        /// it goes, and no row moves between both.
         static let calendarLeaves = 0.0...0.8
     }
 
