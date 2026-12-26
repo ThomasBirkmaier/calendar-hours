@@ -105,6 +105,31 @@ struct ReachedTargetTests {
         }
     }
 
+    @Test(arguments: [1.0, 2, 3], [(0, 0.1), (0.03, 0.08), (0, 0.2), (-0.1, 0.06)])
+    func `the line above the days comes or goes once and never touches them`(
+        density: Double,
+        missing: (Double, Double),
+    ) throws {
+        // An hour less to work, or more. Only one of both weeks reaches its target.
+        let (last, next) = (40 - missing.0, 39 - missing.1)
+        for scale in Self.scales(density) {
+            for change in [
+                change(from: last, to: next, on: scale, of: (40, 39)),
+                change(from: next, to: last, on: scale, of: (39, 40)),
+            ] {
+                let gaps = try change.map { glass in
+                    let look = try Look(glass)
+                    let day = try #require(glass.marks.first { $0.tone == .site }?.block)
+                    let space = try #require(glass.marks.first { $0.tone == .open }?.block)
+                    return (seen: space.top - look.upper, clear: day.top - space.top)
+                }
+                let isSeen = gaps.map { $0.seen * density > 0.5 }
+                #expect(zip(isSeen, isSeen.dropFirst()).filter { $0 != $1 }.count == 1)
+                #expect(gaps.allSatisfy { $0.clear * density > 0.99 })
+            }
+        }
+    }
+
     @Test(arguments: [1.0, 2, 3], [(35.9, 36.0), (35.6, 36.5), (30, 36), (35, 36.4)])
     func `the days keep a pixel clear of the line`(density: Double, hours: (Double, Double)) throws
     {

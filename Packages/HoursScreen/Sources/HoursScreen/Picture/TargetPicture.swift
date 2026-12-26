@@ -89,7 +89,7 @@ struct TargetPicture {
     func lift(of number: Int) -> Double {
         guard let column = columns[number], let level = level(of: number) else { return 0 }
         let line = rest(from: level - air, above: column)
-        return level - air - line.upper + (whole - line.thick).half
+        return line.lift + (whole - line.thick).half
     }
 }
 
@@ -120,16 +120,19 @@ extension TargetPicture {
         let feet = layer.bodies.map { foot(below: top(of: $0.marks), column, upper) }
         let front = rest(from: upper, above: column)
         let thick = scale.pixels.width(front.thick)
-        let line = line(from: front.upper, thick, around: middle, ends)
+        // It goes up by a whole pixel at once. With a part of one, every frame would decide anew
+        // whether the days hide it.
+        let edge = upper - scale.pixels.edge(near: front.lift)
+        let line = line(from: edge, thick, around: middle, ends)
             .turned(to: .ink, max(near.part(of: Design.Label.turns), layer.week.pointer))
         let corners = layer.bodies.map { ends > 0 ? corner(of: $0.marks) : 0 }
         let spaces = zip(corners, feet)
             .map { corner, foot in
                 let left = rest(from: upper, to: foot, 0)
-                let start = foot > upper ? max(foot, left.upper + left.thick) : foot
+                let start = foot > upper ? max(foot, upper - left.lift + left.thick) : foot
                 // Ends that reach further down than this keep clear of the days beside them.
                 let isBeside =
-                    scale.pixels.edge(near: front.upper) + thick
+                    scale.pixels.edge(near: edge) + thick
                     > scale.pixels.edge(near: start) + scale.pixels.width(0).half
                 return space(from: start, around: middle, isBeside ? ends : 0, corner)
             }
@@ -145,16 +148,19 @@ extension TargetPicture {
     private func rest(
         from upper: Double,
         above column: WeekColumn,
-    ) -> (upper: Double, thick: Double) {
-        let foot = foot(below: scale.base - scale.height(of: column.hours), column, upper)
+    ) -> (lift: Double, thick: Double) {
+        let foot = scale.base - scale.height(of: column.hours) - air
         return rest(from: upper, to: foot, column.reached)
     }
 
     /// Returns where the space of the days of a column begins, which end at a height.
     ///
-    /// Days that reach the target hide the line, also when a pixel is missing.
+    /// Days that reach the target hide the line, also when a pixel is missing. While a change leads
+    /// there or away, they do so on the half of the way that lies nearer to this.
     private func foot(below top: Double, _ column: WeekColumn, _ upper: Double) -> Double {
-        min(top - air, column.reachesTarget ? upper : .infinity)
+        let foot = top - air
+        let isNear = column.reached.rounded() > 0 && foot < upper + scale.pixels.width(0)
+        return column.reachesTarget || isNear ? min(foot, upper) : foot
     }
 
     /// Returns where the highest of some days ends, on its way into the grid as well.
@@ -181,19 +187,19 @@ extension TargetPicture {
     /// days begins at another one.
     ///
     /// A line that this space would cut is thinner from end to end, and always has a pixel. Where
-    /// the days keep no more than one free, this pixel goes above it. Of a week that reaches its
+    /// the days keep no more than one free, it goes up by this pixel. Of a week that reaches its
     /// target only the ends are seen, so there the line is whole. While a change leads from the one
     /// to the other, it goes evenly between both.
     private func rest(
         from upper: Double,
         to foot: Double,
         _ reached: Double,
-    ) -> (upper: Double, thick: Double) {
+    ) -> (lift: Double, thick: Double) {
         let (pixels, pixel) = (scale.pixels, scale.pixels.width(0))
         let free = pixels.edge(near: foot) - pixels.edge(near: upper)
         let isInTheWay = foot > upper && free < pixel.half && air <= pixel
         return (
-            (isInTheWay ? upper - pixel : upper).mixed(with: upper, reached),
+            (isInTheWay ? pixel : 0).mixed(with: 0, reached),
             free.clamped(to: pixel...whole).mixed(with: whole, reached),
         )
     }
