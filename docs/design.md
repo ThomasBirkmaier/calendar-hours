@@ -262,11 +262,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | --- | --- |
 | `Pose.daysOnSite`, whose days on site are seen, on every way | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
 | `RateSplit.shortestText` | the split of a year in `PeriodRate` where the short form would be smaller than 11, at a width of 375 from a text of 1.24 on |
-| `OtherCalendarPage.titles` of `TitleRow`, `Step.title` | the list by day, whose texts are no longer there: `EventDays`, `EventRow`, `EventShape`, `EventsPlan` and `OpenEvents`, and `CalendarRows` in the list for large text. A title needs a view of its own, an event stands without its title |
-| `EventGrid.offset(from:showing:to:below:)` | `EventsGoal`, which follows the cursor. The list moves when a title opens, and uses all of its space from then on |
-| `OtherCalendars.work`, `Place.Open.work` | nothing: the word in `OthersRow`, its place in `OthersLineup` and its titles, whose page `Session.events` does not find yet; in the list for large text a row in `OthersGroup` |
-| `Pose.periodOpen` | nothing: the line with the time and "Work" for somebody without other calendars, and the hairline above it |
-| `SpokenHome(_:showing:hasWork:)`, in which titles have a tap | `HomeMeasures.stops`, which gives a box on the strip to all that opens and has no other. `EventsLayer` speaks the titles |
 
 ### In a window on a Mac
 
