@@ -75,7 +75,7 @@ Errands              2    Family               1.5
 
 Closing is the same way back in 0.36 s. The strip takes its room back once the rows have gone, 0.216 s
 after the tap. `Pose.list` waits for that, also when the settings open, but not for rows that have not
-come yet, and not for events: they need the same room, so with them the strip sets out at once.
+come yet, and not for the titles of a calendar: they need the same room, so the strip sets out at once.
 
 From an open week the rows go straight to their places above the list. They stay clear of the days that
 fold up, and the strip stays clear of the rows. The way back is the same.
