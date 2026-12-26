@@ -30,6 +30,8 @@ extension HomeMeasures {
     ///   - days: The rows of the days that take a finger.
     /// - Returns: The box.
     func boxOfCause(with word: NotePlace.Word?, above days: [DayPlace]) -> CGRect {
+        // Where the days always stand, a cause has its place beside the figures of the week.
+        if isWide { return word.map { CGRect($0.box) } ?? .null }
         guard let first = days.first else {
             return box(
                 from: columns.left,
@@ -64,13 +66,15 @@ extension HomeMeasures {
     /// Returns the boxes of all figures and of the days of an opened week.
     ///
     /// The boxes of a column touch one another, so no tap falls between two. Without days on site,
-    /// each box has the whole width.
+    /// each box has the whole width. Where the days of the week always stand, a click on them reads
+    /// an event and opens none, so they have no box.
     ///
     /// - Parameters:
     ///   - figures: What the home screen says.
     ///   - days: The rows of the days that take a finger.
     /// - Returns: The boxes, those of the days at the end.
     func boxes(of figures: HomeFigures, _ days: [DayPlace]) -> [FigureBox] {
+        if let wide { return wide.boxes(of: figures) }
         let (week, month, year) = (figures.week, figures.month, figures.year)
         let rate = figures.hasDaysOnSite ? week.onSite?.rate : nil
         // The sentences of the settings stand above the line of the week.

@@ -1,4 +1,4 @@
-import HoursCore
+public import HoursCore
 
 extension Room {
     private typealias Figure = Design.OpenFigure
@@ -17,10 +17,21 @@ extension Room {
         let columns: Columns
 
         /// The sides of the frame.
-        var left: Double {
+        var left: Double { left(days) }
+        var right: Double { right(days) }
+
+        /// Returns the box of the frame around the hours or around the days on site.
+        func box(ofDays isOfDays: Bool) -> Box {
+            let part = isOfDays ? 1.0 : 0
+            let start = left(part)
+            return Box(left: start, top: top, width: right(part) - start, height: foot - top)
+        }
+
+        private func left(_ days: Double) -> Double {
             (columns.left - Columns.outside).mixed(with: columns.line, days)
         }
-        var right: Double {
+
+        private func right(_ days: Double) -> Double {
             columns.hoursEnd.mixed(with: columns.right + Columns.outside, days)
         }
     }
@@ -39,6 +50,20 @@ extension Room {
         return ([week(pose, heights)] + others(pose, places(pose, heights)))
             .map { $0.faded(to: seen) }
             .filter(\.isSeen)
+    }
+
+    /// Returns the box around the hours or the days on site of a week, of a month or of a year of a
+    /// page or a sheet.
+    ///
+    /// It is that of their frame, whether they are open or not. So the boxes of a row touch at its
+    /// upright line, and without days on site the hours have all of it.
+    public func box(of unit: Period.Unit, isOnSite: Bool, _ pose: Pose) -> Box {
+        let places = places(pose, heights(pose))
+        return switch unit {
+        case .week: places[0].box(ofDays: isOnSite)
+        case .month: places[1].box(ofDays: isOnSite)
+        case .year: places[places.count - 1].box(ofDays: isOnSite)
+        }
     }
 
     /// Returns how far the words above the days on site of the week move to the left, because in a

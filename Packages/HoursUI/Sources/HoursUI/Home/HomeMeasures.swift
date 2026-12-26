@@ -55,6 +55,8 @@ struct HomeMeasures: Equatable {
     /// Where the other calendars stand in one line, and their places on a sheet, or none elsewhere.
     let others: Box
     let places: [Box]
+    /// The boxes around the figures where the days of the week always stand, or nil elsewhere.
+    let wide: WideBoxes?
     /// The pixels of the screen.
     let grid: PixelGrid
 
@@ -109,6 +111,7 @@ struct HomeMeasures: Equatable {
         isListed = screen.open?.unitOfList != nil
         cells = room.calendarCells(pose)
         (others, places) = (room.others(pose), room.calendarGrid(pose))
+        wide = isWide ? WideBoxes(in: room, pose) : nil
         grid = PixelGrid(density: density)
     }
 

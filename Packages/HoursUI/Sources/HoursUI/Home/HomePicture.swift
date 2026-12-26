@@ -47,20 +47,28 @@ struct HomePicture: View {
             WeekDifference(text: figures.week.difference.content?.text, measures: measures)
             WeekNoteText(note: figures.week.note, place: week.note)
             days
-            if let onSite {
-                WeekRate(
-                    title: onSite.title,
-                    onSite: onSite.week,
-                    isOpen: isBesideRate,
-                    measures: measures,
-                )
-            }
-            WeekRateBar(part: onSite?.week.rate.part, measures: measures)
+            weekRate
             row(.month, figures.month, onSite?.month, at: measures.month)
             row(.year, figures.year, onSite?.year, at: measures.year)
             WeekMarks(marks: week.marks, frames: frames, head: head, meter: meter)
                 .fills(CGRect(x: 0, y: -head, width: whole.width, height: whole.height + head))
         }
+    }
+
+    /// The days on site of the week, which fade in their place where they do not leave the screen.
+    @ViewBuilder
+    private var weekRate: some View {
+        if let onSite {
+            WeekRate(
+                title: onSite.title,
+                onSite: onSite.week,
+                isOpen: isBesideRate,
+                measures: measures,
+            )
+            .opacity(measures.columns.seen)
+        }
+        WeekRateBar(part: onSite?.week.rate.part, measures: measures)
+            .opacity(measures.columns.seen)
     }
 
     /// The texts of the days of the opened week.
