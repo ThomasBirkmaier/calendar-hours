@@ -21,9 +21,9 @@ bottom.
 
 - Each figure has a line of its own, below it what belongs to it: target, difference, remaining days. While
   hours are open, so has the time with the commute: in the week behind the difference, `.body` regular in
-  `soft`, in the month and the year behind "Target today", `.footnote` regular in `soft`. No text is shortened,
-  it wraps. A unit such as "h" is no figure, so it stands behind its hours as long as both
-  fit in one line.
+  `soft`, in the month and the year behind "Target today", `.footnote` regular in `soft`, and there not while
+  a calendar or the titles of work are open. No text is shortened, it wraps. A unit such as "h" is no figure,
+  so it stands behind its hours as long as both fit in one line.
 - The small signs beside the texts grow with them up to 1.6 times: the dot of a calendar, the bars of its
   week, ticks and their boxes, the icons of the small buttons and the signs of the rules. Hairlines stay as
   thin as they are.
