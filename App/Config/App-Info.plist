@@ -4,6 +4,8 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>PrivacyPolicy</key>
+	<string></string>
 	<key>TakesStartOptions</key>
 	<string>$(TAKES_START_OPTIONS)</string>
 </dict>

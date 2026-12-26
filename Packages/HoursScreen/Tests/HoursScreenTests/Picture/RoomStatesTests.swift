@@ -36,7 +36,7 @@ struct RoomStatesTests {
     }
 
     @Test(arguments: [
-        (Size(width: 390, height: 640), 451.0), (Size(width: 440, height: 700), 469.5),
+        (Size(width: 390, height: 640), 451.0), (Size(width: 440, height: 700), 474.0),
     ])
     func `in the settings week, month and year are three lines that stand on the strip`(
         size: Size,
@@ -59,14 +59,14 @@ struct RoomStatesTests {
         let open = Room(size: size).heights(Pose(settings: 1))
         let lines = open.month.top - open.month.height
         // Where it gets tight, first the strip gives way and then the lines of the text.
-        #expect(lines >= 8 * 37 + 38 + 8)
+        #expect(lines >= 8 * 37 + 46 + 8)
         #expect(Room(size: size).strip(Pose(settings: 1)).height >= 80)
-        #expect(lines >= 8 * 42 + 38 + 8 || Room(size: size).base - open.strip == 80)
+        #expect(lines >= 8 * 42 + 46 + 8 || Room(size: size).base - open.strip == 80)
     }
 
     @Test(arguments: [
-        (Size(width: 375, height: 667), 42.0), (Size(width: 390, height: 640), 40.5),
-        (Size(width: 402, height: 778), 49.5), (Size(width: 402, height: 874), 52.0),
+        (Size(width: 375, height: 667), 42.0), (Size(width: 390, height: 640), 39.5),
+        (Size(width: 402, height: 778), 48.5), (Size(width: 402, height: 874), 52.0),
         (Size(width: 440, height: 700), 42.0),
         (Size(width: 440, height: 860), 52.0), (Size(width: 440, height: 560), 37.0),
     ])
@@ -86,7 +86,7 @@ struct RoomStatesTests {
             guard room.fits else { continue }
             let open = room.heights(Pose(settings: 1))
             #expect(
-                8 * room.sentenceLine + 38 * text + 8 <= open.month.top - open.month.height + 1e-6
+                8 * room.sentenceLine + 46 * text + 8 <= open.month.top - open.month.height + 1e-6
             )
             #expect(room.sentenceLine >= 37 * text - 0.5)
         }

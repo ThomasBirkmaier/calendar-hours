@@ -97,7 +97,10 @@ struct SpokenHomeTests {
         scenario.access = .denied
         let page = SpokenHome(scenario.home(after: []))
         #expect(page.figures.first?.spoken == "No calendar access")
-        #expect(page.foot.map(\.spoken) == ["Last change not saved"])
+        #expect(
+            page.foot.map(\.spoken)
+                == ["Privacy policy", "Delete all settings", "Last change not saved"]
+        )
     }
 
     @Test
@@ -114,9 +117,10 @@ struct SpokenHomeTests {
             scenario.elements().map(\.spoken) == [
                 "No calendar access",
                 "Hours are read from your calendars. Nothing is ever changed there.", "Continue",
+                "Privacy policy",
             ]
         )
-        #expect(scenario.elements().map(\.tap) == [nil, nil, .accessQuestion])
+        #expect(scenario.elements().map(\.tap) == [nil, nil, .accessQuestion, .privacyPolicy])
         scenario.memory.isStored = false
         #expect(scenario.elements().last?.spoken == "Last change not saved")
     }

@@ -99,7 +99,8 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
   them. So the goal opens as soon as its sentence is there.
 - The same memory brings back what has just been removed: a weekly target for five seconds, and the
   on-site goal until the app is quit. Nothing of it is stored.
-- The settings open on their own once after the start, as long as no calendar has ever had a role.
+- The settings open on their own once after the start, as long as no calendar has ever had a role, or
+  none since all settings were deleted.
 
 ## Rules that keep the figures true
 

@@ -174,6 +174,9 @@ no memory, and tells which state a build holds. `App/Config/ExportOptions.plist`
 testers of the own team; the App Store does not take such a build. The version for users stands in
 `App/Config/Project.xcconfig`.
 
+`PrivacyPolicy` in `App/Config/App-Info.plist` is the address of the privacy policy, the same as in App
+Store Connect. As long as it is empty, “Privacy policy” opens nothing.
+
 `App/Config/Mac.entitlements` holds all rights of the app on a Mac. The script gives them to the app
 itself, because Xcode does so only for a Mac that is registered at Apple.
 

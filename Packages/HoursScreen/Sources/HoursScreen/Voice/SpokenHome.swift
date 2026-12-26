@@ -8,6 +8,8 @@ public struct SpokenHome: Hashable, Sendable {
     /// The figures and all that belongs to them, or why there are none.
     public let figures: [Element]
     /// The buttons at the foot of the screen and the notices between them, which come last.
+    ///
+    /// Without calendar access the links below the reason stand in the place of the buttons.
     public let foot: [Element]
 
     /// All elements in their order.
@@ -28,7 +30,7 @@ public struct SpokenHome: Hashable, Sendable {
         switch page {
         case .noAccess(let page):
             figures = Self.elements(of: page.cause)
-            foot = Self.elements(of: page.notices)
+            foot = page.links.map(Element.init) + Self.elements(of: page.notices)
         case .figures(let page):
             figures = Self.elements(of: page, showing: line, hasWork: hasWork)
             foot = Self.buttons(of: page)

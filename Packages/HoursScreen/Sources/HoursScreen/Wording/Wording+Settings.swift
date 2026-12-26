@@ -37,6 +37,14 @@ extension Wording {
         static let found = "Found in your calendars. Please check."
         static let nothingFound = "Choose your calendars."
 
+        static let privacyPolicy = "Privacy policy"
+        static let delete = "Delete all settings"
+        static let deletionTitle = "Delete all settings?"
+        static let deletionText =
+            "This applies to all your devices and can’t be undone. Your calendars stay as they are."
+        static let cancelDeletion = "Cancel"
+        static let confirmDeletion = "Delete"
+
         static func both(_ one: String, _ other: String) -> String { "\(one) and \(other)" }
         static func either(_ one: String, _ other: String) -> String { "\(one) or \(other)" }
         static func more(_ number: String) -> String { "\(number) more" }

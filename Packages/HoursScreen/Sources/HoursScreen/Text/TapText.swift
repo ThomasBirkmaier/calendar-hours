@@ -11,6 +11,11 @@ public struct TapText: Hashable, Sendable {
 }
 
 extension TapText {
+    /// Leads to the page that says what the app stores.
+    static let privacyPolicy = Self(Wording.Settings.privacyPolicy, .privacyPolicy)
+    /// Asks whether all settings are to be deleted.
+    static let deletion = Self(Wording.Settings.delete, .deletionQuestion)
+
     /// Creates words that are spoken as they are shown.
     init(_ words: String, _ tap: Tap?) {
         self.init(text: words, spoken: words, tap: tap)

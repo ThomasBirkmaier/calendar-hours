@@ -19,6 +19,25 @@ struct SessionTapTests {
     }
 
     @Test
+    func `the privacy policy is opened from the settings and without access`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        test.finish(.tap(.settings(nil)))
+        let denied = try TestSession(access: .denied)
+        let words = [
+            try #require(test.page?.links.first),
+            try #require(denied.session.missingAccess?.links.first),
+        ]
+        for word in words {
+            #expect(word.tap == .privacyPolicy)
+            await confirmation { opens in
+                test.session.take(.privacyPolicy) { opens() }
+            }
+        }
+        #expect(test.page != nil)
+    }
+
+    @Test
     func `an open question of the system is asked, and its answer brings the figures`()
         async throws
     {
