@@ -50,6 +50,23 @@ struct WideRunnerTests {
     }
 
     @Test(arguments: windows)
+    func `weeks that pass in a year rise in the rims, because at rest none of them lies there`(
+        window: Size
+    ) {
+        let room = Room.window(window)
+        let scale = room.scale(.hours(.year))
+        let shape = RunnerShape(on: scale)
+        let bend = Bend(shape, on: scale)
+        let high = Spot(left: shape.box.left + 0.48 * shape.rim, top: scale.base - 100)
+        #expect(bend.seen(high).top < high.top - 1)
+        // The days of the week that is read end before the rims, those beside it outside the glass.
+        let (week, half) = (scale.pose.nearestWeek, scale.columnWidth / 2)
+        #expect(scale.middle(of: week) - half > shape.box.left + shape.rim)
+        #expect(scale.middle(of: week - 1) + half < shape.box.left)
+        #expect(scale.middle(of: week + 1) - half > shape.box.right)
+    }
+
+    @Test(arguments: windows)
     func `in a year the index line goes on along the top of the strip to the glass`(
         window: Size
     ) throws {

@@ -1,8 +1,13 @@
 extension StripPicture {
     /// Returns some weeks with everything that hangs below them, in the glass or beside it.
-    func weeks(_ numbers: ClosedRange<Int>, on scale: StripScale, isOnGlass: Bool) -> [Mark] {
-        // The line of the columns lies in front, so that no target cuts it open.
-        work(in: numbers, on: scale, isOnGlass: isOnGlass)
+    func weeks(
+        _ numbers: ClosedRange<Int>,
+        on scale: StripScale,
+        isOnGlass: Bool,
+        isBent: Bool,
+    ) -> [Mark] {
+        // The line of the columns lies in front, so the space of the days does not cut it open.
+        work(in: numbers, on: scale, isOnGlass: isOnGlass, isBent: isBent)
             + calendars(in: numbers, on: scale, isOnGlass: isOnGlass)
             + [hairline(at: scale.base, on: scale)] + TickPicture(scale: scale).marks(of: numbers)
     }
@@ -12,15 +17,21 @@ extension StripPicture {
         in numbers: ClosedRange<Int>,
         on scale: StripScale,
         isOnGlass: Bool,
+        isBent: Bool,
     ) -> [Mark] {
         let seen = 1 - scale.pose.calendar
         guard seen > 0 else { return [] }
-        let target = TargetPicture(columns: columns(in: scale.pose), scale: scale)
+        let target = TargetPicture(
+            columns: columns(in: scale.pose),
+            scale: scale,
+            isBent: isBent,
+        )
         return zip(numbers, pictures(of: numbers, on: scale, isOnGlass: isOnGlass))
-            .flatMap { number, layers in
+            .flatMap { number, pictures in
                 let part = seen * scale.visibility(of: number)
-                return (layers.flatMap { $0.marks() } + target.marks(of: number))
-                    .map { $0.faded(to: part) }
+                let layers = pictures.map(TargetPicture.Layer.init)
+                return target.marks(of: number, behind: layers, seen: part)
+                    + layers.flatMap(\.days).map { $0.faded(to: part) }
             }
     }
 

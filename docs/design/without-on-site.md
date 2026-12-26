@@ -57,8 +57,6 @@ widgets `WeekLine.Block.isFilled` says so.
 
 - In a column of the strip the days stand in their order, Monday on top. In a year a week is one bar.
 - A day off is a dot in the line of the week and in the opened week, and a lower target in the strip.
-- The target line in the strip has no air around it: on full blocks it is seen without, and the air would cut a
-  day into two. In a year it is `ink`, because `soft` is lost on the bars.
 - In a year the weeks do not get darker as they frame the period that is open. Among full bars alone this
   would hide the week that is read. In a month they do.
 
@@ -76,7 +74,7 @@ widgets `WeekLine.Block.isFilled` says so.
   because such an event is work now, and a day without an event says "No work". For the same reason its title is
   among the titles of work.
 - The boxes for a finger on the hours and the frame around them go from 8 to `W` − 8.
-- `RulesPage` has three lines: work, days off and the mark of today, see
+- `RulesPage` has four lines: work, days off, the line above a week and the mark of today, see
   [Causes, notices and rules](states.md#how-it-counts).
 
 ## Settings
@@ -133,6 +131,7 @@ keys on a Mac. In the list for large text these stand right above, and the syste
 | reasons for days off | go and come with their dots. Where other words have room afterwards, the last ones fade out before these fade in |
 | ways to work | are blocks of work from the first moment. On the way back their lines fade in where they stand |
 | columns of the strip | the new column fades in over the last one, which goes in the second half of the way. A grid that was open closes as ever, and its days fill up |
+| [line at the target](strip.md#three-lengths-of-time) of a week | each of its columns hides it as far as it is seen itself |
 | frame of a rate | goes out with it and fades; the hours of the same month or year get one of their own |
 
 - **Days in the strip.** Days on site stand at the foot of a column, so most of the days have another place

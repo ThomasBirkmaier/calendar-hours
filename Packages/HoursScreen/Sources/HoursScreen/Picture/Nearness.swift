@@ -32,8 +32,11 @@ struct Nearness {
         // Among the bars of a year several weeks lie below the glass, and only the one at the
         // cursor is read.
         let below = 1.0.mixed(with: max(beside, 1 - abs(place - pose.week)), melting)
-        return max(isOnGlass ? below : beside, pointed[.week(number)] ?? 0)
+        return max(isOnGlass ? below : beside, pointer(on: number))
     }
+
+    /// Returns how far a pointer reads a week, from 0 to 1.
+    func pointer(on number: Int) -> Double { pointed[.week(number)] ?? 0 }
 
     /// Returns the nearness of a day.
     func day(_ weekday: Weekday, in number: Int) -> Double {

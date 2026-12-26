@@ -71,20 +71,25 @@ struct WideYearTests {
     }
 
     @Test
-    func `the line of the target has its steps inside the year, and none leads into it`() {
-        let columns = Dictionary(
+    func `each week of the year has a line at its own target, and no week beside it has one`() {
+        let targets = Dictionary(
             uniqueKeysWithValues: (Self.year.lowerBound - 2...Self.year.upperBound + 2)
-                .map { week in (week, WeekColumn.of([], target: week.isMultiple(of: 2) ? 36 : 28)) }
+                .map { ($0, $0.isMultiple(of: 2) ? 36.0 : 28) }
         )
+        let weeks = targets.mapValues { WeekColumn.of([(8, .onSite)], target: $0) }
         let scale = scale(1_120)
-        let picture = TargetPicture(
-            columns: ChangingWeeks(now: columns, past: [:], part: 1, lastPart: 1),
-            scale: scale,
-        )
-        let steps = Self.year.map { picture.marks(of: $0).last?.opacity }
-        #expect(steps.first == 0 && steps.dropFirst().allSatisfy { $0 == 1 })
-        let line = picture.marks(of: Self.year.lowerBound + 1)[1]
-        #expect(line.tone == .ink && line.blend == nil)
+        let lines = StripPicture(weeks, today: Day(14, 10, 2_026)).marks(on: scale)
+            .filter { $0.weight == 1 && [.soft, .ink].contains($0.tone) }
+        #expect(lines.count == Self.year.count && lines.allSatisfy { $0.opacity == 1 })
+        for (week, line) in zip(Self.year, lines) {
+            let level = scale.base - scale.height(of: targets[week] ?? 0)
+            #expect(line.line.allSatisfy { abs($0.top - level) <= 0.5 })
+            // It is as wide as the days, but for the week that is read.
+            let isRead = week == scale.pose.nearestWeek
+            let width = line.line[1].left - line.line[0].left
+            #expect(isRead ? width > scale.columnWidth : abs(width - scale.columnWidth) < 1e-6)
+            #expect(line.tone == (isRead ? .ink : .soft) && line.blend == nil)
+        }
     }
 
     @Test

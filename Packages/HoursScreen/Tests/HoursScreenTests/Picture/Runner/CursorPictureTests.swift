@@ -19,8 +19,12 @@ struct CursorPictureTests {
     private func cursor(_ open: Place.Open? = nil, after weeks: Double = 0) -> CursorPicture {
         var pose = Pose.resting(open).with(.hours, 202 / 3.7 - 2.4)
         pose.week += weeks
-        let scale = StripScale(pose)
-        let known = ChangingWeeks(now: Self.columns, past: [:], part: 1, lastPart: 1)
+        return cursor(over: Self.columns, on: StripScale(pose))
+    }
+
+    /// Draws the cursor over some weeks.
+    private func cursor(over columns: [Int: WeekColumn], on scale: StripScale) -> CursorPicture {
+        let known = ChangingWeeks(now: columns, past: [:], part: 1, lastPart: 1)
         return CursorPicture(
             target: TargetPicture(columns: known, scale: scale),
             calendar: CalendarPicture(
@@ -74,6 +78,30 @@ struct CursorPictureTests {
             [-0.6, -0.5, -0.4].map { hours(ring(cursor(after: $0))?.dot?.top) } == [36, 36, 36]
         )
         #expect([2.4, 2.6].map { ring(cursor(after: $0))?.dot?.top.rounded() } == [569, 569])
+    }
+
+    @Test(arguments: [Pixels(density: 2), .sharpest])
+    func `the ring stands around the middle of the line at the target`(screen: Pixels) {
+        let scale = StripScale(.resting().with(.hours, 202 / 3.7 - 2.4), on: screen)
+        let weeks = stride(from: 30.0, to: 34, by: 0.13)
+            .flatMap { target in
+                // The line is thinner above a week that misses its target by a few minutes.
+                let days = [0.0, 0.051, 0.1, 0.2, 0.3, 4].map { [(target - $0, DayKind.onSite)] }
+                return ([[]] + days).map { WeekColumn.of($0, target: target) }
+            }
+        for column in weeks {
+            let cursor = cursor(over: [Self.present: column], on: scale)
+            let week = ColumnPicture(
+                column: column,
+                number: Self.present,
+                scale: scale,
+                nearness: Nearness(scale.pose, isOnGlass: true),
+            )
+            let line = cursor.target.marks(of: Self.present, behind: [.init(week)], seen: 1)
+                .first?
+                .sharp(on: screen)
+            #expect(abs((line?.line[0].top ?? 0) - (ring(cursor)?.dot?.top ?? 1)) < 1e-6)
+        }
     }
 
     @Test

@@ -14,6 +14,9 @@ extension Design {
         static let asideShrinks = 14.0...28
         /// So many weeks on each side move, each one less than the one before it.
         static let weeksAside = 8.0
+        /// How far the ends of the line at a target stay from the edge of the glass, as its rims
+        /// show them.
+        static let endsClear = 2.0
     }
     /// The texts below the strip of a wide window.
     ///

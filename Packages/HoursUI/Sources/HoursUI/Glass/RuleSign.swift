@@ -33,20 +33,51 @@ struct RuleSign: View {
                 .frame(width: Design.Home.width * scale, height: Design.Home.height * scale)
         case .dayOff:
             Circle().fill(palette.color(of: .soft)).frame(width: Design.dot * scale)
-        case .today: mark
+        case .target: weeks
+        case .today: today
         }
     }
 
-    private var mark: some View {
-        let grid = PixelGrid(density: density)
-        return ZStack {
-            Rectangle()
-                .fill(palette.color(of: .ink))
-                .frame(width: Design.line * scale, height: grid.width(LineWidth.target))
+    private var weeks: some View {
+        HStack(alignment: .bottom, spacing: Design.Target.gap * scale) {
+            VStack(spacing: Design.Target.air * scale) {
+                Rectangle()
+                    .fill(palette.color(of: .soft))
+                    .frame(
+                        width: Design.Target.width * scale,
+                        height: PixelGrid(density: density).width(LineWidth.target),
+                    )
+                block(Design.Target.width, Design.Target.below, corner: Design.Target.corner)
+            }
+            block(Design.Target.width, Design.Target.reached, corner: Design.Target.corner)
+        }
+    }
+
+    private var today: some View {
+        HStack(spacing: HoursBar.gap * scale) {
+            hours(left: HoursBar.thickness * Bar.corner, right: 0)
             Rectangle()
                 .fill(palette.color(of: .now))
-                .frame(width: grid.width(LineWidth.now), height: Design.mark * scale)
+                .frame(
+                    width: PixelGrid(density: density).width(LineWidth.now),
+                    height: HoursBar.mark * scale,
+                )
+            hours(left: 0, right: HoursBar.thickness * Bar.corner)
         }
+        .frame(width: Design.bar * scale)
+    }
+
+    /// Returns the bar on one side of today with its corners, which takes the width that is left.
+    private func hours(left: Double, right: Double) -> some View {
+        UnevenRoundedRectangle(
+            topLeadingRadius: left * scale,
+            bottomLeadingRadius: left * scale,
+            bottomTrailingRadius: right * scale,
+            topTrailingRadius: right * scale,
+            style: .circular,
+        )
+        .fill(palette.color(of: .ink))
+        .frame(height: HoursBar.thickness * scale)
     }
 
     private func block(_ width: Double, _ height: Double, corner: Double) -> some View {

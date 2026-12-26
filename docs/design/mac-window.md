@@ -12,7 +12,7 @@ WITHOUT.
 - On the right stand "Today" and "How it counts", an i, each in the glass of the system. "Today" is there only
   while another week is read, never dimmed, with a chevron to the side on which today lies. In the present
   week a [notice](mac.md#states) can have its place, without glass. The i has a tooltip, because it has no
-  word. Its popover is 342 wide, WITHOUT 310, and hides the figures below it.
+  word. Its popover is 342 wide and hides the figures below it.
 - Behind other windows the system greys the lights and the title, and the runner has no shadow and no light.
   Figures, tones and red stay, because it is read there too. The first click only brings it to the front.
 - On many displays two pixels stand for a point. `Pixels` then makes a line of `Design.Line.now` 1.5 wide.
@@ -82,7 +82,7 @@ changes, and back:
 | Over | What it shows | Shape |
 | --- | --- | --- |
 | a figure that opens | `press` behind it, and the chevron down | arrow |
-| a week on the strip | the week in `ink`, date semibold; label "5 – 11 Oct  38.8 / 36  40%" | open hand |
+| a week on the strip | the week and the line at its target in `ink`, date semibold; label "5 – 11 Oct  38.8 / 36  40%" | open hand |
 | a day of the grid | the day in full tone; label "Tue 13 Oct  On site  7.5" | open hand |
 | an event in page and sheet | its begin and end in `ink` on the line of the times, a hairline from each to the row | arrow |
 

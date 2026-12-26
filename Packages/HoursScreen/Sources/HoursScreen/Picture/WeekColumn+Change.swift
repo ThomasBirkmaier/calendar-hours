@@ -24,6 +24,7 @@ extension WeekColumn: Changing {
                 .map { $0.mixed(with: now.target ?? $0, part) },
             days: zip(days, now.days).map { $0.mixed(with: $1, part) },
             targetPart: seenTarget.mixed(with: now.seenTarget, part),
+            reaching: reached == now.reached ? nil : reached.mixed(with: now.reached, part),
             room: room.mixed(with: now.room, part),
             countsDaysOnSite: now.countsDaysOnSite,
             isInOrder: now.isInOrder,

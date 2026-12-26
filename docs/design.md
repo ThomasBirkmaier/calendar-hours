@@ -66,8 +66,8 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
 | Name | Light | Dark | Light, high contrast | Dark, high contrast | Contrast | Used for |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ground` | #F8F8F8 | #070707 | #F8F8F8 | #070707 | | the background of everything |
-| `ink` | #111111 | #F2F2F2 | #111111 | #F2F2F2 | 17.8, 18.0 | figures, names, bars of hours, target, notches, cursor away from the present week |
-| `soft` | #626262 | #989898 | #3A3A3A | #CCCCCC | 5.7, 7.0 | words that stand back, targets in figures, chevrons, days off, target over a year |
+| `ink` | #111111 | #F2F2F2 | #111111 | #F2F2F2 | 17.8, 18.0 | figures, names, bars of hours, target of the week that is read, notches, cursor away from the present week |
+| `soft` | #626262 | #989898 | #3A3A3A | #CCCCCC | 5.7, 7.0 | words that stand back, targets in figures, chevrons, days off, targets of all other weeks |
 | `line` | #D2D2D2 | #303030 | #8A8A8A | #757575 | | hairline between things |
 | `edge` | #A3A3A3 | #626262 | #6A6A6A | #969696 | | hairline of frames, scales and words that can be tapped |
 | `site` | #2B2B2B | #DADADA | #111111 | #F2F2F2 | 13.3, 14.4 | a day on site, always filled |
@@ -124,7 +124,7 @@ is an inner shade with a Gaussian blur of 3.5, and of 6 while it is pressed.
 | `hair` | 0.333 | hairlines in `line` and `edge`, scales, contour of glass |
 | `fine` | 0.667 | rail of a bar; outline of a day at home in the year and in the small line of the week |
 | `plain` | 1 | outline of a day at home everywhere else, hairline of the cursor |
-| `target` | 1.333 | target over the weeks, notches at a target or a goal, ring of the cursor |
+| `target` | 1.333 | target of a week on the strip, notches at a target or a goal, ring of the cursor |
 | `now` | 1.667 | marks of now, way to work |
 
 - A bar is 4 high, and 7 for the days on site of the week while they are open. Its corners have a quarter
