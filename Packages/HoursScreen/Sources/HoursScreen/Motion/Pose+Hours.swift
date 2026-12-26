@@ -18,15 +18,21 @@ extension Pose {
     /// these takes as much as it is open itself. So hours that open behind one of them at the same
     /// time have nothing on the way either, and no row moves for them. Those of a week close for
     /// all of it.
+    ///
+    /// Where the days of the week always stand, its hours are always open. Below those of a month
+    /// or a year nothing else has a place there, so only a rate and a calendar on the strip put
+    /// them back.
     func openHours(of unit: Period.Unit) -> Double {
         let figure =
             switch unit {
-            case .week: opening
+            case .week: standing
             case .month: monthOpen
             case .year: yearOpen
             }
-        let others = unit == .week ? [] : [share, falling, list, events, settings]
-        let rest = others.reduce(figure.clamped(to: 0...1)) { $0 - $1.clamped(to: 0...1) }
-        return max(rest, 0)
+        let wide = page.clamped(to: 0...1)
+        let inColumn = [falling, list, events, settings].map { $0.clamped(to: 0...1) * (1 - wide) }
+        let shown = calendar.part(of: Design.Open.calendarLeaves) * wide
+        let others = unit == .week ? [] : inColumn + [share.clamped(to: 0...1), shown]
+        return max(others.reduce(figure.clamped(to: 0...1), -), 0)
     }
 }

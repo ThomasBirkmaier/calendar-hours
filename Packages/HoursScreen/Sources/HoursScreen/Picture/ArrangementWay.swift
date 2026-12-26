@@ -46,6 +46,18 @@ struct ArrangementWay {
     /// How much of the small texts of month and year is seen.
     var notes: Double { Self.notes(page) * Self.notes(sheet) }
 
+    /// How much of the time with the commute is seen below the hours of month and year.
+    ///
+    /// It has gone before their rows are too low for it, and comes with the other small texts. What
+    /// is left of a page in a narrow window has no room for it.
+    var commute: Double {
+        let ofPage =
+            hasPlacesOfPage
+            ? page.part(of: Design.NotesWay.come) * besides
+            : 1 - page.part(of: Design.NotesWay.commuteLeaves)
+        return ofPage * Self.notes(sheet)
+    }
+
     /// How much of the index line is seen above the strip, how far it has left the place of the
     /// other calendars, and how far it has risen to the upper edge.
     ///

@@ -46,7 +46,8 @@ struct OpenState: Hashable {
     let showsReasons: Bool
     /// The lengths of the periods of whose open hours anything is seen.
     ///
-    /// A finger that pulls the week down shows its days before the week counts as open.
+    /// A finger that pulls the week down shows its days before the week counts as open. Where these
+    /// always stand, the hours of the week are among them whatever is open.
     let openHours: Set<Period.Unit>
     /// Whether the strip shows anything of the days behind an attendance rate.
     let showsRates: Bool
@@ -55,7 +56,7 @@ struct OpenState: Hashable {
     let standingDays: StandingDays?
 
     /// Whether anything of the days of the week is seen below its figure.
-    var showsDays: Bool { openHours.contains(.week) || standingDays != nil }
+    var showsDays: Bool { openHours.contains(.week) }
 
     /// Whether the settings are open, with a question or without one.
     var isInSettings: Bool { open?.isSettings == true }

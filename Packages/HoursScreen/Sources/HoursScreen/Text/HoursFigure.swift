@@ -17,6 +17,8 @@ public struct HoursFigure: Hashable, Sendable {
     /// The time with the commute, such as “42 with commute”, or nil as long as nothing is seen of
     /// the open hours and for a period without a commute.
     ///
+    /// Where the days of the week always stand, that of the week stands with them.
+    ///
     /// It opens nothing and is compared with nothing, because a commute is no work.
     public let withCommute: String?
     /// The sentence that VoiceOver speaks.
@@ -81,18 +83,19 @@ public struct HoursFigure: Hashable, Sendable {
             ? shown.content?.withCommute.map(hours) : nil
         withCommute = whole.map(Wording.Hours.withCommute)
         isOpen = state.open == .hours(name.period.unit)
+        let standsHere = state.daysStand && name.period.unit == .week
         let statements = [
             actual.spoken(
                 { Wording.Hours.spokenActual(formats.spoken(hours: $0)) },
                 nothing: Wording.Hours.spokenOff,
             ),
-            isOpen
+            isOpen || standsHere
                 ? whole.map { Wording.Hours.spokenWithCommute(formats.spoken(hours: $0)) } : nil,
             target.content.map { Wording.Hours.spokenTarget(formats.spoken(hours: $0)) },
             statement,
         ]
         spoken = Wording.sentence(name.spoken, statements)
         step = .tap(.hours(name.period.unit))
-        isButton = !(state.daysStand && name.period.unit == .week && isOpen)
+        isButton = !(standsHere && isOpen)
     }
 }

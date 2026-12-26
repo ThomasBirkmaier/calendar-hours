@@ -46,10 +46,17 @@ extension Design {
         /// With days on site the frame, the times of day and the first day lie so much lower, and
         /// the strip gives as much.
         static let withCommute = 16.0
-        /// From the foot of the figure of the week to that of this line.
+        /// From the foot of the figure of the week to that of this line, and in a sheet to it from
+        /// the bars of the month and of the year.
         static let commuteFoot = 20.0
         /// The part of the way into these hours on which it comes, like the difference of the week.
         static let commuteComes = 0.6...1
+        /// How much of a calendar on the strip of a page or a sheet has gone when hours begin to
+        /// have this line again.
+        ///
+        /// A rate that takes its place comes a little slower than it goes, and no row moves
+        /// between both.
+        static let calendarLeaves = 0.0...0.8
     }
 
     /// The heights while the days on site are open.

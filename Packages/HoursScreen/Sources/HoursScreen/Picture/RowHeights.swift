@@ -47,7 +47,13 @@ public struct RowHeights: Hashable, Sendable {
         row.top = top
         let way = max(height - most, 0)
         row.height -= way
-        for part in [\Self.name, \.figure, \.bar, \.note] { row[keyPath: part] -= way.half }
+        return row.raised(by: way.half)
+    }
+
+    /// Returns the row with its texts and its bars higher up in the same space.
+    func raised(by way: Double) -> Self {
+        var row = self
+        for part in [\Self.name, \.figure, \.bar, \.note] { row[keyPath: part] -= way }
         return row
     }
 

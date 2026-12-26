@@ -42,7 +42,7 @@ struct Standing {
             let head = 12 + heights.others - heights.calendars
             places["others"] = room.others(pose).grown(by: 0, atEnds: head)
         }
-        boxes = places
+        boxes = places.merging(Self.commutes(room, pose)) { box, _ in box }
         let day = Weeks.thursday(of: pose.nearestWeek)
         let scale = StripScale(pose, telling: day, in: room.stripSpace(pose), on: room.pixels)
         let ends = [-4, 4].map { scale.middle(of: pose.nearestWeek + $0) }
@@ -57,6 +57,18 @@ struct Standing {
         ]
         others["frame"] = room.frames(pose).first { $0.opacity > 0.01 }?.block
         around = others
+    }
+
+    /// Returns the boxes of the times with the commute that are seen below the hours.
+    private static func commutes(_ room: Room, _ pose: Pose) -> [String: Box] {
+        let places = Period.Unit.allCases.compactMap { unit -> (String, Box)? in
+            let place = room.placeOfCommute(in: unit, pose)
+            guard place.opacity > 0.01 else { return nil }
+            let left = room.columns(pose, of: unit).left
+            let box = Box(left: left, top: place.foot - 10, width: 130, height: 10)
+            return ("commute of the \(unit)", box)
+        }
+        return Dictionary(uniqueKeysWithValues: places)
     }
 
     /// Returns what goes further than a length to another moment, and how far, or nil for nothing.

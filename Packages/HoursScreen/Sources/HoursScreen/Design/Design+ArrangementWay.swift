@@ -57,5 +57,7 @@ extension Design {
     enum NotesWay {
         static let leave = 0.0...0.2
         static let come = 0.85...1
+        /// The time with the commute leaves a column sooner, because its row gets lower.
+        static let commuteLeaves = 0.0...0.1
     }
 }

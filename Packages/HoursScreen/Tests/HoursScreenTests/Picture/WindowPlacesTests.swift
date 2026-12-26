@@ -130,7 +130,9 @@ struct WindowPlacesTests {
                 ]
             }
         for (index, (value, number)) in zip(found, numbers).enumerated() {
-            if let number { #expect(abs(value - number) < 0.051, "\(index)") }
+            // With a commute calendar the texts and the bar of a year stand 10 higher in a sheet.
+            let way = room.arrangement == .sheet && [10, 12, 15].contains(index) ? 10.0 : 0
+            if let number { #expect(abs(value + way - number) < 0.051, "\(index)") }
         }
         #expect(numbers.count == found.count)
     }
