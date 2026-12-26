@@ -103,6 +103,25 @@ struct WideTargetTests {
         }
     }
 
+    @Test(arguments: [1.0, 2, 3])
+    func `the ends keep a pixel clear of the days also where a rim begins between them`(
+        density: Double
+    ) throws {
+        for (width, open) in stride(from: 480.0, through: 1_600, by: 20)
+            .flatMap({ width in Self.opens.map { (width, $0) } })
+        {
+            let scale = Room.window(Size(width: width, height: 720), density: density).scale(open)
+            let week = [scale.pose.nearestWeek: WeekColumn.of([(40, .onSite)])]
+            let marks = StripPicture(week, today: Day(14, 10, 2_026)).runner(on: scale).marks
+            let day = try #require(marks.first { $0.tone == .site }).bounds
+            let space = try #require(marks.first { $0.tone == .open }).bounds
+            let ends = try #require(marks.first { $0.tone == .ink }?.line.map(\.left))
+            let isBeside = ends[0] < day.left - 0.1
+            let air = min(day.left - space.left, space.right - day.right)
+            #expect(!isBeside || air * density > 0.99, "\(width) \(air)")
+        }
+    }
+
     @Test(arguments: [1.0, 2])
     func `the ring goes up with a line that days would touch`(density: Double) throws {
         let room = Room(

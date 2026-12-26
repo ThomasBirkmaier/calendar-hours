@@ -25,6 +25,10 @@ struct TargetPicture {
 
     /// How much of the lines is seen, from 0 to 1, because days have no height that means hours.
     var opacity: Double { 1 - scale.share.part(of: Design.Target.goes) }
+    /// The pixels between which the sides of the days lie.
+    private var sides: Pixels {
+        isBent ? Bend(RunnerShape(on: scale), on: scale).between(scale.pixels) : scale.pixels
+    }
     /// Half of the width of the days of a week, which can be one bar in a year.
     private var half: Double { scale.columnWidth.mixed(with: scale.barWidth, scale.melting).half }
     /// Half of what they hide of a line, which is as wide as this bar before much of it is seen.
@@ -213,20 +217,22 @@ extension TargetPicture {
     /// Returns the space of the days, which takes away what lies behind it.
     ///
     /// It is as wide as they are. Only where the line goes on beside them with a part of its ends,
-    /// it keeps these clear of the days and is round beside their corners.
+    /// it keeps these clear of the days and is round beside their corners. It is measured from
+    /// where the days are seen, because a rim of the glass can begin between both.
     private func space(
         from upper: Double,
         around middle: Double,
         _ ends: Double,
         _ corner: Double,
     ) -> Mark {
-        let side = ends > 0 ? air : 0
-        let way = hiding + side
+        let (side, pixels) = (ends > 0 ? air : 0, sides)
+        let left = pixels.side(near: middle - hiding)
+        let right = pixels.side(near: middle + hiding)
         let block = Mark.Block(
             box: Box(
-                left: middle - way,
+                left: left - side,
                 top: upper,
-                width: way + way,
+                width: right - left + side + side,
                 height: scale.base - upper,
             ),
             corners: Corners(upper: ends * corner + side, lower: 0),
