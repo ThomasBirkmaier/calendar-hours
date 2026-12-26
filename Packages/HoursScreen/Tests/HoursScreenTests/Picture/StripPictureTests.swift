@@ -38,13 +38,13 @@ struct StripPictureTests {
 
     @Test
     func `fine lines run over the whole strip above and below the columns`() {
-        let picture = picture([80: .of([(8, .home)], target: 0)])
+        let picture = picture([80: .of([(8, .home)], target: 36)])
         let marks = picture.marks(on: scale(Pose(week: 80)))
         let lines = marks.filter { $0.tone == .line }
         #expect(lines.map { $0.line.map { $0.top.rounded() } } == [[350, 350], [570, 570]])
         #expect(lines.map { $0.line.map(\.left) } == [[0, 440], [0, 440]])
-        // The target of no hours opens what lies behind it, but not the line of the columns.
-        let gap = marks.lastIndex { $0.tone == .open && $0.weight != nil }
+        // The space of the days takes away what lies behind it, but not the line of the columns.
+        let gap = marks.lastIndex { $0.tone == .open && $0.block?.bottom == 570 }
         let line = marks.lastIndex { $0.tone == .line }
         #expect(gap != nil && line ?? 0 > gap ?? .max)
     }
@@ -60,7 +60,7 @@ struct StripPictureTests {
             let picture = picture(columns)
             let pose = Pose(week: 80, hours: picture.mostHours)
             let marks = picture.marks(on: scale(pose))
-            let block = marks.compactMap(\.block).first
+            let block = marks.first { $0.block != nil && $0.tone != .open }?.block
             #expect(abs((block?.height ?? 0) - 8 * (220 - 18) / (most + 2.4)) < Self.nearly)
         }
     }
@@ -156,8 +156,8 @@ struct StripPictureTests {
         let scale = scale(.resting(.hours(.month), on: today))
         let bent = picture.runner(on: scale)
         let plain = picture.runner(on: scale, isBent: false)
-        // Both days, and the line of the target with the space around it.
-        #expect(bent.marks.count { !$0.points.isEmpty } == 4)
+        // Both days and their space, but not the line of the target.
+        #expect(bent.marks.count { !$0.points.isEmpty } == 3)
         #expect(plain.marks.allSatisfy(\.points.isEmpty) && plain.marks.count == bent.marks.count)
         #expect(plain.box == bent.box)
         #expect(bent.labels == plain.labels && bent.cursor == plain.cursor)

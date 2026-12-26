@@ -10,6 +10,10 @@ struct WeekColumn: Hashable, Sendable {
         let look: DayLook
     }
 
+    private static let tenthsInHour = 10.0
+    /// More than what a sum of hours can have lost in its last digits, in tenths.
+    private static let noise = 0.000001
+
     /// The target hours as a decimal number, or nil without a target.
     let target: Double?
     /// The days from Monday to Sunday.
@@ -42,8 +46,18 @@ struct WeekColumn: Hashable, Sendable {
 
     /// The sum of the hours.
     var hours: Double { days.reduce(0) { $0 + $1.hours } }
+    /// Whether the hours reach the target as both are written: in tenths, a half rounded up.
+    ///
+    /// So the picture never says that a week falls short whose figures are equal.
+    var reachesTarget: Bool {
+        target.map { Self.tenths(hours) >= Self.tenths($0) } ?? false
+    }
     /// How much of any full day there is in the column, from 0 to 1.
     var filled: Double { days.reduce(0) { max($0, $1.look.filledInColumn) } }
+
+    private static func tenths(_ hours: Double) -> Double {
+        (hours * tenthsInHour + noise).rounded()
+    }
 
     /// Returns how much of the block of a day has a height in the column, from which it goes into
     /// the grid.

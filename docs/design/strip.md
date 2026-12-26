@@ -24,10 +24,20 @@ each week, see [Month, year and days on site](periods.md).
 - A day on site is a filled block, a day at home an outline, and its height is the hours. The days on site
   lie at the foot of the column and those at home on top of them, so their share is seen. Among both,
   later days lie below earlier ones, as in the grid. [Without days on site](without-on-site.md#days) all are
-  filled, and the target line looks different.
-- The target is a level line over each week, with an upright step where it changes. Where it crosses a
-  day, a small space around it stays free. A target of no hours lies on the line of the columns, and
-  without a target there is no line.
+  filled.
+- The target of a week is a level line that lies behind its days and is as wide as they are. Days that
+  reach the target hide it, also when only a few minutes are missing and the figures say "37.2 / 37.2". So
+  a line above a week says that the target is not reached, and a week without one needs no second look. The
+  days keep half of the width of the line free above them, in whole pixels, on their way into the grid as
+  well. So the line is thinner above a week that misses its target by less than half an hour, and no day is
+  ever cut. In a year the days rise out of their bar before much of them is seen. They hide only as much of
+  a line as is seen of them, so all lines fade evenly there.
+- The line is `soft`. Near the cursor it turns to `ink` as the date of its week does, and goes on for
+  `Design.Target.ends` beside the days, which keep the same space free there. So the ring of the cursor
+  stands on it also in a week that has reached its target. Narrow weeks have shorter ends, and those of a
+  year on an iPhone have none: the ring hides the line of its own week, and one beside the ring belongs to
+  the week beside it. On the way to a year the ends go before the bar is seen, which is wider than the days.
+- A week without a target, or with nothing to work because every day is off, has no line.
 - A day off has no block. It is seen as a lower target, and as a dot in the grid.
 - The strip fades out at both edges of the screen, because it goes on there. A year does not fade.
 - Small lines hang from the line of the columns: one for each week, shorter ones for the days, long ones
@@ -131,8 +141,10 @@ glass. The layers from below:
 - A block turns from grey to ink exactly at the edge of the glass.
 - The rims bend the outlines of the weeks a little, as a thick edge does. The package has done this
   already: the view paints finished outlines. The outer edge is bent and the line of a day at home lies
-  just inside it, so days on site and at home end at the same place. No text is bent, and neither are the
-  small lines below the columns.
+  just inside it, so days on site and at home end at the same place. The line at a target goes to the side
+  with the edges of its days and stays at its height, because this height is a value. So days that rise in
+  a rim can hide the line of a small miss there, but only while their week passes: in a year, whose weeks
+  rest below the rims, nothing rises. No text is bent, and neither are the small lines below the columns.
 - The glass swells by `Design.Runner.swell` at both ends when a finger comes down on it, and by
   `swellOfSide` on each side, as that of the system does. It stays so until the finger leaves. A finger
   beside it moves the strip and leaves the glass as it is, because the glass of the system answers only a

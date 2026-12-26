@@ -15,15 +15,14 @@ public struct Mark: Hashable, Sendable {
         /// A text that moves with the picture.
         case label(Label)
 
-        /// The same form in straight pieces, or nil for one that the glass never bends.
+        /// The same form in straight pieces, or nil for one whose outline the glass never bends.
         ///
         /// Those of a block are its edge, also when only a line inside of it is seen.
         var inPieces: Outline? {
             switch self {
             case .block(let block): block.inPieces
-            case .line(let line): line.inPieces
             case .dot(let dot): dot.inPieces
-            case .frame, .fade, .outline, .label: nil
+            case .line, .frame, .fade, .outline, .label: nil
             }
         }
 

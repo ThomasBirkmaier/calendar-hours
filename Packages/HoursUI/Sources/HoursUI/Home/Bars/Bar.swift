@@ -3,7 +3,7 @@ import SwiftUI
 /// A level bar that begins at the left edge and fills a part of the width.
 struct Bar: Shape {
     /// The corners have this part of the height.
-    private static let corner = 0.25
+    static let corner = 0.25
 
     /// How much of the width it fills.
     var part: Double

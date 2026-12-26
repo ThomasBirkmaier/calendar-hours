@@ -34,6 +34,13 @@ public struct StripScale: Hashable, Sendable {
     var columnWidth: Double {
         width - grown(Design.Column.sides, over: Design.Column.sidesGrow)
     }
+    /// How round its corners are.
+    var columnRadius: Double {
+        grown(Design.Column.radius, over: Design.Column.radiusGrows)
+    }
+    /// The width of the bar of a week in a year, in whole pixels, because one more or less is seen
+    /// among so many.
+    var barWidth: Double { pixels.width(width - Design.Column.barSides) }
     /// The height of a row in the grid of days.
     var row: Double { (frame.height - Design.Column.gridHead) / Double(Design.Open.workingDays) }
     /// The width that a year has in a narrow frame while it shows hours, whatever is open now.

@@ -149,7 +149,7 @@ is the width of a week there. The last column is the figure WITHOUT days on site
 - The glass has 4 beside the week, corners of 14 and ends 26 below the line of the columns, also for a month.
 - A year fills the window between 24 on both sides, 34 on the left with letters of the weekdays. Its weeks
   are at most 0.75 of a week wide, so opening it never zooms in. In a wider window it stands in the middle.
-  The weeks of other years are not drawn, nor the step of the target line towards them.
+  The weeks of other years are not drawn.
 - A week of the year keeps its days from a width of 15 on, else it is one bar. Between two days there is
   always at least one pixel of the display, the same everywhere.
 - In a year the glass, with corners of 9, makes room for itself. The weeks beside it move 4.5…3.6 away by a

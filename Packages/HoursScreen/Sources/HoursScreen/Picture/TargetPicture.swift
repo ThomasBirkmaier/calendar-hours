@@ -1,42 +1,68 @@
-/// Draws the line over the weeks at the height of their target hours, with a fine step from one
-/// week to the next.
+/// Draws the target of each week as a level line that lies behind its days.
+///
+/// Days that reach the target hide its line. So one look tells which weeks do not reach it: only
+/// above them a line is seen.
 struct TargetPicture {
+    /// A column in front of a line.
+    struct Layer {
+        let week: ColumnPicture
+        /// The forms of its days, what lies behind first.
+        let bodies: [ColumnPicture.Body]
+
+        /// The marks of its days.
+        var days: [Mark] { bodies.flatMap(\.marks) }
+
+        init(_ week: ColumnPicture) {
+            self.week = week
+            bodies = week.bodies
+        }
+    }
+
     let columns: ChangingWeeks<WeekColumn>
     let scale: StripScale
 
-    /// How much of the line is seen, from 0 to 1, because days have no height that means hours.
+    /// How much of the lines is seen, from 0 to 1, because days have no height that means hours.
     var opacity: Double { 1 - scale.share.part(of: Design.Target.goes) }
+    /// Half of the width of the days of a week, which are one bar in a year.
+    private var half: Double { scale.columnWidth.mixed(with: scale.barWidth, scale.year).half }
+    /// Half of what they hide of a line, which is as wide as this bar before much of it is seen.
+    private var hiding: Double {
+        let part = scale.year.part(of: Design.Target.barHides)
+        return max(scale.columnWidth.mixed(with: scale.barWidth, part).half, half)
+    }
+    /// How thick a line is of which all is seen.
+    private var whole: Double { scale.pixels.width(Design.Line.target) }
+    /// What stays free between the days and a line: whole pixels, so that it is never less.
+    private var air: Double { scale.pixels.width(whole.half) }
 
-    /// Returns the marks of a week, or none when it has no target.
-    func marks(of number: Int) -> [Mark] {
-        guard opacity > 0, let column = columns[number], let target = column.target,
+    /// Returns the marks of the target of a week.
+    ///
+    /// Where a column gives way to another one, each has its own line and hides those of both as
+    /// far as it is seen. So the line comes or goes as evenly as they do.
+    ///
+    /// - Parameters:
+    ///   - number: The number of the week.
+    ///   - layers: Its columns, whose days can be on their way into the grid.
+    ///   - part: How much of the week is seen, from 0 to 1.
+    /// - Returns: The lines and the spaces that the days take from them, or nothing when the week
+    ///   has no target or no hours to work.
+    func marks(of number: Int, behind layers: [Layer], seen part: Double) -> [Mark] {
+        guard let column = columns[number], let target = column.target,
             let level = level(of: number)
         else { return [] }
-        let start = Spot(left: scale.middle(of: number) - scale.width.half, top: level)
-        let end = Spot(left: start.left + scale.width, top: level)
-        // In a year, 53 steps would look like a fence, and free weeks have no line at all.
-        let steps = 1 - scale.year
-        let line = steps.mixed(with: 1, target.part(of: Design.Target.comesInYear))
-        // Where all blocks are full, the line is seen without air, which would cut a day into two,
-        // and only in its darkest tone.
-        let onSite = scale.pose.onSite
-        let marks =
-            [
-                mark(from: start, to: end, width: Design.Target.air, .open)
-                    .faded(to: steps * onSite),
-                mark(from: start, to: end, width: Design.Line.target, .ink)
-                    .turned(to: .soft, scale.year * onSite)
-                    .faded(to: line),
-            ] + [step(to: start, from: number - 1)].compactMap { $0?.faded(to: steps) }
-        return marks.map { $0.faded(to: column.targetPart) }
+        let seen = part * opacity * column.targetPart * target.part(of: Design.Target.comes)
+        guard seen > 0 else { return [] }
+        let marks = layers.map { marks(at: level, behind: $0) }
+        return marks.map { $0.line.faded(to: seen) } + marks.flatMap(\.spaces)
     }
 
     /// Returns how much a week has a target, from 0 to 1.
     func part(of number: Int) -> Double { columns[number]?.seenTarget ?? 0 }
 
-    /// Returns the height of the line over a week, or nil when it has no target.
+    /// Returns the height of the target of a week, or nil when it has none.
     ///
-    /// A target of no hours still stands clear of the line on which the columns stand.
+    /// The ring of the cursor stands there also when nothing is to be done, clear of the line on
+    /// which the columns stand.
     func level(of number: Int) -> Double? {
         columns[number]?.target
             .map { hours in
@@ -44,17 +70,117 @@ struct TargetPicture {
             }
     }
 
-    /// Returns the line that leads up or down to where the line over a week begins, or nil when the
-    /// week before has the same height or no target.
-    private func step(to start: Spot, from last: Int) -> Mark? {
-        guard let level = level(of: last), level != start.top else { return nil }
-        let corner = Spot(left: start.left, top: level)
-        return mark(from: corner, to: start, width: Design.Line.hair, .ink)
-            .faded(to: part(of: last))
+    /// Returns the middle of a line that is seen whole at a height, around which the ring of the
+    /// cursor stands.
+    func middle(at level: Double) -> Double {
+        scale.pixels.edge(near: level - air) + whole.half
+    }
+}
+
+extension TargetPicture {
+    /// Returns the line at a height behind a column, and the spaces that its days take from it.
+    ///
+    /// While the days of a year come out of their bar, this bar alone says how thick the line is.
+    /// They rise before much of them is seen, so they hide only as much of the line as is seen of
+    /// them, and it goes as evenly as the bar.
+    private func marks(at level: Double, behind layer: Layer) -> (line: Mark, spaces: [Mark]) {
+        let near = 1 - abs(Double(layer.week.number) - scale.pose.week)
+        // Where weeks are narrow, there is no room for ends beside the days.
+        let ends =
+            near.part(of: Design.Target.endsCome) * scale.width.part(of: Design.Column.radiusGrows)
+        let (middle, upper) = (layer.week.middle, level - air)
+        let feet = layer.bodies.map { body in
+            // Days that reach the target hide the line, also when a pixel is missing.
+            min(top(of: body.marks) - air, layer.week.column.reachesTarget ? upper : .infinity)
+        }
+        let rests = feet.map { rest(from: upper, to: $0) }
+        // The last of them is the one in front.
+        let thick = rests.reduce(whole) { $1 > 0 ? $1 : whole }
+        let line = line(from: upper, thick, around: middle, ends)
+            .turned(to: .ink, near.part(of: Design.Label.turns))
+        let corners = layer.bodies.map { ends > 0 ? corner(of: $0.marks) : 0 }
+        let spaces = zip(corners, zip(feet, rests))
+            .map { corner, place in
+                let (foot, rest) = place
+                return rest > 0
+                    ? space(from: max(foot, upper + rest), around: middle, 0, corner)
+                    : space(from: foot, around: middle, ends, corner)
+            }
+        // The one in front hides the line as a whole, the other one as far as it is seen.
+        let parts = layer.bodies.dropLast().map(\.seen) + [layer.week.seen]
+        return (line.faded(to: layer.week.seen), zip(spaces, parts).map { $0.faded(to: $1) })
     }
 
-    private func mark(from start: Spot, to end: Spot, width: Double, _ tone: Tone) -> Mark {
-        let line = Mark.Line(start: start, end: end, width: width)
-        return Mark(form: .line(line), tone: tone, opacity: opacity)
+    /// Returns where the highest of some days ends, on its way into the grid as well.
+    private func top(of days: [Mark]) -> Double {
+        days.reduce(scale.base) { top, day in
+            if case .block(let block) = day.form { min(top, block.box.top) } else { top }
+        }
+    }
+
+    /// Returns how round the space beside some days is: like the highest of them, whose corners are
+    /// small when it is short.
+    ///
+    /// A lower one has a say as well, by how far it lies below, so that nothing leaps and no day is
+    /// touched while two of them pass one another.
+    private func corner(of days: [Mark]) -> Double {
+        let blocks = days.compactMap { day in
+            if case .block(let block) = day.form { block.sharp(on: scale.pixels) } else { nil }
+        }
+        let top = blocks.map(\.box.top).min() ?? 0
+        return blocks.map { $0.corners.upper + $0.box.top - top }.min() ?? 0
+    }
+
+    /// Returns how thick a line stays that has its upper edge at one height, while the space of the
+    /// days begins at another one, or 0 when they reach the line.
+    ///
+    /// A line that this space would cut is thinner from end to end, and always has a pixel.
+    private func rest(from upper: Double, to foot: Double) -> Double {
+        guard foot > upper else { return 0 }
+        let pixels = scale.pixels
+        return (pixels.edge(near: foot) - pixels.edge(near: upper))
+            .clamped(to: pixels.width(0)...whole)
+    }
+
+    /// Returns the line below its upper edge, with a part of its ends.
+    private func line(
+        from upper: Double,
+        _ thick: Double,
+        around middle: Double,
+        _ ends: Double,
+    ) -> Mark {
+        let (level, way) = (upper + thick.half, half + ends * Design.Target.ends)
+        let line = Mark.Line(
+            start: Spot(left: middle - way, top: level),
+            end: Spot(left: middle + way, top: level),
+            width: thick,
+        )
+        return Mark(form: .line(line), tone: .soft, opacity: 1)
+    }
+
+    /// Returns the space of the days, which takes away what lies behind it.
+    ///
+    /// It is as wide as they are. Only where the line goes on beside them with a part of its ends,
+    /// it keeps these clear of the days and is round beside their corners.
+    private func space(
+        from upper: Double,
+        around middle: Double,
+        _ ends: Double,
+        _ corner: Double,
+    ) -> Mark {
+        let side = ends > 0 ? air : 0
+        let way = hiding + side
+        let block = Mark.Block(
+            box: Box(
+                left: middle - way,
+                top: upper,
+                width: way + way,
+                height: scale.base - upper,
+            ),
+            corners: Corners(upper: ends * corner + side, lower: 0),
+            outline: nil,
+        )
+        // It does not fade with the line, otherwise this would shine through the days.
+        return Mark(form: .block(block), tone: .open, opacity: 1)
     }
 }

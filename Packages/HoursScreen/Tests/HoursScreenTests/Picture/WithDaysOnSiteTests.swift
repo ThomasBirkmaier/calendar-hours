@@ -11,16 +11,16 @@ import Testing
 struct WithDaysOnSiteTests {
     /// What is open, and the number of the marks that are seen with the sum of their places.
     private static let states: [(open: Place.Open?, sums: [Double])] = [
-        (nil, [172, 263_006.03]),
-        (.hours(.week), [205, 292_928.93]),
-        (.hours(.month), [217, 230_141.50]),
-        (.hours(.year), [125, 184_276.58]),
+        (nil, [168, 259_958.14]),
+        (.hours(.week), [201, 289_218.06]),
+        (.hours(.month), [211, 225_030.25]),
+        (.hours(.year), [179, 277_400.81]),
         (.attendance(.week), [192, 291_030.02]),
         (.attendance(.month), [243, 266_585.22]),
         (.attendance(.year), [327, 486_788.06]),
-        (.others(.week), [172, 260_396.89]),
-        (.others(.year), [125, 179_761.47]),
-        (.settings(nil), [111, 185_518.78]),
+        (.others(.week), [168, 257_949.83]),
+        (.others(.year), [179, 272_740.84]),
+        (.settings(nil), [165, 278_977.19]),
     ]
 
     private var scenario = Scenario()
