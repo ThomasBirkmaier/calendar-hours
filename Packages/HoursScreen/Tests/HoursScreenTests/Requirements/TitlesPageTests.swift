@@ -29,6 +29,14 @@ struct TitlesPageTests {
         return chosen.sorted()
     }
 
+    @Test(arguments: TitleList.allCases)
+    func `before the first reading there is no title and nothing to say about it`(
+        list: TitleList
+    ) {
+        let page = TitlesPage(for: list, scenario.settings, scenario.unread, .british)
+        #expect(page.choices == .waiting && page.all == nil && page.note == nil)
+    }
+
     @Test
     mutating func `[SR-fe5adc101f1a/AK-c1dt] [SR-fe5adc101f1a/AK-r9cp] each title is offered`() {
         addAllDay("Sick", "Trade fair", "Sick", in: Scenario.work)
