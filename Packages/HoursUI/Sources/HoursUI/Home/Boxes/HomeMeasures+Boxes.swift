@@ -13,12 +13,14 @@ extension HomeMeasures {
     /// The upper edge of the boxes of the week.
     private static let head = 6.0
     /// How far the boxes of the week reach below the foot of the figure while its days are open,
-    /// above the times of day.
+    /// or below the time with the commute, above the times of day.
     private static let footOfOpen = 15.0
     /// How far they reach below the line of the week when a cause stands there.
     private static let footOfCause = 14.0
 
-    private var footOfOpenWeek: Double { heights.figure + Self.footOfOpen * text }
+    private var footOfOpenWeek: Double {
+        heights.figure + Self.footOfOpen * text + commute.height
+    }
 
     /// Returns the box in which VoiceOver finds why figures are absent.
     ///

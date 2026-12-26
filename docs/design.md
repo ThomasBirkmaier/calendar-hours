@@ -266,7 +266,6 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
 | `Pose.daysOnSite`, whose days on site are seen, on every way | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
-| `HoursFigure.withCommute` with `Room.placeOfCommute(in:_:)` and `Room.heightOfCommute(onSite:)` | nothing: a new view beside `HoursText`, and a line in `WeekGroup` and `PeriodGroup` of the list for large text. In `HomeMeasures+Boxes` the 15 below the foot of the open week, which are 15 and this line |
 | `RateSplit.shortestText` | the split of a year in `PeriodRate` where the short form would be smaller than 11, at a width of 375 from a text of 1.24 on |
 
 ### In a window on a Mac

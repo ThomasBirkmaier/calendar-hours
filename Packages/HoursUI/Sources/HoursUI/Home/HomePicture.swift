@@ -46,6 +46,9 @@ struct HomePicture: View {
             WeekRateBar(part: onSite?.week.rate.part, measures: measures)
             row(.month, figures.month, onSite?.month, top: measures.heights.month.top)
             row(.year, figures.year, onSite?.year, top: measures.heights.year.top)
+            withCommute(figures.week.hours, at: measures.commute.week)
+            withCommute(figures.month.hours, at: measures.commute.month)
+            withCommute(figures.year.hours, at: measures.commute.year)
             WeekMarks(marks: week.marks, frames: frames, meter: meter).fills(measures.whole)
         }
     }
@@ -59,6 +62,11 @@ struct HomePicture: View {
                 DayTexts(day: day, place: place)
             }
         }
+    }
+
+    /// Returns the time with the commute below the hours of a period.
+    private func withCommute(_ hours: HoursFigure, at place: CommutePlace) -> some View {
+        WithCommute(text: hours.withCommute, place: place, columns: measures.columns)
     }
 
     /// Returns the row of the month or the year with its days on site.

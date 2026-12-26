@@ -37,6 +37,9 @@ struct PeriodGroup: View {
                 if let today = row.upToToday?.text {
                     Text(verbatim: today).listText(.footnote, .semibold, .soft)
                 }
+                if let commute = row.hours.withCommute {
+                    Text(verbatim: commute).listText(.footnote, .regular, .soft)
+                }
             }
         }
         if !parts.isEmpty { PartRows(parts: parts, take: take) }

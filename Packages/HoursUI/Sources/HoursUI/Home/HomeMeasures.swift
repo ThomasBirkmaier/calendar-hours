@@ -10,6 +10,8 @@ struct HomeMeasures: Equatable {
     let heights: Heights
     /// The columns.
     let columns: Columns
+    /// The line for the time with the commute below the hours that are open.
+    let commute: CommuteLines
     /// The width of the window.
     let width: Double
     /// The height of the window down to the lower edge of the strip.
@@ -58,6 +60,7 @@ struct HomeMeasures: Equatable {
         let pose = screen.pose(at: moment)
         heights = screen.room.heights(pose)
         columns = screen.room.columns(pose)
+        commute = CommuteLines(in: screen.room, pose)
         let strip = screen.room.strip(pose)
         width = strip.width
         foot = strip.bottom

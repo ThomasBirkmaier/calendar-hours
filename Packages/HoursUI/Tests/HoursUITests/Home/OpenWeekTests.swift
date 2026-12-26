@@ -26,7 +26,7 @@ struct OpenWeekTests {
 
     /// Returns the area between the hours of an open week and its first day.
     private static func aboveDays(of test: TestSession) throws -> CGRect {
-        let head = test.measures.heights.figure + 15
+        let head = test.measures.heights.figure + 15 + test.measures.commute.height
         let first = try #require(try test.drawing().rows.first)
         return CGRect(x: 20, y: head, width: 400, height: first.box.top - head)
     }
