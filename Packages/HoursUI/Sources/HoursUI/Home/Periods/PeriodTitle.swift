@@ -22,10 +22,13 @@ struct PeriodTitle: View {
             Text(verbatim: name)
                 .lettering(place.size(of: \.nameSize), .semibold, .ink)
                 .minimumScaleFactor(measures.least(HomeDesign.Row.least))
-                .contentTransition(.opacity)
-                // The name of another month takes its place at once.
-                .animation(.calm(Springs.sign), value: name == row.name.title)
-                .id(row.name)
+                .modifier(
+                    FormFade(
+                        name: row.name,
+                        isShort: name != row.name.title,
+                        isUsed: measures.hasTitleBar,
+                    )
+                )
             Chevron(isOpen: true, rise: Self.rise * measures.text)
                 .opacity(row.hours.isOpen ? 1 : 0)
                 .animation(.calm(Springs.sign), value: row.hours.isOpen)

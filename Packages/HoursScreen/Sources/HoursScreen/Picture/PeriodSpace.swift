@@ -24,6 +24,9 @@ public struct PeriodSpace: Hashable, Sendable {
     /// It stands there only where the days of the week always do. In the column it stands behind
     /// the days of which the rate is made.
     public let sign: Double
+    /// How much is seen of these days in words, from 1 in the column to 0 in a page, which has no
+    /// room for them.
+    public let split: Double
 
     /// Whether this chooses the forms of the texts.
     ///
@@ -98,6 +101,7 @@ extension Room {
             below: below,
             note: isWide ? columns.shareEnd - columns.line - Title.noteAir : nil,
             sign: share.clamped(to: 0...1) * way.rows,
+            split: way.splits,
         )
     }
 }

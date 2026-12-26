@@ -116,13 +116,14 @@ struct HomeView: View {
                 measures: measures,
                 turn: turn,
             ) { take(.step($0)) }
+            .fades(in: nil, out: measures.hasTitleBar ? WideOthers.leaves : nil)
         }
     }
 
     private var boxes: some View {
         Board {
             if measures.isWide {
-                EventClicks(week: week) { take(.step($0)) }.fills(measures.whole)
+                EventClicks(week: week, days: days) { take(.step($0)) }.fills(measures.whole)
             } else {
                 // A finger can pull everywhere above the strip, also between the boxes.
                 Color.clear

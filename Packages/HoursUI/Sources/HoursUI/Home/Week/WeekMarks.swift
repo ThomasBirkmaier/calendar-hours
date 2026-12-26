@@ -11,7 +11,7 @@ struct WeekMarks: View {
 
     /// The marks of the week, the first one at the back.
     let marks: [Mark]
-    /// The lines around the figures that are open.
+    /// The line between two leaves, and those around the figures that are open.
     let frames: [Mark]
     /// How far it begins above the picture.
     let head: Double

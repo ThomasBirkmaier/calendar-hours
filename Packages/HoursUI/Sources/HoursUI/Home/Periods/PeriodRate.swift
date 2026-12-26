@@ -25,7 +25,7 @@ struct PeriodRate: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            if !place.space.choosesForms { split }
+            if place.space.split > 0 { split }
             Spacer(minLength: HomeDesign.Row.split)
             if let rate = onSite.rate.percent.text {
                 if place.space.choosesForms {
@@ -61,7 +61,7 @@ struct PeriodRate: View {
             let isWide = measures.width >= HomeDesign.Row.wide
             SplitText(text: (isWide ? days.text : days.shortText).text ?? "", hasSign: hasSign)
                 .minimumScaleFactor(measures.least(HomeDesign.Row.leastSplit))
-                .opacity(measures.share.part(of: HomeDesign.Row.splitComes))
+                .opacity(measures.share.part(of: HomeDesign.Row.splitComes) * place.space.split)
         }
     }
 

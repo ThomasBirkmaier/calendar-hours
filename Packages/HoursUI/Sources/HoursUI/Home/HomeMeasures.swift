@@ -20,10 +20,6 @@ struct HomeMeasures: Equatable {
     let foot: Double
     /// Whether the name and the dates of the week stand in a title bar and not above its figure.
     let hasTitleBar: Bool
-    /// Whether the days of the week always stand below its figure.
-    let isWide: Bool
-    /// How far the days of the week stand below its figure, because it is open or always.
-    let standing: Double
     /// How far the hours have turned into days on site.
     let share: Double
     /// How much is seen of the title above the days on site of the week, and how far a sign behind
@@ -62,6 +58,8 @@ struct HomeMeasures: Equatable {
     /// The pixels of the screen.
     let grid: PixelGrid
 
+    /// Whether the days of the week always stand below its figure.
+    var isWide: Bool { wide != nil }
     /// How far the week is open, from 0 to 1 and a little beyond.
     ///
     /// Where its days always stand, it is not.
@@ -88,8 +86,7 @@ struct HomeMeasures: Equatable {
         let strip = room.strip(pose)
         width = strip.width
         foot = strip.bottom
-        (hasTitleBar, isWide) = (room.hasTitleBar, room.arrangement.isWide)
-        standing = pose.standing
+        hasTitleBar = room.hasTitleBar
         share = pose.shareAbove
         rateTitle = room.rateTitle(pose)
         besideSign = room.besideChevron(pose)
@@ -114,7 +111,7 @@ struct HomeMeasures: Equatable {
         cells = room.calendarCells(pose)
         inCell = cells.first.map { CalendarCell.Space(in: $0, on: room) }
         (others, places) = (room.others(pose), room.calendarGrid(pose))
-        wide = isWide ? WideBoxes(in: room, pose) : nil
+        wide = room.arrangement.isWide ? WideBoxes(in: room, pose) : nil
         grid = PixelGrid(density: density)
     }
 

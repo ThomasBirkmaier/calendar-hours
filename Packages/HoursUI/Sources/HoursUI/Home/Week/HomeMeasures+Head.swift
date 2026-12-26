@@ -34,6 +34,6 @@ extension HomeMeasures {
         let size = HomeDesign.Size.name * text
         let width = SystemFont.width(of: difference, size: size, weight: .regular)
         let open = endOfDifference - width - Self.air
-        return end.mixed(with: min(open, end), opening)
+        return end.mixed(with: min(open, end), opening.part(of: 0...1))
     }
 }

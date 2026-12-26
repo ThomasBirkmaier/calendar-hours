@@ -28,28 +28,18 @@ extension HomeMeasures {
         ///
         /// The hours of the week always stand there, so a click on them only leads back to them.
         func boxes(of figures: HomeFigures) -> [FigureBox] {
-            let (week, month, year) = (figures.week, figures.month, figures.year)
-            let rate = figures.hasDaysOnSite ? week.onSite?.rate : nil
-            return [
-                box(.week, week.hours, rate),
-                box(.month, month.hours, figures.onSite(beside: month)?.rate),
-                box(.year, year.hours, figures.onSite(beside: year)?.rate),
-            ]
-            .flatMap(\.self)
-        }
-
-        private func box(
-            _ unit: Period.Unit,
-            _ figure: HoursFigure,
-            _ rate: RateFigure?,
-        ) -> [FigureBox] {
-            let first = figure.isButton ? hours[unit] : nil
-            let second = rate == nil ? nil : onSite[unit]
-            return [
-                first.map { FigureBox(id: figure.step, box: CGRect($0)) },
-                second.flatMap { box in rate.map { FigureBox(id: $0.step, box: CGRect(box)) } },
-            ]
-            .compactMap(\.self)
+            Period.Unit.allCases.flatMap { unit in
+                let (figure, rate) = (figures.hours(of: unit), figures.rate(of: unit))
+                let first = figure.isButton ? hours[unit] : nil
+                let second = onSite[unit]
+                return [
+                    first.map { FigureBox(id: figure.step, box: CGRect($0)) },
+                    rate.flatMap { rate in
+                        second.map { FigureBox(id: rate.step, box: CGRect($0)) }
+                    },
+                ]
+                .compactMap(\.self)
+            }
         }
     }
 }

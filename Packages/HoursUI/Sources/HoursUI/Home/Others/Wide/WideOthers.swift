@@ -9,7 +9,7 @@ struct WideOthers: View {
     /// How long one takes to go, and then the other one to come, in seconds.
     private static let goes = 0.12
     private static let comes = 0.24
-    private static let leaves = Animation.easeOut(duration: goes)
+    static let leaves = Animation.easeOut(duration: goes)
     private static let arrives = Animation.easeOut(duration: comes).delay(goes)
 
     /// The calendars, or nil when there are none or something else has their place.

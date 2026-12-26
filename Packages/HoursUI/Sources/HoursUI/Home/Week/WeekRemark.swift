@@ -2,7 +2,7 @@ import HoursScreen
 import SwiftUI
 
 /// What stands behind the target where the days of the week always stand: how much longer or
-/// shorter the week is, or that nothing is known of it.
+/// shorter the week is, or that it holds nothing yet.
 struct WeekRemark: View {
     /// What the week says.
     let week: WeekPage

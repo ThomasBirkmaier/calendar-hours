@@ -67,6 +67,16 @@ struct PeriodSpaceTests {
     }
 
     @Test
+    func `the days of which a rate is made go before they have to get narrow`() {
+        let open = Pose.resting(.attendance(.month))
+        let seen = { (page: Double) in
+            Room.window(664).space(open.with(.page, page), of: .month).split
+        }
+        #expect(seen(0) == 1 && seen(0.25) == 0 && seen(1) == 0)
+        #expect(seen(0.1) > seen(0.2) && seen(0.2) > 0)
+    }
+
+    @Test
     func `in the column and on the sheet the hours keep their size`() {
         let row = scenario.row(.year)
         for pose in [Pose.resting(), .resting(.attendance(.year)), .resting(in: .sheet)] {

@@ -1,4 +1,5 @@
 import CoreGraphics
+import HoursCore
 import HoursScreen
 
 extension HomeMeasures {
@@ -75,23 +76,12 @@ extension HomeMeasures {
     /// - Returns: The boxes, those of the days at the end.
     func boxes(of figures: HomeFigures, _ days: [DayPlace]) -> [FigureBox] {
         if let wide { return wide.boxes(of: figures) }
-        let (week, month, year) = (figures.week, figures.month, figures.year)
-        let rate = figures.hasDaysOnSite ? week.onSite?.rate : nil
+        let row = { row(figures.hours(of: $0), figures.rate(of: $0), from: $1, to: $2) }
         // The sentences of the settings stand above the line of the week.
         let first = settings > 0 ? headOfLines : Self.head
-        return row(week.hours, rate, first, foot(of: week))
-            + row(
-                month.hours,
-                figures.onSite(beside: month)?.rate,
-                heights.month.top,
-                heights.month.bottom,
-            )
-            + row(
-                year.hours,
-                figures.onSite(beside: year)?.rate,
-                heights.year.top,
-                heights.year.bottom,
-            )
+        return row(.week, first, foot(of: figures.week))
+            + row(.month, heights.month.top, heights.month.bottom)
+            + row(.year, heights.year.top, heights.year.bottom)
             + days.map { FigureBox(id: .day($0.id), box: CGRect($0.box)) }
     }
 
@@ -106,8 +96,8 @@ extension HomeMeasures {
     private func row(
         _ hours: HoursFigure,
         _ rate: RateFigure?,
-        _ top: Double,
-        _ foot: Double,
+        from top: Double,
+        to foot: Double,
     ) -> [FigureBox] {
         let end = width - Self.side
         let middle = rate == nil ? end : columns.line
