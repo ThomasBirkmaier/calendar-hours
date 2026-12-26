@@ -119,7 +119,7 @@ extension TargetPicture {
         let (middle, upper, column) = (layer.week.middle, level - air, layer.week.column)
         let feet = layer.bodies.map { foot(below: top(of: $0.marks), column, upper) }
         // The last of them is the one in front.
-        let front = rest(from: upper, to: feet.last ?? .infinity, column.reached)
+        let front = rest(from: upper, to: feet.reduce(.infinity) { $1 }, column.reached)
         let thick = scale.pixels.width(front.thick)
         let line = line(from: front.upper, thick, around: middle, ends)
             .turned(to: .ink, max(near.part(of: Design.Label.turns), layer.week.pointer))

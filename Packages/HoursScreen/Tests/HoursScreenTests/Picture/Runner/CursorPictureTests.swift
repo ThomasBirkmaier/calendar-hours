@@ -83,11 +83,13 @@ struct CursorPictureTests {
     @Test(arguments: [Pixels(density: 2), .sharpest])
     func `the ring stands around the middle of the line at the target`(screen: Pixels) {
         let scale = StripScale(.resting().with(.hours, 202 / 3.7 - 2.4), on: screen)
-        // A line is thinner above a week that misses its target by a few minutes.
-        for (hours, missing) in stride(from: 30.0, to: 34, by: 0.13)
-            .flatMap({ hours in [0.0, 0.051, 0.1, 0.2, 0.3, 4].map { (hours, $0) } })
-        {
-            let column = WeekColumn.of([(hours - missing, .onSite)], target: hours)
+        let weeks = stride(from: 30.0, to: 34, by: 0.13)
+            .flatMap { target in
+                // The line is thinner above a week that misses its target by a few minutes.
+                let days = [0.0, 0.051, 0.1, 0.2, 0.3, 4].map { [(target - $0, DayKind.onSite)] }
+                return ([[]] + days).map { WeekColumn.of($0, target: target) }
+            }
+        for column in weeks {
             let cursor = cursor(over: [Self.present: column], on: scale)
             let week = ColumnPicture(
                 column: column,
