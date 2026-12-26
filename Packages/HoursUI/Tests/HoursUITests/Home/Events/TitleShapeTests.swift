@@ -88,7 +88,7 @@ struct TitleShapeTests {
         let (grid, widths) = (try test.events().grid, test.session.widths)
         let title = try #require(try test.titles().first { $0.name == "Party" })
         let usual = TitleShape(of: title, beside: "8.75", in: grid, text: 1, widths)
-        let wide = TitleShape(of: title, beside: "1", in: grid, text: 1, widths)
+        let wide = TitleShape(of: title, beside: "", in: grid, text: 1, widths)
         // Hours of the title itself always have their room.
         let own = widths.width(of: title.hours, size: 15, weight: .semibold)
         #expect(abs(wide.day - (grid.space.right - own - 14)) < 0.001)

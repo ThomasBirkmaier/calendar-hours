@@ -231,10 +231,10 @@ of their own. What only a view knows moves by these springs:
 | --- | --- |
 | bars, rails, notches and marks of now go to a new value | 0.41 |
 | on a Mac: line below the name of the calendar on the strip | 0.42 |
-| the name of the period or "Work" makes room for that of an open calendar | 0.42 |
+| the name of the period makes room for that of an open calendar | 0.42 |
 | a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
-| places in the line of other calendars | 0.36 |
+| places in the line of other calendars, also when "Work" makes room | 0.36 |
 | a title opens or closes: the rows below it, its chevron and the way of the list | 0.36 |
 | sheet with the events of a day | 0.28 |
 
