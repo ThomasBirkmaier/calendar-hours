@@ -10,6 +10,7 @@ extension Place {
         // The hours of a week are not what stands there at rest, so the others close instead.
         case .hours, nil: return .tap(.hours(next == .week ? unit : next))
         case .attendance, .remaining: return .tap(.attendance(next))
+        case .work: return .frame(next)
         case .others: return .tap(.others(next))
         case .other(let calendar, _): return .tap(.other(calendar, next))
         case .settings: return nil

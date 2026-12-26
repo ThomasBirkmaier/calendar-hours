@@ -1,7 +1,7 @@
 import HoursScreen
 
 extension Tap {
-    /// Whether it opens or closes an other calendar, or the list of them.
+    /// Whether it opens or closes an other calendar, the titles of work or the list of calendars.
     var isOfOthers: Bool {
         if case .step(.tap(let open)) = self { open.isOfOthers } else { false }
     }

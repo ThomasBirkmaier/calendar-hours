@@ -67,6 +67,17 @@ struct MenuStepTests {
     }
 
     @Test
+    func `the titles of work stay open in a month and in a year only`() {
+        test.finish(.tap(.work(.month)))
+        frame(.year)
+        #expect(place.open == .work(.year))
+        frame(.month)
+        #expect(place.open == .work(.month))
+        frame(.week)
+        #expect(place.open == nil)
+    }
+
+    @Test
     func `beside the events of a day an item does all that it says`() {
         func openDay() {
             test.finish(.tap(.hours(.week)))

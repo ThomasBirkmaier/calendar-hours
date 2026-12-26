@@ -39,7 +39,7 @@ struct HomeMemory: Equatable {
         switch place.open {
         case .others: stage.tiesLineToEvents ? .listAfterEvents : .list
         case .other: stage == .line ? .line : .eventsAfterList
-        case .hours, .attendance, .remaining, .settings, nil: .line
+        case .hours, .attendance, .remaining, .work, .settings, nil: .line
         }
     }
 }
