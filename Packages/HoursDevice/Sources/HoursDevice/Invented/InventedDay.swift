@@ -146,7 +146,7 @@ struct InventedDay {
         let (start, end) = (times.morning.lowerBound, times.afternoon.upperBound)
         let home = end + Self.wayFromWork
         return [(start - Self.way)...start, home...(home + Self.way)]
-            .map { Slot(title: InventedSource.commute, calendar: .office, hours: $0) }
+            .map { Slot(title: "Train", calendar: .commute, hours: $0) }
     }
 
     private func allDay(_ title: String, in calendar: InventedCalendar) -> CalendarEvent {

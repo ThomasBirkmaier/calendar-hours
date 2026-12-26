@@ -4,6 +4,11 @@ import Testing
 
 @Suite("What a widget shows without a new reading")
 struct WidgetScheduleTests {
+    private static let commute = DeviceCalendar(
+        id: CalendarID("commute"),
+        description: CalendarDescription(title: "Commute", account: "Home"),
+    )
+
     private let clock = DayClock(timeZone: .current)
 
     private func time(on day: Day, _ hour: Int, _ minute: Int = 0) -> Date {
@@ -16,11 +21,12 @@ struct WidgetScheduleTests {
     {
         let store = ChangingStore()
         store.content = content
+        store.content.calendars.append(Self.commute)
         let schedule = WidgetSchedule(readingAt: time, clock: clock)
         let snapshot = Snapshot(of: [schedule.days], clock: clock, at: time, in: store)
         var settings = SettingsDocument()
         settings.assign(.work, to: ChangingStore.Content.office.description, at: .now)
-        settings.select(EventTitle("Commute"), in: .commute, isSelected: true, at: .now)
+        settings.assign(.commute, to: Self.commute.description, at: .now)
         return (schedule, Reading(snapshot, settings: settings))
     }
 
@@ -59,7 +65,6 @@ struct WidgetScheduleTests {
     @Test
     func `[SR-d8ac060163a0/AK-v0y3] in February it shows no attendance of January`() throws {
         var content = ChangingStore.Content()
-        content.add("Commute", on: .friday, at(7)..<at(8))
         content.add("Project", on: .friday, at(9)..<at(17))
         let lastOfJanuary = Day(31, in: .january2027)
         let (schedule, reading) = schedule(readAt: time(on: lastOfJanuary, 20), content)

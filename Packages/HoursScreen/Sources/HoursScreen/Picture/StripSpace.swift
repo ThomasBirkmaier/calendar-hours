@@ -90,11 +90,12 @@ extension StripSpace {
     ///
     /// - Parameters:
     ///   - frame: Where the strip lies.
+    ///   - height: The height from which its weeks have their width.
     ///   - index: The place of the index line.
     ///   - growth: How far the screen has grown from a narrow to a wide one, from 0 to 1.
-    init(in frame: Box, on index: Double, grown growth: Double) {
+    init(in frame: Box, as height: Double, on index: Double, grown growth: Double) {
         typealias Standing = Design.Standing
-        let week = ((frame.height - Standing.head) * Standing.week).clamped(to: Standing.weeks)
+        let week = ((height - Standing.head) * Standing.week).clamped(to: Standing.weeks)
         let side = Standing.besideYear
         self.init(
             frame: frame,

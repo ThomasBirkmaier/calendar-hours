@@ -78,7 +78,7 @@ public struct OtherCalendars: Hashable, Sendable {
                 )
             }
         let list = Place.Open.others(unit)
-        let knowsWork = facts.cause?.ofActualHours == nil
+        let knowsWork = facts.knows(.actualHours)
         let entry =
             turns == nil && knowsWork ? WorkEntry(beside: open, in: periodName) : nil
         guard !figures.isEmpty || open == list || entry != nil else { return nil }

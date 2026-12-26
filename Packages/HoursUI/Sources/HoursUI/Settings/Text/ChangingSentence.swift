@@ -14,9 +14,14 @@ struct ChangingSentence: View {
     let isResting: Bool
     /// Does what a tap asks for.
     let take: (Step) -> Void
-    /// Where the frame has to stand, or nil until the word has a place.
+    /// Where the words stand that have been seen, by whether they are quiet.
+    ///
+    /// The last word still tells its place while it fades, so each has one of its own.
     @State
-    private var place: WordPlace?
+    private var places: [Bool: WordPlace] = [:]
+    /// Whether the word that has come last is quiet, also when it comes back while it still fades.
+    @State
+    private var isQuiet = false
     /// Whether it stood around the other word before.
     @State
     private var comesFromOther = false
@@ -26,15 +31,18 @@ struct ChangingSentence: View {
     var body: some View {
         if let word = sentence.words.first {
             ZStack(alignment: .leading) {
-                SentenceView(sentence: sentence, isResting: isResting, take: take) { new in
-                    comesFromOther = place.map { $0.isQuiet != new.isQuiet } ?? false
-                    place = new
+                SentenceView(sentence: sentence, isResting: isResting, take: take) { place in
+                    places[place.isQuiet] = place
                 }
                 .id(word.isQuiet)
                 .fades(
                     in: reducesMotion ? .crossing : .even(Change.wordsCome),
                     out: reducesMotion ? .crossing : .even(Change.wordsGo),
                 )
+            }
+            .onChange(of: word.isQuiet, initial: true) { _, new in
+                isQuiet = new
+                comesFromOther = places[!new] != nil
             }
             .background(alignment: .topLeading) { frame(.init(of: word, isResting: isResting)) }
             .coordinateSpace(.named(WordPlace.area))
@@ -44,7 +52,7 @@ struct ChangingSentence: View {
     /// Returns the frame where the word stands.
     private func frame(_ look: FramedWordStyle.Look) -> some View {
         ZStack(alignment: .topLeading) {
-            if let place {
+            if let place = places[isQuiet] ?? places[!isQuiet] {
                 WordFrame(look: look, isPressed: false)
                     // Only its look takes the time of the look, not the way that it moves.
                     .geometryGroup()

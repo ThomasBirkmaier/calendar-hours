@@ -29,15 +29,12 @@ struct DeliveredSettingsTests {
         #expect(try scenario.shows(.month, of: Month.march2027.first).target == "184")
     }
 
-    @Test(arguments: [(TitleList.commute, "Office commute"), (.sickness, "Sick")])
-    mutating func `[SR-076b2c2da5c4/AK-t430] [SR-076b2c2da5c4/AK-ndzg] a title is selected`(
-        list: TitleList,
-        title: String,
-    ) throws {
-        phone.select(EventTitle(title), in: list, isSelected: true, at: Self.later)
+    @Test
+    mutating func `[SR-076b2c2da5c4/AK-ndzg] a title means sickness`() throws {
+        phone.select(EventTitle("Sick"), in: .sickness, isSelected: true, at: Self.later)
         mac = try Self.settings(of: mac, receiving: phone)
-        #expect(TitleList.allCases.filter { !mac.titles(in: $0).isEmpty } == [list])
-        #expect(mac.titles(in: list) == [EventTitle(title)])
+        #expect(mac.titles(in: .sickness) == [EventTitle("Sick")])
+        #expect(mac.titles(in: .holidays).isEmpty)
     }
 
     @Test
@@ -73,20 +70,21 @@ struct DeliveredSettingsTests {
         #expect(try Self.settings(of: phone, receiving: mac).leftOutCalendars.isEmpty)
     }
 
-    @Test(arguments: [[earlier, later], [later, earlier]])
+    @Test(arguments: [[earlier, later], [later, earlier]], [CalendarRole.work, .commute])
     mutating func `[SR-48a4cedc4c57/AK-bqsf] a role goes before the choice to leave out`(
-        times: [Date]
+        times: [Date],
+        role: CalendarRole,
     ) throws {
         let garden = DeviceCalendar(
             id: CalendarID("garden"),
             description: CalendarDescription(title: "Garden", account: "Cloud"),
         )
-        phone.assign(.work, to: garden.description, at: times[0])
+        phone.assign(role, to: garden.description, at: times[0])
         mac.leaveOut(garden, true, in: CalendarAssignment(mac, calendars: [garden]), at: times[1])
         let merged = try Self.settings(of: phone, receiving: mac)
         #expect(try merged == Self.settings(of: mac, receiving: phone))
         let assignment = CalendarAssignment(merged, calendars: [garden])
-        #expect(assignment.roles == [garden.id: .work])
+        #expect(assignment.roles == [garden.id: role])
         #expect(assignment.leftOut.isEmpty)
 
         phone = merged

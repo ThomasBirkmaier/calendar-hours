@@ -3,6 +3,7 @@ extension SettingsDocument {
         .work: ["work", "job", "arbeit"],
         .vacation: ["vacation", "urlaub"],
         .holidays: ["holidays", "feiertage"],
+        .commute: ["commute", "commutes", "commuting", "pendeln", "arbeitsweg"],
     ]
 
     /// Returns the roles that the names of the calendars speak for.
@@ -17,14 +18,5 @@ extension SettingsDocument {
             let roles = Self.roleWords.filter { words.contain(anyOf: $0.value) }.keys
             suggested[calendar.id] = roles.count == 1 ? roles.first : nil
         }
-    }
-
-    /// Returns those of the titles that speak for a commute.
-    ///
-    /// Nothing is suggested once a commute title is selected. A suggestion counts only after the
-    /// user has confirmed it, which selects the title.
-    public func suggestedCommutes(among options: [TitleOption]) -> [TitleOption] {
-        guard titles(in: .commute).isEmpty else { return [] }
-        return options.filter(\.speaksForCommute)
     }
 }

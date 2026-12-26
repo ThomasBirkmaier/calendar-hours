@@ -14,12 +14,11 @@ struct DayVoiceTests {
     @Test
     mutating func `[SR-c7b9b036cd57/AK-tfvm] a day is spoken with its hours and events`() {
         let monday = Day(11, 1, 2_027)
-        scenario.select("Office commute", in: .commute)
-        scenario.add("Office commute", on: monday, at(7, 15)..<at(8))
+        scenario.addCommute(on: monday)
         scenario.add("Project work", on: monday, at(8)..<at(12))
         #expect(
             scenario.days(of: monday).first?.spoken
-                == "Monday, 11 January: 4 hours, on site, Office commute from 07:15 to 08:00 as a "
+                == "Monday, 11 January: 4 hours, on site, Train from 07:15 to 08:00 as a "
                 + "commute, Project work from 08:00 to 12:00"
         )
     }

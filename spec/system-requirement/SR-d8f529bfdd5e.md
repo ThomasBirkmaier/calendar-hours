@@ -2,12 +2,12 @@
 id: 09ba9aac-68cf-450e-9915-d8f529bfdd5e
 type: system-requirement
 status: draft
-title: Keep the on-site goal without a commute title
+title: Keep the on-site goal without a commute calendar
 rationale: "Assumed: Whoever counts days on site again should not have to set the same on-site goal anew."
 requirement-type: functional
 acceptance-criteria:
   - key: rvj6
-    text: Given “Office commute” is the only commute title and an on-site goal of 60 % is set, when the user clears the selection of “Office commute” and selects it again, then the on-site goal is 60 %.
+    text: Given “Commute” is the only calendar with the calendar role commute and an on-site goal of 60 % is set, when the user takes its calendar role away and gives it back, then the on-site goal is 60 %.
 verification-method: test
 refines:
   - { id: c2d2455a-150b-43ad-9f1f-af837fe64252, version: n2:4d39739d3b5a192c, title: See days on site only when I use them }
@@ -16,4 +16,4 @@ based-on:
   - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:27591947c088bea3, title: Days on site are optional }
 ---
 
-If no title is a commute title any more, the system shall keep the on-site goal that is set.
+If no calendar has the calendar role commute any more, the system shall keep the on-site goal that is set.

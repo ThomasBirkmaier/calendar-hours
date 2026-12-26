@@ -28,10 +28,9 @@ struct DayPageTests {
 
     @Test
     mutating func `[SR-2c058470ca47/AK-hd2j] a commute is marked`() {
-        scenario.select("Office commute", in: .commute)
-        scenario.add("Office commute", on: monday, at(7, 15)..<at(8))
+        scenario.addCommute(on: monday)
         scenario.add("Project work", on: monday, at(8)..<at(12))
-        #expect(events(on: monday).first == ["Office commute", "07:15 – 08:00"])
+        #expect(events(on: monday).first == ["Train", "07:15 – 08:00"])
         #expect(scenario.page(of: monday).events.content?.map(\.kind) == ["Commute", nil])
     }
 

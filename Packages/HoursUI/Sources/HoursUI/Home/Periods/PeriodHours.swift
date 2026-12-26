@@ -36,7 +36,12 @@ struct PeriodHours: View {
             )
         )
         if let today = row.upToToday {
-            TargetToday(today: today, place: place, measures: measures)
+            TargetToday(
+                today: today,
+                hasCommute: row.hours.withCommute != nil,
+                place: place,
+                measures: measures,
+            )
         }
     }
 

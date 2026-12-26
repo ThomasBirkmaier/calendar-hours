@@ -31,3 +31,5 @@ based-on:
 ---
 
 The system shall let the user select the commute titles from the titles of the timed events in the work calendar and the titles that are already commute titles.
+
+This contradicts “Treat events in a commute calendar as commute events”, and the app follows that requirement. Open: Is this requirement obsolete? Assumed: Yes, because no title means commute time any more.

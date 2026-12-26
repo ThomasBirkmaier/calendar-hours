@@ -9,7 +9,7 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Strip](design/strip.md) | weeks, scale, dates, months, cursor and what a hand does with them |
 | [Week open](design/week.md) | the days of the week by time of day |
 | [Month, year and days on site](design/periods.md) | the other figures that open |
-| [Without days on site](design/without-on-site.md) | what is different for somebody without a commute title, and the way between both |
+| [Without days on site](design/without-on-site.md) | what is different for somebody without a commute calendar, and the way between both |
 | [Other calendars](design/calendars.md) | the line, the list, one calendar on the strip; the hours of its titles and of those of work, with their events |
 | [Settings](design/settings.md) | sentences, their questions, first run |
 | [Causes, notices and rules](design/states.md) | a calendar is missing, a change is not saved, no access, how the app counts |
@@ -160,7 +160,7 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 | 20 | semibold; regular for the target | `ink`; `soft` | names and figures of month and year |
 | 17 | semibold for a name or a figure, otherwise regular | `ink`, `soft` | name and dates of the week, choices, buttons |
 | 15 | regular; semibold for a figure | `soft`; `ink` | other calendars, titles, days and events, split of the days, causes |
-| 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, events on the sheet of a day, notices, small notes |
+| 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, events on the sheet of a day, notices, small notes, the time with the commute |
 
 - The two large figures of the week have a tracking of −0.045 of their size. A digit has air at its side,
   so a large figure goes over its edge: the hours by 0.04 of their size to the left, the days on site by
@@ -202,8 +202,8 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 
 | Open | Frame from left to right | Frame from top to bottom |
 | --- | --- | --- |
-| hours of the week | 8 to `Columns.line` | 21 above `Heights.headline` to 13 below `Heights.figure` |
-| hours of a month or a year | 8 to `Columns.line` | the row |
+| hours of the week | 8 to `Columns.line` | 21 above `Heights.headline` to 29 below `Heights.figure`, or 13 below it without days on site |
+| hours of a month or a year | 8 to `Columns.line` | the row, with the line of the time with the commute |
 | days on site of the week | `Columns.line` to `W` − 8 | 21 above `Heights.headline` to `Heights.month` |
 | days on site of a month or a year | `Columns.line` to `W` − 8 | the row |
 
@@ -257,8 +257,7 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
   it reads `accessibilityReduceTransparency`.
 - **Increase Contrast.** The same sheets, and the colours for high contrast. The view reads
   `colorSchemeContrast`.
-- **Large text.** The picture fits as long as `Room.fits` says so. Above that the screen is a list, see
-  [Everyone and every window](design/access.md).
+- **Large text.** Where `Room.fits` says that the picture does not fit, the screen is a [list](design/access.md).
 
 ## Not in the views yet
 
@@ -266,7 +265,7 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
-| `Pose.daysOnSite`, whose days on site are seen, on every way | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
+| `Pose.daysOnSite`, whose days on site are seen, on every way | `HomeMemory.daysOnSite(with:)` and `Place.Open.unitOnSite` |
 | `RateSplit.shortestText` | the split of a year in `PeriodRate` where the short form would be smaller than 11, at a width of 375 from a text of 1.24 on |
 
 ### In a window on a Mac

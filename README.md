@@ -12,8 +12,8 @@ on site. It is in the making and not out yet.
   once, and a gap is a break.
 - **The target** is set for a week from Monday to Friday, and can change with the first day of any
   month. Vacation, sickness and a holiday without work lower it by one fifth for each day.
-- **On site** is a day with a commute in the calendar, and a day off counts as one. Who names no title
-  as a commute sees nothing of it.
+- **On site** is a day with a commute, and a day off counts as one. Commutes stand in a calendar of their own,
+  so they are no work. Who has none sees nothing of it.
 - **Other calendars** have their hours as well, without a target.
 
 `spec/` holds the exact rules as requirements, and the [glossary](docs/glossary.md) the terms.

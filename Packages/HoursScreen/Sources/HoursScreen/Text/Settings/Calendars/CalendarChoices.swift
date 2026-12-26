@@ -46,8 +46,8 @@ struct CalendarChoices {
     /// Returns all choices in their order, or nothing when no calendar can have the role.
     ///
     /// A calendar with another role is not among them, because it would lose that one. Nobody needs
-    /// a calendar for days off, so these roles can also go to none. Without a work calendar there
-    /// are no figures.
+    /// a calendar for days off or for commutes, so these roles can also go to none. Without a work
+    /// calendar there are no figures.
     func all(_ formats: Formats) -> [CalendarChoice] {
         let free = calendars.filter { [role, nil].contains(assignment.roles[$0.id]) }
         let choices =
@@ -82,7 +82,7 @@ struct CalendarChoices {
             id: .device(calendar.id),
             name: calendar.description.name,
             account: account(of: calendar.description),
-            week: role == .work ? evidence[calendar.id]?.week ?? [] : [],
+            week: role.isTimed ? evidence[calendar.id]?.week ?? [] : [],
             evidence: evidence[calendar.id]?.words(for: role, formats),
             state: assignment.roles[calendar.id] == role ? .chosen : .open,
             change: change(of: calendar),

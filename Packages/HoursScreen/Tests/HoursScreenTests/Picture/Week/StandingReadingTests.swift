@@ -9,10 +9,7 @@ struct StandingReadingTests {
 
     private var scenario = Scenario()
 
-    init() {
-        scenario.select("Train", in: .commute)
-        scenario.calendars.append("Training")
-    }
+    init() { scenario.calendars.append("Training") }
 
     /// Returns the week in a window while an event of a day is read.
     private func reading(
@@ -101,7 +98,7 @@ struct StandingReadingTests {
 
     @Test
     mutating func `a way to work says so, and its lines end before its own`() throws {
-        scenario.add("Train", on: Self.tuesday, at(7, 15)..<at(8))
+        scenario.add("Train", on: Self.tuesday, at(7, 15)..<at(8), in: Scenario.commute)
         scenario.add("Focus", on: Self.tuesday, at(9)..<at(12))
         let drawing = reading(0)
         #expect(line(drawing).last?.texts == ["Train, commute"])

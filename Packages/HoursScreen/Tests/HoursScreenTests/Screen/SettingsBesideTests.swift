@@ -83,7 +83,7 @@ struct SettingsBesideTests {
         screen.adapt(to: .window(1_120), at: start)
         screen.take(.tap(.settings(Self.goal)), at: start)
         var without = scenario
-        without.select("Commute", in: .commute, isSelected: false)
+        without.assign(nil, to: Scenario.commute)
         screen.follow(without.facts, at: start)
         #expect(screen.place.beside == .settings(nil))
     }

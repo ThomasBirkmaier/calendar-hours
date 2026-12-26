@@ -10,8 +10,10 @@ extension Wording {
         static let spokenEven = "as many hours as the target"
 
         static func behindActual(_ target: String) -> String { "/ \(target)" }
+        static func withCommute(_ hours: String) -> String { "\(hours) with commute" }
 
         static func spokenActual(_ hours: String) -> String { "actual \(hours)" }
+        static func spokenWithCommute(_ hours: String) -> String { "with the commute \(hours)" }
         static func spokenTarget(_ hours: String) -> String { "target \(hours)" }
         static func spokenOver(_ hours: String) -> String { "\(hours) over the target" }
         static func spokenUnder(_ hours: String) -> String { "\(hours) under the target" }

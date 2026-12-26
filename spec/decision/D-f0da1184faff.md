@@ -18,5 +18,5 @@ Open:
 
 1. How does the app know the titles for sickness? Assumed: The user selects them from the titles of the all-day events in the work calendar.
 2. Which reason does the app name when a weekday is a day off for several reasons? Assumed: The holiday before the sickness and the sickness before the vacation.
-3. How exactly must a title match a sick title or a non-working holiday? Assumed: As with commute titles, completely; upper and lower case and spaces at either end make no difference.
+3. How exactly must a title match a sick title or a non-working holiday? Assumed: Completely; upper and lower case and spaces at either end make no difference.
 4. How does the user learn that the non-working holidays still have to be selected? Assumed: The app asks for them as long as a holiday calendar is chosen and no title is selected.

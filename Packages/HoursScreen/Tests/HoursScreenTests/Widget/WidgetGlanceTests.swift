@@ -34,7 +34,7 @@ struct WidgetGlanceTests {
     @Test
     mutating func `a week or a month that is off has one word`() throws {
         scenario.addAllDay("Hiking", on: scenario.today.month.days)
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         for form in [WidgetPage.Form.small, .lockScreen, .month, .roundMonth] {
             let glance = try #require(try scenario.widget(form).glance)
             #expect(glance.figure == "Off" && glance.isFaint && glance.unit == nil)
@@ -46,7 +46,7 @@ struct WidgetGlanceTests {
     @Test
     mutating func `a month off has an empty rail everywhere, and a week off no line`() throws {
         scenario.addAllDay("Hiking", on: scenario.today.month.days)
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         let empty = HoursLine(filled: 0, target: nil)
         #expect(scenario.row(.month).line == empty)
         #expect(try scenario.widget(.medium).rows[1].line == empty)
@@ -81,7 +81,7 @@ struct WidgetGlanceTests {
 
     @Test
     mutating func `without days on site the round month keeps hours that are certain`() throws {
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         scenario.addWork(lasting: at(8), on: [scenario.today])
         scenario.removeCalendar(Scenario.vacation)
         let widget = try scenario.widget(.roundMonth)
@@ -110,13 +110,13 @@ struct WidgetGlanceTests {
             let old = try scenario.widget(.month, seen: seen)
             #expect(old.age?.text == "As of 12:00" && old.glance?.foot == nil)
             #expect(try scenario.widget(.roundMonth, seen: seen).age == nil)
-            scenario.select("Commute", in: .commute, isSelected: false)
+            scenario.assign(nil, to: Scenario.commute)
         }
     }
 
     @Test
     mutating func `the bar of a month alone has no mark of today`() throws {
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         for form in [WidgetPage.Form.month, .roundMonth] {
             let row = try #require(try scenario.widget(form).rows.first)
             #expect(row.line?.target != nil && row.upToToday == nil)
@@ -127,7 +127,7 @@ struct WidgetGlanceTests {
     @Test
     mutating func `without days on site all targets below each other stand in one place`() throws {
         scenario.addWork(lasting: at(8), on: [scenario.today])
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         let rows = try scenario.widget(.medium).rows
         let targets = [rows.first?.week?.target] + rows.dropFirst().map { $0.line?.target }
         #expect(targets == Array(repeating: Design.HoursLine.target, count: 3))

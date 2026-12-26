@@ -40,10 +40,9 @@ struct TitlesOfWorkTests {
 
     @Test
     mutating func `[SR-f27c6a7804ae/AK-rj2j] a commute is no title of work`() {
-        scenario.select("Train", in: .commute)
         scenario.add("Focus", on: monday, at(8)..<at(12))
         scenario.add("Focus", on: monday, at(14)..<at(16))
-        scenario.add("Train", on: monday, at(7, 15)..<at(8))
+        scenario.add("Train", on: monday, at(7, 15)..<at(8), in: Scenario.commute)
         #expect(scenario.titles(after: .tap(.hours(.month)), Self.work) == [["Focus", "6"]])
     }
 
@@ -55,6 +54,14 @@ struct TitlesOfWorkTests {
         let page = scenario.home(after: [Self.work]).figures
         #expect(page?.others?.work == nil && page?.opened == nil)
         #expect(page?.month.name.title == "January" && page?.month.hours.isOpen == true)
+    }
+
+    @Test
+    mutating func `[SR-f27c6a7804ae/AK-n9sm] a missing commute calendar leaves them`() {
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        scenario.removeCalendar(Scenario.commute)
+        #expect(scenario.facts.cause != nil && entry(after: .tap(.hours(.month))) != nil)
+        #expect(scenario.titles(after: .tap(.hours(.month)), Self.work) == [["Focus", "4"]])
     }
 
     @Test

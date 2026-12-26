@@ -8,16 +8,14 @@ extension Wording {
         /// Stands where no calendar with holidays is chosen, so that there are no days to choose.
         static let holidays = "plus holidays from"
         static let sickness = "and days called"
-        static let commute = "On site when I see"
-        /// Stands where no title says that a day is on site.
+        static let commutes = "Commutes are in"
+        /// Stands where no calendar says which days are on site.
         static let daysOnSite = "Days on site are"
         static let aWeek = "a week"
         static let goal = "Goal on site is"
         static let aMonth = "a month"
         static let othersShown = "other calendars shown"
 
-        /// Marks what the app has found and nobody has confirmed.
-        static let suggested = "suggested"
         static let noCalendar = "no calendar"
         static let noTitle = "nothing"
         static let notCounted = "not counted"

@@ -18,6 +18,8 @@ acceptance-criteria:
     text: Given “Vacation” is the only calendar with a calendar role, when the user takes this calendar role away, then the app suggests no calendar role.
   - key: gj3v
     text: Given “Vacation” was the only calendar with a calendar role and the user has taken this calendar role away, when the app is started again, then it opens with the week view, suggests no calendar role and asks for the work calendar.
+  - key: c1ng
+    text: Given no calendar has ever had a calendar role and the device calendar holds “Commute”, “Arbeitsweg” and “Work commute”, when the app is started, then it suggests commute for “Commute” and “Arbeitsweg” and nothing for “Work commute”.
 verification-method: test
 refines:
   - { id: ad3a6c66-5858-42b1-b959-662d0757b02d, version: n2:3474b6956dbc7783, title: Choose my calendars with little effort }

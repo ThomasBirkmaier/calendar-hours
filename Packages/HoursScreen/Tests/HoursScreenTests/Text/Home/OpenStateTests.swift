@@ -128,11 +128,30 @@ struct OpenStateTests {
             OpenState(of: screen, at: time, scenario.facts)
         }
         screen.take(.tap(.attendance(.month)), at: start)
-        #expect(state(screen, start).showsRates && !state(screen, start).showsDays)
+        #expect(state(screen, start).showsRates && state(screen, start).openHours.isEmpty)
         let open = screen.restsFrom(at: start)
         screen.take(.tap(.hours(.week)), at: open)
-        #expect(state(screen, open).showsRates && state(screen, open).showsDays)
+        #expect(state(screen, open).showsRates && state(screen, open).openHours == [.week])
         #expect(!state(screen, screen.restsFrom(at: start)).showsRates)
-        #expect(state(screen, screen.restsFrom(at: start)).showsDays)
+        #expect(state(screen, screen.restsFrom(at: start)).openHours == [.week])
+    }
+
+    @Test(arguments: [.month, .year] as [Period.Unit])
+    func `hours are seen as long as they give their place to something else`(unit: Period.Unit) {
+        let others: [Place.Open?] =
+            [nil, .attendance(unit), .others(unit), .other(Self.training, unit), .settings(nil)]
+        var scenario = scenario
+        scenario.addOther("Training", 18..<20, on: scenario.today)
+        let facts = scenario.facts
+        for next in others {
+            var screen = Screen.on(scenario.today)
+            screen.take(.tap(.hours(unit)), at: start)
+            let open = screen.restsFrom(at: start)
+            #expect(OpenState(of: screen, at: open, facts).openHours == [unit])
+            screen.take(next.map(Step.tap) ?? .tap(.hours(unit)), at: open)
+            #expect(OpenState(of: screen, at: open, facts).openHours == [unit])
+            let rest = screen.restsFrom(at: open)
+            #expect(rest > open && OpenState(of: screen, at: rest, facts).openHours.isEmpty)
+        }
     }
 }

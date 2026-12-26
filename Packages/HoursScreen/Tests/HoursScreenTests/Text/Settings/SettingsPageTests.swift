@@ -29,7 +29,7 @@ struct SettingsPageTests {
             scenario.sentences == [
                 "Work is in [Office]", "Days off are in [Vacation]",
                 "plus [2 days] from [Holidays]", "and days called [Sick]",
-                "On site when I see [Commute]", "[36\u{202F}h] a week since July",
+                "Commutes are in [Commute]", "[36\u{202F}h] a week since July",
                 "Goal on site is [60%] a month", "[All] other calendars shown",
             ]
         )
@@ -70,7 +70,7 @@ struct SettingsPageTests {
             words.map(\.step) == [
                 .tap(.settings(.calendars(.work))), .tap(.settings(.calendars(.vacation))),
                 .tap(.settings(.titles(.holidays))), .tap(.settings(.calendars(.holidays))),
-                .tap(.settings(.titles(.sickness))), .tap(.settings(.titles(.commute))),
+                .tap(.settings(.titles(.sickness))), .tap(.settings(.calendars(.commute))),
                 .tap(.settings(.targets)), .tap(.settings(.goal)),
             ]
         )
@@ -78,7 +78,7 @@ struct SettingsPageTests {
             words.map(\.spoken) == [
                 "Work is in Office", "Days off are in Vacation",
                 "0 days off from Holidays", "Holidays are in Holidays",
-                "Days off are days called Sick", "On site when I see Commute",
+                "Days off are days called Sick", "Commutes are in Commute",
                 "37.5 hours a week", "Goal on site is 60 percent a month",
             ]
         )
@@ -87,14 +87,18 @@ struct SettingsPageTests {
     @Test
     mutating func `two names are joined and more are counted`() {
         scenario.assign(.work, to: "Shifts")
-        scenario.select("Bus", in: .commute)
+        scenario.calendars.append("Car")
+        scenario.assign(.commute, to: "Car")
+        scenario.select("Unwell", in: .sickness)
         #expect(words(0).first?.text == "Office and Shifts")
-        #expect(words(4).first?.text == "Bus or Commute")
+        #expect(words(3).first?.text == "Sick or Unwell")
+        #expect(scenario.sentences[4] == "Commutes are in [Commute and Car]")
         scenario.assign(.work, to: "Projects")
-        scenario.select("Train", in: .commute)
-        scenario.select("Drive", in: .commute)
+        scenario.assign(.commute, to: "Bus")
+        scenario.select("Flu", in: .sickness)
         #expect(words(0).first?.text == "Office and 2 more")
-        #expect(words(4).first?.text == "Bus or 3 more")
+        #expect(words(3).first?.text == "Flu or 2 more")
+        #expect(scenario.sentences[4] == "Commutes are in [Commute and 2 more]")
     }
 
     @Test
@@ -115,17 +119,13 @@ struct SettingsPageTests {
 
     @Test
     mutating func `titles stand in the order in which the calendar has them`() {
-        scenario.select("Bus", in: .commute)
         scenario.select("Unwell", in: .sickness)
-        #expect([words(3), words(4)].map(\.first?.text) == ["Sick or Unwell", "Bus or Commute"])
+        #expect(words(3).first?.text == "Sick or Unwell")
         let monday = Day(12, 10, 2_026)
-        scenario.add("Bus", on: monday, at(17)..<at(18))
-        scenario.add("Commute", on: monday, at(7)..<at(8))
-        scenario.add("Bus", on: monday.advanced(by: 1), at(6)..<at(7))
         scenario.addAllDay("Unwell", on: monday...monday, in: Scenario.work)
-        #expect([words(3), words(4)].map(\.first?.text) == ["Unwell or Sick", "Commute or Bus"])
-        scenario.add("Bus", on: Day(5, 1, 2_026), at(17)..<at(18))
-        #expect(words(4).first?.text == "Bus or Commute")
+        #expect(words(3).first?.text == "Unwell or Sick")
+        scenario.addAllDay("Sick", on: Day(5, 1, 2_026)...Day(5, 1, 2_026), in: Scenario.work)
+        #expect(words(3).first?.text == "Sick or Unwell")
     }
 
     @Test

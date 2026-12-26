@@ -34,6 +34,22 @@ extension SettingsSentence {
         )
     }
 
+    /// Creates the sentence about the commute calendars, such as “Commutes are in Commute”.
+    ///
+    /// Without one it says “Days on site are not counted”. It is a statement and no question,
+    /// because nothing is missing for somebody who does not need them.
+    static func commutes(_ context: SettingsContext) -> Self {
+        typealias Words = Wording.Settings
+        guard context.settings.daysOnSite == nil else {
+            return calendars(.commute, Words.commutes, context)
+        }
+        let id = Place.Question.calendars(.commute)
+        let spoken = Words.spoken(Words.daysOnSite, Words.notCounted)
+        var word = Word(Words.notCounted, id, spoken: spoken, context)
+        word.isQuiet = true
+        return Self(id: id, parts: [.text(Words.daysOnSite), .word(word)])
+    }
+
     private static func calendars(
         _ role: CalendarRole,
         _ words: String,

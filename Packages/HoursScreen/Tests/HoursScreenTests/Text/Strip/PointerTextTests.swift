@@ -43,10 +43,10 @@ struct PointerTextTests {
         #expect(
             forms(scenario, week(Day(20, 10, 2_026))).first == "19 – 25 Oct [0] / 36"
         )
-        // Without a commute title nothing tells of days on site, and its events are work.
-        scenario.select("Commute", in: .commute, isSelected: false)
+        // Without a commute calendar nothing tells of days on site.
+        scenario.assign(nil, to: Scenario.commute)
         #expect(
-            Set(forms(scenario, week(day))) == ["5 – 11 Oct [39.8] / 36", "5 – 11 Oct [39.8]"]
+            Set(forms(scenario, week(day))) == ["5 – 11 Oct [37.5] / 36", "5 – 11 Oct [37.5]"]
         )
     }
 

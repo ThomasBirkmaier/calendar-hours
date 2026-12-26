@@ -36,7 +36,7 @@ struct LastRoleTests {
         try scenario.apply(try #require(choices(for: role).first { $0.name == tapped }).change)
         #expect(!choices(for: role).isEmpty)
         for choice in choices(for: role) {
-            #expect(choice.state == (choice.id == .noCalendar ? .chosen : .open))
+            #expect((choice.state == .chosen) == (choice.id == .noCalendar))
         }
         #expect(page(for: role)?.introduction == nil)
         #expect(

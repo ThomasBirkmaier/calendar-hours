@@ -3,8 +3,8 @@ import HoursCore
 
 @testable import HoursScreen
 
-/// A screen on which somebody clears the last commute title or selects the first one, from
-/// the moment of the new picture until everything rests again.
+/// A screen on which somebody takes the role from the last commute calendar or gives it to
+/// the first one, from the moment of the new picture until everything rests again.
 struct ChangeOfDaysOnSite {
     /// How the screen looked before.
     let before: StripPicture
@@ -22,7 +22,6 @@ struct ChangeOfDaysOnSite {
     ///   - scenario: The calendars.
     ///   - ends: Whether they go out of use.
     ///   - density: The pixels of a point.
-    ///   - losesCommutes: Whether the commutes go from the calendar in the same moment.
     ///   - opened: The part of the time to open it that has gone by.
     ///   - building: How long it takes until the new picture is there, in seconds.
     init(
@@ -30,12 +29,11 @@ struct ChangeOfDaysOnSite {
         in scenario: Scenario,
         ends: Bool = true,
         density: Double = 3,
-        losesCommutes: Bool = false,
         opened: Double = 1,
         building: Double = 0,
     ) {
         var scenario = scenario
-        scenario.select("Commute", in: .commute, isSelected: ends)
+        scenario.assign(ends ? .commute : nil, to: Scenario.commute)
         let size = Size(width: 440, height: 860)
         var moving = Screen(scenario.facts, room: Room(size: size, density: density))
         before = scenario.picture
@@ -44,8 +42,7 @@ struct ChangeOfDaysOnSite {
         if let open { moving.take(.tap(open), at: start) }
         let change = start + opened * max(moving.restsFrom(at: start).timeIntervalSince(start), 0)
         moment = change + building
-        scenario.select("Commute", in: .commute, isSelected: !ends)
-        if losesCommutes { scenario.events.removeAll { $0.title == EventTitle("Commute") } }
+        scenario.assign(ends ? nil : .commute, to: Scenario.commute)
         notes = [note, scenario.week().note]
         moving.follow(scenario.facts, at: change)
         after = scenario.picture.replacing(before, on: moving.scale(at: moment))

@@ -118,7 +118,8 @@ struct RoomStatesTests {
         let way = [0, 0.1, 0.5, 1].map { room.heights(Pose().with(part, $0)) }
         #expect(way.first?.narrowing == 0 && way.last?.narrowing == 1)
         for heights in way {
-            let row = room.rest.month.height.mixed(with: room.open.month.height, heights.narrowing)
+            let open = room.open(onSite: 1).month.height
+            let row = room.rest.month.height.mixed(with: open, heights.narrowing)
             #expect(abs(heights.month.height - row) < 1e-9)
         }
         let others = [Pose(share: 1), Pose(settings: 1)].map { room.heights($0).narrowing }

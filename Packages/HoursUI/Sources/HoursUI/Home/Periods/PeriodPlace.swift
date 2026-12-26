@@ -10,6 +10,8 @@ struct PeriodPlace: Equatable {
     let space: PeriodSpace
     /// How much larger than by default the device shows text.
     let text: Double
+    /// Where the time with the commute stands below its hours.
+    let commute: CommutePlace
 
     /// Returns the height of something in it, such as the foot of its name.
     func height(of part: KeyPath<RowHeights, Double>) -> Double {

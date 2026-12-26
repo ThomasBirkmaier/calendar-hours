@@ -71,7 +71,7 @@ struct DayKeyTests {
         var screen = screen(after: [.tap(.attendance(.month))], in: 1_120)
         let open = screen.restsFrom(at: start)
         var without = scenario
-        without.select("Commute", in: .commute, isSelected: false)
+        without.assign(nil, to: Scenario.commute)
         screen.follow(without.facts, at: open)
         #expect(without.home(on: screen, at: open + 0.05).figures?.dayKey == nil)
     }

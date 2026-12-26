@@ -103,9 +103,10 @@ public struct Room: Hashable, Sendable {
     /// calendar, the list of all calendars and the days on site. So rows that are alike in two
     /// states stay alike on the way from one to the other, and the strip never covers them. Only
     /// the sizes of the figures go with the columns, which know nothing of all this. Without days
-    /// on site beside them the hours are larger as long as they are the large figure.
+    /// on site beside them the hours are larger as long as they are the large figure. With them,
+    /// the opened hours of a month or a year have a line more, for which all below them goes down.
     func column(_ pose: Pose) -> Heights {
-        let opened = pose.opening.part(of: 0...Design.Opening.falling)
+        let opened = pose.falling
         let events = min(max(pose.events, 0), 1 - opened)
         let list = min(max(pose.list, 0), 1 - opened - events)
         let share = min(max(pose.share, 0), 1 - opened - events - list)
@@ -113,9 +114,10 @@ public struct Room: Hashable, Sendable {
             .mixed(with: self.list(pose), list.part(ofRest: 1 - opened - events))
             .mixed(with: self.events, events.part(ofRest: 1 - opened))
             .mixed(withHoursOf: figureAlone(rest), 1 - pose.onSite)
-            .mixed(with: open, opened, figure: opened.eased)
+            .mixed(with: open(onSite: pose.onSite), opened, figure: opened.eased)
             .mixed(withSizesOf: days, pose.share.clamped(to: 0...1))
             .mixed(withSettings: settings, pose.settings.clamped(to: 0...1))
+            .extended(by: heightOfCommute(onSite: pose.onSite), pose)
     }
 
     /// Returns where the strip lies at one moment.

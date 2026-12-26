@@ -36,7 +36,7 @@ struct DayRecordTests {
     @Test
     mutating func `a weekend has no target, no reason and no attendance`() throws {
         try scenario.setTarget(40, from: .january2027)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.addWork(on: [.saturday])
         scenario.addAllDay("Away", on: .monday ... .sunday)
         let saturday = try scenario.record(of: .saturday)
@@ -49,8 +49,8 @@ struct DayRecordTests {
 
     @Test
     mutating func `only the day an event starts on is recorded`() throws {
-        scenario.select("Commute", in: .commute)
-        scenario.add("Commute", on: .monday, at(23)..<at(25))
+        scenario.assign(.commute, to: Scenario.commute)
+        scenario.add("Train", on: .monday, at(23)..<at(25), in: Scenario.commute)
         scenario.add("Project", on: .wednesday, at(22)..<at(26))
         let days = try (Day.monday ... .friday).map { try scenario.record(of: $0) }
         #expect(days.map(\.attendance) == [.onSite, nil, .atHome, nil, nil])
@@ -59,7 +59,7 @@ struct DayRecordTests {
 
     @Test
     mutating func `[SR-bd72cb1b3771/AK-bbfk] a day off with a commute is on site`() throws {
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.addCommute(on: [.monday])
         scenario.addAllDay("Away", on: .monday ... .monday)
         #expect(try monday.attendance == .onSite)
@@ -69,7 +69,7 @@ struct DayRecordTests {
     @Test
     mutating func `days that are not evaluated have no figures`() throws {
         try scenario.setTarget(40, from: .january2027)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.addWork(on: .monday ... .sunday)
         scenario.add("Running", on: .monday, at(18)..<at(19), in: Scenario.training)
         let evaluation = scenario.evaluation(of: .monday ... .sunday)

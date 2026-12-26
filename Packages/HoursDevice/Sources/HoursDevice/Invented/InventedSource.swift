@@ -7,8 +7,6 @@ import Synchronization
 ///
 /// The same day always gives the same events, and nothing of the device is read.
 public actor InventedSource: CalendarSource {
-    /// The title of the invented commutes.
-    static let commute = "Train"
     /// The title of the invented sick days.
     static let sickness = "Sick"
 
@@ -60,7 +58,7 @@ public actor InventedSource: CalendarSource {
         settings.assign(.work, to: InventedCalendar.office.description, at: .distantPast)
         settings.assign(.vacation, to: InventedCalendar.vacation.description, at: .distantPast)
         settings.assign(.holidays, to: InventedCalendar.holidays.description, at: .distantPast)
-        settings.select(EventTitle(commute), in: .commute, isSelected: true, at: .distantPast)
+        settings.assign(.commute, to: InventedCalendar.commute.description, at: .distantPast)
         settings.select(EventTitle(sickness), in: .sickness, isSelected: true, at: .distantPast)
         for day in InventedHoliday.allCases {
             settings.select(day.title, in: .holidays, isSelected: day.isOff, at: .distantPast)

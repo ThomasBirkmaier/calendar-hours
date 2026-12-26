@@ -26,7 +26,7 @@ in [Strip](strip.md), a day in [Week open](week.md). Toolbar, settings, menus, p
 - Lengths are points. `W` is the width of the window, `H` its height below the toolbar, which is the safe
   area. Heights count down from the lower edge of the toolbar. A text stands on its foot.
 - "24…32 by `W` 680…1040" is 24 up to a width of 680, 32 from 1040 on, and mixed evenly between them.
-- WITH and WITHOUT mean: days on site are counted, or no title is a commute title.
+- WITH and WITHOUT mean: days on site are counted, or no calendar has the role commute.
 
 ## Rule
 
@@ -47,8 +47,7 @@ Only the width of the window chooses the arrangement. The height only chooses si
   [From one arrangement to the next](mac-ways.md) says what happens on the way.
 - A new width changes no meaning. What is open stays open, and the strip keeps its week.
 - The rule is for windows with a title bar. `Room` gets this from outside, like the size, so `HoursScreen`
-  still knows no platform. An iPhone is always a column and does not turn its
-  picture when it is held sideways.
+  still knows no platform. An iPhone is always a column and does not turn its picture when it is held sideways.
 
 ## Column
 
@@ -65,11 +64,10 @@ Only the width of the window chooses the arrangement. The height only chooses si
 - By `W` 400…440, evenly: the days on site 74…86, their air 22…28, their room when open 120…128, a week
   52…56, a week of a month 34…38. The figure keeps 74…92 free for its target.
 - Beyond a width of 440 the days on site take 0.17 of the rest, but at most 64, and the hours all other of it.
-- The opened week has the foot of its figure at 46, that of "On site" at 19, that of the times at 77 and the
-  first day at 90. The rows of month and year are 46…60 high, as on the iPhone. No dates stand here, so the
-  chevron behind the target does not go: it turns round and is the way back.
-- A click on a day of the opened week shows its events, a click on another calendar or on "Work" the titles
-  with their hours, all as on the iPhone.
+- The opened week has the foot of its figure at 46, that of "On site" at 19, that of the time with the commute
+  at 66, that of the times at 93 and the first day at 106; WITHOUT the last two are 77 and 90. The rows of
+  month and year are 46…60 high, and 16 higher with open hours WITH, as on the iPhone. No dates stand here, so
+  the chevron behind the target does not go: it turns round and is the way back.
 
 ## Page and sheet
 
@@ -102,7 +100,8 @@ the sheet by `S` 300…540, and one of widths by `W` 680…1040 in the page and 
   less than 28 would stay between the name of the month and its hours, the name is short: "Sep". Where even
   that is not enough, as in a narrow page for a target of 1,672.5, the hours get smaller until 28 stay. The
   days that October still needs have a short form too, "10 more", when the words would come closer than 3 to
-  the frame around its days on site.
+  the frame around its days on site. The time with the commute has its foot 39 below the bar. For it both
+  rows end 16 lower WITH while the hours of one are open. The strip gives this, and its weeks keep their width.
 - **Sheet.** Both leaves share one grid, so the lines of the days go on beyond the index line. A row of the
   right leaf is a day of a week with five days, also when the week on show has more of them. Its lines lie
   above 2026 and above each row of the calendars, none between the two rows of 2026 and none above October.
@@ -111,7 +110,10 @@ the sheet by `S` 300…540, and one of widths by `W` 680…1040 in the page and 
     0.62 of it but at least 17. The name is 20; the remaining days stand at the end of its line.
   - 2026 stands in the middle of the first two rows of the days. Its figure is 22…28, the bar 13 below its
     foot, the name 18 and 14 above its top. The calendars have the next three rows.
-  - "Target today" stands on the foot of the name and ends with the column of the hours.
+  - "Target today" stands on the foot of the name and ends with the column of the hours. The time with the
+    commute has its foot 20 below the bar. For it 2026 stands 10 higher WITH, also with nothing open. Where
+    these rows have less than 90, it [replaces "Target today"](mac-ways.md#a-sheet-that-gets-lower) in the open
+    year instead. The mark stays, and both are spoken.
 
 To test against, with five days and a toolbar of 52, so `H` is the height of the window less 52. "In a year"
 is the width of a week there. The last column is the figure WITHOUT days on site; all else is the same.
@@ -141,6 +143,7 @@ The same windows with their columns: from where to where the hours stand, then t
 
 And their rows: "20, 172.3" is a size and its foot, a number alone in the third and in the sixth place a
 size on the foot of the hours. In page and sheet the first week of a year with days begins 34 from the left.
+WITH, all feet and the bar of 2026 are 10 less in these sheets, where its two rows have 93 to 184.
 
 | Window | Block | Days on site | October: name | Hours, foot | Target, on site | Bar | 2026: name | Hours, foot | Target, on site | Bar |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -157,6 +160,8 @@ size on the foot of the hours. In page and sheet the first week of a year with d
 
 - The target stands 10 behind the hours, 28 or smaller as at rest; the difference 20 behind it, 17 `soft`.
   An empty week has its reason in this place: "Nothing planned yet" or "Nothing recorded".
+- The time with the commute stands 20 below the figure, also with nothing open, because the days are there too.
+  October and 2026 have theirs only with their own hours, not with days on site or a calendar on the strip.
 - "On site" is 15 `soft`, its foot 11 below the top of the figure as in the column. The days on site are 34
   medium. The upright hairline goes from the top of the figure to 3 below the bar. There is no line of the
   week, and no chevron at rest.
@@ -173,7 +178,7 @@ size on the foot of the hours. In page and sheet the first week of a year with d
   names beside the blocks of this day go. If even that is not enough, the dot stands alone, and the reason is
   read with an event: beside events it stands in full or not at all.
 - **Day without events:** "No work, no commute" stands in the place of a reason, without a dot, or "No work"
-  WITHOUT days on site.
+  WITHOUT days on site and [while a commute calendar is missing](states.md).
 
 ## Strip in page and sheet
 
@@ -205,8 +210,7 @@ size on the foot of the hours. In page and sheet the first week of a year with d
   the iPhone: four pixels for both.
 - In page and sheet the week that is read has ends of this line in a year as well. Where the glass has no room
   for the whole of them, they are seen up to 2 from its edge, with and without bend.
-- In page and sheet the letters of the weekdays are centred 14 from the left edge of the window, in a year 20
-  before its first week.
+- The letters of the weekdays are centred 14 from the left edge of the window, in a year 20 before its first week.
 
 ## Other calendars in page and sheet
 
@@ -218,8 +222,7 @@ size on the foot of the hours. In page and sheet the first week of a year with d
   number at the end is that of all calendars that are not shown.
 - The calendar on the strip has a line of 1.33 in `ink` below its name. None has a dot, as no tap opens a list here.
 - A calendar keeps its page and its place, whatever is on the strip. The one that gives its place away for the
-  calendar on the strip is in the menu.
-- A name that is cut has its full text as a tooltip.
+  calendar on the strip is in the menu. A name that is cut has its full text as a tooltip.
 - **Its events** stand in the days, because these are where a week shows its events. Its blocks are full in
   `soft`, with names in `siteText`, and its hours stand at the right. Its own name, 13 semibold in `ink` and
   at most 78 wide, stands at the left on the foot of the times. All figures keep the hours of work. The rows
@@ -249,10 +252,9 @@ size on the foot of the hours. In page and sheet the first week of a year with d
 - In page and sheet a hairline frame comes around the figure, up to the upright hairline and 12 outside the
   leaf; for the week from 13 above the figure to 14 below the bar, but at least 15 above the foot of the
   times. In the page October and 2026 have the frame of their row. On the sheet that of October begins with
-  that of the week and ends 14 below its bar, and that of 2026 has its two rows.
+  that of the week and ends 14 below its bar, or 26 for its hours WITH, and that of 2026 has its two rows.
 - The weeks on the strip get a frame as well. A chevron up stands 14 behind a name or 12 before the days on
-  site. "On site" moves 17 to the left for it. Only one thing is open; the frame travels to the next figure.
-  Times and springs are those of the iPhone.
+  site. "On site" moves 17 to the left for it. The frame travels to the next figure by the springs of the iPhone.
 - The pointer reads other events meanwhile, and the one that was clicked comes back. It stays until a click on
   it or on another one, Escape or another week. `DayPage` is not used: the rows say all of it.
 
@@ -269,7 +271,7 @@ size on the foot of the hours. In page and sheet the first week of a year with d
 - **[WITHOUT days on site](without-on-site.md)** there is no gap. By `onSite` from 1 to 0 the days on site
   fade with their hairline where they are, gone at 0.55. The hours of each leaf go on to its right side. The
   figure of the week gets a tenth larger from its foot, but its top stays at least 3 below the toolbar. All
-  blocks are full. No height changes. ⌘4 and the goal are not there.
+  blocks are full. No height changes but those for the time with the commute. ⌘4 and the goal are not there.
   - In the column the days on site do not fade: they leave over the right edge of the window, with their
     hairline. The hours, their bars and the line of the week go on to the right margin. The target of a full
     week stands at 0.94 of this width then, as those of month and year do. A week with more hours than this
@@ -280,21 +282,19 @@ the same WITH and WITHOUT:
 
 | | A cause: a figure is missing | A notice: no figure is missing |
 | --- | --- | --- |
-| Texts | "Vacation calendar missing", "Calendars missing", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?" |
+| Texts | "Vacation calendar missing", "Commute calendar missing", "Calendars missing", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?" |
 | Place | page and sheet: right end of the leaf of the week, its top 14 above the foot of "On site"; column: the row below the line of the week, as on the iPhone | every arrangement: in the toolbar in the place of "Today", its right end 6 before the i |
 | Form | 15 `soft` in one line, ends at the right; the framed word "Choose" 9 below | 13 `soft` in one line; the question is a framed word itself, 13 semibold |
-| Gives way | days on site, bars, targets, difference, as on the iPhone | nothing |
+| Gives way | days on site, bars, targets, difference, as on the iPhone; [only the days on site](states.md) while nothing but a commute calendar is missing | nothing |
 
-- Several missing calendars are one cause. "Choose" opens the settings at the first of these questions, where
-  the calendars have their names.
+- Several missing calendars are one cause. "Choose" opens the first of these questions, which has their names.
 - A notice belongs to no week. It stands while the present week is read; in every other week "Today" has the
   place. Both fade in 0.25 s. It goes when its reason has gone. It stays while the settings are beside, and
   while the strip shows the week of a change of theirs: nobody reads that week, so "Today" does not come.
 - Several notices stand one below another in the order of `HomeFigures.notices`, in the middle of the height
   of the toolbar: 17 from line to line, 15 when there are three. The box of the question is 23 high alone and
   19 below another notice. When it stands alone, it takes its click in a height of 36, as the buttons beside it.
-- A cause and a notice can stand together. VoiceOver announces each once when it comes, and not again
-  until its reason has gone. It reads the cause behind the figures of the week and a notice with the toolbar,
-  in the place of "Today".
+- A cause and a notice can stand together. VoiceOver announces each once when it comes, and not again until
+  its reason has gone. It reads the cause behind the figures of the week and a notice in the place of "Today".
 - Without a work calendar the figures of work are "–". The days stand with their times and "–", without
   blocks, and still show the events of another calendar.

@@ -41,14 +41,18 @@ struct WideFrameTests {
         let heights = room.heights(pose)
         for (unit, row) in [(Period.Unit.month, heights.month), (.year, heights.year)] {
             let columns = room.columns(pose, of: unit)
+            let left = columns.left - 12
+            // A line more for the time with the commute, for which only 2026 in a sheet has room.
+            let line = room.arrangement == .page ? 16.0 : unit == .month ? 12 : 0
+            let foot = row.bottom + line
             let hours = frame(.hours(unit), in: room)
-            #expect(
-                goes(hours, from: (columns.left - 12, row.top), to: (columns.line, row.bottom))
-            )
+            #expect(goes(hours, from: (left, row.top), to: (columns.line, foot)))
             let days = frame(.attendance(unit), in: room)
             let edge = columns.right + 12
             #expect(goes(days, from: (columns.line, row.top), to: (edge, row.bottom)))
-            #expect(frame(.other(.init("Sport"), unit), in: room) == hours)
+            // Those of a calendar have none.
+            let sport = frame(.other(.init("Sport"), unit), in: room)
+            #expect(goes(sport, from: (left, row.top), to: (columns.line, row.bottom)))
             // Without days on site it goes around the whole leaf.
             let whole = frame(.hours(unit), in: room, onSite: 0)
             #expect(goes(whole, from: (columns.left - 12, row.top), to: (edge, row.bottom)))
@@ -89,8 +93,14 @@ struct WideFrameTests {
                 let columns = room.columns(pose, of: unit)
                 #expect(hours.left == columns.left - 12)
                 // The hours of the week always stand, so they have no frame to compare with.
-                let open = unit == .week ? nil : frame(.hours(unit), in: room, onSite: onSite)
-                #expect(unit == .week || isAlike(open, hours))
+                let open = Pose.resting(.hours(unit), in: room.arrangement).with(.onSite, onSite)
+                let opened = room.box(of: unit, isOnSite: false, open)
+                #expect(unit == .week || isAlike(room.frames(open).first?.block, opened))
+                // The time with the commute has its line only while they are open.
+                #expect(opened.left == hours.left && opened.top == hours.top)
+                #expect(opened.right == hours.right)
+                let line = opened.bottom - hours.bottom
+                #expect(onSite == 1 ? line >= 0 : line == 0)
                 guard onSite == 1 else {
                     #expect(hours.right == columns.right + 12)
                     continue

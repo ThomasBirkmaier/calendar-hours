@@ -3,6 +3,11 @@ import HoursCore
 /// The calendars that can have a role or that are shown beside the work, each with a tick of its
 /// own, because several can have the same role and any number can be shown.
 public struct CalendarsPage: Hashable, Sendable {
+    /// What a commute calendar does, or nil for the other roles and once a calendar has this one.
+    ///
+    /// It stands above the calendars, because the first one takes its events out of the other
+    /// calendars and begins the use of days on site, which nothing else tells of until then.
+    public let explanation: String?
     /// The calendars with the role that are missing on the device, then all calendars of the
     /// device without another role, those first for which more speaks, and “None” at last where the
     /// role can stay empty.
@@ -26,6 +31,8 @@ public struct CalendarsPage: Hashable, Sendable {
         _ facts: Facts,
         _ formats: Formats,
     ) {
+        let isFirst = role == .commute && settings.daysOnSite == nil
+        explanation = isFirst ? Wording.Calendars.commutes : nil
         choices = facts.snapshot.map { snapshot in
             CalendarChoices(for: role, settings, snapshot, today: facts.moment.today).all(formats)
         }
@@ -39,6 +46,7 @@ public struct CalendarsPage: Hashable, Sendable {
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers.
     init(ofOthers settings: SettingsDocument, _ facts: Facts, _ formats: Formats) {
+        explanation = nil
         choices = facts.use.flatMap { use in
             facts.snapshot.map { snapshot in
                 OtherChoices(settings, snapshot, use, today: facts.moment.today).all(formats)

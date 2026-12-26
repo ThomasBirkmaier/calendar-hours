@@ -40,7 +40,7 @@ public struct SettingsDocument: Hashable, Sendable {
 
     /// The attendance rate that the user wants to reach in every month, or nil without a goal.
     ///
-    /// It stays set without a commute title. Whether it counts is said by `daysOnSite`.
+    /// It stays set without a commute calendar. Whether it counts is said by `daysOnSite`.
     public var onSiteGoal: OnSiteGoal? {
         choices[.onSiteGoal]?.value.flatMap { Int($0) }.flatMap(OnSiteGoal.init)
     }
@@ -69,10 +69,14 @@ public struct SettingsDocument: Hashable, Sendable {
 
     /// Reads a document from its stored form.
     ///
+    /// Settings that this version no longer has are left out. They would otherwise look like those
+    /// of a later version for ever.
+    ///
     /// - Throws: `DecodingError` when the data is no stored document.
     public init(stored: Data) throws {
         let document = try JSONDecoder().decode(StoredSettings.self, from: stored)
-        choices = Dictionary(document.choices.map { ($0.key, $0.choice) }) { $0.merged(with: $1) }
+        let current = document.choices.filter { !$0.key.isRetired }
+        choices = Dictionary(current.map { ($0.key, $0.choice) }) { $0.merged(with: $1) }
     }
 
     /// Returns the form in which the document is stored and sent.

@@ -6,18 +6,18 @@ public struct TitleChoice: Hashable, Sendable, Identifiable {
     public let id: EventTitle
     /// The title in one line, or what stands for events without one.
     public let title: String
-    /// What the events say about it, such as “12 times, from 07:15”, or nil when a missing calendar
-    /// could say more.
+    /// What the events say about it, such as “3 weekdays”, or nil when a missing calendar could
+    /// say more.
     public let evidence: SpokenText?
     /// Whether it is selected.
-    public let state: ChoiceState
+    public let isChosen: Bool
     /// Selects the title, or clears its selection.
     public let change: SettingsChange
 
-    /// What VoiceOver speaks, such as “Train, 12 times, from 07:15”.
+    /// What VoiceOver speaks, such as “Sick, 3 weekdays this year”.
     ///
     /// The view adds whether the title is selected.
     public var spoken: String {
-        Wording.joined([title, state.mark, evidence?.spoken])
+        Wording.joined([title, evidence?.spoken])
     }
 }

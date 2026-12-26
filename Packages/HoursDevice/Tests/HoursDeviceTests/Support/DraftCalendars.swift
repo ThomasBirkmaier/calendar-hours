@@ -12,6 +12,7 @@ import Testing
 struct DraftCalendars {
     let work: EKCalendar
     let vacation: EKCalendar
+    let commute: EKCalendar
     private let store = EKEventStore()
 
     init() {
@@ -19,6 +20,8 @@ struct DraftCalendars {
         work.title = "Office"
         vacation = EKCalendar(for: .event, eventStore: store)
         vacation.title = "Vacation"
+        commute = EKCalendar(for: .event, eventStore: store)
+        commute.title = "Commute"
     }
 
     /// Returns a new event of an hour from 09:00 on Monday, or on all of a day.
@@ -38,15 +41,14 @@ struct DraftCalendars {
     }
 
     /// Returns the evaluation of events for the week from 11 to 17 January 2027, in which “Office”
-    /// has the role work, “Vacation” the role vacation, “Commute” is a commute title and a weekly
+    /// has the role work, “Vacation” the role vacation, “Commute” the role commute and a weekly
     /// target of 40 h applies.
     func evaluation(of events: [EKEvent]) throws -> Evaluation {
-        let calendars = [work, vacation].map(DeviceCalendar.init)
+        let calendars = [work, vacation, commute].map(DeviceCalendar.init)
         var settings = SettingsDocument()
-        for (calendar, role) in zip(calendars, [CalendarRole.work, .vacation]) {
+        for (calendar, role) in zip(calendars, [CalendarRole.work, .vacation, .commute]) {
             settings.assign(role, to: calendar.description, at: .now)
         }
-        settings.select(EventTitle("Commute"), in: .commute, isSelected: true, at: .now)
         try settings.setTarget(.seconds(144_000), from: .january2027, at: .now)
         let assignment = CalendarAssignment(settings, calendars: calendars)
         return Evaluation(

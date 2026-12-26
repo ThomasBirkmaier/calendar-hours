@@ -11,10 +11,11 @@ let frame = 1.0 / 120
 let fastest = 1.6
 
 extension SettingsDocument {
-    /// Settings with nothing but a commute title, so days on site are used.
+    /// Settings with nothing but a commute calendar, so days on site are used.
     static let withCommute: Self = {
         var settings = Self()
-        settings.select(EventTitle("Commute"), in: .commute, isSelected: true, at: .now)
+        let calendar = CalendarDescription(title: Scenario.commute, account: "Cloud")
+        settings.assign(.commute, to: calendar, at: .now)
         return settings
     }()
 }

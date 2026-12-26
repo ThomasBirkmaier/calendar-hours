@@ -1,4 +1,3 @@
-import Foundation
 import HoursCore
 import HoursDevice
 import HoursScreen
@@ -9,15 +8,9 @@ import Testing
 @MainActor
 @Suite("Days on site in a session", .timeLimit(.minutes(1)))
 struct SessionOnSiteTests {
-    /// Takes away the only title of the even calendars that stands for a commute.
-    private static func dropCommute(in settings: inout SettingsDocument) {
-        let title = EventTitle("Office commute")
-        settings.select(title, in: .commute, isSelected: false, at: .now)
-    }
-
     @Test
-    func `without a commute title there are no days on site from the start on`() async throws {
-        let test = try TestSession(Self.dropCommute)
+    func `without a commute calendar there are no days on site from the start on`() async throws {
+        let test = try TestSession { $0.countDaysOnSite(false) }
         #expect(!test.session.screen.place.countsDaysOnSite)
         await test.follow()
         #expect(!test.session.screen.place.countsDaysOnSite)
@@ -32,7 +25,7 @@ struct SessionOnSiteTests {
         test.session.take(.tap(.attendance(.month)))
         test.rest()
         #expect(test.session.figures(at: test.clock.now)?.month.onSite != nil)
-        try test.session.desk.store.change(Self.dropCommute)
+        try test.session.desk.store.change { $0.countDaysOnSite(false) }
         // The settings are there, but nothing on the screen has followed them yet.
         #expect(test.session.screen.place.open == .attendance(.month))
         #expect(test.session.figures(at: test.clock.now)?.month.onSite != nil)

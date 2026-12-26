@@ -5,7 +5,7 @@ import SwiftUI
 struct QuestionView: View {
     /// The choices.
     let question: QuestionPage
-    /// What stands above the titles, also after one has been ticked, or nil.
+    /// What stands above the calendars, also after one has been ticked, or nil.
     let explanation: String?
     /// How the device writes numbers.
     let formats: Formats
@@ -19,10 +19,11 @@ struct QuestionView: View {
     var body: some View {
         Group {
             switch question {
-            case .calendars(let page): CalendarsView(page: page, take: take)
+            case .calendars(let page):
+                CalendarsView(page: page, explanation: explanation, take: take)
             case .titles(let page):
                 if page.all == nil {
-                    TitlesView(page: page, explanation: explanation, take: take)
+                    TitlesView(page: page, take: take)
                 } else {
                     HolidaysView(page: page, take: take)
                 }
