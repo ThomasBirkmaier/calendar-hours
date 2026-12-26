@@ -20,6 +20,21 @@ refuses site "a script from another host" "loads from elsewhere: //example.org/s
   site/index.html <<'HTML'
 <script src="//example.org/seed.js"></script>
 HTML
+refuses site "a picture of another host in a function of a style" \
+  "loads from elsewhere: https://example.org/seed.png" site/css/seed.css <<'CSS'
+main { background: image-set("https://example.org/seed.png" 1x) }
+CSS
+refuses site "a page that leads on by itself" "site/index.html: speaks for the server: refresh" \
+  site/index.html <<'HTML'
+<meta http-equiv="refresh" content="0;url=seed">
+HTML
+refuses site "a page without the policy for the browser" "site/seed.html: has no policy" \
+  site/seed.html <<'HTML'
+<!DOCTYPE html>
+HTML
+refuses site "a file that nobody reads" "site/js/seed.mjs: nobody reads" site/js/seed.mjs <<'JS'
+import "https://example.org/seed.js";
+JS
 refuses site "a script that counts visits" "site/js/seed.js: opens a connection: sendBeacon" \
   site/js/seed.js <<'JS'
 navigator.sendBeacon("seed");

@@ -10,6 +10,7 @@ const WEEK = 'This week 37.5 60% 5', MONDAY = 'Monday 8.5 0% 1';
   const browser = await chromium.launch(), start = async (options, wait = 3000) => {
     const page = await (await browser.newContext(options)).newPage();
     page.on('pageerror', e => (bad++, console.log('BAD  error: ' + e.message)));
+    page.on('console', m => m.type() === 'error' && (bad++, console.log('BAD  console: ' + m.text())));
     page.on('request', r => r.url().startsWith('file:') || (bad++, console.log('BAD  request to ' + r.url())));
     await page.goto(page0);
     await page.waitForTimeout(wait);
