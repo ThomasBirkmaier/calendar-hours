@@ -56,6 +56,9 @@ extension Design {
         /// The row of the month on the sheet reaches as far, because both stand side by side.
         static let head = 24.0
         static let foot = 14.0
+        /// So much further it goes around the open hours of the month on the sheet, below which the
+        /// time with the commute stands.
+        static let commute = 12.0
         /// How far the frame stays at least above the foot of the times of day.
         static let times = 15.0
         /// The space of the chevron behind the words above the days on site.

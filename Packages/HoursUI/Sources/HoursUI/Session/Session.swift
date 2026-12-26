@@ -37,6 +37,8 @@ public final class Session {
     ///
     /// Their window comes to the front each time.
     var settingsCalls = 0
+    /// Whether the app asks now if all settings are to be deleted.
+    var asksForDeletion = false
     /// How often the picture has jumped, because the person wants less motion.
     ///
     /// The view crosses from the old picture to the new one each time.

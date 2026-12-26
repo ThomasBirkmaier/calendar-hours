@@ -8,6 +8,8 @@ requirement-type: functional
 acceptance-criteria:
   - key: ztmt
     text: Given a later version on the Mac has stored a setting that the version on the iPhone cannot read and it has reached the iPhone, when the user opens the app on the iPhone, then it shows that an update of the app is needed.
+  - key: qg5f
+    text: Given an earlier version has stored a commute title, when the app is started, then it does not show that an update of the app is needed.
 verification-method: test
 refines:
   - { id: 6fa0c002-acad-4fa5-b0ef-77adf8d013bd, version: n2:65cc41c68c3e0653, title: "On iPhone, on Mac and in the widget" }

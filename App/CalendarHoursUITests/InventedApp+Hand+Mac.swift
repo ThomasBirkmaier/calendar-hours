@@ -12,6 +12,12 @@ extension InventedApp {
     /// first start.
     static func isAlwaysOpen(_ figure: Figure) -> Bool { figure == .hoursOfWeek }
 
+    /// Returns how this week is spoken, which stands open and so tells the commute as well.
+    static func week(target: String) -> String {
+        let actual = "actual 37.5 hours, with the commute 42 hours"
+        return "This week, 11 to 17 January: \(actual), target \(target)"
+    }
+
     /// Goes to the next week, month or year on the way with the keys of the menu.
     func go(_ way: Way) {
         app.typeKey(way == .back ? .leftArrow : .rightArrow, modifierFlags: .command)

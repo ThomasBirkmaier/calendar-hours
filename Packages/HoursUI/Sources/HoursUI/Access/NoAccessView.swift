@@ -2,7 +2,7 @@ import HoursScreen
 import SwiftUI
 
 /// What stands on the screen without access to the calendars: an empty week, why nothing else is
-/// there, and the button that leads to the figures.
+/// there, the button that leads to the figures, and what the settings end with.
 struct NoAccessView: View {
     /// What the page says.
     let page: NoAccessPage
@@ -31,14 +31,20 @@ struct NoAccessView: View {
     /// The whole page, as it is once it has come.
     var content: some View {
         ViewThatFits(in: .vertical) {
-            column
-            ScrollView { column }
+            raised
+            ScrollView { raised }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(.bottom, width * sizes.free)
         .overlay {
             if let foot { FootNotices(notices: notices, box: foot, take: take) }
         }
+    }
+
+    /// The column with what stays free below it.
+    ///
+    /// The free part scrolls too. Otherwise the page would seem to end above its last words.
+    private var raised: some View {
+        column.padding(.bottom, width * sizes.free)
     }
 
     private var column: some View {
@@ -60,6 +66,11 @@ struct NoAccessView: View {
                     .padding(.horizontal, AccessDesign.left)
                     .padding(.top, AccessDesign.Button.head)
             }
+            SettingsLinks(links: page.links, take: take)
+                // Large words wrap here as they do in the list.
+                .environment(\.isList, foot == nil)
+                .padding(.horizontal, AccessDesign.left)
+                .padding(.top, AccessDesign.Button.foot)
             if foot == nil, !notices.isEmpty {
                 NoticeLines(notices: notices, take: take)
                     .padding(.horizontal, AccessDesign.left)

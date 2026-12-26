@@ -21,9 +21,20 @@ struct OtherChoiceTests {
         try scenario.tapOthers("Garden", "Boat club", "Repairs")
         #expect(rows.map(\.name) == names)
         #expect(scenario.others(.leftOut) == ["Garden", "Boat club", "Repairs"])
-        #expect(rows.allSatisfy { $0.state.mark == nil && $0.account == nil })
+        #expect(rows.allSatisfy { $0.account == nil })
         try scenario.tapOthers("Garden")
         #expect(scenario.others(.leftOut) == ["Boat club", "Repairs"])
+    }
+
+    @Test
+    mutating func `the role commute ends the choice, and its calendar is in no list`() throws {
+        try scenario.tapOthers("Garden")
+        try scenario.tap("Garden", for: .commute)
+        let named = scenario.others(after: nil)?.all.map(\.name) ?? []
+        #expect(named.count == 8 && rows.count == 8)
+        #expect(!(named + rows.map(\.name)).contains("Garden"))
+        try scenario.tap("Garden", for: .commute)
+        #expect(scenario.others(.chosen).contains("Garden") && rows.count == 9)
     }
 
     @Test

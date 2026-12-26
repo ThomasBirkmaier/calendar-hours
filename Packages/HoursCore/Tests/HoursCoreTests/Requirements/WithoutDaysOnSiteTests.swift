@@ -2,7 +2,7 @@ import Foundation
 import HoursCore
 import Testing
 
-@Suite("Leave out days on site without a commute title")
+@Suite("Leave out days on site without a commute calendar")
 struct WithoutDaysOnSiteTests {
     private var scenario = Scenario()
 
@@ -15,32 +15,37 @@ struct WithoutDaysOnSiteTests {
     }
 
     @Test
-    mutating func `days on site are used as long as a title is a commute title`() {
+    mutating func `days on site are used as long as a calendar has the role`() {
         #expect(scenario.settings.daysOnSite == nil)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         #expect(scenario.settings.daysOnSite != nil)
-        scenario.select("Train", in: .commute)
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(.commute, to: Scenario.household)
+        scenario.assign(nil, to: Scenario.commute)
         #expect(scenario.settings.daysOnSite != nil)
-        scenario.select("Train", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.household)
         #expect(scenario.settings.daysOnSite == nil)
     }
 
-    @Test
-    func `only commute titles count as the use of days on site`() {
-        var others = scenario
-        others.select("Commute", in: .sickness)
-        others.select("Commute", in: .holidays)
-        #expect(others.settings.daysOnSite == nil)
+    @Test(arguments: CalendarRole.allCases)
+    mutating func `only the role commute counts as the use of days on site`(role: CalendarRole) {
+        scenario.assign(role, to: Scenario.commute)
+        #expect((scenario.settings.daysOnSite != nil) == (role == .commute))
     }
 
     @Test
-    mutating func `[SR-d8f529bfdd5e/AK-rvj6] the goal counts again with a commute title`() {
-        scenario.select("Commute", in: .commute)
-        scenario.select("Commute", in: .commute, isSelected: false)
+    mutating func `a calendar that is missing on this device still says that they are used`() {
+        scenario.assign(.commute, to: Scenario.commute)
+        scenario.removeCalendar(Scenario.commute)
+        #expect(scenario.settings.daysOnSite != nil)
+    }
+
+    @Test
+    mutating func `[SR-d8f529bfdd5e/AK-rvj6] the goal counts again with a commute calendar`() {
+        scenario.assign(.commute, to: Scenario.commute)
+        scenario.assign(nil, to: Scenario.commute)
         #expect(scenario.settings.daysOnSite == nil)
         #expect(scenario.settings.onSiteGoal?.percent == 60)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         #expect(scenario.settings.daysOnSite?.goal?.percent == 60)
     }
 
@@ -49,8 +54,8 @@ struct WithoutDaysOnSiteTests {
         unit: Period.Unit
     ) throws {
         #expect(try scenario.shows(unit, of: .monday).attendance == nil)
-        #expect(try scenario.shows(unit, of: .monday).actual == "41")
-        scenario.select("Commute", in: .commute)
+        #expect(try scenario.shows(unit, of: .monday).actual == "40")
+        scenario.assign(.commute, to: Scenario.commute)
         #expect(try scenario.shows(unit, of: .monday).attendance == "40")
         #expect(try scenario.shows(unit, of: .monday).actual == "40")
     }
@@ -58,7 +63,7 @@ struct WithoutDaysOnSiteTests {
     @Test
     mutating func `[SR-07caefd9bcf7/AK-rz93] a goal that is set needs no days`() throws {
         #expect(try remainingDays() == nil)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         #expect(try remainingDays() == 7)
     }
 
@@ -69,7 +74,7 @@ struct WithoutDaysOnSiteTests {
         #expect(attendance == [nil, nil, nil, nil, nil])
         #expect(try scenario.record(of: .tuesday).actual == .hours(8))
         #expect(try scenario.record(of: .thursday).dayOff?.reason == .vacation)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         #expect(try scenario.record(of: .tuesday).attendance == .atHome)
     }
 

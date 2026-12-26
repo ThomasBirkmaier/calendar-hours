@@ -2,7 +2,12 @@
     import HoursScreen
 
     extension HomeFigures {
-        /// What sets the proposal of the first start, or nil later on.
-        var start: TapText? { if case .start = settings.tap { settings } else { nil } }
+        /// What sets the proposal of the first start or asks for the holidays, or nil later on.
+        var start: TapText? {
+            switch settings.tap {
+            case .start, .step(.tap(.settings(.some))): settings
+            default: nil
+            }
+        }
     }
 #endif

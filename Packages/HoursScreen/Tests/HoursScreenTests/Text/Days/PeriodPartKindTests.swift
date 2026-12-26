@@ -59,9 +59,11 @@ struct PeriodPartKindTests {
         #expect(opened.allSatisfy { scenario.strip(beside: $0) == nil })
     }
 
-    @Test
-    mutating func `a missing vacation calendar withholds the rates of the months alone`() throws {
-        scenario.removeCalendar(Scenario.vacation)
+    @Test(arguments: [Scenario.vacation, Scenario.commute])
+    mutating func `a missing calendar withholds only the rates of the months`(
+        calendar: String
+    ) throws {
+        scenario.removeCalendar(calendar)
         let cause = try #require(scenario.facts.cause)
         #expect(scenario.strip(beside: .attendance(.year)) == .withheld(cause))
         #expect(scenario.parts(of: .other(training, .year)).count == 12)

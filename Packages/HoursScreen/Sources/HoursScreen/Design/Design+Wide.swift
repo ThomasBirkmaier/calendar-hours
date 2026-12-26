@@ -109,6 +109,12 @@ extension Design {
         /// The height of the name of the year, and the air between it and the hours.
         static let yearHead = 12.0
         static let yearAir = 14.0
+        /// The heights of its space between which its texts go up for a line below the bars, and
+        /// between which the time with the commute comes down to this line.
+        ///
+        /// So nothing jumps while an edge of the window moves, and the line has its room first.
+        static let raiseOfYear = 86.0...88
+        static let lineOfYear = 88.0...90
         /// The days that the year and the other calendars take of a week of five.
         static let daysOfYear = 2.0
         static let daysOfOthers = 3.0

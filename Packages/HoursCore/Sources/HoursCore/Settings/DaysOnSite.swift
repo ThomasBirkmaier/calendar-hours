@@ -13,11 +13,12 @@ public struct DaysOnSite: Hashable, Sendable {
 }
 
 extension SettingsDocument {
-    /// What the user has set about days on site, or nil as long as no title is a commute title.
+    /// What the user has set about days on site, or nil as long as no calendar holds commutes.
     ///
-    /// It is the only place that says whether days on site are used. The titles alone decide, so
-    /// there is no second choice that could contradict them.
+    /// It is the only place that says whether days on site are used. The roles alone decide, so
+    /// there is no second choice that could contradict them. A calendar with the role counts even
+    /// when this device does not have it.
     public var daysOnSite: DaysOnSite? {
-        titles(in: .commute).isEmpty ? nil : DaysOnSite(goal: onSiteGoal)
+        assignedCalendars.values.contains(.commute) ? DaysOnSite(goal: onSiteGoal) : nil
     }
 }

@@ -60,7 +60,7 @@ public struct Place: Hashable, Sendable {
     ///
     /// No rate is open for somebody who does not use days on site. The question for the goal can
     /// be: it belongs to the settings on show, which can be ahead of the figures, and
-    /// `SettingsPage` leaves it out without a commute title.
+    /// `SettingsPage` leaves it out without a commute calendar.
     var opened: Opened? {
         didSet {
             if opened?.calendar != oldValue?.calendar { event = nil }
@@ -121,6 +121,11 @@ public struct Place: Hashable, Sendable {
     init(today: Day, countsDaysOnSite: Bool) {
         day = today
         self.countsDaysOnSite = countsDaysOnSite
+    }
+
+    /// Returns whether a question of the settings is open, above the figures or beside them.
+    func asks(_ question: Question) -> Bool {
+        cover == .settings(question) || beside == .settings(question)
     }
 
     /// Returns the period of a length that the person reads.

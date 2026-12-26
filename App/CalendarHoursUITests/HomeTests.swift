@@ -7,7 +7,7 @@ final class HomeTests: XCTestCase {
     func testFiguresAreSpokenOnceAndAsWholeSentences() {
         let app = InventedApp()
         let sentences: [InventedApp.Figure: String] = [
-            .hoursOfWeek: "This week, 11 to 17 January: actual 37.5 hours, target 36 hours",
+            .hoursOfWeek: InventedApp.week(target: "36 hours"),
             .attendanceOfWeek: "This week, 11 to 17 January: 60 percent on site",
             .hoursOfMonth:
                 "January: actual 131 hours, target 129.6 hours, target up to today 50.4 hours",

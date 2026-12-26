@@ -2,7 +2,7 @@
 
 ## A calendar is missing
 
-Hours that are certain stay. Whatever depends on the missing calendar goes, and its cause stands in the
+Figures that are certain stay. Whatever depends on the missing calendar goes, and its cause stands in the
 place of the reasons for days off, so nothing below moves. In a wide window on a Mac it stands in another
 place, see [Mac](mac.md#states).
 
@@ -29,7 +29,17 @@ October                  152.8 h
 | other calendars | as always | as always, but without "Work"; its titles close, and the month or the year stays open |
 
 A commute makes a day one on site even when it is off. So no missing calendar can change that, and only the
-rate is withheld.
+rate is withheld. The time with the commute stays as well while a calendar of days off is missing.
+
+**A commute calendar is missing.** It changes neither the hours nor the target, so both stay with
+everything that compares them: the difference, bars, rails, notches, "Target today", the target line of the
+strip with its ring, and the days off with their dots. What tells of days on site goes as above, and the hours
+keep the room that they have beside them. The row of the cause takes the place of the reasons, which each day
+of the opened week still says.
+
+- A day is filled where a commute is known, which can be with one of two calendars. Each other one is an outline.
+- "42 with commute" is absent, and its line stays empty.
+- A day without an event says "No work", because nobody knows of a commute.
 
 Figures and words that are no longer true are cut in the same frame, because someone still reads a figure
 that fades. Bars, rails, notches, hairlines, the ring and the frame around the days on site fade with
@@ -43,10 +53,11 @@ cause, 15 in `soft`, on the foot that the reasons for days off have. At the righ
 wider at each side. It opens the settings with the question for this calendar.
 
 - The cause has one line that ends 14 before the line around the word. It tells the role of the calendar: "Work
-  calendar missing", "Vacation calendar missing" or "Holiday calendar missing", in the plural where one role
-  lacks several, "Vacation calendars missing", and "Calendars missing" where several roles lack one. So it is
-  never cut. The name of the calendar stands behind the tap, where the settings mark it, and VoiceOver speaks
-  it: "Vacation calendar missing: Trips".
+  calendar missing", "Vacation calendar missing", "Holiday calendar missing" or "Commute calendar missing", in
+  the plural where one role lacks several, "Vacation calendars missing", and "Calendars missing" where several
+  roles lack one. So it is never cut: where larger text just misses its room, it gets at most a tenth smaller.
+  The name of the calendar stands behind the tap, where the settings mark it, and VoiceOver speaks it:
+  "Vacation calendar missing: Trips".
 - The row comes in 0.25 s once the figures rest, and goes in 0.1 s before anything moves.
 - It is not there with the week open and in the settings, where the word of the calendar says it. It goes in
   0…0.16 of `opening`. While days on site are open it stays, because nothing else says why the rate is gone.
@@ -72,7 +83,7 @@ the strip
 | --- | --- |
 | a setting has not reached the memory of the device | "Last change not saved" |
 | a later version of the app has stored a setting that this one cannot read | "App update needed" |
-| a holiday calendar is chosen, but none of its days | "Which holidays are off?", a question that a tap answers |
+| there are holidays, but none of them is off | "Which holidays are off?", a question that a tap answers |
 
 - `HomeFigures.notices` has them in this order, mostly none and rarely more than one. They stand below one
   another, centred in the box `Room.notices(_:)`: 13 in `soft`, 17 from line to line, or 16 when there are
@@ -104,6 +115,9 @@ Without access to the calendars nothing else is on the screen: no strip, no butt
   high, lie 8.
 - A button 26 below the last line: a capsule 50 high, filled in `site`, 24 free at both sides, "Open
   Settings" in 17 semibold and `siteText`. Pressed, it has 0.85 of its strength. It is not glass.
+- The [last line of the settings](settings.md#the-last-line) 12 below the button, in the same column. "Privacy
+  policy" is always there, "Delete all settings" only while the access is denied and a setting is stored, so
+  that nobody has to give the access again to delete. After the deletion this word is gone, which is the answer.
 
 As long as the person has not answered the question of the system, the same page stands there with
 "Continue".

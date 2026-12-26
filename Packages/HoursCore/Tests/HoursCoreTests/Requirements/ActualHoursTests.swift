@@ -90,8 +90,7 @@ struct ActualHoursTests {
 
     @Test
     mutating func `[SR-b2fd07b05821/AK-zcms] two work calendars overlap like one`() throws {
-        scenario.calendars.append(Scenario.household)
-        scenario.assign(.work, to: Scenario.household)
+        scenario.addCalendar(Scenario.household, as: .work)
         scenario.add("Project", on: .monday, at(9)..<at(12))
         scenario.add("Bookkeeping", on: .monday, at(11)..<at(13), in: Scenario.household)
         #expect(try week.actual == "4")
@@ -99,8 +98,7 @@ struct ActualHoursTests {
 
     @Test
     mutating func `[SR-73bb906900a3/AK-c4h4] every work calendar adds its hours`() throws {
-        scenario.calendars.append(Scenario.household)
-        scenario.assign(.work, to: Scenario.household)
+        scenario.addCalendar(Scenario.household, as: .work)
         scenario.add("Project", on: .monday, at(9)..<at(12))
         scenario.add("Bookkeeping", on: .tuesday, at(9)..<at(11), in: Scenario.household)
         #expect(try week.actual == "5")
@@ -124,7 +122,7 @@ struct ActualHoursTests {
 
     @Test
     mutating func `[SR-b2fd07b05821/AK-bgky] work during a commute counts`() throws {
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.addCommute(on: [.monday])
         scenario.add("Project", on: .monday, at(7, 30)..<at(9))
         #expect(try week.actual == "1.5")

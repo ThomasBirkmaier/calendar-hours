@@ -29,9 +29,9 @@ struct RoomFrameTests {
 
     @Test
     func `the hours of the week have it between the left edge and the line of the columns`() {
-        let (open, columns) = (room.open, room.columns(.resting(.hours(.week))))
+        let (open, columns) = (room.open(onSite: 1), room.columns(.resting(.hours(.week))))
         let mark = frame(.hours(.week))
-        #expect(isNear(mark?.block, 8, open.headline - 21, columns.line, open.figure + 13))
+        #expect(isNear(mark?.block, 8, open.headline - 21, columns.line, open.figure + 29))
         #expect(mark?.tone == .edge && mark?.opacity == 1 && (mark?.outline ?? 0) > 0)
         #expect(mark?.corners == Corners(upper: 12, lower: 12))
     }
@@ -40,7 +40,8 @@ struct RoomFrameTests {
     func `a month and a year have it around their row`(unit: Period.Unit) {
         let (rest, line) = (room.rest, room.columns(.resting()).line)
         let top = rest.month.top + (unit == .year ? rest.month.height : 0)
-        #expect(isNear(frame(.hours(unit))?.block, 8, top, line, top + rest.month.height))
+        // Its lower edge goes with the row, which has a line more for the time with the commute.
+        #expect(isNear(frame(.hours(unit))?.block, 8, top, line, top + rest.month.height + 16))
         // Above the events of a calendar the rows are narrow, and the frame stays around its own.
         let narrow = room.heights(.resting(.other(.init("Sport"), unit)))
         let edge = narrow.month.top + (unit == .year ? narrow.month.height : 0)
@@ -108,10 +109,13 @@ struct RoomFrameTests {
         let frames = room.frames(.resting(open).with(.onSite, 0))
         let box = frames.first?.block
         #expect(frames.count == 1 && frames.first?.opacity == 1)
-        #expect(isNear(box, 8, with?.top ?? 0, 432, with?.bottom ?? 0))
+        // There is no time with the commute then, and no room for it.
+        #expect(isNear(box, 8, with?.top ?? 0, 432, (with?.bottom ?? 0) - 16))
         // On the way it ends at the hairline as long as this is on the screen.
         let way = Pose.resting(open).with(.onSite, 0.9)
-        #expect(isNear(room.frames(way)[0].block, 8, box?.top ?? 0, 332.1, box?.bottom ?? 0))
+        #expect(
+            isNear(room.frames(way)[0].block, 8, box?.top ?? 0, 332.1, (box?.bottom ?? 0) + 14.4)
+        )
     }
 
     @Test(arguments: [Period.Unit.week, .month, .year])

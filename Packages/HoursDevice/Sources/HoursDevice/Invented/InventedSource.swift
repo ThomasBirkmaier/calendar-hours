@@ -7,8 +7,6 @@ import Synchronization
 ///
 /// The same day always gives the same events, and nothing of the device is read.
 public actor InventedSource: CalendarSource {
-    /// The title of the invented commutes.
-    static let commute = "Train"
     /// The title of the invented sick days.
     static let sickness = "Sick"
 
@@ -22,7 +20,6 @@ public actor InventedSource: CalendarSource {
     private let decision: Mutex<CalendarAccess>
     private let today: Day
     private let answer: CalendarAccess
-    private let work: String
     private let center = NotificationCenter()
     private let accessChanged = Notification.Name("InventedAccessChanged")
 
@@ -37,17 +34,14 @@ public actor InventedSource: CalendarSource {
     ///   - today: The day around which the weeks lie.
     ///   - access: The access at the start.
     ///   - answer: What the user answers when the access is undecided and the app asks for it.
-    ///   - work: The name of the calendar for work, or nil for the one that the settings mean.
     public init(
         today: Day,
         access: CalendarAccess = .granted,
         answer: CalendarAccess = .granted,
-        work: String? = nil,
     ) {
         self.today = today
         decision = Mutex(access)
         self.answer = answer
-        self.work = work ?? InventedCalendar.office.rawValue
     }
 
     /// Returns settings that fit the invented calendars.
@@ -60,7 +54,7 @@ public actor InventedSource: CalendarSource {
         settings.assign(.work, to: InventedCalendar.office.description, at: .distantPast)
         settings.assign(.vacation, to: InventedCalendar.vacation.description, at: .distantPast)
         settings.assign(.holidays, to: InventedCalendar.holidays.description, at: .distantPast)
-        settings.select(EventTitle(commute), in: .commute, isSelected: true, at: .distantPast)
+        settings.assign(.commute, to: InventedCalendar.commute.description, at: .distantPast)
         settings.select(EventTitle(sickness), in: .sickness, isSelected: true, at: .distantPast)
         for day in InventedHoliday.allCases {
             settings.select(day.title, in: .holidays, isSelected: day.isOff, at: .distantPast)
@@ -97,7 +91,7 @@ public actor InventedSource: CalendarSource {
             of: days,
             clock: clock,
             at: clock.start(of: today) + Self.halfDay,
-            in: InventedStore(access: access, today: today, work: work),
+            in: InventedStore(access: access, today: today),
         )
     }
 

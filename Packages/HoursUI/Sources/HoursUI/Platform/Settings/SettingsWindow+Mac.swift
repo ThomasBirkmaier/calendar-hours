@@ -12,8 +12,15 @@
         let window: WindowState
         @State
         private var anchor = SettingsAnchor()
+        /// What the settings have said last, or nil before they have said anything.
+        ///
+        /// It stands there until the window is gone: after the deletion, the alert goes first.
+        @State
+        private var last: SettingsPage?
         @Environment(\.dismiss)
         private var dismiss
+        @Environment(\.openURL)
+        private var openURL
         @Environment(\.colorScheme)
         private var scheme
         @Environment(\.colorSchemeContrast)
@@ -21,8 +28,9 @@
 
         var body: some View {
             let figures = window.bar.figures
+            let now = figures?.settingsBeside
             Group {
-                if let page = figures?.settingsBeside {
+                if let page = now ?? last {
                     SettingsSheet(
                         page: page,
                         start: figures?.start,
@@ -38,16 +46,22 @@
             .frame(width: SettingsWindowDesign.width)
             .modifier(Look())
             .modifier(FrontWatch())
+            .modifier(DeletionAlert(session: session, isBeside: true))
             .environment(\.calendarColors, session.model.colors)
             .background(TonePalette(scheme, contrast).settings, ignoresSafeAreaEdges: .all)
             .background { SettingsWatch(session: session) { dismiss() } }
             .onAppear { anchor.watch(NSApplication.shared.settingsWindow) }
-            .onDisappear { anchor.end() }
+            .onChange(of: now, initial: true) { last = $1 ?? last }
+            .onDisappear {
+                anchor.end()
+                last = nil
+            }
         }
 
         private func take(_ tap: Tap) {
             session.take(tap) {
-                // No word of the settings leads to those of the system.
+                // Only one word here leads out of the app, to the page that says what it stores.
+                if let page = URL.privacyPolicy { openURL(page) }
             }
         }
     }

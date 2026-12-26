@@ -23,7 +23,16 @@ struct SettingsWindowTests {
         #expect(session.screen.place.beside == .settings(nil))
         #expect(session.screen.place.open == nil)
         let sentences = try #require(host.page?.sentences.count)
-        #expect(host.height == 40 * Double(sentences) + 8 + 20)
+        #expect(host.height == 8 + 40 * Double(sentences) + 36 + 20)
+    }
+
+    @Test
+    func `after the deletion the sentences stand until the window is gone`() async throws {
+        let plain = host.height
+        session.deleteSettings()
+        while host.page != nil { try await host.draw() }
+        try await host.draw()
+        #expect(session.screen.place.beside == nil && host.height == plain)
     }
 
     @Test

@@ -40,6 +40,26 @@ extension Design {
         static let blockSides = 14.0
         static let workingDays = 5
         static let days = 7
+        /// The line of the time with the commute at the foot of opened hours, also below those of a
+        /// month or a year.
+        ///
+        /// With days on site the frame, the times of day and the first day lie so much lower, and
+        /// the strip gives as much.
+        static let withCommute = 16.0
+        /// From the foot of the figure of the week to that of this line, and in a sheet to it from
+        /// the bars of the month and of the year.
+        static let commuteFoot = 20.0
+        /// The part of the way into these hours on which it comes, like the difference of the week.
+        static let commuteComes = 0.6...1
+        /// The space between this line and the lower edge of its row in which it comes, because the
+        /// edge moves while hours open and while they give way to something else.
+        static let commuteAir = 0.0...5
+        /// How much of a calendar is on the strip of a page or a sheet while hours have less of
+        /// this line.
+        ///
+        /// With more of it they have none. A rate that takes its place comes a little slower than
+        /// it goes, and no row moves between both.
+        static let calendarLeaves = 0.0...0.8
     }
 
     /// The heights while the days on site are open.
@@ -65,14 +85,14 @@ extension Design {
         /// Where there is space, the strip has this height, and where it gets tight at least that.
         static let strip = 110.0...136
         static let leastStrip = 80.0
-        /// What stands above the three lines: the sentences, the space below them with the space
-        /// above the text, and the space between all this and the first line.
+        /// What stands above the three lines: the sentences, the line of the links below them with
+        /// the space above the text, and the space between all this and the first line.
         static let sentences = 8.0
         /// The height of a line of the sentences for which the strip gives way, and how high it can
         /// be where there is less or more space.
         static let sentence = 42.0
         static let sentenceLines = 37.0...52
-        static let links = 38.0
+        static let links = 46.0
         static let rowsHead = 8.0
         /// The space above the text.
         static let textHead = 6.0

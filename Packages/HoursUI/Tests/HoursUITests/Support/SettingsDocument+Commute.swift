@@ -2,11 +2,10 @@ import Foundation
 import HoursCore
 
 extension SettingsDocument {
-    /// Selects the only title of the even calendars that stands for a commute, or clears it.
+    /// Gives the commute calendar of the even calendars its role, or takes it away.
     ///
     /// Without it, days on site are not used.
     mutating func countDaysOnSite(_ isCounted: Bool) {
-        let title = EventTitle("Office commute")
-        select(title, in: .commute, isSelected: isCounted, at: .now)
+        assign(isCounted ? .commute : nil, to: EvenCalendar.commute.description, at: .now)
     }
 }

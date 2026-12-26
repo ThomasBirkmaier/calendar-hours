@@ -14,7 +14,7 @@ struct OpenState: Hashable {
         shownDay: nil,
         showsNote: true,
         showsReasons: true,
-        showsDays: false,
+        openHours: [],
         showsRates: false,
         standingDays: nil,
     )
@@ -44,15 +44,19 @@ struct OpenState: Hashable {
     ///
     /// They go on the first part of the way into the days, which each say it themselves.
     let showsReasons: Bool
-    /// Whether anything of the days of the week is seen.
+    /// The lengths of the periods of whose open hours anything is seen.
     ///
-    /// A finger that pulls the week down shows them before the week counts as open.
-    let showsDays: Bool
+    /// A finger that pulls the week down shows its days before the week counts as open. Where these
+    /// always stand, the hours of the week are among them whatever is open.
+    let openHours: Set<Period.Unit>
     /// Whether the strip shows anything of the days behind an attendance rate.
     let showsRates: Bool
     /// The days of the week where they always stand and as long as a window that gets narrow still
     /// shows them so, or nil in the column.
     let standingDays: StandingDays?
+
+    /// Whether anything of the days of the week is seen below its figure.
+    var showsDays: Bool { openHours.contains(.week) }
 
     /// Whether the settings are open, with a question or without one.
     var isInSettings: Bool { open?.isSettings == true }
@@ -79,9 +83,13 @@ extension OpenState {
         // A finger that closes the week moves the rows of the days, so the events go before that.
         let isRowMoving = goal.opening > 0 && seen.opening <= Design.DaySheet.stays
         shownDay = isRowMoving ? nil : place.shownDay
-        showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
+        showsNote = seen.besideSettings > 0
         showsReasons = showsNote && seen.standing < Design.WeekChange.reasonsGo.upperBound
-        showsDays = max(goal.standing, seen.standing) > 0
+        openHours = Set(
+            Period.Unit.allCases.filter { unit in
+                max(goal.openHours(of: unit), seen.openHours(of: unit)) > 0
+            }
+        )
         showsRates = max(goal.share, seen.share) > 0
         standingDays =
             max(goal.page, seen.page) > 0

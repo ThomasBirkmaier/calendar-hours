@@ -38,7 +38,7 @@ struct WeekWayTests {
                 shownDay: nil,
                 showsNote: true,
                 showsReasons: part < 0.06,
-                showsDays: part > 0,
+                openHours: part > 0 ? [.week] : [],
                 showsRates: false,
                 standingDays: nil,
             )

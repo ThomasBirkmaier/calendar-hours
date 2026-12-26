@@ -20,9 +20,11 @@ struct Pointing: Equatable {
 
     /// Reads what the pointer lies over on a screen at a moment.
     mutating func read(_ screen: Screen, at moment: Date) {
-        strip.read(spot.flatMap { screen.pointed(at: $0, moment) }, at: moment)
+        // Something that has just set off has no speed yet, so the end of its way is what counts.
         let isAtRest = screen.restsFrom(at: moment) <= moment
-        events.read((isAtRest ? event : nil) ?? screen.place.event, at: moment)
+        let (place, below) = isAtRest ? (spot, event) : (nil, nil)
+        strip.read(place.flatMap { screen.pointed(at: $0, moment) }, at: moment)
+        events.read(below ?? screen.place.event, at: moment)
     }
 
     /// Returns when all of it has come or gone, or the distant past when nothing changes at a

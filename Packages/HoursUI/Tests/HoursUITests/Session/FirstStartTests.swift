@@ -30,13 +30,13 @@ struct FirstStartTests {
 
     @Test
     func `the invented calendars can be found as well`() async throws {
-        let source = InventedSource(today: .wednesday, work: InventedSettings.empty.work)
+        let source = InventedSource(today: .wednesday)
         let first = try TestSession(source: source) { $0 = SettingsDocument() }
         await first.follow { $0.figures(at: $0.restsFrom)?.year.hours.actual.content != nil }
         first.rest()
         let words = try #require(first.page).sentences.flatMap(\.words).map(\.spoken)
-        #expect(words.first == "Work is in Work")
-        #expect(words.contains("On site when I see Train"))
+        #expect(words.first == "Work is in Office")
+        #expect(words.contains("Commutes are in Commute"))
     }
 
     @Test
@@ -54,9 +54,19 @@ struct FirstStartTests {
     }
 
     @Test
-    func `“Start” sets the proposal and closes the settings`() async throws {
+    func `“Start” asks for the holidays, then sets the proposal and closes the settings`()
+        async throws
+    {
         await read()
         let hours = test.hoursOfYear
+        try test.press(test.figures().settings)
+        test.rest()
+        #expect(test.session.desk.shown.isProposal)
+        #expect(test.session.desk.store.document == SettingsDocument())
+        guard case .titles = test.page?.question else {
+            Issue.record("The titles of the holidays are not open.")
+            return
+        }
         try test.press(test.figures().settings)
         test.rest()
         #expect(test.page == nil)

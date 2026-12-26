@@ -14,7 +14,7 @@ struct SettingsDocumentTests {
     @Test
     func `without a choice nothing is set`() {
         #expect(phone.assignedCalendars.isEmpty)
-        #expect(phone.titles(in: .commute).isEmpty)
+        #expect(TitleList.allCases.allSatisfy { phone.titles(in: $0).isEmpty })
         #expect(phone.weeklyTargets.byStartMonth.isEmpty)
     }
 
@@ -30,42 +30,42 @@ struct SettingsDocumentTests {
     }
 
     @Test
-    mutating func `[SR-1f4741d87a6b/AK-mdcq] titles from two devices are both selected`() {
-        let title = EventTitle("Office commute")
-        phone.select(title, in: .commute, isSelected: true, at: Self.earlier)
-        mac.select(EventTitle("Train"), in: .commute, isSelected: true, at: Self.later)
+    mutating func `[SR-1f4741d87a6b/AK-mdcq] roles from two devices both apply`() {
+        let car = CalendarDescription(title: "Car", account: "Cloud")
+        phone.assign(.commute, to: Self.calendar, at: Self.earlier)
+        mac.assign(.commute, to: car, at: Self.later)
         let merged = phone.merged(with: mac)
         #expect(merged == mac.merged(with: phone))
-        #expect(merged.titles(in: .commute) == [title, EventTitle("Train")])
+        #expect(merged.assignedCalendars == [Self.calendar: .commute, car: .commute])
     }
 
     @Test
     mutating func `changes to different settings all survive`() throws {
-        phone.select(EventTitle("Commute"), in: .commute, isSelected: true, at: Self.later)
+        phone.select(EventTitle("Ill"), in: .sickness, isSelected: true, at: Self.later)
         phone.select(EventTitle("Sick"), in: .sickness, isSelected: true, at: Self.later)
-        mac.select(EventTitle("Way home"), in: .commute, isSelected: true, at: Self.earlier)
+        mac.select(EventTitle("New Year"), in: .holidays, isSelected: true, at: Self.earlier)
         mac.assign(.work, to: Self.calendar, at: Self.earlier)
         try mac.setTarget(.hours(30), from: .april2027, at: Self.earlier)
 
         let merged = phone.merged(with: mac)
         #expect(merged == mac.merged(with: phone))
-        #expect(merged.titles(in: .commute) == [EventTitle("Commute"), EventTitle("Way home")])
-        #expect(merged.titles(in: .sickness) == [EventTitle("Sick")])
+        #expect(merged.titles(in: .sickness) == [EventTitle("Ill"), EventTitle("Sick")])
+        #expect(merged.titles(in: .holidays) == [EventTitle("New Year")])
         #expect(merged.assignedCalendars == [Self.calendar: .work])
         #expect(merged.weeklyTargets.byStartMonth == [.april2027: .hours(30)])
     }
 
     @Test
     mutating func `a later removal wins over an earlier choice`() throws {
-        phone.select(EventTitle("Commute"), in: .commute, isSelected: true, at: Self.earlier)
+        phone.select(EventTitle("Sick"), in: .sickness, isSelected: true, at: Self.earlier)
         phone.assign(.work, to: Self.calendar, at: Self.earlier)
         try phone.setTarget(.hours(30), from: .april2027, at: Self.earlier)
-        mac.select(EventTitle("Commute"), in: .commute, isSelected: false, at: Self.later)
+        mac.select(EventTitle("Sick"), in: .sickness, isSelected: false, at: Self.later)
         mac.assign(nil, to: Self.calendar, at: Self.later)
         mac.removeTarget(from: .april2027, at: Self.later)
 
         let merged = phone.merged(with: mac)
-        #expect(merged.titles(in: .commute).isEmpty)
+        #expect(merged.titles(in: .sickness).isEmpty)
         #expect(merged.assignedCalendars.isEmpty)
         #expect(merged.weeklyTargets.byStartMonth.isEmpty)
     }
@@ -76,8 +76,8 @@ struct SettingsDocumentTests {
         try mac.setTarget(.hours(30), from: .april2027, at: Self.earlier)
         phone.assign(.work, to: Self.calendar, at: Self.earlier)
         mac.assign(nil, to: Self.calendar, at: Self.earlier)
-        phone.select(EventTitle(""), in: .commute, isSelected: true, at: Self.earlier)
-        mac.select(EventTitle(""), in: .commute, isSelected: false, at: Self.earlier)
+        phone.select(EventTitle(""), in: .sickness, isSelected: true, at: Self.earlier)
+        mac.select(EventTitle(""), in: .sickness, isSelected: false, at: Self.earlier)
         #expect(phone.merged(with: mac) == mac.merged(with: phone))
     }
 
@@ -100,10 +100,16 @@ struct SettingsDocumentTests {
 
     @Test
     mutating func `a selected title is found however it is written`() {
-        phone.select(EventTitle("Hauptstraße"), in: .commute, isSelected: true, at: Self.earlier)
-        #expect(phone.titles(in: .commute) == [EventTitle("Hauptstraße")])
+        let title = EventTitle("Weißer Sonntag")
+        phone.select(title, in: .holidays, isSelected: true, at: Self.earlier)
+        #expect(phone.titles(in: .holidays) == [title])
         #expect(phone.titles(in: .sickness).isEmpty)
-        phone.select(EventTitle(" HAUPTSTRASSE"), in: .commute, isSelected: false, at: Self.later)
-        #expect(phone.titles(in: .commute).isEmpty)
+        phone.select(
+            EventTitle(" WEISSER SONNTAG"),
+            in: .holidays,
+            isSelected: false,
+            at: Self.later,
+        )
+        #expect(phone.titles(in: .holidays).isEmpty)
     }
 }

@@ -64,8 +64,7 @@ struct EventTextTests {
 
     @Test(arguments: [("Commute", nil), ("commute", nil), ("Train", "Commute")])
     mutating func `a commute is marked unless its title says it`(title: String, kind: String?) {
-        scenario.select(title, in: .commute)
-        scenario.add(title, on: monday, at(7)..<at(8))
+        scenario.add(title, on: monday, at(7)..<at(8), in: Scenario.commute)
         #expect(events(on: monday).map(\.kind) == [kind])
     }
 
@@ -80,10 +79,11 @@ struct EventTextTests {
     mutating func `a title in several lines stands in one, wherever it is shown`(title: String) {
         scenario.add(title, on: monday, at(8)..<at(12))
         scenario.addAllDay(title, on: monday...monday)
+        scenario.addAllDay(title, on: monday...monday, in: Scenario.work)
         #expect(events(on: monday).map(\.title).allSatisfy { $0 == "Review Team" })
         #expect(events(on: monday).last?.spoken == "Review Team from 08:00 to 12:00")
         #expect(scenario.page(of: monday).dayOff?.title == "Review Team")
-        let choices = scenario.titles(for: .commute).choices.content
+        let choices = scenario.titles(for: .sickness).choices.content
         #expect(choices?.contains { $0.title == "Review Team" } == true)
     }
 }

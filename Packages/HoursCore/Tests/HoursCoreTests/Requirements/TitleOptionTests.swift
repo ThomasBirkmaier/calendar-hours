@@ -6,23 +6,6 @@ struct TitleOptionTests {
     private var scenario = Scenario()
 
     @Test
-    mutating func `[SR-bf6a1a07eceb/AK-mzc6] each title of a timed work event is offered once`() {
-        scenario.add("Project work", on: .monday, at(8)..<at(12))
-        scenario.add("Office commute", on: .monday, at(7)..<at(8))
-        scenario.add("Office commute", on: .tuesday, at(7)..<at(8))
-        let offered = options(for: .commute)
-        #expect(offered.map(\.title.text) == ["Office commute", "Project work"])
-    }
-
-    @Test
-    mutating func `[SR-bf6a1a07eceb/AK-xchn] titles of other calendars are no commute`() {
-        scenario.add("Office commute", on: .monday, at(7)..<at(8))
-        scenario.add("Running", on: .monday, at(18)..<at(19), in: Scenario.training)
-        let offered = options(for: .commute)
-        #expect(offered.map(\.title.text) == ["Office commute"])
-    }
-
-    @Test
     mutating func `[SR-fe5adc101f1a/AK-c1dt] each title of an all-day work event is offered once`()
     {
         scenario.addAllDay("Trade fair", on: .monday ... .monday, in: Scenario.work)
@@ -57,30 +40,9 @@ struct TitleOptionTests {
     }
 
     @Test
-    mutating func `an all-day event is no commute`() {
-        scenario.addAllDay("Trade fair", on: .monday ... .monday, in: Scenario.work)
-        #expect(options(for: .commute).isEmpty)
-    }
-
-    @Test
     mutating func `an all-day event of another calendar is no sickness`() {
         scenario.addAllDay("Away", on: .monday ... .monday)
         #expect(options(for: .sickness).isEmpty)
-    }
-
-    @Test
-    mutating func `[SR-bf6a1a07eceb/AK-m3s8] titles that mean the same are offered once`() {
-        scenario.add("office commute", on: .monday, at(7)..<at(8))
-        scenario.add("Office commute ", on: .tuesday, at(7)..<at(8))
-        #expect(options(for: .commute).map(\.title.text) == ["Office commute "])
-    }
-
-    @Test
-    mutating func `[SR-bf6a1a07eceb/AK-h8ck] a selected commute title stays`() {
-        scenario.select("Former title", in: .commute)
-        let offered = options(for: .commute)
-        #expect(offered.map(\.title.text) == ["Former title"])
-        #expect(offered.map(\.isSelected) == [true])
     }
 
     @Test
@@ -96,21 +58,28 @@ struct TitleOptionTests {
     }
 
     @Test
-    mutating func `[SR-bf6a1a07eceb/AK-k399] [SR-bf6a1a07eceb/AK-v4nd] titles are selected`() {
-        scenario.add("Project work", on: .monday, at(8)..<at(12))
-        scenario.add("Office commute", on: .monday, at(7)..<at(8))
-        #expect(options(for: .commute).map(\.isSelected) == [false, false])
-        scenario.select("office commute", in: .commute)
-        scenario.select("Project work", in: .commute)
-        #expect(options(for: .commute).map(\.isSelected) == [true, true])
+    mutating func `titles that mean the same are offered once`() {
+        scenario.addAllDay("sick", on: .monday ... .monday, in: Scenario.work)
+        scenario.addAllDay("Sick ", on: .tuesday ... .tuesday, in: Scenario.work)
+        #expect(options(for: .sickness).map(\.title.text) == ["Sick "])
     }
 
     @Test
-    mutating func `[SR-bf6a1a07eceb/AK-b2b1] a selection can be taken back`() {
-        scenario.add("Project work", on: .monday, at(8)..<at(12))
-        scenario.select("Project work", in: .commute)
-        scenario.select("Project work", in: .commute, isSelected: false)
-        #expect(options(for: .commute).map(\.isSelected) == [false])
+    mutating func `[SR-fe5adc101f1a/AK-r9cp] [SR-fe5adc101f1a/AK-vf8t] titles are selected`() {
+        scenario.addAllDay("Sick", on: .monday ... .monday, in: Scenario.work)
+        scenario.addAllDay("Child sick", on: .tuesday ... .tuesday, in: Scenario.work)
+        #expect(options(for: .sickness).map(\.isSelected) == [false, false])
+        scenario.select("child sick", in: .sickness)
+        scenario.select("Sick", in: .sickness)
+        #expect(options(for: .sickness).map(\.isSelected) == [true, true])
+    }
+
+    @Test
+    mutating func `[SR-fe5adc101f1a/AK-f5n9] a selection can be taken back`() {
+        scenario.addAllDay("Sick", on: .monday ... .monday, in: Scenario.work)
+        scenario.select("Sick", in: .sickness)
+        scenario.select("Sick", in: .sickness, isSelected: false)
+        #expect(options(for: .sickness).map(\.isSelected) == [false])
     }
 
     private func options(for list: TitleList) -> [TitleOption] {

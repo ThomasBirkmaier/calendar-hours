@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -72,14 +73,19 @@ struct PointingTests {
         session.point(at: spot(-1))
         test.rest()
         session.take(.visit(week: Int(test.week) + 1))
-        test.clock.go(on: 0.3)
-        #expect(label.isEmpty)
+        // The label goes while the weeks are still on their way.
+        let gone = session.pointing.strip.restsFrom(at: test.clock.now)
+        test.clock.go(on: gone.timeIntervalSince(test.clock.now))
+        #expect(label.isEmpty && session.restsFrom > test.clock.now)
         test.rest()
-        await session.waitForRest()
-        #expect(session.isMoving)
+        let waiting = Task { await session.waitForRest() }
+        while session.pointing.strip.restsFrom(at: test.clock.now) <= test.clock.now {
+            await Task.yield()
+        }
+        #expect(session.isMoving && session.isAtRest)
         test.rest()
         #expect(!label.isEmpty)
-        await session.waitForRest()
+        await waiting.value
         #expect(!session.isMoving)
     }
 

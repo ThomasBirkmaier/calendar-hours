@@ -7,7 +7,7 @@ import Testing
 @testable import HoursUI
 
 @MainActor
-@Suite("The text above the titles", .timeLimit(.minutes(1)))
+@Suite("The text above the calendars", .timeLimit(.minutes(1)))
 struct KeptExplanationTests {
     private let test: TestSession
 
@@ -16,7 +16,7 @@ struct KeptExplanationTests {
         await test.follow()
     }
 
-    /// Selects the title of the commute or clears it, and returns the question then.
+    /// Gives the commute calendar its role or takes it away, and returns the question then.
     private func question(_ isSelected: Bool) async throws -> QuestionPage {
         try await test.countDaysOnSite(isSelected)
         return try #require(test.page?.question)
@@ -24,7 +24,7 @@ struct KeptExplanationTests {
 
     @Test
     func `it stays until the question closes, whatever is ticked`() async throws {
-        let open = try test.ask(.titles(.commute))
+        let open = try test.ask(.calendars(.commute))
         let text = try #require(open.explanation)
         var kept = KeptExplanation()
         #expect(kept.text(of: open) == text)
@@ -37,7 +37,7 @@ struct KeptExplanationTests {
 
     @Test
     func `it waits for the next time when the last tick goes`() async throws {
-        _ = try test.ask(.titles(.commute))
+        _ = try test.ask(.calendars(.commute))
         let ticked = try await question(true)
         var kept = KeptExplanation()
         kept.keep(ticked)
@@ -47,17 +47,38 @@ struct KeptExplanationTests {
     }
 
     @Test
-    func `as long as there is no title it is not yet decided`() throws {
+    func `as long as there is no calendar it is not yet decided`() throws {
         var kept = KeptExplanation()
         kept.keep(nil)
-        kept.keep(try test.ask(.calendars(.work)))
+        kept.keep(try test.ask(.titles(.sickness)))
         #expect(kept == KeptExplanation())
-        kept.keep(try test.ask(.titles(.commute)))
+        kept.keep(try test.ask(.calendars(.commute)))
         #expect(kept != KeptExplanation())
     }
 
     @Test
-    func `no title moves with a tick`() async throws {
+    func `it stands above the words that all calendars are in use`() async throws {
+        let full = try TestSession { settings in
+            for calendar in EvenCalendar.allCases where calendar != .work {
+                settings.assign(.vacation, to: calendar.description, at: .now)
+            }
+        }
+        await full.follow()
+        let question = try full.ask(.calendars(.commute))
+        guard case .calendars(let page) = question else {
+            Issue.record("The question about the commute offers calendars.")
+            return
+        }
+        #expect(page.choices.content?.isEmpty == true && page.note != nil)
+        var kept = KeptExplanation()
+        kept.keep(question)
+        // It is not yet decided, because nothing can be ticked.
+        #expect(kept == KeptExplanation())
+        #expect(kept.text(of: question) == page.explanation && page.explanation != nil)
+    }
+
+    @Test
+    func `no calendar moves with a tick`() async throws {
         func slot(_ question: QuestionPage?) -> some View {
             QuestionSlot(
                 question: question,
@@ -71,15 +92,13 @@ struct KeptExplanationTests {
             // What moves does so at once, so that it is seen.
             .transaction { $0.disablesAnimations = true }
         }
-        let open = try test.ask(.titles(.commute))
+        let open = try test.ask(.calendars(.commute))
         let host = NSHostingView(rootView: slot(open))
         host.frame = CGRect(x: 0, y: 0, width: 400, height: 500)
         let before = try Drawing(of: host, on: .white).feet(from: 0, to: 100)
         host.rootView = slot(try await question(true))
         let after = try Drawing(of: host, on: .white).feet(from: 0, to: 100)
-        // The text has two lines. Below them only the mark of the ticked title goes, and its name
-        // takes the usual place in the row.
-        #expect(before.count == 6 && after.count == 5)
-        #expect(after.prefix(2) == before.prefix(2) && after.suffix(2) == before.suffix(2))
+        // The text has two lines, and below them stand the names.
+        #expect(before.count > 2 && after == before)
     }
 }

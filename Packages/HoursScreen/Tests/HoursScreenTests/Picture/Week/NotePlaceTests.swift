@@ -131,7 +131,7 @@ struct NotePlaceTests {
         )
         let ways = [0, 0.5, 1].compactMap { place(at: 0, opening: $0)?.texts.first?.place }
         #expect(ways.map(\.opacity) == [1, 1, 1] && ways.first?.spot.top == foot)
-        #expect(abs((ways.last?.spot.top ?? 0) - Room.usual.open.figure - 29) < 0.001)
+        #expect(abs((ways.last?.spot.top ?? 0) - Room.usual.open(onSite: 1).figure - 45) < 0.001)
         #expect(ways[0].spot.left == 20 && ways[0].tone == .soft)
         #expect(abs((place(at: 0)?.texts.first?.width ?? 0) - 286) < 0.001)
     }

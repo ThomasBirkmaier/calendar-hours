@@ -54,7 +54,10 @@ struct OtherCalendarsHoursTests {
 
     @Test
     mutating func `[SR-a12787a3bdfc/AK-khbm] a calendar with a role is no other calendar`() {
-        for calendar in [Scenario.work, Scenario.vacation, Scenario.holidays] {
+        let calendars = [
+            Scenario.work, Scenario.vacation, Scenario.holidays, Scenario.commute,
+        ]
+        for calendar in calendars {
             scenario.add("Event", on: tuesday, at(18)..<at(19), in: calendar)
         }
         #expect(scenario.home(after: []).figures?.week.hours.actual == .known("1"))

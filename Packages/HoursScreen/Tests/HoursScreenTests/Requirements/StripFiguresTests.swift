@@ -83,6 +83,20 @@ struct StripFiguresTests {
     }
 
     @Test
+    mutating func `without a commute calendar no month has a rate, but each one its hours`() {
+        scenario.add("Project", on: february.first, at(9)..<at(17))
+        scenario.addCommute(on: february.first)
+        let rates = { [february] (scenario: Scenario) in
+            scenario.textsOfMonths(.attendance(.year), at: february.first)
+        }
+        #expect(rates(scenario) == ["–", "100"] + Array(repeating: "–", count: 10))
+        scenario.removeCalendar(Scenario.commute)
+        #expect(rates(scenario) == Array(repeating: nil, count: 12))
+        let hours = scenario.textsOfMonths(.hours(.year), at: february.first)
+        #expect(hours == ["–", "8"] + Array(repeating: "–", count: 10))
+    }
+
+    @Test
     mutating func `figures that are not known yet leave their places empty`() {
         scenario.access = .undecided
         #expect(scenario.textsOfWeeks(.hours(.month), at: scenario.today).allSatisfy { $0 == nil })

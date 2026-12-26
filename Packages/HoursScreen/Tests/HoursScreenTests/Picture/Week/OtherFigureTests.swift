@@ -72,7 +72,7 @@ struct OtherFigureTests {
         for pose in poses(from: .hours(.week), to: other, in: room) {
             let boxes = room.frames(pose).compactMap(\.block)
             let heights = room.heights(pose)
-            let isAtHead = { (box: Box) in box.bottom < heights.figure + 14 }
+            let isAtHead = { (box: Box) in box.bottom < heights.figure + 30 }
             let goal = room.frames(pose.with(.opening, 0)).first?.block
             seen.append(zip(room.frames(pose), boxes).first { isAtHead($1) }?.0.opacity ?? 0)
             // The row of the month still moves, but nothing goes up or down to it.

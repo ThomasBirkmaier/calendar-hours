@@ -19,7 +19,8 @@ public struct RateSplit: Hashable, Sendable {
     /// Creates the split of the rate of a period with a name, or nil while no rate is open.
     init?(of name: PeriodName, _ state: OpenState, _ facts: Facts, _ formats: Formats) {
         guard state.showsRates else { return nil }
-        let kinds = facts.certainRecords(of: name.period.days).map { $0.compactMap(\.attendance) }
+        let kinds = facts.records(of: name.period.days, for: .attendance)
+            .map { $0.compactMap(\.attendance) }
         let noDays = facts.noDays(in: name.period)
         let split = { (onSite: String) in
             kinds.map { $0.isEmpty ? noDays : Self.text($0, onSite: onSite, formats) }

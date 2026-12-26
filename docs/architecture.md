@@ -84,11 +84,10 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
 
 - A figure and a day carry their `Step`, a choice its `SettingsChange`, and any other words a `Tap`.
   Whoever shows them hands it on and decides nothing.
-- Days on site are optional. `SettingsDocument.daysOnSite` is the only place that says whether they are
-  used: as long as at least one title is a commute title. Without them no `DayRecord` has an
-  attendance, and a page has no `OnSiteFigures`, its one part with the rate, the split and the goal.
-  `Facts` take it from the reading, so it changes with the figures, and before the first one from the
-  settings, so nothing comes and goes at the start.
+- Days on site are optional. `SettingsDocument.daysOnSite` alone says whether they are used: as long as a
+  calendar has the role commute. Without them no `DayRecord` has an attendance, and a page has no
+  `OnSiteFigures`, its one part with the rate, the split and the goal. `Facts` take it from the reading,
+  so it changes with the figures, and before the first one from the settings, so nothing comes and goes.
 - `OpenState` says what is open or still seen while it closes. What nobody has asked for is nil, and
   a figure knows whether what it is made of is open.
 - Each text has its sentence for VoiceOver beside it, and `SpokenHome` puts the figures in order.
@@ -100,7 +99,8 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
   them. So the goal opens as soon as its sentence is there.
 - The same memory brings back what has just been removed: a weekly target for five seconds, and the
   on-site goal until the app is quit. Nothing of it is stored.
-- The settings open on their own once after the start, as long as no calendar has ever had a role.
+- The settings open on their own once after the start, as long as no calendar has ever had a role, or
+  none since all settings were deleted.
 
 ## Rules that keep the figures true
 
@@ -127,7 +127,7 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
    it no longer knows, also below the settings: the titles of a calendar that has got a role, is left out or
    has gone from the device, those of work without all of its calendars, the events of a day without a row, and
-   everything about days on site without a commute title.
+   everything about days on site without a commute calendar.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 
@@ -296,4 +296,5 @@ with warnings as errors, because `swift build` never compiles that code.
 | the app bends the weeks in the glass itself | sharp in every frame, and the points are tested | the glass as a lens: it mirrors and tears what lies below its rims. Slices of the picture: 4 ms for a frame, and they look torn |
 | closed formulas for movement | any moment can be asked, by a frame and by a test | `withAnimation`: a finger cannot catch what is seen |
 | settings in `UserDefaults` and the key-value store of iCloud | a few kilobytes, merged by the time of each choice | CloudKit or a database: more than the data needs |
+| a deletion of all settings is a time, stored beside them, that ends every older choice | no device can bring them back, however late it comes | an empty place: the next device would fill it again |
 | English words as Swift literals | the app has one language | a string catalog: a second place for each sentence |

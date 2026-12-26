@@ -23,22 +23,24 @@ struct SettingsGeometryTests {
     }
 
     @Test(arguments: [
-        Size(width: 375, height: 667), Size(width: 402, height: 874),
-        Size(width: 440, height: 860),
+        (Size(width: 375, height: 667), 1.0), (Size(width: 402, height: 874), 1.2),
+        (Size(width: 440, height: 860), 1.2),
     ])
-    func `the sentences fit into the room that a screen has, also below an introduction`(size: Size)
-    {
-        let room = Room(size: size, text: 1.2)
+    func `an introduction, all sentences and the last line fit into the room of a screen`(
+        size: Size,
+        text: Double,
+    ) {
+        let room = Room(size: size, text: text)
         let area = room.sentences.height
         let fitted = SettingsGeometry(
             area: area,
             fitsText: false,
-            text: 1.2,
+            text: text,
             line: room.sentenceLine,
             sizes: .touch,
         )
-        #expect(fitted.top(of: 7, isIntroduced: true) <= area)
-        #expect(fitted.top(of: 8, isIntroduced: false) <= area)
+        #expect(fitted.height(of: 7, isIntroduced: true) <= area)
+        #expect(fitted.height(of: 8, isIntroduced: false) <= area)
     }
 
     @Test

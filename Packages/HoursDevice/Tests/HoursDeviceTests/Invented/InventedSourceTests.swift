@@ -36,6 +36,7 @@ struct InventedSourceTests {
         let summary = try #require(reading.evaluation?.summary(of: .week))
         #expect(reading.cause == nil)
         #expect(summary.actual == .seconds(135_000))
+        #expect(summary.withCommute == .seconds(151_200))
         #expect(summary.target == .seconds(129_600))
         #expect(summary.attendance != nil)
         let others: [CalendarID: Duration] = [

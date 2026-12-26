@@ -19,9 +19,11 @@ bottom.
   | 15 | `.subheadline` |
   | 13 | `.footnote` |
 
-- Each figure has a line of its own, below it what belongs to it: target, difference, remaining days. No
-  text is shortened, it wraps. A unit such as "h" is no figure, so it stands behind its hours as long as both
-  fit in one line.
+- Each figure has a line of its own, below it what belongs to it: target, difference, remaining days. While
+  hours are open, so has the time with the commute: in the week behind the difference, `.body` regular in
+  `soft`, in the month and the year behind "Target today", `.footnote` regular in `soft`, and there not while
+  a calendar or the titles of work are open. No text is shortened, it wraps. A unit such as "h" is no figure,
+  so it stands behind its hours as long as both fit in one line.
 - The small signs beside the texts grow with them up to 1.6 times: the dot of a calendar, the bars of its
   week, ticks and their boxes, the icons of the small buttons and the signs of the rules. Hairlines stay as
   thin as they are.
@@ -57,8 +59,10 @@ The order is that of the meaning, not of the place:
 8. "Go to Today" or the notices, "How it counts", "Calendars and rules".
 
 - A figure and its target are one button with a full sentence, and it says whether it is open: "This week,
-  12 to 18 October: actual 37.5 hours, target 36 hours". The hairlines, bars and marks are silent, because the
-  sentences say all of it.
+  12 to 18 October: actual 37.5 hours, target 36 hours". While it is open, the time with the commute stands
+  right behind the actual hours, "actual 37.5 hours, with the commute 42 hours, target 36 hours", and has no
+  stop of its own. In a page and a sheet of a Mac the week says it at all times, because it is seen there. The
+  hairlines, bars and marks are silent, because the sentences say all of it.
 - A title is a button that says whether it is open: "Fishing, 11.5 hours", or with a single event "Fishing,
   Saturday, 17 October, 3.75 hours". The only title of a period is a text. An event says its day, its title and
   its times: "Saturday, 17 October: Fishing from 06:00 to 09:45".
@@ -71,7 +75,9 @@ The order is that of the meaning, not of the place:
   "off" for it, as beside its own figure.
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says
   what speaks for it and whether it is selected. A calendar that is left out is not: "Garden, 45 hours this
-  year". A "−" or "+" speaks the new value.
+  year". A "−" or "+" speaks the new value. "Start" says when it asks first: "Start, asks which holidays are
+  off". "Privacy policy" and "Delete all settings" come last and are spoken as they are written, the first one
+  as a link. Without access to the calendars they come behind the button and before the notices.
 - The dots of the calendars are silent. With Differentiate Without Colour they need nothing more, because the
   name stands behind each.
 - The panel "How it counts" takes the focus when it opens and gives it back to its button.

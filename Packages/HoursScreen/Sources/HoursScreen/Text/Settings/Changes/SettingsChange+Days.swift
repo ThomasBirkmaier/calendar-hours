@@ -55,8 +55,8 @@ extension SettingsChange {
                 .first { $0.option.title == change.title }?
                 .days ?? []
         }
-        // While a calendar is missing, no target is on show.
-        guard isTarget, new.known == .everything else { return [] }
+        // While a calendar for days off is missing, no target is on show.
+        guard isTarget, new.knows(.targetHours) else { return [] }
         let year = Period(.year, containing: facts.moment.today)
         return (0..<Self.years).flatMap { year.advanced(by: $0).days }
             .filter { old.targets.target(on: $0) != new.targets.target(on: $0) }

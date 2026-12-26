@@ -1,0 +1,79 @@
+/* What both pages share: tokens (those of docs/design.md), type, head, foot, and the text of privacy.html.
+   --pt is one point of the app's screen, 440 of them are as wide as its picture. --u is one pixel of a window of 1280 x 800: on a wide window
+   the drawing and the headline are measured in it, so the page grows with the window instead of standing lost in the middle. Text that is read
+   grows only half as much and starts from the size of type that is set in the browser, so that zooming always enlarges it. */
+:root{
+  color-scheme:light dark; --hair:1px;
+  --ground:#F8F8F8; --ink:#111111; --soft:#626262; --press:rgba(0,0,0,.05); --line:#D2D2D2; --edge:#A3A3A3;
+  --site:#2B2B2B; --siteText:#FFFFFF; --home:#444444; --rail:#7C7C7C; --now:#E0101A;
+  --pane:#FFFFFF; --shine:#FFFFFF; --glint:rgba(0,0,0,.1); --depth:rgba(0,0,0,.09); --contour:rgba(0,0,0,.2); --shadow:rgba(0,0,0,.16);
+  --work:#E4E4E4; --other:#F0F0F0; /* a plain calendar: work, and what lies in other calendars */
+
+  --stage:min(100vw - 16px,460px); --pt:calc(var(--stage)/440); --side:calc((100vw - var(--stage))/2 + 17px);
+  --text:1.0625rem; --small:.9375rem; --h1:max(min(7.3vw,2.0625rem),1.3rem); --h2:1.375rem; --gap:64px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ground:#070707; --ink:#F2F2F2; --soft:#989898; --press:rgba(255,255,255,.08); --line:#303030; --edge:#626262;
+  --site:#DADADA; --siteText:#0B0B0B; --home:#B4B4B4; --rail:#7A7A7A; --now:#FF453A;
+  --pane:#121212; --shine:rgba(255,255,255,.5); --glint:rgba(255,255,255,.07); --depth:rgba(255,255,255,.09); --contour:rgba(255,255,255,.12); --shadow:rgba(0,0,0,.35);
+  --work:#262626; --other:#151515;
+}}
+@media (prefers-contrast:more){:root{--soft:#3A3A3A; --line:#8A8A8A; --edge:#6A6A6A; --rail:#555555; --site:#111111; --home:#111111}}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{--soft:#CCCCCC; --line:#757575; --edge:#969696; --rail:#A8A8A8; --site:#F2F2F2; --home:#F2F2F2}}
+@media (min-width:1000px){:root{
+  --u:clamp(.8px,min(100vw/1280,100vh/800),1.62px); --pt:calc(.88*var(--u)); --stage:calc(440*var(--pt));
+  --side:max(32px,(100vw - 1184*var(--u))/2);
+  --text:max(1rem,.5rem + 8.5*var(--u)); --small:max(.875rem,.45rem + 7.3*var(--u)); --h1:max(1.5rem,44*var(--u)); --h2:max(1.3rem,.75rem + 12*var(--u)); --gap:calc(104*var(--u));
+}}
+@media (min-resolution:1.5dppx){:root{--hair:.5px}}
+@media (min-resolution:2.5dppx){:root{--hair:.3334px}}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{font:400 var(--text)/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+main{overflow-x:clip} /* hairlines run to the edge of the window and beyond */
+img{display:block;width:100%;height:auto}
+ol,ul{list-style:none}
+i{font-style:normal}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:var(--hair);text-underline-offset:.25em;text-decoration-color:var(--edge)}
+a:hover{text-decoration-color:currentColor}
+dd a{color:var(--ink);text-decoration-color:currentColor} /* inside a text it has to differ from the words around it */
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.page{margin-inline:auto;padding-inline:var(--side)}
+h1,h2{font-weight:600;text-wrap:balance}
+h1{font-size:var(--h1);line-height:1.08;letter-spacing:-.022em}
+h2{font-size:var(--h2);line-height:1.2;letter-spacing:-.014em}
+p,dd,label span{text-wrap:pretty}
+.soft,.lead,section>p,section>div>p,dd{color:var(--soft)}
+
+/* links that stand alone are 44 high for the finger, without taking more room than their line */
+.top a,.foot a{position:relative}
+.top a::after,.foot a::after{content:"";position:absolute;inset:50% -8px auto;height:44px;translate:0 -50%}
+.top{display:flex;align-items:center;justify-content:space-between;font-size:var(--small);color:var(--soft);min-height:48px}
+.name{display:flex;align-items:center;gap:.6em;font-size:var(--text);font-weight:600;color:var(--ink)}
+.name img{width:30px;height:30px;border-radius:23%;box-shadow:0 0 0 var(--hair) var(--edge)}
+a.name{text-decoration:none}
+.foot{display:flex;flex-wrap:wrap;gap:12px 28px;padding-block:20px 32px;font-size:var(--small);color:var(--soft)}
+
+/* privacy.html: questions left, answers right */
+.plain h1{padding-block:28px 0}
+.plain .lead{margin-top:10px;max-width:36em}
+.answers{margin-top:32px}
+.answers>div{border-top:var(--hair) solid var(--line);padding-block:14px 18px}
+.answers dt{font-weight:600}
+.answers dd{margin-top:4px;max-width:40em}
+.answers p+p{margin-top:.6em}
+.plain+.foot{margin-top:24px}
+
+@media (min-width:1000px){
+  .top{min-height:calc(32*var(--u))}
+  .name img{width:calc(30*var(--u));height:calc(30*var(--u))}
+  .foot{gap:12px calc(32*var(--u));padding-block:calc(24*var(--u)) calc(36*var(--u))}
+  .plain h1{padding-block:calc(56*var(--u)) 0}
+  .privacy .top{min-height:0;padding-top:calc(24*var(--u))}
+  .answers{margin-top:calc(48*var(--u))}
+  .answers>div{display:grid;grid-template-columns:calc(340*var(--u)) 1fr;padding-block:calc(18*var(--u)) calc(22*var(--u))}
+  .answers dd{margin:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -9,10 +9,11 @@ Work is in [ Office ]
 Days off are in [ Vacation ]
 plus [ 9 days ] from [ Holidays ]
 and days called [ Sick ]
-On site when I see [ Train ]
+Commutes are in [ Commute ]
 [ 36 h ] a week since July
 Goal on site is [ 60% ] a month
 [ 6 of 9 ] other calendars shown
+Privacy policy   Delete all settings
 
 This week                37.5 / 36            60%
 October              152.8 / 151.2            59%
@@ -44,13 +45,13 @@ goes on, it fades out: 18 high at the top, 22 at the foot. The upper fade never 
 is open.
 
 - Sentence: 22 in `soft`, tracking −0.012 of the size. A line is `Room.sentenceLine` high, 37…52 as the
-  space allows. The space below the last sentence stays free.
+  space allows.
 - Word: 22 semibold in `ink`, with a hairline in `edge`, corners 8, 9 free at both sides, 3 above and 4
   below. Its box is 7 higher at top and foot and 3 wider at both sides.
 - The open word is filled in `site` with its text in `siteText`, over 0.2 s. The words of all other
   sentences lose their frame and get `soft` meanwhile. A second word in the same sentence stays as it is.
 - A word whose calendar is missing has a frame of `Design.Line.plain` in `home`, and its text is `soft`.
-- Two titles are "Train or Bus", three are "Train or 2 more". Two calendars are "Office and Projects",
+- Two titles are "Sick or Ill", three are "Sick or 2 more". Two calendars are "Office and Projects",
   three are "Office and 2 more". They stand in the order of the calendar app: calendars as the device lists
   them, titles by their first event in this year. Without a calendar on the device or an event they come
   last.
@@ -60,11 +61,12 @@ is open.
 | no calendar for vacation | "no calendar" | |
 | no calendar for holidays | "plus holidays from" and "no calendar" | |
 | no title for sick days | "nothing" | |
-| no holiday ticked, or a single one | "0 days", "1 day" | " from" and the calendar, as always |
+| holidays are there, but none of them is off | "which days?" | " from" and the calendar, as always |
+| a single day, or none on a weekday this year | "1 day", "0 days" | the same |
 | the holidays are not known, because their calendar is missing or nothing has been read yet | "days" | the same |
 | the present target is the earliest one | "36 h" | " a week", and no "since July" |
 | no target at all | "No weekly target" | nothing |
-| no commute title | "Days on site are" and "not counted" | nothing, and there is no sentence for the goal |
+| no commute calendar | "Days on site are" and "not counted" | nothing, and there is no sentence for the goal |
 | no goal | "off" | nothing: " a month" goes |
 
 "since July" names the month in which these hours began: a target that only repeats the one before it changes
@@ -96,7 +98,7 @@ time. 4 stay free above the choices and 14 below.
 | Office | calendars, those with the most hours first | an average week as seven bars, and its hours: "37.5 h" |
 | Vacation, Holidays | calendars, those with the most full days first, then "None" | "24 full days" |
 | Sick | titles of full days in the work calendar | "3 weekdays", or for a single day its date: "Fri 25 Dec" |
-| Train | titles in the work calendar | "92 times, from 07:36" |
+| Commute | calendars, those with the most hours first, then "None" | the same as for work: "6.3 h" |
 | 6 of 9 | [other calendars](#other-calendars), those with the most hours in this year first | an average week as seven bars, and the hours of this year: "373.8 h" |
 
 - What speaks for a choice has one line and is never cut or wrapped. It leaves out what goes without saying:
@@ -108,10 +110,6 @@ time. 4 stay free above the choices and 14 below.
   because it has no dot. Work has no such choice, because without it there are no figures.
 - What speaks against a choice stands in the same place. A ticked title without an event says "none this
   year", and one with days only at weekends "no weekday". A calendar without anything to say has nothing there.
-- **A commute title that the app suggests** says "suggested" below its name, 13 in `soft`, and has no tick. Both
-  lines fit into the row of 44: the feet are 2 above and 14 below its middle. Once it is ticked, the word goes
-  in 0.12 s while the tick is drawn, and the name goes to its usual foot, 5 below the middle, with spring 0.28.
-  The row keeps its height, so nothing else moves.
 - Of two calendars with the same name each says its account in the same place, as the device has it:
   "iCloud". This line is never wrapped; an account that is too long for it ends with "…".
 - **A calendar that is missing** stands first and keeps its tick, so that it can be taken away. In place of
@@ -119,12 +117,14 @@ time. 4 stay free above the choices and 14 below.
   missing calendar, never a colour that has not been read. "missing" is what speaks about it.
 - **Nothing to choose from.** One row in place of the choices says why, 44 high, 15 in `soft`: "This device
   has no calendars.", "All calendars are in use.", "Choose your work calendar first.", "Choose your holiday
-  calendar first.", "No events with a time yet" or "No all-day events yet".
+  calendar first." or "No all-day events yet".
 - **Titles of a missing calendar.** Those that are ticked stand there still. The same row above them says which
   calendar is missing, and nothing speaks for any title, because that calendar could say more.
-- **The first commute title.** When none is ticked as the question opens, `TitlesPage.explanation` stands above
-  the titles: 15 in `soft`, lines 19 apart, 8 above its first line and 10 below its last one. It stays until the
-  question closes, also after the first tick, so that no title moves below the finger.
+- **The first commute calendar.** When none has the role as the question opens, `CalendarsPage.explanation`
+  stands above the choices, 15 in `soft`: "Commutes in a calendar of their own don't count as work, and a day
+  with one is on site." Its lines are 19 apart, 8 above the first and 10 below the last one. It stays until the
+  question closes, also after the first tick, so that no calendar moves below the finger. When every calendar
+  has another role, it stands above "All calendars are in use."
 
 The bars of an average week show a calendar by its shape. They stand 20 high and 61 wide: each 7 wide with 2
 between them, 2.2 high for an hour, at least 4 and never higher than the 20, corners 1.6. `CalendarChoice.week`
@@ -194,6 +194,35 @@ means shown. It is the only sentence that changes no figure of the work, so it s
   both count.
 - When nothing can be chosen any more, the question closes and the settings stay open.
 
+## The last line
+
+"Privacy policy" and "Delete all settings" stand below everything else, also at the first start and in the
+list for large text. The line scrolls with the sentences and moves down with them when a question opens. An
+open question does not dim it.
+
+- It is 40 high, its words 15 semibold in `soft`. They have no frame, because a frame means a value that can be
+  changed. The first word begins at `left`, 24 lie between both. The box of each is as high as the line and 8
+  wider at both sides. If both do not fit side by side, they stand below each other.
+- With text of the default size, 40 stay free for it below eight sentences on every screen that has the
+  picture. With larger text it can go up to 15 below the edge where the picture only just has room, such as at
+  375 × 667 with a text of 1.11 to 1.14. The text then scrolls to it.
+- "Privacy policy" opens the page in the browser. The app itself connects to nothing.
+- "Delete all settings" is always there: a device that has just got the app does not know yet what iCloud holds.
+  A tap changes nothing, it only shows an alert of the system.
+
+| Alert | Words |
+| --- | --- |
+| title | "Delete all settings?" |
+| text | "This applies to all your devices and can't be undone. Your calendars stay as they are." |
+| buttons | "Cancel", and "Delete" as the one that destroys, so Return does not press it |
+
+- "Delete" closes the settings as "Start" does, and the screen asks for the work calendar. Nothing says that it
+  has worked, and there is no way back. The settings then open as at the [first run](#first-run), with what the
+  calendars hold. Answers that were given during a first run are forgotten too.
+- A deletion that arrives from another device closes the settings together with their question. Otherwise
+  "Start" would stand in the place of "Done". During a first run nothing closes, and the answers stay, because
+  they are not set yet.
+
 ## What a change does
 
 - A setting that belongs to a week, such as a holiday or a target, shows itself on the strip. The strip
@@ -224,14 +253,17 @@ On this journey the figures do not follow the week under the cursor. It is one o
 The first start opens the same text, filled with what the app has found.
 
 - Above the first sentence: "Found in your calendars. Please check.", 17 in `soft`, 34 high.
-- What has been found is already ticked, and its name stands in the sentence. So nothing says "suggested" here.
-  Later on only a commute title can say it, as long as none is ticked. A calendar never does: whoever takes
-  the last role away has decided. So it stays without a tick, and the first run does not come back. The
-  settings do not open on their own again, and the screen asks for the work calendar.
+- What has been found is already ticked, and its name stands in the sentence. Later on nothing is suggested:
+  whoever takes the last role away has decided. So a calendar stays without a tick, and the first run does not
+  come back. The settings do not open on their own again, and the screen asks for the work calendar. Only after
+  all settings have been deleted the first run comes back, and they open on their own at the next start.
 - The sentences come one after another: each from 10 below in 0.5 s, the first after 0.25 s and the next
-  ones 0.09 s apart. The columns of the year grow from the line in 0.57 s meanwhile.
-- "Start" stands in place of "Done". Nothing is set before it is pressed.
-- Without a commute title "Days on site are" "not counted" stands there, the sentence of the goal is missing
+  ones 0.09 s apart, the last line like one more. The columns of the year grow from the line in 0.57 s
+  meanwhile.
+- "Start" stands in place of "Done". Nothing is set before it is pressed. With a calendar for work, and as
+  long as holidays are there and none of them is off, it first opens "which days?" and sets nothing. While
+  this question is open it sets everything, ticked or not.
+- Without a commute calendar "Days on site are" "not counted" stands there, the sentence of the goal is missing
   and the three lines have only hours.
 - All other calendars are shown, and there is no sentence about them before "Start" has been pressed.
 - Where nothing has been found, the line above says "Choose your calendars.", and the words are "no

@@ -20,7 +20,9 @@ WITHOUT.
 ## Settings and first run
 
 - ⌘, opens a window with the [sentences of the iPhone](settings.md), 440 wide and as high as its text. With
-  the one about the [other calendars](settings.md#other-calendars) it is a line of 40 higher.
+  the one about the [other calendars](settings.md#other-calendars) it is a line of 40 higher. The
+  [last line](settings.md#the-last-line) takes 36 more, and its alert belongs to this window. After "Delete"
+  the sentences stand until the alert has gone, and then the window closes.
 - Sentences are 20 in lines of 40, with 26 at the sides, 8 above them and 20 below. In the dark the ground is
   #171717, because no shadow parts black from black. Above 640, or 0.72 of the display, the text scrolls.
 - A question opens below its sentence. A click beside it or Escape closes it, a second Escape the window.
@@ -32,7 +34,8 @@ WITHOUT.
   moves up as far as it has to, and back when the question closes.
 - When it closes, the focus goes back to where it was in the main window.
 - At the first run it opens by itself, with the line about what has been found above the sentences and "Start"
-  below them.
+  below them. It works as [on the iPhone](settings.md#first-run) and stays in sight below the text when this
+  scrolls, because the holidays are longer than the window.
 
 A pointer needs less than a finger, so a question is smaller than on the iPhone:
 
@@ -45,6 +48,7 @@ A pointer needs less than a finger, so a question is smaller than on the iPhone:
 | "−", "+" and "×" | 30, with a sign of 15, that of "×" 11 | 44 |
 | switch | that of the system | that of the system |
 | first line; "Start" | 15 in 32; 32 high, 14 semibold | 17 in 34; 48 high |
+| last line | 36 high, 13 | 40 high, 15 |
 
 **Cause and effect.** The main window stays as it is, and the strip goes to the first week that a change
 changes, and back:
@@ -70,8 +74,8 @@ changes, and back:
 
 - Week, Month and Year say with a tick what the strip frames. They keep what is open for the new length. The
   titles of work stay from a month to a year and back, and ⌘1 leads from them to the week.
-- "Days on Site" has a tick while they are open and is dimmed while a calendar is missing. WITHOUT it is not
-  there, not only dimmed as is usual, because without a commute title nothing of "on site" exists anywhere.
+- "Days on Site" has a tick while they are open and is dimmed while a calendar is missing, also a commute
+  calendar. WITHOUT it is not there, not only dimmed as is usual, because nothing of "on site" exists then.
 - "Other Calendars" lists all that are not left out, with a tick at the one on the strip. "Work" is none of them.
 - "Previous" and "Next" name what is framed. "Go to Today" is dimmed while the present week is read. Undo
   brings back a removed weekly target while the settings offer it. Redo and the entries for text are dimmed.

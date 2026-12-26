@@ -68,7 +68,11 @@ struct SettingsCallTests {
         #expect(first.session.desk.shown.isProposal)
         let figures = try first.figures()
         #expect(figures.settingsBeside?.introduction != nil)
+        // The first press only asks which holidays are off, as on a phone.
         try first.press(try #require(figures.start))
+        #expect(first.session.screen.place.beside == .settings(.titles(.holidays)))
+        #expect(first.session.desk.shown.isProposal)
+        try first.press(try #require(try first.figures().start))
         #expect(first.session.screen.place.beside == nil && !first.session.desk.shown.isProposal)
         #expect(try first.figures().start == nil)
     }

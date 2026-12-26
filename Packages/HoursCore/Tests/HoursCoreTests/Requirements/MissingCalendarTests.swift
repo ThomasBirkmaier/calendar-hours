@@ -8,18 +8,19 @@ struct MissingCalendarTests {
     private var week: ShownFigures {
         get throws { try scenario.shows(.week, of: .monday) }
     }
+    /// Whether somebody still has to say which holidays are off.
+    private var needsHolidays: Bool { scenario.rules.needsHolidays(among: scenario.events) }
 
     init() throws {
         try scenario.setTarget(40, from: .january2027)
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.addWork(on: [.monday])
         scenario.add("Bookkeeping", on: .tuesday, at(9)..<at(11), in: Scenario.household)
     }
 
     @Test
     mutating func `[SR-fa15447615b1/AK-pks4] without the work calendar there is no number`() {
-        scenario.calendars = [Scenario.vacation, Scenario.holidays]
-        #expect(scenario.assignment.known == .nothing)
+        scenario.calendars = [Scenario.vacation, Scenario.holidays, Scenario.commute]
         #expect(scenario.assignment.hasChosenWork)
         #expect(scenario.assignment.missing.map(\.key.title) == ["work"])
         hasNoNumber(in: .week)
@@ -28,7 +29,6 @@ struct MissingCalendarTests {
     @Test
     mutating func `[SR-fa15447615b1/AK-cv9y] without a chosen work calendar there is no number`() {
         scenario.assign(nil, to: Scenario.work)
-        #expect(scenario.assignment.known == .nothing)
         #expect(!scenario.assignment.hasChosenWork)
         hasNoNumber(in: .week)
     }
@@ -37,7 +37,7 @@ struct MissingCalendarTests {
     mutating func `[SR-fa15447615b1/AK-x3mt] a month without the work calendar has no number`()
         throws
     {
-        scenario.calendars = [Scenario.vacation, Scenario.holidays]
+        scenario.calendars = [Scenario.vacation, Scenario.holidays, Scenario.commute]
         hasNoNumber(in: .month)
         let month = Month.january2027
         let evaluation = scenario.evaluation(of: month.days)
@@ -62,7 +62,6 @@ struct MissingCalendarTests {
         missing: CalendarID
     ) throws {
         scenario.removeCalendar(missing)
-        #expect(scenario.assignment.known == .eventsOnly)
         #expect(scenario.assignment.missing.map(\.key.title) == [missing.rawValue])
         let january = Month.january2027
         let goal = OnSiteGoal(percent: 60)
@@ -73,6 +72,23 @@ struct MissingCalendarTests {
         #expect(try week.target == nil)
         #expect(try week.difference == nil)
         #expect(try week.attendance == nil)
+    }
+
+    @Test
+    mutating func `[SR-fa15447615b1/AK-cszh] without a commute calendar only the rate goes`()
+        throws
+    {
+        scenario.addCalendar(Scenario.secondCommute, as: .commute)
+        scenario.addWork(on: [.tuesday])
+        scenario.addCommute(on: [.tuesday])
+        scenario.removeCalendar(Scenario.secondCommute)
+        #expect(scenario.assignment.missing.map(\.key.title) == ["commute 2"])
+        #expect(try week.actual == "16")
+        #expect(try week.target == "40")
+        #expect(try week.attendance == nil)
+        #expect(try scenario.record(of: .tuesday).attendance == .onSite)
+        #expect(try scenario.record(of: .monday).attendance == nil)
+        #expect(try scenario.record(of: .monday).target == .hours(8))
     }
 
     @Test(arguments: [Scenario.vacation, Scenario.holidays])
@@ -94,8 +110,8 @@ struct MissingCalendarTests {
     mutating func `[SR-fa15447615b1/AK-s395] calendars that nobody chose are not missing`() throws {
         scenario.assign(nil, to: Scenario.vacation)
         scenario.assign(nil, to: Scenario.holidays)
-        scenario.calendars = [Scenario.work]
-        #expect(scenario.assignment.known == .everything)
+        scenario.calendars = [Scenario.work, Scenario.commute]
+        #expect(scenario.assignment.missing.isEmpty)
         #expect(try week.target == "40")
     }
 
@@ -104,7 +120,7 @@ struct MissingCalendarTests {
         throws
     {
         scenario.assign(.work, to: Scenario.household)
-        scenario.calendars = [Scenario.household, Scenario.vacation, Scenario.holidays]
+        scenario.calendars = [Scenario.household] + scenario.calendars.dropFirst()
         hasNoNumber(in: .week)
         scenario.assign(nil, to: Scenario.work)
         #expect(try week.actual == "2")
@@ -112,15 +128,34 @@ struct MissingCalendarTests {
 
     @Test
     mutating func `[SR-156a9dad08c5/AK-j88j] [SR-156a9dad08c5/AK-hq4w] holidays are asked for`() {
-        #expect(scenario.rules.needsHolidays)
+        for (title, day) in [("New Year", Day.monday), ("Good Friday", .friday)] {
+            scenario.addAllDay(title, on: day...day, in: Scenario.holidays)
+        }
+        #expect(needsHolidays)
         scenario.select("Good Friday", in: .holidays)
-        #expect(!scenario.rules.needsHolidays)
+        #expect(!needsHolidays)
+        scenario.select("Good Friday", in: .holidays, isSelected: false)
+        #expect(needsHolidays)
     }
 
     @Test
-    mutating func `without a holiday calendar no holiday has to be selected`() {
+    mutating func `[SR-156a9dad08c5/AK-r427] a title that no holiday has is no answer`() {
+        scenario.select("Christmas Day", in: .holidays)
+        #expect(!needsHolidays)
+        scenario.addAllDay("Weihnachten", on: .monday ... .monday, in: Scenario.holidays)
+        #expect(needsHolidays)
+        // Neither a day of vacation nor a timed event with this title is a holiday.
+        scenario.addAllDay("Christmas Day", on: .tuesday ... .tuesday)
+        scenario.add("Christmas Day", on: .friday, at(9)..<at(10), in: Scenario.holidays)
+        #expect(needsHolidays)
+    }
+
+    @Test
+    mutating func `without a holiday no holiday has to be selected`() {
+        #expect(!needsHolidays)
+        scenario.addAllDay("Good Friday", on: .friday ... .friday, in: Scenario.holidays)
         scenario.assign(nil, to: Scenario.holidays)
-        #expect(!scenario.rules.needsHolidays)
+        #expect(!needsHolidays)
     }
 
     private func hasNoNumber(in unit: Period.Unit) {

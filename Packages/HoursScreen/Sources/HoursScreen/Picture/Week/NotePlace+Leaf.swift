@@ -2,8 +2,8 @@ extension NotePlace {
     /// Creates the places of a cause beside the figure of the week in a wide window, or nil when
     /// they are not seen.
     ///
-    /// The target and the days on site, which nobody knows beside a cause, leave this room free.
-    /// It stands on the line of the words above the days on site.
+    /// The days on site, which nobody knows beside a cause, leave this room free, and a target with
+    /// its difference ends before it. It stands on the line of the words above the days on site.
     init?(_ cause: CauseText, onLeafOf space: WeekSpace, _ ruler: Ruler) {
         typealias Beside = Design.BesideFigure
         let opacity = space.besideFigure

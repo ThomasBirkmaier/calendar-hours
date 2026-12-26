@@ -15,9 +15,9 @@ struct PhoneTests {
 
     private static let withDaysOnSite: [State] = [
         (nil, [168, 259_958.14]),
-        (.hours(.week), [201, 289_218.06]),
-        (.hours(.month), [211, 225_030.25]),
-        (.hours(.year), [179, 277_400.81]),
+        (.hours(.week), [201, 291_566.86]),
+        (.hours(.month), [211, 226_247.58]),
+        (.hours(.year), [179, 279_489.48]),
         (.attendance(.week), [192, 291_030.02]),
         (.attendance(.month), [243, 266_585.22]),
         (.attendance(.year), [327, 486_788.06]),
@@ -26,16 +26,16 @@ struct PhoneTests {
         (.settings(nil), [165, 278_977.19]),
     ]
     private static let withoutDaysOnSite: [State] = [
-        (nil, [167, 291_164.95]),
-        (.hours(.week), [199, 316_889.13]),
-        (.hours(.month), [210, 280_641.22]),
-        (.hours(.year), [169, 292_278.31]),
-        (.others(.week), [167, 287_408.34]),
-        (.others(.month), [210, 275_657.27]),
-        (.others(.year), [169, 284_332.36]),
-        (.other(CalendarID("Training"), .week), [113, 203_382.47]),
-        (.other(CalendarID("Training"), .month), [142, 172_328.82]),
-        (.settings(nil), [156, 292_002.22]),
+        (nil, [167, 291_349.45]),
+        (.hours(.week), [196, 315_106.46]),
+        (.hours(.month), [210, 280_957.72]),
+        (.hours(.year), [169, 292_264.81]),
+        (.others(.week), [167, 287_719.50]),
+        (.others(.month), [210, 276_143.10]),
+        (.others(.year), [169, 284_383.52]),
+        (.other(CalendarID("Training"), .week), [113, 203_170.97]),
+        (.other(CalendarID("Training"), .month), [142, 172_117.32]),
+        (.settings(nil), [156, 292_116.22]),
     ]
 
     private var scenario = Scenario()
@@ -90,7 +90,7 @@ struct PhoneTests {
         sums: [Double],
     ) {
         var test = self
-        test.scenario.select("Commute", in: .commute, isSelected: false)
+        test.scenario.assign(nil, to: Scenario.commute)
         let now = test.sums(open, on: Size(width: 440, height: 860))
         #expect(now[0] == sums[0] && abs(now[1] - sums[1]) < 0.01, "\(now)")
     }

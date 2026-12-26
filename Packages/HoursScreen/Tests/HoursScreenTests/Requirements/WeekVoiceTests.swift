@@ -19,7 +19,7 @@ struct WeekVoiceTests {
     mutating func `[SR-c7b9b036cd57/AK-w23n] the actual hours and the target hours`() {
         scenario.addOrdinaryDays(monday...monday.advanced(by: 4))
         #expect(
-            week.hours.spoken
+            scenario.week(of: monday).hours.spoken
                 == "Week 2, 11 to 17 January: actual 37.5 hours, target 36 hours"
         )
         #expect(week.onSite?.rate.spoken == "Week 2, 11 to 17 January: 60 percent on site")

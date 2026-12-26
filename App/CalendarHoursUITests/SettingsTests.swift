@@ -13,8 +13,7 @@ final class SettingsTests: XCTestCase {
         try XCTUnwrap(app.button("More", of: "36 hours a week from October 2026")).choose()
         XCTAssertTrue(app.offers("36.1 hours a week since October 2026"))
         app.closeSettings()
-        let sentence = "This week, 11 to 17 January: actual 37.5 hours, target 36.1 hours"
-        XCTAssertTrue(app.says(sentence, for: .hoursOfWeek))
+        XCTAssertTrue(app.says(InventedApp.week(target: "36.1 hours"), for: .hoursOfWeek))
         XCTAssertFalse(app.app.buttons["36.1 hours a week since October 2026"].exists)
     }
 
@@ -45,6 +44,19 @@ final class SettingsTests: XCTestCase {
         app.press(training)
         XCTAssertTrue(app.offers("All other calendars shown"))
         XCTAssertTrue(app.app.buttons[training].isSelected)
+    }
+
+    /// All settings are deleted after a question, and then the screen asks for the work calendar.
+    func testDeletionAsksForTheWorkCalendar() {
+        let app = InventedApp()
+        app.openSettings()
+        XCTAssertTrue(app.offers("Delete all settings"))
+        app.press("Delete all settings")
+        XCTAssertTrue(app.offers("Delete"))
+        app.press("Delete")
+        let question = app.app.descendants(matching: .any)["Which calendar is for work?"]
+        XCTAssertTrue(question.waitForExistence(timeout: InventedApp.patience))
+        XCTAssertFalse(app.app.buttons["Work is in Office"].exists)
     }
 
     deinit {

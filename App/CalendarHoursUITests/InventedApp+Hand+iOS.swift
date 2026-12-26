@@ -9,6 +9,11 @@ extension InventedApp {
     /// Returns whether a figure stands open for good, which none does on a phone.
     static func isAlwaysOpen(_: Figure) -> Bool { false }
 
+    /// Returns how this week is spoken.
+    static func week(target: String) -> String {
+        "This week, 11 to 17 January: actual 37.5 hours, target \(target)"
+    }
+
     /// Swipes across above the strip, which leads to the next week, month or year on the way.
     func go(_ way: Way) {
         let height = 0.2

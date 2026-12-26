@@ -41,13 +41,13 @@ struct CalendarsPageTests {
         try scenario.tap("None", for: .vacation)
         #expect(scenario.chosen(for: .vacation) == ["None"])
         #expect(!scenario.settings.assignedCalendars.values.contains(.vacation))
-        #expect(scenario.settings.assignedCalendars.count == 2)
+        #expect(scenario.settings.assignedCalendars.count == 3)
     }
 
     @Test
     mutating func `[SR-73bb906900a3/AK-yhsf] a second tap takes the role away`() throws {
         try scenario.tap(Scenario.work, for: .work)
-        #expect(scenario.settings.assignedCalendars.count == 2)
+        #expect(scenario.settings.assignedCalendars.count == 3)
         for role in CalendarRole.allCases {
             #expect(!scenario.chosen(for: role).contains(Scenario.work))
         }
@@ -62,6 +62,19 @@ struct CalendarsPageTests {
         #expect(scenario.week().hours.actual == .known("5"))
         #expect(scenario.chosen(for: .work) == ["Office", "Side project"])
         #expect(scenario.sentences.first == "Work is in [Office and Side project]")
+    }
+
+    @Test
+    mutating func `[SR-73bb906900a3/AK-bp8s] a commute calendar says which days are on site`()
+        throws
+    {
+        try scenario.tap(Scenario.commute, for: .commute)
+        scenario.addCommute(on: Day(12, 10, 2_026))
+        #expect(scenario.home(after: []).figures?.others?.all.map(\.name) == ["Commute"])
+        #expect(scenario.week().onSite == nil)
+        try scenario.tap(Scenario.commute, for: .commute)
+        #expect(scenario.home(after: []).figures?.others == nil)
+        #expect(scenario.week().onSite?.rate.percent == .known("100%"))
     }
 
     @Test

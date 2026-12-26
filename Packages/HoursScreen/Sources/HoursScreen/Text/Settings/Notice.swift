@@ -8,7 +8,7 @@ public enum Notice: Hashable, Sendable, Identifiable {
     case notStored
     /// A later version of the app has stored a setting that this version cannot read.
     case updateNeeded
-    /// There is a holiday calendar, but nobody has said yet which of its days are off.
+    /// There are holidays, but nobody has said yet which of them are off.
     case holidaysOpen
 
     /// The notice itself, because each one stands there once.
@@ -34,18 +34,17 @@ public enum Notice: Hashable, Sendable, Identifiable {
     /// - Parameters:
     ///   - settings: What is set.
     ///   - facts: What is known.
-    ///   - isInSettings: Whether it stands in the settings, which ask for the holidays themselves.
+    ///   - isAsked: Whether the settings on show ask for the holidays themselves.
     /// - Returns: The notices that apply, the question last, where the thumb is.
     static func all(
         _ settings: ShownSettings,
         _ facts: Facts,
-        isInSettings: Bool,
+        isAsked: Bool,
     ) -> [Self] {
-        let rules = facts.rules(by: settings.document).content
-        return [
+        [
             settings.isStored ? nil : .notStored,
             settings.document.hasUnreadableChoice ? .updateNeeded : nil,
-            !isInSettings && rules?.needsHolidays == true ? .holidaysOpen : nil,
+            !isAsked && facts.asksForHolidays(by: settings.document) ? .holidaysOpen : nil,
         ]
         .compactMap(\.self)
     }

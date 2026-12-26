@@ -3,8 +3,8 @@ import HoursCore
 
 /// The sums over a period, made straight from the events of a scenario and never from single days.
 ///
-/// It knows nothing of the rules of the package: “Commute” is a commute title, “Sick” a sick title
-/// and “Epiphany” a non-working holiday.
+/// It knows nothing of the rules of the package: “Sick” is a sick title, “Epiphany” a non-working
+/// holiday, and each calendar of a scenario has the role with which its name begins.
 struct DirectSums {
     /// A title with what it holds in the period.
     struct Title: Equatable {
@@ -29,6 +29,7 @@ struct DirectSums {
         }
     }
 
+    private static let secondsInMinute = 60
     /// The titles that a scenario can have, in the order of the alphabet, each with its spellings.
     private static let spellings = [
         [""], ["Commute"], ["Elan"], ["Élan"], ["Epiphany"], [" project", "Project"], ["Sick"],
@@ -46,16 +47,29 @@ struct DirectSums {
 
     /// The time that the work events cover.
     var actual: Duration {
-        covered(by: timed(in: Scenario.work).filter { $0.title != "Commute" }.map(\.time))
+        covered(by: timed(in: Scenario.work).map(\.time))
+    }
+
+    /// The time that work events and commute events cover, or nil without a commute event.
+    ///
+    /// It is the number of minutes of the period that lie in one of them.
+    var withCommute: Duration? {
+        let commutes = events(of: Scenario.commute)
+        guard !commutes.isEmpty else { return nil }
+        var minutes = IndexSet()
+        for event in (events(of: Scenario.work) + commutes)
+            .compactMap({ $0.intersection(with: whole) })
+        {
+            minutes.insert(integersIn: minute(of: event.start)..<minute(of: event.end))
+        }
+        return .seconds(minutes.count * Self.secondsInMinute)
     }
 
     /// The attendance days and the recorded days.
     var attendance: [Int] {
-        let work = timed(in: Scenario.work)
-        let starts = [true, false]
-            .map { isCommute in
-                let events = work.filter { ($0.title == "Commute") == isCommute }
-                return Set(events.map { scenario.clock.day(of: $0.time.start) })
+        let starts = [Scenario.commute, Scenario.work]
+            .map { calendar in
+                Set(timed(in: calendar).map { scenario.clock.day(of: $0.time.start) })
             }
         let attended = weekdays.filter { starts[0].contains($0) || daysOff.contains($0) }
         let atHome = weekdays.filter { starts[1].contains($0) && !attended.contains($0) }
@@ -96,8 +110,7 @@ struct DirectSums {
 
     /// The titles of a calendar without a role, or of the work, the one with the most hours first.
     func titles(of calendar: CalendarID?) -> [Title] {
-        let events = timed(in: calendar ?? Scenario.work)
-            .filter { touches($0.time) && (calendar != nil || $0.title != "Commute") }
+        let events = timed(in: calendar ?? Scenario.work).filter { touches($0.time) }
         var titles: [Title] = []
         for texts in Self.spellings {
             let found = events.filter { texts.contains($0.title) }
@@ -121,9 +134,16 @@ struct DirectSums {
 
     private func timed(in calendar: CalendarID) -> [(title: String, time: DateInterval)] {
         scenario.events.compactMap { event in
-            guard event.calendar == calendar, case .timed(let time) = event.time else { return nil }
+            guard event.calendar.rawValue.hasPrefix(calendar.rawValue),
+                case .timed(let time) = event.time
+            else { return nil }
             return (event.title.text, time)
         }
+    }
+
+    /// Returns how many minutes of the period have passed at a moment.
+    private func minute(of moment: Date) -> Int {
+        Int(moment.timeIntervalSince(whole.start)) / Self.secondsInMinute
     }
 
     /// Adds up the time during which at least one of the events runs.
