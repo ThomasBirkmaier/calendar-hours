@@ -58,8 +58,8 @@ public struct SettingsDocument: Hashable, Sendable {
 
     /// The calendars that the user gave a role or took one from.
     ///
-    /// There is none only as long as nobody has made such a choice, on whichever device. To leave a
-    /// calendar out is another one.
+    /// There is none only as long as nobody has made such a choice, on whichever device. Leaving a
+    /// calendar out is not one: it says nothing about a role.
     public var decidedCalendars: Set<CalendarDescription> {
         Set(choices.keys.compactMap(\.calendar))
     }
