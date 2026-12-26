@@ -31,14 +31,22 @@ extension NotePlace {
     }
 }
 
+extension Room {
+    /// Returns how much is seen of what stands behind the target of the week where its days always
+    /// stand: the difference, or the words of a week without events.
+    ///
+    /// It comes when the figure and the days have their places.
+    public func besideFigure(_ pose: Pose) -> Double {
+        let way = arrangementWay(pose)
+        return way.room * way.page.part(of: Design.PageWay.ofWeekComes)
+    }
+}
+
 extension WeekSpace {
     /// How much is seen of what has its place beside the figure of the week in a wide window.
     ///
     /// It comes when the figure and the days have theirs.
-    var besideFigure: Double {
-        let way = room.arrangementWay(pose)
-        return seen * way.room * way.page.part(of: Design.PageWay.ofWeekComes)
-    }
+    var besideFigure: Double { seen * room.besideFigure(pose) }
 
     /// How much of the words of a week without events is seen below its line or above its days,
     /// which in a wide window stand behind the target.

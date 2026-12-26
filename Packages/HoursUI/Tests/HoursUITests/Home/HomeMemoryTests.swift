@@ -15,38 +15,38 @@ struct HomeMemoryTests {
     }
 
     /// Returns where the person is after some taps at rest.
-    private func place(_ taps: Place.Open...) -> Place {
+    private func open(_ taps: Place.Open...) -> Place.Open? {
         while test.session.screen.place.open != nil { test.finish(.back) }
         for tap in taps { test.finish(.tap(tap)) }
-        return test.session.screen.place
+        return test.session.screen.open
     }
 
     @Test
     func `the list keeps its length of time until everything rests without it`() {
         var memory = HomeMemory()
-        let (list, hours) = (place(.others(.month)), place(.hours(.month)))
-        #expect(memory.list(at: list) == .month)
+        let (list, hours) = (open(.others(.month)), open(.hours(.month)))
+        #expect(memory.list(with: list) == .month)
         memory.keep(list)
-        memory.rest(at: list)
-        #expect(memory.list(at: hours) == .month)
+        memory.rest(with: list)
+        #expect(memory.list(with: hours) == .month)
         memory.keep(hours)
-        #expect(memory.list(at: hours) == .month)
-        memory.rest(at: hours)
-        #expect(memory.list(at: hours) == nil)
+        #expect(memory.list(with: hours) == .month)
+        memory.rest(with: hours)
+        #expect(memory.list(with: hours) == nil)
     }
 
     @Test
     func `the last days on site keep their sign until others open`() {
         var memory = HomeMemory()
-        #expect(memory.daysOnSite(at: place()) == nil)
-        memory.keep(place(.attendance(.week)))
-        #expect(memory.daysOnSite(at: place()) == .week)
-        memory.keep(place())
-        memory.keep(place(.hours(.year)))
-        #expect(memory.daysOnSite(at: place(.hours(.year))) == .week)
+        #expect(memory.daysOnSite(with: open()) == nil)
+        memory.keep(open(.attendance(.week)))
+        #expect(memory.daysOnSite(with: open()) == .week)
+        memory.keep(open())
+        memory.keep(open(.hours(.year)))
+        #expect(memory.daysOnSite(with: open(.hours(.year))) == .week)
         // It counts in the same frame, before the view has noted it.
-        #expect(memory.daysOnSite(at: place(.attendance(.year))) == .year)
-        #expect(memory.daysOnSite(at: place(.remaining)) == .month)
+        #expect(memory.daysOnSite(with: open(.attendance(.year))) == .year)
+        #expect(memory.daysOnSite(with: open(.remaining)) == .month)
     }
 
     @Test
@@ -54,31 +54,31 @@ struct HomeMemoryTests {
         throws
     {
         let calendar = try #require(try test.figures().others?.all.first).id
-        let open = Place.Open.other(calendar, .week)
+        let titles = Place.Open.other(calendar, .week)
         var memory = HomeMemory()
-        #expect(memory.stage(at: place()) == .line && memory.stage(at: place(open)) == .line)
-        let list = place(.others(.week))
-        #expect(memory.stage(at: list) == .list)
+        #expect(memory.stage(with: open()) == .line && memory.stage(with: open(titles)) == .line)
+        let list = open(.others(.week))
+        #expect(memory.stage(with: list) == .list)
         memory.keep(list)
         // It counts in the same frame, before the view has noted it, and as long as they are open.
-        #expect(memory.stage(at: place(.others(.week), open)) == .eventsAfterList)
-        memory.keep(place(.others(.week), open))
-        #expect(memory.stage(at: place(.others(.week), open)) == .eventsAfterList)
+        #expect(memory.stage(with: open(.others(.week), titles)) == .eventsAfterList)
+        memory.keep(open(.others(.week), titles))
+        #expect(memory.stage(with: open(.others(.week), titles)) == .eventsAfterList)
         // Back in the list, the line still goes with the events.
-        #expect(memory.stage(at: list) == .listAfterEvents)
+        #expect(memory.stage(with: list) == .listAfterEvents)
         memory.keep(list)
-        #expect(memory.stage(at: list) == .listAfterEvents)
-        memory.keep(place())
-        #expect(memory.stage(at: place(open)) == .line)
+        #expect(memory.stage(with: list) == .listAfterEvents)
+        memory.keep(open())
+        #expect(memory.stage(with: open(titles)) == .line)
     }
 
     @Test
     func `the list covers its length of time only while it is open itself`() throws {
         let calendar = try #require(try test.figures().others?.all.first).id
-        #expect(place(.others(.month)).unitOfList == .month)
+        #expect(open(.others(.month))?.unitOfList == .month)
         // The titles of the calendar have the place of the list then.
-        #expect(place(.others(.month), .other(calendar, .month)).unitOfList == nil)
-        #expect(place(.other(calendar, .month)).unitOfList == nil)
-        #expect(place(.others(.week), .settings(nil)).unitOfList == nil)
+        #expect(open(.others(.month), .other(calendar, .month))?.unitOfList == nil)
+        #expect(open(.other(calendar, .month))?.unitOfList == nil)
+        #expect(open(.others(.week), .settings(nil))?.unitOfList == nil)
     }
 }

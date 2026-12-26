@@ -90,7 +90,7 @@ struct PictureView: View {
             days: session.days(in: week),
             openDay: session.openDay(of: figures, in: week, measures),
             frames: session.frames(at: moment),
-            place: session.screen.place,
+            open: session.screen.open,
             measures: measures,
             widths: session.widths,
             meter: session.meter,

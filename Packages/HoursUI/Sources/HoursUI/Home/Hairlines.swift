@@ -10,6 +10,8 @@ struct Hairlines: View {
     let hasRate: Bool
     /// The other calendars that stand on the screen, or nil when there are none.
     let others: OtherCalendars?
+    /// Whether the key of the signs of the days stands in their place.
+    let hasKey: Bool
     /// Where everything stands.
     let measures: HomeMeasures
     @Environment(\.palette)
@@ -18,31 +20,39 @@ struct Hairlines: View {
     private var heights: Heights { measures.heights }
     private var line: some View { Rectangle().fill(palette.color(of: .line)) }
 
+    /// Whether something stands in the place of the other calendars.
+    private var hasOthers: Bool { others != nil || hasKey }
+
     var body: some View {
-        level(measures.headOfLines).opacity(measures.strengthOfHead)
-        level(heights.month.top)
-        level(heights.year.top)
-        // It goes with the line below it, because the strip comes to its place.
-        level(heights.others)
-            .opacity(others == nil ? 0 : measures.strengthOfLine(of: others))
-            .animation(.calm(Springs.sign), value: others == nil)
+        let lines = measures.linesOfOthers
+        level(measures.headOfLines, in: measures.columns).opacity(measures.strengthOfHead)
+        level(heights.month.top, in: measures.month.columns)
+            // Beside the week, the month has no line above it.
+            .opacity(heights.month.seen * (1 - heights.month.stacked))
+        level(heights.year.top, in: measures.year.columns)
+        // They go with what stands below them, because the strip comes to its place.
+        ForEach(lines.indices, id: \.self) { index in
+            level(lines[index], from: measures.others.left, to: measures.others.right)
+                .opacity(hasOthers ? measures.strengthOfLine(of: others) : 0)
+                .animation(.calm(Springs.sign), value: hasOthers)
+        }
         upright(
             at: measures.columns.line,
             from: measures.besideWeek.lowerBound,
             to: measures.besideWeek.upperBound,
         )
+        .opacity(measures.columns.seen)
         upright(in: measures.month)
         upright(in: measures.year)
     }
 
-    private func level(_ height: Double) -> some View {
+    private func level(_ height: Double, in columns: Columns) -> some View {
+        level(height, from: columns.left, to: columns.right)
+    }
+
+    private func level(_ height: Double, from left: Double, to right: Double) -> some View {
         line.fills(
-            measures.grid.level(
-                height,
-                from: measures.columns.left,
-                to: measures.columns.right,
-                width: LineWidth.hair,
-            )
+            measures.grid.level(height, from: left, to: right, width: LineWidth.hair)
         )
     }
 
@@ -52,6 +62,7 @@ struct Hairlines: View {
             from: place.heights.top + Self.air,
             to: place.heights.bottom - Self.air,
         )
+        .opacity(place.columns.seen * place.heights.seen)
     }
 
     private func upright(at middle: Double, from top: Double, to foot: Double) -> some View {

@@ -9,6 +9,9 @@ struct WeekHours: View {
     private static let rise = 0.3
     /// Half of the width of the chevron.
     private static let half = 5.0
+    /// From the end of the target to what else is said of the week, across the chevron, which is
+    /// not seen there.
+    private static let remark = 20.0
     /// The part of the way into the week on which it goes, also below a finger.
     private static let signGoes = 0.0...0.3
 
@@ -66,6 +69,8 @@ struct WeekHours: View {
                     .opacity(hasSign ? 1 : 0)
                     .animation(.calm(Springs.sign), value: hasSign)
                     .opacity(measures.strengthOfNotes * strengthOfSign)
+                WeekRemark(week: week, strength: measures.behindTarget)
+                    .padding(.leading, Self.remark - Self.chevron - Self.half)
             }
         }
         .monospacedDigit()

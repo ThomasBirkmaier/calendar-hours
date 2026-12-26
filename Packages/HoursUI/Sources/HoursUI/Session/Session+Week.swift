@@ -26,15 +26,17 @@ extension Session {
     /// all rows go back to the same line, or while the strip still runs to another week, because
     /// a tap would lead back to the one that passes.
     func days(in week: WeekDrawing) -> [DayPlace] {
-        guard screen.place.open(in: screen.room.arrangement) == .hours(.week) else { return [] }
+        guard !screen.room.arrangement.isWide, screen.open == .hours(.week) else { return [] }
         let goal = Period(.week, containing: screen.place.day)
         return week.rows.filter { row in
             goal.days.contains(row.id) && row.weekday.opacity > 1.0.half
         }
     }
 
-    /// Returns the frames around what is open above the strip at a moment.
+    /// Returns the line between two leaves above the strip and the frames around what is open there
+    /// at a moment.
     func frames(at moment: Date) -> [Mark] {
-        screen.room.frames(screen.pose(at: moment))
+        let (room, pose) = (screen.room, screen.pose(at: moment))
+        return [room.index(pose)].compactMap(\.self) + room.frames(pose)
     }
 }

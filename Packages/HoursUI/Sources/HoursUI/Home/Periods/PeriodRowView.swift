@@ -13,18 +13,32 @@ struct PeriodRowView: View {
     let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
+    /// Measures the texts.
+    let widths: TextWidths
 
     var body: some View {
-        PeriodTitle(row: row, place: place, measures: measures)
-        PeriodHours(row: row, place: place, measures: measures)
-        if let onSite {
-            PeriodRate(
-                onSite: onSite,
-                hasSign: hasSign,
-                place: place,
-                measures: measures,
-            )
+        let words = PeriodWords(of: row, onSite, in: place, widths)
+        Group {
+            PeriodTitle(row: row, name: words.name, place: place, measures: measures)
+            PeriodHours(row: row, part: words.part, place: place, measures: measures)
+            Group {
+                if let onSite {
+                    PeriodRate(
+                        onSite: onSite,
+                        remaining: words.remaining,
+                        hasSign: hasSign,
+                        place: place,
+                        measures: measures,
+                    )
+                }
+                bar
+            }
+            .opacity(place.columns.seen)
         }
+        .opacity(place.heights.seen)
+    }
+
+    private var bar: some View {
         Fading(value: onSite, isInstant: measures.movesDaysOnSite) { onSite in
             RateBar(
                 part: onSite.rate.part,

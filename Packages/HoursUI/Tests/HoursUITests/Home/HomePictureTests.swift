@@ -26,6 +26,7 @@ struct HomePictureTests {
             onSite: test.session.onSite(of: figures, at: test.clock.now),
             daysOnSite: test.session.screen.place.open?.unitOnSite,
             measures: test.measures,
+            widths: test.session.widths,
             meter: nil,
         )
         return Drawing(of: picture, on: .white, width: 440, height: 860)

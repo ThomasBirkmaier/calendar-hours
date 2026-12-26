@@ -122,7 +122,7 @@ struct OpenWeekTests {
         // Returns how far they stand below the place of texts with a bar.
         func way() -> Double {
             let (measures, place) = (cause.measures, cause.measures.month)
-            return measures.foot(of: row, in: place) - place.height(of: \.figure)
+            return measures.foot(of: \.figure, row, in: place) - place.height(of: \.figure)
         }
         #expect(abs(way() - 17.5) < 0.01)
         for open in [Step.tap(.hours(.week)), .tap(.others(.week))] {

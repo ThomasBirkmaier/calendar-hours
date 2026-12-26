@@ -12,10 +12,17 @@ extension HomeMeasures {
     /// in it.
     private static let comesForWork = 0.6...1.0
 
-    /// How much what covers the row of the other calendars leaves of it, from 0 to 1.
+    /// The hairlines above the other calendars: one above their line or their list, and on a sheet
+    /// one above each row of their places.
+    var linesOfOthers: [Double] {
+        places.isEmpty ? [heights.others] : Set(places.map(\.top)).sorted()
+    }
+
+    /// How much what covers the row of the other calendars leaves of it, from 0 to 1, also while it
+    /// goes to another place.
     var strengthOfOthers: Double {
         opening.rest(of: Self.goesForWeek) * settings.rest(of: Self.goesForSettings)
-            * share.rest(of: Self.goesForDays)
+            * share.rest(of: Self.goesForDays) * heights.othersSeen
     }
 
     /// How much is seen of the line while the titles of a calendar take the place of the list.

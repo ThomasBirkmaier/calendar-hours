@@ -30,10 +30,10 @@ extension HomeMeasures {
     ///   - difference: What stands there while the week is open, or nil.
     /// - Returns: The edge, which goes with the week.
     func endOfHours(_ end: Double, before difference: String?) -> Double {
-        guard let difference, standing > 0 else { return end }
+        guard let difference, opening > 0 else { return end }
         let size = HomeDesign.Size.name * text
         let width = SystemFont.width(of: difference, size: size, weight: .regular)
         let open = endOfDifference - width - Self.air
-        return end.mixed(with: min(open, end), standing)
+        return end.mixed(with: min(open, end), opening)
     }
 }

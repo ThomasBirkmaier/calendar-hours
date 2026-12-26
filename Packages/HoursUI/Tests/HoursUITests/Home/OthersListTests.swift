@@ -101,6 +101,7 @@ struct OthersListTests {
                 hasSign: false,
                 place: test.measures.month,
                 measures: test.measures,
+                widths: TextWidths(),
             )
         }
         let painted = {

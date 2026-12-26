@@ -1,12 +1,15 @@
 import HoursScreen
 import SwiftUI
 
-/// A place of the list of all calendars: a name with its hours below a hairline.
+/// A place of the list of all calendars or of a sheet: a name with its hours at the other end.
 struct CalendarCellView: View {
     private static let gap = 8.0
 
     /// What stands there.
     let content: CalendarCell.Content
+    /// Whether it stands on a sheet, which draws the hairlines above all of its places and has a
+    /// line below the name of the calendar that is open.
+    let isOnSheet: Bool
     @Environment(\.palette)
     private var palette
     @Environment(\.displayScale)
@@ -26,6 +29,7 @@ struct CalendarCellView: View {
             Rectangle()
                 .fill(palette.color(of: .line))
                 .frame(height: PixelGrid(density: density).width(LineWidth.hair))
+                .opacity(isOnSheet ? 0 : 1)
         }
     }
 
@@ -33,6 +37,7 @@ struct CalendarCellView: View {
     private func calendar(_ figure: OtherCalendarFigure) -> some View {
         Text(verbatim: figure.name)
             .lettering(HomeDesign.Size.small, .regular, .soft)
+            .modifier(LineBelow(isSeen: isOnSheet && figure.isOpen))
             .modifier(OnMiddle())
         Spacer(minLength: Self.gap)
         hours(

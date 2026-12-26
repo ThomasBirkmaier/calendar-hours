@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The hours of a month or a year with what stands behind them, as one text.
 ///
-/// So both have the same size when they get smaller in order to fit.
+/// So both get smaller together in order to fit.
 struct HoursText: View {
     /// How much more the hours count than the target for the way in which the digits roll.
     private static let weight = 1_000_000.0
@@ -12,6 +12,8 @@ struct HoursText: View {
     let hours: HoursFigure
     /// Their size, in points.
     let size: Double
+    /// The size of the target behind them.
+    let targetSize: Double
     @Environment(\.palette)
     private var palette
     @Environment(\.textScale)
@@ -27,17 +29,29 @@ struct HoursText: View {
     var body: some View {
         let actual = hours.text ?? ""
         let target = hours.behindActual.map { " " + $0 } ?? ""
-        Text(run(actual, .semibold, hours.tone) + run(target, .regular, .soft))
+        Text(run(actual, size, .semibold, hours.tone) + run(target, targetSize, .regular, .soft))
             .lineLimit(1)
             .modifier(Rolling(text: actual + target, number: number))
     }
 
     /// Returns a part of the text in its weight and tone.
-    private func run(_ words: String, _ weight: Font.Weight, _ tone: Tone) -> AttributedString {
+    private func run(
+        _ words: String,
+        _ size: Double,
+        _ weight: Font.Weight,
+        _ tone: Tone,
+    ) -> AttributedString {
         var run = AttributedString(words)
         run.swiftUI.font = .system(size: size, weight: weight).monospacedDigit()
         run.swiftUI.tracking = Lettering.mark(of: scale)
         run.swiftUI.foregroundColor = palette.color(of: tone)
         return run
+    }
+}
+
+extension HoursText {
+    /// Creates hours with a target of the same size.
+    init(hours: HoursFigure, size: Double) {
+        self.init(hours: hours, size: size, targetSize: size)
     }
 }

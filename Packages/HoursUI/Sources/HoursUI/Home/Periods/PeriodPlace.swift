@@ -6,6 +6,8 @@ struct PeriodPlace: Equatable {
     let heights: RowHeights
     /// The columns of its hours and of its days on site.
     let columns: Columns
+    /// The room of its texts.
+    let space: PeriodSpace
     /// How much larger than by default the device shows text.
     let text: Double
 

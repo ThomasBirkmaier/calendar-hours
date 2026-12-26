@@ -9,7 +9,7 @@ struct HomePicture: View {
     let figures: HomeFigures
     /// The days of the week and the places of their texts.
     let week: WeekDrawing
-    /// The lines around what is open.
+    /// The line between two leaves, and those around what is open.
     let frames: [Mark]
     /// Whether nothing is open.
     let isAtRest: Bool
@@ -19,6 +19,8 @@ struct HomePicture: View {
     let daysOnSite: Period.Unit?
     /// Where everything stands.
     let measures: HomeMeasures
+    /// Measures the texts.
+    let widths: TextWidths
     /// Measures the drawing, or nil.
     let meter: StripMeter?
 
@@ -28,7 +30,12 @@ struct HomePicture: View {
 
     var body: some View {
         Board {
-            Hairlines(hasRate: onSite != nil, others: figures.seenOthers, measures: measures)
+            Hairlines(
+                hasRate: onSite != nil,
+                others: figures.seenOthers,
+                hasKey: figures.dayKey != nil,
+                measures: measures,
+            )
             if !measures.hasTitleBar {
                 WeekName(
                     name: figures.week.name,
@@ -80,6 +87,7 @@ struct HomePicture: View {
             hasSign: daysOnSite == unit,
             place: place,
             measures: measures,
+            widths: widths,
         )
     }
 }

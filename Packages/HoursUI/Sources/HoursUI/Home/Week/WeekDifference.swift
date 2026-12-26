@@ -2,6 +2,8 @@ import HoursScreen
 import SwiftUI
 
 /// How much longer or shorter than its target an opened week is.
+///
+/// Where the days of the week always stand, `WeekRemark` says it.
 struct WeekDifference: View {
     /// The part of the way into the week on which it comes.
     static let comes = 0.6...1.0
@@ -16,7 +18,7 @@ struct WeekDifference: View {
             Text(verbatim: text)
                 .lettering(HomeDesign.Size.name, .regular, .soft)
                 .fixedSize()
-                .opacity(measures.standing.part(of: Self.comes) * measures.strengthOfNotes)
+                .opacity(measures.opening.part(of: Self.comes) * measures.strengthOfNotes)
                 .stands(
                     TextPlace(
                         foot: measures.heights.figure,

@@ -20,6 +20,8 @@ struct HomeMeasures: Equatable {
     let foot: Double
     /// Whether the name and the dates of the week stand in a title bar and not above its figure.
     let hasTitleBar: Bool
+    /// Whether the days of the week always stand below its figure.
+    let isWide: Bool
     /// How far the days of the week stand below its figure, because it is open or always.
     let standing: Double
     /// How far the hours have turned into days on site.
@@ -30,6 +32,9 @@ struct HomeMeasures: Equatable {
     let besideSign: Double
     /// From where to where the hairline goes beside the days on site of the week.
     let besideWeek: ClosedRange<Double>
+    /// How much is seen of what stands behind the target of the week only where its days always
+    /// stand.
+    let behindTarget: Double
     /// How much room the days on site have beside the hours, from 0 to 1.
     let onSite: Double
     /// How far the settings are open.
@@ -47,6 +52,9 @@ struct HomeMeasures: Equatable {
     let turnedPages: Int
     /// The places in this list.
     let cells: [Box]
+    /// Where the other calendars stand in one line, and their places on a sheet, or none elsewhere.
+    let others: Box
+    let places: [Box]
     /// The pixels of the screen.
     let grid: PixelGrid
 
@@ -76,12 +84,13 @@ struct HomeMeasures: Equatable {
         let strip = room.strip(pose)
         width = strip.width
         foot = strip.bottom
-        hasTitleBar = room.hasTitleBar
+        (hasTitleBar, isWide) = (room.hasTitleBar, room.arrangement.isWide)
         standing = pose.standing
         share = pose.shareAbove
         rateTitle = room.rateTitle(pose)
         besideSign = room.besideChevron(pose)
         besideWeek = room.besideWeek(pose)
+        behindTarget = room.besideFigure(pose)
         onSite = pose.onSite
         settings = pose.settings
         events = pose.events
@@ -89,11 +98,17 @@ struct HomeMeasures: Equatable {
         (page, turnedPages) = (screen.listPage, screen.turnedPages)
         text = room.text
         let place = { heights, unit in
-            PeriodPlace(heights: heights, columns: room.columns(pose, of: unit), text: room.text)
+            PeriodPlace(
+                heights: heights,
+                columns: room.columns(pose, of: unit),
+                space: room.space(pose, of: unit),
+                text: room.text,
+            )
         }
         (month, year) = (place(heights.month, .month), place(heights.year, .year))
-        isListed = screen.place.unitOfList != nil
+        isListed = screen.open?.unitOfList != nil
         cells = room.calendarCells(pose)
+        (others, places) = (room.others(pose), room.calendarGrid(pose))
         grid = PixelGrid(density: density)
     }
 
