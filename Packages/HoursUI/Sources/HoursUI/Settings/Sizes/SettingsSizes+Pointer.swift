@@ -13,7 +13,7 @@ extension SettingsSizes {
         static let box = 18.0
         static let corner = 5.0
         static let button = 30.0
-        static let cross = 6.4
+        static let cross = 5.5
         static let left = 7.4
         static let right = 1.0
         /// The square of a sign, and the one that a finger gets.

@@ -83,4 +83,18 @@ struct SettingsCallTests {
         session.take(.target(try #require(session.desk.shown.undo)))
         #expect(try targets().rows.count == 2 && session.desk.shown.undo == nil)
     }
+
+    @Test
+    func `the menu brings nothing back while the settings are closed`() throws {
+        let window = WindowState()
+        let items = UndoItems(session: session, window: window)
+        session.take(.tap(.settings(.targets)))
+        try test.press(targets().addition)
+        try test.press(try #require(targets().rows.last?.removal))
+        window.place = session.screen.place
+        #expect(items.undo != nil)
+        session.take(.tap(.settings(nil)))
+        window.place = session.screen.place
+        #expect(items.undo == nil && session.desk.shown.undo != nil)
+    }
 }

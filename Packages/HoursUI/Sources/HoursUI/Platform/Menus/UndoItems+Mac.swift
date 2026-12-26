@@ -8,14 +8,21 @@
     struct UndoItems: View {
         /// The session whose settings they are.
         let session: Session
+        /// What the main window tells of the screen.
+        let window: WindowState
+
+        /// The target that comes back, or nil without one or while the settings are closed.
+        var undo: TargetChange? {
+            window.place?.beside == nil ? nil : session.desk.shown.undo
+        }
 
         var body: some View {
-            let undo = session.desk.shown.undo
+            let target = undo
             Button(MenuWords.undo) {
-                if let undo { session.take(.target(undo)) }
+                if let target { session.take(.target(target)) }
             }
             .keyboardShortcut("z")
-            .disabled(undo == nil)
+            .disabled(target == nil)
             Button(MenuWords.redo) {
                 // Nothing that has come back can go again.
             }

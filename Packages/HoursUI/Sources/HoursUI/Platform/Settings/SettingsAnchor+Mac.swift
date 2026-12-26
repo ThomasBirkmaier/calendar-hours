@@ -54,10 +54,17 @@
                     anchor.highest = Self.highest(on: window.screen)
                 },
             ]
+            // It can open with all its height where there is no room for it.
+            settle(window)
         }
 
-        /// Holds nothing any more.
+        /// Gives the window back the place that the person has chosen, and holds it no longer.
+        ///
+        /// The system keeps the place, and an open question may have moved the window up.
         func end() {
+            if !tokens.isEmpty, let window {
+                window.setFrameTopLeftPoint(CGPoint(x: window.frame.minX, y: top))
+            }
             tokens.forEach(NotificationCenter.default.removeObserver)
             tokens = []
         }

@@ -19,8 +19,6 @@
         @Environment(\.colorSchemeContrast)
         private var contrast
 
-        private var isOpen: Bool { session.screen.place.beside != nil }
-
         var body: some View {
             let figures = window.bar.figures
             Group {
@@ -42,19 +40,10 @@
             .modifier(FrontWatch())
             .environment(\.calendarColors, session.model.colors)
             .background(TonePalette(scheme, contrast).settings, ignoresSafeAreaEdges: .all)
-            .onAppear {
-                anchor.watch(NSApplication.shared.settingsWindow)
-                if !isOpen { toggle() }
-            }
-            .onDisappear {
-                anchor.end()
-                if isOpen { toggle() }
-            }
-            .onChange(of: isOpen) { if !$1 { dismiss() } }
-            .sensoryFeedback(.selection, trigger: session.desk.changes)
+            .background { SettingsWatch(session: session) { dismiss() } }
+            .onAppear { anchor.watch(NSApplication.shared.settingsWindow) }
+            .onDisappear { anchor.end() }
         }
-
-        private func toggle() { session.take(.tap(.settings(nil))) }
 
         private func take(_ tap: Tap) {
             session.take(tap) {

@@ -115,6 +115,6 @@ struct ChoiceRow<Lead: View>: View {
     private func words(_ text: String) -> some View {
         Text(verbatim: text)
             .lettering(sizes.evidence, .regular, .soft)
-            .modifier(OnMiddle())
+            .modifier(OnMiddle(letters: sizes.letters))
     }
 }

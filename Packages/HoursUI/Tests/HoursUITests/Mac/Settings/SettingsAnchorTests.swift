@@ -58,6 +58,26 @@ struct SettingsAnchorTests {
     }
 
     @Test
+    func `closed with an open question, it goes back to where the person has put it`() {
+        let start = window.frame
+        grow(by: 180)
+        #expect(window.frame.maxY == start.maxY + 90)
+        anchor.end()
+        #expect(window.frame.maxY == start.maxY)
+    }
+
+    @Test
+    func `opened too low, it moves up and goes back once it is closed`() {
+        anchor.end()
+        window.setFrameOrigin(CGPoint(x: display.minX + 50, y: display.minY - 40))
+        let top = window.frame.maxY
+        anchor.watch(window)
+        #expect(window.frame.minY == display.minY + 10)
+        anchor.end()
+        #expect(window.frame.maxY == top)
+    }
+
+    @Test
     func `once it is closed, nothing holds it any more`() {
         anchor.end()
         grow(by: 180)

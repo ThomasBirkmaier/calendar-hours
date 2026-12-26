@@ -53,6 +53,7 @@
             }
             .padding(.top, Design.head)
             .padding(.bottom, Design.foot)
+            .background { ClosingButton(page: page, take: take) }
             .environment(\.settingsSizes, .pointer)
             .environment(\.signScale, SettingsSizes.pointer.signs)
         }

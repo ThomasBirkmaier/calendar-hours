@@ -22,7 +22,7 @@ struct SettingsSpotTests {
         #expect(corner(beside: onRight) == CGPoint(x: 680 - 16 - 440, y: 150))
         // One point more, and it has no room on the right any more.
         #expect(corner(beside: middle.offsetBy(dx: 24, dy: 0)).x == 1_360)
-        #expect(corner(beside: middle.offsetBy(dx: 25, dy: 0)).x != 1_361)
+        #expect(corner(beside: middle.offsetBy(dx: 25, dy: 0)).x == 10)
     }
 
     @Test

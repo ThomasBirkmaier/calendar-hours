@@ -16,17 +16,22 @@
         let close: () -> Void
         @FocusState
         private var stop: ContentStop?
+        /// What the word does whose question was open last.
+        @State
+        private var last: Step?
 
-        /// The open word, or the first one while no question is open.
+        private var words: [SettingsSentence.Word] { page.sentences.flatMap(\.words) }
+        /// What the word does whose question is open, or nil without one.
+        private var open: Step? { words.first(where: \.isOpen)?.step }
+        /// The word whose question is open or was the last one, or else the first word.
         private var word: ContentStop {
-            let words = page.sentences.flatMap(\.words)
-            let open = words.first(where: \.isOpen) ?? words.first
-            return .button(open.map { .step($0.step) })
+            .button((open ?? last ?? words.first?.step).map(Tap.step))
         }
 
         func body(content: Content) -> some View {
             content
                 .modifier(KeyFocus(stop: $stop, rest: word, session: session))
+                .onChange(of: open, initial: true) { last = $1 ?? last }
                 .background {
                     // It counts wherever the focus is, also when nothing has it.
                     Button("", action: goBack)

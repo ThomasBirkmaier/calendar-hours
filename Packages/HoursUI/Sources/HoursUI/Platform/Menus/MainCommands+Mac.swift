@@ -22,7 +22,7 @@
             CommandGroup(replacing: .appSettings) {
                 SettingsItem(session: session, window: window)
             }
-            CommandGroup(replacing: .undoRedo) { UndoItems(session: session) }
+            CommandGroup(replacing: .undoRedo) { UndoItems(session: session, window: window) }
             CommandGroup(replacing: .toolbar) {
                 ViewItems(
                     place: window.place,
