@@ -47,7 +47,7 @@ struct WideTargetTests {
     }
 
     @Test(arguments: windows, opens)
-    func `the ends of a line are as long in a year as above a week, and lie in the glass`(
+    func `in a year as well a line has ends that are seen, and they stay clear of the glass`(
         window: Size,
         open: Place.Open?,
     ) throws {
@@ -55,8 +55,10 @@ struct WideTargetTests {
         let look = try #require(TargetLook(40, of: 36, in: week, on: scale))
         let day = try #require(look.days.first?.block)
         #expect(day.left - look.side == 0.5)
-        #expect(abs(look.side - look.end - 2.5) <= 0.5)
-        #expect(look.end > RunnerShape(on: scale).box.left + 2)
+        #expect((1.5...3).contains(look.side - look.end))
+        let shape = RunnerShape(on: scale)
+        let end = Bend(shape, on: scale).seen(Spot(left: look.end, top: look.line.line[0].top))
+        #expect(end.left > shape.box.left + 2)
     }
 
     @Test
@@ -69,7 +71,7 @@ struct WideTargetTests {
             // Both are seen for a few of these widths, and less is kept free beside a pale bar.
             let days = near.days.filter { $0.opacity > 0.2 }.compactMap(\.block?.left)
             #expect((0.5...1.5).contains((days.min() ?? 0) - near.side))
-            #expect((1.5...2.5).contains(near.side - near.end))
+            #expect((0.5...2).contains(near.side - near.end))
             let look = try #require(TargetLook(32, of: 36, in: week + 3, on: scale))
             #expect(abs(look.thickness(on: scale.pixels) - 2) < 0.01)
         }

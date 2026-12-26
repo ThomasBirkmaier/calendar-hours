@@ -87,7 +87,8 @@ extension TargetPicture {
         let near = 1 - abs(Double(layer.week.number) - scale.pose.week)
         // Where weeks are narrow, there is no room for ends beside the days. In a wide window the
         // glass makes room for itself.
-        let room = scale.width.part(of: Design.Column.radiusGrows).mixed(with: 1, scale.space.wide)
+        let room = scale.width.part(of: Design.Column.radiusGrows)
+            .mixed(with: scale.width.part(of: Design.WideYear.endsGrow), scale.space.wide)
         let ends = near.part(of: Design.Target.endsCome) * room
         let (middle, upper) = (layer.week.middle, level - air)
         let feet = layer.bodies.map { body in
