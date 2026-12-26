@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendar Hours: your working hours, read from your calendar</title>
+<meta name="description" content="An app for iPhone and Mac. It reads your calendar and sets your working hours against your weekly target, for the week, the month and the year, with your share of days on site.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F8F8F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070707" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calendar Hours">
+<meta property="og:description" content="Your working hours, read from your calendar. For iPhone and Mac.">
+<!-- Many services take only a full address here. -->
+<meta property="og:url" content="https://thomasbirkmaier.github.io/calendar-hours/">
+<meta property="og:image" content="https://thomasbirkmaier.github.io/calendar-hours/pictures/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A calendar week beside the app: 37.5 of 36 hours, 60% on site">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/touch.png">
+<link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+<main>
+<div class="page sheet">
+  <header class="title">
+    <div class="top">
+      <p class="name"><picture><source srcset="icons/icon-dark.svg" media="(prefers-color-scheme: dark)"><img src="icons/icon-light.svg" alt="" width="30" height="30"></picture>Calendar Hours</p>
+      <a href="#get">Not out yet</a>
+    </div>
+    <h1>Your working hours, read from your calendar</h1>
+    <p class="lead">See week, month and year against your weekly target, and your share of days on&nbsp;site. <span>Free, for iPhone and Mac.</span></p>
+  </header>
+
+  <!-- A plain calendar week. The script lays the glass over it and reads times and titles from here; the picture of the app shows the same week. -->
+  <section class="week" aria-label="A week in the calendar">
+    <p class="caption"><b>Your calendar</b> <label for="hand" class="hint">Slide the glass over the week</label></p>
+    <div class="calendar" role="img" aria-label="A calendar week, Monday 12 to Friday 16 October. The work calendar holds two or three events on each day, with gaps between them. On Tuesday, Wednesday and Thursday there is a train ride before and after work, in a calendar for commutes. Running, Course, Rehearsal and Strength lie in other calendars.">
+      <ol class="days">
+        <li class="day home"><p>Mon <b>12</b></p>
+          <span class="ev work" style="--a:8.5;--b:12.5">Focus</span><span class="ev work" style="--a:13;--b:16.75">Project</span><span class="ev other" style="--a:18;--b:19">Running</span><span class="ev work" style="--a:20;--b:20.75">Review</span></li>
+        <li class="day site"><p>Tue <b>13</b></p>
+          <span class="ev way" style="--a:7.45;--b:8.2">Train</span><span class="ev work" style="--a:8.25;--b:12.5">Workshop</span><span class="ev work" style="--a:13;--b:16.25">Project</span><span class="ev way" style="--a:16.4;--b:17.15">Train</span><span class="ev other" style="--a:19;--b:20">Course</span></li>
+        <li class="day site today"><p>Wed <b>14</b></p>
+          <span class="ev way" style="--a:7.45;--b:8.2">Train</span><span class="ev work" style="--a:8.25;--b:12.5">Focus</span><span class="ev work" style="--a:13;--b:16.5">Project</span><span class="ev way" style="--a:16.65;--b:17.4">Train</span><span class="ev other" style="--a:18.5;--b:20">Rehearsal</span><span class="ev work" style="--a:20;--b:20.75">Review</span><i class="now" style="--a:9.68"></i></li>
+        <li class="day site"><p>Thu <b>15</b></p>
+          <span class="ev way" style="--a:7.45;--b:8.2">Train</span><span class="ev work" style="--a:8.25;--b:12.25">Focus</span><span class="ev work" style="--a:13;--b:15.75">Project</span><span class="ev way" style="--a:15.9;--b:16.65">Train</span><span class="ev other" style="--a:18.5;--b:19.75">Strength</span></li>
+        <li class="day home"><p>Fri <b>16</b></p>
+          <span class="ev work" style="--a:8.25;--b:12.25">Focus</span><span class="ev work" style="--a:13;--b:15.25">Project</span></li>
+      </ol>
+      <p class="clock"><span style="--a:8">8</span><span style="--a:12">12</span><span style="--a:16">16</span><span style="--a:20">20</span></p>
+    </div>
+    <input id="hand" type="range" min="1" max="5" step="1" value="5" autocomplete="off" aria-valuetext="Monday to Friday: 37.5 of 36 hours, 60% on site">
+  </section>
+
+  <div class="key">
+    <ul><li><i class="block site"></i>On site</li><li><i class="block home"></i>At home</li><li><i class="way"></i>Commute</li></ul>
+    <p>A commute in your calendar makes a day on site. A&nbsp;gap is a break. What is planned counts too.</p>
+  </div>
+
+  <div class="app">
+    <picture class="p-start">
+      <source srcset="pictures/week-dark.avif" type="image/avif" media="(prefers-color-scheme: dark)"><source srcset="pictures/week-light.avif" type="image/avif">
+      <source srcset="pictures/week-dark.webp" type="image/webp" media="(prefers-color-scheme: dark)">
+      <img src="pictures/week-light.webp" width="440" height="853" fetchpriority="high" alt="The app. This week: 37.5 of 36 hours, 60% on site. October: 152.8 of 151.2 hours, 59%, one more day on site to go. 2026: 1,427.3 of 1,672 hours, 63%. Other calendars this week, with its weekend: Training 6.3 hours, Study 3, and three more. Below, a strip with one column for each week and a glass on the current one.">
+    </picture>
+    <picture class="p-week">
+      <source srcset="pictures/week-open-dark.avif" type="image/avif" media="(prefers-color-scheme: dark)"><source srcset="pictures/week-open-light.avif" type="image/avif">
+      <source srcset="pictures/week-open-dark.webp" type="image/webp" media="(prefers-color-scheme: dark)">
+      <img src="pictures/week-open-light.webp" width="440" height="853" loading="lazy" alt="The week, opened: 1.5 hours over the target. Five rows from Monday to Friday, each with its events on a scale of the day, such as Focus, Project and Workshop, and its sum: 8.5, 7.5, 8.5, 6.75 and 6.25 hours.">
+    </picture>
+    <picture class="p-site">
+      <source srcset="pictures/on-site-dark.avif" type="image/avif" media="(prefers-color-scheme: dark)"><source srcset="pictures/on-site-light.avif" type="image/avif">
+      <source srcset="pictures/on-site-dark.webp" type="image/webp" media="(prefers-color-scheme: dark)">
+      <img src="pictures/on-site-light.webp" width="440" height="853" loading="lazy" alt="On site, opened. This week 60%: 3 days on site, 2 at home. October 59%: 12 on site, 9 at home, 1 off, one more day to go. 2026 63%: 103 on site, 83 at home, 41 off. Below, a block for each day, filled for on site, an outline for home, a dot for a day off.">
+    </picture>
+    <picture class="p-month">
+      <source srcset="pictures/month-open-dark.avif" type="image/avif" media="(prefers-color-scheme: dark)"><source srcset="pictures/month-open-light.avif" type="image/avif">
+      <source srcset="pictures/month-open-dark.webp" type="image/webp" media="(prefers-color-scheme: dark)">
+      <img src="pictures/month-open-light.webp" width="440" height="853" loading="lazy" alt="October, opened: 152.8 of 151.2 hours, target today 72. Other calendars in October: Training 16.8 hours, Study 5, and three more. Below, the weeks of October with 13.3, 38.5, 37.5, 35 and 28.5 hours.">
+    </picture>
+    <picture class="p-year">
+      <source srcset="pictures/year-open-dark.avif" type="image/avif" media="(prefers-color-scheme: dark)"><source srcset="pictures/year-open-light.avif" type="image/avif">
+      <source srcset="pictures/year-open-dark.webp" type="image/webp" media="(prefers-color-scheme: dark)">
+      <img src="pictures/year-open-light.webp" width="440" height="853" loading="lazy" alt="2026, opened: 1,427.3 of 1,672 hours, target today 1,312. Other calendars in 2026: Training 179 hours, Study 85, and three more. Below, a thin column for each week and the hours of the months: January 160, February 123, March 158, April 162, May 141, June 136, July 167, August 45, September 148, October 153, November 35, December none yet.">
+    </picture>
+    <!-- The head of the app once more as text, so that it can follow the hand. At rest the picture alone is seen. data-wide: how wide a text is there, in points. -->
+    <div class="live" aria-hidden="true">
+      <p class="t" style="--y:30;--s:17"><b id="span" data-wide="80.3">This week</b><span class="soft" id="dates" data-wide="90.8">12 – 18 Oct</span></p>
+      <p class="t end soft" style="--y:30;--s:15"><span data-wide="48.6">On site</span></p>
+      <p class="t" style="--y:127;--s:28"><span class="figure" id="hours" data-wide="175.2">37.5</span><span class="soft" data-wide="49.5">/ 36</span><i class="opens"></i></p>
+      <p class="t end" style="--y:127;--s:26"><span class="share" id="share" data-wide="52.4">60%</span></p>
+      <i class="mid"></i><i class="rail" id="rail"></i><i class="notch"></i><i class="notch low"></i>
+      <i class="whole"></i><i class="part" id="part"></i>
+    </div>
+    <!-- The numbers in the picture can be touched, as in the app. What is open closes again. -->
+    <label for="o-week" class="touch t-week"></label><label for="o-site" class="touch t-site"></label><label for="o-month" class="touch t-month"></label><label for="o-year" class="touch t-year"></label><label for="o-start" class="touch t-start"></label>
+  </div>
+  <script src="js/page.js"></script>
+
+  <section class="numbers" aria-labelledby="open">
+    <h2 id="open">See what a number is made of</h2>
+    <p class="tip">Touch the hours or the share of days in the picture.</p>
+    <fieldset>
+      <legend class="hidden">What the app shows</legend>
+      <label><input type="radio" name="open" autocomplete="off" id="o-start" checked><b>Start</b> <span>Week, month and year, and the hours of the other calendars you want to see.</span></label>
+      <label><input type="radio" name="open" autocomplete="off" id="o-week"><b>Week</b> <span>Each day with its events and hours, and the week with the commute.</span></label>
+      <label><input type="radio" name="open" autocomplete="off" id="o-site"><b>On site</b> <span>The share of days with a commute. Days off count as on site. With a goal, you see the days to go.</span></label>
+      <label><input type="radio" name="open" autocomplete="off" id="o-month"><b>Month</b> <span>Its weeks. The red mark is your target as of today.</span></label>
+      <label><input type="radio" name="open" autocomplete="off" id="o-year"><b>Year</b> <span>Every week, and the hours of each month.</span></label>
+    </fieldset>
+  </section>
+
+  <section class="source" aria-labelledby="source">
+    <h2 id="source">You keep your calendar. <span>The app counts.</span></h2>
+    <p>You say once which calendars hold work, days off and commutes, and what your weekly target is. The app suggests what it can tell from the names. A day off lowers the target by a fifth.</p>
+    <picture>
+      <source srcset="pictures/settings-dark.avif" type="image/avif" media="(prefers-color-scheme: dark)"><source srcset="pictures/settings-light.avif" type="image/avif">
+      <source srcset="pictures/settings-dark.webp" type="image/webp" media="(prefers-color-scheme: dark)">
+      <img src="pictures/settings-light.webp" width="440" height="414" loading="lazy" alt="The settings of the app: Work is in Office. Days off are in Vacation, plus 9 days from Holidays, and days called Sick. On site when I see Train. 36 hours a week since July. Goal on site is 60% a month. All other calendars shown.">
+    </picture>
+  </section>
+</div>
+
+<section class="page widgets" aria-labelledby="widgets">
+  <div>
+    <h2 id="widgets">Widgets</h2>
+    <p>On the Home Screen, the Lock Screen and the desktop of the Mac. The wide one shows week, month and year.</p>
+  </div>
+  <picture class="small">
+    <source srcset="pictures/widget-small-dark.avif" type="image/avif" media="(prefers-color-scheme: dark)"><source srcset="pictures/widget-small-light.avif" type="image/avif">
+    <source srcset="pictures/widget-small-dark.webp" type="image/webp" media="(prefers-color-scheme: dark)">
+    <img src="pictures/widget-small-light.webp" width="170" height="170" loading="lazy" alt="Small widget. December on site: 68%, a bar with a mark at the goal, and one more day to go.">
+  </picture>
+  <picture class="medium">
+    <source srcset="pictures/widget-medium-dark.avif" type="image/avif" media="(prefers-color-scheme: dark)"><source srcset="pictures/widget-medium-light.avif" type="image/avif">
+    <source srcset="pictures/widget-medium-dark.webp" type="image/webp" media="(prefers-color-scheme: dark)">
+    <img src="pictures/widget-medium-light.webp" width="364" height="170" loading="lazy" alt="Wide widget. This week 41.3 of 40 hours, 60% on site. December 148.5 of 176, 68%. 2026 2,103.8 of 2,072, 61%.">
+  </picture>
+  <picture class="lock">
+    <source srcset="pictures/widget-lock-dark.avif" type="image/avif" media="(prefers-color-scheme: dark)"><source srcset="pictures/widget-lock-light.avif" type="image/avif">
+    <source srcset="pictures/widget-lock-dark.webp" type="image/webp" media="(prefers-color-scheme: dark)">
+    <img src="pictures/widget-lock-light.webp" width="364" height="232" loading="lazy" alt="Lock Screen on Wednesday 14 October, 9:41. Below the time: this week with 37.5 of 36 hours and its five days as a line, and the hours once more in a circle.">
+  </picture>
+</section>
+
+<section class="page facts" aria-labelledby="facts">
+  <h2 id="facts">The app only reads</h2>
+  <div>
+    <p>It changes nothing in your calendar. No account, no location, no server, no tracking, no AI, no third-party code.</p>
+    <p class="sent">Only its settings leave your device, to your own iCloud.</p>
+  </div>
+</section>
+
+<!-- The time axis of the app runs on into what comes next. Move class="now" to the step that is reached. When the app is out,
+     put the badge in place of the list. When everybody can join the test, write "Open test" and link it. The badge: <a href="…"><img src="app-store.svg" height="44" alt="Download on the App Store"></a> -->
+<section class="page get" id="get" aria-labelledby="out">
+  <h2 id="out">Not out yet</h2>
+  <ol><li><span>Before</span> <b>In the making</b></li><li class="now"><span>Now</span> <b>Closed test</b></li><li><span>Later</span> <b>App Store</b></li></ol>
+  <p>For iOS 27 and macOS 27 or later.</p>
+</section>
+</main>
+
+<footer class="page foot">
+  <a href="privacy.html">Privacy</a>
+  <a href="https://thomasbirkmaier.github.io/legal.html#impressum">Support</a>
+  <a href="https://thomasbirkmaier.github.io/legal.html#impressum">Legal notice</a>
+</footer>
+</body>
+</html>
