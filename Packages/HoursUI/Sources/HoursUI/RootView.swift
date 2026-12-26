@@ -10,9 +10,15 @@ struct RootView: View {
         let text: Double
         let density: Double
         let reducesMotion: Bool
+        let hasTitleBar: Bool
 
         var room: Room {
-            Room(size: Size(width: size.width, height: size.height), text: text, density: density)
+            Room(
+                size: Size(width: size.width, height: size.height),
+                text: text,
+                density: density,
+                hasTitleBar: hasTitleBar,
+            )
         }
     }
 
@@ -34,9 +40,17 @@ struct RootView: View {
     private var phase
     @Environment(\.openURL)
     private var openURL
+    @Environment(WindowBar.self)
+    private var bar: WindowBar?
 
     private var surroundings: Surroundings {
-        Surroundings(size: size, text: text, density: density, reducesMotion: reducesMotion)
+        Surroundings(
+            size: size,
+            text: text,
+            density: density,
+            reducesMotion: reducesMotion,
+            hasTitleBar: bar != nil,
+        )
     }
 
     /// The box for the notices, or nil when a list has them.

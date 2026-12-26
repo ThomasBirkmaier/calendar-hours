@@ -16,13 +16,20 @@ struct WeekRate: View {
 
     private var heights: Heights { measures.heights }
     private var columns: Columns { measures.columns }
+    /// How far the sign behind the title has come, for which the title goes to the left.
+    ///
+    /// Both go with the frame, which comes and goes with the days. In the column of a window the
+    /// sign stands behind the split, because the large figure takes the place of the title.
+    private var sign: Double {
+        if measures.hasTitleBar { return measures.besideSign / HomeDesign.Week.titleMoves }
+        return isOpen ? measures.share.part(of: 0...1) : 0
+    }
 
     var body: some View {
         headline
         rate
         if let split = onSite.split?.text.text {
-            Text(verbatim: split)
-                .lettering(HomeDesign.Size.small, .regular, .soft)
+            SplitText(text: split, hasSign: measures.hasTitleBar && isOpen)
                 .opacity(measures.share.part(of: HomeDesign.Week.splitComes))
                 .stands(place(heights.line + HomeDesign.Week.split * measures.text, lean: 0))
         }
@@ -30,16 +37,14 @@ struct WeekRate: View {
 
     @ViewBuilder
     private var headline: some View {
-        // Both go with the frame, which comes and goes with the days.
-        let part = isOpen ? measures.share.part(of: 0...1) : 0
         Text(verbatim: title)
             .lettering(HomeDesign.Size.small, .regular, .soft)
-            .offset(x: -HomeDesign.Week.titleMoves * part)
+            .offset(x: -HomeDesign.Week.titleMoves * sign)
             .animation(.calm(Springs.sign), value: isOpen)
-            .opacity(measures.strengthOfTitle)
+            .opacity(measures.strengthOfTitle * measures.rateTitle)
             .stands(place(heights.headline, lean: 1))
         Chevron(isOpen: true, rise: HomeDesign.Week.titleChevron * measures.text)
-            .opacity(part)
+            .opacity(sign)
             .animation(.calm(Springs.sign), value: isOpen)
             .opacity(measures.strengthOfNotes)
             .stands(

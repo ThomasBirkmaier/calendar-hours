@@ -18,10 +18,18 @@ struct HomeMeasures: Equatable {
     let width: Double
     /// The height of the window down to the lower edge of the strip.
     let foot: Double
-    /// How far the week is open, from 0 to 1 and a little beyond.
-    let opening: Double
+    /// Whether the name and the dates of the week stand in a title bar and not above its figure.
+    let hasTitleBar: Bool
+    /// How far the days of the week stand below its figure, because it is open or always.
+    let standing: Double
     /// How far the hours have turned into days on site.
     let share: Double
+    /// How much is seen of the title above the days on site of the week, and how far a sign behind
+    /// it moves it to the left, both in a window.
+    let rateTitle: Double
+    let besideSign: Double
+    /// From where to where the hairline goes beside the days on site of the week.
+    let besideWeek: ClosedRange<Double>
     /// How much room the days on site have beside the hours, from 0 to 1.
     let onSite: Double
     /// How far the settings are open.
@@ -42,6 +50,10 @@ struct HomeMeasures: Equatable {
     /// The pixels of the screen.
     let grid: PixelGrid
 
+    /// How far the week is open, from 0 to 1 and a little beyond.
+    ///
+    /// Where its days always stand, it is not.
+    var opening: Double { heights.opened }
     /// How far the rows of month and year have become narrow, from 0 to 1.
     var narrowing: Double { heights.narrowing }
 
@@ -64,8 +76,12 @@ struct HomeMeasures: Equatable {
         let strip = room.strip(pose)
         width = strip.width
         foot = strip.bottom
-        opening = pose.opening
-        share = pose.share
+        hasTitleBar = room.hasTitleBar
+        standing = pose.standing
+        share = pose.shareAbove
+        rateTitle = room.rateTitle(pose)
+        besideSign = room.besideChevron(pose)
+        besideWeek = room.besideWeek(pose)
         onSite = pose.onSite
         settings = pose.settings
         events = pose.events

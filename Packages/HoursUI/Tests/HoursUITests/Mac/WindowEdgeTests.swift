@@ -1,4 +1,5 @@
 import AppKit
+import HoursScreen
 import SwiftUI
 import Testing
 
@@ -27,6 +28,13 @@ struct WindowEdgeTests {
         host.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(20))
         host.layoutSubtreeIfNeeded()
+    }
+
+    @Test
+    func `the picture knows that a title bar has the name of the week`() async throws {
+        #expect(!test.session.screen.room.hasTitleBar)
+        try await drag(to: 440)
+        #expect(test.session.screen.room.hasTitleBar)
     }
 
     // The picture of the wider window must not hold the narrower one open.

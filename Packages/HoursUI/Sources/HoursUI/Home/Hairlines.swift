@@ -3,10 +3,6 @@ import SwiftUI
 
 /// The hairlines between the rows and between the hours and the days on site.
 struct Hairlines: View {
-    /// From the headline to the upper end of the upright line of the week, and from the line of the
-    /// week to its foot.
-    private static let head = 14.0
-    private static let foot = 32.0
     /// What an upright line keeps free above and below it in the row of a month or a year.
     private static let air = 12.0
 
@@ -32,17 +28,11 @@ struct Hairlines: View {
             .animation(.calm(Springs.sign), value: others == nil)
         upright(
             at: measures.columns.line,
-            from: heights.headline + Self.head * measures.text,
-            to: footOfWeek,
+            from: measures.besideWeek.lowerBound,
+            to: measures.besideWeek.upperBound,
         )
         upright(in: measures.month)
         upright(in: measures.year)
-    }
-
-    /// With the week open, the line ends beside the figures.
-    private var footOfWeek: Double {
-        (heights.line + Self.foot * measures.text)
-            .mixed(with: heights.figure, measures.opening.part(of: 0...1))
     }
 
     private func level(_ height: Double) -> some View {

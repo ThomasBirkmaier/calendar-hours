@@ -16,7 +16,7 @@ struct WeekDifference: View {
             Text(verbatim: text)
                 .lettering(HomeDesign.Size.name, .regular, .soft)
                 .fixedSize()
-                .opacity(measures.opening.part(of: Self.comes) * measures.strengthOfNotes)
+                .opacity(measures.standing.part(of: Self.comes) * measures.strengthOfNotes)
                 .stands(
                     TextPlace(
                         foot: measures.heights.figure,

@@ -9,6 +9,6 @@
         /// In a lower one the list for large text would take their place, and no key would reach
         /// anything.
         static let leastWidth = 400.0
-        static let leastHeight = 620.0
+        static let leastHeight = 548.0
     }
 #endif

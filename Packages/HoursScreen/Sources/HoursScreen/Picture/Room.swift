@@ -5,7 +5,7 @@
 public struct Room: Hashable, Sendable {
     let size: Size
     /// Whether name and dates of the week stand in a title bar above it.
-    let hasTitleBar: Bool
+    public let hasTitleBar: Bool
     /// How its parts stand together.
     public internal(set) var arrangement: Arrangement
     /// How much larger than by default the device shows text.

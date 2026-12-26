@@ -4,11 +4,6 @@ import SwiftUI
 /// The days on site of a month or a year in words: the rate, the days that it is made of, and those
 /// that a month still needs.
 struct PeriodRate: View {
-    /// From the end of the split to the middle of the chevron, and how far this stands above the
-    /// foot.
-    private static let chevron = 12.0
-    private static let rise = 5.5
-
     /// The days on site.
     let onSite: OnSiteFigures
     /// Whether these days are open, or still go.
@@ -51,18 +46,9 @@ struct PeriodRate: View {
     private var split: some View {
         if let days = onSite.split {
             let isWide = measures.width >= HomeDesign.Row.wide
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(verbatim: (isWide ? days.text : days.shortText).text ?? "")
-                    .lettering(HomeDesign.Size.small, .regular, .soft)
-                    .minimumScaleFactor(measures.least(HomeDesign.Row.leastSplit))
-                if hasSign {
-                    Chevron(isOpen: true, rise: Self.rise * measures.text)
-                        .padding(.leading, Self.chevron - Chevron.Size.half)
-                        .transition(.opacity)
-                }
-            }
-            .animation(.calm(Springs.sign), value: hasSign)
-            .opacity(measures.share.part(of: HomeDesign.Row.splitComes))
+            SplitText(text: (isWide ? days.text : days.shortText).text ?? "", hasSign: hasSign)
+                .minimumScaleFactor(measures.least(HomeDesign.Row.leastSplit))
+                .opacity(measures.share.part(of: HomeDesign.Row.splitComes))
         }
     }
 

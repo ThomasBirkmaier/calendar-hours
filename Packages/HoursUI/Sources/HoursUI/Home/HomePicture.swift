@@ -1,3 +1,4 @@
+import CoreGraphics
 import HoursCore
 import HoursScreen
 import SwiftUI
@@ -22,15 +23,19 @@ struct HomePicture: View {
     let meter: StripMeter?
 
     private var isBesideRate: Bool { daysOnSite == .week }
+    private var whole: CGRect { measures.whole }
+    private var head: Double { measures.hasTitleBar ? WeekMarks.aboveWindow : 0 }
 
     var body: some View {
         Board {
             Hairlines(hasRate: onSite != nil, others: figures.seenOthers, measures: measures)
-            WeekName(
-                name: figures.week.name,
-                isBesideRate: isBesideRate,
-                measures: measures,
-            )
+            if !measures.hasTitleBar {
+                WeekName(
+                    name: figures.week.name,
+                    isBesideRate: isBesideRate,
+                    measures: measures,
+                )
+            }
             WeekHours(week: figures.week, isAtRest: isAtRest, measures: measures)
             WeekDifference(text: figures.week.difference.content?.text, measures: measures)
             WeekNoteText(note: figures.week.note, place: week.note)
@@ -46,7 +51,8 @@ struct HomePicture: View {
             WeekRateBar(part: onSite?.week.rate.part, measures: measures)
             row(.month, figures.month, onSite?.month, at: measures.month)
             row(.year, figures.year, onSite?.year, at: measures.year)
-            WeekMarks(marks: week.marks, frames: frames, meter: meter).fills(measures.whole)
+            WeekMarks(marks: week.marks, frames: frames, head: head, meter: meter)
+                .fills(CGRect(x: 0, y: -head, width: whole.width, height: whole.height + head))
         }
     }
 
