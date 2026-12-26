@@ -8,6 +8,8 @@ public import Observation
 /// has its own, merges it with what arrives and sends the result, until both have the same. Without
 /// an account or a connection nothing arrives, and everything else stays the same.
 ///
+/// A deletion of all settings arrives the same way, as a time that ends every older choice.
+///
 /// Views observe `document` directly, so no view has to wait for a change or keep a copy.
 @MainActor
 @Observable
@@ -26,7 +28,8 @@ public final class SettingsStore {
     public init(device: any KeyValueStorage, account: any SharedStorage) {
         self.device = device
         self.account = account
-        document = SettingsDocument(in: device)
+        // Merged with nothing, the document no longer holds what a deletion has ended.
+        document = SettingsDocument().merged(with: SettingsDocument(in: device))
     }
 
     /// Changes the settings and sends them to the other devices.
