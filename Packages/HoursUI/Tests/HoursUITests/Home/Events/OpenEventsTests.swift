@@ -6,7 +6,7 @@ import Testing
 @testable import HoursUI
 
 @MainActor
-@Suite("The events that are open")
+@Suite("The titles that are open")
 struct OpenEventsTests {
     @Test
     func `they have their places at rest from the first frame on`() async throws {
@@ -23,44 +23,60 @@ struct OpenEventsTests {
         test.rest()
         #expect(test.eventGrid == opening.grid)
         #expect(try test.events() == opening)
-        #expect(
-            opening.calendar == calendar.id
-                && opening.period == Period(.week, containing: .wednesday)
-        )
+        let week = Period(.week, containing: .wednesday)
+        #expect(opening.source == EventsSource(calendar: calendar.id, period: week))
         test.finish(calendar.step)
         #expect(test.measures.events == 0)
     }
 
     @Test
-    func `each week lets the list go to its first day, also when that stays the same`()
-        async throws
-    {
-        // The last six matches of January fill the space, so it begins with the first of these.
-        let test = try await TestSession.club(playing: [1, 2, 5, 6, 12, 13, 14], in: .month)
-        test.finish(.visit(week: Weeks.number(of: .january(18))))
-        let (third, first) = (try test.events(), try test.plan().first)
-        test.finish(.visit(week: Weeks.number(of: .january(25))))
-        #expect(try test.plan().first == first && first == .january(15))
-        #expect(third.week == Period(.week, containing: .january(18)))
-        #expect(try test.events().week == Period(.week, containing: .january(25)))
+    func `a tap opens a title, and the only one is open without it`() async throws {
+        let test = try await TestSession.club(with: ["Training": [1, 2]], in: .week)
+        #expect(try test.titles().map(\.name) == ["Training", "Match"])
+        #expect(try test.events().openTitle == nil)
+        test.finish(title: "Match")
+        #expect(try test.events().openTitle == EventTitle("Match"))
+        test.finish(title: "Training")
+        #expect(try test.titles().map(\.isOpen) == [true, false])
+        test.finish(title: "Training")
+        #expect(try test.events().openTitle == nil)
+        let sole = try await TestSession.club(playing: [1], in: .week)
+        #expect(try sole.titles().map(\.isOpen) == [true])
+        #expect(try sole.events().openTitle == nil)
     }
 
     @Test
-    func `a list scrolls only among the events of one calendar in one period`() {
-        let (january, year) = (
-            Period(.month, containing: .wednesday), Period(.year, containing: .wednesday),
+    func `the list goes only as far as needed to show a title with its events`() async throws {
+        let more = Dictionary(uniqueKeysWithValues: (1...7).map { ("Trip \($0)", [$0]) })
+        let events = ["Dinner": Array(1...3), "Training": Array(0...12)]
+        let test = try await TestSession.club(
+            with: more.merging(events) { first, _ in first },
+            in: .month,
         )
-        let goal = { (calendar: String, period: Period, day: Int) in
-            EventsGoal(
-                calendar: CalendarID(calendar),
-                period: period,
-                week: Period(.week, containing: .january(day)),
-                day: .january(day),
+        let names = try test.titles().map(\.name)
+        let place = try #require(names.firstIndex(of: "Dinner"))
+        let grid = try test.events().grid
+        let (row, room) = (grid.row, grid.whole)
+        let rest = grid.height(of: Array(repeating: 1, count: names.count)) - room
+        // Opens or closes a title in a list that has been scrolled.
+        func offset(of title: String, from offset: Double) throws -> Double {
+            let last = try test.events().openTitle
+            let below = Double(try test.titles().first { $0.id == last }?.count ?? 0) * row
+            test.finish(title: title)
+            let now = try test.events()
+            let reach = now.reach(
+                from: ScrollReach(offset: offset, rest: rest + below - offset),
+                after: last,
             )
+            return now.offset(in: reach, below: 0) { _ in 1 }
         }
-        let last = goal("Choir", january, 4)
-        #expect(last.isBeside(goal("Choir", january, 11)))
-        #expect(!last.isBeside(goal("Garden", january, 11)))
-        #expect(!last.isBeside(goal("Choir", year, 11)))
+        // The first one has more events than fit, so its title goes to the top.
+        #expect(names.first == "Training" && place == 1)
+        #expect(try offset(of: "Training", from: 50) == 0)
+        #expect(try abs(offset(of: "Trip 7", from: 0) - (rest + row)) < 0.001)
+        // Nothing moves when all of it is seen already.
+        #expect(try offset(of: "Dinner", from: 10) == 10)
+        // The end of the list never lies above the end of its space.
+        #expect(try abs(offset(of: "Dinner", from: rest + 3 * row) - rest) < 0.001)
     }
 }

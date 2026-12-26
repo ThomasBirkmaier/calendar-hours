@@ -58,7 +58,13 @@ extension Session {
 
     /// Does what the person asks for.
     func take(_ step: Step) {
-        move { $0.take(step, at: $1) }
+        if case .title = step {
+            // Only the rows of the list change. They cross by themselves for who wants less motion,
+            // so VoiceOver and the list keep their place.
+            change { $0.take(step, at: $1) }
+        } else {
+            move { $0.take(step, at: $1) }
+        }
     }
 
     /// Takes over the space, the size of the text and whether the person wants less motion.

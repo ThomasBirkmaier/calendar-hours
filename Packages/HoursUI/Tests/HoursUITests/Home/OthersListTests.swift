@@ -200,7 +200,7 @@ struct OthersListTests {
         let drawing = { phase in
             let bar = Color.black.frame(width: 20, height: 10)
             return Drawing(
-                of: Falling().apply(content: bar, phase: phase),
+                of: Falling(depth: Falling.way).apply(content: bar, phase: phase),
                 on: .white,
                 width: 20,
                 height: 10,

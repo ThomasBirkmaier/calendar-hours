@@ -2,11 +2,14 @@ import HoursCore
 import HoursScreen
 import SwiftUI
 
-/// The events of an other calendar in a list, which begins with the week that is read.
+/// The titles of a calendar or of the work in a list that begins at its top.
+///
+/// Only a tap on a title moves its rows. Another calendar and another period change all of them at
+/// once.
 struct EventsList: View {
-    /// The events.
+    /// The titles.
     let events: OpenEvents
-    /// Which of them are seen at rest.
+    /// Which rows of the list are seen at rest.
     let plan: EventsPlan
     /// How much of the list is seen at rest, in points.
     let seen: Double
@@ -14,95 +17,87 @@ struct EventsList: View {
     let measures: HomeMeasures
     /// Measures the texts.
     let widths: TextWidths
+    /// Does what a tap asks for.
+    let take: (Step) -> Void
     @State
-    private var position: ScrollPosition
+    private var position = ScrollPosition(edge: .top)
     @State
     private var watch = ScrollWatch()
-    /// Whether a finger moves the list, or the list still runs from it.
-    @State
-    private var isHeld = false
-    /// Whether a finger has moved it since it has followed the strip.
+    /// Whether a finger or an open title has moved the list, which then uses all of its space.
     @State
     private var isMoved = false
+    /// The least height of the list, which it needs for the way to a title that opens, or nil.
+    @State
+    private var height: CGFloat?
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
-    private var goal: EventsGoal {
-        EventsGoal(
-            calendar: events.calendar,
-            period: events.period,
-            week: events.week,
-            day: plan.first,
-        )
-    }
     private var goesOn: Bool { events.grid.height(of: plan.counts) > seen }
+    private var way: Animation? { reducesMotion ? nil : .calm(Springs.others) }
 
     var body: some View {
         GeometryReader { space in
             ScrollView {
-                LazyVStack(spacing: 0) {
-                    EventDays(events: events, plan: plan, measures: measures, widths: widths)
-                }
-                .scrollTargetLayout()
-                .padding(.bottom, plan.rest)
+                rows
+                    .frame(minHeight: height, alignment: .top)
+                    .onChange(of: events.openTitle) { last, _ in
+                        follow(from: last, in: space.size.height)
+                    }
             }
-            .scrollPosition($position, anchor: .top)
+            .scrollPosition($position)
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
             .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.init) { _, new in
                 watch.reach = new
             }
             .onScrollPhaseChange { _, phase in
-                isHeld = phase == .interacting || phase == .decelerating
-                if isHeld { isMoved = true }
+                if phase == .interacting { isMoved = true }
             }
             .mask {
                 EventsFade(
                     height: isMoved ? space.size.height : seen,
                     fade: isMoved ? nil : goesOn ? EventDesign.fade : 0,
-                    rest: plan.rest,
                     watch: watch,
                 )
             }
         }
-        .onChange(of: goal, follow)
-        // Before the first frame, the heights of the rows above the first day are not yet known.
-        .task { go(to: plan.first) }
-    }
-
-    /// Creates the list at its first day.
-    init(
-        events: OpenEvents,
-        plan: EventsPlan,
-        seen: Double,
-        measures: HomeMeasures,
-        widths: TextWidths,
-    ) {
-        self.events = events
-        self.plan = plan
-        self.seen = seen
-        self.measures = measures
-        self.widths = widths
-        let top = plan.first.map { ScrollPosition(id: $0, anchor: .top) }
-        _position = State(initialValue: top ?? ScrollPosition(edge: .top))
-    }
-
-    /// Goes to the day that is read now: at once to that of other events, and else with a way.
-    private func follow(from last: EventsGoal, to next: EventsGoal) {
-        let isBeside = next.isBeside(last)
-        // What a finger moves does not run away from under it.
-        guard !(isBeside && isHeld) else { return }
-        withAnimation(isBeside && !reducesMotion ? .calm(EventDesign.follows) : nil) {
-            isMoved = false
-            go(to: next.day)
-        }
-    }
-
-    private func go(to day: Day?) {
-        if let day {
-            position.scrollTo(id: day, anchor: .top)
-        } else {
+        .onChange(of: events.source) {
+            (isMoved, height) = (false, nil)
             position.scrollTo(edge: .top)
         }
+    }
+
+    private var rows: some View {
+        LazyVStack(spacing: 0) {
+            TitleRows(
+                events: events,
+                measures: measures,
+                widths: widths,
+                take: take,
+            )
+        }
+        .animation(way, value: events.openTitle)
+        // The titles cross by themselves for who wants less motion.
+        .transaction { $0.disablesAnimations = false }
+        // The titles of another period are other rows, so none of them moves.
+        .id(events.source)
+    }
+
+    /// Goes as far as needed to see the title that has opened with its events.
+    private func follow(from last: EventTitle?, in space: Double) {
+        let reach = events.reach(from: watch.reach, after: last)
+        let offset = events.offset(in: reach, below: plan.name) { title in
+            events.shape(of: title, text: measures.text, widths).lines
+        }
+        // The rows give way little by little, but the way needs all of the new height at once.
+        height = space + reach.offset + reach.rest
+        withAnimation(
+            way,
+            {
+                isMoved = true
+                position.scrollTo(y: offset)
+            },
+            completion: { height = nil },
+        )
     }
 }
