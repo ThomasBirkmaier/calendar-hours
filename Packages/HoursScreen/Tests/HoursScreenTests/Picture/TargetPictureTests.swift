@@ -90,7 +90,7 @@ struct TargetPictureTests {
     @Test
     func `days hide as much of the line as they reach`() {
         let hours = [0.0, 20, 35, 35.75, 35.9, 36, 36.1, 50]
-        #expect(hours.map { pixels(marks($0)) } == [4, 4, 4, 3, 2, 0, 0, 0])
+        #expect(hours.map { pixels(marks($0)) } == [4, 4, 4, 3, 1, 0, 0, 0])
         // Two pixels stay free between the days and what is seen of the line.
         let days = marks(35.75).last?.block
         #expect(days.map { ((570 - 35.75 * 3.7 - $0.top) * 3).rounded() } == 2)
@@ -168,7 +168,7 @@ struct TargetPictureTests {
                 #expect(marks[1].corners == Corners(upper: 0, lower: 0))
                 return (width * screen.density).rounded()
             }
-        #expect(widths == (screen == .sharpest ? [4, 3, 3, 2, 1] : [3, 1, 1, 1, 1]))
+        #expect(widths == (screen == .sharpest ? [4, 3, 2, 1, 1] : [3, 2, 1, 1, 1]))
     }
 
     @Test(arguments: [0.0, 1])

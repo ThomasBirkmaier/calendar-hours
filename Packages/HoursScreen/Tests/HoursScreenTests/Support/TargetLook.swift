@@ -13,6 +13,12 @@ struct TargetLook {
         spaces.filter { $0.opacity == 1 }.compactMap(\.block?.left).min() ?? .infinity
     }
 
+    /// What stays free between the line and the highest day.
+    var air: Double {
+        let foot = line.line[0].top + (line.weight ?? 0).half
+        return (days.compactMap(\.block?.top).min() ?? .infinity) - foot
+    }
+
     /// Creates the look of a week with some hours on site on its Monday, or nil without a line.
     init?(_ hours: Double, of target: Double, in week: Int, on scale: StripScale) {
         let column = WeekColumn.of([(hours, .onSite)], target: target)

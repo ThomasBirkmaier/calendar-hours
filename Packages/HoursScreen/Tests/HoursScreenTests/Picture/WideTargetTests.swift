@@ -51,6 +51,24 @@ struct WideTargetTests {
         }
     }
 
+    @Test(arguments: [1.0, 2, 3], opens)
+    func `a line stays as thick and clear of its days wherever the strip stands`(
+        density: Double,
+        open: Place.Open?,
+    ) throws {
+        // The strip is as high in all of these windows.
+        let places = stride(from: 1_400.0, to: 1_402, by: 0.07)
+            .map { scale(Size(width: 2_560, height: $0), open, density: density) }
+        #expect(places.allSatisfy { abs($0.0.frame.height - places[0].0.frame.height) < 1e-6 })
+        for missing in [0.051, 0.1, 0.17, 0.25, 0.3] {
+            let looks = try places.map { scale, week in
+                try #require(TargetLook(36 - missing, of: 36, in: week, on: scale))
+            }
+            #expect(looks.allSatisfy { $0.line.weight == looks[0].line.weight })
+            #expect(looks.allSatisfy { $0.air * density > 0.99 })
+        }
+    }
+
     @Test(arguments: windows, opens)
     func `in a year as well a line has ends that are seen beside its days`(
         window: Size,
