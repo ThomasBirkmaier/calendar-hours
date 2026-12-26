@@ -29,10 +29,7 @@ struct BoxTests {
 
     @Test
     func `without days on site the hours have the whole width`() async throws {
-        let test = try TestSession { settings in
-            let title = EventTitle("Office commute")
-            settings.select(title, in: .commute, isSelected: false, at: .now)
-        }
+        let test = try TestSession { $0.countDaysOnSite(false) }
         await test.follow()
         let figures = try test.figures()
         #expect(!figures.hasDaysOnSite && figures.onSite(beside: figures.month) == nil)

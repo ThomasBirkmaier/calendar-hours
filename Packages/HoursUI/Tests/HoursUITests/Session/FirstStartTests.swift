@@ -29,6 +29,17 @@ struct FirstStartTests {
     }
 
     @Test
+    func `the invented calendars can be found as well`() async throws {
+        let source = InventedSource(today: .wednesday, work: InventedSettings.empty.work)
+        let first = try TestSession(source: source) { $0 = SettingsDocument() }
+        await first.follow { $0.figures(at: $0.restsFrom)?.year.hours.actual.content != nil }
+        first.rest()
+        let words = try #require(first.page).sentences.flatMap(\.words).map(\.spoken)
+        #expect(words.first == "Work is in Work")
+        #expect(words.contains("Commutes are in Commute"))
+    }
+
+    @Test
     func `the figures follow an answer that is not stored`() async throws {
         await read()
         guard case .calendars(let page) = try test.ask(.calendars(.work)) else {
@@ -59,7 +70,7 @@ struct FirstStartTests {
     @Test
     func `the settings of another device take the place of a proposal`() async throws {
         await read()
-        let delivered = try InventedSource.settings(today: .wednesday)
+        let delivered = try EvenSource.settings(today: .wednesday)
         try test.session.desk.store.change { $0 = delivered }
         await test.until { !$0.desk.shown.isProposal }
         #expect(test.session.desk.shown.document == delivered)
