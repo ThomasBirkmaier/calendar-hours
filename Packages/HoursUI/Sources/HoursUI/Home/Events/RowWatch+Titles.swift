@@ -1,5 +1,3 @@
-import HoursScreen
-
 extension RowWatch {
     /// Returns the titles that have to be there now, each in its place.
     ///

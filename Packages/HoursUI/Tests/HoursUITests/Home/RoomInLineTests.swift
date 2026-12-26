@@ -25,7 +25,7 @@ struct RoomInLineTests {
     }
 
     @Test
-    func `"Work" comes once the calendars behind it are out of its place`() async throws {
+    func `the work comes once the calendars behind it are out of its place`() async throws {
         let test = try TestSession()
         await test.follow()
         test.finish(.tap(.hours(.month)))

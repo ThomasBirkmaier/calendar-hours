@@ -1,4 +1,3 @@
-import HoursCore
 import HoursScreen
 
 extension Place.Open {

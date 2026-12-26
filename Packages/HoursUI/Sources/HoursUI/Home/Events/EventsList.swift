@@ -1,4 +1,3 @@
-import HoursCore
 import HoursScreen
 import SwiftUI
 
@@ -99,10 +98,12 @@ struct EventsList: View {
     ///
     /// - Parameter animation: How it goes there, or nil to be there at once.
     private func follow(_ animation: Animation?) {
-        let titles = rowWatch.titles(of: events, text: measures.text, widths)
+        // Another calendar can have taken the place of this one before the way is over.
+        let passed = rowWatch
+        let titles = passed.titles(of: events, text: measures.text, widths)
         let last = watch.reach.offset
         let offset = titles.offset(from: last, below: plan.name)
-        let next = rowWatch.go(to: titles.rowsPassed(at: offset))
+        let next = passed.go(to: titles.rowsPassed(at: offset))
         position.scrollTo(y: offset)
         withAnimation(
             animation,
@@ -111,7 +112,7 @@ struct EventsList: View {
                 way += offset - last
                 number = next
             },
-            completion: { [rowWatch] in rowWatch.arrive(from: next) },
+            completion: { passed.arrive(from: next) },
         )
     }
 }
