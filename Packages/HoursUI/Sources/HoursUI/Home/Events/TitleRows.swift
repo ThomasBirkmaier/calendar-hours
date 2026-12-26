@@ -14,6 +14,8 @@ struct TitleRows: View {
     let measures: HomeMeasures
     /// Measures the texts.
     let widths: TextWidths
+    /// How the rows give way to the events of a title, or nil for at once.
+    let animation: Animation?
     /// Does what a tap asks for.
     let take: (Step) -> Void
 
@@ -39,6 +41,8 @@ struct TitleRows: View {
             }
             if let noEvents { words(noEvents) }
         }
+        .animation(animation, value: events.openTitle)
+        // The list has room for the end of the way from its beginning on.
         .frame(height: noEvents == nil ? titles.height : grid.row, alignment: .top)
     }
 

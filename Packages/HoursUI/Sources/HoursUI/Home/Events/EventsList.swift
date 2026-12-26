@@ -26,16 +26,16 @@ struct EventsList: View {
     /// Whether a finger or an open title has moved the list, which then uses all of its space.
     @State
     private var isMoved = false
-    /// The least height of the list, which it needs for the way to a title that opens, or nil.
+    /// How far titles that opened or closed have moved the list, all together.
     @State
-    private var height: CGFloat?
+    private var way = 0.0
     @State
     private var rowWatch = RowWatch()
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
     private var goesOn: Bool { events.grid.height(of: plan.counts) > seen }
-    private var way: Animation? { reducesMotion ? nil : .calm(Springs.others) }
+    private var animation: Animation? { reducesMotion ? nil : .calm(Springs.others) }
     /// The first titles, which also know where the open one stands.
     private var titles: MadeTitles {
         MadeTitles(of: events, near: [0], text: measures.text, widths)
@@ -46,7 +46,6 @@ struct EventsList: View {
         GeometryReader { space in
             ScrollView {
                 rows
-                    .frame(minHeight: height, alignment: .top)
             }
             .scrollPosition($position)
             .scrollIndicators(.hidden)
@@ -56,10 +55,7 @@ struct EventsList: View {
                 rowWatch.pass(top.rowsPassed(at: new.offset))
             }
             .onScrollPhaseChange { _, phase in
-                if phase == .interacting {
-                    isMoved = true
-                    rowWatch.arrive()
-                }
+                if phase == .interacting { isMoved = true }
             }
             .mask {
                 EventsFade(
@@ -71,10 +67,10 @@ struct EventsList: View {
         }
         .onChange(of: events) { last, events in
             if last.source != events.source {
-                (isMoved, height, rowWatch) = (false, nil, RowWatch())
+                (isMoved, rowWatch) = (false, RowWatch())
                 position.scrollTo(edge: .top)
             } else if last.openTitle != events.openTitle {
-                follow(way)
+                follow(animation)
             }
         }
         // The settings can have covered the list while a title was open in it.
@@ -88,9 +84,10 @@ struct EventsList: View {
             foot: isMoved ? .infinity : seen,
             measures: measures,
             widths: widths,
+            animation: animation,
             take: take,
         )
-        .animation(way, value: events.openTitle)
+        .modifier(CatchingUp(way: way))
         // The titles cross by themselves for who wants less motion.
         .transaction { $0.disablesAnimations = false }
         // The titles of another period are other rows, so none of them moves.
@@ -99,26 +96,20 @@ struct EventsList: View {
 
     /// Goes as far as needed to see the title that is open with its events.
     ///
-    /// - Parameter way: How it goes there, or nil to be there at once.
-    private func follow(_ way: Animation?) {
+    /// - Parameter animation: How it goes there, or nil to be there at once.
+    private func follow(_ animation: Animation?) {
         let known = titles
-        let offset = known.offset(from: watch.reach.offset, below: plan.name)
-        // The rows give way little by little, but the way needs all of the new height at once.
-        let needed: CGFloat = known.height
-        height = needed
-        rowWatch.go(to: known.rowsPassed(at: offset))
+        let last = watch.reach.offset
+        let offset = known.offset(from: last, below: plan.name)
+        let number = rowWatch.go(to: known.rowsPassed(at: offset))
+        position.scrollTo(y: offset)
         withAnimation(
-            way,
+            animation,
             {
                 isMoved = true
-                position.scrollTo(y: offset)
+                way += offset - last
             },
-            completion: {
-                // Another title can have opened on the way.
-                guard height == needed else { return }
-                height = nil
-                rowWatch.arrive()
-            },
+            completion: { [rowWatch] in rowWatch.arrive(from: number) },
         )
     }
 }

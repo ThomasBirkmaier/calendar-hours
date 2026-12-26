@@ -10,26 +10,33 @@ final class RowWatch {
     /// The rows above what is seen now.
     private var passed = 0
     /// The rows above both ends of the way to an open title, or none while there is no such way.
-    private var way: [Int] = []
+    private var ends: [Int] = []
+    /// The number of this way.
+    private var number = 0
 
     /// The rows above each place near which there have to be rows.
-    var places: [Int] { way.isEmpty ? [passed] : way }
+    var places: [Int] { [passed] + ends }
 
     /// Takes over how many rows have been passed, which is the same number in most frames.
     func pass(_ rows: Int) {
         if rows != passed { passed = rows }
     }
 
-    /// Keeps the rows of both ends of a way, because on it they go there on their own.
+    /// Keeps the rows of both ends of a way, because the rows go it little by little.
     ///
     /// - Parameter rows: The rows above what is seen at its end.
-    func go(to rows: Int) {
-        way = [passed, rows]
+    /// - Returns: The number of the way.
+    func go(to rows: Int) -> Int {
+        number += 1
+        ends = [passed, rows]
+        return number
     }
 
-    /// Follows the list again, because it has arrived or a finger holds it.
-    func arrive() {
-        way = []
+    /// Lets go of a way at its end, unless another one has begun meanwhile.
+    ///
+    /// - Parameter way: Its number.
+    func arrive(from way: Int) {
+        if way == number { ends = [] }
     }
 
     deinit {

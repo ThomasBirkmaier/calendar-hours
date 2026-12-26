@@ -197,9 +197,11 @@ They go the same way back. From one calendar to another the rows switch at once,
 stays where it is.
 
 **Opening a title.** Its day fades in 0.08 s. The rows below it give way with spring 0.36, and the chevron and
-the way of the list go with them. The events come 0.03 s apart, up to the seventh. Each takes 0.14 s and falls 8
-into its place. When the title closes, they fade in 0.08 s, all at once, while the rows close up. From one
-title to another both happen together. With Reduce Motion everything fades in its place.
+the way of the list go with them. So each row goes one way from where it stands to where it will stand, also
+in a list that has been moved, and never turns back. The events come 0.03 s apart, up to the seventh. Each
+takes 0.14 s and falls 8 into its place. When the title closes, they fade in 0.08 s, all at once, while the
+rows close up. From one title to another both happen together. With Reduce Motion everything fades in its
+place.
 
 **From the list of all calendars.** The titles take the place of the list, and the list comes back when they
 close. Its cells and the chevron behind the time fade in the first 0.08 s. The time and the rows of month and

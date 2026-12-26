@@ -39,6 +39,7 @@ struct MadeTitlesTests {
                 foot: .infinity,
                 measures: test.measures,
                 widths: test.session.widths,
+                animation: nil,
             ) { step in
                 Issue.record("Nobody has asked for \(step).")
             }
