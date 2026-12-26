@@ -43,7 +43,7 @@ struct ListStopTests {
         async throws
     {
         let test = try await Self.session(clubs: 9)
-        let rest = try #require(test.line(of: try test.figures())?.rest)
+        let rest = try #require(test.lineup(of: try test.figures())?.line?.rest)
         let list = Tap.step(.tap(.others(.week)))
         let last = try #require(test.stops().last { $0.element.tap?.isOfOthers == true })
         #expect(rest.tap == list && last.element.tap == list && last.element.spoken == rest.spoken)
