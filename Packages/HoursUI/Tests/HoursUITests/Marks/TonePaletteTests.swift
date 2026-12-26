@@ -65,7 +65,7 @@ struct TonePaletteTests {
     }
 
     @Test
-    func `the rim of a dot is stronger and wider for a person who asks for more contrast`() {
+    func `the rim of a dot is stronger and no hairline for a person who asks for more contrast`() {
         let (light, dark) = (TonePalette(.light, .standard), TonePalette(.dark, .standard))
         #expect(light.rim == .black.opacity(0.35) && dark.rim == .white.opacity(0.35))
         #expect(light.rimWidth == LineWidth.hair && dark.rimWidth == LineWidth.hair)

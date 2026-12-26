@@ -97,8 +97,8 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
   switches and never fades into another colour.
 - The colours of a person's calendars appear as dots of 8.8 in the choice of a calendar, nowhere else.
 - `rim` lies inside the edge of such a dot, over its colour, so that a white calendar is seen in the light and
-  a black one in the dark. It is `Design.Line.hair` wide, with high contrast `Design.Line.fine`, and does not
-  grow with the text.
+  a black one in the dark. It is `Design.Line.hair` wide, with high contrast `Design.Line.fine`, which are the
+  same where a point has only two pixels. It does not grow with the text.
 - With high contrast every mark with a meaning reaches at least 5 on `ground`, except `now`, which stays.
 - Differentiate Without Colour needs nothing more. Fill and outline tell the places apart, and now is told
   by its place and its form.
@@ -125,7 +125,7 @@ is an inner shade with a Gaussian blur of 3.5, and of 6 while it is pressed.
 
 | Name | Width | What |
 | --- | --- | --- |
-| `hair` | 0.333 | hairlines in `line` and `edge`, scales, contour of glass |
+| `hair` | 0.333 | hairlines in `line` and `edge`, scales, contour of glass, `rim` of a dot |
 | `fine` | 0.667 | rail of a bar; outline of a day at home in the year and in the small line of the week |
 | `plain` | 1 | outline of a day at home everywhere else, hairline of the cursor |
 | `target` | 1.333 | target of a week on the strip, notches at a target or a goal, ring of the cursor |

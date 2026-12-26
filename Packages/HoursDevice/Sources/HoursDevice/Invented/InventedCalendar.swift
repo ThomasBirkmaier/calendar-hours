@@ -14,7 +14,9 @@ enum InventedCalendar: String, CaseIterable {
 
     /// How much red, green or blue the colours have.
     private static let (dark, half, bright) = (0.1, 0.55, 0.95)
-    /// The same of all three in a colour that is lost on a dark background, and on a light one.
+    /// How much of each a nearly black colour and a white one have.
+    ///
+    /// The one is lost on a dark background, the other on a light one.
     private static let (black, white) = (0.05, 1.0)
 
     /// The name of the calendar and of its account.

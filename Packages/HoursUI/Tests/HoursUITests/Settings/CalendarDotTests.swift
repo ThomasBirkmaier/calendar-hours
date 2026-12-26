@@ -64,6 +64,29 @@ struct CalendarDotTests {
         #expect(points.prefix(2).contains { $0 < 200 } && points.suffix(2).contains { $0 < 200 })
     }
 
+    @Test(arguments: zip([2.0, 3], [[1.0, 1], [1, 2]]))
+    func `its rim has whole pixels, and more of them with high contrast where these are small`(
+        density: Double,
+        widths: [Double],
+    ) {
+        let white = CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
+        let seen = [(ColorSchemeContrast.standard, 0.35), (.increased, 0.6)]
+            .map { contrast, strength in
+                let dot = CalendarDot(calendar: .device(Self.known))
+                    .environment(\.calendarColors, [Self.known: white])
+                    .environment(\.palette, TonePalette(.light, contrast))
+                    .environment(\.displayScale, density)
+                    .frame(width: 20, height: 20)
+                    .scaleEffect(density, anchor: .topLeading)
+                let drawing = Drawing(of: dot, on: .white, width: Self.side, height: Self.side)
+                // The row through the middle up to the middle of the dot crosses the rim once.
+                let half = CGRect(x: 0, y: 10 * density, width: 5 * density, height: 1)
+                return drawing.contents(of: half).reduce(0) { $0 + Double(255 - $1) }
+                    / 255 / strength
+            }
+        #expect(zip(seen, widths).allSatisfy { abs($0 - $1) < 0.2 })
+    }
+
     @Test
     func `the ring of a missing calendar has no rim`() {
         let palette = TonePalette(.light, .standard)
