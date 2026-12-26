@@ -33,6 +33,8 @@ struct OtherCalendarText: View {
                     figure.hours.content == nil ? .soft : .ink,
                 )
                 .fixedSize()
+                // The figure can switch at once, but it moves with its name and its sign.
+                .geometryGroup()
         }
         .modifier(LineSign(isOpen: figure.isOpen, strength: closing))
     }

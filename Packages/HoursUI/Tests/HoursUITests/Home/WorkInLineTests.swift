@@ -124,6 +124,31 @@ struct WorkInLineTests {
     }
 
     @Test
+    func `a longer name of the period pushes it away at once`() async throws {
+        let row = { (name: String, test: TestSession) in
+            OthersRow(
+                name: name,
+                lineup: try #require(test.lineup(of: try test.figures())),
+                opened: nil,
+                closing: 0,
+                isSeen: true,
+            ) { step in
+                Issue.record("Nobody has asked for \(step).")
+            }
+        }
+        // What stands behind texts that get longer does not wait, see `Following`.
+        let test = try await Self.september(text: 1)
+        let (short, long) = (try row("May", test).changing, try row("September", test).changing)
+        #expect(long.count == short.count + 6 && long.hasPrefix("September"))
+        // A long name takes the place of the period, which then pushes nothing.
+        let club = try await TestSession.club(playing: [1], in: .month)
+        let room = Room(size: Size(width: 375, height: 667), text: 1)
+        club.session.adapt(to: room, reducesMotion: false)
+        club.rest()
+        #expect(try row("January", club).changing.hasPrefix("January") == false)
+    }
+
+    @Test
     func `its sign says that it is open`() async throws {
         let test = try await Self.workOnly()
         test.finish(.tap(.hours(.month)))

@@ -37,12 +37,12 @@ struct OthersRow: View {
         .padding(.leading, lineup.hasPeriod ? 0 : -Self.side)
         .buttonStyle(PressStyle())
         .animation(.calm(Springs.others), value: lineup.opened)
-        .modifier(
-            Following(
-                text: lineup.figures.compactMap(\.hours.text).joined(),
-                seconds: Springs.others,
-            )
-        )
+        .modifier(Following(text: changing, seconds: Springs.others))
+    }
+
+    /// The texts that change from one period to the next, with something behind each of them.
+    var changing: String {
+        (lineup.hasPeriod ? name : "") + lineup.figures.compactMap(\.hours.text).joined()
     }
 
     /// The room of the name, which another view shows, because it stands at the head of the list as
