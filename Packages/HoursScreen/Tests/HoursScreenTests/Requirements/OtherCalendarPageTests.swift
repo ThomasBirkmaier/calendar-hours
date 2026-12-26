@@ -22,6 +22,11 @@ struct OtherCalendarPageTests {
         scenario.other("Training", in: unit, at: day)?.titles.content ?? []
     }
 
+    /// Returns a title of the period of today.
+    private func title(_ name: String, in unit: Period.Unit) -> TitleRow? {
+        titles(in: unit).first { $0.name == name }
+    }
+
     @Test(arguments: Period.Unit.allCases)
     func `[SR-eb5ae3eec25f/AK-jcr4] a title opens its events with their days and times`(
         unit: Period.Unit
@@ -80,11 +85,11 @@ struct OtherCalendarPageTests {
         #expect(titles(in: .week).map(\.id) == [EventTitle("Ride"), EventTitle("Run")])
     }
 
-    @Test
-    mutating func `today is marked among the days of a title`() {
+    @Test(arguments: Period.Unit.allCases)
+    mutating func `today is marked among the days of a title`(unit: Period.Unit) {
         scenario.add("Run", on: scenario.today, at(7)..<at(8), in: "Training")
         scenario.add("Run", on: scenario.today, at(9)..<at(10), in: "Training")
-        let days = titles(in: .week).first { $0.name == "Run" }?.days
+        let days = title("Run", in: unit)?.days
         #expect(days?.map(\.isToday) == [false, true] && days?.map(\.events.count) == [1, 2])
         #expect(days?.first?.name == "Tue 13 Oct")
     }
@@ -92,11 +97,13 @@ struct OtherCalendarPageTests {
     @Test
     mutating func `an event from before the period stands on its first day`() {
         scenario.add("Camp", on: Day(11, 10, 2_026), at(20)..<at(30), in: "Training")
-        let camp = { (titles: [TitleRow]) in titles.first { $0.name == "Camp" } }
-        #expect(camp(titles(in: .week))?.texts == ["Camp", "Mon 12", "6"])
-        #expect(camp(titles(in: .week))?.events == [["Mon 12", "Sun 20:00 – 06:00"]])
-        #expect(camp(titles(in: .month))?.texts == ["Camp", "Sun 11", "10"])
-        #expect(camp(titles(in: .month))?.events == [["Sun 11", "20:00 – Mon 06:00"]])
+        #expect(title("Camp", in: .week)?.texts == ["Camp", "Mon 12", "6"])
+        #expect(title("Camp", in: .week)?.events == [["Mon 12", "Sun 20:00 – 06:00"]])
+        #expect(title("Camp", in: .month)?.texts == ["Camp", "Sun 11", "10"])
+        #expect(title("Camp", in: .month)?.events == [["Sun 11", "20:00 – Mon 06:00"]])
+        scenario.add("Party", on: Day(31, 12, 2_025), at(20)..<at(30), in: "Training")
+        #expect(title("Party", in: .year)?.texts == ["Party", "Thu 1 Jan", "6"])
+        #expect(title("Party", in: .year)?.events == [["Thu 1 Jan", "Wed 20:00 – 06:00"]])
     }
 
     @Test

@@ -29,6 +29,16 @@ struct TitlesOfWorkTests {
     }
 
     @Test
+    mutating func `a year has the titles of all its months`() {
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        scenario.add("Focus", on: Day(9, 2, 2_027), at(8)..<at(10))
+        scenario.add("Review", on: Day(4, 5, 2_027), at(9)..<at(10))
+        #expect(scenario.titles(after: Self.work) == [["Focus", "4"]])
+        let year = scenario.titles(after: .tap(.work(.year)))
+        #expect(year == [["Focus", "6"], ["Review", "Tue 4 May", "1"]])
+    }
+
+    @Test
     mutating func `[SR-f27c6a7804ae/AK-rj2j] a commute is no title of work`() {
         scenario.select("Train", in: .commute)
         scenario.add("Focus", on: monday, at(8)..<at(12))
@@ -51,6 +61,7 @@ struct TitlesOfWorkTests {
     func `[SR-f27c6a7804ae/AK-h8rq] a month without work says that there are no events`() {
         let page = scenario.titlePage(after: [.tap(.hours(.month)), .move(1), Self.work])
         #expect(page?.titles == .known([]) && page?.noEvents == "No events")
+        #expect(page?.name == .known("Work"))
         #expect(entry(after: .tap(.hours(.month)), .move(1))?.isOpen == false)
     }
 
