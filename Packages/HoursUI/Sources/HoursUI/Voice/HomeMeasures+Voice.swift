@@ -54,7 +54,8 @@ extension HomeMeasures {
     ///
     /// - Parameters:
     ///   - figures: What the home screen says.
-    ///   - days: Where the rows of the days lie while the week is open.
+    ///   - days: Where the rows of the days lie while the week is open, or always in a page and in
+    ///     a sheet.
     ///   - cause: The word that leads to absent figures, or nil when it is not seen.
     ///   - openDay: The day whose events are open, or nil.
     ///   - lineup: The work and the calendars that have room in their line. What it leaves out
@@ -75,13 +76,16 @@ extension HomeMeasures {
             of: figures,
             days,
             boxOfCause,
+            lineup,
             for: elements.compactMap(\.tap).filter { !$0.isOfTitle },
         )
         var (last, numbers) = (Tap?.none, [Tap?: Int]())
+        var subject = SpokenHome.Element.Subject?.none
         let open = elements.firstIndex { $0.tap?.isOfTitles == true && $0.disclosure == .open }
         return elements.enumerated()
             .compactMap { order, element in
                 last = element.tap ?? last
+                if element.tap != nil || element.subject != nil { subject = element.subject }
                 // The titles and their events speak for themselves.
                 if last?.isOfTitle == true || element.tap == nil && last?.isOfOthers == true {
                     return nil
@@ -96,6 +100,7 @@ extension HomeMeasures {
                     order: order,
                     element: element,
                     box: (isOfOpenDay ? openDay?.box(ofText: number - 1) : nil)
+                        ?? subject.flatMap { box(of: $0, days) }
                         ?? last.flatMap { boxes[$0] } ?? boxOfCause,
                     isBehindEvents: open.map { order > $0 } ?? false,
                     // The name of the day lies in its row, below the button that closes the sheet.
@@ -110,12 +115,14 @@ extension HomeMeasures {
     ///   - figures: What the home screen says.
     ///   - rows: Where the rows of the days lie.
     ///   - boxOfCause: Where VoiceOver finds why figures are absent.
+    ///   - lineup: The calendars that have room in their line.
     ///   - taps: What the elements do, in their order.
     /// - Returns: The boxes by what a tap in them does.
     private func boxes(
         of figures: HomeFigures,
         _ rows: [DayPlace],
         _ boxOfCause: CGRect,
+        _ lineup: OthersLineup?,
         for taps: [Tap],
     ) -> [Tap: CGRect] {
         var found = boxes(of: figures, rows).map { (Tap.step($0.id), $0.box) }
@@ -124,6 +131,8 @@ extension HomeMeasures {
         }
         if isListed {
             found += figures.others.map(boxesOfList) ?? []
+        } else if let lineup, !places.isEmpty {
+            found += boxes(of: lineup)
         } else {
             let calendars = taps.filter(\.isOfOthers)
             found += zip(calendars, line.columns(calendars.count))

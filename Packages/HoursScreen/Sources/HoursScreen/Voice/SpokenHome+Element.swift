@@ -1,3 +1,5 @@
+public import HoursCore
+
 extension SpokenHome {
     /// What VoiceOver stops at.
     public struct Element: Hashable, Sendable {
@@ -7,6 +9,11 @@ extension SpokenHome {
         public let tap: Tap?
         /// Whether what a tap opens is there, or nil when a tap opens nothing here.
         public let disclosure: Disclosure?
+        /// What it tells of where its tap does not say so, or nil.
+        ///
+        /// Where the days of the week always stand, many elements have nothing to tap. One without
+        /// both belongs to the one before it.
+        public private(set) var subject: Subject?
     }
 }
 
@@ -30,6 +37,16 @@ extension SpokenHome.Element {
         init(isOpen: Bool) {
             self = isOpen ? .open : .closed
         }
+    }
+
+    /// What an element can tell of.
+    public enum Subject: Hashable, Sendable {
+        /// The hours of the week that always stand.
+        case hoursOfWeek
+        /// A day of the week whose days always stand.
+        case day(Day)
+        /// What the signs of the days on the strip mean.
+        case dayKey
     }
 
     /// Creates words with nothing to tap.
@@ -58,6 +75,7 @@ extension SpokenHome.Element {
             self.init(hours.spoken, hours.step, isOpen: hours.isOpen)
         } else {
             self.init(hours.spoken)
+            subject = .hoursOfWeek
         }
     }
 
@@ -81,6 +99,7 @@ extension SpokenHome.Element {
         }
         guard counts.count == key.entries.count else { return nil }
         self.init(Wording.sentence(key.name.spoken, counts))
+        subject = .dayKey
     }
 
     /// Creates a day of the opened week.
@@ -96,6 +115,7 @@ extension SpokenHome.Element {
         } else {
             self.init(day.spoken)
         }
+        subject = .day(day.id)
     }
 
     /// Creates a day behind an attendance rate.
