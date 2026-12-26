@@ -57,6 +57,9 @@ extension Design {
         static let ends = 3.0
         /// How near a week is to the cursor while these ends come.
         static let endsCome = 0.7...1
+        /// The part of the way to the bar of a year on which the days begin to hide as much of the
+        /// line as this wider bar does.
+        static let barHides = 0.0...0.2
         /// How high it stands at least above the line on which the columns stand.
         static let lowest = 1.0
         /// The hours to work with which a week begins to have a line and with which it is whole.

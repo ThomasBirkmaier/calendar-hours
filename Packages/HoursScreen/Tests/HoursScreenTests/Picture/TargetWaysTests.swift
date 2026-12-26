@@ -81,4 +81,31 @@ struct TargetWaysTests {
             }
         }
     }
+
+    @Test(arguments: [Pixels(density: 2), .sharpest], [0.0, 1])
+    func `beside a day the line has a pixel of air or no end`(screen: Pixels, zoom: Double) {
+        for away in stride(from: 0.0, to: 0.32, by: 0.004) {
+            guard let look = look(40, of: 36, on: scale(on: screen, away: away, zoom: zoom)),
+                let day = look.days.first?.block
+            else { continue }
+            let (air, end) = (day.left - look.side, look.side - look.end)
+            #expect(end * screen.density < 0.01 || air * screen.density > 0.99)
+        }
+    }
+
+    @Test(arguments: [Pixels(density: 2), .sharpest], [375.0, 1_200])
+    func `no end of the line is seen through the bar of a year`(screen: Pixels, width: Double) {
+        // A month swings a little beyond its zoom, and nothing jumps there.
+        let sides = [1, 1.02]
+            .map { look(40, of: 36, on: scale(on: screen, zoom: $0, width: width))?.side }
+        #expect(abs((sides[0] ?? 0) - (sides[1] ?? .infinity)) < 1)
+        for zoom in stride(from: 1.0, through: 5, by: 0.04) {
+            let scale = scale(on: screen, zoom: zoom, width: width)
+            guard let look = look(40, of: 36, on: scale), let bar = look.days.last?.block else {
+                continue
+            }
+            let seen = look.side - max(look.end, bar.left)
+            #expect(scale.year < 0.15 || seen * screen.density < 0.01)
+        }
+    }
 }

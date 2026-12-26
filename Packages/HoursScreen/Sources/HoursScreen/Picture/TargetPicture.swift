@@ -22,6 +22,11 @@ struct TargetPicture {
     var opacity: Double { 1 - scale.share.part(of: Design.Target.goes) }
     /// Half of the width of the days of a week, which are one bar in a year.
     private var half: Double { scale.columnWidth.mixed(with: scale.barWidth, scale.year).half }
+    /// Half of what they hide of a line, which is as wide as this bar before much of it is seen.
+    private var hiding: Double {
+        let part = scale.year.part(of: Design.Target.barHides)
+        return max(scale.columnWidth.mixed(with: scale.barWidth, part).half, half)
+    }
     /// How thick a line is of which all is seen.
     private var whole: Double { scale.pixels.width(Design.Line.target) }
     /// What stays free between the days and a line: whole pixels, so that it is never less.
@@ -128,12 +133,13 @@ extension TargetPicture {
     /// It is as wide as they are. Only where the line goes on beside them with a part of its ends,
     /// it keeps these clear of the days and is round beside their corners.
     private func space(from upper: Double, around middle: Double, _ ends: Double) -> Mark {
-        let side = min(air, ends * Design.Target.ends.half)
+        let side = ends > 0 ? air : 0
+        let way = hiding + side
         let block = Mark.Block(
             box: Box(
-                left: middle - half - side,
+                left: middle - way,
                 top: upper,
-                width: half + side + half + side,
+                width: way + way,
                 height: scale.base - upper,
             ),
             corners: Corners(upper: ends * scale.columnRadius + side, lower: 0),

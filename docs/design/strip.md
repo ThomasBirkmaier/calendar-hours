@@ -35,7 +35,7 @@ each week, see [Month, year and days on site](periods.md).
   `Design.Target.ends` beside the days, which keep the same space free there. So the ring of the cursor
   stands on it also in a week that has reached its target. Narrow weeks have shorter ends, and those of a
   year on an iPhone have none: the ring hides the line of its own week, and one beside the ring belongs to
-  the week beside it.
+  the week beside it. On the way to a year the ends go before the bar is seen, which is wider than the days.
 - A week without a target, or with nothing to work because every day is off, has no line.
 - A day off has no block. It is seen as a lower target, and as a dot in the grid.
 - The strip fades out at both edges of the screen, because it goes on there. A year does not fade.
