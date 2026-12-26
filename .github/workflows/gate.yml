@@ -19,9 +19,13 @@ env:
 
 jobs:
   gate:
-    name: Gate
+    name: Gate (${{ matrix.part }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2] # side by side, each on a machine of its own
     permissions:
       checks: read # to see what the pull request has passed
       contents: read # to check the files out
@@ -36,12 +40,13 @@ jobs:
         id: before
         env:
           GH_TOKEN: ${{ github.token }}
-        run: tools/passed-tree.sh Gate >>"${GITHUB_OUTPUT}"
+          PART: ${{ matrix.part }}
+        run: tools/passed-tree.sh "Gate (${PART})" >>"${GITHUB_OUTPUT}"
       - name: Install the pinned tools
         if: steps.before.outputs.passed != 'true'
         run: tools/install.sh
       - name: Make room for the analyzer
-        if: steps.before.outputs.passed != 'true'
+        if: steps.before.outputs.passed != 'true' && matrix.part == '1/2'
         # On Linux, it keeps about 25 MB of each file that it has read, more than this machine has. The
         # disk has room for the rest without the Android SDK, which nothing here needs.
         run: |
@@ -54,4 +59,6 @@ jobs:
           df --human-readable /
       - name: Run the gate
         if: steps.before.outputs.passed != 'true'
-        run: tools/in-container.sh "${SWIFT_IMAGE}" tools/gate.sh
+        env:
+          PART: ${{ matrix.part }}
+        run: tools/in-container.sh "${SWIFT_IMAGE}" tools/gate.sh "${PART}"
