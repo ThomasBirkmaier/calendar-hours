@@ -20,6 +20,12 @@ acceptance-criteria:
     text: Given the iPhone holds a calendar as “Office” in the account “Home”, the Mac holds the same calendar as “Office” in the account “Cloud” and the user has given it the calendar role work on both before the two were connected, when both are connected, then it is a work calendar on both and neither names a calendar as missing.
   - key: swnb
     text: Given the iPhone holds a calendar as “Office” in the account “Home”, the Mac holds the same calendar as “Office” in the account “Cloud” and it has the calendar role work on both, when the user takes the calendar role away on the Mac, then it has no calendar role on the iPhone either.
+  - key: cpyd
+    text: Given “Garden” in the account “Home” is left out on the iPhone and the Mac holds “Garden” only in the account “Cloud”, when the choice has reached the Mac, then this “Garden” is a left-out calendar there.
+  - key: x05f
+    text: Given the iPhone holds “Calendar” in the accounts “Home” and “Club”, the Mac holds it only in “Club” and the one in “Home” is left out on the iPhone, when the user gives “Calendar” the calendar role work on the Mac and it has reached the iPhone, then only “Calendar” in “Club” is a work calendar on the iPhone.
+  - key: rx77
+    text: Given the iPhone holds “Calendar” in the accounts “Home” and “Club”, the Mac holds it only in “Club” and the user has shown it again on the Mac after the one in “Home” was left out on the iPhone, when the user leaves out the one in “Home” on the iPhone again and iCloud has delivered the change, then “Calendar” in “Club” is an other calendar on both.
 verification-method: test
 refines:
   - { id: 6fa0c002-acad-4fa5-b0ef-77adf8d013bd, version: n2:65cc41c68c3e0653, title: "On iPhone, on Mac and in the widget" }
@@ -28,4 +34,4 @@ based-on:
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
 ---
 
-The system shall apply a calendar role on each device to the calendar with the same name in the same account or, if the device has no calendar in an account of this name, to the only calendar with the same name.
+The system shall apply a calendar role and the choice to leave a calendar out on each device to the calendar with the same name in the same account or, if the device has no calendar in an account of this name, to the only calendar with the same name. A choice to leave out or to show a calendar that was made under its own account comes before one made under another.
