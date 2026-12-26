@@ -106,7 +106,8 @@ struct InventedYearTests {
         let titles = Set(snapshot.events.map(\.title.text))
         #expect(
             titles == [
-                "Focus", "Project", "Workshop", "Review", "Train", "Sick", "Vacation",
+                "Focus", "Workshop", "Project North", "Project South", "Review", "Train", "Sick",
+                "Vacation",
                 "Running", "Strength", "Cycling", "Swimming", "Course", "Reading", "Rehearsal",
                 "Market", "Dinner", "New Year", "Epiphany", "Carnival Monday", "Good Friday",
                 "Easter Monday", "Labour Day", "Ascension Day", "Whit Monday", "Corpus Christi",
