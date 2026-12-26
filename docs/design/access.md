@@ -49,7 +49,8 @@ The order is that of the meaning, not of the place:
 4. the year in the same way;
 5. "Work" with the period, "Work, October", while it stands in the line, and the other calendars, each with the
    period; behind the open one of them its titles, and behind the open title its events, day by day; then
-   "2 more calendars" or "Close the list";
+   "2 more calendars" or "Close the list". Of two with the same name each says its account, because on the
+   screen only their dots tell them apart: "Calendar, Home, October: 6 hours";
 6. what is open on the strip: the days behind an attendance rate, the weeks of a month, the months of a
    year;
 7. the strip;
@@ -69,7 +70,10 @@ The order is that of the meaning, not of the place:
 - A week or a month that is off as a whole has "–" on the strip, like every one without hours. VoiceOver says
   "off" for it, as beside its own figure.
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says
-  what speaks for it and whether it is selected. A "−" or "+" speaks the new value.
+  what speaks for it and whether it is selected. A calendar that is left out is not: "Garden, 45 hours this
+  year". A "−" or "+" speaks the new value.
+- The dots of the calendars are silent. With Differentiate Without Colour they need nothing more, because the
+  name stands behind each.
 - The panel "How it counts" takes the focus when it opens and gives it back to its button.
 
 ## An iPhone with a keyboard or a pointer

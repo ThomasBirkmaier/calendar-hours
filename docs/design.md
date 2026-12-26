@@ -93,8 +93,10 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
   in `paneBelowGlass` while there is glass, and in `pane` without it.
 - `now` stands for now, never for bad: the cursor on the present week, the mark and the date of today, the
   target up to today, and the present week when the glass is elsewhere. No figure of hours is red. It
-  switches and never fades into another colour.
-- The colours of a person's calendars appear as dots of 8.8 in the choice of a calendar, nowhere else.
+  switches and never fades into another colour. The dot of a red calendar in the opened list can be as red as
+  `now`. It stands in a column of dots before a name.
+- The colours of a person's calendars appear as dots before the name: 8.8 in the settings, 8 in the opened
+  list, nowhere else.
 - With high contrast every mark with a meaning reaches at least 5 on `ground`, except `now`, which stays.
 - Differentiate Without Colour needs nothing more. Fill and outline tell the places apart, and now is told
   by its place and its form.
@@ -266,6 +268,8 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `EventGrid.offset(from:showing:to:below:)` | `EventsGoal`, which follows the cursor. The list moves when a title opens, and uses all of its space from then on |
 | `OtherCalendars.work`, `Place.Open.work` | nothing: the word in `OthersRow`, its place in `OthersLineup` and its titles, whose page `Session.events` does not find yet; in the list for large text a row in `OthersGroup` |
 | `Pose.periodOpen` | nothing: the line with the time and "Work" for somebody without other calendars, and the hairline above it |
+| `SettingsPage` with the sentence and the question `.others`, `ChoiceState.leftOut` and `Facts(_:by:at:use:)` | `News.facts` without a `CalendarUse`, so that no sentence is there yet; in `SentencesView` the goal as the last sentence, in `CalendarsView` the widest text of all rows, in `ChoiceRow` the tones of a row that stands back |
+| `Room.calendarDot(in:)`, `Room.calendarText(in:)` | nothing: `CalendarCellView` begins with the name. `CalendarDot` belongs to the settings and has their size |
 | `SpokenHome(_:showing:hasWork:)`, in which titles have a tap | `HomeMeasures.stops`, which gives a box on the strip to all that opens and has no other. `EventsLayer` speaks the titles |
 
 ### In a window on a Mac

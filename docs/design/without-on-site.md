@@ -86,8 +86,8 @@ widgets `WeekLine.Block.isFilled` says so.
   [Settings](settings.md). `TitlesPage.explanation` goes with the first tick, but the view keeps the text until
   the question closes. Where the last tick goes while the question is open, the text waits for the next time.
   So no row moves below the finger.
-- The sentence of the goal is not there. `Room.settings` still has room for seven sentences, so neither the
-  strip nor another sentence moves when it goes.
+- The sentence of the goal is not there. `Room.settings` still has room for eight sentences, so the strip
+  does not move when it goes. Only the one about the [other calendars](settings.md#other-calendars) moves up.
 
 ## Widgets
 

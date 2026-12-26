@@ -29,9 +29,12 @@ picture to it, see [Architecture](architecture.md).
   is open, the hours of the same month or year are, and in a week nothing. So the strip frames the same
   period, and the hours take the room with the movement that every other change has. The question for
   the goal closes as well.
-- A calendar whose titles are open closes when it gets a role or goes from the device, also below the
-  settings. The list from which it came is open then, as long as there is any other calendar. While nothing
-  is known of the calendars, nothing of them closes.
+- A calendar whose titles are open closes when it gets a role, is left out or goes from the device, also below
+  the settings. The list from which it came is open then, as long as there is any other calendar. A list also
+  closes when each calendar with an hour is left out. While nothing is known of the calendars, nothing of them
+  closes.
+- The question for the other calendars closes when the settings can ask for none any more, also in a window of
+  their own. The settings stay open.
 - What is open for a week, a month or a year and is tapped for another length of time does not close, but
   goes over to this one. The titles of work go from a month to a year and back, and close for a week.
 
