@@ -57,6 +57,8 @@ struct SpokenHomeTests {
 
     @Test
     mutating func `what needs an answer stands before the buttons`() {
+        let friday = Day(3, 4, 2_026)
+        scenario.addAllDay("Good Friday", on: friday...friday, in: Scenario.holidays)
         scenario.select("Good Friday", in: .holidays, isSelected: false)
         scenario.memory.isStored = false
         let elements = scenario.elements().suffix(4)
@@ -67,6 +69,18 @@ struct SpokenHomeTests {
         #expect(
             elements.prefix(2).map(\.tap) == [nil, .step(.tap(.settings(.titles(.holidays))))]
         )
+    }
+
+    @Test
+    mutating func `“Start” says when it asks first`() {
+        let friday = Day(3, 4, 2_026)
+        scenario.settings = SettingsDocument()
+        scenario.addAllDay("Good Friday", on: friday...friday, in: Scenario.holidays)
+        let start = { [scenario] (question: Place.Question?) in
+            scenario.elements(.settings(question)).last?.spoken
+        }
+        #expect(start(nil) == "Start, asks which holidays are off")
+        #expect(start(.titles(.holidays)) == "Start")
     }
 
     @Test
@@ -83,7 +97,10 @@ struct SpokenHomeTests {
         scenario.access = .denied
         let page = SpokenHome(scenario.home(after: []))
         #expect(page.figures.first?.spoken == "No calendar access")
-        #expect(page.foot.map(\.spoken) == ["Last change not saved"])
+        #expect(
+            page.foot.map(\.spoken)
+                == ["Privacy policy", "Delete all settings", "Last change not saved"]
+        )
     }
 
     @Test
@@ -100,9 +117,10 @@ struct SpokenHomeTests {
             scenario.elements().map(\.spoken) == [
                 "No calendar access",
                 "Hours are read from your calendars. Nothing is ever changed there.", "Continue",
+                "Privacy policy",
             ]
         )
-        #expect(scenario.elements().map(\.tap) == [nil, nil, .accessQuestion])
+        #expect(scenario.elements().map(\.tap) == [nil, nil, .accessQuestion, .privacyPolicy])
         scenario.memory.isStored = false
         #expect(scenario.elements().last?.spoken == "Last change not saved")
     }

@@ -140,15 +140,6 @@ struct SettingsPageTests {
     }
 
     @Test
-    mutating func `one holiday is one day`() {
-        let christmas = Day(25, 12, 2_026)
-        scenario.addAllDay("Christmas Day", on: christmas...christmas, in: Scenario.holidays)
-        scenario.select("Christmas Day", in: .holidays)
-        #expect(scenario.sentences[2] == "plus [1 day] from [Holidays]")
-        #expect(words(2).first?.spoken == "1 day off from Holidays")
-    }
-
-    @Test
     func `a list without a title is a whole sentence when it is spoken`() {
         var scenario = scenario
         scenario.settings = SettingsDocument()

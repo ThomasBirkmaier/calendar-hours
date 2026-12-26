@@ -28,6 +28,11 @@ public final class InventedStorage: SharedStorage {
         values[name] = value
     }
 
+    /// Removes the value with a name, if there is one.
+    public func removeObject(forKey name: String) {
+        values[name] = nil
+    }
+
     /// Does nothing, because there are no other devices.
     public func synchronize() -> Bool {
         true

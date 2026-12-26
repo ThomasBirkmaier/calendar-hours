@@ -11,7 +11,13 @@ struct NoticeTests {
         {"choices":[{"choice":{"changed":1000,"value":"blue"},"key":{"kind":"color","names":[]}}]}
         """#
 
+    private let christmas = Day(25, 12, 2_026)
+
     private var scenario = Scenario()
+
+    init() {
+        scenario.addAllDay("Christmas Day", on: christmas...christmas, in: Scenario.holidays)
+    }
 
     /// Returns the notices on the home screen once the person has done some steps.
     private func notices(after steps: Step...) throws -> [Notice] {
@@ -28,21 +34,43 @@ struct NoticeTests {
 
     @Test
     mutating func `[SR-156a9dad08c5/AK-hq4w] one selected holiday is an answer`() throws {
+        let friday = Day(3, 4, 2_026)
+        scenario.addAllDay("Good Friday", on: friday...friday, in: Scenario.holidays)
         scenario.select("Good Friday", in: .holidays)
         #expect(try notices().isEmpty)
     }
 
     @Test
-    mutating func `without a holiday calendar on the device there is nothing to ask`() throws {
+    mutating func `[SR-156a9dad08c5/AK-r427] a title that no holiday has is no answer`() throws {
+        scenario.events.removeAll()
+        scenario.addAllDay("Weihnachten", on: christmas...christmas, in: Scenario.holidays)
+        scenario.select("Christmas Day", in: .holidays)
+        #expect(try notices() == [.holidaysOpen])
+    }
+
+    @Test
+    mutating func `[SR-156a9dad08c5/AK-d4fp] a missing holiday calendar is no question`() throws {
+        scenario.calendars.append("Bank holidays")
+        scenario.assign(.holidays, to: "Bank holidays")
+        scenario.removeCalendar("Bank holidays")
+        // The ticks can belong to it, so the holidays of the other one ask for nothing.
+        #expect(try notices().isEmpty)
         scenario.removeCalendar(Scenario.holidays)
         #expect(try notices().isEmpty)
-        scenario.assign(nil, to: Scenario.holidays)
+    }
+
+    @Test
+    mutating func `without holidays there is nothing to ask`() throws {
+        var chosenNone = self
+        chosenNone.scenario.assign(nil, to: Scenario.holidays)
+        #expect(try chosenNone.notices().isEmpty)
+        scenario.events.removeAll()
         #expect(try notices().isEmpty)
     }
 
     @Test
     mutating func `[SR-cd6dacd5b31c/AK-ztmt] it tells that an update is needed`() throws {
-        scenario.select("Good Friday", in: .holidays)
+        scenario.select("Christmas Day", in: .holidays)
         try receiveLaterSettings()
         #expect(try notices() == [.updateNeeded])
         #expect(Notice.updateNeeded.words == TapText("App update needed", nil))
@@ -78,9 +106,9 @@ struct NoticeTests {
     @Test
     mutating func `before the first reading only the settings speak`() {
         let facts = scenario.unread
-        #expect(Notice.all(scenario.shown, facts, isInSettings: false).isEmpty)
+        #expect(Notice.all(scenario.shown, facts, isAsked: false).isEmpty)
         scenario.memory.isStored = false
-        #expect(Notice.all(scenario.shown, facts, isInSettings: false) == [.notStored])
+        #expect(Notice.all(scenario.shown, facts, isAsked: false) == [.notStored])
     }
 
     @Test
@@ -88,6 +116,20 @@ struct NoticeTests {
         #expect(try notices(after: .tap(.settings(nil))).isEmpty)
         scenario.memory.isStored = false
         #expect(try notices(after: .tap(.settings(nil))) == [.notStored])
+    }
+
+    @Test
+    func `beside the settings it gives way only while they ask for the holidays`() {
+        let holidays = Step.tap(.settings(.titles(.holidays)))
+        let notices = { (steps: [Step]) in
+            let screen = scenario.screen(in: .window(1_120), after: steps)
+            return scenario.home(on: screen, at: screen.restsFrom(at: start)).figures?.notices
+        }
+        #expect(notices([]) == [.holidaysOpen])
+        #expect(notices([.tap(.settings(nil))]) == [.holidaysOpen])
+        #expect(notices([.tap(.settings(.goal))]) == [.holidaysOpen])
+        #expect(notices([holidays])?.isEmpty == true)
+        #expect(notices([holidays, holidays]) == [.holidaysOpen])
     }
 
     /// Lets the settings of a later version come from another device.

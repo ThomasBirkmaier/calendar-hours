@@ -20,6 +20,11 @@ extension KeyValueStorage {
     private static var settingsName: String { "settings" }
     /// The name of what stood in the place of the settings and was not readable.
     private static var unreadableName: String { "settings-unreadable" }
+    /// The name of the time at which the user last deleted all settings.
+    ///
+    /// iCloud carries each name on its own. So a device that comes back late can replace the
+    /// settings there by older ones, but this time stays and ends them.
+    private static var deletedName: String { "settings-deleted" }
 
     /// What stands under the name of the settings.
     var storedDocument: StoredDocument {
@@ -30,14 +35,33 @@ extension KeyValueStorage {
         return .settings(settings)
     }
 
+    /// When the user last deleted all settings, or nil when this place knows of no deletion.
+    var deleted: Int? { object(forKey: Self.deletedName) as? Int }
+
+    /// Whether something that is not readable stands here beside the time of a deletion.
+    ///
+    /// It can hold names, and nobody can tell how old it is, so it goes with the settings that the
+    /// deletion has ended.
+    var hasRemains: Bool {
+        guard deleted != nil else { return false }
+        if case .unreadable = storedDocument { return true }
+        return object(forKey: Self.unreadableName) != nil
+    }
+
     /// Replaces the settings.
     ///
-    /// What stands in their place and is not readable is kept under a second name.
+    /// What stands in their place and is not readable is kept under a second name, but never where
+    /// the settings have been deleted. The time of a deletion is written first: from then on,
+    /// nothing older that still stands here has an effect. It is not written again, because in
+    /// iCloud it could replace the later time of another device.
     ///
     /// - Throws: `EncodingError` when the settings cannot be written.
     func keep(_ settings: SettingsDocument) throws {
         let data = try settings.stored()
-        if case .unreadable(let value) = storedDocument {
+        if let end = settings.deleted {
+            if end != deleted { set(end, forKey: Self.deletedName) }
+            removeObject(forKey: Self.unreadableName)
+        } else if case .unreadable(let value) = storedDocument {
             Logger.settings.error("What was not readable is kept under a second name.")
             set(value, forKey: Self.unreadableName)
         }
@@ -60,7 +84,9 @@ extension SettingsDocument {
 
     /// Reads the settings that a place holds, without a change to the place.
     ///
-    /// Without readable settings the document holds no choice, as at a first start.
+    /// Without readable settings the document holds no choice, as at a first start. Beside the time
+    /// of a deletion a place can hold older settings. They stay in this document, so that it
+    /// differs from the merged one and the place is written anew.
     init(in storage: some KeyValueStorage) {
         switch storage.storedDocument {
         case .settings(let settings):
@@ -71,5 +97,6 @@ extension SettingsDocument {
             Logger.settings.error("The stored settings are not readable.")
             self.init()
         }
+        deleted = storage.deleted
     }
 }

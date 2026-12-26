@@ -73,7 +73,7 @@ extension Session {
             account: InventedStorage(),
         )
         let time = DayClock(timeZone: .current).start(of: today) + noon
-        let source = InventedSource(today: today, access: access, work: settings.work)
+        let source = InventedSource(today: today, access: access)
         return Session(source: source, settings: store, meter: meter) { time }
     }
 

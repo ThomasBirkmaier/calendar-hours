@@ -3,8 +3,8 @@ public import HoursCore
 
 /// The settings that the screen shows.
 ///
-/// They are what is set. Only at the first start, when no calendar has ever got a role and the
-/// settings are open, they are what the app proposes.
+/// They are what is set. Only at the first start, when no calendar has ever got a role, or none
+/// since all settings were deleted, and the settings are open, they are what the app proposes.
 public struct ShownSettings: Sendable {
     /// What is shown.
     ///
@@ -48,5 +48,15 @@ public struct ShownSettings: Sendable {
         isStored = memory.isStored
         lastGoal = memory.goal
         undo = memory.undo(for: shown, at: time)
+    }
+
+    /// Returns whether a deletion has taken away the calendars with a role that are shown here.
+    ///
+    /// What the app proposes at the first start stays, because it is not set yet.
+    ///
+    /// - Parameter settings: What is set now.
+    /// - Returns: Whether the open settings have to close.
+    public func isGone(from settings: SettingsDocument) -> Bool {
+        !isProposal && !document.decidedCalendars.isEmpty && settings.decidedCalendars.isEmpty
     }
 }

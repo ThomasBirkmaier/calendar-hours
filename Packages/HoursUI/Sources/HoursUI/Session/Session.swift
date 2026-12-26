@@ -31,6 +31,8 @@ public final class Session {
     private(set) var isMoving = false
     /// What has hold of the strip.
     var hold = Hold()
+    /// Whether the app asks now if all settings are to be deleted.
+    var asksForDeletion = false
     /// How often the picture has jumped, because the person wants less motion.
     ///
     /// The view crosses from the old picture to the new one each time.

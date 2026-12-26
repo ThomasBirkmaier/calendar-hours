@@ -19,12 +19,6 @@ public struct EvaluationRules: Hashable, Sendable {
     /// needs is missing.
     var countsAttendance: Bool { countsDaysOnSite && knows(.attendance) }
 
-    /// Whether there is a holiday calendar but no holiday is selected as non-working yet, so that
-    /// no holiday lowers the target hours.
-    public var needsHolidays: Bool {
-        roles.values.contains(.holidays) && holidays.isEmpty
-    }
-
     /// Creates the rules from what the user has set and the calendars that the device has.
     public init(_ settings: SettingsDocument, calendars: CalendarAssignment) {
         roles = calendars.roles
@@ -45,6 +39,18 @@ public struct EvaluationRules: Hashable, Sendable {
         known.contains(figure)
     }
 
+    /// Returns whether there are holidays among some events and none of them is non-working yet, so
+    /// that no holiday lowers the target hours.
+    public func needsHolidays(among events: some Sequence<CalendarEvent>) -> Bool {
+        var isAny = false
+        for event in events where isCandidate(event, for: .holidays) {
+            guard !holidays.isEmpty else { return true }
+            guard !isSelected(event, in: .holidays) else { return false }
+            isAny = true
+        }
+        return isAny
+    }
+
     /// Returns the titles that the user has selected for a list, each by what it means.
     func titles(in list: TitleList) -> [TitleMeaning: EventTitle] {
         switch list {
@@ -55,8 +61,10 @@ public struct EvaluationRules: Hashable, Sendable {
 
     /// Returns whether an event is one of those whose titles a list is made of.
     func isCandidate(_ event: CalendarEvent, for list: TitleList) -> Bool {
-        switch (list, roles[event.calendar]) {
-        case (.sickness, .work), (.holidays, .holidays): event.isAllDay
+        // A frame can ask this about all events, and only few of them take whole days.
+        guard event.isAllDay else { return false }
+        return switch (list, roles[event.calendar]) {
+        case (.sickness, .work), (.holidays, .holidays): true
         default: false
         }
     }

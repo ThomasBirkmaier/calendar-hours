@@ -19,4 +19,12 @@ extension Screen {
         }
         take(.tap(.settings(nil)), at: moment)
     }
+
+    /// Closes the settings with their question, above the figures or beside them, if they are open.
+    ///
+    /// The app calls it once all settings are deleted. Otherwise the first start would come up in
+    /// their place, with “Start” where “Done” was.
+    public mutating func closeSettings(at moment: Date) {
+        if place.hasSettings { take(.tap(.settings(nil)), at: moment) }
+    }
 }

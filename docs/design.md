@@ -159,7 +159,7 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 | 22 | regular, semibold for the words in it | `soft`, `ink` | sentences of the settings |
 | 20 | semibold; regular for the target | `ink`; `soft` | names and figures of month and year |
 | 17 | semibold for a name or a figure, otherwise regular | `ink`, `soft` | name and dates of the week, choices, buttons |
-| 15 | regular; semibold for a figure | `soft`; `ink` | other calendars, titles, days and events, split of the days, causes |
+| 15 | regular; semibold for a figure and for the last line of the settings | `soft`; `ink` for a figure | other calendars, titles, days and events, split of the days, causes, last line of the settings |
 | 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, events on the sheet of a day, notices, small notes, the time with the commute |
 
 - The two large figures of the week have a tracking of −0.045 of their size. A digit has air at its side,
@@ -183,6 +183,7 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 | chevron down | 10 × 5, line 1.5 with round ends, `soft` | the one hint at rest that figures open. It stands 14 behind the target of the week and is there only while nothing is open |
 | chevron up | 9.2 × 4.6, the same line | the way back. It stands behind the name of what is open, or behind the hours of an open calendar |
 | framed word | hairline in `edge`, corners 8, semibold | opens a question |
+| semibold word in `soft` without a frame | | does something at the end of the settings |
 | semibold figure behind a soft name | | opens this calendar |
 | "Work" in `ink` before the calendars | | opens the titles of work |
 | title in `ink` with a semibold figure | | opens its events |
@@ -209,9 +210,8 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 
 [Without days on site](design/without-on-site.md) the frames of the hours end at `W` − 8.
 
-The frame of the open week comes with the finger, in 0.3…0.9 of `opening`. The settings have none. The
-list, one calendar on the strip and the titles of work bring no frame of their own, but an open month or year
-keeps its frame.
+The frame of the open week comes with the finger, in 0.3…0.9 of `opening`. The settings have none. The list,
+one calendar on the strip and the titles of work bring none, but an open month or year keeps its own.
 
 ## Glass
 

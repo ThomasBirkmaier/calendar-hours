@@ -35,11 +35,56 @@ struct SuggestionTests {
         #expect(settings.suggestedRoles(for: [calendar(name)]).isEmpty)
     }
 
-    @Test(arguments: ["Training", "Workouts", "Work and vacation", ""])
+    @Test(
+        arguments: [
+            "Training", "Workouts", "Work and vacation", "Dienst", "2026", "\u{1F4BC}", "",
+        ]
+    )
     func `[SR-81baf2dad1e5/AK-fz7t] [SR-81baf2dad1e5/AK-ry7v] other names speak for no role`(
         name: String
     ) {
         #expect(settings.suggestedRoles(for: [calendar(name)]).isEmpty)
+    }
+
+    @Test(arguments: ["Office", "office 2", "Büro", "BÜRO", "Beruflich", "Business"])
+    func `[SR-81baf2dad1e5/AK-ypvk] [SR-81baf2dad1e5/AK-qy64] a whole name speaks for work`(
+        name: String
+    ) {
+        let calendars = [name, "Training"].map(calendar)
+        #expect(settings.suggestedRoles(for: calendars) == [CalendarID(name): .work])
+    }
+
+    @Test
+    func `each calendar with such a name is suggested`() {
+        let calendars = ["Office", "Business"].map(calendar)
+        let expected: [CalendarID: CalendarRole] = [
+            CalendarID("Office"): .work, CalendarID("Business"): .work,
+        ]
+        #expect(settings.suggestedRoles(for: calendars) == expected)
+    }
+
+    @Test(arguments: [("Work", "Office"), ("Arbeit", "Business")])
+    func `[SR-81baf2dad1e5/AK-vwsy] a clear answer gets no second one`(
+        clear: String,
+        other: String,
+    ) {
+        for names in [[clear, other], [other, clear]] {
+            let suggested = settings.suggestedRoles(for: names.map(calendar))
+            #expect(suggested == [CalendarID(clear): .work])
+        }
+    }
+
+    @Test
+    func `a name that speaks for two roles is no clear answer`() {
+        let calendars = ["Work commute", "Office"].map(calendar)
+        #expect(settings.suggestedRoles(for: calendars) == [CalendarID("Office"): .work])
+    }
+
+    @Test(arguments: [["Out of office", "Home office"], ["Office North"]])
+    func `[SR-81baf2dad1e5/AK-nrwv] beside another word such a name speaks for no role`(
+        names: [String]
+    ) {
+        #expect(settings.suggestedRoles(for: names.map(calendar)).isEmpty)
     }
 
     @Test

@@ -12,6 +12,8 @@ extension SettingsSentence {
     }
 
     /// Creates the sentence about the holidays, such as “plus 9 days from Holidays”.
+    ///
+    /// As long as nobody has said which of them are off, it asks for them in place of a number.
     static func holidays(_ context: SettingsContext) -> Self {
         typealias Words = Wording.Settings
         let (settings, facts) = (context.settings, context.facts)
@@ -26,8 +28,15 @@ extension SettingsSentence {
             titles.map(TitleEvidence.daysOff)
             .map { SpokenText(context.formats.count($0, Wording.Days.counted)) }
             ?? SpokenText(text: Words.someDays, spoken: Words.spokenSomeDays)
-        let spoken = Words.spokenDaysOff(days.spoken, calendars.text)
-        let word = Word(days.text, .titles(.holidays), spoken: spoken, context)
+        let isAsked = facts.asksForHolidays(by: settings)
+        let word = Word(
+            isAsked ? Words.openDays : days.text,
+            .titles(.holidays),
+            spoken: isAsked
+                ? Words.spokenOpenDays(calendars.text)
+                : Words.spokenDaysOff(days.spoken, calendars.text),
+            context,
+        )
         return Self(
             id: id,
             parts: [.text(Words.plus), .word(word), .text(Words.from), .word(calendars)],

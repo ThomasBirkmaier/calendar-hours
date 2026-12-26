@@ -62,6 +62,15 @@ enum SettingsDesign {
         static let goalComes = 0.15...0.4
     }
 
+    /// The last line, which leads to the privacy policy and to the deletion of all settings.
+    enum Links {
+        static let height = 40.0
+        /// Between the words.
+        static let gap = 24.0
+        /// How far the box of each goes over its sides.
+        static let over = 8.0
+    }
+
     /// The question below a sentence.
     enum Question {
         static let head = 4.0

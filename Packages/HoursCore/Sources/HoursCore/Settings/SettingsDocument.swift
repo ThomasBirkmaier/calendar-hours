@@ -3,12 +3,26 @@ public import Foundation
 /// Everything that the user has set, in a form that devices exchange and merge.
 ///
 /// Each single choice carries its own time. When two devices changed different choices without a
-/// connection, both changes survive; of two changes to the same choice, the later one does.
+/// connection, both changes survive; of two changes to the same choice, the later one does. None
+/// counts that is not later than the last deletion of all settings.
 public struct SettingsDocument: Hashable, Sendable {
     /// What is stored for a calendar that is left out.
     private static let hidden = "hidden"
 
     private var choices: [SettingKey: Choice] = [:]
+
+    /// When the user last deleted all settings, on whichever device, in milliseconds since 1970, or
+    /// nil when that has never happened.
+    ///
+    /// It is stored beside the settings and not in them: a device that comes back late can replace
+    /// newer settings in iCloud by its own older ones, and a time inside of them would be lost. The
+    /// choices that it ends go when this document is merged.
+    public var deleted: Int?
+
+    /// Whether nothing is stored but maybe the time of a deletion.
+    ///
+    /// A choice that the user took back is stored, with the names that it holds.
+    public var isEmpty: Bool { choices.isEmpty }
 
     /// The calendars that have a role, whether this device has them or not.
     public var assignedCalendars: [CalendarDescription: CalendarRole] {
@@ -58,8 +72,9 @@ public struct SettingsDocument: Hashable, Sendable {
 
     /// The calendars that the user gave a role or took one from.
     ///
-    /// There is none only as long as nobody has made such a choice, on whichever device. Leaving a
-    /// calendar out is not one: it says nothing about a role.
+    /// There is none only as long as nobody has made such a choice, on whichever device, or none
+    /// since the last deletion of all settings. Leaving a calendar out is not one: it says nothing
+    /// about a role.
     public var decidedCalendars: Set<CalendarDescription> {
         Set(choices.keys.compactMap(\.calendar))
     }
@@ -79,7 +94,7 @@ public struct SettingsDocument: Hashable, Sendable {
         choices = Dictionary(current.map { ($0.key, $0.choice) }) { $0.merged(with: $1) }
     }
 
-    /// Returns the form in which the document is stored and sent.
+    /// Returns the form in which the document is stored and sent, without the time of a deletion.
     ///
     /// Equal documents can differ in it, because a text can be written in more than one way.
     ///
@@ -180,10 +195,25 @@ public struct SettingsDocument: Hashable, Sendable {
         choose(nil, for: .onSiteGoal, at: time)
     }
 
-    /// Returns this document with the later choice of both documents for each single setting.
+    /// Deletes everything that is set, for all devices.
+    ///
+    /// The time of the deletion is later than every choice in this document and than the last
+    /// deletion, even when the clock of this device is behind.
+    public mutating func deleteAll(at time: Date) {
+        let known = choices.values.map(\.changed) + [deleted.map { $0 &+ 1 }].compactMap(\.self)
+        deleted = ([Choice.milliseconds(of: time)] + known).max()
+        choices = [:]
+    }
+
+    /// Returns this document with the later choice of both documents for each single setting, and
+    /// without those that the later deletion of both ends.
     public func merged(with other: Self) -> Self {
         var result = self
         result.choices.merge(other.choices) { $0.merged(with: $1) }
+        result.deleted = [deleted, other.deleted].compactMap(\.self).max()
+        if let end = result.deleted {
+            result.choices = result.choices.filter { $0.value.changed > end }
+        }
         return result
     }
 
@@ -197,7 +227,7 @@ public struct SettingsDocument: Hashable, Sendable {
     }
 
     private mutating func choose(_ value: String?, for key: SettingKey, at time: Date) {
-        choices[key] = Choice(value, at: time, replacing: choices[key])
+        choices[key] = Choice(value, at: time, replacing: choices[key], after: deleted)
     }
 
     /// Returns the values of one kind of setting, without those that this version cannot read.

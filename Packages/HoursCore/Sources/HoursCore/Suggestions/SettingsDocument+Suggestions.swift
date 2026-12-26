@@ -5,6 +5,11 @@ extension SettingsDocument {
         .holidays: ["holidays", "feiertage"],
         .commute: ["commute", "commutes", "commuting", "pendeln", "arbeitsweg"],
     ]
+    /// Words that speak for work only when a name holds nothing else.
+    ///
+    /// They wait until no other word has found a calendar for work, because beside “Work” one
+    /// called “Office” can be that of a team.
+    private static let workNames: Set<String> = ["office", "business", "büro", "beruflich"]
 
     /// Returns the roles that the names of the calendars speak for.
     ///
@@ -13,10 +18,15 @@ extension SettingsDocument {
     /// the user has confirmed it, which sets the role.
     public func suggestedRoles(for calendars: [DeviceCalendar]) -> [CalendarID: CalendarRole] {
         guard decidedCalendars.isEmpty else { return [:] }
-        return calendars.reduce(into: [:]) { suggested, calendar in
-            let words = Words(of: calendar.description.title)
-            let roles = Self.roleWords.filter { words.contain(anyOf: $0.value) }.keys
-            suggested[calendar.id] = roles.count == 1 ? roles.first : nil
+        let names = calendars.map { (id: $0.id, words: Words(of: $0.description.title)) }
+        var suggested = names.reduce(into: [CalendarID: CalendarRole]()) { suggested, name in
+            let roles = Self.roleWords.filter { name.words.contain(anyOf: $0.value) }.keys
+            suggested[name.id] = roles.count == 1 ? roles.first : nil
         }
+        guard !suggested.values.contains(.work) else { return suggested }
+        for name in names where name.words.consist(onlyOf: Self.workNames) {
+            suggested[name.id] = .work
+        }
+        return suggested
     }
 }

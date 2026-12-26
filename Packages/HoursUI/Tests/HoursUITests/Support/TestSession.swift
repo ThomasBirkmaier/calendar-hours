@@ -11,6 +11,8 @@ import Observation
 final class TestSession {
     let clock: TestClock
     let session: Session
+    /// The settings that this device has stored, and those that it has handed over to iCloud.
+    let places: [InventedStorage]
 
     private let center = NotificationCenter()
     private var following: Task<Void, Never>?
@@ -48,10 +50,8 @@ final class TestSession {
         let watch = TestClock(today, hour: 9)
         var document = try EvenSource.settings(today: today)
         edit?(&document)
-        let settings = SettingsStore(
-            device: try InventedStorage(document),
-            account: InventedStorage(),
-        )
+        let (device, account) = (try InventedStorage(document), InventedStorage())
+        let settings = SettingsStore(device: device, account: account)
         let model = HoursModel(
             source: source ?? EvenSource(today: today, access: access),
             settings: settings,
@@ -62,6 +62,7 @@ final class TestSession {
             pause: .zero,
         )
         clock = watch
+        places = [device, account]
         session = Session(
             model: model,
             settings: settings,

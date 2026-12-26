@@ -7,7 +7,7 @@ struct Choice: Codable, Hashable, Sendable {
     /// The chosen value as a text, or nil when the user took the choice back.
     let value: String?
     /// When the user made the choice, in milliseconds since 1970.
-    private let changed: Int
+    let changed: Int
 
     /// Orders choices by their time and puts a removal before every text, even an empty one.
     private var order: (Int, String) {
@@ -16,12 +16,19 @@ struct Choice: Codable, Hashable, Sendable {
 
     /// Creates a choice that the user made at a time.
     ///
-    /// A choice is always later than the one it replaces, even when the clock of this device is
-    /// behind the clock of the device that the replaced one comes from.
-    init(_ value: String?, at time: Date, replacing known: Self?) {
+    /// A choice is always later than the one it replaces and than the last deletion of all
+    /// settings, even when the clock of this device is behind the clock of the device that these
+    /// come from.
+    init(_ value: String?, at time: Date, replacing known: Self?, after deleted: Int?) {
         self.value = value
-        let now = Int((time.timeIntervalSince1970 * Self.millisecondsInSecond).rounded())
-        changed = known.map { max(now, $0.changed &+ 1) } ?? now
+        let last = [known?.changed, deleted].compactMap(\.self).max()
+        let now = Self.milliseconds(of: time)
+        changed = last.map { max(now, $0 &+ 1) } ?? now
+    }
+
+    /// Returns a time in milliseconds since 1970.
+    static func milliseconds(of time: Date) -> Int {
+        Int((time.timeIntervalSince1970 * millisecondsInSecond).rounded())
     }
 
     /// Returns the choice that the user made later.

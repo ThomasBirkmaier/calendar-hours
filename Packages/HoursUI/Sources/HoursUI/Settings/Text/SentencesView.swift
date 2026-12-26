@@ -3,7 +3,7 @@ import HoursScreen
 import SwiftUI
 
 /// The sentences of the settings from the top to the bottom, with the open question below its
-/// sentence.
+/// sentence and the line that ends the text.
 struct SentencesView: View {
     /// What the settings say.
     let page: SettingsPage
@@ -34,6 +34,8 @@ struct SentencesView: View {
             }
             slot(of: .goal)
             slot(of: .others)
+            SettingsLinks(links: page.links, take: take)
+                .modifier(Arriving(after: delay(of: page.sentences.count)))
         }
         .onAppear { isNew = false }
     }
@@ -78,7 +80,8 @@ struct SentencesView: View {
         }
     }
 
-    /// Returns how long a sentence waits before it comes, or nil when it is there with the others.
+    /// Returns how long a sentence, or the line behind the last one, waits before it comes, or nil
+    /// when it is there with the others.
     private func delay(of place: Int) -> Double? {
         // A sentence that a choice brings later has a way of its own.
         guard isNew, page.introduction != nil else { return nil }

@@ -36,7 +36,7 @@ struct RoomStatesTests {
     }
 
     @Test(arguments: [
-        (Size(width: 390, height: 640), 451.0), (Size(width: 440, height: 700), 469.5),
+        (Size(width: 390, height: 640), 451.0), (Size(width: 440, height: 700), 474.0),
     ])
     func `in the settings week, month and year are three lines that stand on the strip`(
         size: Size,
@@ -59,14 +59,14 @@ struct RoomStatesTests {
         let open = Room(size: size).heights(Pose(settings: 1))
         let lines = open.month.top - open.month.height
         // Where it gets tight, first the strip gives way and then the lines of the text.
-        #expect(lines >= 8 * 37 + 38 + 8)
+        #expect(lines >= 8 * 37 + 46 + 8)
         #expect(Room(size: size).strip(Pose(settings: 1)).height >= 80)
-        #expect(lines >= 8 * 42 + 38 + 8 || Room(size: size).base - open.strip == 80)
+        #expect(lines >= 8 * 42 + 46 + 8 || Room(size: size).base - open.strip == 80)
     }
 
     @Test(arguments: [
-        (Size(width: 375, height: 667), 42.0), (Size(width: 390, height: 640), 40.5),
-        (Size(width: 402, height: 778), 49.5), (Size(width: 402, height: 874), 52.0),
+        (Size(width: 375, height: 667), 42.0), (Size(width: 390, height: 640), 39.5),
+        (Size(width: 402, height: 778), 48.5), (Size(width: 402, height: 874), 52.0),
         (Size(width: 440, height: 700), 42.0),
         (Size(width: 440, height: 860), 52.0), (Size(width: 440, height: 560), 37.0),
     ])
@@ -86,10 +86,31 @@ struct RoomStatesTests {
             guard room.fits else { continue }
             let open = room.heights(Pose(settings: 1))
             #expect(
-                8 * room.sentenceLine + 38 * text + 8 <= open.month.top - open.month.height + 1e-6
+                8 * room.sentenceLine + 46 * text + 8 <= open.month.top - open.month.height + 1e-6
             )
             #expect(room.sentenceLine >= 37 * text - 0.5)
         }
+    }
+
+    @Test(arguments: [
+        (Size(width: 375, height: 647), 9.6), (Size(width: 375, height: 667), 14.6),
+        (Size(width: 440, height: 620), 0.0), (Size(width: 440, height: 700), 6.6),
+        (Size(width: 440, height: 860), 0.0),
+    ])
+    func `only where the picture hardly fits, larger text pushes the last line below the edge`(
+        size: Size,
+        expected: Double,
+    ) {
+        var most = 0.0
+        for percent in 100...150 {
+            let room = Room(size: size, text: Double(percent) / 100)
+            guard room.fits else { break }
+            let over = 8 * room.sentenceLine + 40 * room.text - room.sentences.height
+            // With text of the default size, the whole line is in sight.
+            #expect(over <= 0 || percent > 100)
+            most = max(most, over)
+        }
+        #expect(abs(most - expected) < 0.1)
     }
 
     @Test

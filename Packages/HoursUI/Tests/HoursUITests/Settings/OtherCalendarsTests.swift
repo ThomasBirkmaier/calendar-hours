@@ -106,14 +106,16 @@ struct OtherCalendarsTests {
         test.finish(.tap(.settings(nil)))
         #expect(test.page?.sentences.map(\.id).suffix(2) == [.goal, .others])
         let before = try lines()
-        #expect(before.map(hasText) == (0..<10).map { $0 < 8 })
+        // The line that ends the settings stands below the sentences.
+        #expect(before.map(hasText) == (0..<10).map { $0 < 9 })
         try await test.countDaysOnSite(false)
         test.rest()
         #expect(test.page?.sentences.map(\.id).suffix(2) == [.targets, .others])
         let after = try lines()
-        #expect(after.map(hasText) == (0..<10).map { $0 < 7 })
-        // The last sentence has moved up to the line that was that of the goal.
+        #expect(after.map(hasText) == (0..<10).map { $0 < 8 })
+        // The last sentence has moved up to the line that was that of the goal, the end with it.
         #expect(after[6] == before[7] && after[6] != before[6] && after[5] == before[5])
+        #expect(after[7] == before[8])
     }
 
     @Test

@@ -25,6 +25,17 @@ extension Facts {
         return missing.filter { $0.value == role }.map(\.key)
     }
 
+    /// Returns whether there are holidays and nobody has said yet which of them are off.
+    ///
+    /// Nothing is asked before the first reading, nor while a holiday calendar is missing: what is
+    /// selected can belong to that one, and its cause comes first.
+    func asksForHolidays(by settings: SettingsDocument) -> Bool {
+        guard let events = snapshot.content?.events, let rules = rules(by: settings).content,
+            missingCalendars(for: .holidays, by: settings).isEmpty
+        else { return false }
+        return rules.needsHolidays(among: events)
+    }
+
     /// Returns the titles that can be selected for a list, in the order in which they are offered.
     func titles(
         for list: TitleList,
