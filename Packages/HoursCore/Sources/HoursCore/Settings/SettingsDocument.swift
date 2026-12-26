@@ -5,11 +5,32 @@ public import Foundation
 /// Each single choice carries its own time. When two devices changed different choices without a
 /// connection, both changes survive; of two changes to the same choice, the later one does.
 public struct SettingsDocument: Hashable, Sendable {
+    /// What is stored for a calendar that is left out.
+    private static let hidden = "hidden"
+
     private var choices: [SettingKey: Choice] = [:]
 
     /// The calendars that have a role, whether this device has them or not.
     public var assignedCalendars: [CalendarDescription: CalendarRole] {
         values(\.calendar) { CalendarRole(rawValue: $0) }
+    }
+
+    /// The calendars that the user has left out, whether this device has them or not.
+    ///
+    /// One that has a role as well counts by its role.
+    public var leftOutCalendars: Set<CalendarDescription> {
+        Set(leftOutChoices.filter(\.value).keys)
+    }
+
+    /// Whether each calendar that the user has left out or shown again is left out now.
+    ///
+    /// What only a later version of the app can read leaves none out.
+    var leftOutChoices: [CalendarDescription: Bool] {
+        choices.reduce(into: [:]) { result, choice in
+            if let calendar = choice.key.leftOutCalendar {
+                result[calendar] = choice.value.value == Self.hidden
+            }
+        }
     }
 
     /// The weekly targets.
@@ -29,14 +50,16 @@ public struct SettingsDocument: Hashable, Sendable {
     /// Such a choice is kept, but has no effect here.
     public var hasUnreadableChoice: Bool {
         let titles = TitleList.allCases.map { titles(in: $0).count }.reduce(0, +)
-        let read = assignedCalendars.count + weeklyTargets.byStartMonth.count + titles
+        let calendars = assignedCalendars.count + leftOutCalendars.count
+        let read = calendars + weeklyTargets.byStartMonth.count + titles
         let chosen = choices.values.count { $0.value != nil }
         return chosen > read + (onSiteGoal == nil ? 0 : 1)
     }
 
     /// The calendars that the user gave a role or took one from.
     ///
-    /// There is none only as long as nobody has made a choice, on whichever device.
+    /// There is none only as long as nobody has made such a choice, on whichever device. To leave a
+    /// calendar out is another one.
     public var decidedCalendars: Set<CalendarDescription> {
         Set(choices.keys.compactMap(\.calendar))
     }
@@ -72,7 +95,8 @@ public struct SettingsDocument: Hashable, Sendable {
 
     /// Gives a calendar of the device a role, or takes its role away with nil.
     ///
-    /// The choice replaces those that other devices made for the same calendar.
+    /// The choice replaces those that other devices made for the same calendar. It also ends each
+    /// choice to leave the calendar out.
     public mutating func assign(
         _ role: CalendarRole?,
         to calendar: DeviceCalendar,
@@ -81,6 +105,9 @@ public struct SettingsDocument: Hashable, Sendable {
     ) {
         for name in assignment.names(of: calendar) {
             assign(role, to: name, at: time)
+        }
+        for name in assignment.namesLeavingOut(calendar) {
+            endLeavingOut(name, at: time)
         }
     }
 
@@ -94,6 +121,21 @@ public struct SettingsDocument: Hashable, Sendable {
         at time: Date,
     ) {
         choose(role?.rawValue, for: SettingKey(roleOf: calendar), at: time)
+        endLeavingOut(calendar, at: time)
+    }
+
+    /// Leaves a calendar of the device out, or shows it again with false.
+    ///
+    /// The choice replaces those that other devices made for the same calendar.
+    public mutating func leaveOut(
+        _ calendar: DeviceCalendar,
+        _ isLeftOut: Bool,
+        in assignment: CalendarAssignment,
+        at time: Date,
+    ) {
+        for name in assignment.namesLeavingOut(calendar) {
+            choose(isLeftOut ? Self.hidden : nil, for: SettingKey(leavingOut: name), at: time)
+        }
     }
 
     /// Selects a title for a list, or clears its selection.
@@ -139,6 +181,15 @@ public struct SettingsDocument: Hashable, Sendable {
         var result = self
         result.choices.merge(other.choices) { $0.merged(with: $1) }
         return result
+    }
+
+    /// Forgets that a calendar is left out, so that it is shown once it has no role any more.
+    ///
+    /// Without such a choice none is stored: it would come before one that another device made for
+    /// the same calendar under another name.
+    private mutating func endLeavingOut(_ calendar: CalendarDescription, at time: Date) {
+        let key = SettingKey(leavingOut: calendar)
+        if choices[key]?.value != nil { choose(nil, for: key, at: time) }
     }
 
     private mutating func choose(_ value: String?, for key: SettingKey, at time: Date) {

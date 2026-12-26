@@ -5,6 +5,7 @@
 struct SettingKey: Codable, Hashable, Sendable {
     private enum Kind: String {
         case goal
+        case other
         case role
         case target
     }
@@ -23,6 +24,11 @@ struct SettingKey: Codable, Hashable, Sendable {
         pair(of: .role).map(CalendarDescription.init)
     }
 
+    /// The calendar that the setting leaves out or shows again, or nil for another kind of setting.
+    var leftOutCalendar: CalendarDescription? {
+        pair(of: .other).map(CalendarDescription.init)
+    }
+
     /// The start month whose weekly target the setting holds, or nil for another kind of setting.
     var startMonth: Month? {
         guard let numbers = pair(of: .target),
@@ -34,6 +40,10 @@ struct SettingKey: Codable, Hashable, Sendable {
 
     init(roleOf calendar: CalendarDescription) {
         self.init(.role, calendar.title, calendar.account)
+    }
+
+    init(leavingOut calendar: CalendarDescription) {
+        self.init(.other, calendar.title, calendar.account)
     }
 
     init(targetFrom month: Month) {
