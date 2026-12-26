@@ -8,7 +8,8 @@ struct TitleRows: View {
     let events: OpenEvents
     /// Knows near which of them rows are made.
     let watch: RowWatch
-    /// How far down the rows are seen, because a finger that touches nothing opens no title.
+    /// How far down the rows are seen while the list is at its top, because a finger that touches
+    /// nothing opens no title.
     let foot: Double
     /// Where everything stands.
     let measures: HomeMeasures
@@ -22,13 +23,13 @@ struct TitleRows: View {
     private var grid: EventGrid { events.grid }
 
     var body: some View {
-        let titles = MadeTitles(of: events, near: watch.places, text: measures.text, widths)
+        let titles = watch.titles(of: events, text: measures.text, widths)
         let noEvents = events.page.noEvents
         ZStack(alignment: .top) {
             ForEach(titles.rows) { row in
                 VStack(spacing: 0) {
                     TitleRowView(title: row.title, shape: row.shape, grid: grid, take: take)
-                        .allowsHitTesting(row.top < foot)
+                        .allowsHitTesting(row.top < foot || watch.hasGoneOn)
                         .modifier(EventFall(strength: measures.strengthOfEvent(row.number)))
                     TitleEvents(
                         title: row.title,

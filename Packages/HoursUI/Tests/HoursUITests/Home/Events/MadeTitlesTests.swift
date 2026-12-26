@@ -62,7 +62,7 @@ struct MadeTitlesTests {
         for above in [0, 10, 61 - count] {
             let made = try test.made(near: above)
             #expect(made.rows.map(\.number).contains(Array(above..<above + count)))
-            #expect(made.rows.count <= count + 3 + 2 * EventDesign.ready)
+            #expect(made.rows.count <= 2 * count + 4 + 2 * EventDesign.ready)
             #expect(made.rows.allSatisfy { $0.top == Double($0.number) * row })
             #expect(made.height == 61 * row && made.top == nil && made.events == nil)
         }

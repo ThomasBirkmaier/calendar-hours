@@ -73,6 +73,12 @@ extension TestSession {
     /// Returns the titles that the list makes when some rows lie above what is seen.
     func made(near rows: Int...) throws -> MadeTitles {
         let places = rows.isEmpty ? [0] : rows
-        return MadeTitles(of: try events(), near: places, text: 1, session.widths)
+        return MadeTitles(
+            of: try events(),
+            near: places,
+            from: places[0],
+            text: 1,
+            session.widths,
+        )
     }
 }

@@ -41,7 +41,7 @@ final class TitlesTests: XCTestCase {
         XCTAssertGreaterThan(title.top, first)
     }
 
-    /// A title far below the many events of another one is in sight once it has opened.
+    /// A title far below the many events of another one is in sight once it has opened or closed.
     func testTitleBelowALongOneOpensInSight() {
         let app = InventedApp(on: "2026-10-14")
         app.tap(.hoursOfMonth)
@@ -58,6 +58,10 @@ final class TitlesTests: XCTestCase {
         XCTAssertTrue(events.firstMatch.waitForExistence(timeout: InventedApp.patience))
         XCTAssertTrue(title.isHittable)
         XCTAssertTrue(events.firstMatch.isHittable)
+        // It stays in sight when it closes.
+        title.tap()
+        XCTAssertTrue(events.firstMatch.waitForNonExistence(timeout: InventedApp.patience))
+        XCTAssertTrue(title.isHittable)
     }
 
     /// "Work" opens the titles of the work, and another month closes the open one.

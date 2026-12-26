@@ -27,7 +27,7 @@ struct MadeTitles {
     let top: Double?
     /// From the head of the first of its events to the foot of the last one, or nil without one.
     let events: ClosedRange<Double>?
-    /// How high the whole list is, as if no name that lies far down wrapped.
+    /// How high the whole list is, as if no name below the rows that are made wrapped.
     let height: Double
     /// Where the texts of all rows stand.
     let grid: EventGrid
@@ -39,21 +39,30 @@ extension MadeTitles {
     /// The events of an open title do not count for what is near. They only move the titles below
     /// them, which have to be there while they give way.
     ///
+    /// When a long title closes, those below the one that opens instead can rise by as much as is
+    /// seen of the list. They have to be there before, because a row that is made on the way does
+    /// not know where it comes from.
+    ///
     /// - Parameters:
     ///   - events: All titles.
     ///   - places: The rows above each place that has to be there, without the events of an open
     ///     title.
+    ///   - start: The rows above the place where a way begins, or could begin now.
     ///   - text: How much larger than by default the device shows text.
     ///   - widths: Measures the texts.
     @MainActor
-    init(of events: OpenEvents, near places: [Int], text: Double, _ widths: TextWidths) {
+    init(
+        of events: OpenEvents,
+        near places: [Int],
+        from start: Int,
+        text: Double,
+        _ widths: TextWidths,
+    ) {
         let (grid, titles) = (events.grid, events.page.titles.content ?? [])
-        let ready = Double(EventDesign.ready) * grid.row
-        let seen = places.map { place in
-            let top = Double(place) * grid.row
-            return (top - ready)...(top + grid.row + grid.whole + ready)
-        }
-        let end = seen.map(\.upperBound).max() ?? 0
+        let near =
+            places.map { Self.part(from: $0, height: grid.whole, of: grid) }
+            + [Self.part(from: start, height: grid.whole + grid.whole, of: grid)]
+        let end = near.map(\.upperBound).max() ?? 0
         let open = titles.firstIndex(where: \.isOpen)
         var (shapes, tops) = ([TitleShape](), [0.0])
         for (place, title) in titles.enumerated() {
@@ -65,7 +74,7 @@ extension MadeTitles {
         let count = open.map { titles[$0].count } ?? 0
         rows = shapes.indices
             .filter { place in
-                seen.contains { $0.overlaps(tops[place]...tops[place + 1]) }
+                near.contains { $0.overlaps(tops[place]...tops[place + 1]) }
             }
             .map { place in
                 let above = place > open ?? place ? count : 0
@@ -80,6 +89,16 @@ extension MadeTitles {
         top = open.map { tops[$0] }
         height = tops[shapes.count] + Double(titles.count - shapes.count + count) * grid.row
         self.grid = grid
+    }
+
+    /// Returns a part of the list with the rows that are ready above and below it.
+    private static func part(
+        from place: Int,
+        height: Double,
+        of grid: EventGrid,
+    ) -> ClosedRange<Double> {
+        let (top, ready) = (Double(place) * grid.row, Double(EventDesign.ready) * grid.row)
+        return (top - ready)...(top + grid.row + height + ready)
     }
 
     /// Returns by how many rows the list is scrolled, without the events of the open title.

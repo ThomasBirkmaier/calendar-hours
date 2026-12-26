@@ -29,6 +29,9 @@ struct EventsList: View {
     /// How far titles that opened or closed have moved the list, all together.
     @State
     private var way = 0.0
+    /// The number of the last of these ways.
+    @State
+    private var number = 0
     @State
     private var rowWatch = RowWatch()
     @Environment(\.accessibilityReduceMotion)
@@ -36,13 +39,10 @@ struct EventsList: View {
 
     private var goesOn: Bool { events.grid.height(of: plan.counts) > seen }
     private var animation: Animation? { reducesMotion ? nil : .calm(Springs.others) }
-    /// The first titles, which also know where the open one stands.
-    private var titles: MadeTitles {
-        MadeTitles(of: events, near: [0], text: measures.text, widths)
-    }
 
     var body: some View {
-        let top = titles
+        // Where the open title stands is known also from the top.
+        let top = MadeTitles(of: events, near: [0], from: 0, text: measures.text, widths)
         GeometryReader { space in
             ScrollView {
                 rows
@@ -50,9 +50,10 @@ struct EventsList: View {
             .scrollPosition($position)
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.init) { _, new in
+            .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.init) { last, new in
                 watch.reach = new
-                rowWatch.pass(top.rowsPassed(at: new.offset))
+                // A title that opens makes the list higher before the list goes to its new place.
+                if new.offset != last.offset { rowWatch.pass(top.rowsPassed(at: new.offset)) }
             }
             .onScrollPhaseChange { _, phase in
                 if phase == .interacting { isMoved = true }
@@ -87,7 +88,7 @@ struct EventsList: View {
             animation: animation,
             take: take,
         )
-        .modifier(CatchingUp(way: way))
+        .modifier(CatchingUp(way: way, number: number))
         // The titles cross by themselves for who wants less motion.
         .transaction { $0.disablesAnimations = false }
         // The titles of another period are other rows, so none of them moves.
@@ -98,18 +99,19 @@ struct EventsList: View {
     ///
     /// - Parameter animation: How it goes there, or nil to be there at once.
     private func follow(_ animation: Animation?) {
-        let known = titles
+        let titles = rowWatch.titles(of: events, text: measures.text, widths)
         let last = watch.reach.offset
-        let offset = known.offset(from: last, below: plan.name)
-        let number = rowWatch.go(to: known.rowsPassed(at: offset))
+        let offset = titles.offset(from: last, below: plan.name)
+        let next = rowWatch.go(to: titles.rowsPassed(at: offset))
         position.scrollTo(y: offset)
         withAnimation(
             animation,
             {
                 isMoved = true
                 way += offset - last
+                number = next
             },
-            completion: { [rowWatch] in rowWatch.arrive(from: number) },
+            completion: { [rowWatch] in rowWatch.arrive(from: next) },
         )
     }
 }

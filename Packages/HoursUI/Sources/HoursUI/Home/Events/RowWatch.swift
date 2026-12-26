@@ -9,34 +9,40 @@ import Observation
 final class RowWatch {
     /// The rows above what is seen now.
     private var passed = 0
-    /// The rows above both ends of the way to an open title, or none while there is no such way.
-    private var ends: [Int] = []
-    /// The number of this way.
+    /// The rows above the beginning of each way to an open title that is not over yet.
+    private var ways: [Int] = []
+    /// The number of the last way.
     private var number = 0
 
     /// The rows above each place near which there have to be rows.
-    var places: [Int] { [passed] + ends }
+    var places: [Int] { [passed] + ways }
+    /// Whether the list has gone on by a row or more, also when no finger has moved it.
+    var hasGoneOn: Bool { passed > 0 }
+    /// The rows above the place where the first way has begun, or where one would begin now.
+    var start: Int { ways.first ?? passed }
 
     /// Takes over how many rows have been passed, which is the same number in most frames.
     func pass(_ rows: Int) {
         if rows != passed { passed = rows }
     }
 
-    /// Keeps the rows of both ends of a way, because the rows go it little by little.
+    /// Begins a way, and keeps the rows of its beginning until it ends, because they go it little
+    /// by little.
     ///
     /// - Parameter rows: The rows above what is seen at its end.
     /// - Returns: The number of the way.
     func go(to rows: Int) -> Int {
         number += 1
-        ends = [passed, rows]
+        ways.append(passed)
+        passed = rows
         return number
     }
 
-    /// Lets go of a way at its end, unless another one has begun meanwhile.
+    /// Lets go of the ways when the last one ends.
     ///
     /// - Parameter way: Its number.
     func arrive(from way: Int) {
-        if way == number { ends = [] }
+        if way == number { ways = [] }
     }
 
     deinit {

@@ -8,9 +8,9 @@ import Testing
 struct CatchingUpTests {
     /// Returns how far below its place a row stands, once the rows have made up for a part of the
     /// way.
-    private static func distance(way: Double, made: Double) -> Double {
-        var effect = CatchingUp(way: way)
-        effect.animatableData = made
+    private static func distance(way: Double, made: Double, number: Double = 1) -> Double {
+        var effect = CatchingUp(way: way, number: 1)
+        effect.animatableData = AnimatablePair(made, number)
         let point = CGPoint(x: 7, y: 100)
         let moved = point.applying(effect.effectValue(size: .zero))
         #expect(moved.x == 7)
@@ -27,6 +27,15 @@ struct CatchingUpTests {
 
     @Test
     func `rows that have nowhere to go stand in their place`() {
-        #expect(CatchingUp(way: 300).effectValue(size: .zero) == ProjectionTransform())
+        let effect = CatchingUp(way: 300, number: 4)
+        #expect(effect.effectValue(size: .zero) == ProjectionTransform())
+    }
+
+    @Test
+    func `a way on which the list stays where it is takes its time and moves nothing`() {
+        // Something has to change for that, or the way would be over at once.
+        let (last, next) = (CatchingUp(way: 80, number: 3), CatchingUp(way: 80, number: 4))
+        #expect(last.animatableData != next.animatableData)
+        #expect(Self.distance(way: 80, made: 80, number: 0.5) == 0)
     }
 }
