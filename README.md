@@ -2,7 +2,7 @@
 
 An app for iPhone and Mac that reads your working hours from the calendars you keep anyway. It shows
 each week, month and year against your weekly target and, if you want to know it, your share of days
-on site. It is in the making and not out yet.
+on site. It is not out yet.
 
 ## How it counts
 
@@ -41,7 +41,7 @@ the app, its widget extension and the UI tests.
 | --- | --- |
 | [Architecture](docs/architecture.md) | the packages, the way of the data, the rules that keep the figures true |
 | [Design](docs/design.md) | the look and the movement of every screen |
-| [Development](docs/development.md) | the gate, the tests, the evidence, the release |
+| [Development](docs/development.md) | the gate, the tests, the evidence, the homepage, the release |
 
 ## Start
 
