@@ -1,19 +1,26 @@
 #!/usr/bin/env bash
 # Runs the checks that every change passes, at the same time, and names each one that failed.
-# Usage: tools/gate.sh [--without-build | <check> …]   without an argument, all checks run
+# Usage: tools/gate.sh [--without-build | 1/2 | 2/2 | <check> …]
+# Without an argument, all checks run. Those of 1/2 take as long as all others, which are 2/2.
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
 
-# These checks build the packages and the app; all others take seconds.
-BUILDING=" app packages unused-code "
-
 checks=("$@")
-if [[ $# -eq 0 || "$1" == --without-build ]]; then
+left_out=""
+case "${1:-}" in
+  "") left_out=" " ;;
+  # These checks build the packages and the app; all others take seconds.
+  --without-build) left_out=" app packages unused-code " ;;
+  1/2) checks=(unused-code) ;;
+  2/2) left_out=" unused-code " ;;
+  *) ;; # the checks that the caller named
+esac
+if [[ -n "${left_out}" ]]; then
   checks=()
   for script in "${TOOLS_DIR}"/checks/*.sh; do
     name="${script##*/}"
     name="${name%.sh}"
-    [[ $# -gt 0 && "${BUILDING}" == *" ${name} "* ]] || checks+=("${name}")
+    [[ "${left_out}" == *" ${name} "* ]] || checks+=("${name}")
   done
 fi
 

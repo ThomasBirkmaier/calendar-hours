@@ -1,7 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// The name of a calendar and its hours, with a sign behind them that closes its events.
+/// The name of a calendar and its hours, with a sign behind them that closes its titles.
 struct OtherCalendarText: View {
     /// The most room for a name, but not for that of an open calendar.
     static let widest = 130.0
@@ -19,8 +19,6 @@ struct OtherCalendarText: View {
     let room: Double
     /// How much is seen of the sign, from 0 to 1.
     let closing: Double
-    @Environment(\.textScale)
-    private var text
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
@@ -35,15 +33,9 @@ struct OtherCalendarText: View {
                     figure.hours.content == nil ? .soft : .ink,
                 )
                 .fixedSize()
+                // The figure can switch at once, but it moves with its name and its sign.
+                .geometryGroup()
         }
-        .overlay(
-            alignment: Alignment(horizontal: .trailing, vertical: .firstTextBaseline)
-        ) {
-            Chevron(isOpen: true, rise: Self.rise * text)
-                .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] - Self.chevron }
-                .opacity(closing)
-        }
-        .padding(.trailing, figure.isOpen ? Self.sign : 0)
-        .modifier(OnMiddle())
+        .modifier(LineSign(isOpen: figure.isOpen, strength: closing))
     }
 }

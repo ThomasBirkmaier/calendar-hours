@@ -8,21 +8,26 @@ import Testing
 @testable import HoursUI
 
 @MainActor
-@Suite("The events of a calendar day by day")
-struct EventDaysTests {
-    private static let long = "Table tennis against the club of the neighbouring village"
+@Suite("The titles of a calendar one below the other")
+struct TitleRowsTests {
+    nonisolated private static let long =
+        "Table tennis against the club of the neighbouring village and its band"
 
-    /// Draws the events that are open now, from the top of their space on.
+    /// Draws the titles that are open now, from the top of their space on.
     private static func drawing(of test: TestSession) throws -> Drawing {
         let events = try test.events()
-        let days = EventDays(
+        let rows = TitleRows(
             events: events,
-            plan: try test.plan(),
+            watch: RowWatch(),
+            foot: .infinity,
             measures: test.measures,
             widths: test.session.widths,
-        )
+            animation: nil,
+        ) { step in
+            Issue.record("Nobody has asked for \(step).")
+        }
         let height = Int(events.grid.space.height)
-        return Drawing(of: VStack(spacing: 0) { days }, on: .white, width: 440, height: height)
+        return Drawing(of: rows, on: .white, width: 440, height: height)
     }
 
     /// Returns a box around what stands on the foot of a line.
@@ -43,60 +48,89 @@ struct EventDaysTests {
     func `the weekday and the date stand in the first row of a day only`() async throws {
         let source = OfficeSource(clubs: 1)
         let evening = TestClock(.wednesday, hour: 19).now
-        source.createMatch("Dinner", at: evening)
-        source.createMatch("Match", at: evening + 86_400)
+        for time in [evening, evening + 86_400] { source.createMatch("Match", at: time) }
         let test = try TestSession(source: source) { OfficeSource.choose(in: &$0) }
         await test.follow { !$0.picture.isEmpty }
         test.finish(try #require(try test.figures().others?.all.first).step)
         let (grid, drawing) = (try test.events().grid, try Self.drawing(of: test))
-        let right = grid.space.left + grid.space.width
-        for (row, isFirst) in [(0, true), (1, false), (2, true)] {
-            let foot = Double(row) * grid.row + 22
-            let weekday = Self.box(from: grid.space.left, to: grid.space.left + 20, foot)
+        let (left, right) = (grid.space.left, grid.space.right)
+        for (row, isFirst) in [(1, true), (2, false), (3, true)] {
+            let foot = Double(row) * grid.row + grid.foot
+            let weekday = Self.box(from: left, to: left + 20, foot)
             let date = Self.box(from: grid.dates - 14, to: grid.dates, foot)
             #expect(drawing.isPainted(in: weekday) == isFirst)
             #expect(drawing.isPainted(in: date) == isFirst)
-            let title = Self.box(from: grid.titles, to: grid.titles + 30, foot)
-            #expect(drawing.isPainted(in: title))
             #expect(drawing.isPainted(in: Self.box(from: right - 30, to: right, foot)))
             // Nothing goes over the edges of the columns.
-            #expect(!drawing.isPainted(in: Self.box(from: grid.dates + 1, to: grid.titles, foot)))
+            #expect(!drawing.isPainted(in: Self.box(from: grid.dates + 1, to: right - 100, foot)))
             #expect(!drawing.isPainted(in: Self.box(from: right + 1, to: 440, foot)))
         }
     }
 
     @Test
-    func `a hairline lies above each day and none between the events of one`() async throws {
-        let test = try await TestSession.club(playing: [0, 1], in: .week)
+    func `a hairline lies above each title and none between its events`() async throws {
+        let test = try await TestSession.club(with: ["Training": [1, 2]], in: .week)
+        test.finish(title: "Training")
         let (grid, drawing) = (try test.events().grid, try Self.drawing(of: test))
-        let line = { (row: Int) in
-            drawing.brightness(Int(grid.titles) - 4, Int(Double(row) * grid.row)) < 250
-        }
-        #expect([0, 1, 2].map(line) == [true, false, true])
+        let line = { (row: Int) in drawing.brightness(220, Int(Double(row) * grid.row)) < 250 }
+        #expect((0..<4).map(line) == [true, false, false, true])
     }
 
     @Test
-    func `a title that wraps makes its row higher and leaves the next one its place`()
+    func `a name that wraps makes its row higher and leaves the next one its place`()
         async throws
     {
-        let test = try await TestSession.club(playing: [1], in: .week, Self.long)
-        let (events, drawing) = (try test.events(), try Self.drawing(of: test))
+        let test = try await TestSession.club(with: [Self.long: [1, 2]], in: .week)
+        let (grid, drawing) = (try test.events().grid, try Self.drawing(of: test))
         let counts = try test.plan().counts
-        #expect(counts.count == 2 && counts[0] == 1 && counts[1] > 1)
-        let first = events.grid.row + 22
-        for line in 0..<counts[1] {
-            let foot = first + Double(line) * events.grid.line
-            let title = Self.box(from: events.grid.titles, to: events.grid.titles + 30, foot)
-            #expect(drawing.isPainted(in: title))
+        #expect(counts == [2, 1])
+        let (left, right) = (grid.space.left, grid.space.right)
+        for foot in [grid.foot, grid.foot + grid.line, grid.height(ofRow: 2) + grid.foot] {
+            #expect(drawing.isPainted(in: Self.box(from: left, to: left + 30, foot)))
         }
-        // The times stand beside the first line.
-        let right = events.grid.space.left + events.grid.space.width
-        #expect(drawing.isPainted(in: Self.box(from: right - 30, to: right, first)))
-        let second = first + events.grid.line
-        #expect(!drawing.isPainted(in: Self.box(from: right - 30, to: right, second)))
-        let foot = first + Double(counts[1]) * events.grid.line
-        let below = Self.box(from: events.grid.titles, to: 440, foot)
-        #expect(!drawing.isPainted(in: below))
+        // The hours stand beside the first line.
+        #expect(drawing.isPainted(in: Self.box(from: right - 8, to: right, grid.foot)))
+        let second = grid.foot + grid.line
+        #expect(!drawing.isPainted(in: Self.box(from: right - 8, to: right, second)))
+    }
+
+    @Test(arguments: [("Party", 1), (long, 2)])
+    func `an open title has the sign behind its last line instead of its day`(
+        title: String,
+        lines: Int,
+    ) async throws {
+        let test = try await TestSession.club(with: [title: [1]], in: .week)
+        let row = try #require(try test.titles().firstIndex { $0.name == title })
+        let grid = try test.events().grid
+        let foot = Double(row) * grid.row + grid.foot
+        let last = foot + Double(lines - 1) * grid.line
+        let shape = try test.events().shape(of: test.titles()[row], text: 1, test.session.widths)
+        #expect(shape.lines == lines)
+        let day = Self.box(from: shape.day - 40, to: shape.day, foot)
+        let closed = try Self.drawing(of: test)
+        test.finish(title: title)
+        let opened = try Self.drawing(of: test)
+        #expect(closed.isPainted(in: day) && !opened.isPainted(in: day))
+        // The sign is all that the last line has more than before, except for the day.
+        let end = { (drawing: Drawing, right: Double) in
+            (Int(grid.space.left)..<Int(right))
+                .last { column in
+                    let edge = Double(column)
+                    return drawing.isPainted(in: Self.box(from: edge, to: edge + 1, last))
+                }
+        }
+        let name = try #require(end(closed, shape.name))
+        let sign = try #require(end(opened, shape.day))
+        #expect((15...21).contains(sign - name))
+    }
+
+    @Test
+    func `the only title has no sign, because nothing closes it`() async throws {
+        let test = try await TestSession.club(playing: [1], in: .week)
+        let (grid, drawing) = (try test.events().grid, try Self.drawing(of: test))
+        let name = test.session.widths.width(of: "Match", size: 15, weight: .regular)
+        let behind = Self.box(from: grid.space.left + name + 1, to: 300, grid.foot)
+        #expect(!drawing.isPainted(in: behind))
     }
 
     @Test
@@ -104,7 +138,8 @@ struct EventDaysTests {
         let test = try await TestSession.club(playing: [], in: .week)
         test.finish(.move(1))
         let (grid, drawing) = (try test.events().grid, try Self.drawing(of: test))
-        #expect(drawing.isPainted(in: Self.box(from: grid.space.left, to: grid.titles, 22)))
+        let left = grid.space.left
+        #expect(drawing.isPainted(in: Self.box(from: left, to: left + 60, grid.foot)))
         #expect(drawing.foot < Int(grid.row))
     }
 

@@ -12,6 +12,8 @@ struct Hairlines: View {
 
     /// Whether there is a column of days on site.
     let hasRate: Bool
+    /// The other calendars that stand on the screen, or nil when there are none.
+    let others: OtherCalendars?
     /// Where everything stands.
     let measures: HomeMeasures
     @Environment(\.palette)
@@ -25,7 +27,9 @@ struct Hairlines: View {
         level(heights.month.top)
         level(heights.year.top)
         // It goes with the line below it, because the strip comes to its place.
-        level(heights.others).opacity(measures.strengthOfOthers)
+        level(heights.others)
+            .opacity(others == nil ? 0 : measures.strengthOfLine(of: others))
+            .animation(.calm(Springs.sign), value: others == nil)
         upright(from: heights.headline + Self.head * measures.text, to: footOfWeek)
         upright(from: heights.month.top + Self.air, to: heights.month.bottom - Self.air)
         upright(from: heights.year.top + Self.air, to: heights.year.bottom - Self.air)

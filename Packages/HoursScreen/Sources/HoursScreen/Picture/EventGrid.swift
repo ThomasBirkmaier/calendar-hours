@@ -36,7 +36,7 @@ public struct EventGrid: Hashable, Sendable {
     /// - Returns: The box in which the rows are seen, below the name.
     public func list(of counts: [Int], below name: Int) -> Box {
         let head = head(of: name)
-        let height = min(lines.seen(of: counts, in: whole - head), space.height - head)
+        let height = min(lines.seen(of: counts, in: room(below: name)), space.height - head)
         return Box(
             left: space.left,
             top: space.top + head,
@@ -60,9 +60,14 @@ public struct EventGrid: Hashable, Sendable {
         to end: Double,
         below name: Int,
     ) -> Double {
-        let room = whole - head(of: name)
-        return max(min(offset, title), min(title, end - room))
+        max(min(offset, title), min(title, end - room(below: name)))
     }
+
+    /// Returns how high the space for the rows is below the name of the calendar.
+    ///
+    /// - Parameter name: How many lines the name takes above the rows, or 0.
+    /// - Returns: The height once the rows are open.
+    public func room(below name: Int) -> Double { whole - head(of: name) }
 
     private func head(of name: Int) -> Double { name > 0 ? height(ofRow: name) : 0 }
 }

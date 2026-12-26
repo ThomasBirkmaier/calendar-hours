@@ -80,6 +80,7 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
 | `now` | #E0101A | #FF453A | #E0101A | #FF453A | 4.6, 5.9 | now, and nothing else |
 | `switchOn` | #2B2B2B | #8C8C8C | #2B2B2B | #8C8C8C | | the switch of the system when it is on |
 | `press` | black 5 % | white 8 % | black 5 % | white 8 % | | what a finger touches |
+| `rim` | black 35 % | white 35 % | black 60 % | white 50 % | | the edge of a dot in the colour of a calendar |
 | `pane` | #FFFFFF | #121212 | #FFFFFF | #121212 | | glass with Reduce Transparency, sheet with the events of a day |
 | `card` | #FFFFFF | #181818 | #FFFFFF | #181818 | | background of the widgets |
 | `paneBelowGlass` | #FFFFFF | #000000 | – | – | | the sheet below the runner |
@@ -97,6 +98,9 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
   `now`. It stands in a column of dots before a name.
 - The colours of a person's calendars appear as dots before the name: 8.8 in the settings, 8 in the opened
   list, nowhere else.
+- `rim` lies inside the edge of such a dot, over its colour, so that a white calendar is seen in the light and
+  a black one in the dark. It is `Design.Line.hair` wide, with high contrast `Design.Line.fine`, which are the
+  same where a point has only two pixels. It does not grow with the text.
 - With high contrast every mark with a meaning reaches at least 5 on `ground`, except `now`, which stays.
 - Differentiate Without Colour needs nothing more. Fill and outline tell the places apart, and now is told
   by its place and its form.
@@ -123,7 +127,7 @@ is an inner shade with a Gaussian blur of 3.5, and of 6 while it is pressed.
 
 | Name | Width | What |
 | --- | --- | --- |
-| `hair` | 0.333 | hairlines in `line` and `edge`, scales, contour of glass |
+| `hair` | 0.333 | hairlines in `line` and `edge`, scales, contour of glass, `rim` of a dot |
 | `fine` | 0.667 | rail of a bar; outline of a day at home in the year and in the small line of the week |
 | `plain` | 1 | outline of a day at home everywhere else, hairline of the cursor |
 | `target` | 1.333 | target of a week on the strip, notches at a target or a goal, ring of the cursor |
@@ -233,10 +237,10 @@ of their own. What only a view knows moves by these springs:
 | --- | --- |
 | bars, rails, notches and marks of now go to a new value | 0.41 |
 | on a Mac: line below the name of the calendar on the strip | 0.42 |
-| the name of the period or "Work" makes room for that of an open calendar | 0.42 |
+| the name of the period makes room for that of an open calendar | 0.42 |
 | a calendar is missing: bars, rails, notches, hairlines and the ring; figures and words are cut | 0.42 |
 | chevron and note of a month or a year that is open | 0.42 |
-| places in the line of other calendars | 0.36 |
+| places in the line of other calendars, also when "Work" makes room | 0.36 |
 | a title opens or closes: the rows below it, its chevron and the way of the list | 0.36 |
 | sheet with the events of a day | 0.28 |
 
@@ -264,13 +268,8 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | --- | --- |
 | `Pose.daysOnSite`, whose days on site are seen, on every way | `HomeMemory.daysOnSite(at:)` and `Place.Open.unitOnSite` |
 | `RateSplit.shortestText` | the split of a year in `PeriodRate` where the short form would be smaller than 11, at a width of 375 from a text of 1.24 on |
-| `OtherCalendarPage.titles` of `TitleRow`, `Step.title` | the list by day, whose texts are no longer there: `EventDays`, `EventRow`, `EventShape`, `EventsPlan` and `OpenEvents`, and `CalendarRows` in the list for large text. A title needs a view of its own, an event stands without its title |
-| `EventGrid.offset(from:showing:to:below:)` | `EventsGoal`, which follows the cursor. The list moves when a title opens, and uses all of its space from then on |
-| `OtherCalendars.work`, `Place.Open.work` | nothing: the word in `OthersRow`, its place in `OthersLineup` and its titles, whose page `Session.events` does not find yet; in the list for large text a row in `OthersGroup` |
-| `Pose.periodOpen` | nothing: the line with the time and "Work" for somebody without other calendars, and the hairline above it |
 | `Facts(_:by:at:use:)`, with it the sentence and the question `.others` in `SettingsPage`, and `ChoiceState.leftOut` | first `SentencesView`, which takes the last sentence for the goal and shows no goal when `.others` is the last one; then `News.facts` without a `CalendarUse`, so that at most "Some" stands there. `HoursModel.look` has to make `CalendarUse(snapshot)` away from the main actor and to keep it beside the snapshot, as it does with `colors`. In `CalendarsView` the widest text of all rows, in `ChoiceRow` the tones of a row that stands back |
 | `Room.calendarDot(in:)`, `Room.calendarText(in:)` | nothing: `CalendarCellView` begins with the name. `CalendarDot` belongs to the settings and has their size |
-| `SpokenHome(_:showing:hasWork:)`, in which titles have a tap | `HomeMeasures.stops`, which gives a box on the strip to all that opens and has no other. `EventsLayer` speaks the titles |
 
 ### In a window on a Mac
 

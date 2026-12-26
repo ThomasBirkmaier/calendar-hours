@@ -56,6 +56,7 @@ struct OtherCalendarPageTests {
         #expect(events == [["Tue 13", "18:00 – 19:00"], ["Thu 15", "18:00 – 19:00"]])
         let title = scenario.titlePage(after: [Self.open])?.titles.content?.first
         #expect(title?.isOpen == true && title?.step == nil)
+        #expect(title?.days.map(\.count) == [1, 1])
         #expect(scenario.eventsOfTitle(after: Self.open, run) == events)
     }
 
@@ -63,6 +64,22 @@ struct OtherCalendarPageTests {
     mutating func `[SR-eb5ae3eec25f/AK-hy0s] an all-day event does not count`() {
         scenario.addAllDay("Rest week", on: tuesday...tuesday.advanced(by: 3), in: "Training")
         #expect(titles(in: .week).map(\.name) == ["Ride", "Run"])
+    }
+
+    @Test
+    mutating func `the room of the day stays free while a title is open`() {
+        let opened = scenario.titlePage(after: [Self.open, run])?.titles.content?.last
+        #expect(opened?.day == nil && opened?.dayWhileClosed == "Tue 13")
+        let closed = title("Run", in: .week)
+        #expect(closed?.day == "Tue 13" && closed?.dayWhileClosed == "Tue 13")
+        // How many events a title has is known without opening it.
+        scenario.add("Run", on: tuesday, at(20)..<at(21), in: "Training")
+        #expect(titles(in: .week).map(\.count) == [1, 2])
+        // The only title never closes.
+        scenario.events = []
+        scenario.add("Run", on: tuesday, at(18)..<at(19), in: "Training")
+        let only = title("Run", in: .week)
+        #expect(only?.isOpen == true && only?.dayWhileClosed == nil)
     }
 
     @Test
@@ -91,6 +108,7 @@ struct OtherCalendarPageTests {
         scenario.add("Run", on: scenario.today, at(9)..<at(10), in: "Training")
         let days = title("Run", in: unit)?.days
         #expect(days?.map(\.isToday) == [false, true] && days?.map(\.events.count) == [1, 2])
+        #expect(days?.map(\.count) == [1, 2])
         #expect(days?.first?.name == "Tue 13 Oct")
     }
 

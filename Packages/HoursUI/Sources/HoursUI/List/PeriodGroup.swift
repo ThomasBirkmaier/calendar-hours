@@ -7,7 +7,7 @@ struct PeriodGroup: View {
     let row: PeriodRow
     /// The words “On site”, or nil when nothing can be said about it.
     let rateTitle: String?
-    /// The weeks of the open month or the months of the open year.
+    /// The weeks of the open month or the months of the open year, or none.
     let parts: [PeriodPart]
     /// The days behind the rate that is open.
     let attendance: [AttendanceDay]
@@ -39,7 +39,7 @@ struct PeriodGroup: View {
                 }
             }
         }
-        if row.hours.isOpen { PartRows(parts: parts, take: take) }
+        if !parts.isEmpty { PartRows(parts: parts, take: take) }
         RateLines(
             title: rateTitle,
             onSite: row.onSite,

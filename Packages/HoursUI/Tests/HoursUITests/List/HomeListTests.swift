@@ -80,6 +80,18 @@ struct HomeListTests {
         #expect((0..<top + 44).allSatisfy { opened.contents(of: $0) == rest.contents(of: $0) })
     }
 
+    @Test(arguments: [Period.Unit.month, .year])
+    func `its parts stay when the work below them opens`(unit: Period.Unit) async throws {
+        await test.follow()
+        let index = try #require([.week, .month, .year].firstIndex(of: unit))
+        let closed = try heights()
+        test.finish(.tap(.hours(unit)))
+        test.finish(try #require(try test.figures().others?.work).step)
+        #expect(try test.figures().others?.work?.isOpen == true)
+        let growth = try zip(heights(), closed).map { $0 - $1 }
+        #expect(growth.enumerated().allSatisfy { ($1 >= 3 * 44) == ($0 == index) })
+    }
+
     @Test
     func `the events of a day stand between it and the next one`() async throws {
         await test.follow()
@@ -107,7 +119,7 @@ struct HomeListTests {
     }
 
     @Test
-    func `a calendar shows its events below it`() async throws {
+    func `a calendar shows its titles below it`() async throws {
         await test.follow()
         let rest = try drawing()
         let calendar = try #require(test.figures().others?.all.first)

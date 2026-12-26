@@ -24,13 +24,25 @@ struct QuestionViewTests {
         Issue.record("Nobody has asked for \(tap).")
     }
 
-    private func drawing(of question: QuestionPage) -> Drawing {
+    /// Returns black for each calendar that can be chosen, because the office gives no colours.
+    private static func black(for page: CalendarsPage) throws -> [CalendarID: CGColor] {
+        try #require(page.choices.content)
+            .reduce(into: [:]) { colors, choice in
+                if case .device(let id) = choice.id { colors[id] = .black }
+            }
+    }
+
+    private func drawing(
+        of question: QuestionPage,
+        _ colors: [CalendarID: CGColor] = [:],
+    ) -> Drawing {
         let view = QuestionView(
             question: question,
             explanation: question.explanation,
             formats: test.session.formats,
             take: Self.isNotTapped,
         )
+        .environment(\.calendarColors, colors)
         return Drawing(of: view, on: .white, width: Self.width, height: Self.height)
     }
 
@@ -52,7 +64,7 @@ struct QuestionViewTests {
             Issue.record("The question for the work calendar is not open.")
             return
         }
-        let drawing = drawing(of: .calendars(page))
+        let drawing = drawing(of: .calendars(page), try Self.black(for: page))
         let choices = try #require(page.choices.content)
         #expect(choices.count > 2)
         for (index, choice) in choices.enumerated() {
@@ -71,24 +83,9 @@ struct QuestionViewTests {
             Issue.record("The question for the work calendar is not open.")
             return
         }
-        let ids = try #require(page.choices.content)
-            .compactMap { choice in
-                if case .device(let id) = choice.id { id } else { nil }
-            }
-        let black = Dictionary(uniqueKeysWithValues: ids.map { ($0, CGColor.black) })
-        let view = QuestionView(
-            question: .calendars(page),
-            explanation: nil,
-            formats: test.session.formats,
-            take: Self.isNotTapped,
-        )
-        let drawing = Drawing(
-            of: view.environment(\.calendarColors, black),
-            on: .white,
-            width: Self.width,
-            height: Self.height,
-        )
-        for index in ids.indices {
+        let colors = try Self.black(for: page)
+        let drawing = drawing(of: .calendars(page), colors)
+        for index in 0..<colors.count {
             let middle = CGRect(x: 4, y: 4 + 45 * Double(index) + 20, width: 3, height: 3)
             #expect(drawing.contents(of: middle).allSatisfy { $0 < 60 })
         }

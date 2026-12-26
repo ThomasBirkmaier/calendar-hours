@@ -4,8 +4,8 @@ import SwiftUI
 
 /// Everything above the strip: what is seen and what a finger touches.
 ///
-/// `HomeVoice` speaks for it, also for the events of a day. Only those of an other calendar speak
-/// for themselves.
+/// `HomeVoice` speaks for it, also for the events of a day. Only the titles of a calendar and of
+/// the work speak for themselves.
 struct HomeView: View {
     /// What the home screen says.
     let figures: HomeFigures
@@ -15,9 +15,9 @@ struct HomeView: View {
     let others: OtherCalendars?
     /// Those of them that fit in one line, or nil without any.
     let lineup: OthersLineup?
-    /// The events of the one that is open, or nil when none is.
+    /// The titles of the one that is open or of the work, or nil when none are.
     let events: OpenEvents?
-    /// Returns where the events of a period of a length stand now.
+    /// Returns where the titles of a period of a length stand now.
     let eventGrid: (Period.Unit) -> EventGrid
     /// The days of the week and the places of their texts.
     let week: WeekDrawing
@@ -65,7 +65,7 @@ struct HomeView: View {
                 stage: memory.stage(at: place),
                 measures: measures,
                 widths: widths,
-            )
+            ) { take(.step($0)) }
             .accessibilitySortPriority(VoiceOrder.events)
         }
         .environment(\.hasCause, hasCause)

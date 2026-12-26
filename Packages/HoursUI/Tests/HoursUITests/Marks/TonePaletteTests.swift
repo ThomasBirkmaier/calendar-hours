@@ -64,6 +64,16 @@ struct TonePaletteTests {
         }
     }
 
+    @Test
+    func `the rim of a dot is stronger and no hairline for a person who asks for more contrast`() {
+        let (light, dark) = (TonePalette(.light, .standard), TonePalette(.dark, .standard))
+        #expect(light.rim == .black.opacity(0.35) && dark.rim == .white.opacity(0.35))
+        #expect(light.rimWidth == LineWidth.hair && dark.rimWidth == LineWidth.hair)
+        let stronger = [ColorScheme.light, .dark].map { TonePalette($0, .increased) }
+        #expect(stronger.map(\.rim) == [.black.opacity(0.6), .white.opacity(0.5)])
+        #expect(stronger.allSatisfy { $0.rimWidth == LineWidth.fine })
+    }
+
     @Test(arguments: Tone.allCases, [ColorSchemeContrast.standard, .increased])
     func `every tone but the open one has a colour`(tone: Tone, contrast: ColorSchemeContrast) {
         let colors = [ColorScheme.light, .dark].map { TonePalette($0, contrast).color(of: tone) }

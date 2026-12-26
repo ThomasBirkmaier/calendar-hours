@@ -26,6 +26,14 @@ struct TonePalette: Equatable {
         static let dark = 0.08
     }
 
+    /// The line inside the edge of a dot in the colour of a calendar: black on a light and white
+    /// on a dark background, each with its strength.
+    private enum Rim {
+        static let usual = 0.35
+        static let strongerLight = 0.6
+        static let strongerDark = 0.5
+    }
+
     /// How strong the tones are on a wallpaper, for which the system gives the colour.
     private enum OnWallpaper {
         private static let soft = 0.85
@@ -84,6 +92,18 @@ struct TonePalette: Equatable {
     var press: Color {
         scheme == .dark ? .white.opacity(Press.dark) : .black.opacity(Press.light)
     }
+
+    /// The line inside the edge of a dot in the colour of a calendar.
+    ///
+    /// With it a white calendar is seen on a light background, and a black one on a dark one.
+    var rim: Color {
+        let isStronger = contrast == .increased
+        return scheme == .dark
+            ? .white.opacity(isStronger ? Rim.strongerDark : Rim.usual)
+            : .black.opacity(isStronger ? Rim.strongerLight : Rim.usual)
+    }
+    /// How wide this line is, in points.
+    var rimWidth: Double { contrast == .increased ? LineWidth.fine : LineWidth.hair }
 
     private var now: Color {
         let parts = scheme == .dark ? Self.nowInDark : Self.now

@@ -43,6 +43,12 @@ struct ReachedTargetTests {
         zip(looks, looks.dropFirst()).map { place($1) - place($0) }
     }
 
+    /// Returns how often something that grows begins to shrink, or the other way round.
+    private static func turns(_ looks: [Look], _ size: (Look) -> Double) -> Int {
+        let ways = steps(looks, size).filter { abs($0) > 1e-6 }.map { $0 > 0 }
+        return zip(ways, ways.dropFirst()).filter { $0 != $1 }.count
+    }
+
     /// Draws the change from some hours to others, by default with a target of 36, on a strip at
     /// rest.
     ///
@@ -87,7 +93,10 @@ struct ReachedTargetTests {
         }
     }
 
-    @Test(arguments: [1.0, 2, 3], [(0.03, 0.03), (0.08, 0.08), (0.03, 0.08), (0.08, 0.03)])
+    @Test(
+        arguments: [1.0, 2, 3],
+        [(0.03, 0.03), (0.08, 0.08), (0.17, 0.17), (0.03, 0.08), (0.08, 0.03)],
+    )
     func `line and ring do not tremble while the hours change with the target`(
         density: Double,
         missing: (Double, Double),
@@ -100,7 +109,27 @@ struct ReachedTargetTests {
                 change(from: next, to: last, on: scale, of: (39, 40)).map(Look.init).reversed(),
             ] {
                 #expect(Self.steps(looks, \.thick).allSatisfy { abs($0) * density < 1.01 })
+                #expect(Self.turns(looks, \.thick) == 0)
                 #expect(Self.steps(looks, \.ring).allSatisfy { $0 * density > -0.1 })
+            }
+        }
+    }
+
+    @Test(arguments: [1.0, 2, 3], [27.2, 34.1, 36])
+    func `a line gets thinner and whole again at most once`(density: Double, target: Double) throws
+    {
+        for scale in Self.scales(density) {
+            for missing in stride(from: 0.06, to: 0.4, by: 0.034) {
+                for more in [0, 0.07, 1.8] {
+                    let looks = try change(
+                        from: target - missing,
+                        to: target + more,
+                        on: scale,
+                        of: (target, target),
+                    )
+                    .map(Look.init)
+                    #expect(Self.turns(looks, \.thick) <= 1)
+                }
             }
         }
     }

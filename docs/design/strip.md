@@ -32,21 +32,24 @@ each week, see [Month, year and days on site](periods.md).
 - The target of a week is a level line that lies behind its days and is as wide as they are. Days that
   reach the target hide it, also when only a few minutes are missing and the figures say "37.2 / 37.2". So
   a line above a week says that the target is not reached, and a week without one needs no second look. The
-  days keep half of the width of the line free above them, in whole pixels, on their way into the grid as
-  well. Where the whole line has no room above this space it is thinner from end to end, and no day is ever
-  cut. On an iPhone this is so when about a quarter of an hour or less is missing, and about half an hour
-  while the strip is low below the [titles of work](calendars.md#work). In a year the days rise out of their
-  bar before much of them is seen. They hide only as much of a line as is seen of them, so all lines fade
-  evenly there.
+  days keep about half of the width of the line free above them, and always a pixel, on their way into the
+  grid as well. Where the whole line has no room above this space it is thinner from end to end, and no day
+  is ever cut. On an iPhone this is so when about a quarter of an hour or less is missing, and about half an
+  hour while the strip is low below the [titles of work](calendars.md#work). In a year the days rise out of
+  their bar before much of them is seen. They hide only as much of a line as is seen of them, so all lines
+  fade evenly there.
 - The line is `soft`. Near the cursor it turns to `ink` as the date of its week does, and goes on for
   `Design.Target.ends` beside the days, which keep the same space free there. So the ring of the cursor
   stands on it also in a week that has reached its target. Narrow weeks have shorter ends, and those of a
   year on an iPhone have none: the ring hides the line of its own week, and one beside the ring belongs to
   the week beside it. On the way to a year the ends go before the bar is seen, which is wider than the days.
 - The ring stands around the middle of this line, also of a thinner one. The hours say how thick
-  the line is and not the days, so it stays the same while these rise past it into the grid. When a change
-  lets the week reach its target, or miss it, its line goes evenly from thin to whole or back, and the ring
-  with it. When hours and target change together, as with a new day off, a line comes or goes at most once.
+  the line is and not the days, so it stays the same while these rise past it into the grid. The same few
+  minutes give the same line at every height, also while the strip moves. Line and days find their pixels
+  by themselves, so the space between them can be one pixel wider or narrower.
+- When a change lets the week reach its target, or miss it, its line goes evenly from thin to whole or
+  back, and the ring with it. When hours and target change together, as with a new day off, a line comes or
+  goes at most once.
 - A week without a target, or with nothing to work because every day is off, has no line.
 - A day off has no block. It is seen as a lower target, and as a dot in the grid.
 - The strip fades out at both edges of the screen, because it goes on there. A year does not fade.

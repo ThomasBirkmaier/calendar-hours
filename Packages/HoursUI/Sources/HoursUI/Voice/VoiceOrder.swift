@@ -1,7 +1,7 @@
 /// The order in which VoiceOver goes over the parts of the screen, the highest number first.
 ///
-/// The stops above the strip lie around 0: up to the calendar whose events are open above it, and
-/// behind these events below it.
+/// The stops above the strip lie around 0: up to the calendar or the work whose titles are open
+/// above it, and behind these titles below it.
 enum VoiceOrder {
     static let sentences = 1.0
     static let events = 0.0

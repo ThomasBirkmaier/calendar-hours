@@ -15,7 +15,7 @@ extension HomeMeasures {
         let element: SpokenHome.Element
         /// Where it lies on the screen.
         let box: CGRect
-        /// Whether the events of an open calendar are spoken before it.
+        /// Whether the titles of an open calendar or of the work are spoken before it.
         let isBehindEvents: Bool
         /// Whether it stands on the sheet of a day, above the other days.
         let isOnSheet: Bool
@@ -39,7 +39,7 @@ extension HomeMeasures {
 
     /// The row of the other calendars, as long as only a line of them is on show.
     ///
-    /// The events of one of them can lie between it and the strip. They speak for themselves.
+    /// The titles of one of them can lie between it and the strip. They speak for themselves.
     private var line: CGRect {
         box(from: columns.left, to: columns.right, top: heights.others, foot: boxOfLine.maxY)
     }
@@ -57,25 +57,35 @@ extension HomeMeasures {
     ///   - days: Where the rows of the days lie while the week is open.
     ///   - cause: The word that leads to absent figures, or nil when it is not seen.
     ///   - openDay: The day whose events are open, or nil.
-    ///   - line: The other calendars that have room in their line. What it leaves out leads to the
-    ///     list of all.
+    ///   - lineup: The work and the calendars that have room in their line. What it leaves out
+    ///     leads to the list of all.
     /// - Returns: The stops.
     func stops(
         of figures: HomeFigures,
         _ days: [DayPlace],
         _ cause: NotePlace.Word?,
         _ openDay: OpenDay?,
-        _ line: OtherCalendars.Line?,
+        _ lineup: OthersLineup?,
     ) -> [VoiceStop] {
-        let elements = SpokenHome(.figures(figures), showing: line).figures
+        let hasWork = lineup?.work != nil
+        let elements = SpokenHome(.figures(figures), showing: lineup?.line, hasWork: hasWork)
+            .figures
         let boxOfCause = boxOfCause(with: cause, above: days)
-        let boxes = boxes(of: figures, days, boxOfCause, for: elements.compactMap(\.tap))
+        let boxes = boxes(
+            of: figures,
+            days,
+            boxOfCause,
+            for: elements.compactMap(\.tap).filter { !$0.isOfTitle },
+        )
         var (last, numbers) = (Tap?.none, [Tap?: Int]())
-        let open = elements.firstIndex { $0.tap?.isOfCalendar == true && $0.disclosure == .open }
+        let open = elements.firstIndex { $0.tap?.isOfTitles == true && $0.disclosure == .open }
         return elements.enumerated()
             .compactMap { order, element in
                 last = element.tap ?? last
-                if element.tap == nil, last?.isOfOthers == true { return nil }
+                // The titles and their events speak for themselves.
+                if last?.isOfTitle == true || element.tap == nil && last?.isOfOthers == true {
+                    return nil
+                }
                 // Behind the last day come the texts of the day that is open.
                 let isOfOpenDay = element.tap == nil && last?.isOfDay == true
                 if isOfOpenDay { last = openDay.map { .step($0.row.step) } ?? last }

@@ -20,10 +20,13 @@ The line stands in the middle between `Heights.others` and `Heights.strip`. `Hei
 | rest | ends at `right` | 15 semibold `ink`: "+2" |
 
 - As many calendars stand there as fit when all their figures are as wide as possible: "8.8" in a week,
-  "88.8" in a month, "888.8" in a year. So none of them comes or goes while the strip runs.
+  "88.8" in a month, "888.8" in a year. So their hours let none of them come or go
+  while the strip runs.
 - A long name ends with "…". It is at most 130 wide, and less when two calendars would not fit otherwise.
 - A calendar without hours in this period keeps its place with "–".
 - When a figure changes its width, what stands behind it follows by spring 0.36 and never overlaps.
+- Between a long and a short name of a month there can be room for one calendar more. It comes in its place
+  from 0.18 s in 0.14 s, when the others are out of it. One that has no room any more goes at once.
 - The line has gone while the week is open, the days on site are open or the settings are open. It goes in
   0…0.18 of `Heights.opened`, in 0…0.25 of `settings` and in 0…0.4 of `Pose.shareAbove`. Meanwhile
   `HomeFigures.coveredOthers` has its texts, also "Work" and the chevron of what is open below the settings.
@@ -173,8 +176,10 @@ middle, `EventGrid.foot` below its top. It is a title, or an event of the open o
   their hours. The weekday and the date stand in the first row of a day only.
 - The box of a title is its whole row, from 8 to `W` − 8. Nothing in the row of an event can be touched.
 - Without events the first row says "No events" at `left`, 15 in `soft`.
-- A year can have hundreds of titles. `TitleRow` makes its texts when they are asked for, so the view asks
-  only for the rows that are seen: a `LazyVStack` with the rows as its elements.
+- A year can have hundreds of titles. `TitleRow` makes its texts when they are asked for, so the view makes
+  only the rows that are seen and a few above and below them. `MadeTitles` works out where each of them stands.
+  A `LazyVStack` guesses the height of the rows that it has not made, so with an open title it would go to a
+  wrong place. Only the events of the open title are in one, because all of them have the same height.
 
 **One title is open at a time.** The same title touched again closes it, and another one takes its place. It
 closes with another period, another length of time and another calendar, and `Step.back` closes the calendar
@@ -206,9 +211,11 @@ They go the same way back. From one calendar to another the rows switch at once,
 stays where it is.
 
 **Opening a title.** Its day fades in 0.08 s. The rows below it give way with spring 0.36, and the chevron and
-the way of the list go with them. The events come 0.03 s apart, up to the seventh. Each takes 0.14 s and falls 8
-into its place. When the title closes, they fade in 0.08 s, all at once, while the rows close up. From one
-title to another both happen together. With Reduce Motion everything fades in its place.
+the way of the list go with them. So each row goes one way from where it stands to where it will stand, also
+in a list that has been moved, and never turns back. The events come 0.03 s apart, up to the seventh. Each
+takes 0.14 s and falls 8 into its place. When the title closes, they fade in 0.08 s, all at once, while the
+rows close up. From one title to another both happen together. With Reduce Motion everything fades in its
+place.
 
 **From the list of all calendars.** The titles take the place of the list, and the list comes back when they
 close. Its cells and the chevron behind the time fade in the first 0.08 s. The time and the rows of month and

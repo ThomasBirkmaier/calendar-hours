@@ -9,8 +9,14 @@ extension Tap {
     /// Whether it opens or closes the events of a day.
     var isOfDay: Bool { if case .step(.day) = self { true } else { false } }
 
-    /// Whether it opens or closes the events of an other calendar.
-    var isOfCalendar: Bool {
-        if case .step(.tap(.other)) = self { true } else { false }
+    /// Whether it opens or closes the titles of an other calendar or of the work.
+    var isOfTitles: Bool {
+        switch self {
+        case .step(.tap(.other)), .step(.tap(.work)): true
+        default: false
+        }
     }
+
+    /// Whether it opens or closes the events of a title.
+    var isOfTitle: Bool { if case .step(.title) = self { true } else { false } }
 }
