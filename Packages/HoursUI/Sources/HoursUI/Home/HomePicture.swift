@@ -44,8 +44,8 @@ struct HomePicture: View {
                 )
             }
             WeekRateBar(part: onSite?.week.rate.part, measures: measures)
-            row(.month, figures.month, onSite?.month, top: measures.heights.month.top)
-            row(.year, figures.year, onSite?.year, top: measures.heights.year.top)
+            row(.month, figures.month, onSite?.month, at: measures.month)
+            row(.year, figures.year, onSite?.year, at: measures.year)
             WeekMarks(marks: week.marks, frames: frames, meter: meter).fills(measures.whole)
         }
     }
@@ -66,13 +66,13 @@ struct HomePicture: View {
         _ unit: Period.Unit,
         _ row: PeriodRow,
         _ rate: OnSiteFigures?,
-        top: Double,
+        at place: PeriodPlace,
     ) -> some View {
         PeriodRowView(
             row: row,
             onSite: rate,
             hasSign: daysOnSite == unit,
-            top: top,
+            place: place,
             measures: measures,
         )
     }

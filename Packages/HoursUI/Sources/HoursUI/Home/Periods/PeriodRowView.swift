@@ -9,19 +9,19 @@ struct PeriodRowView: View {
     let onSite: OnSiteFigures?
     /// Whether these days on site are open, or still go.
     let hasSign: Bool
-    /// The upper edge of the row.
-    let top: Double
+    /// Where it stands.
+    let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
 
     var body: some View {
-        PeriodTitle(row: row, top: top, measures: measures)
-        PeriodHours(row: row, top: top, measures: measures)
+        PeriodTitle(row: row, place: place, measures: measures)
+        PeriodHours(row: row, place: place, measures: measures)
         if let onSite {
             PeriodRate(
                 onSite: onSite,
                 hasSign: hasSign,
-                top: top,
+                place: place,
                 measures: measures,
             )
         }
@@ -36,9 +36,9 @@ struct PeriodRowView: View {
         .opacity(measures.strengthOfBars)
         .fills(
             measures.bar(
-                at: top + measures.heights.month.bar,
-                from: measures.columns.share,
-                to: measures.columns.shareEnd,
+                at: place.height(of: \.bar),
+                from: place.columns.share,
+                to: place.columns.shareEnd,
             )
         )
     }

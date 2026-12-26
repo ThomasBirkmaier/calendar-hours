@@ -79,8 +79,8 @@ struct PeriodTextTests {
     private func drawingOfNote() throws -> [UInt8] {
         let (measures, figures) = (test.measures, try test.figures())
         let today = try #require(figures.year.upToToday)
-        let view = Board { TargetToday(today: today, top: 0, measures: measures) }
-        return Drawing(of: view, on: .white, width: 440, height: 100)
-            .contents(of: CGRect(x: 0, y: 0, width: 440, height: 100))
+        let view = Board { TargetToday(today: today, place: measures.year, measures: measures) }
+        return Drawing(of: view, on: .white, width: 440, height: 860)
+            .contents(of: CGRect(x: 0, y: 0, width: 440, height: 860))
     }
 }

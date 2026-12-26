@@ -5,18 +5,18 @@ import SwiftUI
 struct PeriodHours: View {
     /// What the row says.
     let row: PeriodRow
-    /// The upper edge of the row.
-    let top: Double
+    /// Where it stands.
+    let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
 
-    private var columns: Columns { measures.columns }
+    private var columns: Columns { place.columns }
 
     var body: some View {
         if row.hours.text != nil {
             HoursText(hours: row.hours, size: size * measures.text)
                 .minimumScaleFactor(least)
-                .stands(place)
+                .stands(placeOfHours)
         }
         Fading(value: row.line, isInstant: false) { line in
             HoursBar(line: line, today: row.upToToday?.place, grid: measures.grid)
@@ -24,20 +24,21 @@ struct PeriodHours: View {
         .opacity(measures.share.rest(of: HomeDesign.Row.barGoes) * measures.strengthOfBars)
         .fills(
             measures.bar(
-                at: top + measures.heights.month.bar,
+                at: place.height(of: \.bar),
                 from: columns.left,
                 to: columns.hours,
             )
         )
         if let today = row.upToToday {
-            TargetToday(today: today, top: top, measures: measures)
+            TargetToday(today: today, place: place, measures: measures)
         }
     }
 
     /// The size gets smaller as the days on site open.
     private var size: Double {
         let part = measures.share.part(of: HomeDesign.Row.getsSmaller)
-        return measures.rowSize * 1.0.mixed(with: HomeDesign.Row.small.upperBound, part)
+        return place.size(of: \.figureSize)
+            * 1.0.mixed(with: HomeDesign.Row.small.upperBound, part)
     }
 
     /// What the hours can lose of this size so that they fit.
@@ -50,11 +51,11 @@ struct PeriodHours: View {
     }
 
     /// The hours go down below the name before they go to its left edge.
-    private var place: TextPlace {
+    private var placeOfHours: TextPlace {
         let down = measures.share.part(of: HomeDesign.Row.goesDown)
         let part = HomeDesign.Row.hours.mixed(with: 1, down)
         return TextPlace(
-            foot: measures.foot(of: row, in: top) + HomeDesign.Row.below * measures.text * down,
+            foot: measures.foot(of: row, in: place) + HomeDesign.Row.below * measures.text * down,
             left: columns.hours - (columns.hours - columns.left) * part,
             right: columns.hours,
             lean: .part(measures.share.rest(of: HomeDesign.Row.getsSmaller)),

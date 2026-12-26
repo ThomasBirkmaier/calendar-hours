@@ -5,13 +5,13 @@ import SwiftUI
 struct TargetToday: View {
     /// The mark with its words.
     let today: UpToToday
-    /// The upper edge of the row.
-    let top: Double
+    /// Where it stands.
+    let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
 
     var body: some View {
-        let columns = measures.columns
+        let columns = place.columns
         ZStack {
             if let text = today.text {
                 Text(verbatim: text)
@@ -25,7 +25,7 @@ struct TargetToday: View {
         )
         .stands(
             TextPlace(
-                foot: top + measures.heights.month.note,
+                foot: place.height(of: \.note),
                 left: columns.left,
                 right: columns.hours,
                 lean: .around(columns.left + (columns.hours - columns.left) * today.place),

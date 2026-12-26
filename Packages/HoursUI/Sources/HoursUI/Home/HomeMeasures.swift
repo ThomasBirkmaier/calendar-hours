@@ -1,4 +1,5 @@
 import Foundation
+import HoursCore
 import HoursScreen
 
 /// Where everything above the strip stands at one moment, and how far what is open has opened.
@@ -8,8 +9,11 @@ import HoursScreen
 struct HomeMeasures: Equatable {
     /// The heights and the sizes of the figures.
     let heights: Heights
-    /// The columns.
+    /// The columns of the week.
     let columns: Columns
+    /// Where the month and the year stand.
+    let month: PeriodPlace
+    let year: PeriodPlace
     /// The width of the window.
     let width: Double
     /// The height of the window down to the lower edge of the strip.
@@ -54,9 +58,10 @@ struct HomeMeasures: Equatable {
     ///   - density: How many pixels lie side by side in one point of the screen.
     init(of screen: Screen, at moment: Date, density: Double) {
         let pose = screen.pose(at: moment)
-        heights = screen.room.heights(pose)
-        columns = screen.room.columns(pose)
-        let strip = screen.room.strip(pose)
+        let room = screen.room
+        heights = room.heights(pose)
+        columns = room.columns(pose)
+        let strip = room.strip(pose)
         width = strip.width
         foot = strip.bottom
         opening = pose.opening
@@ -66,9 +71,13 @@ struct HomeMeasures: Equatable {
         events = pose.events
         periodOpen = pose.periodOpen
         (page, turnedPages) = (screen.listPage, screen.turnedPages)
-        text = screen.room.text
+        text = room.text
+        let place = { heights, unit in
+            PeriodPlace(heights: heights, columns: room.columns(pose, of: unit), text: room.text)
+        }
+        (month, year) = (place(heights.month, .month), place(heights.year, .year))
         isListed = screen.place.unitOfList != nil
-        cells = screen.room.calendarCells(pose)
+        cells = room.calendarCells(pose)
         grid = PixelGrid(density: density)
     }
 

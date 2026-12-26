@@ -13,13 +13,12 @@ struct PeriodRate: View {
     let onSite: OnSiteFigures
     /// Whether these days are open, or still go.
     let hasSign: Bool
-    /// The upper edge of the row.
-    let top: Double
+    /// Where it stands.
+    let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
 
-    private var heights: Heights { measures.heights }
-    private var columns: Columns { measures.columns }
+    private var columns: Columns { place.columns }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -28,14 +27,14 @@ struct PeriodRate: View {
             if let rate = onSite.rate.percent.text {
                 FigureText(text: rate, number: onSite.rate.part)
                     .lettering(
-                        measures.rowSize,
+                        place.size(of: \.shareSize),
                         .semibold,
                         onSite.rate.percent.content == nil ? .soft : .ink,
                     )
                     .fixedSize()
             }
         }
-        .stands(place(top + heights.month.figure))
+        .stands(end(above: \.figure))
         if let remaining = onSite.remaining {
             Text(verbatim: remaining.text)
                 .lettering(HomeDesign.Size.note, .regular, .soft)
@@ -44,7 +43,7 @@ struct PeriodRate: View {
                     measures.narrowing.rest(of: HomeDesign.Row.remainingGo)
                         * measures.strengthOfNotes
                 )
-                .stands(place(top + heights.month.note))
+                .stands(end(above: \.note))
         }
     }
 
@@ -67,8 +66,13 @@ struct PeriodRate: View {
         }
     }
 
-    /// Returns a place at the right edge of the days on site.
-    private func place(_ foot: Double) -> TextPlace {
-        TextPlace(foot: foot, left: columns.share, right: columns.shareEnd, lean: .part(1))
+    /// Returns the end of a line at the right edge of the days on site.
+    private func end(above foot: KeyPath<RowHeights, Double>) -> TextPlace {
+        TextPlace(
+            foot: place.height(of: foot),
+            left: columns.share,
+            right: columns.shareEnd,
+            lean: .part(1),
+        )
     }
 }

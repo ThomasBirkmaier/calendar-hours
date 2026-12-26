@@ -30,9 +30,13 @@ struct Hairlines: View {
         level(heights.others)
             .opacity(others == nil ? 0 : measures.strengthOfLine(of: others))
             .animation(.calm(Springs.sign), value: others == nil)
-        upright(from: heights.headline + Self.head * measures.text, to: footOfWeek)
-        upright(from: heights.month.top + Self.air, to: heights.month.bottom - Self.air)
-        upright(from: heights.year.top + Self.air, to: heights.year.bottom - Self.air)
+        upright(
+            at: measures.columns.line,
+            from: heights.headline + Self.head * measures.text,
+            to: footOfWeek,
+        )
+        upright(in: measures.month)
+        upright(in: measures.year)
     }
 
     /// With the week open, the line ends beside the figures.
@@ -52,12 +56,20 @@ struct Hairlines: View {
         )
     }
 
-    private func upright(from top: Double, to foot: Double) -> some View {
+    private func upright(in place: PeriodPlace) -> some View {
+        upright(
+            at: place.columns.line,
+            from: place.heights.top + Self.air,
+            to: place.heights.bottom - Self.air,
+        )
+    }
+
+    private func upright(at middle: Double, from top: Double, to foot: Double) -> some View {
         Fading(value: hasRate ? foot : nil, isInstant: measures.movesDaysOnSite) { _ in line }
             .opacity(measures.strengthOfBars)
             .fills(
                 measures.grid.upright(
-                    measures.columns.line,
+                    middle,
                     from: top,
                     to: foot,
                     width: LineWidth.hair,
