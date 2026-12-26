@@ -8,14 +8,16 @@ extension Pose {
     /// from 0 to 1.
     ///
     /// The hours of a month or a year stay open behind some of what opens next to them, but a rate,
-    /// the days of a week, a list, events and the settings each take the place below them.
+    /// the days of a week, a list, events and the settings each take the place below them. Those of
+    /// a week close for all of it.
     func openHours(of unit: Period.Unit) -> Double {
-        let (figure, others) =
+        let figure =
             switch unit {
-            case .week: (opening, [settings])
-            case .month: (monthOpen, [share, falling, list, events, settings])
-            case .year: (yearOpen, [share, falling, list, events, settings])
+            case .week: opening
+            case .month: monthOpen
+            case .year: yearOpen
             }
+        let others = unit == .week ? [] : [share, falling, list, events, settings]
         return others.reduce(figure.clamped(to: 0...1)) { $0 * (1 - $1.clamped(to: 0...1)) }
     }
 }
