@@ -55,6 +55,7 @@ extension TestSession {
             widths: session.widths,
             meter: nil,
             turn: { Issue.record("Nobody has turned a page.") },
+            point: { Issue.record("No pointer lies on \(String(describing: $0)).") },
             take: { Issue.record("Nobody has asked for \($0).") },
         )
     }

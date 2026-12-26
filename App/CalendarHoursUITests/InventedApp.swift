@@ -9,9 +9,6 @@ struct InventedApp {
         case forward
     }
 
-    /// How long a slow simulator may take to show something.
-    static let patience: TimeInterval = 30
-
     /// The app itself.
     let app = XCUIApplication()
 
@@ -57,7 +54,7 @@ struct InventedApp {
     }
 
     /// Presses a button.
-    func press(_ name: String) { app.buttons[name].tap() }
+    func press(_ name: String) { app.buttons[name].choose() }
 
     /// Returns the button with this value among those that share a name, such as one in each row.
     func button(_ name: String, of value: String) -> XCUIElement? {
@@ -66,13 +63,18 @@ struct InventedApp {
             .first { $0.valueText == value }
     }
 
-    /// Swipes across above the strip, which leads to the next week, month or year on the way.
-    func go(_ way: Way) {
-        let (left, right, height) = (0.2, 0.8, 0.2)
+    /// Flicks the strip, which lets it run over many weeks.
+    func flick(_ way: Way) {
+        let middle = 0.5
+        flick(way, in: strip, at: middle)
+    }
+
+    /// Flicks across an element, at a part of its height.
+    func flick(_ way: Way, in element: XCUIElement, at height: Double) {
+        let (left, right) = (0.2, 0.8)
         let (start, end) = way == .back ? (left, right) : (right, left)
-        let first = app.coordinate(withNormalizedOffset: CGVector(dx: start, dy: height))
-        let last = app.coordinate(withNormalizedOffset: CGVector(dx: end, dy: height))
-        first.press(forDuration: 0, thenDragTo: last, withVelocity: .fast, thenHoldForDuration: 0)
+        element.coordinate(withNormalizedOffset: CGVector(dx: start, dy: height))
+            .flick(to: element.coordinate(withNormalizedOffset: CGVector(dx: end, dy: height)))
     }
 
     /// Ends the app as a person does in the list of the apps, and starts it again.

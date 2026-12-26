@@ -36,9 +36,9 @@ extension InventedApp {
     /// Returns whether a figure comes to be open.
     func isOpen(_ figure: Figure) -> Bool { speaks("Open", for: figure) }
 
-    /// Returns whether all figures come to be closed.
+    /// Returns whether all figures that can be opened come to be closed.
     func isClosed() -> Bool {
-        Figure.allCases.allSatisfy { speaks("Closed", for: $0) }
+        Figure.allCases.filter { !Self.isAlwaysOpen($0) }.allSatisfy { speaks("Closed", for: $0) }
     }
 
     /// Returns whether a figure comes to be spoken with this sentence.
@@ -46,11 +46,11 @@ extension InventedApp {
         self.figure(figure).wait(for: \.label, toEqual: sentence, timeout: Self.patience)
     }
 
-    /// Taps where a figure stands.
+    /// Taps or clicks where a figure stands.
     func tap(_ figure: Figure) {
-        // The element only speaks, and the finger meets what lies below it.
+        // The element only speaks, and what lies below it is meant.
         let place = CGVector(dx: Self.middle, dy: Self.middle)
-        self.figure(figure).coordinate(withNormalizedOffset: place).tap()
+        self.figure(figure).coordinate(withNormalizedOffset: place).choose()
     }
 
     private func shows(_ period: String, in figure: Figure) -> Bool {

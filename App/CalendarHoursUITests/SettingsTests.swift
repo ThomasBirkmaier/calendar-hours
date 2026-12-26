@@ -6,22 +6,22 @@ final class SettingsTests: XCTestCase {
     /// A step changes the target at once, and the figures have it when the settings close.
     func testTargetChangesTheFigures() throws {
         let app = InventedApp()
-        app.press("settings")
+        app.openSettings()
         XCTAssertTrue(app.offers("36 hours a week since October 2026"))
         app.press("36 hours a week since October 2026")
         XCTAssertTrue(app.offers("More"))
-        try XCTUnwrap(app.button("More", of: "36 hours a week from October 2026")).tap()
+        try XCTUnwrap(app.button("More", of: "36 hours a week from October 2026")).choose()
         XCTAssertTrue(app.offers("36.1 hours a week since October 2026"))
-        app.press("settings")
+        app.closeSettings()
         let sentence = "This week, 11 to 17 January: actual 37.5 hours, target 36.1 hours"
         XCTAssertTrue(app.says(sentence, for: .hoursOfWeek))
         XCTAssertFalse(app.app.buttons["36.1 hours a week since October 2026"].exists)
     }
 
-    /// A choice is selected by a tap, and its word says so.
+    /// A choice is selected by a tap or a click, and its word says so.
     func testSecondWorkCalendarCounts() {
         let app = InventedApp()
-        app.press("settings")
+        app.openSettings()
         XCTAssertTrue(app.offers("Work is in Office"))
         app.press("Work is in Office")
         XCTAssertTrue(app.offers("Training, 4 hours a week"))
@@ -34,7 +34,7 @@ final class SettingsTests: XCTestCase {
     func testCalendarThatIsLeftOutCanComeBack() {
         let app = InventedApp()
         let training = "Training, 20.8 hours this year"
-        app.press("settings")
+        app.openSettings()
         XCTAssertTrue(app.offers("All other calendars shown"))
         app.press("All other calendars shown")
         XCTAssertTrue(app.offers(training))

@@ -1,6 +1,7 @@
 PRODUCT_BUNDLE_IDENTIFIER = $(APP_IDENTIFIER).ui-tests
 TEST_TARGET_NAME = CalendarHours
-// XCTest has two fingers and a home button only for the iPhone.
+// XCTest has two fingers and a home button only for the iPhone, and a pointer only for the Mac.
 EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*] = *+iOS.swift
+EXCLUDED_SOURCE_FILE_NAMES[sdk=iphone*] = *+Mac.swift
 LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @loader_path/Frameworks
 LD_RUNPATH_SEARCH_PATHS[sdk=macosx*] = @executable_path/../Frameworks @loader_path/../Frameworks

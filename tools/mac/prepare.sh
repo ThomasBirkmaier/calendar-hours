@@ -63,29 +63,12 @@ leave_out_rights() {
   change App/Config/Product.xcconfig 'REGISTER_APP_GROUPS = YES' 'REGISTER_APP_GROUPS = NO'
 }
 
-# On a Mac, XCTest taps a place and drags from it only in a Touch Bar, says its documentation, and
-# an app as a whole may have no place. So the same tests click, and in the window.
-let_tests_click() {
-  local tests=App/CalendarHoursUITests file
-  change "${tests}/InventedApp.swift" 'first[.]press(forDuration' 'first.click(forDuration'
-  for file in InventedApp InventedApp+Figures HomeTests StripTouchTests SettingsTests; do
-    change "${tests}/${file}.swift" '[.]tap()' '.click()'
-  done
-  for file in InventedApp HomeTests; do
-    change "${tests}/${file}.swift" 'app[.]coordinate(' 'app.windows.firstMatch.coordinate('
-  done
-  # What a Mac does not show in this time, it does not show at all, and each wait costs money.
-  change "${tests}/InventedApp.swift" 'patience: TimeInterval = 30' 'patience: TimeInterval = 8'
-}
-
 rm -rf "${OUT}"
 mkdir -p "${SOURCE}"
 git archive HEAD | tar -xf - -C "${SOURCE}"
 allow_warnings
 leave_out_rights
-let_tests_click
 printf 'In the copy that is built here:\n'
-printf -- '- %s\n' 'warnings are no errors' 'the app has no group and no store in iCloud' \
-  'the UI tests click where they tap on an iPhone, and wait 8 s instead of 30 s'
+printf -- '- %s\n' 'warnings are no errors' 'the app has no group and no store in iCloud'
 show_all_effects
 tell_machine

@@ -25,11 +25,17 @@ extension HomeMeasures {
             if isOnSheet { Self.sheet } else { element.tap == nil ? 0 : Self.button }
         }
 
+        /// What a tap opens, or what stands there for good, or nil for what only is read.
+        private var opened: Place.Open? {
+            if element.subject == .hoursOfWeek { return .hours(.week) }
+            guard case .step(.tap(let open)) = element.tap else { return nil }
+            return open
+        }
+
         /// The name by which a test finds the hours or the days on site of a period, or nil for
         /// everything else.
         var identifier: String? {
-            guard case .step(.tap(let open)) = element.tap else { return nil }
-            return switch open {
+            switch opened {
             case .hours(let unit): "hours of the \(unit)"
             case .attendance(let unit): "days on site of the \(unit)"
             default: nil

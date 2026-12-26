@@ -33,10 +33,10 @@ final class TitlesTests: XCTestCase {
         let title = app.app.buttons["Swimming, 42 hours"]
         let longest = app.app.buttons["Cycling, 72.5 hours"]
         let first = longest.top
-        title.tap()
+        title.choose()
         XCTAssertTrue(title.comes(to: first))
         // Once it closes, the list is back at its beginning.
-        title.tap()
+        title.choose()
         XCTAssertTrue(longest.comes(to: first))
         XCTAssertGreaterThan(title.top, first)
     }
@@ -51,7 +51,7 @@ final class TitlesTests: XCTestCase {
         app.press("Focus, 69 hours")
         let title = app.app.buttons["Review, 1.5 hours"]
         XCTAssertTrue(title.waitForExistence(timeout: InventedApp.patience))
-        title.tap()
+        title.choose()
         XCTAssertTrue(title.wait(for: \.valueText, toEqual: "Open", timeout: InventedApp.patience))
         let events = app.app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", ": Review from"))
@@ -59,7 +59,7 @@ final class TitlesTests: XCTestCase {
         XCTAssertTrue(title.isHittable)
         XCTAssertTrue(events.firstMatch.isHittable)
         // It stays in sight when it closes.
-        title.tap()
+        title.choose()
         XCTAssertTrue(events.firstMatch.waitForNonExistence(timeout: InventedApp.patience))
         XCTAssertTrue(title.isHittable)
     }

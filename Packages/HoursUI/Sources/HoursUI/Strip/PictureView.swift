@@ -58,10 +58,12 @@ struct PictureView: View {
     private func weeks(at moment: Date) -> some View {
         let palette = isGlass ? plain.belowGlass() : plain
         let scale = session.screen.scale(at: moment)
-        let marks = session.picture.marks(on: scale)
-        let runner = session.picture.runner(on: scale, isBent: isGlass)
+        let picture = session.picture.read(by: session.pointing.strip, at: moment)
+        let marks = picture.marks(on: scale)
+        let label = picture.label(on: scale, width: session.widths.width(of:in:))
+        let runner = picture.runner(on: scale, isBent: isGlass)
         return MeasuredCanvas(meter: session.meter) { context in
-            MarkPainter(palette: palette).paint(marks, in: context)
+            MarkPainter(palette: palette).paint(marks + label, in: context)
         }
         .overlay(alignment: .topLeading) {
             RunnerView(
@@ -95,6 +97,7 @@ struct PictureView: View {
             widths: session.widths,
             meter: session.meter,
             turn: session.turnList,
+            point: { session.point(at: $0) },
             take: take,
         )
         .modifier(Pulling(report: session.drag))

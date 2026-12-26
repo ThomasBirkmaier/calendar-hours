@@ -47,11 +47,10 @@ show_tests() {
 tests=("${PWD}/${PRODUCTS}"/*.xctestrun)
 [[ -f "${tests[0]}" ]] || fail "there are no tests to run"
 keep_pictures "${tests[0]}"
-printf 'left out: SettingsTests, as the app has no button for the settings on a Mac yet\n'
 status=0
 "${LIMIT}" "$(($1 - 30))" xcodebuild test-without-building -xctestrun "${tests[0]}" \
   -destination 'platform=macOS,arch=arm64' -resultBundlePath "${RESULTS}" \
-  -skip-testing:CalendarHoursUITests/SettingsTests -parallel-testing-enabled NO \
+  -parallel-testing-enabled NO \
   -test-timeouts-enabled YES -default-test-execution-time-allowance 60 \
   -maximum-test-execution-time-allowance 60 -collect-test-diagnostics never \
   >"${LOG}" 2>&1 || status="$?"

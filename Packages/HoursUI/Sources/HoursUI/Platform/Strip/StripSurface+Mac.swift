@@ -5,6 +5,8 @@
     ///
     /// Nothing in it can be seen.
     struct StripSurface: View {
+        /// The session whose weeks move.
+        let session: Session
         @State
         private var hand: StripHand
         /// Whether the pointer holds the strip.
@@ -22,6 +24,7 @@
                     }
                 )
                 .pointerStyle(isHeld ? .grabActive : .grabIdle)
+                .modifier(Hovering(read: \.self, tell: session.point))
                 .background { WheelReader { hand.follow($0) } }
                 .modifier(StripFocus())
                 .onDisappear { hand.end() }
@@ -33,6 +36,7 @@
         ///   - scroll: Tells the session what a hand does.
         ///   - session: The session whose weeks move.
         init(scroll: StripScroll, session: Session) {
+            self.session = session
             _hand = State(
                 initialValue: StripHand(
                     session,

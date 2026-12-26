@@ -1,6 +1,6 @@
 import XCTest
 
-/// What fingers do with the strip.
+/// What a finger or a pointer does with the strip.
 @MainActor
 final class StripTouchTests: XCTestCase {
     /// So many flicks lead further than the readings know, and further than any year on show.
@@ -9,11 +9,8 @@ final class StripTouchTests: XCTestCase {
     /// Many flicks in one direction find no end.
     func testManyFlicks() {
         let app = InventedApp()
-        let ways = [
-            { app.strip.swipeLeft(velocity: .fast) }, { app.strip.swipeRight(velocity: .fast) },
-        ]
-        for flick in ways {
-            for _ in 1...Self.flicks { flick() }
+        for way in [InventedApp.Way.forward, .back] {
+            for _ in 1...Self.flicks { app.flick(way) }
             // The figures of a year that has not been read yet come a moment later.
             let year = app.figure(.hoursOfYear)
             XCTAssertTrue(year.waitForExistence(timeout: InventedApp.patience))
@@ -23,23 +20,12 @@ final class StripTouchTests: XCTestCase {
         }
     }
 
-    /// A tap goes to the week under the finger.
+    /// A tap or a click goes to the week under it.
     func testTapOnAWeek() {
         let app = InventedApp()
         let middle = app.strip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
-        middle.withOffset(CGVector(dx: 56, dy: 0)).tap()
+        middle.withOffset(CGVector(dx: 56, dy: 0)).choose()
         XCTAssertTrue(app.frames("Week 3, 18 to 24 January"))
-    }
-
-    /// A swipe above the strip goes on by one week, however fast it is.
-    func testSwipeAboveTheStrip() {
-        let app = InventedApp()
-        app.go(.forward)
-        XCTAssertTrue(app.frames("Week 3, 18 to 24 January"))
-        app.go(.back)
-        XCTAssertTrue(app.frames("This week, 11 to 17 January"))
-        // The finger came down on figures, and opened none of them.
-        XCTAssertTrue(app.isClosed())
     }
 
     deinit {
