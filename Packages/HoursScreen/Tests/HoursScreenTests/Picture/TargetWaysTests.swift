@@ -5,31 +5,6 @@ import Testing
 /// The line at the target of a week and the space that its days keep free, in every frame of the
 /// ways on which they change.
 struct TargetWaysTests {
-    /// The marks of a week as they lie on the pixels of a screen.
-    private struct Look {
-        let line: Mark
-        let spaces: [Mark]
-        let days: [Mark]
-
-        /// How far the line reaches to the left.
-        var end: Double { line.line[0].left }
-        /// How far the space of the days reaches there where nothing of the line shines through.
-        var side: Double {
-            spaces.filter { $0.opacity == 1 }.compactMap(\.block?.left).min() ?? .infinity
-        }
-
-        /// Returns how much is seen of the line in front of its days, from 0 to its thickness.
-        func thickness(on screen: Pixels) -> Double {
-            let (middle, width) = (line.line[0].top, line.weight ?? 0)
-            let rows = stride(from: 0.5, to: width * screen.density, by: 1)
-                .map { middle - width / 2 + $0 / screen.density }
-            return rows.reduce(0) { sum, row in
-                let covers = (spaces + days).filter { ($0.block?.top ?? .infinity) < row }
-                return sum + covers.reduce(line.opacity) { $0 * (1 - $1.opacity) }
-            }
-        }
-    }
-
     /// The number of the week that is drawn.
     private static let week = 10
 
@@ -52,21 +27,9 @@ struct TargetWaysTests {
         return StripScale(pose, width: width, on: screen)
     }
 
-    /// Returns the look of a week with some hours on site on its Monday, or nil without a line.
-    private func look(_ hours: Double, of target: Double, on scale: StripScale) -> Look? {
-        let column = WeekColumn.of([(hours, .onSite)], target: target)
-        let picture = ColumnPicture(
-            column: column,
-            number: Self.week,
-            scale: scale,
-            nearness: Nearness(scale.pose, isOnGlass: false),
-        )
-        let weeks = ChangingWeeks(now: [Self.week: column], past: [:], part: 1, lastPart: 1)
-        let marks = TargetPicture(columns: weeks, scale: scale)
-            .marks(of: Self.week, behind: [.init(picture)], seen: 1)
-            .map { $0.sharp(on: scale.pixels) }
-        let days = picture.marks().map { $0.sharp(on: scale.pixels) }
-        return marks.first.map { Look(line: $0, spaces: Array(marks.dropFirst()), days: days) }
+    /// Returns the look of a week with some hours, or nil without a line.
+    private func look(_ hours: Double, of target: Double, on scale: StripScale) -> TargetLook? {
+        TargetLook(hours, of: target, in: Self.week, on: scale)
     }
 
     @Test(arguments: [Pixels(density: 2), .sharpest])
