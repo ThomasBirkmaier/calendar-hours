@@ -9,11 +9,12 @@ extension Room {
     /// Creates the space of a window with a width and a height of 720, as a new one has.
     static func window(_ width: Double) -> Self { window(Size(width: width, height: 720)) }
 
-    /// Creates the space of a window with a toolbar of 52, on a display of two pixels in a point.
-    static func window(_ size: Size) -> Self {
+    /// Creates the space of a window with a toolbar of 52, by default on a display of two pixels in
+    /// a point.
+    static func window(_ size: Size, density: Double = 2) -> Self {
         Self(
             size: Size(width: size.width, height: size.height - 52),
-            density: 2,
+            density: density,
             hasTitleBar: true,
         )
     }

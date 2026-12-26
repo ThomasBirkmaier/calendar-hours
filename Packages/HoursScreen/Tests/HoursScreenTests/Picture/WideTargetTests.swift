@@ -13,8 +13,13 @@ struct WideTargetTests {
     private static let opens = [nil, Place.Open.hours(.month), .hours(.year)]
 
     /// Returns the scale of the strip some weeks beside the present one, and the number of this.
-    private func scale(_ window: Size, _ open: Place.Open?, away: Double = 0) -> (StripScale, Int) {
-        let room = Room.window(window)
+    private func scale(
+        _ window: Size,
+        _ open: Place.Open?,
+        away: Double = 0,
+        density: Double = 2,
+    ) -> (StripScale, Int) {
+        let room = Room.window(window, density: density)
         let pose = Pose.resting(open, in: room.arrangement)
         let beside = pose.with(.week, pose.week - away)
         let day = Day(14, 10, 2_026)
@@ -27,8 +32,8 @@ struct WideTargetTests {
         window: Size,
         open: Place.Open?,
     ) throws {
-        for away in [0.0, 3] {
-            let (scale, week) = scale(window, open, away: away)
+        for (away, density) in [(0.0, 1.0), (3, 1), (0, 2), (3, 2)] {
+            let (scale, week) = scale(window, open, away: away, density: density)
             for target in stride(from: 30.0, to: 33, by: 0.1) {
                 // The first of them is just enough for the figures to differ.
                 for missing in [0.051, 0.1, 0.3, 0.6, 4] {
