@@ -14,6 +14,7 @@ extension SettingsSizes {
         static let corner = 5.0
         static let button = 30.0
         static let cross = 5.5
+        static let links = 36.0
         static let left = 7.4
         static let right = 1.0
         /// The square of a sign, and the one that a finger gets.
@@ -36,6 +37,7 @@ extension SettingsSizes {
         corner: Pointer.corner,
         button: Pointer.button,
         cross: Pointer.cross,
+        links: Pointer.links,
         left: Pointer.left,
         right: Pointer.right,
         signs: Pointer.sign / Pointer.signOfTouch,

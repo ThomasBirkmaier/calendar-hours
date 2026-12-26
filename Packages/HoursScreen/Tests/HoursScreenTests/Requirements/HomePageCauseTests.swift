@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -64,6 +65,32 @@ struct HomePageCauseTests {
         onlyActualHoursStay(in: row, withheldBy: try #require(scenario.facts.cause))
         #expect(row.hours.actual == .known("37.5") && row.hours.behindActual == "h")
         #expect(row.hours.spoken == "\(row.name.title): actual 37.5 hours")
+    }
+
+    @Test(arguments: units)
+    mutating func `a missing commute calendar leaves the hours with their target`(
+        unit: Period.Unit
+    ) throws {
+        let known = scenario.row(unit)
+        #expect(known.onSite?.rate.percent.content != nil && known.upToToday != nil)
+        scenario.removeCalendar(Scenario.commute)
+        let (row, cause) = (scenario.row(unit), try #require(scenario.facts.cause))
+        #expect(row.hours == known.hours && row.hours.target.content != nil)
+        #expect(row.line == known.line && row.upToToday == known.upToToday)
+        #expect(row.onSite?.rate.percent == .withheld(cause))
+        #expect(row.onSite?.goal == nil && row.onSite?.remaining == nil)
+        let open = scenario.row(unit, beside: .attendance(unit))
+        #expect(open.onSite?.split?.text == .withheld(cause))
+    }
+
+    @Test(arguments: units)
+    mutating func `a missing commute calendar withholds no target that nobody has set`(
+        unit: Period.Unit
+    ) {
+        scenario.settings.removeTarget(from: Month(1, of: 2_026), at: .now)
+        scenario.removeCalendar(Scenario.commute)
+        let row = scenario.row(unit)
+        #expect(row.hours.actual == .known("37.5") && row.hours.target == .nothing)
     }
 
     @Test

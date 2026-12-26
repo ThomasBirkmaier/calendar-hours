@@ -51,7 +51,7 @@ extension LineRoom {
     /// Creates the room of a week from what the calendars say about its days.
     init(of week: Period, _ records: [DayRecord], _ facts: Facts) {
         let whole = facts.wholeLine(of: week)
-        let daysOff = facts.cause == nil ? records.count { $0.dayOff != nil } : 0
+        let daysOff = facts.knows(.targetHours) ? records.count { $0.dayOff != nil } : 0
         self.init(
             hours: (whole ?? .zero) / .hours(1),
             part: whole == nil ? 0 : 1,

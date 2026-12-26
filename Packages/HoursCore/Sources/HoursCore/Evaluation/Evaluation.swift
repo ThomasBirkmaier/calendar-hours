@@ -14,8 +14,7 @@ public struct Evaluation: Sendable {
     private let records: [Day: DayRecord]
     /// The other calendars that have a timed event.
     private let others: [CalendarID: OtherCalendar]
-    private let known: CalendarAssignment.Known
-    private let countsAttendance: Bool
+    private let rules: EvaluationRules
 
     /// Whether any other calendar has a timed event.
     public var hasOtherCalendars: Bool { !others.isEmpty }
@@ -37,9 +36,18 @@ public struct Evaluation: Sendable {
         records = days.reduce(into: [:]) { $0[$1] = DayRecord(of: $1, in: index, rules: rules) }
         others = index.others
         titles = index.titles
-        known = rules.known
-        countsAttendance = rules.countsAttendance
+        self.rules = rules
         self.clock = clock
+    }
+
+    /// Returns the sum of the time with the commute, or nil without a commute event.
+    ///
+    /// One is enough, also when work covers all of it: the figure then says that it adds nothing.
+    private static func withCommute(of records: [DayRecord]) -> Duration? {
+        guard records.contains(where: { $0.events.contains(where: \.isCommute) }) else {
+            return nil
+        }
+        return records.map(\.withCommute).reduce(.zero, +)
     }
 
     /// Returns the sum of the target hours, or nil when no weekly target applies on any weekday.
@@ -56,7 +64,7 @@ public struct Evaluation: Sendable {
     /// Returns what the calendars say about a day, or nil when the day is not evaluated or a work
     /// calendar is missing.
     public func record(of day: Day) -> DayRecord? {
-        known == .nothing ? nil : records[day]
+        rules.knows(.actualHours) ? records[day] : nil
     }
 
     /// Returns the sums over a period, or nil when not all of its days are evaluated.
@@ -66,9 +74,11 @@ public struct Evaluation: Sendable {
         guard !found.isEmpty else { return nil }
         return HoursSummary(
             period: period,
-            actual: known == .nothing ? nil : found.map(\.actual).reduce(.zero, +),
+            actual: rules.knows(.actualHours)
+                ? found.map(\.actual).reduce(.zero, +) : nil,
+            withCommute: rules.knows(.timeWithCommute) ? Self.withCommute(of: found) : nil,
             target: Self.target(of: found),
-            attendance: countsAttendance
+            attendance: rules.countsAttendance
                 ? AttendanceRate(of: found.compactMap(\.attendance)) : nil,
             otherCalendars: others.compactMapValues { $0.sum(over: days) },
         )
@@ -103,7 +113,7 @@ public struct Evaluation: Sendable {
     /// The number can be higher than that of the open days, because the event of a past day can
     /// still be entered.
     public func remainingDays(in month: Month, goal: OnSiteGoal, today: Day) -> Int? {
-        guard month.days.upperBound >= today, countsAttendance else { return nil }
+        guard month.days.upperBound >= today, rules.countsAttendance else { return nil }
         let counting = evaluated(month.days)
             .compactMap { DayKind($0, today: today) }
             .filter { $0 != .notRecorded }

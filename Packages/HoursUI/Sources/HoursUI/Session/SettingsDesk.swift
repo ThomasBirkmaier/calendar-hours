@@ -1,4 +1,5 @@
 import Foundation
+import HoursCore
 import HoursDevice
 import HoursScreen
 import Observation
@@ -39,20 +40,34 @@ final class SettingsDesk {
     /// Changes a setting, or notes the change as an answer to what the app proposes.
     func take(_ change: SettingsChange, at time: Date) {
         memory.keep(change, in: shown, at: time)
-        if !shown.isProposal { set(change, at: time) }
+        if !shown.isProposal { set { try change.apply(to: &$0, at: time) } }
         changes += 1
     }
 
     /// Sets what the app proposes, together with all answers.
     func confirm(_ proposal: SettingsChange, at time: Date) {
-        set(proposal, at: time)
+        set { try proposal.apply(to: &$0, at: time) }
         // Without the settings, the answers are all that is left of what the person wants.
         if memory.isStored { memory.forgetAnswers() }
     }
 
-    private func set(_ change: SettingsChange, at time: Date) {
+    /// Deletes all settings on this device and on the others.
+    ///
+    /// When the device cannot store it, everything stays as it was.
+    func delete(at time: Date) {
+        set { $0.deleteAll(at: time) }
+        if memory.isStored { forget() }
+        changes += 1
+    }
+
+    /// Forgets what the app remembers beside the settings, such as a goal that was switched off.
+    func forget() {
+        memory = SettingsMemory()
+    }
+
+    private func set(_ edit: (inout SettingsDocument) throws -> Void) {
         do {
-            try store.change { try change.apply(to: &$0, at: time) }
+            try store.change(edit)
             memory.isStored = true
         } catch {
             memory.isStored = false

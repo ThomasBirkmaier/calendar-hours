@@ -14,14 +14,15 @@ struct SumsTests {
     /// Returns 400 events with any title and length in any calendar.
     private static func scenario(_ dice: inout Dice) throws -> Scenario {
         var scenario = Scenario()
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         scenario.select("Sick", in: .sickness)
         scenario.select("Epiphany", in: .holidays)
         for (month, hours) in weekly {
             try scenario.setTarget(hours, from: month)
         }
         let calendars =
-            [Scenario.work, Scenario.work, Scenario.vacation, Scenario.holidays] + others
+            [Scenario.work, Scenario.work, Scenario.commute, Scenario.vacation, Scenario.holidays]
+            + others
         for _ in 1...400 {
             let day = days.lowerBound.advanced(by: .random(in: -3...399, using: &dice))
             let title = Self.titles[.random(in: 0..<Self.titles.count, using: &dice)]
@@ -52,6 +53,7 @@ struct SumsTests {
             let direct = DirectSums(over: period, of: scenario)
             let summary = try #require(evaluation.summary(of: period))
             #expect(summary.actual == direct.actual)
+            #expect(summary.withCommute == direct.withCommute)
             #expect(summary.target == direct.target(Self.weekly))
             #expect(summary.attendance?.attendanceDays ?? 0 == direct.attendance[0])
             #expect(summary.attendance?.recordedDays ?? 0 == direct.attendance[1])
@@ -82,6 +84,7 @@ struct SumsTests {
             let period = Period(.month, containing: month.first)
             let (sums, known) = (after.summary(of: period), before.summary(of: period))
             #expect(sums?.actual == known?.actual && sums?.target == known?.target)
+            #expect(sums?.withCommute == known?.withCommute)
             #expect(sums?.attendance == known?.attendance)
             #expect(
                 sums?.otherCalendars == known?.otherCalendars.filter { !leftOut.contains($0.key) }

@@ -2,7 +2,7 @@
 
 An app for iPhone and Mac that reads your working hours from the calendars you keep anyway. It shows
 each week, month and year against your weekly target and, if you want to know it, your share of days
-on site. It is in the making and not out yet.
+on site. It is not out yet.
 
 ## How it counts
 
@@ -12,8 +12,8 @@ on site. It is in the making and not out yet.
   once, and a gap is a break.
 - **The target** is set for a week from Monday to Friday, and can change with the first day of any
   month. Vacation, sickness and a holiday without work lower it by one fifth for each day.
-- **On site** is a day with a commute in the calendar, and a day off counts as one. Who names no title
-  as a commute sees nothing of it.
+- **On site** is a day with a commute, and a day off counts as one. Commutes stand in a calendar of their own,
+  so they are no work. Who has none sees nothing of it.
 - **Other calendars** have their hours as well, without a target.
 
 `spec/` holds the exact rules as requirements, and the [glossary](docs/glossary.md) the terms.
@@ -41,7 +41,7 @@ the app, its widget extension and the UI tests.
 | --- | --- |
 | [Architecture](docs/architecture.md) | the packages, the way of the data, the rules that keep the figures true |
 | [Design](docs/design.md) | the look and the movement of every screen |
-| [Development](docs/development.md) | the gate, the tests, the evidence, the release |
+| [Development](docs/development.md) | the gate, the tests, the evidence, the homepage, the release |
 
 ## Start
 

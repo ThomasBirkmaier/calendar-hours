@@ -10,6 +10,11 @@ struct SettingKey: Codable, Hashable, Sendable {
         case target
     }
 
+    /// The kind of the titles of commutes, which the first version had.
+    ///
+    /// No other setting may ever use it: the first version would take it for a title.
+    private static let commuteTitle = "commute"
+
     /// The on-site goal.
     static let onSiteGoal = Self(.goal)
 
@@ -18,6 +23,9 @@ struct SettingKey: Codable, Hashable, Sendable {
 
     private let kind: String
     private let names: [String]
+
+    /// Whether this version no longer has such a setting.
+    var isRetired: Bool { kind == Self.commuteTitle }
 
     /// The calendar whose role the setting holds, or nil for another kind of setting.
     var calendar: CalendarDescription? {

@@ -19,6 +19,8 @@ struct SettingsSizes: Hashable {
     /// The box of a small button, and the height of the cross in it.
     let button: Double
     let cross: Double
+    /// The height of the last line, whose words are as large as what speaks for a choice.
+    let links: Double
     /// How far the first chevron stands over the left edge, and the cross over the right one.
     let left: Double
     let right: Double

@@ -3,7 +3,7 @@ id: e90984f8-8c98-4584-b0a6-fe5adc101f1a
 type: system-requirement
 status: draft
 title: Select sick titles
-rationale: "Sickness can be recognised only by the title. Assumed: The title can be anything, as with commutes."
+rationale: "Sickness can be recognised only by the title. Assumed: The title can be anything."
 requirement-type: functional
 acceptance-criteria:
   - key: c1dt

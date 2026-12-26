@@ -46,17 +46,17 @@ extension Room {
     /// leaves with them, and the hours of the same month or year have one of their own.
     public func frames(_ pose: Pose) -> [Mark] {
         let heights = heights(pose)
-        let seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
         return ([week(pose, heights)] + others(pose, places(pose, heights)))
-            .map { $0.faded(to: seen) }
+            .map { $0.faded(to: pose.besideSettings) }
             .filter(\.isSeen)
     }
 
     /// Returns the box around the hours or the days on site of a week, of a month or of a year of a
     /// page or a sheet.
     ///
-    /// It is that of their frame, whether they are open or not. So the boxes of a row touch at its
-    /// upright line, and without days on site the hours have all of it.
+    /// It is that of their frame, but for the line of the time with the commute, which only opened
+    /// hours have. So the boxes of a row touch at its upright line, and without days on site the
+    /// hours have all of it.
     public func box(of unit: Period.Unit, isOnSite: Bool, _ pose: Pose) -> Box {
         let places = places(pose, heights(pose))
         return switch unit {
@@ -86,12 +86,13 @@ extension Room {
     private func week(_ pose: Pose, _ heights: Heights) -> Mark {
         let columns = columns(pose)
         let top = heights.headline - Figure.head * text
+        let foot = heights.figure + Figure.foot * text + heightOfCommute(onSite: pose.onSite)
         let left = columns.left - Columns.outside
         let box = Box(
             left: left,
             top: top,
             width: columns.hoursEnd - left,
-            height: heights.figure + Figure.foot * text - top,
+            height: foot - top,
         )
         let stands = arrangementWay(pose).rows
         return frame(around: box, seen: pose.opening.part(of: Figure.comes) * (1 - stands))

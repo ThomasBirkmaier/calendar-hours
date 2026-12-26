@@ -30,7 +30,7 @@ extension TestSession {
         session.take(try #require(button.tap)) { Issue.record("Nothing else has to be opened.") }
     }
 
-    /// Selects the title of the commute or clears it, and waits until the screen follows.
+    /// Gives the commute calendar its role or takes it away, and waits until the screen follows.
     func countDaysOnSite(_ isCounted: Bool) async throws {
         try session.desk.store.change { $0.countDaysOnSite(isCounted) }
         await until { $0.screen.place.countsDaysOnSite == isCounted }

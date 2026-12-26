@@ -255,11 +255,12 @@ the strip with the hours of the weeks
 - Without other calendars the line has the time and "Work" alone. Both come with the hairline above them in
   0.6…1 of `Pose.periodOpen`. `HomeFigures.coveredOthers` has the words while they go.
 
-Its titles have the places and the ways of those of a calendar, and no commute is among them. The strip gets
-lower and keeps everything else that it has with the open hours: the columns, a line above each week that
-[misses its target](strip.md#three-lengths-of-time), the ring, the tick of the present week and the hours of
-the weeks or months. "Target today" goes, as beside an open calendar.
+Its titles have the places and the ways of those of a calendar, and no commute is among them: their time is
+said by "170.8 with commute". The strip gets lower and keeps everything else that it has with the open hours:
+the columns, a line above each week that [misses its target](strip.md#three-lengths-of-time), the ring, the
+tick of the present week and the hours of the weeks or months. "Target today" goes, as beside an open calendar,
+and the time with the commute goes with it.
 
 "Work" touched again and `Step.back` lead back to the open month or year, and a tap on the framed figure does,
 too. From a month to a year and back "Work" stays open, and in a week it closes with the hours. When a work
-calendar goes missing, "Work" goes and the month stays open.
+calendar goes missing, "Work" goes and the month stays open. A missing commute calendar changes nothing here.

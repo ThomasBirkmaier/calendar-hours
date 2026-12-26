@@ -40,6 +40,8 @@ enum AccessDesign {
         /// Between the last line and the button.
         static let head = 26.0
         static let side = 24.0
+        /// Between the button and the words below it.
+        static let foot = 12.0
         /// How much is seen of it while a finger presses it.
         static let pressed = 0.85
     }

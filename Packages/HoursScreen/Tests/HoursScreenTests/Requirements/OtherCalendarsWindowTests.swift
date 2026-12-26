@@ -104,7 +104,8 @@ struct OtherCalendarsWindowTests {
     @Test
     func `[SR-a12787a3bdfc/AK-bzcg] the opened days take their place in a narrow window`() {
         let hours = Step.tap(.hours(.week))
-        #expect(scenario.figures(in: 440)?.others != nil)
+        #expect(scenario.figures(in: 440)?.others?.isPaged == false)
+        #expect(scenario.figures(in: 756)?.others?.isPaged == true)
         #expect(scenario.figures(in: 440, after: [hours])?.others == nil)
         #expect(scenario.figures(in: 440, after: [hours, hours])?.others != nil)
         #expect(scenario.figures(in: 440, after: [.tap(.settings(nil))])?.others != nil)

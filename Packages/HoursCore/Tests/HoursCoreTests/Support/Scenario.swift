@@ -7,6 +7,10 @@ struct Scenario {
     static let work = CalendarID("work")
     static let vacation = CalendarID("vacation")
     static let holidays = CalendarID("holidays")
+    static let commute = CalendarID("commute")
+    /// Further calendars for the roles of the first ones.
+    static let secondWork = CalendarID("work 2")
+    static let secondCommute = CalendarID("commute 2")
     static let training = CalendarID("training")
     static let household = CalendarID("household")
     static let garden = CalendarID("garden")
@@ -15,7 +19,7 @@ struct Scenario {
 
     var clock = DayClock(timeZone: .current)
     /// The calendars of the device about which the settings can say something.
-    var calendars = [work, vacation, holidays]
+    var calendars = [work, vacation, holidays, commute]
     var events: [CalendarEvent] = []
     var settings = SettingsDocument()
 
@@ -45,6 +49,12 @@ struct Scenario {
     /// Gives a calendar a role, or takes its role away.
     mutating func assign(_ role: CalendarRole?, to calendar: CalendarID) {
         settings.assign(role, to: Self.description(of: calendar), at: .now)
+    }
+
+    /// Adds a calendar with a role to the device.
+    mutating func addCalendar(_ calendar: CalendarID, as role: CalendarRole) {
+        calendars.append(calendar)
+        assign(role, to: calendar)
     }
 
     /// Leaves a calendar of the device out, or shows it again.
@@ -85,10 +95,10 @@ struct Scenario {
 
     /// Adds a commute event in the morning of each of the days.
     ///
-    /// Its title counts as a commute only when it is selected.
+    /// It counts as one only when its calendar has the role commute.
     mutating func addCommute(on days: some Sequence<Day>) {
         for day in days {
-            add("Commute", on: day, at(7)..<at(8))
+            add("Train", on: day, at(7)..<at(8), in: Self.commute)
         }
     }
 

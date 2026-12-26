@@ -50,6 +50,14 @@ struct HomePicture: View {
             weekRate
             row(.month, figures.month, onSite?.month, at: measures.month)
             row(.year, figures.year, onSite?.year, at: measures.year)
+            WithCommute(
+                text: figures.week.hours.withCommute,
+                place: measures.commute,
+                columns: measures.columns,
+                footOfName: nil,
+            )
+            withCommute(figures.month.hours, at: measures.month)
+            withCommute(figures.year.hours, at: measures.year)
             WeekMarks(marks: week.marks, frames: frames, head: head, meter: meter)
                 .fills(CGRect(x: 0, y: -head, width: whole.width, height: whole.height + head))
         }
@@ -80,6 +88,16 @@ struct HomePicture: View {
                 DayTexts(day: day, place: place)
             }
         }
+    }
+
+    /// Returns the time with the commute below the hours of a month or a year.
+    private func withCommute(_ hours: HoursFigure, at place: PeriodPlace) -> some View {
+        WithCommute(
+            text: hours.withCommute,
+            place: place.commute,
+            columns: place.columns,
+            footOfName: place.height(of: \.note),
+        )
     }
 
     /// Returns the row of the month or the year with its days on site.

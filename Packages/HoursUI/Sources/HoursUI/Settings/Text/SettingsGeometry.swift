@@ -40,6 +40,16 @@ struct SettingsGeometry: Equatable {
         (isIntroduced ? sizes.introduction * text : 0) + line * Double(place)
     }
 
+    /// Returns the height of the whole text while no question is open, with the line that ends it.
+    ///
+    /// - Parameters:
+    ///   - sentences: How many there are.
+    ///   - isIntroduced: Whether an introduction stands above them.
+    /// - Returns: The height in points.
+    func height(of sentences: Int, isIntroduced: Bool) -> Double {
+        top(of: sentences, isIntroduced: isIntroduced) + sizes.links * text
+    }
+
     /// Returns how far the text scrolls so that a sentence is in view together with its question.
     ///
     /// The upper fade does not reach the open word. If the choices go on below the area, its edge

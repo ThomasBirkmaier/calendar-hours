@@ -14,6 +14,19 @@ Above the strip almost nothing moves. The figure that is open gets its frame, th
   centred on the mark but stays between `left` and `hours`. It is there only for the present month or year, and
   not while titles are open below. On the way from an open week it comes while `Heights.narrowing` goes from 0.5
   to 0, because until then the strip is still in its place.
+- "170.8 with commute" has the next line, 16 × `text` below that one: 13 regular in `soft`, with digits of
+  equal width, from `Columns.left` as in the [open week](week.md#head). It keeps this line when there is no
+  mark of today above it, so it is always found in the same place. `HoursFigure.withCommute` has the words,
+  or nil for a period without a commute. `Room.placeOfCommute(in:_:)` has its foot and how much of it is
+  seen: it comes in 0.6…1 of the way and changes with `Springs.sign`. The lower edge of its row moves
+  meanwhile, so it is seen as a whole only where this edge is 5 × `text` below its foot, and not at all where
+  the edge reaches its digits. A page and a sheet of a Mac have [other places](mac.md#page-and-sheet) for it.
+- The open row is 16 × `text` higher at its foot for this line, also in a period without a commute. All below
+  it goes down by as much, and the strip gives it. The texts and the bar keep their distance from the upper
+  edge of the row. With a rate, the week, the list of all calendars, the titles of a calendar or of work or
+  the settings open this line has no room, and neither has it [without days on site](without-on-site.md). On
+  the way each of them takes as much of this room as it is open itself. So a tap on "59%" moves no row, though
+  the hours of this month open with their rate.
 - The chevron down behind the target of the week goes, because the hint has been taken.
 - The line of the other calendars now has the hours of this month or year, and before them "Work", which
   opens the titles of work with their hours, see [Work](calendars.md#work).

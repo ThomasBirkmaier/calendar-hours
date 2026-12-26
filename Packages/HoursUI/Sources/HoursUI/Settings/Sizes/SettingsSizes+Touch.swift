@@ -9,6 +9,7 @@ extension SettingsSizes {
         static let corner = 6.0
         static let button = 44.0
         static let cross = 7.0
+        static let links = 40.0
         static let left = 14.0
         static let right = 8.0
     }
@@ -28,6 +29,7 @@ extension SettingsSizes {
         corner: Touch.corner,
         button: Touch.button,
         cross: Touch.cross,
+        links: Touch.links,
         left: Touch.left,
         right: Touch.right,
         signs: 1,

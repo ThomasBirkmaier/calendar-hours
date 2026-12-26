@@ -6,14 +6,14 @@ import Testing
 
 /// How the screen follows the beginning and the end of the use of days on site.
 struct DaysOnSiteScreenTests {
-    /// What is known without a commute title.
+    /// What is known without a commute calendar.
     private var unused: Facts {
         var scenario = Scenario()
-        scenario.select("Commute", in: .commute, isSelected: false)
+        scenario.assign(nil, to: Scenario.commute)
         return scenario.unread
     }
 
-    /// What is known with a commute title.
+    /// What is known with a commute calendar.
     private var used: Facts { Scenario().unread }
 
     @Test

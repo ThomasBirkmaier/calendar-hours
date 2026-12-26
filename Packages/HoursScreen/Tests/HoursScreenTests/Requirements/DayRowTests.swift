@@ -68,6 +68,14 @@ struct DayRowTests {
     }
 
     @Test
+    mutating func `[SR-2c058470ca47/AK-dxd9] without a commute calendar only the work is said`() {
+        scenario.removeCalendar(Scenario.commute)
+        let row = scenario.days().first
+        #expect(row?.noEvents == "No work" && row?.spoken == "Monday, 12 October: no work")
+        #expect(scenario.page(of: monday).noEvents == "No work")
+    }
+
+    @Test
     mutating func `[SR-9ff76a83f7a6/AK-hc5k] a day of vacation has its reason`() {
         scenario.addAllDay("Hiking", on: monday...monday)
         let row = scenario.days().first

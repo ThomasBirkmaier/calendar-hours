@@ -37,7 +37,7 @@ struct SettingsText: View {
 
     /// The height of the text without a question.
     private var plain: Double {
-        geometry.top(of: page.sentences.count, isIntroduced: page.introduction != nil)
+        geometry.height(of: page.sentences.count, isIntroduced: page.introduction != nil)
     }
 
     var body: some View {

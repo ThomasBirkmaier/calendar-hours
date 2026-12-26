@@ -14,4 +14,8 @@ public enum Tap: Hashable, Sendable {
     case accessQuestion
     /// Opens the calendar access of the app in the system settings.
     case systemSettings
+    /// Opens the page that says what the app stores, in the browser.
+    case privacyPolicy
+    /// Asks whether all settings are to be deleted, and changes nothing yet.
+    case deletionQuestion
 }

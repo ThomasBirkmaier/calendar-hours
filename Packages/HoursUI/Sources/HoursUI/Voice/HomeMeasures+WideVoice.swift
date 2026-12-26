@@ -6,7 +6,7 @@ extension HomeMeasures {
     /// Returns where something lies that has nothing to tap, or nil where it has no place.
     func box(of subject: SpokenHome.Element.Subject, _ days: [DayPlace]) -> CGRect? {
         switch subject {
-        case .hoursOfWeek: wide?.hoursOfWeek
+        case .hoursOfWeek: (wide?.hoursOfWeek).map { CGRect($0) }
         case .day(let day): days.first { $0.id == day }.map { CGRect($0.box) }
         case .dayKey:
             places.isEmpty ? boxOfLine : places.map(CGRect.init).reduce(.null) { $0.union($1) }

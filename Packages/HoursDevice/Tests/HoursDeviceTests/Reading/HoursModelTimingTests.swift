@@ -52,11 +52,10 @@ struct HoursModelTimingTests {
         await followed.untilReading { _ in followed.hours == .seconds(3_600) }
         let reads = try await followed.untilSilence()
         let time = followed.model.reading?.snapshot.time
-        try followed.settings.change { settings in
-            settings.select(EventTitle("Review"), in: .commute, isSelected: true, at: .now)
-        }
-        await followed.untilReading { _ in followed.hours == .zero }
-        #expect(followed.hours == .zero)
+        let target = Duration.seconds(144_000)
+        try followed.settings.change { try $0.setTarget(target, from: .january2027, at: .now) }
+        await followed.untilReading { $0.evaluation?.summary(of: .week)?.target == target }
+        #expect(followed.model.reading?.evaluation?.summary(of: .week)?.target == target)
         #expect(followed.model.reading?.snapshot.time == time)
         #expect(try await followed.untilSilence() == reads)
     }

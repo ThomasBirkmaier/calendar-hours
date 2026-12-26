@@ -9,6 +9,8 @@ on:
       - ".githooks/**"
       - ".github/**"
       - "tools/**"
+      - "!tools/site/**" # the gate runs only this one of them
+      - "tools/site/promise.js"
       - "**/.swiftlint.yml"
       - "**/Package.swift"
   push:

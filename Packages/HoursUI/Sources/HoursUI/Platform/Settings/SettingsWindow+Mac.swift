@@ -14,6 +14,8 @@
         private var anchor = SettingsAnchor()
         @Environment(\.dismiss)
         private var dismiss
+        @Environment(\.openURL)
+        private var openURL
         @Environment(\.colorScheme)
         private var scheme
         @Environment(\.colorSchemeContrast)
@@ -38,6 +40,7 @@
             .frame(width: SettingsWindowDesign.width)
             .modifier(Look())
             .modifier(FrontWatch())
+            .modifier(DeletionAlert(session: session, isBeside: true))
             .environment(\.calendarColors, session.model.colors)
             .background(TonePalette(scheme, contrast).settings, ignoresSafeAreaEdges: .all)
             .background { SettingsWatch(session: session) { dismiss() } }
@@ -47,7 +50,8 @@
 
         private func take(_ tap: Tap) {
             session.take(tap) {
-                // No word of the settings leads to those of the system.
+                // Only one word here leads out of the app, to the page that says what it stores.
+                if let page = URL.privacyPolicy { openURL(page) }
             }
         }
     }

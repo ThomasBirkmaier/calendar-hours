@@ -11,7 +11,7 @@ extension Room {
         let heights = heights(pose)
         var top = max(heights.month.top, heights.othersEnd)
         if way.sheet > 0 {
-            let rows = heights.strip - restOfPage.heights.month.height
+            let rows = heights.strip - heightsBeforeSheet(pose).month.height
             let days = restOfPage.days.bottom.mixed(with: restOfSheet.days.bottom, way.toSheet)
             let below = max(rows, days + Design.SheetWay.indexHead)
             top = max(rows, heights.othersEnd).mixed(with: below, way.indexLeaves)

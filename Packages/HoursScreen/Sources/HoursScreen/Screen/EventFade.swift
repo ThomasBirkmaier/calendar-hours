@@ -50,6 +50,6 @@ public struct EventFade: Hashable, Sendable {
         if let last, part < turn {
             return EventReading(last.event, seen: last.seen * (1 - part / turn))
         }
-        return next.map { EventReading($0, seen: turn < 1 ? part.part(of: turn...1) : 0) }
+        return next.map { EventReading($0, seen: part.part(of: turn...1)) }
     }
 }

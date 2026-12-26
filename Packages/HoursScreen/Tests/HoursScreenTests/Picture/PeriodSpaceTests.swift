@@ -30,6 +30,7 @@ struct PeriodSpaceTests {
         let most = columns.hours - columns.left - 28 - 9 * row.nameSize * 0.6
         #expect(titles(most - 0.01, in: room, pose) == ["September", "2026"])
         #expect(titles(most + 0.01, in: room, pose) == ["Sep", "2026"])
+        #expect(room.space(pose, of: .month).choosesForms)
     }
 
     @Test
@@ -37,6 +38,7 @@ struct PeriodSpaceTests {
         let column = titles(200, in: .window(440), .resting())
         #expect(column == ["September", "2026"] && titles(200, in: .usual, .resting()) == column)
         #expect(titles(400, in: .window(1_120), .resting(in: .sheet)) == column)
+        #expect(!Room.usual.space(.resting(), of: .month).choosesForms)
     }
 
     @Test

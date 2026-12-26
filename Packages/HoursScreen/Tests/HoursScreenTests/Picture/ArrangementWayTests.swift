@@ -26,7 +26,10 @@ struct ArrangementWayTests {
 
     @Test(arguments: windows, [Pose.Part.page, .sheet])
     func `nothing passes over something else`(window: Size, part: Pose.Part) {
-        for open in [nil, Place.Open.hours(.week), .attendance(.week), .attendance(.month)] {
+        for open in [
+            nil, Place.Open.hours(.week), .hours(.month), .hours(.year), .attendance(.week),
+            .attendance(.month),
+        ] {
             let shared = stands(window, part, open).enumerated()
                 .compactMap { number, stand in stand.shared.map { "\(number): \($0)" } }
             #expect(shared.isEmpty)

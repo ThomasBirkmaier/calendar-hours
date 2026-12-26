@@ -15,4 +15,9 @@ struct Words {
     func contain(anyOf wanted: Set<String>) -> Bool {
         !words.isDisjoint(with: wanted)
     }
+
+    /// Returns whether there are words, and only given ones, which are written in lower case.
+    func consist(onlyOf wanted: Set<String>) -> Bool {
+        !words.isEmpty && words.isSubset(of: wanted)
+    }
 }

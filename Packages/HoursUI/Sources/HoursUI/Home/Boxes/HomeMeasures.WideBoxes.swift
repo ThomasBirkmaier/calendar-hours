@@ -1,4 +1,3 @@
-import CoreGraphics
 import HoursCore
 import HoursScreen
 
@@ -11,7 +10,7 @@ extension HomeMeasures {
         private let onSite: [Period.Unit: Box]
 
         /// The box of the hours of the week, also while there is nothing to click.
-        var hoursOfWeek: CGRect? { hours[.week].map(CGRect.init) }
+        var hoursOfWeek: Box? { hours[.week] }
 
         /// Takes the boxes of all figures from a room.
         init(in room: Room, _ pose: Pose) {
@@ -33,9 +32,9 @@ extension HomeMeasures {
                 let first = figure.isButton ? hours[unit] : nil
                 let second = onSite[unit]
                 return [
-                    first.map { FigureBox(id: figure.step, box: CGRect($0)) },
+                    first.map { FigureBox(id: figure.step, box: .init($0)) },
                     rate.flatMap { rate in
-                        second.map { FigureBox(id: rate.step, box: CGRect($0)) }
+                        second.map { FigureBox(id: rate.step, box: .init($0)) }
                     },
                 ]
                 .compactMap(\.self)

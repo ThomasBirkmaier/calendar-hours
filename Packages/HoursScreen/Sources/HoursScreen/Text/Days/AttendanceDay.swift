@@ -44,7 +44,7 @@ public struct AttendanceDay: Hashable, Sendable, Identifiable {
 
     /// Returns all weekdays of a period.
     static func all(in period: Period, _ facts: Facts, _ formats: Formats) -> Slot<[Self]> {
-        facts.certainRecords(of: period.days)
+        facts.records(of: period.days, for: .attendance)
             .map { records in
                 records.compactMap { record in
                     Self(record, behindRateOf: period.unit, facts, formats)

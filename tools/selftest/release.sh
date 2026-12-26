@@ -54,11 +54,29 @@ refuses_after release "a main branch whose self-test failed" "has not passed: fa
 refuses_after release "a main branch without a self-test" "has not passed: it never ran" \
   publish success ""
 
+# Puts an address into the place of that of the privacy policy, or takes it away when none follows.
+# Usage: name_policy [address]
+name_policy() {
+  local file=App/Config/App-Info.plist
+  sed "/<key>PrivacyPolicy</{n;s|<string>.*</string>|<string>${1:-}</string>|;}" "${file}" >seed.xml
+  mv seed.xml "${file}"
+}
+leave_policy_out() {
+  rm -f spec/evidence/*.xml
+  name_policy
+  git add --all
+  save "test: take the privacy policy away"
+  publish success
+}
+refuses_after "release --upload" "an app without the address of its privacy policy" \
+  "needs the address of the privacy policy" leave_policy_out
+
 # Makes a main branch with evidence, or without any when nothing follows.
 # Usage: publish_evidence [argument of leave_evidence] …
 publish_evidence() {
   rm -f spec/evidence/*.xml
   [[ "$#" -eq 0 ]] || leave_evidence "$@"
+  name_policy https://example.org/privacy
   git add --all
   save "test: replace the evidence"
   publish success
@@ -73,6 +91,7 @@ refuses_after "release --upload" "a Mac without a key, not the good evidence" "s
   publish_evidence current
 end_requirement() {
   leave_evidence current "<failure/>"
+  name_policy https://example.org/privacy
   reqseq element set-status obsolete --refs SR-5eed5eed5eed --workspace spec >/dev/null
   git add --all
   save "test: end the requirement"

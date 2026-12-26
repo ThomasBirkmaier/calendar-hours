@@ -59,7 +59,8 @@ struct WeekOpeningTests {
         let size = Size(width: 440, height: Double.random(in: 640...1_000, using: &dice))
         let large = Room(size: size, text: Double.random(in: 0.8...1.5, using: &dice))
         // With text that is too large the screen is a list, in which nothing comes loose.
-        let opening = (large.fits ? large : Room(size: size)).opening(.rows(days))
+        let opening = (large.fits ? large : Room(size: size))
+            .opening(.rows(days))
         for step in 0...100 {
             let boxes = blocks.map { block in
                 (day: block.day, box: block.box(opening, after: Double(step) / 100))
@@ -156,7 +157,8 @@ struct WeekOpeningTests {
         for part in stride(from: 0.0, through: 1, by: 0.1) {
             let positions = (0...100)
                 .map { step in
-                    let opening = Room(size: size).opening(.rows(5, Double(step) / 100, 0))
+                    let opening = Room(size: size)
+                        .opening(.rows(5, Double(step) / 100, 0))
                     return (0..<7).map { opening.position(of: $0, after: part) }
                 }
             for (before, after) in zip(positions, positions.dropFirst()) {

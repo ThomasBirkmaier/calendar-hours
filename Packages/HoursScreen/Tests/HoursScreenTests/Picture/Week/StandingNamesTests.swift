@@ -43,7 +43,7 @@ struct StandingNamesTests {
         #expect(names == ["<Review"])
         scenario.add("Focus", on: monday, at(12, 30)..<at(15))
         #expect(names == ["Focus", "<Review"])
-        scenario.add("Commute", on: monday, at(17)..<at(17, 30))
+        scenario.add("Train", on: monday, at(17)..<at(17, 30), in: Scenario.commute)
         #expect(names == ["Focus", ""])
     }
 
@@ -52,37 +52,37 @@ struct StandingNamesTests {
         // 60 lie between both, and up to the way home there are 40.
         scenario.add("Focus", on: monday, at(9)..<at(10))
         scenario.add("Talk", on: monday, at(13)..<at(14))
-        scenario.add("Commute", on: monday, at(16)..<at(17))
+        scenario.add("Train", on: monday, at(16)..<at(17), in: Scenario.commute)
         #expect(names == [">Focus", ""])
         // “Talk” takes 43.2 with 6 on both sides.
         scenario.events.removeLast()
-        scenario.add("Commute", on: monday, at(16, 10)..<at(17))
+        scenario.add("Train", on: monday, at(16, 10)..<at(17), in: Scenario.commute)
         #expect(names == [">Focus", ">Talk"])
         // Of 91 the first name takes 45 with the space before it.
         scenario.events = []
         scenario.add("Focus", on: monday, at(8)..<at(9))
         scenario.add("Talk", on: monday, at(13, 33)..<at(14))
-        scenario.add("Commute", on: monday, at(14, 30)..<at(15))
+        scenario.add("Train", on: monday, at(14, 30)..<at(15), in: Scenario.commute)
         #expect(names == [">Focus", "<Talk"])
     }
 
     @Test
     mutating func `between two others a name is cut, in a block that is wide enough for that`() {
-        scenario.add("Commute", on: monday, at(7)..<at(8))
+        scenario.add("Train", on: monday, at(7)..<at(8), in: Scenario.commute)
         scenario.add("Project meeting", on: monday, at(8)..<at(11))
-        scenario.add("Commute", on: monday, at(11)..<at(21))
+        scenario.add("Train", on: monday, at(11)..<at(21), in: Scenario.commute)
         // Of 60 are 52 left, which is room for six signs.
         #expect(names == ["Proje…"])
         scenario.events.removeLast()
-        scenario.add("Commute", on: monday, at(10, 6)..<at(21))
+        scenario.add("Train", on: monday, at(10, 6)..<at(21), in: Scenario.commute)
         #expect(names == ["Proje…"])
     }
 
     @Test(arguments: [(at(10, 7), "Pro…"), (at(10, 5), "")])
     mutating func `a narrow block has no name`(end: Int, name: String) {
-        scenario.add("Commute", on: monday, at(7)..<at(8))
+        scenario.add("Train", on: monday, at(7)..<at(8), in: Scenario.commute)
         scenario.add("Project meeting", on: monday, at(8)..<end)
-        scenario.add("Commute", on: monday, end..<at(21))
+        scenario.add("Train", on: monday, end..<at(21), in: Scenario.commute)
         #expect(names == [name])
     }
 
@@ -93,10 +93,10 @@ struct StandingNamesTests {
         scenario.add("Review", on: monday, at(10)..<at(13, 30))
         #expect(names == ["Focus +1"])
         scenario.events = []
-        scenario.add("Commute", on: monday, at(7)..<at(8))
+        scenario.add("Train", on: monday, at(7)..<at(8), in: Scenario.commute)
         scenario.add("Project meeting", on: monday, at(8)..<at(10))
         scenario.add("Review", on: monday, at(10)..<at(13))
-        scenario.add("Commute", on: monday, at(13)..<at(21))
+        scenario.add("Train", on: monday, at(13)..<at(21), in: Scenario.commute)
         // The space before the dots goes too.
         #expect(names == ["Project… +1"])
     }
@@ -105,7 +105,7 @@ struct StandingNamesTests {
     mutating func `the same event can have its name in full and cut on two days`() {
         let days = [monday, monday.advanced(by: 1)]
         for day in days { scenario.add("Project meeting", on: day, at(8)..<at(11)) }
-        scenario.add("Commute", on: monday, at(11)..<at(21))
+        scenario.add("Train", on: monday, at(11)..<at(21), in: Scenario.commute)
         #expect(names == ["Proje…"])
         let scale = TimeScale(hours: 7...21, places: 100...380)
         let all = EventNames(standing: scenario.times()?.days ?? [], on: scale, .even).names

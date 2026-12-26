@@ -4,7 +4,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// What the screen shows after another device has taken the last commute title away.
+/// What the screen shows after another device has taken the role from the last commute calendar.
 struct EndOfDaysOnSiteTests {
     private var scenario = Scenario()
 
@@ -14,11 +14,11 @@ struct EndOfDaysOnSiteTests {
         scenario.addOrdinaryDays(Day(1, 2, 2_027)...Day(10, 2, 2_027))
     }
 
-    /// Takes over settings that iCloud delivers, which know no commute title any more.
+    /// Takes over settings that iCloud delivers, which know no commute calendar any more.
     private mutating func deliver() {
         var other = scenario.settings
-        for title in other.titles(in: .commute) {
-            other.select(title, in: .commute, isSelected: false, at: .now)
+        for (calendar, role) in other.assignedCalendars where role == .commute {
+            other.assign(nil, to: calendar, at: .now)
         }
         scenario.settings = scenario.settings.merged(with: other)
     }
@@ -68,14 +68,12 @@ struct EndOfDaysOnSiteTests {
     }
 
     @Test
-    mutating func `the sheet of a day stays, and its commutes are work`() throws {
-        scenario.select("Train", in: .commute)
-        scenario.add("Train", on: scenario.today, at(6)..<at(7))
+    mutating func `the sheet of a day stays, and its commutes go with their calendar`() throws {
         let (before, after) = try end(of: .hours(.week), showing: scenario.today)
         let kinds = [before, after].map { $0.shownDay?.events.content?.compactMap(\.kind) }
         #expect(kinds == [["Commute"], []])
         let titles = [before, after].map { $0.shownDay?.events.content?.map(\.title) }
-        #expect(titles[0]?.first == "Train" && titles[0] == titles[1])
+        #expect(titles == [["Train", "Project", "Project"], ["Project", "Project"]])
     }
 
     @Test
@@ -92,7 +90,8 @@ struct EndOfDaysOnSiteTests {
         scenario.addOther("Training", 18..<20, on: scenario.today)
         let training = Place.Open.other(CalendarID("Training"), .week)
         let (before, after) = try end(of: training)
-        #expect(before.others != nil && before.others == after.others)
+        #expect(before.others?.all.map(\.name) == ["Training"])
+        #expect(after.others?.all.map(\.name) == ["Commute", "Training"])
         #expect(before.opened != nil && before.opened == after.opened)
     }
 

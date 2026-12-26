@@ -119,6 +119,7 @@ struct WideViewTests {
                     columns: room.columns(pose, of: .month),
                     space: room.space(pose, of: .month),
                     text: 1,
+                    commute: room.placeOfCommute(in: .month, pose),
                 )
                 return PeriodWords(of: month, nil, in: place, test.session.widths).name
             }

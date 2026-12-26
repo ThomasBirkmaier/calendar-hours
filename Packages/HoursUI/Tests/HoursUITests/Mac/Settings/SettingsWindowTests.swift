@@ -23,7 +23,7 @@ struct SettingsWindowTests {
         #expect(session.screen.place.beside == .settings(nil))
         #expect(session.screen.place.open == nil)
         let sentences = try #require(host.page?.sentences.count)
-        #expect(host.height == 40 * Double(sentences) + 8 + 20)
+        #expect(host.height == 8 + 40 * Double(sentences) + 36 + 20)
     }
 
     @Test

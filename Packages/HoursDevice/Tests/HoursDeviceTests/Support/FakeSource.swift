@@ -72,6 +72,17 @@ actor FakeSource: CalendarSource {
         signal.yield()
     }
 
+    /// Adds a sick day on Monday, 11 January 2027, and reports the change.
+    func addSickDay() {
+        let sickDay = CalendarEvent(
+            calendar: FakeStore.work.id,
+            title: EventTitle("Sick"),
+            time: .allDay(.monday ... .monday),
+        )
+        store.withLock { $0.events.append(sickDay) }
+        signal.yield()
+    }
+
     /// Changes the access and reports the change.
     func change(access: CalendarAccess) {
         store.withLock { $0.access = access }

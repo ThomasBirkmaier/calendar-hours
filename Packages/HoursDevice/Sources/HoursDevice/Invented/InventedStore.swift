@@ -7,12 +7,10 @@ struct InventedStore: CalendarStore {
     let access: CalendarAccess
     /// The day around which the weeks lie.
     let today: Day
-    /// The name of the calendar for work, by which the app may recognise it or not.
-    let work: String
 
     /// The calendars that hold events.
     var calendars: [DeviceCalendar] {
-        InventedCalendar.allCases.map { $0 == .office ? $0.onDevice(called: work) : $0.onDevice }
+        InventedCalendar.allCases.map(\.onDevice)
     }
 
     /// Returns the events that touch an interval.

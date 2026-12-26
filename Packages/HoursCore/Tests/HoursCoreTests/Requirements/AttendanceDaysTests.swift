@@ -6,7 +6,7 @@ struct AttendanceDaysTests {
     private var scenario = Scenario()
 
     init() {
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
     }
 
     @Test

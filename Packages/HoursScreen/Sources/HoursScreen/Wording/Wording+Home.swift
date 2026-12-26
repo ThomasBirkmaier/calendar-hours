@@ -8,5 +8,7 @@ extension Wording {
         static let done = "Done"
         /// Confirms what the app has found at the first start.
         static let start = "Start"
+        /// Is spoken while “Start” opens the holidays before it confirms anything.
+        static let spokenStart = "Start, asks which holidays are off"
     }
 }

@@ -56,10 +56,9 @@ extension NotePlace {
     private init?(_ opacity: Double, until end: Double, _ space: WeekSpace) {
         guard opacity > 0 else { return nil }
         let foot = space.heights.line + Design.DayLine.noteFoot * space.text
-        let open = space.timesFoot
         let start = space.columns.left
         line = 0
-        let spot = Spot(left: start, top: foot.mixed(with: open, space.opening))
+        let spot = Spot(left: start, top: foot.mixed(with: space.timesFoot, space.opening))
         let place = Self.anchor(at: spot, opacity, space)
         texts = [Text(place: place, width: end - start)]
         word = nil

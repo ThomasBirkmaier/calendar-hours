@@ -5,7 +5,7 @@ import HoursCore
 /// Every place that tells of a day takes the words from here, so none calls it by another name.
 struct DayText {
     /// What the day is for the attendance rate, or nil at a weekend, for somebody who does not use
-    /// days on site and as long as a missing calendar could make it a day off.
+    /// days on site and as long as a missing calendar could make it another one.
     let kind: DayKind?
     /// Why the day is off, or nil as long as a missing calendar could give another reason.
     let dayOff: DayOffText?
@@ -14,7 +14,7 @@ struct DayText {
 
     /// Creates the text for a day.
     init(_ record: DayRecord, _ facts: Facts) {
-        let reason = facts.cause == nil ? record.dayOff : nil
+        let reason = facts.knows(.targetHours) ? record.dayOff : nil
         kind = facts.kind(of: record)
         dayOff = reason.map(DayOffText.init)
         noEvents = reason == nil && record.events.isEmpty ? facts.noWork : nil

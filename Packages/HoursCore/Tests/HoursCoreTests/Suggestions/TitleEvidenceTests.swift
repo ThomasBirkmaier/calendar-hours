@@ -1,4 +1,3 @@
-import Foundation
 import HoursCore
 import Testing
 
@@ -11,47 +10,8 @@ struct TitleEvidenceTests {
             for: list,
             in: scenario.events,
             rules: scenario.rules,
-            clock: scenario.clock,
             today: .wednesday,
         )
-    }
-
-    private func usualStart() -> Duration? {
-        evidence(for: .commute).first?.usualStart
-            .map { start in
-                let midnight = scenario.clock.start(of: scenario.clock.day(of: start))
-                return .seconds(start.timeIntervalSince(midnight))
-            }
-    }
-
-    @Test
-    mutating func `a title that is used twice a day starts in the morning`() {
-        for day in [Day.monday, .tuesday, .wednesday] {
-            scenario.add("Train", on: day, at(17)..<at(18))
-            scenario.add("Train", on: day, at(7, 15)..<at(8))
-        }
-        #expect(usualStart() == .hours(7) + .seconds(900))
-    }
-
-    @Test
-    mutating func `an early start now and then is not the usual one`() {
-        for day in [Day.monday, .tuesday, .wednesday, .thursday] {
-            scenario.add("Train", on: day, at(8)..<at(9))
-        }
-        scenario.add("Train", on: .friday, at(5)..<at(6))
-        #expect(usualStart() == .hours(8))
-    }
-
-    @Test
-    mutating func `titles with a commute word come first, then the most frequent ones`() {
-        scenario.add("Project work", on: .monday, at(8)..<at(12))
-        scenario.add("Project work", on: .tuesday, at(8)..<at(12))
-        scenario.add("Review", on: .tuesday, at(13)..<at(14))
-        scenario.add("Office commute", on: .monday, at(7)..<at(8))
-        let order = ["Office commute", "Project work", "Review"]
-        #expect(evidence(for: .commute).map(\.option.title.text) == order)
-        scenario.select("Review", in: .commute)
-        #expect(evidence(for: .commute).map(\.option.title.text) == order)
     }
 
     @Test
@@ -60,27 +20,26 @@ struct TitleEvidenceTests {
         scenario.addAllDay("Sick", on: .tuesday ... .wednesday, in: Scenario.work)
         scenario.addAllDay("Move", on: .saturday ... .sunday, in: Scenario.work)
         scenario.select("Former title", in: .sickness)
-        #expect(
-            evidence(for: .sickness).map(\.option.title.text)
-                == ["Sick", "Fair", "Former title", "Move"]
-        )
+        let order = ["Sick", "Fair", "Former title", "Move"]
+        #expect(evidence(for: .sickness).map(\.option.title.text) == order)
+        scenario.select("Move", in: .sickness)
+        #expect(evidence(for: .sickness).map(\.option.title.text) == order)
     }
 
     @Test
     mutating func `events of other years change neither the figures nor the order`() {
-        scenario.add("Walk", on: .monday, at(8)..<at(9))
-        scenario.add("Walk", on: .tuesday, at(8)..<at(9))
-        scenario.add("Ride", on: .wednesday, at(7)..<at(8))
-        let expected = evidence(for: .commute)
-        #expect(expected.map(\.timedCount) == [2, 1])
+        scenario.addAllDay("Sick", on: .monday ... .tuesday, in: Scenario.work)
+        scenario.addAllDay("Fair", on: .wednesday ... .wednesday, in: Scenario.work)
+        let expected = evidence(for: .sickness)
+        #expect(expected.map(\.weekdays.count) == [2, 1])
         for day in [Day.newYearsEve, Day(3, in: Month(1, of: 2_028)), .newYearsEve] {
-            scenario.add("Ride", on: day, at(5)..<at(6))
+            scenario.addAllDay("Fair", on: day...day, in: Scenario.work)
         }
-        #expect(evidence(for: .commute) == expected)
-        scenario.add("Drive", on: .newYearsEve, at(5)..<at(6))
-        let others = evidence(for: .commute)
-        #expect(others.map(\.option.title.text) == ["Walk", "Ride", "Drive"])
-        #expect(others.last?.timedCount == 0 && others.last?.usualStart == nil)
+        #expect(evidence(for: .sickness) == expected)
+        scenario.addAllDay("Move", on: .newYearsEve ... .newYearsEve, in: Scenario.work)
+        let others = evidence(for: .sickness)
+        #expect(others.map(\.option.title.text) == ["Sick", "Fair", "Move"])
+        #expect(others.last?.days.isEmpty == true)
     }
 
     @Test
@@ -91,7 +50,7 @@ struct TitleEvidenceTests {
         scenario.addAllDay("Sick", on: .newYearsEve ... .newYearsEve, in: Scenario.work)
         let sick = evidence(for: .sickness).first
         #expect(sick?.days == [.monday, .friday, .saturday, .sunday])
-        #expect(sick?.weekdays.count == 2 && sick?.usualStart == nil)
+        #expect(sick?.weekdays.count == 2)
     }
 
     @Test
@@ -121,10 +80,9 @@ struct TitleEvidenceTests {
     }
 
     @Test
-    mutating func `a selected title without events has no days and no start`() {
-        scenario.select("Former title", in: .commute)
-        let former = evidence(for: .commute).first
+    mutating func `a selected title without events has no days`() {
+        scenario.select("Former title", in: .sickness)
+        let former = evidence(for: .sickness).first
         #expect(former?.option.isSelected == true && former?.days.isEmpty == true)
-        #expect(former?.usualStart == nil && former?.timedCount == 0)
     }
 }

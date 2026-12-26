@@ -9,9 +9,11 @@ extension Room {
     public func heights(_ pose: Pose) -> Heights {
         let (way, before) = (arrangementWay(pose), heightsBeforeSheet(pose))
         guard way.page > 0, way.sheet > 0 else { return before }
-        let sheet = restOfSheet.heights
-        let alone = sheet.mixed(withHoursOf: figureAlone(sheet), 1 - pose.onSite)
-        return before.mixed(toSheet: alone, way)
+        let sheet = restOfSheet
+        let goal = sheet.heights
+            .mixed(withHoursOf: figureAlone(sheet.heights), 1 - pose.onSite)
+            .extended(inSheetBy: sheet.raiseOfYear, pose)
+        return before.mixed(toSheet: goal, way)
     }
 
     /// Returns the same without what a sheet changes, so also with the month in its row on the
@@ -23,8 +25,9 @@ extension Room {
         guard way.page > 0 else { return column }
         let page = restOfPage.heights
         var heights = column.mixed(
-            toPage: page.mixed(withHoursOf: figureAlone(page), 1 - pose.onSite),
-            orOpen: open,
+            toPage: page.mixed(withHoursOf: figureAlone(page), 1 - pose.onSite)
+                .extended(inPageBy: heightOfCommute(onSite: pose.onSite), pose),
+            orOpen: open(onSite: pose.onSite),
             below: endOfDays(pose),
             way,
         )
@@ -88,7 +91,7 @@ extension Room {
 
     /// Returns the rows of some days of the week at one moment.
     func rows(of days: Double, _ pose: Pose) -> DayRows {
-        let (way, column) = (arrangementWay(pose), rows(of: days))
+        let (way, column) = (arrangementWay(pose), rows(of: days, onSite: pose.onSite))
         guard way.page > 0 else { return column }
         let page = column.mixed(with: restOfPage.days.rows(of: days), way.rows * way.room)
         guard way.sheet > 0 else { return page }
@@ -109,7 +112,13 @@ extension Room {
         let column = StripSpace(across: frame, grown: breadth, hasTitleBar: hasTitleBar)
         guard way.page > 0 else { return column }
         let index = restOfPage.index.mixed(with: restOfSheet.index, way.toSheet)
-        return column.mixed(with: StripSpace(in: frame, on: index, grown: breadth), way.rows)
+        let wide = StripSpace(
+            in: frame,
+            as: heightOfStrip(pose),
+            on: index,
+            grown: breadth,
+        )
+        return column.mixed(with: wide, way.rows)
     }
 
     /// Returns the space with the arrangement that a window has after another size.

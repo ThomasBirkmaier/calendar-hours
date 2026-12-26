@@ -1,0 +1,41 @@
+# Puts the homepage online: the folder site/ as it is on the main branch, without a build. Somebody
+# starts it, no merge does: the page and the privacy policy tell of the app that people can get, and
+# the main branch is ahead of it. Pages has to be on in the settings of the repository, with GitHub
+# Actions as its source.
+name: Site
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: site
+  cancel-in-progress: false # a delivery that has begun comes to its end
+
+permissions: {}
+
+jobs:
+  deliver:
+    name: Homepage to GitHub Pages
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # to check the files out
+      id-token: write # to prove to Pages where the files come from
+      pages: write # to deliver them
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: site
+      - name: Pack the folder
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+          retention-days: 1 # it is needed only until it is delivered
+      - name: Deliver it
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

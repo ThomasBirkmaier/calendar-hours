@@ -65,6 +65,11 @@ struct EventIndex {
         Self.hours(of: work[day, default: []].filter { !$0.event.isCommute })
     }
 
+    /// Returns the time on a day that at least one work event or commute event covers.
+    func withCommute(on day: Day) -> Duration {
+        Self.hours(of: work[day, default: []])
+    }
+
     /// Returns what a day is for the attendance rate, or nil when it is no recorded day.
     func attendance(on day: Day) -> DayRecord.Attendance? {
         guard day.weekday.isWorkingDay else { return nil }
@@ -95,13 +100,14 @@ struct EventIndex {
     }
 
     private mutating func addTimed(_ event: CalendarEvent, _ interval: DateInterval) {
-        switch rules.roles[event.calendar] {
-        case .work:
-            let counted = CountedEvent(
-                title: event.title,
-                time: interval,
-                isCommute: rules.isCommute(event),
-            )
+        let role = rules.roles[event.calendar]
+        let counted = CountedEvent(
+            title: event.title,
+            time: interval,
+            isCommute: role == .commute,
+        )
+        switch role {
+        case .work, .commute:
             let start = clock.day(of: interval.start)
             if counted.isCommute { commuteStarts.insert(start) } else { workStarts.insert(start) }
             for (day, share) in shares(of: counted) {
@@ -109,7 +115,6 @@ struct EventIndex {
             }
         case nil:
             guard !rules.leftOut.contains(event.calendar) else { return }
-            let counted = CountedEvent(title: event.title, time: interval, isCommute: false)
             for (day, share) in shares(of: counted) {
                 other[event.calendar, default: [:]][day, default: []].append(share)
             }

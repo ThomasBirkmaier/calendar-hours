@@ -34,9 +34,9 @@ struct EvenDay {
     ]
     private static let onSite =
         atHome + [
-            Slot(title: EvenSource.commute, calendar: .work, hours: Hours.wayThere),
+            Slot(title: "Train", calendar: .commute, hours: Hours.wayThere),
             Slot(title: "Review", calendar: .work, hours: Hours.review),
-            Slot(title: EvenSource.commute, calendar: .work, hours: Hours.wayBack),
+            Slot(title: "Train", calendar: .commute, hours: Hours.wayBack),
         ]
     private static let run = Slot(title: "Running", calendar: .training, hours: Hours.run)
     private static let longRun = Slot(title: "Running", calendar: .training, hours: Hours.longRun)

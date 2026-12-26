@@ -83,7 +83,8 @@ struct WeekPageTests {
         let week = scenario.week(beside: .hours(.week))
         #expect(week.hours.target == .nothing && week.difference == .nothing)
         #expect(week.hours.behindActual == "h")
-        #expect(week.hours.spoken == "This week, 12 to 18 October: actual 37.5 hours")
+        let words = "actual 37.5 hours, with the commute 39.8 hours"
+        #expect(week.hours.spoken == "This week, 12 to 18 October: \(words)")
     }
 
     @Test(arguments: [
@@ -100,7 +101,7 @@ struct WeekPageTests {
 
     @Test
     mutating func `an empty week with an event of another kind is not empty`() {
-        scenario.add("Commute", on: Day(19, 10, 2_026), at(7)..<at(8))
+        scenario.addCommute(on: Day(19, 10, 2_026))
         let week = scenario.week(of: Day(19, 10, 2_026))
         #expect(week.hours.isZero && week.note == nil)
     }

@@ -27,13 +27,7 @@ extension Facts {
         guard let snapshot = snapshot.content, let rules = rules(by: settings).content else {
             return settings.titles(in: list).map(\.name).sorted()
         }
-        return
-            rules.selectedTitles(
-                for: list,
-                by: snapshot.events,
-                clock: snapshot.clock,
-                today: moment.today,
-            )
+        return rules.selectedTitles(for: list, by: snapshot.events, today: moment.today)
             .map(\.name)
     }
 }

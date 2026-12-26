@@ -12,7 +12,8 @@ extension HomeMeasures {
     ) -> Double {
         let foot = place.height(of: part)
         guard row.line == nil else { return foot }
-        let alone = place.heights.top + place.heights.height.half + HomeDesign.Row.alone * text
+        let alone =
+            place.heights.top + place.heights.closedHeight.half + HomeDesign.Row.alone * text
         return alone.mixed(with: foot, max(lining, place.heights.stacked))
     }
 }

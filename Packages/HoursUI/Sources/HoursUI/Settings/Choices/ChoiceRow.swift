@@ -5,7 +5,7 @@ import SwiftUI
 struct ChoiceRow<Lead: View>: View {
     /// The name.
     let name: String
-    /// That the app suggests it, or the account of one of two calendars with the same name, or nil.
+    /// The account of one of two calendars with the same name, or nil.
     let mark: String?
     /// How high the bar of each day of a week is, as a part of the height of all, or nothing.
     let week: [Double]

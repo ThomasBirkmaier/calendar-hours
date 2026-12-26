@@ -70,17 +70,19 @@ struct WideRoomTests {
         #expect(ways.allSatisfy { $0.bottom <= heights.strip })
     }
 
-    @Test(arguments: pages + sheets)
-    func `nothing moves above the strip for what opens on it`(window: Size) {
+    @Test(arguments: pages + sheets, [1.0, 0])
+    func `nothing moves above the strip for what opens on it`(window: Size, onSite: Double) {
         let room = Room.window(window)
-        let pose = Pose.resting(in: room.arrangement)
+        let pose = Pose.resting(in: room.arrangement).with(.onSite, onSite)
         let heights = room.heights(pose)
         let (columns, days) = (room.columns(pose), room.opening(.rows(5), pose))
-        for open in [
-            Place.Open.hours(.week), .hours(.month), .hours(.year), .attendance(.week), .remaining,
-            .others(.week), .other(CalendarID("Training"), .month),
+        // With days on site only the time with the commute asks for room, see WideCommuteTests.
+        let hours = onSite == 0 ? [Place.Open.hours(.month), .hours(.year)] : []
+        for open in hours + [
+            .hours(.week), .attendance(.week), .remaining, .others(.week),
+            .other(CalendarID("Training"), .month),
         ] {
-            let opened = Pose.resting(open, in: room.arrangement)
+            let opened = Pose.resting(open, in: room.arrangement).with(.onSite, onSite)
             #expect(room.heights(opened) == heights && room.columns(opened) == columns)
             #expect(room.opening(.rows(5), opened) == days)
         }

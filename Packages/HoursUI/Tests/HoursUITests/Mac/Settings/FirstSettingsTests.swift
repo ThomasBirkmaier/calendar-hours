@@ -13,7 +13,7 @@ struct FirstSettingsTests {
     private let host: SettingsHost
 
     init() throws {
-        let source = InventedSource(today: .wednesday, work: InventedSettings.empty.work)
+        let source = InventedSource(today: .wednesday)
         host = SettingsHost(try TestSession(source: source) { $0 = SettingsDocument() })
     }
 

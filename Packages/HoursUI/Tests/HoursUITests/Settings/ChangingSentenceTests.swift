@@ -11,17 +11,18 @@ import Testing
 struct ChangingSentenceTests {
     /// The paper that a sentence is drawn on.
     private struct Page: ViewModifier {
-        let isList: Bool
+        /// How wide the list for large text is, or nil for the settings.
+        let list: Double?
         /// Whether what moves does so at once, so that it is seen.
         let isAtOnce: Bool
 
         func body(content: Content) -> some View {
             content
-                .frame(width: isList ? 160 : nil, alignment: .leading)
+                .frame(width: list.map { CGFloat($0) }, alignment: .leading)
                 .padding(6)
                 .frame(width: 400, height: 90, alignment: .topLeading)
                 .background(.white)
-                .environment(\.isList, isList)
+                .environment(\.isList, list != nil)
                 .environment(\.palette, TonePalette(.light, .standard))
                 .transaction { $0.disablesAnimations = isAtOnce }
         }
@@ -41,31 +42,31 @@ struct ChangingSentenceTests {
         Issue.record("Nobody has asked for \(step).")
     }
 
-    /// Returns the sentence about the commute, after its title has been selected or cleared.
+    /// Returns the sentence about the commute, after its calendar has got its role or lost it.
     private func sentence(_ isCounted: Bool) async throws -> SettingsSentence {
         if test.session.screen.place.countsDaysOnSite != isCounted {
             try await test.countDaysOnSite(isCounted)
             test.rest()
         }
-        return try #require(test.page?.sentences.first { $0.id == .titles(.commute) })
+        return try #require(test.page?.sentences.first { $0.id == .calendars(.commute) })
     }
 
     /// Returns a sentence as the settings show it, or on two lines as the list for large text does.
     private func view(
         of sentence: SettingsSentence,
         isResting: Bool = false,
-        isList: Bool = false,
+        list: Double? = nil,
         isAtOnce: Bool = true,
     ) -> some View {
         ChangingSentence(sentence: sentence, isResting: isResting, take: Self.isNotTapped)
-            .modifier(Page(isList: isList, isAtOnce: isAtOnce))
+            .modifier(Page(list: list, isAtOnce: isAtOnce))
     }
 
     /// Returns the same sentence with a word that has its own frame.
     private func usual(
         _ sentence: SettingsSentence,
         isResting: Bool = false,
-        isList: Bool = false,
+        list: Double? = nil,
     ) -> some View {
         SentenceView(
             sentence: sentence,
@@ -73,7 +74,7 @@ struct ChangingSentenceTests {
             take: Self.isNotTapped,
             place: nil,
         )
-        .modifier(Page(isList: isList, isAtOnce: true))
+        .modifier(Page(list: list, isAtOnce: true))
     }
 
     private func width(of sentence: SettingsSentence) -> Double {
@@ -93,13 +94,34 @@ struct ChangingSentenceTests {
         return host
     }
 
+    /// Returns what stands there after sentences that follow each other in a window, each while the
+    /// one before it still fades.
+    private func settled(
+        after sentences: [SettingsSentence],
+        list: Double?,
+    ) async throws -> Drawing {
+        let host = host(view(of: try #require(sentences.first), list: list, isAtOnce: false))
+        let window = NSWindow()
+        window.isReleasedWhenClosed = false
+        window.contentView?.addSubview(host)
+        for sentence in sentences {
+            host.rootView = view(of: sentence, list: list, isAtOnce: false)
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .seconds(0.03))
+        }
+        try await Task.sleep(for: .seconds(0.7))
+        host.removeFromSuperview()
+        return try Drawing(of: host, on: .white)
+    }
+
     @Test(arguments: [false, true], [false, true])
     func `it looks like every other sentence`(isCounted: Bool, isList: Bool) async throws {
         let sentence = try await sentence(isCounted)
+        let list = isList ? 160.0 : nil
         for isResting in [false, true] {
-            let view = view(of: sentence, isResting: isResting, isList: isList)
+            let view = view(of: sentence, isResting: isResting, list: list)
             let drawing = try Drawing(of: host(view), on: .white)
-            let other = host(usual(sentence, isResting: isResting, isList: isList))
+            let other = host(usual(sentence, isResting: isResting, list: list))
             let usual = try Drawing(of: other, on: .white)
             #expect(drawing.contents(of: Self.area) == usual.contents(of: Self.area))
             // In the list the word stands below the rest.
@@ -128,6 +150,24 @@ struct ChangingSentenceTests {
     }
 
     @Test
+    func `the frame is around the word that comes last, also one that comes back`() async throws {
+        let (first, second) = (try await sentence(true), try await sentence(false))
+        // In a list of this width only one of them needs a second line. So the other one, which
+        // still fades, moves in their middle and tells its place once more.
+        let between = (width(of: first) + width(of: second)).half
+        for list in [nil, between] {
+            for (last, other) in [(first, second), (second, first)] {
+                let still = try await settled(after: [last], list: list)
+                for ways in [[other, last], [last, other, last]] {
+                    let moved = try await settled(after: ways, list: list)
+                    let isAlike = moved.contents(of: Self.area) == still.contents(of: Self.area)
+                    #expect(isAlike, "\(ways.compactMap(\.words.first?.text)), \(list ?? 0)")
+                }
+            }
+        }
+    }
+
+    @Test
     func `the quiet word is as light as the words around it until its question is open`()
         async throws
     {
@@ -135,7 +175,7 @@ struct ChangingSentenceTests {
         #expect(quiet.isQuiet && !quiet.isMissing)
         #expect(FramedWordStyle.Look(of: quiet, isResting: false) == .quiet)
         #expect(FramedWordStyle.Look(of: quiet, isResting: true) == .resting)
-        _ = try test.ask(.titles(.commute))
+        _ = try test.ask(.calendars(.commute))
         let open = try #require(try await sentence(false).words.first)
         #expect(FramedWordStyle.Look(of: open, isResting: false) == .open)
         #expect(try #require(try await sentence(true).words.first).isQuiet == false)
@@ -145,10 +185,10 @@ struct ChangingSentenceTests {
     func `only the letters of the quiet word get wider as its question opens`() async throws {
         for isCounted in [false, true] {
             let closed = width(of: try await sentence(isCounted))
-            _ = try test.ask(.titles(.commute))
+            _ = try test.ask(.calendars(.commute))
             let open = width(of: try await sentence(isCounted))
             #expect(isCounted ? open == closed : open > closed + 1)
-            test.finish(.tap(.settings(.titles(.commute))))
+            test.finish(.tap(.settings(.calendars(.commute))))
         }
     }
 

@@ -14,6 +14,10 @@ struct HomeMeasures: Equatable {
     /// Where the month and the year stand.
     let month: PeriodPlace
     let year: PeriodPlace
+    /// Where the time with the commute stands below the hours of the week, and the height that this
+    /// line has wherever hours are open.
+    let commute: CommutePlace
+    let heightOfCommute: Double
     /// The width of the window.
     let width: Double
     /// The height of the window down to the lower edge of the strip.
@@ -104,8 +108,11 @@ struct HomeMeasures: Equatable {
                 columns: room.columns(pose, of: unit),
                 space: room.space(pose, of: unit),
                 text: room.text,
+                commute: room.placeOfCommute(in: unit, pose),
             )
         }
+        commute = room.placeOfCommute(in: .week, pose)
+        heightOfCommute = room.heightOfCommute(onSite: pose.onSite)
         (month, year) = (place(heights.month, .month), place(heights.year, .year))
         isListed = screen.open?.unitOfList != nil
         cells = room.calendarCells(pose)

@@ -13,6 +13,13 @@ public struct SettingsPage: Hashable, Sendable {
     /// They stand below the sentence of this word.
     public let question: QuestionPage?
 
+    /// What stands below everything else: the way to the privacy policy and to the deletion of all
+    /// settings.
+    ///
+    /// Both are always there. A device that has just got the app does not know yet what iCloud
+    /// holds, so it cannot say that there is nothing to delete.
+    public var links: [TapText] { [.privacyPolicy, .deletion] }
+
     /// Creates the page.
     ///
     /// - Parameters:
@@ -39,7 +46,7 @@ public struct SettingsPage: Hashable, Sendable {
         sentences =
             [
                 .work(context), .vacation(context), .holidays(context), .sickness(context),
-                .commute(context), .target(context),
+                .commutes(context), .target(context),
             ]
             + [
                 document.daysOnSite.map { .goal($0, context) },

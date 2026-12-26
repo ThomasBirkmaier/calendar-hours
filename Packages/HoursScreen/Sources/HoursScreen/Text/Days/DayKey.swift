@@ -29,7 +29,8 @@ public struct DayKey: Hashable, Sendable {
     init?(_ state: OpenState, at day: Day, _ facts: Facts, _ formats: Formats) {
         guard let unit = state.unitOfRate else { return nil }
         let period = Period(unit, containing: day)
-        let kinds = facts.certainRecords(of: period.days).map { $0.compactMap(\.attendance) }
+        let kinds = facts.records(of: period.days, for: .attendance)
+            .map { $0.compactMap(\.attendance) }
         name = facts.name(of: period, formats)
         entries = DayRecord.Attendance.inOrder.map { kind in
             let count = kinds.map { days in

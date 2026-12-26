@@ -11,8 +11,6 @@ import Synchronization
 ///
 /// The same day always gives the same events, and it is always asked at noon of today.
 final class EvenSource: CalendarSource {
-    /// The title of the commutes.
-    static let commute = "Office commute"
     /// The title of the holiday.
     static let holiday = "Public holiday"
 
@@ -40,7 +38,7 @@ final class EvenSource: CalendarSource {
         settings.assign(.work, to: EvenCalendar.work.description, at: .distantPast)
         settings.assign(.vacation, to: EvenCalendar.vacation.description, at: .distantPast)
         settings.assign(.holidays, to: EvenCalendar.holidays.description, at: .distantPast)
-        settings.select(EventTitle(commute), in: .commute, isSelected: true, at: .distantPast)
+        settings.assign(.commute, to: EvenCalendar.commute.description, at: .distantPast)
         settings.select(EventTitle(holiday), in: .holidays, isSelected: true, at: .distantPast)
         if let goal = OnSiteGoal(percent: 60) { settings.setOnSiteGoal(goal, at: .distantPast) }
         let start = Month(1, of: today.month.year - 1)

@@ -15,7 +15,7 @@ Decided:
 Open:
 
 1. What decides whether a window is wide? Assumed: Only its width, so that the layout never changes while the user only changes the height.
-2. What does a wide window show that a narrow one shows only on request? Assumed: The days of the selected week. They also stand while the user has opened a number of a month or a year or an attendance rate.
+2. What does a wide window show that a narrow one shows only on request? Assumed: The days of the selected week and its time with the commute. They also stand while the user has opened a number of a month or a year or an attendance rate.
 3. [How the app looks](reqseq:0dea6518-1d83-4e41-b375-55eb3517994b?version=n2:bdae79bf246820a3) says that week, month and year stand below one another and the other calendars in one line. Does this hold in a wide window? Assumed: No. There they can stand side by side, and the other calendars in several lines. It holds on an iPhone and in a narrow window.
 4. What does a click on the hours of the week do in a wide window? Assumed: It closes the number that is open and leads back to the week. With no number open it does nothing, because the days stand already.
 5. Which times of the day do the days show in a wide window? Assumed: 7:00 to 21:00 in every week and more only for an event outside of them, so that nothing moves while the user goes from week to week.

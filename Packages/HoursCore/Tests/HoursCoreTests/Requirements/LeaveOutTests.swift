@@ -11,7 +11,7 @@ struct LeaveOutTests {
 
     init() throws {
         scenario.calendars += [Scenario.training, Scenario.garden]
-        scenario.select("Commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
         try scenario.setTarget(36, from: .january2027)
         for day in Period(.week, containing: .monday).days.prefix(5) {
             scenario.add("Project", on: day, at(9)..<at(16, 30))
@@ -90,7 +90,7 @@ struct LeaveOutTests {
         let events = scenario.events
         scenario.removeCalendar(Scenario.garden)
         #expect(scenario.assignment.missing.isEmpty)
-        #expect(scenario.assignment.known == .everything)
+        #expect(Figure.allCases.allSatisfy(scenario.rules.knows))
         #expect(try week.actual == "37.5" && week.target == "36" && week.attendance == "60")
         #expect(try week.otherCalendars == [Scenario.training: "2"])
         // It is left out again when it comes back.

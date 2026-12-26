@@ -37,7 +37,8 @@ struct SpokenWindowTests {
         for step in [nil, Step.tap(.hours(.year)), .tap(.settings(nil))] {
             let elements = try elements(after: [step])
             let spoken = elements.map(\.spoken)
-            #expect(spoken.first == "\(week): actual 37.5 hours, target 36 hours")
+            let hours = "actual 37.5 hours, with the commute 39.8 hours, target 36 hours"
+            #expect(spoken.first == "\(week): \(hours)")
             #expect(spoken[1] == "\(week): 1.5 hours over the target")
             #expect(spoken[2].hasPrefix("\(week): 60 percent on site"))
             #expect(Array(elements[3...7]) == daysAmong(elements))

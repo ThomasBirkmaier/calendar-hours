@@ -1,7 +1,7 @@
 import HoursCore
 import Testing
 
-@Suite("Treat events with a commute title as commute events")
+@Suite("Treat events in a commute calendar as commute events")
 struct CommuteTests {
     private var scenario = Scenario()
 
@@ -10,38 +10,53 @@ struct CommuteTests {
     }
 
     init() {
-        scenario.select("Office commute", in: .commute)
+        scenario.assign(.commute, to: Scenario.commute)
     }
 
     @Test
     mutating func `[SR-5dabffee0209/AK-npkn] commute time is not working time`() throws {
-        scenario.add("Office commute", on: .monday, at(7, 15)..<at(8))
+        scenario.add("Train", on: .monday, at(7, 15)..<at(8), in: Scenario.commute)
         scenario.add("Project work", on: .monday, at(8)..<at(12))
         #expect(try week.actual == "4")
+        #expect(try week.attendance == "100")
     }
 
     @Test
-    mutating func `[SR-5dabffee0209/AK-ssj8] upper and lower case make no difference`() throws {
-        scenario.add("office commute", on: .monday, at(17)..<at(17, 45))
-        #expect(try week.actual == "0")
-    }
-
-    @Test
-    mutating func `spaces at the ends of a title make no difference`() throws {
-        scenario.add(" Office commute ", on: .monday, at(17)..<at(17, 45))
-        #expect(try week.actual == "0")
-    }
-
-    @Test
-    mutating func `[SR-5dabffee0209/AK-ffcf] a title that only starts alike is work`() throws {
-        scenario.add("Office commute planning", on: .monday, at(9)..<at(10))
+    mutating func `[SR-5dabffee0209/AK-w52j] in the work calendar everything is work`() throws {
+        scenario.add("Office commute", on: .monday, at(9)..<at(10))
         #expect(try week.actual == "1")
+        #expect(try week.attendance == "0")
     }
 
     @Test
-    mutating func `[SR-5dabffee0209/AK-sx67] without a commute title everything is work`() throws {
-        scenario.select("Office commute", in: .commute, isSelected: false)
-        scenario.add("Office commute", on: .monday, at(7)..<at(8))
-        #expect(try week.actual == "1")
+    mutating func `[SR-5dabffee0209/AK-f0tn] an all-day event is no commute`() throws {
+        scenario.addWork(on: [.monday])
+        scenario.addAllDay("Office", on: .monday ... .tuesday, in: Scenario.commute)
+        #expect(try week.attendance == "0")
+        #expect(try scenario.record(of: .monday).events.count == 1)
+        #expect(try scenario.record(of: .tuesday).attendance == nil)
+    }
+
+    @Test
+    mutating func `every calendar with the role holds commutes`() throws {
+        scenario.addCalendar(Scenario.household, as: .commute)
+        scenario.addWork(on: .monday ... .thursday)
+        scenario.addCommute(on: [.monday])
+        scenario.add("Car", on: .tuesday, at(7)..<at(8), in: Scenario.household)
+        #expect(try week.attendance == "50")
+        #expect(try week.actual == "32")
+    }
+
+    @Test
+    mutating func `[SR-73bb906900a3/AK-bp8s] a calendar holds commutes once it has the role`()
+        throws
+    {
+        scenario.assign(nil, to: Scenario.commute)
+        scenario.addCommute(on: [.monday])
+        #expect(try week.otherCalendars == [Scenario.commute: "1"])
+        #expect(try scenario.record(of: .monday).attendance == nil)
+        scenario.assign(.commute, to: Scenario.commute)
+        #expect(try week.otherCalendars.isEmpty)
+        #expect(try scenario.record(of: .monday).attendance == .onSite)
     }
 }
