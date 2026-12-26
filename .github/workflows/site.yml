@@ -1,11 +1,10 @@
-# Puts the homepage online: the folder site/ as it is on the main branch, without a build. Pages has
-# to be on in the settings of the repository, with GitHub Actions as its source.
+# Puts the homepage online: the folder site/ as it is on the main branch, without a build. Somebody
+# starts it, no merge does: the page and the privacy policy tell of the app that people can get, and
+# the main branch is ahead of it. Pages has to be on in the settings of the repository, with GitHub
+# Actions as its source.
 name: Site
 
 on:
-  push:
-    branches: [main]
-    paths: ["site/**"]
   workflow_dispatch:
 
 concurrency:

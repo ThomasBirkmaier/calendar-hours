@@ -174,14 +174,24 @@ template Animation Hitches of Instruments can tell.
 ## The homepage
 
 `site/` holds exactly the files that visitors get, without a build: two pages, their styles, one
-script and the pictures. The comment at the top of `site/js/page.js` tells its idea. A push to the
-main branch that changes `site/` puts it online as https://thomasbirkmaier.github.io/calendar-hours/
-(`.github/workflows/site.yml`). Pages has to be on in the settings of the repository, with GitHub
+script and the pictures. The comment at the top of `site/js/page.js` tells its idea.
+
+No merge puts the page online, because it tells of the app that people can get, and the main branch
+is ahead of that. When a release is out, somebody starts the workflow `Site` on the main branch:
+
+```sh
+gh workflow run site.yml
+```
+
+It delivers `site/` as https://thomasbirkmaier.github.io/calendar-hours/, which is public although the
+repository is private. Pages has to be on before, in the settings of the repository, with GitHub
 Actions as its source.
 
 The page promises to load nothing from other hosts and to set no cookies, and the check `site` holds
-it to that. `privacy.html` tells what the app reads, stores and sends. It changes together with the
-app, and so does the date at its foot.
+it to that. Each page also carries a policy with which the browser refuses other hosts, scripts inside
+the page and fonts. `privacy.html` tells what the app reads, stores and sends. It changes together with
+the app, and so does the date at its foot. The app leads to it with `PrivacyPolicy` in
+`App/Config/App-Info.plist`, and App Store Connect has the same address.
 
 After a change, try it in a browser. This needs Node with Playwright and its Chromium:
 
@@ -198,6 +208,10 @@ these:
 git worktree add ../pictures origin/pictures
 tools/site/pictures.sh ../pictures
 ```
+
+The Lock Screen is still a drawing after [the design of the widgets](design/widgets.md), because
+`screens/{light,dark}/26-lock-screen.png` is missing there. A picture whose file is missing stays as it
+is.
 
 While the hand moves the glass, the head of the app is text that lies exactly on its picture. So
 with another layout of the app the places in the page change too, all of them in points of its
