@@ -1,5 +1,5 @@
 {
-  "about": "What make-pictures.py takes from the pictures of the app. from: a file below the folder that it is given, light and dark. All of them show a whole screen of an iPhone 16 Pro Max, 440 points wide, with any number of pixels for each point. cut: x, y, width and height of the piece that the page shows, in these points. The first 69 of a screen are the status bar.",
+  "about": "What make-pictures.py takes from the pictures of the app. from: a file below the folder that it is given, light and dark. All of them show a whole screen of an iPhone 16 Pro Max, 440 points wide, with any number of pixels for each point. cut: x, y, width and height of the piece that the page shows, in these points. The first 69 of a screen are the status bar. clean: how high the empty edges of a light widget are, above and below, in which the names on the Home Screen leave a shadow.",
   "wide": 440,
   "pictures": [
     { "name": "week", "from": "screens/{look}/01-home.png", "cut": [0, 69, 440, 853] },
@@ -8,8 +8,8 @@
     { "name": "month-open", "from": "screens/{look}/03-month-open.png", "cut": [0, 69, 440, 853] },
     { "name": "year-open", "from": "screens/{look}/04-year-open.png", "cut": [0, 69, 440, 853] },
     { "name": "settings", "from": "screens/{look}/12-settings.png", "cut": [0, 69, 440, 414] },
-    { "name": "widget-small", "from": "first-look/widgets/{look}-1.png", "cut": [32, 94.7, 174.6, 174.6] },
-    { "name": "widget-medium", "from": "first-look/widgets/{look}-1.png", "cut": [32, 529.3, 376, 175.4] },
+    { "name": "widget-small", "from": "first-look/widgets/{look}-1.png", "cut": [32, 94.7, 174.6, 174.6], "clean": [10, 16] },
+    { "name": "widget-medium", "from": "first-look/widgets/{look}-1.png", "cut": [32, 529.3, 376, 175.4], "clean": [10, 16] },
     { "name": "widget-lock", "from": "screens/{look}/26-lock-screen.png", "cut": [10, 108, 420, 268] }
   ]
 }
