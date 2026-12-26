@@ -5,6 +5,8 @@ import SwiftUI
 struct ListRow: View {
     /// The name.
     let name: String
+    /// What stands between both, or nil when there is nothing.
+    let detail: String?
     /// The figure, or nil as long as there is none.
     let value: String?
     /// The tone of the figure, which is soft for words and a dash in its place.
@@ -17,10 +19,12 @@ struct ListRow: View {
             HStack(alignment: .firstTextBaseline, spacing: ListDesign.column) {
                 title.lineLimit(1)
                 Spacer(minLength: 0)
+                middle.lineLimit(1)
                 figure.lineLimit(1)
             }
             VStack(alignment: .leading, spacing: ListDesign.gap) {
                 title
+                middle
                 figure
             }
         }
@@ -29,6 +33,11 @@ struct ListRow: View {
     private var title: some View {
         Text(verbatim: name)
             .listText(.subheadline, isStrong ? .semibold : .regular, isStrong ? .ink : .soft)
+    }
+
+    @ViewBuilder
+    private var middle: some View {
+        if let detail { Text(verbatim: detail).listText(.subheadline, .regular, .soft) }
     }
 
     private var figure: some View {

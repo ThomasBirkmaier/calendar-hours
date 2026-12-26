@@ -21,6 +21,7 @@ struct DayRows: View {
                 ) {
                     ListRow(
                         name: "\(day.weekday) \(day.number)",
+                        detail: nil,
                         value: day.hours.content ?? day.dayOff?.title ?? day.noEvents,
                         tone: day.hours.content == nil ? .soft : .ink,
                         isStrong: day.isToday,
