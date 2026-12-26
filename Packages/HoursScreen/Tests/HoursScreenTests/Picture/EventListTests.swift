@@ -101,6 +101,13 @@ struct EventListTests {
     }
 
     @Test
+    func `the room for the rows is known from the first moment on`() {
+        #expect(rows.room(below: 0) == rows.whole && rows.room(below: 2) == rows.whole - 53)
+        let first = room.eventGrid(Pose(events: 0.1), in: .week)
+        #expect(first.room(below: 1) == rows.space.height - 34)
+    }
+
+    @Test
     func `a line that has no room at all is cut`() {
         let lines = Lines(row: 34, line: 19, foot: 5)
         #expect(lines.seen(of: [1, 1], in: 20) == 20 && lines.seen(of: [1], in: -3) == 0)

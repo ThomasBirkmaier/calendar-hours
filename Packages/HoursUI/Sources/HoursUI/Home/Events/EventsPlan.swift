@@ -22,7 +22,7 @@ extension EventsPlan {
             events.name.map { name in
                 widths.lines(of: name, size: HomeDesign.Size.small * text, in: grid.space.width)
             } ?? 0
-        let room = grid.space.height - (grid.list(of: [], below: name).top - grid.space.top)
+        let room = grid.room(below: name)
         // The words for no events have a row as well.
         var counts = events.page.noEvents == nil ? [] : [1]
         for title in events.page.titles.content ?? [] {
