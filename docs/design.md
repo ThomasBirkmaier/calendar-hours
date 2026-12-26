@@ -159,7 +159,7 @@ The font of the system in few sizes. Figures have digits of equal width (`.monos
 | 22 | regular, semibold for the words in it | `soft`, `ink` | sentences of the settings |
 | 20 | semibold; regular for the target | `ink`; `soft` | names and figures of month and year |
 | 17 | semibold for a name or a figure, otherwise regular | `ink`, `soft` | name and dates of the week, choices, buttons |
-| 15 | regular; semibold for a figure; semibold | `soft`; `ink`; `soft` | other calendars, titles, days and events, split of the days, causes; last line of the settings |
+| 15 | regular; semibold for a figure and for the last line of the settings | `soft`; `ink` for a figure | other calendars, titles, days and events, split of the days, causes, last line of the settings |
 | 13 | regular, medium or semibold | `soft`, `ink` | scales, dates, letters of days, events on the sheet of a day, notices, small notes, the time with the commute |
 
 - The two large figures of the week have a tracking of −0.045 of their size. A digit has air at its side,
