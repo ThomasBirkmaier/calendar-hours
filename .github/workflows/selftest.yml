@@ -35,14 +35,25 @@ jobs:
       matrix:
         part: [1/2, 2/2]
     permissions:
+      checks: read # to see what the pull request has passed
       contents: read # to check the files out
+      pull-requests: read # to find the pull request
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Look whether the pull request has passed with the same files
+        if: github.event_name == 'push'
+        id: before
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ matrix.part }}
+        run: tools/passed-tree.sh "Self-test of the gate (${PART})" >>"${GITHUB_OUTPUT}"
       - name: Install the pinned tools
+        if: steps.before.outputs.passed != 'true'
         run: tools/install.sh
       - name: Seed mistakes and expect a refusal
+        if: steps.before.outputs.passed != 'true'
         env:
           PART: ${{ matrix.part }}
         run: tools/in-container.sh "${SWIFT_IMAGE}" tools/selftest.sh "${PART}"

@@ -8,7 +8,9 @@ source "${TOOLS_DIR:?lib.sh is not loaded}/swift-env.sh"
 COMPARING_RULES="capture_variable unused_declaration"
 # Every other rule judges a file by itself and gets so many files in one run. On Linux, the analyzer
 # keeps about 30 MB of each file that it has read until it ends.
-FILES_IN_A_RUN=100
+FILES_IN_A_RUN=50
+# A run for the other rules uses one processor.
+RUNS_AT_A_TIME=2
 
 # Prints the other rules of the analyzer that are on, one per line.
 rules_for_one_file() {
@@ -17,17 +19,16 @@ rules_for_one_file() {
     kind && $kind == "yes" && !index(comparing, " " $2 " ") { print $2 }'
 }
 
-# Runs rules of the analyzer on Swift files and sets `refused` when one of them finds something. The
-# analyzer passes over a file without a word when the log names no compiler call for it.
-# Usage: run_rules <rules> <log of a clean build> <file> …
+# Runs rules of the analyzer on Swift files. It passes over a file without a word when the log names
+# no compiler call for it.
+# Usage: run_rules <rules> <log of a clean build> <number of the run> <file> …
 run_rules() {
-  local summary="${2%.log}.txt" files=$(($# - 2)) only=() rule analyzed
+  local summary="${2%.log}.$3.txt" files=$(($# - 3)) only=() rule analyzed
   for rule in $1; do only+=(--only-rule "${rule}"); done
   if ! swiftlint analyze --strict --config .swiftlint.yml --compiler-log-path "$2" "${only[@]}" \
-    "${@:3}" 2>"${summary}"; then
+    "${@:4}" 2>"${summary}"; then
     tail -n 1 "${summary}" >&2
-    refused=1
-    return
+    return 1
   fi
   analyzed="$(sed -n 's/^Done analyzing.* in \([0-9]*\) files*\.$/\1/p' "${summary}")"
   [[ "${analyzed}" == "${files}" ]] ||
@@ -37,14 +38,24 @@ run_rules() {
 # Refuses each import and each declaration that the Swift files in a folder do not use.
 # Usage: analyze <folder> <log of a clean build>
 analyze() {
-  local names files=() file rules first refused=0
+  local folder names files=() file rules first runs=() ended=0 refused=0
+  # The log names the files without symbolic links.
+  folder="$(pwd -P)"
   names="$(swift_files "$1" | sort)"
-  while IFS= read -r file; do files+=("${PWD}/${file}"); done <<<"${names}"
+  while IFS= read -r file; do files+=("${folder}/${file}"); done <<<"${names}"
   rules="$(rules_for_one_file "${COMPARING_RULES}")"
   [[ -n "${rules}" ]] || fail "SwiftLint does not say which rules belong to the analyzer"
-  run_rules "${COMPARING_RULES}" "$2" "${files[@]}"
+
+  run_rules "${COMPARING_RULES}" "$2" 0 "${files[@]}" &
+  runs=("$!")
   for ((first = 0; first < ${#files[@]}; first += FILES_IN_A_RUN)); do
-    run_rules "${rules}" "$2" "${files[@]:first:FILES_IN_A_RUN}"
+    if ((${#runs[@]} - ended >= RUNS_AT_A_TIME)); then
+      wait "${runs[ended]}" || refused=1
+      ended=$((ended + 1))
+    fi
+    run_rules "${rules}" "$2" "${#runs[@]}" "${files[@]:first:FILES_IN_A_RUN}" &
+    runs+=("$!")
   done
+  for ((; ended < ${#runs[@]}; ended++)); do wait "${runs[ended]}" || refused=1; done
   [[ "${refused}" -eq 0 ]] || fail "the analyzer refuses $1"
 }
