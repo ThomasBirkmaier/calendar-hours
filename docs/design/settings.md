@@ -183,7 +183,8 @@ means shown. It is the only sentence that changes no figure of the work, so it s
   next year, and each one that is left out. It is three years because in January this year is empty. A calendar
   with only full days never shows hours, so it is not offered.
 - The calendar with the most hours in this year stands first, those with none come last, and otherwise the
-  alphabet decides. A tick changes nothing about the order, so a second tap brings a calendar back.
+  alphabet decides. A tick changes nothing about the order, so a second tap brings a calendar back. Only one
+  without an event in these three years goes with the tap that shows it, because then it is not offered.
 - The hours are those that the opened year shows. A calendar without any says "none this year" and has no bars.
   The bars end at the same place, before the widest text among the rows that have bars.
 - **A row that is left out stands back:** its name is `soft` and its bars are `rail`. Its dot keeps its colour.

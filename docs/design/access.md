@@ -50,7 +50,7 @@ The order is that of the meaning, not of the place:
 5. "Work" with the period, "Work, October", while it stands in the line, and the other calendars, each with the
    period; behind the open one of them its titles, and behind the open title its events, day by day; then
    "2 more calendars" or "Close the list". Of two with the same name each says its account, because on the
-   screen only their dots tell them apart: "Calendar, Home, October: 6 hours";
+   screen nothing but a dot in the opened list tells them apart: "Calendar, Home, October: 6 hours";
 6. what is open on the strip: the days behind an attendance rate, the weeks of a month, the months of a
    year;
 7. the strip;

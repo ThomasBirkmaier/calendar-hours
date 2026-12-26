@@ -53,9 +53,9 @@ flowchart LR
    call. It looks a second time when the store changes meanwhile, so an access that ends or a
    calendar that goes never leaves zero hours behind, but a cause.
 2. `Reading(snapshot, settings)` evaluates it. A changed setting evaluates the same snapshot again,
-   without another look at the calendars. `CalendarUse(snapshot)` stands beside the snapshot and says how long
-   each calendar has been used. No figure depends on it: `Facts` take it only for the settings, which offer
-   the other calendars by it.
+   without another look at the calendars. `CalendarUse(snapshot)` says how long each calendar has been used. No
+   figure depends on it: `Facts` take it only for the settings, which offer the other calendars by it. The app
+   does not make it [yet](design.md#not-in-the-views-yet).
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.

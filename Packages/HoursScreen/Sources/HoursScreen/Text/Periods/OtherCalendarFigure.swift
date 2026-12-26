@@ -20,7 +20,7 @@ public struct OtherCalendarFigure: Hashable, Sendable, Identifiable {
     /// Creates the hours of a calendar in a period with a name, beside what is open.
     ///
     /// VoiceOver speaks its account as well when its name is one of the namesakes. Nothing seen
-    /// tells them apart but their colours.
+    /// tells them apart but a dot in the opened list.
     init(
         _ calendar: DeviceCalendar,
         among namesakes: Set<String>,
