@@ -13,6 +13,7 @@ Commutes are in [ Commute ]
 [ 36 h ] a week since July
 Goal on site is [ 60% ] a month
 [ 6 of 9 ] other calendars shown
+Privacy policy   Delete all settings
 
 This week                37.5 / 36            60%
 October              152.8 / 151.2            59%
@@ -44,7 +45,7 @@ goes on, it fades out: 18 high at the top, 22 at the foot. The upper fade never 
 is open.
 
 - Sentence: 22 in `soft`, tracking −0.012 of the size. A line is `Room.sentenceLine` high, 37…52 as the
-  space allows. The space below the last sentence stays free.
+  space allows.
 - Word: 22 semibold in `ink`, with a hairline in `edge`, corners 8, 9 free at both sides, 3 above and 4
   below. Its box is 7 higher at top and foot and 3 wider at both sides.
 - The open word is filled in `site` with its text in `siteText`, over 0.2 s. The words of all other
@@ -193,6 +194,34 @@ means shown. It is the only sentence that changes no figure of the work, so it s
   both count.
 - When nothing can be chosen any more, the question closes and the settings stay open.
 
+## The last line
+
+"Privacy policy" and "Delete all settings" stand below everything else, also at the first start and in the
+list for large text. The line scrolls with the sentences and moves down with them when a question opens. An
+open question does not dim it.
+
+- It is 40 high, its words 15 semibold in `soft`. They have no frame, because a frame means a value that can be
+  changed. The first word begins at `left`, 24 lie between both. The box of each is as high as the line and 8
+  wider at both sides. If both do not fit side by side, they stand below each other.
+- With text of the default size, 40 stay free for it below eight sentences on every screen that has the
+  picture.
+- "Privacy policy" opens the page in the browser. The app itself connects to nothing.
+- "Delete all settings" is always there: a device that has just got the app does not know yet what iCloud holds.
+  A tap changes nothing, it only shows an alert of the system.
+
+| Alert | Words |
+| --- | --- |
+| title | "Delete all settings?" |
+| text | "This applies to all your devices and can't be undone. Your calendars stay as they are." |
+| buttons | "Cancel", and "Delete" as the one that destroys, so Return does not press it |
+
+- "Delete" closes the settings as "Start" does, and the screen asks for the work calendar. Nothing says that it
+  has worked, and there is no way back. The settings then open as at the [first run](#first-run), with what the
+  calendars hold. Answers that were given during a first run are forgotten too.
+- A deletion that arrives from another device closes the settings together with their question. Otherwise
+  "Start" would stand in the place of "Done". During a first run nothing closes, and the answers stay, because
+  they are not set yet.
+
 ## What a change does
 
 - A setting that belongs to a week, such as a holiday or a target, shows itself on the strip. The strip
@@ -225,9 +254,11 @@ The first start opens the same text, filled with what the app has found.
 - Above the first sentence: "Found in your calendars. Please check.", 17 in `soft`, 34 high.
 - What has been found is already ticked, and its name stands in the sentence. Later on nothing is suggested:
   whoever takes the last role away has decided. So a calendar stays without a tick, and the first run does not
-  come back. The settings do not open on their own again, and the screen asks for the work calendar.
+  come back. The settings do not open on their own again, and the screen asks for the work calendar. Only after
+  all settings have been deleted the first run comes back, and they open on their own at the next start.
 - The sentences come one after another: each from 10 below in 0.5 s, the first after 0.25 s and the next
-  ones 0.09 s apart. The columns of the year grow from the line in 0.57 s meanwhile.
+  ones 0.09 s apart, the last line like one more. The columns of the year grow from the line in 0.57 s
+  meanwhile.
 - "Start" stands in place of "Done". Nothing is set before it is pressed. With a calendar for work, and as
   long as holidays are there and none of them is off, it first opens "which days?" and sets nothing. While
   this question is open it sets everything, ticked or not.

@@ -76,7 +76,8 @@ The order is that of the meaning, not of the place:
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says
   what speaks for it and whether it is selected. A calendar that is left out is not: "Garden, 45 hours this
   year". A "−" or "+" speaks the new value. "Start" says when it asks first: "Start, asks which holidays are
-  off".
+  off". "Privacy policy" and "Delete all settings" come last and are spoken as they are written, the first one
+  as a link. Without access to the calendars they come behind the button and before the notices.
 - The dots of the calendars are silent. With Differentiate Without Colour they need nothing more, because the
   name stands behind each.
 - The panel "How it counts" takes the focus when it opens and gives it back to its button.

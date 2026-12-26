@@ -2,7 +2,7 @@ import HoursScreen
 import SwiftUI
 
 /// What stands on the screen without access to the calendars: an empty week, why nothing else is
-/// there, and the button that leads to the figures.
+/// there, the button that leads to the figures, and what the settings end with.
 struct NoAccessView: View {
     /// What the page says.
     let page: NoAccessPage
@@ -50,6 +50,9 @@ struct NoAccessView: View {
                     .padding(.horizontal, AccessDesign.left)
                     .padding(.top, AccessDesign.Button.head)
             }
+            SettingsLinks(links: page.links, take: take)
+                .padding(.horizontal, AccessDesign.left)
+                .padding(.top, AccessDesign.Button.foot)
             if foot == nil, !page.notices.isEmpty {
                 NoticeLines(notices: page.notices, take: take)
                     .padding(.horizontal, AccessDesign.left)

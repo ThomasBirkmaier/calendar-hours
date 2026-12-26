@@ -114,6 +114,9 @@ Without access to the calendars nothing else is on the screen: no strip, no butt
   high, lie 8.
 - A button 26 below the last line: a capsule 50 high, filled in `site`, 24 free at both sides, "Open
   Settings" in 17 semibold and `siteText`. Pressed, it has 0.85 of its strength. It is not glass.
+- The [last line of the settings](settings.md#the-last-line) 12 below the button, in the same column. "Privacy
+  policy" is always there, "Delete all settings" only while the access is denied and a setting is stored, so
+  that nobody has to give the access again to delete. After the deletion this word is gone, which is the answer.
 
 As long as the person has not answered the question of the system, the same page stands there with
 "Continue".

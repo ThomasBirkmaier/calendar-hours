@@ -57,6 +57,7 @@ struct RootView: View {
         .environment(\.calendarColors, session.model.colors)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TonePalette(scheme, contrast).ground, ignoresSafeAreaEdges: .all)
+        .modifier(DeletionAlert(session: session))
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
         .onChange(of: surroundings, initial: true) { _, new in
             session.adapt(to: new.room, reducesMotion: new.reducesMotion)

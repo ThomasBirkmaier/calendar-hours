@@ -20,7 +20,8 @@ WITHOUT.
 ## Settings and first run
 
 - ⌘, opens a window with the [sentences of the iPhone](settings.md), 440 wide and as high as its text. With
-  the one about the [other calendars](settings.md#other-calendars) it is a line of 40 higher.
+  the one about the [other calendars](settings.md#other-calendars) it is a line of 40 higher. The
+  [last line](settings.md#the-last-line) takes 36 more, and its alert belongs to this window.
 - Sentences are 20 in lines of 40, with 26 at the sides. In the dark the ground is #171717, because no shadow
   parts black from black. Above 640, or 0.72 of the display, the text scrolls.
 - A question opens below its sentence. A click beside it or Escape closes it, a second Escape the window.
@@ -46,6 +47,7 @@ A pointer needs less than a finger, so a question is smaller than on the iPhone:
 | "−", "+" and "×" | 30, with a sign of 15, that of "×" 11 | 44 |
 | switch | 42 × 24 | that of the system |
 | first line; "Start" | 15 in 32; 32 high, 14 semibold | 17 in 34; 48 high |
+| last line | 36 high, 13 | 40 high, 15 |
 
 **Cause and effect.** The main window stays as it is, and the strip goes to the first week that a change
 changes, and back:

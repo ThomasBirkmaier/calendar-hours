@@ -30,6 +30,19 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(app.offers("Work is in Office and Training"))
     }
 
+    /// All settings are deleted after a question, and then the screen asks for the work calendar.
+    func testDeletionAsksForTheWorkCalendar() {
+        let app = InventedApp()
+        app.press("settings")
+        XCTAssertTrue(app.offers("Delete all settings"))
+        app.press("Delete all settings")
+        XCTAssertTrue(app.offers("Delete"))
+        app.press("Delete")
+        let question = app.app.descendants(matching: .any)["Which calendar is for work?"]
+        XCTAssertTrue(question.waitForExistence(timeout: InventedApp.patience))
+        XCTAssertFalse(app.app.buttons["Work is in Office"].exists)
+    }
+
     deinit {
         // Nothing has to be given back.
     }
