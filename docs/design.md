@@ -80,6 +80,7 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
 | `now` | #E0101A | #FF453A | #E0101A | #FF453A | 4.6, 5.9 | now, and nothing else |
 | `switchOn` | #2B2B2B | #8C8C8C | #2B2B2B | #8C8C8C | | the switch of the system when it is on |
 | `press` | black 5 % | white 8 % | black 5 % | white 8 % | | what a finger touches |
+| `rim` | black 35 % | white 35 % | black 60 % | white 50 % | | the edge of a dot in the colour of a calendar |
 | `pane` | #FFFFFF | #121212 | #FFFFFF | #121212 | | glass with Reduce Transparency, sheet with the events of a day |
 | `card` | #FFFFFF | #181818 | #FFFFFF | #181818 | | background of the widgets |
 | `paneBelowGlass` | #FFFFFF | #000000 | – | – | | the sheet below the runner |
@@ -95,6 +96,9 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
   target up to today, and the present week when the glass is elsewhere. No figure of hours is red. It
   switches and never fades into another colour.
 - The colours of a person's calendars appear as dots of 8.8 in the choice of a calendar, nowhere else.
+- `rim` lies inside the edge of such a dot, over its colour, so that a white calendar is seen in the light and
+  a black one in the dark. It is `Design.Line.hair` wide, with high contrast `Design.Line.fine`, and does not
+  grow with the text.
 - With high contrast every mark with a meaning reaches at least 5 on `ground`, except `now`, which stays.
 - Differentiate Without Colour needs nothing more. Fill and outline tell the places apart, and now is told
   by its place and its form.

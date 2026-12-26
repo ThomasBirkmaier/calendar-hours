@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import HoursCore
 import HoursDevice
@@ -17,6 +18,14 @@ struct InventedSourceTests {
             .snapshot(of: [Self.days], clock: .current)
         #expect(!snapshot.events.isEmpty)
         #expect(snapshot == again)
+    }
+
+    @Test
+    func `one calendar is white and one nearly black, which are hard to see`() async {
+        let parts = await source.colors().values.map { $0.components?.prefix(3) ?? [] }
+        #expect(parts.count > 2)
+        #expect(parts.filter { $0.allSatisfy { $0 == 1 } }.count == 1)
+        #expect(parts.filter { $0.allSatisfy { $0 < 0.08 } }.count == 1)
     }
 
     @Test
