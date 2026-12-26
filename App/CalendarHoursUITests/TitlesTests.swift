@@ -31,13 +31,33 @@ final class TitlesTests: XCTestCase {
         app.press("Training, 179")
         XCTAssertTrue(app.offers("Swimming, 42 hours"))
         let title = app.app.buttons["Swimming, 42 hours"]
-        let first = app.app.buttons["Cycling, 72.5 hours"].topAtRest
+        let longest = app.app.buttons["Cycling, 72.5 hours"]
+        let first = longest.top
         title.tap()
-        XCTAssertEqual(title.topAtRest, first)
+        XCTAssertTrue(title.comes(to: first))
         // Once it closes, the list is back at its beginning.
         title.tap()
-        XCTAssertEqual(app.app.buttons["Cycling, 72.5 hours"].topAtRest, first)
-        XCTAssertGreaterThan(title.topAtRest, first)
+        XCTAssertTrue(longest.comes(to: first))
+        XCTAssertGreaterThan(title.top, first)
+    }
+
+    /// A title far below the many events of another one is in sight once it has opened.
+    func testTitleBelowALongOneOpensInSight() {
+        let app = InventedApp(on: "2026-10-14")
+        app.tap(.hoursOfMonth)
+        XCTAssertTrue(app.offers("Work"))
+        app.press("Work")
+        XCTAssertTrue(app.offers("Focus, 69 hours"))
+        app.press("Focus, 69 hours")
+        let title = app.app.buttons["Review, 1.5 hours"]
+        XCTAssertTrue(title.waitForExistence(timeout: InventedApp.patience))
+        title.tap()
+        XCTAssertTrue(title.wait(for: \.valueText, toEqual: "Open", timeout: InventedApp.patience))
+        let events = app.app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", ": Review from"))
+        XCTAssertTrue(events.firstMatch.waitForExistence(timeout: InventedApp.patience))
+        XCTAssertTrue(title.isHittable)
+        XCTAssertTrue(events.firstMatch.isHittable)
     }
 
     /// "Work" opens the titles of the work, and another month closes the open one.
