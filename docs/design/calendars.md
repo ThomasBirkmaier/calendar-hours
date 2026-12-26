@@ -178,7 +178,7 @@ hairline in `line` lies at its top and stays there, and below it the rows scroll
   needed for the title and all of its events to be seen. If they are higher than the space, the title stands at
   the top. `EventGrid.offset(from:showing:to:below:)` says how far that is.
 - While the strip runs, the titles, their order and their hours change in the same frame as the hours in the
-  line. No figure counts up and no row moves.
+  line. An open title closes in this frame and not before. No figure counts up and no row moves.
 
 **Coming and going.** `Pose.events` leads, with spring 0.48. The strip, the rows and the line go with
 `Heights`.

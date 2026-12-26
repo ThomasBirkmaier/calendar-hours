@@ -47,11 +47,7 @@ public struct Place: Hashable, Sendable {
     /// As long as the strip frames weeks, it is today in the week of today and the Thursday of any
     /// other one, also when the person has chosen another day.
     public internal(set) var day: Day {
-        didSet {
-            if Weeks.number(of: day) != Weeks.number(of: oldValue) { event = nil }
-            guard let read = opened.map({ Period($0.unit, containing: oldValue) }) else { return }
-            if period(read.unit) != read { title = nil }
-        }
+        didSet { if Weeks.number(of: day) != Weeks.number(of: oldValue) { event = nil } }
     }
     /// Whether the rules by which the app counts are on show, above everything else.
     public internal(set) var showsRules = false
@@ -71,9 +67,10 @@ public struct Place: Hashable, Sendable {
     }
     /// The title whose events are on show among those of the open calendar or of the work, or nil.
     ///
-    /// It closes with its calendar and when another period or another length of time is read. A
-    /// title that is the only one of its period needs none of this, because it is always open.
-    var title: EventTitle?
+    /// It closes with its calendar, with another length of time and in the frame in which the
+    /// figures turn to another period, see `Screen.closePassedTitle(at:)`. A title that is the only
+    /// one of its period needs none of this, because it is always open.
+    var title: OpenTitle?
     /// The event that is read in its day, where the days of the week always stand, or nil.
     ///
     /// It stays while something else opens, until the person reads another one or goes to another
@@ -102,7 +99,7 @@ public struct Place: Hashable, Sendable {
     /// turns round. `HomeFigures.shownDay` says whether they are seen.
     public var shownDay: Day? { if case .day(let day) = cover { day } else { nil } }
 
-    /// Whether the list of all other calendars is open, or comes back once the events of one of
+    /// Whether the list of all other calendars is open, or comes back once the titles of one of
     /// them close, also below the settings.
     public var hasList: Bool { opened?.hasList == true }
 
@@ -171,7 +168,7 @@ extension Place {
 extension Place {
     /// Opens something, or closes it when it is open.
     ///
-    /// The settings also close when one of their questions is open. The events of an other calendar
+    /// The settings also close when one of their questions is open. The titles of an other calendar
     /// take the place of the list and lead back to it, while the list takes theirs for good. What
     /// is open for another length of time does not close, but goes over to this one.
     ///

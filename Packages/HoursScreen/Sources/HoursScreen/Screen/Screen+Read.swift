@@ -20,6 +20,16 @@ extension Screen {
         }
     }
 
+    /// Closes a title once the figures have turned to another period, so that it is not open again
+    /// when the strip comes back or passes its period.
+    ///
+    /// Until then it stays open, because its rows leave with the figures and not before. It has to
+    /// be asked before anything leads the strip on.
+    mutating func closePassedTitle(at moment: Date) {
+        guard place.title != nil, place.title(at: day(at: moment)) == nil else { return }
+        place.title = nil
+    }
+
     /// Shows the events of a day in its week, or hides them when they are on show.
     private mutating func toggle(_ day: Day, at moment: Date) {
         guard !room.arrangement.isWide else { return }

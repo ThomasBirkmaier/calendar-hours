@@ -80,22 +80,45 @@ struct OpenStateTests {
         #expect(state.open == .other(Self.training, .week))
     }
 
+    @Test(arguments: [.other(training, .week), .work(.month), .work(.year)] as [Place.Open])
+    func `a title closes in the frame in which the figures turn to another period`(
+        open: Place.Open
+    ) {
+        var scenario = scenario
+        // Two titles in each period, of which one can be open.
+        for period in -1...0 {
+            let day = Period(open.unit, containing: scenario.today).advanced(by: period)
+                .days.lowerBound
+            for (hour, title) in [(8, "Event"), (18, "Ride")] {
+                scenario.add(title, on: day, at(hour)..<at(hour + 2), in: Scenario.work)
+                scenario.add(title, on: day, at(hour)..<at(hour + 2), in: "Training")
+            }
+        }
+        var screen = scenario.screen(open)
+        screen.take(.title(EventTitle("Event")), at: start + 1)
+        let before = scenario.home(on: screen, at: start + 2).figures
+        screen.take(.move(-1), at: start + 2)
+        let after = scenario.home(on: screen, at: start + 9).figures
+        #expect(before?.opened != after?.opened && before?.others?.name != after?.others?.name)
+        for count in 0...60 {
+            let shown = scenario.home(on: screen, at: start + 2 + Double(count) * frame).figures
+            let hasTurned = shown?.others?.name == after?.others?.name
+            #expect(shown?.opened == (hasTurned ? after : before)?.opened)
+        }
+    }
+
     @Test
     func `a title is open as long as the strip shows its period, also under a finger`() {
         var screen = scenario.screen(.other(Self.training, .week))
-        screen.take(.title(EventTitle("Event")), at: start)
         let title = { (screen: Screen, moment: Date) in
             OpenState(of: screen, at: moment, scenario.facts).title
         }
+        screen.take(.title(EventTitle("Event")), at: start)
         screen.scroll(.touched(0), at: start + 2)
-        screen.scroll(.moved(5), at: start + 2)
-        #expect(title(screen, start + 2) == EventTitle("Event"))
-        screen.scroll(.moved(60), at: start + 2)
-        #expect(title(screen, start + 2) == nil)
-        var other = scenario.screen(.work(.month))
-        other.take(.title(EventTitle("Event")), at: start + 2)
-        other.take(.move(1), at: start + 3)
-        #expect(title(other, start + 3) == nil)
+        for (way, name) in [(5.0, "Event"), (60, nil), (0, nil)] {
+            screen.scroll(.moved(way), at: start + 2)
+            #expect(title(screen, start + 2)?.text == name)
+        }
     }
 
     @Test

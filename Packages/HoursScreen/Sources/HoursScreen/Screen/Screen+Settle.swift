@@ -4,6 +4,7 @@ import HoursCore
 extension Screen {
     /// Sends everything that no finger holds to where the place wants it.
     mutating func settle(at moment: Date) {
+        closePassedTitle(at: moment)
         anchor()
         // Less motion can be asked for while the strip is on a way of its own.
         if reducesMotion, held.isEmpty { endJourney(at: moment) }

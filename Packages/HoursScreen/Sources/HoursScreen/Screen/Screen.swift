@@ -132,6 +132,7 @@ public struct Screen: Hashable, Sendable {
 
     /// Does what the person asks for and takes everything out of the hands that hold it.
     public mutating func take(_ step: Step, at moment: Date) {
+        closePassedTitle(at: moment)
         letGoOfAll()
         if step.goesThroughTime { endJourney(at: moment) }
         let (isAway, last) = (isAway(at: moment), place)
@@ -165,7 +166,7 @@ public struct Screen: Hashable, Sendable {
         switch step {
         case .tap(let target): tap(target)
         case .hours(let day): place.openHours(of: day, in: room.arrangement)
-        case .title(let title): place.toggle(title)
+        case .title(let title): place.toggle(title, in: period(place.unit, at: moment))
         case .frame(let unit): place.frame(unit)
         case .move(let count): place.move(by: count, today: today)
         case .today: place.goToToday(today)

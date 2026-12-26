@@ -11,9 +11,9 @@ picture to it, see [Architecture](architecture.md).
   When they came from there, the list is open again after them.
 - The titles of work are open on the hours of a month or a year, `Place.Open.work`. These hours are open again
   after them. In a week there are none, and when a work calendar goes missing they close.
-- Of the titles one is open at most, `Place.title`, with its events. It closes when another period, another
-  length of time or another calendar is read. The only title of a period needs none of this, because it is
-  always open.
+- Of the titles one is open at most, `Place.title`, with its events. It closes with its calendar, with another
+  length of time and in the frame in which the figures turn to another period. The only title of a period
+  needs none of this, because it is always open.
 - Above it lie the settings, with one question or none, or a day with its events, and never both. What
   lies below stays as it was, so it is there again when they go. A figure that is tapped below the
   settings closes them and opens.
