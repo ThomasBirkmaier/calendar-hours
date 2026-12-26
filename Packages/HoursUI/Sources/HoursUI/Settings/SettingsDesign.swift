@@ -64,7 +64,6 @@ enum SettingsDesign {
 
     /// The last line, which leads to the privacy policy and to the deletion of all settings.
     enum Links {
-        static let size = 15.0
         static let height = 40.0
         /// Between the words.
         static let gap = 24.0

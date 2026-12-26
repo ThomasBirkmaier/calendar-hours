@@ -51,6 +51,8 @@ struct NoAccessView: View {
                     .padding(.top, AccessDesign.Button.head)
             }
             SettingsLinks(links: page.links, take: take)
+                // Large words wrap here as they do in the list.
+                .environment(\.isList, foot == nil)
                 .padding(.horizontal, AccessDesign.left)
                 .padding(.top, AccessDesign.Button.foot)
             if foot == nil, !page.notices.isEmpty {

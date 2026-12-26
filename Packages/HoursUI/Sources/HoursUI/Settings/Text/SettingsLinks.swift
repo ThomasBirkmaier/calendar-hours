@@ -35,7 +35,7 @@ struct SettingsLinks: View {
             take(tap)
         } label: {
             Text(verbatim: link.text)
-                .lettering(Design.size, .semibold, .soft)
+                .lettering(HomeDesign.Size.small, .semibold, .soft)
                 .frame(minHeight: Design.height * scale)
                 .padding(.horizontal, Design.over)
         }
