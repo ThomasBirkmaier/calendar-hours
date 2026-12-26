@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -79,6 +80,16 @@ struct HomePageCauseTests {
         #expect(row.onSite?.rate.percent == .withheld(cause))
         #expect(row.onSite?.goal == nil && row.onSite?.remaining == nil)
         #expect(row.onSite?.split?.text.content == nil)
+    }
+
+    @Test(arguments: units)
+    mutating func `a missing commute calendar withholds no target that nobody has set`(
+        unit: Period.Unit
+    ) {
+        scenario.settings.removeTarget(from: Month(1, of: 2_026), at: .now)
+        scenario.removeCalendar(Scenario.commute)
+        let row = scenario.row(unit)
+        #expect(row.hours.actual == .known("37.5") && row.hours.target == .nothing)
     }
 
     @Test

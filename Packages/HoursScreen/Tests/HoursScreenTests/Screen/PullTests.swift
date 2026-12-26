@@ -6,11 +6,13 @@ import Testing
 
 /// A finger above the strip that opens and closes the week.
 struct PullTests {
-    @Test
-    func `the row of the month stays under the finger that pulls the week open`() {
-        var screen = Screen.on()
+    @Test(arguments: [true, false])
+    func `the row of the month stays under the finger that pulls the week open`(
+        countsDaysOnSite: Bool
+    ) {
+        var screen = Screen.on(Day(14, 10, 2_026), countsDaysOnSite ? .withCommute : .init())
         let rest = screen.room.rest.month
-        let whole = screen.room.open(onSite: 1).month - rest
+        let whole = screen.room.open(onSite: countsDaysOnSite ? 1 : 0).month - rest
         screen.drag(.begins(.down), at: start)
         for way in stride(from: 0.0, through: 160, by: 5) {
             screen.drag(.moves(way), at: start)

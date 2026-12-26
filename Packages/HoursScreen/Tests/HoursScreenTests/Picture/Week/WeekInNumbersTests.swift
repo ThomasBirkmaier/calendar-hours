@@ -110,6 +110,19 @@ struct WeekInNumbersTests {
     }
 
     @Test
+    func `without days on site the times of the day stand higher, as no line is above them`() {
+        let times = scenario.weekPicture()
+            .drawing(
+                .resting(.hours(.week)).with(.onSite, 0),
+                in: .usual,
+                nil,
+                width: Ruler.width(of:_:),
+            )
+        let time = times.labels.first { $0.text == "12:00" }?.mark.label
+        #expect(same(time?.room.level, Room.usual.open(onSite: 0).figure + 29 - 4.615))
+    }
+
+    @Test
     mutating func `a title stands where 3 are free on both sides`() {
         for minutes in stride(from: 100, through: 140, by: 2) {
             scenario.events = []

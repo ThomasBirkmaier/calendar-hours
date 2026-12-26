@@ -195,18 +195,21 @@ struct TimeWithCommuteTests {
     ) {
         addWays(at(7)..<at(8))
         var screen = Screen.on(scenario.today, scenario.settings)
-        let withCommute = { [scenario] (screen: Screen, time: Date) in
+        let figures = { [scenario] (screen: Screen, time: Date) in
             let page = scenario.home(on: screen, at: time).figures
             let hours = [page?.week.hours, page?.month.hours, page?.year.hours]
-            return hours.compactMap { $0?.withCommute }
+            return hours.compactMap(\.self).filter { $0.withCommute != nil }
         }
-        #expect(withCommute(screen, start).isEmpty)
+        #expect(figures(screen, start).isEmpty)
         screen.take(.tap(.hours(unit)), at: start)
-        #expect(withCommute(screen, start) == ["1 with commute"])
+        #expect(figures(screen, start).map(\.withCommute) == ["1 with commute"])
+        #expect(figures(screen, start).first?.spoken.contains("commute") == true)
         let open = screen.restsFrom(at: start)
         screen.take(.tap(.hours(unit)), at: open)
         let rest = screen.restsFrom(at: open)
-        #expect(rest > open && withCommute(screen, open) == ["1 with commute"])
-        #expect(withCommute(screen, rest).isEmpty)
+        #expect(rest > open && figures(screen, open).map(\.withCommute) == ["1 with commute"])
+        // VoiceOver tells only of what is open, not of what is still seen while it closes.
+        #expect(figures(screen, open).first?.spoken.contains("commute") == false)
+        #expect(figures(screen, rest).isEmpty)
     }
 }
