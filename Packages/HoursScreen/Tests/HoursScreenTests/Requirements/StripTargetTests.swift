@@ -8,12 +8,16 @@ struct StripTargetTests {
     private var scenario = Scenario()
 
     /// Whether the week of today has a line that its days do not hide while the next one is
-    /// selected, in a few weeks, a month and a year.
+    /// selected: in a few weeks, a month and a year, and below the titles of work, which leave the
+    /// strip of a small phone little height.
     private var marks: Set<Bool> {
         let picture = scenario.picture
-        let week = Weeks.number(of: scenario.today)
+        let (week, next) = (Weeks.number(of: scenario.today), scenario.today.advanced(by: 7))
         let opens: [Place.Open?] = [nil, .hours(.month), .hours(.year)]
-        let scales = opens.map { scenario.scale($0, at: scenario.today.advanced(by: 7)) }
+        let phone = Room(size: Size(width: 375, height: 647))
+        let scales =
+            opens.map { scenario.scale($0, at: next) }
+            + [.work(.month), .work(.year)].map { phone.scale($0, on: next) }
         let looks = scales.flatMap { scale in
             [false, true]
                 .map { isOnGlass in

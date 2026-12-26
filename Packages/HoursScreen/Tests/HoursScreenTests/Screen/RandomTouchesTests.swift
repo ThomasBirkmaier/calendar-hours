@@ -34,7 +34,7 @@ struct RandomTouchesTests {
         .hours(.week), .hours(.month), .hours(.year), .attendance(.week), .attendance(.month),
         .attendance(.year), .settings(nil), .settings(.targets), .others(.week), .remaining,
         .settings(.goal), .other(CalendarID("Training"), .week),
-        .other(CalendarID("Study"), .month),
+        .other(CalendarID("Study"), .month), .work(.month), .work(.year),
     ]
 
     /// What is known with and without a commute title.
@@ -219,7 +219,7 @@ struct RandomTouchesTests {
         let day = screen.today.advanced(by: Int.random(in: -900...900, using: &dice))
         let steps: [Step] = [
             .tap(open), .day(day), .move(Int.random(in: -3...3, using: &dice)), .today, .back,
-            .rules,
+            .rules, .title(EventTitle("Run")),
             .visit(week: Weeks.number(of: day)),
         ]
         screen.take(steps.randomElement(using: &dice) ?? .back, at: moment)

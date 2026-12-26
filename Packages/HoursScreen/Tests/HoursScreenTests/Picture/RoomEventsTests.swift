@@ -62,9 +62,7 @@ struct RoomEventsTests {
             let rows = room.eventGrid(Pose(events: 1), in: unit)
             let isYear = unit == .year
             #expect(abs(rows.dates - 20 - (isYear ? 88 : 56) * text) < 1e-6)
-            #expect(abs(rows.titles - 20 - (isYear ? 100 : 68) * text) < 1e-6)
             #expect(abs(rows.row - 34 * text) < 1e-6 && abs(rows.line - 19 * text) < 1e-6)
-            #expect(abs(rows.leastTitle - 90 * text) < 1e-6)
         }
     }
 

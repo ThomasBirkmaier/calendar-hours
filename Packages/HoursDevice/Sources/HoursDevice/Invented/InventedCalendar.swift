@@ -14,6 +14,10 @@ enum InventedCalendar: String, CaseIterable {
 
     /// How much red, green or blue the colours have.
     private static let (dark, half, bright) = (0.1, 0.55, 0.95)
+    /// How much of each a nearly black colour and a white one have.
+    ///
+    /// The one is lost on a dark background, the other on a light one.
+    private static let (black, white) = (0.05, 1.0)
 
     /// The name of the calendar and of its account.
     var description: CalendarDescription {
@@ -33,8 +37,8 @@ enum InventedCalendar: String, CaseIterable {
             case .training: (Self.bright, Self.half, Self.dark)
             case .study: (Self.half, Self.dark, Self.bright)
             case .family: (Self.half, Self.half, Self.dark)
-            case .errands: (Self.half, Self.half, Self.half)
-            case .choir: (Self.bright, Self.dark, Self.half)
+            case .errands: (Self.white, Self.white, Self.white)
+            case .choir: (Self.black, Self.black, Self.black)
             }
         return CGColor(srgbRed: red, green: green, blue: blue, alpha: 1)
     }

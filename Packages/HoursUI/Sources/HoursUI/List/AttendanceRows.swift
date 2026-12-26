@@ -14,6 +14,8 @@ struct AttendanceRows: View {
                 ListButton(spoken: day.spoken, state: nil, step: day.step, take: take) {
                     ListRow(
                         name: day.name,
+                        nameTone: .soft,
+                        detail: nil,
                         value: day.dayOff?.title ?? day.kind,
                         tone: .soft,
                         isStrong: day.isToday,

@@ -1,10 +1,10 @@
 import Foundation
 public import HoursCore
 
-/// The events of an other calendar on one day.
+/// The events of a title on one day.
 ///
-/// A year can have hundreds of them, and the page is made anew in each frame while the strip runs.
-/// So the texts are made only when a view asks for them, for the rows that are seen.
+/// A title can have hundreds of them in a year, so the texts are made only when a view asks for
+/// them, for the rows that are seen.
 public struct CalendarDay: Hashable, Sendable, Identifiable {
     /// The day.
     public let id: Day
@@ -23,6 +23,8 @@ public struct CalendarDay: Hashable, Sendable, Identifiable {
     public var date: String {
         unit == .year ? formats.dates.date(id) : formats.dates.number(id.numberInMonth)
     }
+    /// How many events there are, known without making their texts.
+    public var count: Int { counted.count }
     /// The events from morning to evening.
     public var events: [EventText] { EventText.all(counted, on: id, clock, formats) }
     /// The sentence that VoiceOver speaks.

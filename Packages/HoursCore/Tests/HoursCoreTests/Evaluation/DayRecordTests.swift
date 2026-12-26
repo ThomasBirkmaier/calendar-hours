@@ -78,7 +78,8 @@ struct DayRecordTests {
         #expect(evaluation.record(of: .sunday.advanced(by: 1)) == nil)
         #expect(evaluation.summary(of: january) == nil)
         #expect(evaluation.target(of: january, upTo: .monday) == nil)
-        #expect(evaluation.events(of: Scenario.training, in: january).isEmpty)
+        #expect(evaluation.titles(of: Scenario.training, in: january).isEmpty)
+        #expect(evaluation.titles(of: nil, in: january).isEmpty)
         let remaining = evaluation.remainingDays(
             in: .january2027,
             goal: try #require(goal),

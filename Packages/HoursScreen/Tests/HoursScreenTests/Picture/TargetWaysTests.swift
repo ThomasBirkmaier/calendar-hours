@@ -61,6 +61,34 @@ struct TargetWaysTests {
         }
     }
 
+    @Test(arguments: [Pixels(density: 2), .sharpest], [Period.Unit.month, .year])
+    func `a line gets thinner evenly while the strip makes room for the titles of work`(
+        screen: Pixels,
+        unit: Period.Unit,
+    ) {
+        let room = Room(size: Size(width: 375, height: 647), density: screen.density)
+        let scales = stride(from: 0.0, through: 1, by: 0.02)
+            .map { part in
+                let pose = Pose.resting(.hours(unit)).with(.events, part)
+                return StripScale(
+                    pose,
+                    telling: Day(14, 10, 2_026),
+                    in: room.stripSpace(pose),
+                    on: screen,
+                )
+            }
+        for missing in [0.051, 0.25, 0.5, 4] {
+            let looks = scales.compactMap { moment in
+                TargetLook(36 - missing, of: 36, in: moment.pose.nearestWeek + 2, on: moment)
+            }
+            let seen = looks.map { $0.thickness(on: screen) }
+            #expect(seen.count == scales.count && seen.allSatisfy { $0 > 0.99 })
+            #expect(zip(seen, seen.dropFirst()).allSatisfy { abs($1 - $0) < 1.01 })
+            // Half an hour is still seen as more than the smallest miss.
+            #expect(missing < 0.5 || seen.last ?? 0 > 1.99)
+        }
+    }
+
     @Test(arguments: [Pixels(density: 2), .sharpest], [0.0, 1, 2.5, 4, 5])
     func `a line stays as thick while the days rise past it, also out of a year`(
         screen: Pixels,

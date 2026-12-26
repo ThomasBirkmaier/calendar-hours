@@ -6,7 +6,7 @@ import Testing
 @testable import HoursUI
 
 @MainActor
-@Suite("The events that are open")
+@Suite("The titles that are open")
 struct OpenEventsTests {
     @Test
     func `they have their places at rest from the first frame on`() async throws {
@@ -23,44 +23,25 @@ struct OpenEventsTests {
         test.rest()
         #expect(test.eventGrid == opening.grid)
         #expect(try test.events() == opening)
-        #expect(
-            opening.calendar == calendar.id
-                && opening.period == Period(.week, containing: .wednesday)
-        )
+        let week = Period(.week, containing: .wednesday)
+        #expect(opening.source == EventsSource(calendar: calendar.id, period: week))
         test.finish(calendar.step)
         #expect(test.measures.events == 0)
     }
 
     @Test
-    func `each week lets the list go to its first day, also when that stays the same`()
-        async throws
-    {
-        // The last six matches of January fill the space, so it begins with the first of these.
-        let test = try await TestSession.club(playing: [1, 2, 5, 6, 12, 13, 14], in: .month)
-        test.finish(.visit(week: Weeks.number(of: .january(18))))
-        let (third, first) = (try test.events(), try test.plan().first)
-        test.finish(.visit(week: Weeks.number(of: .january(25))))
-        #expect(try test.plan().first == first && first == .january(15))
-        #expect(third.week == Period(.week, containing: .january(18)))
-        #expect(try test.events().week == Period(.week, containing: .january(25)))
-    }
-
-    @Test
-    func `a list scrolls only among the events of one calendar in one period`() {
-        let (january, year) = (
-            Period(.month, containing: .wednesday), Period(.year, containing: .wednesday),
-        )
-        let goal = { (calendar: String, period: Period, day: Int) in
-            EventsGoal(
-                calendar: CalendarID(calendar),
-                period: period,
-                week: Period(.week, containing: .january(day)),
-                day: .january(day),
-            )
-        }
-        let last = goal("Choir", january, 4)
-        #expect(last.isBeside(goal("Choir", january, 11)))
-        #expect(!last.isBeside(goal("Garden", january, 11)))
-        #expect(!last.isBeside(goal("Choir", year, 11)))
+    func `a tap opens a title, and the only one is open without it`() async throws {
+        let test = try await TestSession.club(with: ["Training": [1, 2]], in: .week)
+        #expect(try test.titles().map(\.name) == ["Training", "Match"])
+        #expect(try test.events().openTitle == nil)
+        test.finish(title: "Match")
+        #expect(try test.events().openTitle == EventTitle("Match"))
+        test.finish(title: "Training")
+        #expect(try test.titles().map(\.isOpen) == [true, false])
+        test.finish(title: "Training")
+        #expect(try test.events().openTitle == nil)
+        let sole = try await TestSession.club(playing: [1], in: .week)
+        #expect(try sole.titles().map(\.isOpen) == [true])
+        #expect(try sole.events().openTitle == nil)
     }
 }

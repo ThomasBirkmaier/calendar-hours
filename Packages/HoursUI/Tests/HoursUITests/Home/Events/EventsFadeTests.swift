@@ -14,12 +14,11 @@ struct EventsFadeTests {
         at rows: [Int],
         fade: Double?,
         below: Double = 0,
-        rest: Double = 0,
     ) -> [UInt8] {
         let watch = ScrollWatch()
         watch.reach.rest = below
         let view = Color.black.mask {
-            EventsFade(height: 40, fade: fade, rest: rest, watch: watch)
+            EventsFade(height: 40, fade: fade, watch: watch)
         }
         let drawing = Drawing(of: view, on: .white)
         return rows.map { drawing.brightness(50, $0) }
@@ -39,10 +38,7 @@ struct EventsFadeTests {
         let far = Self.brightness(at: foot, fade: nil, below: 200)
         #expect(far == Self.brightness(at: foot, fade: 14))
         #expect(Self.brightness(at: foot, fade: nil) == [0, 0, 0, 0, 255])
-        // What is free below the last day is no part of the list.
-        let last = Self.brightness(at: foot, fade: nil, below: 30, rest: 30)
-        #expect(last == [0, 0, 0, 0, 255])
-        let near = Self.brightness(at: foot, fade: nil, below: 35, rest: 30)
+        let near = Self.brightness(at: foot, fade: nil, below: 5)
         #expect(near[2] == 0 && near[3] > 0)
     }
 }

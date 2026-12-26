@@ -13,9 +13,11 @@ public struct Place: Hashable, Sendable {
         case attendance(Period.Unit)
         /// The weekdays of the month and what they mean for the on-site goal.
         case remaining
+        /// The hours of each title of the work in a month or a year.
+        case work(Period.Unit)
         /// The totals of all other calendars.
         case others(Period.Unit)
-        /// The events of one other calendar.
+        /// The hours of each title of one other calendar.
         case other(CalendarID, Period.Unit)
         /// The settings, with one of their questions open or none.
         case settings(Question?)
@@ -58,8 +60,17 @@ public struct Place: Hashable, Sendable {
     /// be: it belongs to the settings on show, which can be ahead of the figures, and
     /// `SettingsPage` leaves it out without a commute title.
     var opened: Opened? {
-        didSet { if opened?.calendar != oldValue?.calendar { event = nil } }
+        didSet {
+            if opened?.calendar != oldValue?.calendar { event = nil }
+            if opened?.onShow != oldValue?.onShow { title = nil }
+        }
     }
+    /// The title whose events are on show among those of the open calendar or of the work, or nil.
+    ///
+    /// It closes with its calendar, with another length of time and in the frame in which the
+    /// figures turn to another period, see `Screen.closePassedTitle(at:)`. A title that is the only
+    /// one of its period needs none of this, because it is always open.
+    var title: OpenTitle?
     /// The event that is read in its day, where the days of the week always stand, or nil.
     ///
     /// It stays while something else opens, until the person reads another one or goes to another
@@ -88,7 +99,7 @@ public struct Place: Hashable, Sendable {
     /// turns round. `HomeFigures.shownDay` says whether they are seen.
     public var shownDay: Day? { if case .day(let day) = cover { day } else { nil } }
 
-    /// Whether the list of all other calendars is open, or comes back once the events of one of
+    /// Whether the list of all other calendars is open, or comes back once the titles of one of
     /// them close, also below the settings.
     public var hasList: Bool { opened?.hasList == true }
 
@@ -157,7 +168,7 @@ extension Place {
 extension Place {
     /// Opens something, or closes it when it is open.
     ///
-    /// The settings also close when one of their questions is open. The events of an other calendar
+    /// The settings also close when one of their questions is open. The titles of an other calendar
     /// take the place of the list and lead back to it, while the list takes theirs for good. What
     /// is open for another length of time does not close, but goes over to this one.
     ///
@@ -257,12 +268,16 @@ extension Place.Open {
     var isSettings: Bool { if case .settings = self { true } else { false } }
 
     /// The calendar whose hours the strip shows in place of the work, or nil.
-    var calendar: CalendarID? { if case .other(let calendar, _) = self { calendar } else { nil } }
+    public var calendar: CalendarID? {
+        if case .other(let calendar, _) = self { calendar } else { nil }
+    }
 
     /// The length of the period that the strip frames meanwhile.
     var unit: Period.Unit {
         switch self {
-        case .hours(let unit), .attendance(let unit), .others(let unit), .other(_, let unit): unit
+        case .hours(let unit), .attendance(let unit), .work(let unit), .others(let unit),
+            .other(_, let unit):
+            unit
         case .remaining: .month
         case .settings: .year
         }

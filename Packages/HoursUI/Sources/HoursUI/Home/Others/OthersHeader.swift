@@ -15,6 +15,8 @@ struct OthersHeader: View {
     let stage: OthersStage
     /// Where everything stands.
     let measures: HomeMeasures
+    /// How much is seen of the line that it begins, from 0 to 1.
+    let strength: Double
     /// Does what a tap asks for.
     let take: (Step) -> Void
 
@@ -41,7 +43,7 @@ struct OthersHeader: View {
         }
         .opacity(isLeaving ? 0 : 1)
         .animation(.calm(Springs.sign), value: isLeaving)
-        .opacity(measures.strengthOfOthers)
+        .opacity(strength)
         .allowsHitTesting(false)
         .stands(
             TextPlace(

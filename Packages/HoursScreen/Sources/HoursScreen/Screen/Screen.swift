@@ -132,6 +132,7 @@ public struct Screen: Hashable, Sendable {
 
     /// Does what the person asks for and takes everything out of the hands that hold it.
     public mutating func take(_ step: Step, at moment: Date) {
+        closePassedTitle(at: moment)
         letGoOfAll()
         if step.goesThroughTime { endJourney(at: moment) }
         let (isAway, last) = (isAway(at: moment), place)
@@ -154,7 +155,7 @@ public struct Screen: Hashable, Sendable {
 
     /// Shows the next page of the list of all other calendars.
     ///
-    /// The list keeps its page while the events of one of them or the settings take its place.
+    /// The list keeps its page while the titles of one of them or the settings take its place.
     public mutating func turnList() { turnedPages += 1 }
 
     /// Shows the first page of the list again.
@@ -165,6 +166,7 @@ public struct Screen: Hashable, Sendable {
         switch step {
         case .tap(let target): tap(target)
         case .hours(let day): place.openHours(of: day, in: room.arrangement)
+        case .title(let title): place.toggle(title, in: period(place.unit, at: moment))
         case .frame(let unit): place.frame(unit)
         case .move(let count): place.move(by: count, today: today)
         case .today: place.goToToday(today)
@@ -177,9 +179,10 @@ public struct Screen: Hashable, Sendable {
     ///
     /// The app calls it with all new facts, in the same change in which it shows them. Once the
     /// last commute title has gone, the hours take the room of the rates, and what was open about
-    /// days on site closes. So do the events of a calendar that is no other one any more, also
-    /// below the settings, and those of a day without a row. The strip keeps framing the same week,
-    /// month or year, and a finger keeps what it holds.
+    /// days on site closes. So do the titles of a calendar that is no other one any more and those
+    /// of the work once one of its calendars is missing, also below the settings, and the events of
+    /// a day without a row. The strip keeps framing the same week, month or year, and a finger
+    /// keeps what it holds.
     public mutating func follow(_ facts: Facts, at moment: Date) {
         let last = (place, withholdsDays)
         place.follow(facts)

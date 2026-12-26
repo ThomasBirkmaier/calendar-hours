@@ -114,7 +114,7 @@ struct OthersListTests {
     }
 
     @Test
-    func `for the events of a calendar all of the list goes at once`() {
+    func `for the titles of a calendar all of the list goes at once`() {
         let (row, sign) = (ListTime.row(3), ListTime.sign)
         let quickly = ListTime.line.animation(opens: true)
         for time in [row, sign] {
@@ -200,7 +200,7 @@ struct OthersListTests {
         let drawing = { phase in
             let bar = Color.black.frame(width: 20, height: 10)
             return Drawing(
-                of: Falling().apply(content: bar, phase: phase),
+                of: Falling(depth: Falling.way).apply(content: bar, phase: phase),
                 on: .white,
                 width: 20,
                 height: 10,

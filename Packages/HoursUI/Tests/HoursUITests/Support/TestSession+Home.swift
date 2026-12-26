@@ -14,9 +14,19 @@ extension TestSession {
         try #require(session.figures(at: clock.now))
     }
 
-    /// Returns the calendars that have room in their line now, or nil without any.
-    func line(of figures: HomeFigures) -> OtherCalendars.Line? {
-        figures.others.flatMap { measures.lineup(of: $0, session.widths) }?.line
+    /// Returns what has room in the line of the other calendars now, or nil without any.
+    func lineup(of figures: HomeFigures) -> OthersLineup? {
+        figures.others.flatMap { measures.lineup(of: $0, session.widths) }
+    }
+
+    /// Returns what the package says that VoiceOver speaks of the screen now.
+    func spoken(of figures: HomeFigures) -> SpokenHome {
+        let lineup = lineup(of: figures)
+        return SpokenHome(
+            .figures(figures),
+            showing: lineup?.line,
+            hasWork: lineup?.work != nil,
+        )
     }
 
     /// Returns the days of the week and the places of their texts now.

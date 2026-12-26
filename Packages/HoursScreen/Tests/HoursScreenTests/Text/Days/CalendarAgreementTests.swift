@@ -4,7 +4,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// The events of an other calendar on its page and its hours on the strip.
+/// The titles of an other calendar on its page, their events and its hours on the strip.
 struct CalendarAgreementTests {
     private static let training = CalendarID("Training")
     /// A week with nothing but a whole day, which has no hours.
@@ -39,10 +39,13 @@ struct CalendarAgreementTests {
     /// this period.
     private func hoursOfPage(_ unit: Period.Unit, at day: Day) throws -> Double {
         let period = Period(unit, containing: day)
-        let events = try #require(facts.evaluation.content).events(of: Self.training, in: period)
+        let events = try #require(facts.evaluation.content)
+            .titles(of: Self.training, in: period)
+            .flatMap(\.events)
         let page = try #require(scenario.other("Training", in: unit, at: day))
-        let rows = page.days.content?.flatMap(\.events) ?? []
-        #expect(rows.count == events.count && (page.noEvents == nil) == !events.isEmpty)
+        let titles = page.titles.content ?? []
+        #expect(titles.flatMap(\.events).count == events.count)
+        #expect((page.noEvents == nil) == !events.isEmpty && titles.isEmpty == events.isEmpty)
         let whole = facts.moment.clock.interval(of: period.days)
         var (sum, end) = (0.0, whole.start)
         for event in events.sorted() {

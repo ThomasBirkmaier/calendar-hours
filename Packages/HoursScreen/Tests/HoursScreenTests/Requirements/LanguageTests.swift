@@ -7,7 +7,10 @@ import Testing
 /// The language of the app on a device that is set to another one.
 struct LanguageTests {
     private static let opened: [Place.Open?] =
-        [nil, .remaining, .settings(nil), .settings(.targets), .settings(.goal)]
+        [
+            nil, .remaining, .work(.month), .work(.year), .settings(nil), .settings(.targets),
+            .settings(.goal),
+        ]
         + CalendarRole.allCases.map { .settings(.calendars($0)) }
         + TitleList.allCases.map { .settings(.titles($0)) }
         + Period.Unit.allCases.flatMap { unit in
@@ -26,6 +29,10 @@ struct LanguageTests {
         let holiday = Day(5, 10, 2_026)
         scenario.addAllDay("Harvest", on: holiday...holiday, in: Scenario.holidays)
         scenario.addOther("Training", 18..<20, on: scenario.today)
+        // A title with a single event, which has a day beside it.
+        for calendar in [Scenario.work, "Training"] {
+            scenario.add("Review", on: Day(8, 9, 2_026), at(9)..<at(10, 20), in: calendar)
+        }
     }
 
     /// Checks that two values have the same texts with a sign in the place of each number.

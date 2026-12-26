@@ -65,18 +65,20 @@ struct SpokenOpenHomeTests {
     }
 
     @Test
-    mutating func `the parts of a year stand at the end and the events below their calendar`() {
+    mutating func `the parts of a year stand at the end and the titles below their calendar`() {
         scenario.addOther("Training", 18..<20, on: scenario.today)
         scenario.addOther("Choir", 18..<19, on: scenario.today)
         let calendar = Place.Open.other(CalendarID("Training"), .month)
         #expect(
             scenario.elements(.hours(.year)).contains { $0.spoken == "October: actual 0 hours" }
         )
-        let events = scenario.elements(calendar).dropFirst(7).prefix(4).map(\.spoken)
+        let titles = scenario.elements(calendar).dropFirst(7).prefix(6).map(\.spoken)
         #expect(
-            events == [
-                "Training, October: 2 hours", "Wednesday, 14 October: Event from 18:00 to 20:00",
-                "Choir, October: 1 hour", "Week 40, 28 September to 4 October: no hours",
+            titles == [
+                "Work, October", "Training, October: 2 hours",
+                "Event, Wednesday, 14 October, 2 hours",
+                "Wednesday, 14 October: Event from 18:00 to 20:00", "Choir, October: 1 hour",
+                "Week 40, 28 September to 4 October: no hours",
             ]
         )
         let empty = SpokenHome(scenario.home(after: [.tap(calendar), .move(-1)])).elements
@@ -100,7 +102,7 @@ struct SpokenOpenHomeTests {
     }
 
     @Test
-    mutating func `the events of a calendar are not spoken before they have been read`() {
+    mutating func `the titles of a calendar are not spoken before they have been read`() {
         scenario.addOther("Training", 18..<20, on: scenario.today)
         let training = Step.tap(.other(CalendarID("Training"), .week))
         let later = Step.visit(week: Weeks.number(of: Day(1, 1, 2_050)))

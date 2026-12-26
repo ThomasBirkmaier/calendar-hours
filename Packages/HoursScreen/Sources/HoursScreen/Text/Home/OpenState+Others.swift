@@ -10,7 +10,7 @@ extension OpenState {
         guard daysStand, let open else { return Self.unitOfOthers(inColumnWith: open) }
         return switch open {
         case .attendance, .remaining, .settings: nil
-        case .hours(let unit), .others(let unit), .other(_, let unit): unit
+        case .hours(let unit), .work(let unit), .others(let unit), .other(_, let unit): unit
         }
     }
 
@@ -44,7 +44,7 @@ extension OpenState {
     private static func unitOfOthers(inColumnWith open: Place.Open?) -> Period.Unit? {
         switch open {
         case .hours(.week), .attendance, .settings: nil
-        case .hours(let unit), .others(let unit), .other(_, let unit): unit
+        case .hours(let unit), .work(let unit), .others(let unit), .other(_, let unit): unit
         case .remaining, nil: .week
         }
     }

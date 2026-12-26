@@ -44,7 +44,7 @@ struct NewReadingTests {
         let rest = screen.restsFrom(at: start + 5)
         #expect(screen.pose(at: rest).events == 0)
         let page = scenario.home(on: screen, at: rest).figures
-        #expect(page?.opened == nil && page?.others == nil)
+        #expect(page?.opened == nil && page?.others?.all.isEmpty != false)
     }
 
     @Test

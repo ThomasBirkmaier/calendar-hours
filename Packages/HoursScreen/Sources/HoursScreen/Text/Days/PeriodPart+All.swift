@@ -15,7 +15,7 @@ extension PeriodPart {
         guard let open, open.unit != .week else { return nil }
         let period = Period(open.unit, containing: day)
         switch open {
-        case .hours, .others, .settings:
+        case .hours, .work, .others, .settings:
             return hours(of: nil, in: period, at: day, facts, formats)
         case .other(let calendar, _):
             return hours(of: calendar, in: period, at: day, facts, formats)

@@ -11,7 +11,7 @@ struct RulesText: View {
     private var scale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        RulesLayout(row: Design.row, gap: Design.gap) {
             ForEach(page.lines) { line in
                 HStack(spacing: Design.sign) {
                     RuleSign(sign: line.sign)
@@ -24,7 +24,6 @@ struct RulesText: View {
                             )
                         )
                 }
-                .frame(minHeight: Design.row)
             }
         }
         .padding(.vertical, Design.air)

@@ -22,8 +22,10 @@ struct HomeMeasures: Equatable {
     let onSite: Double
     /// How far the settings are open.
     let settings: Double
-    /// How far the events of an other calendar are open.
+    /// How far the titles of an other calendar or of the work are open.
     let events: Double
+    /// How far a month or a year is open, from 0 to 1.
+    let periodOpen: Double
     /// How much larger than by default the device shows text.
     let text: Double
     /// Whether the list of all calendars is open.
@@ -62,6 +64,7 @@ struct HomeMeasures: Equatable {
         onSite = pose.onSite
         settings = pose.settings
         events = pose.events
+        periodOpen = pose.periodOpen
         (page, turnedPages) = (screen.listPage, screen.turnedPages)
         text = screen.room.text
         isListed = screen.place.unitOfList != nil

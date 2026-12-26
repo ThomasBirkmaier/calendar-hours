@@ -4,6 +4,7 @@ import HoursCore
 extension Screen {
     /// Sends everything that no finger holds to where the place wants it.
     mutating func settle(at moment: Date) {
+        closePassedTitle(at: moment)
         anchor()
         // Less motion can be asked for while the strip is on a way of its own.
         if reducesMotion, held.isEmpty { endJourney(at: moment) }
@@ -28,7 +29,7 @@ extension Screen {
 
     /// Lets the strip make room for the list, or take it back once the rows of the list have gone.
     ///
-    /// The events of a calendar need the same room, so between them and the list nothing waits.
+    /// The titles of a calendar need the same room, so between them and the list nothing waits.
     /// Both go with the same spring then, and the rows of month and year stay as they are.
     private mutating func openList(_ goal: Pose, at moment: Date) {
         guard goal.list != motion.goal(of: .list) else { return }

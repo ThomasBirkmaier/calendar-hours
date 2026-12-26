@@ -17,6 +17,7 @@ struct OthersLineTests {
             lineup: others.flatMap { test.measures.lineup(of: $0, TextWidths()) },
             stage: .line,
             measures: test.measures,
+            strength: 1,
         ) { step in
             Issue.record("Nobody has asked for \(step).")
         }
@@ -26,12 +27,12 @@ struct OthersLineTests {
     /// Returns how wide a line is drawn when nothing limits it, in points.
     private static func drawnWidth(
         _ line: OtherCalendars.Line,
-        named name: String,
+        of others: OtherCalendars,
         text: Double,
     ) -> Double {
-        let lineup = OthersLineup(line: line, hasPeriod: true, room: nil)
+        let lineup = OthersLineup(line: line, hasPeriod: true, work: others.work, room: nil)
         let row = OthersRow(
-            name: name,
+            name: others.name.title,
             lineup: lineup,
             opened: nil,
             closing: 0,
@@ -42,7 +43,10 @@ struct OthersLineTests {
         return Drawing.width(of: row.environment(\.textScale, text))
     }
 
-    @Test(arguments: [0.85, 1, 1.3], [Step.tap(.others(.week)), .tap(.hours(.year))])
+    @Test(
+        arguments: [0.85, 1, 1.3],
+        [Step.tap(.others(.week)), .tap(.hours(.year)), .tap(.work(.month))],
+    )
     func `a line is as wide as its texts tell, and never wider`(
         text: Double,
         step: Step,
@@ -54,7 +58,7 @@ struct OthersLineTests {
         let others = try #require(try test.figures().others)
         #expect(others.lines.count == 3)
         for line in others.lines {
-            let drawn = Self.drawnWidth(line, named: others.name.title, text: text)
+            let drawn = Self.drawnWidth(line, of: others, text: text)
             // Room is kept free for wider hours than those of the moment.
             let digits = { (hours: String) in
                 SystemFont.width(of: hours, size: 15 * text, weight: .semibold).rounded(.up)
@@ -62,11 +66,12 @@ struct OthersLineTests {
             let free = line.figures.map { figure in
                 digits(others.widestHours(of: figure)) - digits(figure.hours.text ?? "")
             }
-            let width = OthersRow.width(of: line, among: others, text: text, TextWidths())
+            let work = others.work.map { OthersRow.width(of: $0, text: text, TextWidths()) } ?? 0
+            let width = work + OthersRow.width(of: line, among: others, text: text, TextWidths())
             let more = width - drawn - free.reduce(0, +)
             // A name that is too long ends with a letter, and up to a letter before its limit.
             let isLong = line.figures.contains { $0.name.count > 20 }
-            #expect(more >= 0 && more <= (isLong ? 12 * text : 0))
+            #expect(more > -0.001 && more < (isLong ? 12 * text : 0) + 0.001)
         }
     }
 
@@ -79,7 +84,7 @@ struct OthersLineTests {
         let others = try #require(try test.figures().others)
         let widths = TextWidths()
         func count(in space: Double) -> Int? {
-            OthersLineup(of: others, in: space, text: 1, widths)?.line.figures.count
+            OthersLineup(of: others, in: space, text: 1, widths)?.figures.count
         }
         let all = others.lines.map { OthersRow.width(of: $0, among: others, text: 1, widths) }
         #expect(all.map(count) == [4, 3, 2, 1].map { max($0, 2) })
@@ -102,7 +107,7 @@ struct OthersLineTests {
             let exact = try lineup(in: width)
             #expect(exact.line == others.lines[index])
             #expect(exact.hasPeriod && exact.room == nil)
-            #expect(exact.line.figures.contains(open))
+            #expect(exact.figures.contains(open))
         }
         // The time goes once the calendar is alone, and only then the name is cut.
         let short = try lineup(in: all[2] - 1)

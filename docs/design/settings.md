@@ -84,7 +84,8 @@ time. 4 stay free above the choices and 14 below.
 
 **Choice.** A row at least 44 high with a hairline in `line` between two rows, 17 in `ink`.
 
-- At the left, 11 before the name, a calendar has a dot of 8.8 in its own colour.
+- At the left, 11 before the name, a calendar has a dot of 8.8 in its own colour, with `rim` inside its edge.
+  As long as the colour has not been read, its place stays empty.
 - At the right stands what speaks for the choice, 15 in `soft`, and behind it a tick: 20 wide, a line of
   1.8 with round ends in `ink`. It is drawn in 0.28 s. The room for it is there on every row.
 - A touched row is filled with `press`.
@@ -112,8 +113,8 @@ time. 4 stay free above the choices and 14 below.
 - Of two calendars with the same name each says its account in the same place, as the device has it:
   "iCloud". This line is never wrapped; an account that is too long for it ends with "…".
 - **A calendar that is missing** stands first and keeps its tick, so that it can be taken away. In place of
-  the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide, because its colour is not known. "missing"
-  is what speaks about it.
+  the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide and without `rim`. So a ring always means a
+  missing calendar, never a colour that has not been read. "missing" is what speaks about it.
 - **Nothing to choose from.** One row in place of the choices says why, 44 high, 15 in `soft`: "This device
   has no calendars.", "All calendars are in use.", "Choose your work calendar first.", "Choose your holiday
   calendar first.", "No events with a time yet" or "No all-day events yet".

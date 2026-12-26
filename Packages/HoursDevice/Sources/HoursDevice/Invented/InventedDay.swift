@@ -132,11 +132,13 @@ struct InventedDay {
 
     private var hours: [Slot] {
         let title = day.weekday == .tuesday ? "Workshop" : "Focus"
+        let isSouth = [.wednesday, .friday].contains(day.weekday)
+        let project = isSouth ? "Project South" : "Project North"
         let evening = Slot(title: "Review", calendar: .office, hours: Hours.evening)
         let hasEvening = week.hasEvenings && [.monday, .wednesday].contains(day.weekday)
         return [
             Slot(title: title, calendar: .office, hours: times.morning),
-            Slot(title: "Project", calendar: .office, hours: times.afternoon),
+            Slot(title: project, calendar: .office, hours: times.afternoon),
         ] + (hasEvening ? [evening] : [])
     }
 

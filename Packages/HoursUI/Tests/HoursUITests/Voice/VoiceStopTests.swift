@@ -20,34 +20,38 @@ struct VoiceStopTests {
         let stops = test.stops()
         // The way back to today, the rules and the settings are buttons of their own.
         #expect(figures.today != nil)
-        let spoken = SpokenHome(.figures(figures), showing: test.line(of: figures))
-        #expect(stops.map(\.element) == spoken.figures)
+        #expect(stops.map(\.element) == test.spoken(of: figures).figures)
         #expect(stops.map(\.order) == Array(stops.indices))
         #expect(Set(stops.map(\.id)).count == stops.count)
         #expect(stops.allSatisfy { !$0.box.isEmpty })
     }
 
-    @Test
-    func `the events of a calendar are spoken between it and the next one`() async throws {
+    @Test(arguments: [false, true])
+    func `the titles of a calendar or of the work are spoken behind it`(isWork: Bool) async throws {
         let test = try TestSession()
         await test.follow()
-        let calendar = try #require(try test.figures().others?.all.dropFirst().first)
-        test.finish(calendar.step)
-        let figures = try test.figures()
-        let all = SpokenHome(.figures(figures), showing: test.line(of: figures)).figures
-        let days = (try test.events().page.days.content ?? []).map(\.spoken)
+        test.finish(.tap(.hours(.month)))
+        let others = try #require(try test.figures().others)
+        let step = isWork ? others.work?.step : others.all.dropFirst().first?.step
+        test.finish(try #require(step))
+        if let title = try test.titles().first?.step { test.finish(title) }
+        let titles = try test.titles()
+            .flatMap { [$0.spoken] + ($0.isOpen ? $0.days.map(\.spoken) : []) }
         let stops = test.stops()
         let before = stops.filter { !$0.isBehindEvents }.map(\.element)
         let behind = stops.filter(\.isBehindEvents).map(\.element)
-        #expect(!days.isEmpty)
-        #expect(before.map(\.spoken) + days + behind.map(\.spoken) == all.map(\.spoken))
+        #expect(titles.count > 1)
+        let all = test.spoken(of: try test.figures()).figures
+        #expect(before.map(\.spoken) + titles + behind.map(\.spoken) == all.map(\.spoken))
         #expect(behind.first?.tap?.isOfOthers == true)
-        #expect(before.last?.tap == .step(calendar.step))
+        #expect(before.last?.tap == step.map(Tap.step))
         let order = stops.map { VoiceOrder.priority(of: $0, in: stops) }
         #expect(zip(order, order.dropFirst()).allSatisfy { $0 > $1 })
         #expect(order.allSatisfy { VoiceOrder.strip < $0 && $0 < VoiceOrder.sentences })
         #expect(order[before.count - 1] > VoiceOrder.events)
         #expect(VoiceOrder.events > order[before.count])
+        // The titles take no room from the weeks on the strip, which end with the screen.
+        #expect(stops.last?.box.maxX == 440 && stops.map(\.box.maxX).max() == 440)
     }
 
     @Test(arguments: [nil, Step.tap(.hours(.month))])

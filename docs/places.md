@@ -7,8 +7,13 @@ picture to it, see [Architecture](architecture.md).
 
 ## What is open
 
-- Of the figures one is open at most. The events of a calendar take the place of the list of all others.
+- Of the figures one is open at most. The titles of a calendar take the place of the list of all others.
   When they came from there, the list is open again after them.
+- The titles of work are open on the hours of a month or a year, `Place.Open.work`. These hours are open again
+  after them. In a week there are none, and when a work calendar goes missing they close.
+- Of the titles one is open at most, `Place.title`, with its events. It closes with its calendar, with another
+  length of time and in the frame in which the figures turn to another period. The only title of a period
+  needs none of this, because it is always open.
 - Above it lie the settings, with one question or none, or a day with its events, and never both. What
   lies below stays as it was, so it is there again when they go. A figure that is tapped below the
   settings closes them and opens.
@@ -17,17 +22,18 @@ picture to it, see [Architecture](architecture.md).
   settings open at once, because their button lies apart. In a list the events stand below their row and
   cover nothing, so there a tap opens at once as well, and so it does without an opened week.
 - `Step.back` takes away one thing at a time, from above to below: the rules, the day, the question, the
-  settings, one calendar, the list or the open figure.
+  settings, one calendar or the titles of work, the list or the open figure. An open title goes with its
+  calendar, so each step back is seen.
 - Who closes the settings comes to the present week, because every change can be read there.
 - Without days on site, neither a rate nor the remaining days can be open. When they end while a rate
   is open, the hours of the same month or year are, and in a week nothing. So the strip frames the same
   period, and the hours take the room with the movement that every other change has. The question for
   the goal closes as well.
-- A calendar whose events are open closes when it gets a role or goes from the device, also below the
+- A calendar whose titles are open closes when it gets a role or goes from the device, also below the
   settings. The list from which it came is open then, as long as there is any other calendar. While nothing
   is known of the calendars, nothing of them closes.
 - What is open for a week, a month or a year and is tapped for another length of time does not close, but
-  goes over to this one.
+  goes over to this one. The titles of work go from a month to a year and back, and close for a week.
 
 ## In a window on a Mac
 
@@ -35,9 +41,9 @@ picture to it, see [Architecture](architecture.md).
   stays as it was. A tap on `beside` closes its question first and then the settings. `Step.back` and another
   day leave them open.
 - Where the days of the week always stand, `Place.open(in:)` says what the person reads: nil is read like the
-  open hours of the week, and the list of all calendars like the hours that lie behind it. `Step.back` passes
-  over the list. Both are open again in the column. A tap on the hours of the week closes only what else is
-  open, and one that would open the list turns to its next page.
+  open hours of the week, and the list of all calendars and the titles of work like the hours that lie behind
+  them. `Step.back` passes over both. All of them are open again in the column. A tap on the hours of the week
+  closes only what else is open, and one that would open the list turns to its next page.
 - There a click reads one event, `Place.event`, in the row of its day. It stays while something else opens.
   `Step.back` ends it before all else. Another week, another calendar in the days, a row without it and the
   column end it as well. The events of a day have no sheet there.

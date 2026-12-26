@@ -58,7 +58,9 @@ struct SpokenListTests {
         let others = try #require(scenario.others(after: list, empty))
         #expect(others.all.isEmpty && others.lines.isEmpty && others.page { _ in true } == nil)
         #expect(others.closing?.text == name)
-        #expect(scenario.others(after: list, empty, list) == nil)
+        // Then only the word for the work stands beside an open month or year.
+        #expect(scenario.others(after: list, empty, list)?.all.isEmpty != false)
+        #expect(ways(after: list, empty, list).isEmpty)
         #expect(ways(after: empty).isEmpty)
     }
 }

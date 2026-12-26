@@ -3,7 +3,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// How much of the events of an other calendar is seen.
+/// How much of the titles of an other calendar and of their events is seen.
 struct EventListTests {
     /// The space for the rows has a height of 177.98.
     private let room = Room(size: Size(width: 402, height: 778))
@@ -66,6 +66,45 @@ struct EventListTests {
         #expect(ways.allSatisfy { $1 == min($0, 158) })
         let settings = room.eventGrid(Pose(settings: 0.9, events: 0.1), in: .month)
         #expect(settings.space.height == 0 && settings.list(of: [1], below: 1).height == 0)
+    }
+
+    @Test(
+        arguments: [
+            // Of ten titles the first opens with three events, then the fifth with three and with
+            // eight, and one of two lines further down.
+            (0...136, [0, 0]), (136...272, [0, 94.02]), (136...442, [0, 136]),
+            (306...393, [180, 215.02]),
+            // What is in sight stays there, and a title above the space comes to its top.
+            (136...272, [94.02, 94.02]), (68...170, [30, 30]), (68...170, [150, 68]),
+        ] as [(ClosedRange<Double>, [Double])]
+    )
+    func `a title that opens is seen with its events`(
+        title: ClosedRange<Double>,
+        offsets: [Double],
+    ) {
+        // It is known from the first moment on, when the space has not all of its height.
+        for grid in [rows, room.eventGrid(Pose(events: 0.2), in: .month)] {
+            let next = grid.offset(
+                from: offsets[0],
+                showing: title.lowerBound,
+                to: title.upperBound,
+                below: 0,
+            )
+            #expect(abs(next - offsets[1]) < 0.01)
+        }
+    }
+
+    @Test
+    func `the name of the calendar leaves an open title less room`() {
+        let offsets = (0...2).map { rows.offset(from: 0, showing: 68, to: 170, below: $0) }
+        #expect(zip(offsets, [0, 26.02, 45.02]).allSatisfy { abs($0 - $1) < 0.01 })
+    }
+
+    @Test
+    func `the room for the rows is known from the first moment on`() {
+        #expect(rows.room(below: 0) == rows.whole && rows.room(below: 2) == rows.whole - 53)
+        let first = room.eventGrid(Pose(events: 0.1), in: .week)
+        #expect(first.room(below: 1) == rows.space.height - 34)
     }
 
     @Test

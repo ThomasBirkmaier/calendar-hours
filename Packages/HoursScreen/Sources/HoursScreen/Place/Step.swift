@@ -20,6 +20,9 @@ public enum Step: Hashable, Sendable {
     case event(DayEvent)
     /// Reads the next event of the day that ends with this one, and after it the first again.
     case nextEvent(last: DayEvent)
+    /// Shows the events of a title of the calendar or of the work that is open, or hides them when
+    /// they are on show.
+    case title(EventTitle)
     /// Opens the hours of the week that holds a day.
     case hours(Day)
     /// Lets the strip frame weeks, months or years, with what is open kept for this length.
@@ -38,7 +41,7 @@ extension Step {
     var goesThroughTime: Bool {
         switch self {
         case .visit, .day, .event, .nextEvent, .hours, .move, .today: true
-        case .tap, .frame, .rules, .back: false
+        case .tap, .frame, .title, .rules, .back: false
         }
     }
 

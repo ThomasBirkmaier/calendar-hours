@@ -3,7 +3,7 @@ public struct EventTitle: Hashable, Sendable {
     /// The text of the title.
     public let text: String
 
-    /// What the title means when it is compared with a title that the user has selected.
+    /// What the title means when it is compared with another one.
     var meaning: TitleMeaning {
         TitleMeaning(of: text)
     }
@@ -11,5 +11,10 @@ public struct EventTitle: Hashable, Sendable {
     /// Creates a title from the text that the calendar holds.
     public init(_ text: String) {
         self.text = text
+    }
+
+    /// Returns whether another title is the same one, no matter how it is written.
+    public func isSame(as other: Self) -> Bool {
+        meaning == other.meaning
     }
 }

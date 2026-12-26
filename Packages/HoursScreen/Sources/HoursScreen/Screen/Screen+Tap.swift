@@ -6,7 +6,7 @@ extension Screen {
     private var showsGrid: Bool {
         switch place.open {
         case .attendance, .remaining: true
-        case .hours, .others, .other, .settings, nil: false
+        case .hours, .work, .others, .other, .settings, nil: false
         }
     }
 

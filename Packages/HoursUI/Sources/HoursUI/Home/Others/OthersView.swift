@@ -1,13 +1,14 @@
 import HoursScreen
 import SwiftUI
 
-/// The calendars without a role: a line with some of them, or the list of all.
+/// The calendars without a role: a line with some of them behind the word for the work, or the list
+/// of all.
 struct OthersView: View {
     /// The name of the period whose hours they show.
     let name: String
     /// The calendars, or nil once a list that had none has closed.
     let others: OtherCalendars?
-    /// Those of them that fit in the line, or nil when there are none.
+    /// What has room in the line, or nil when there is nothing.
     let lineup: OthersLineup?
     /// What closes the list, or nil while it is not open.
     let closing: Step?
@@ -30,6 +31,7 @@ struct OthersView: View {
     private var hasList = false
 
     private var isListed: Bool { stage.isList }
+    private var strength: Double { measures.strengthOfLine(of: others) }
 
     var body: some View {
         OthersLine(
@@ -37,6 +39,7 @@ struct OthersView: View {
             lineup: !isListed || hasLine ? lineup : nil,
             stage: stage,
             measures: measures,
+            strength: strength,
             take: take,
         )
         if let others {
@@ -55,6 +58,7 @@ struct OthersView: View {
             isLeaving: closing == nil && lineup?.hasPeriod != true,
             stage: stage,
             measures: measures,
+            strength: strength,
             take: take,
         )
         .onChange(of: [isListed, isAtRest], initial: true) {

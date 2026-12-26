@@ -67,10 +67,11 @@ changes, and back:
 | Window | Minimize ⌘M, Zoom, Fill, Center, Move & Resize ▸, Bring All to Front, the window |
 | Help | How It Counts ⌘? |
 
-- Week, Month and Year say with a tick what the strip frames. They keep what is open for the new length.
+- Week, Month and Year say with a tick what the strip frames. They keep what is open for the new length. The
+  titles of work stay from a month to a year and back, and ⌘1 leads from them to the week.
 - "Days on Site" has a tick while they are open and is dimmed while a calendar is missing. WITHOUT it is not
   there, not only dimmed as is usual, because without a commute title nothing of "on site" exists anywhere.
-- "Other Calendars" lists all of them, with a tick at the one on the strip.
+- "Other Calendars" lists all of them, with a tick at the one on the strip. "Work" is none of them.
 - "Previous" and "Next" name what is framed. "Go to Today" is dimmed while the present week is read. Undo
   brings back a removed weekly target while the settings offer it. Redo and the entries for text are dimmed.
   There is no menu "Go", as in Calendar, and no entry of the app has a symbol.
@@ -142,8 +143,9 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 - `onKeyPress` and `onExitCommand` stand at the root of the content, which holds everything that takes the
   focus. In the toolbar only Tab, Space and Return do something. The menu works from everywhere.
 - Tab goes to the days on site of the week, the days (one stop), October, its days on site, 2026, its days on
-  site, each calendar and "+2", the strip, "Today" or the question of a notice, "How it counts". The hours of
-  the week are a stop only when a click does something. The strip has the focus at the start.
+  site, "Work", each calendar with its titles and "+2", the strip, "Today" or the question of a notice, "How it
+  counts". The hours of the week are a stop only when a click does something. The strip has the focus at the
+  start.
 - The popover takes the focus and gives it back when it closes. When a figure with the focus stops being a
   button, as the hours of the week when a column gets wider, the focus goes to the days, and back.
 - When a button with the focus goes, the one that asks for the same gets it, as the header of the list for

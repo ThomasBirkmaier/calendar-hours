@@ -42,7 +42,7 @@ public struct Pose: Hashable, Sendable {
     var daysKnown = 1.0
     /// How far the settings are open, from 0 to 1.
     public internal(set) var settings = 0.0
-    /// How far the events of an other calendar are open, from 0 to 1.
+    /// How far the titles of an other calendar or of the work are open, from 0 to 1.
     public internal(set) var events = 0.0
 
     /// How far a figure of the month is open and how far one of the year, each from 0 to 1.
@@ -50,6 +50,11 @@ public struct Pose: Hashable, Sendable {
     /// The one of the hours stays open below a list of the other calendars and below one of them.
     var monthOpen = 0.0
     var yearOpen = 0.0
+    /// How far a figure of either of them is open, also while the month gives way to its year.
+    ///
+    /// Without other calendars, the word for the work has their line only meanwhile.
+    public var periodOpen: Double { min(monthOpen + yearOpen, 1) }
+
     /// How much of `share` belongs to the days on site of the month, and how much to those of the
     /// year.
     ///
@@ -197,6 +202,7 @@ extension Pose {
         case .attendance, .remaining: (share, monthShare, yearShare) = (1, monthOpen, yearOpen)
         case .settings: settings = 1
         case .others: list = 1
+        case .work: events = 1
         case .other(let shown, _):
             events = 1
             calendar = 1

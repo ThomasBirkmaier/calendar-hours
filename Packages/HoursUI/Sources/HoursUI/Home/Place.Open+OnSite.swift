@@ -9,7 +9,7 @@ extension Place.Open {
         switch self {
         case .attendance(let unit): unit
         case .remaining: .month
-        case .hours, .others, .other, .settings: nil
+        case .hours, .work, .others, .other, .settings: nil
         }
     }
 }

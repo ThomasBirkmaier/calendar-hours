@@ -19,7 +19,8 @@ public struct Heights: Hashable, Sendable {
     public internal(set) var year: RowHeights
     /// How far the rows of month and year are narrow, from 0 to 1.
     ///
-    /// They are with the week, the list of the other calendars or the events of one of them open.
+    /// They are with the week, the list of the other calendars or the titles of one of them or of
+    /// the work open.
     /// The texts that go meanwhile or find another place in the row go with this.
     public internal(set) var narrowing = 0.0
     /// How far the week is open as in a column, from 0 to 1 and a little beyond.
