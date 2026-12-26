@@ -82,7 +82,7 @@ the strip
 | --- | --- |
 | a setting has not reached the memory of the device | "Last change not saved" |
 | a later version of the app has stored a setting that this one cannot read | "App update needed" |
-| a holiday calendar is chosen, but none of its days | "Which holidays are off?", a question that a tap answers |
+| there are holidays, but none of them is off | "Which holidays are off?", a question that a tap answers |
 
 - `HomeFigures.notices` has them in this order, mostly none and rarely more than one. They stand below one
   another, centred in the box `Room.notices(_:)`: 13 in `soft`, 17 from line to line, or 16 when there are

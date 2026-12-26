@@ -32,7 +32,8 @@ WITHOUT.
   moves up as far as it has to, and back when the question closes.
 - When it closes, the focus goes back to where it was in the main window.
 - At the first run it opens by itself, with the line about what has been found above the sentences and "Start"
-  below them.
+  below them. It works as [on the iPhone](settings.md#first-run) and stays in sight below the text when this
+  scrolls, because the holidays are longer than the window.
 
 A pointer needs less than a finger, so a question is smaller than on the iPhone:
 

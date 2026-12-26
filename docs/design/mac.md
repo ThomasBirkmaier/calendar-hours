@@ -277,8 +277,7 @@ WITH, all feet and the bar of 2026 are 10 less in these sheets, where its two ro
     week stands at 0.94 of this width then, as those of month and year do. A week with more hours than this
     width holds takes all of it but for 14 for each day off.
 
-**What the app has to say** has the texts of [Causes, notices and rules](states.md) and two places,
-the same WITH and WITHOUT:
+**What the app has to say** has the texts of [Causes, notices and rules](states.md) and two places, WITH or WITHOUT:
 
 | | A cause: a figure is missing | A notice: no figure is missing |
 | --- | --- | --- |
@@ -289,8 +288,9 @@ the same WITH and WITHOUT:
 
 - Several missing calendars are one cause. "Choose" opens the first of these questions, which has their names.
 - A notice belongs to no week. It stands while the present week is read; in every other week "Today" has the
-  place. Both fade in 0.25 s. It goes when its reason has gone. It stays while the settings are beside, and
-  while the strip shows the week of a change of theirs: nobody reads that week, so "Today" does not come.
+  place. Both fade in 0.25 s. It goes when its reason has gone. It stays while the settings are beside, but
+  the question goes while the holidays are open there, because a click would close them. The notices stay while
+  the strip shows the week of a changed setting: nobody reads that week, so "Today" does not come.
 - Several notices stand one below another in the order of `HomeFigures.notices`, in the middle of the height
   of the toolbar: 17 from line to line, 15 when there are three. The box of the question is 23 high alone and
   19 below another notice. When it stands alone, it takes its click in a height of 36, as the buttons beside it.

@@ -60,7 +60,8 @@ is open.
 | no calendar for vacation | "no calendar" | |
 | no calendar for holidays | "plus holidays from" and "no calendar" | |
 | no title for sick days | "nothing" | |
-| no holiday ticked, or a single one | "0 days", "1 day" | " from" and the calendar, as always |
+| holidays are there, but none of them is off | "which days?" | " from" and the calendar, as always |
+| a single day, or none on a weekday this year | "1 day", "0 days" | the same |
 | the holidays are not known, because their calendar is missing or nothing has been read yet | "days" | the same |
 | the present target is the earliest one | "36 h" | " a week", and no "since July" |
 | no target at all | "No weekly target" | nothing |
@@ -227,7 +228,9 @@ The first start opens the same text, filled with what the app has found.
   come back. The settings do not open on their own again, and the screen asks for the work calendar.
 - The sentences come one after another: each from 10 below in 0.5 s, the first after 0.25 s and the next
   ones 0.09 s apart. The columns of the year grow from the line in 0.57 s meanwhile.
-- "Start" stands in place of "Done". Nothing is set before it is pressed.
+- "Start" stands in place of "Done". Nothing is set before it is pressed. With a calendar for work, and as
+  long as holidays are there and none of them is off, it first opens "which days?" and sets nothing. While
+  this question is open it sets everything, ticked or not.
 - Without a commute calendar "Days on site are" "not counted" stands there, the sentence of the goal is missing
   and the three lines have only hours.
 - All other calendars are shown, and there is no sentence about them before "Start" has been pressed.
