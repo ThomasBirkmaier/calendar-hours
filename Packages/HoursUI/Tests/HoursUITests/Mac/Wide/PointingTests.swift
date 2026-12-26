@@ -68,6 +68,22 @@ struct PointingTests {
     }
 
     @Test
+    func `a button that is held hides the label, but no event`() throws {
+        WideWindow.page.open(test)
+        let (passed, _) = try events()
+        session.point(at: spot(-1))
+        session.point(at: passed)
+        test.rest()
+        #expect(!label.isEmpty)
+        session.press(true)
+        test.rest()
+        #expect(label.isEmpty && event == EventReading(passed, seen: 1))
+        session.press(false)
+        test.rest()
+        #expect(!label.isEmpty)
+    }
+
+    @Test
     func `it reads nothing while the weeks move, and again once they rest`() async {
         WideWindow.page.open(test)
         session.point(at: spot(-1))

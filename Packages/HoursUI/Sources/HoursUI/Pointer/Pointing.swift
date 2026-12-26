@@ -10,6 +10,8 @@ struct Pointing: Equatable {
     /// Where the pointer is, from the upper left corner of the strip, or nil beside it and while
     /// the window lies behind another one.
     var spot: Spot?
+    /// Whether a button is down on the strip, where a hand moves the weeks and reads none.
+    var isPressed = false
     /// The event below the pointer, or nil.
     var event: DayEvent?
     /// What the pointer reads on the strip, also while it comes or goes.
@@ -22,9 +24,9 @@ struct Pointing: Equatable {
     mutating func read(_ screen: Screen, at moment: Date) {
         // Something that has just set off has no speed yet, so the end of its way is what counts.
         let isAtRest = screen.restsFrom(at: moment) <= moment
-        let (place, below) = isAtRest ? (spot, event) : (nil, nil)
+        let place = isAtRest && !isPressed ? spot : nil
         strip.read(place.flatMap { screen.pointed(at: $0, moment) }, at: moment)
-        events.read(below ?? screen.place.event, at: moment)
+        events.read((isAtRest ? event : nil) ?? screen.place.event, at: moment)
     }
 
     /// Returns when all of it has come or gone, or the distant past when nothing changes at a

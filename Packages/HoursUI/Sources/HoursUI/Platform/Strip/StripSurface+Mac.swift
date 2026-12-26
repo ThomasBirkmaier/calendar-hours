@@ -18,7 +18,7 @@
                 .contentShape(.rect)
                 .gesture(ClickGesture { hand.click(at: $0, time: $1) })
                 .gesture(
-                    PointerGesture { drag in
+                    PointerGesture(press: session.press) { drag in
                         isHeld = drag.stage == .begins || drag.stage == .goesOn
                         hand.follow(drag)
                     }
@@ -27,7 +27,10 @@
                 .modifier(Hovering(read: \.self, tell: session.point))
                 .background { WheelReader { hand.follow($0) } }
                 .modifier(StripFocus())
-                .onDisappear { hand.end() }
+                .onDisappear {
+                    hand.end()
+                    session.press(false)
+                }
         }
 
         /// Creates the place.
