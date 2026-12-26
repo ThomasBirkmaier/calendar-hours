@@ -215,8 +215,7 @@ size on the foot of the hours. In page and sheet the first week of a year with d
   and the last place, such as "+7", leads to the next ones. Nothing opens for this.
 - The calendar on the strip is always among those shown, in the first place if it would not be there. The
   number at the end is that of all calendars that are not shown.
-- The calendar on the strip has a line of 1.33 in `ink` below its name.
-- No calendar has a dot here, as they are always in view. On the figures only the list that a tap opens has dots.
+- The calendar on the strip has a line of 1.33 in `ink` below its name. None has a dot, as no tap opens a list here.
 - A calendar keeps its page and its place, whatever is on the strip. The one that gives its place away for the
   calendar on the strip is in the menu.
 - A name that is cut has its full text as a tooltip.
