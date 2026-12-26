@@ -55,7 +55,8 @@ struct RootView: View {
         }
         .modifier(Look())
         .environment(\.calendarColors, session.model.colors)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Without a least size, the picture of a wider window would hold a narrower one open.
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .background(TonePalette(scheme, contrast).ground, ignoresSafeAreaEdges: .all)
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
         .onChange(of: surroundings, initial: true) { _, new in
