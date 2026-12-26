@@ -22,13 +22,18 @@ public struct TitleRow: Hashable, Sendable, Identifiable {
     public var hours: String { formats.hours.hoursOfDay(title.hours) }
     /// The day of a single event, such as “Sat 17”, or in a year “Sat 17 Oct”, or nil while the
     /// title is open, because its day stands below it then.
-    public var day: String? {
-        isOpen ? nil : single.map { Wording.Dates.date($0.weekday, $0.date) }
+    public var day: String? { isOpen ? nil : dayWhileClosed }
+    /// The day of a single event also while the title is open, so that its room stays free and the
+    /// name gets no other line, or nil for the only title, which never closes.
+    public var dayWhileClosed: String? {
+        isOnly ? nil : single.map { Wording.Dates.date($0.weekday, $0.date) }
     }
     /// The days on which its events start, for the rows below the title while it is open.
     public var days: [CalendarDay] {
         CalendarDay.all(of: title.events, in: period, moment, formats)
     }
+    /// How many events it has, also while they are not on show.
+    public var count: Int { title.events.count }
     /// What a tap does, or nil for the only title.
     public var step: Step? { isOnly ? nil : .title(id) }
     /// What VoiceOver speaks, such as “Fishing, 11.5 hours” or, with a single event, “Fishing,
@@ -38,7 +43,7 @@ public struct TitleRow: Hashable, Sendable, Identifiable {
         return Wording.joined([name, date, formats.spoken(hours: hours)])
     }
 
-    private var single: CalendarDay? { title.events.count == 1 ? days.first : nil }
+    private var single: CalendarDay? { count == 1 ? days.first : nil }
 
     /// Returns the titles of a period.
     ///

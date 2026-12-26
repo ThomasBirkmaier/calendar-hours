@@ -23,6 +23,8 @@ public struct CalendarDay: Hashable, Sendable, Identifiable {
     public var date: String {
         unit == .year ? formats.dates.date(id) : formats.dates.number(id.numberInMonth)
     }
+    /// How many events there are, for which no text is made.
+    public var count: Int { counted.count }
     /// The events from morning to evening.
     public var events: [EventText] { EventText.all(counted, on: id, clock, formats) }
     /// The sentence that VoiceOver speaks.
