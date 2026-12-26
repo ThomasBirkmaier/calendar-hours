@@ -53,7 +53,10 @@ flowchart LR
    call. It looks a second time when the store changes meanwhile, so an access that ends or a
    calendar that goes never leaves zero hours behind, but a cause.
 2. `Reading(snapshot, settings)` evaluates it. A changed setting evaluates the same snapshot again,
-   without another look at the calendars.
+   without another look at the calendars. `CalendarUse(snapshot)` says how long each calendar has been used. No
+   figure depends on it: `Facts` take it only for the settings, which offer the other calendars by it.
+   `HoursModel` makes it with each look, away from the main actor, and it changes together with the reading of
+   that look.
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
@@ -122,9 +125,9 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
    set out. `Session` has them as `lastNews`, with the `Moment` of now. Both pictures keep them on their
    own. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
-   it no longer knows, also below the settings: the titles of a calendar that has got a role or has gone from
-   the device, those of work without all of its calendars, the events of a day without a row, and everything
-   about days on site without a commute title.
+   it no longer knows, also below the settings: the titles of a calendar that has got a role, is left out or
+   has gone from the device, those of work without all of its calendars, the events of a day without a row, and
+   everything about days on site without a commute title.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 

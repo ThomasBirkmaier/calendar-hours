@@ -48,7 +48,15 @@ public struct StripValue: Hashable, Sendable {
     ) -> String {
         let summary = facts.summary(of: name.period)
         if let shown = calendar.flatMap({ facts.calendar($0).content }) {
-            return OtherCalendarFigure(shown, in: name, beside: nil, summary, formats).spoken
+            return OtherCalendarFigure(
+                shown,
+                among: facts.namesakes,
+                in: name,
+                beside: nil,
+                summary,
+                formats,
+            )
+            .spoken
         }
         let rate = summary.content?.attendance
             .map { rate in

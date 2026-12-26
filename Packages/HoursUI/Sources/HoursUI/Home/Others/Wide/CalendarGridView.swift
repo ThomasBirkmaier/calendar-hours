@@ -27,7 +27,7 @@ struct CalendarGridView: View {
         Button {
             take(step)
         } label: {
-            CalendarCellView(content: content, isOnSheet: true)
+            CalendarCellView(content: content, isOnSheet: true, space: nil)
                 .padding(.horizontal, HomeMeasures.besideCell)
         }
         .buttonStyle(PressStyle())

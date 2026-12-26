@@ -18,8 +18,12 @@ public struct OtherCalendarFigure: Hashable, Sendable, Identifiable {
     public let isOpen: Bool
 
     /// Creates the hours of a calendar in a period with a name, beside what is open.
+    ///
+    /// VoiceOver speaks its account as well when its name is one of the namesakes. Nothing seen
+    /// tells them apart but a dot in the opened list.
     init(
         _ calendar: DeviceCalendar,
+        among namesakes: Set<String>,
         in periodName: PeriodName,
         beside open: Place.Open?,
         _ summary: Slot<HoursSummary>,
@@ -35,7 +39,10 @@ public struct OtherCalendarFigure: Hashable, Sendable, Identifiable {
             nothing: Wording.OtherCalendars.spokenNoHours,
         )
         spoken = Wording.sentence(
-            Wording.joined([name, periodName.spoken]),
+            Wording.joined([
+                name, namesakes.contains(name) ? calendar.description.account : nil,
+                periodName.spoken,
+            ]),
             [statement],
         )
         let target = Place.Open.other(calendar.id, periodName.period.unit)

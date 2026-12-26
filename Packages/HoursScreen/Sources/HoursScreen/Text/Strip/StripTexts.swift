@@ -37,7 +37,7 @@ struct StripTexts {
     /// Only more than 100 hours need the shorter form, without a part of an hour.
     ///
     /// - Parameters:
-    ///   - calendar: A calendar without a role, or nil for the work.
+    ///   - calendar: An other calendar, or nil for the work.
     ///   - week: The number of the week.
     ///   - period: The month, or the whole week.
     /// - Returns: The hours from the longest to the shortest form, or nothing when there are none.
@@ -49,7 +49,7 @@ struct StripTexts {
     /// Returns the hours of a month in its year.
     ///
     /// - Parameters:
-    ///   - calendar: A calendar without a role, or nil for the work.
+    ///   - calendar: An other calendar, or nil for the work.
     ///   - month: The month.
     ///   - year: Its year.
     /// - Returns: The hours, or nil as long as they are not known.

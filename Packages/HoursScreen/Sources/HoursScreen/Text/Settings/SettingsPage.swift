@@ -40,7 +40,12 @@ public struct SettingsPage: Hashable, Sendable {
             [
                 .work(context), .vacation(context), .holidays(context), .sickness(context),
                 .commute(context), .target(context),
-            ] + [document.daysOnSite.map { .goal($0, context) }].compactMap(\.self)
+            ]
+            + [
+                document.daysOnSite.map { .goal($0, context) },
+                settings.isProposal ? nil : .others(context),
+            ]
+            .compactMap(\.self)
         self.question = question.flatMap { QuestionPage($0, settings, facts, formats) }
     }
 }

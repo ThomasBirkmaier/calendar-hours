@@ -52,6 +52,8 @@ struct HomeMeasures: Equatable {
     let turnedPages: Int
     /// The places in this list.
     let cells: [Box]
+    /// The room for the dot of a calendar in each of them, or nil while there are none.
+    let inCell: CalendarCell.Space?
     /// Where the other calendars stand in one line, and their places on a sheet, or none elsewhere.
     let others: Box
     let places: [Box]
@@ -110,6 +112,7 @@ struct HomeMeasures: Equatable {
         (month, year) = (place(heights.month, .month), place(heights.year, .year))
         isListed = screen.open?.unitOfList != nil
         cells = room.calendarCells(pose)
+        inCell = cells.first.map { CalendarCell.Space(in: $0, on: room) }
         (others, places) = (room.others(pose), room.calendarGrid(pose))
         wide = isWide ? WideBoxes(in: room, pose) : nil
         grid = PixelGrid(density: density)

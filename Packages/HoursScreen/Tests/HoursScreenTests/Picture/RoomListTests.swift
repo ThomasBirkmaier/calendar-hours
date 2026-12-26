@@ -2,7 +2,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// The heights with the list of all calendars without a role open, and where they stand in it.
+/// The heights with the list of all other calendars open, and where they stand in it.
 struct RoomListTests {
     private static let sizes = [
         Size(width: 375, height: 667), Size(width: 390, height: 640),
@@ -84,6 +84,22 @@ struct RoomListTests {
         #expect(cells[1].right == columns.right && cells[0].top == cells[1].top)
         #expect(abs(cells[0].top - room.heights(pose(3)).others - 34) < 1e-6)
         #expect(cells[2].top == cells[0].bottom)
+    }
+
+    @Test(arguments: [(375.0, 153.5), (402, 167), (440, 186)], [1, 1.2])
+    func `a dot begins with its cell and takes 16 points from the name`(
+        width: (screen: Double, cell: Double),
+        text: Double,
+    ) {
+        let room = Room(size: Size(width: width.screen, height: 956), text: text)
+        for cell in room.calendarCells(pose(3)) {
+            let (dot, name) = (room.calendarDot(in: cell), room.calendarText(in: cell))
+            #expect(cell.width == width.cell && dot.left == cell.left)
+            #expect(dot.width == 8 && dot.height == 8)
+            #expect(abs(dot.top + 4 - (cell.top + cell.bottom) / 2) < 1e-6)
+            #expect(name.left == dot.right + 8 && name.right == cell.right)
+            #expect(name.top == cell.top && name.height == cell.height)
+        }
     }
 
     @Test(arguments: sizes)

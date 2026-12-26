@@ -19,7 +19,8 @@ WITHOUT.
 
 ## Settings and first run
 
-- ⌘, opens a window with the [sentences of the iPhone](settings.md), 440 wide and as high as its text.
+- ⌘, opens a window with the [sentences of the iPhone](settings.md), 440 wide and as high as its text. With
+  the one about the [other calendars](settings.md#other-calendars) it is a line of 40 higher.
 - Sentences are 20 in lines of 40, with 26 at the sides. In the dark the ground is #171717, because no shadow
   parts black from black. Above 640, or 0.72 of the display, the text scrolls.
 - A question opens below its sentence. A click beside it or Escape closes it, a second Escape the window.
@@ -71,7 +72,7 @@ changes, and back:
   titles of work stay from a month to a year and back, and ⌘1 leads from them to the week.
 - "Days on Site" has a tick while they are open and is dimmed while a calendar is missing. WITHOUT it is not
   there, not only dimmed as is usual, because without a commute title nothing of "on site" exists anywhere.
-- "Other Calendars" lists all of them, with a tick at the one on the strip. "Work" is none of them.
+- "Other Calendars" lists all that are not left out, with a tick at the one on the strip. "Work" is none of them.
 - "Previous" and "Next" name what is framed. "Go to Today" is dimmed while the present week is read. Undo
   brings back a removed weekly target while the settings offer it. Redo and the entries for text are dimmed.
   There is no menu "Go", as in Calendar, and no entry of the app has a symbol.

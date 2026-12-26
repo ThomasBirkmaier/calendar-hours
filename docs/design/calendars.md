@@ -4,6 +4,9 @@ Calendars without a part in the evaluation still have hours. They stand in one l
 in a list, and one of them on the strip, with the hours of its titles above it. While a month or a year is
 open, "Work" stands before them and opens the titles of work in the same way.
 
+A calendar that is [left out](settings.md#other-calendars) is none of them. No line, list, page, title or menu
+names it, "+2" does not count it, and only the settings say that there is one. The figures of work stay.
+
 ## Line
 
 The line stands in the middle between `Heights.others` and `Heights.strip`. `Heights.calendars` is its foot,
@@ -27,8 +30,8 @@ The line stands in the middle between `Heights.others` and `Heights.strip`. `Hei
 - The line has gone while the week is open, the days on site are open or the settings are open. It goes in
   0…0.18 of `Heights.opened`, in 0…0.25 of `settings` and in 0…0.4 of `Pose.shareAbove`. Meanwhile
   `HomeFigures.coveredOthers` has its texts, also "Work" and the chevron of what is open below the settings.
-- When every calendar has a part in the evaluation, there is no line and no hairline above it, except for
-  "Work" while a month or a year is open. The space stays, so a calendar that comes later moves nothing.
+- When every calendar has a part in the evaluation or is left out, there is no line and no hairline above it,
+  except for "Work" while a month or a year is open. The space stays, so a calendar that comes later moves nothing.
 
 Boxes: a calendar from 9 before its name to 9 behind its hours, "+2" 44 wide up to `W` − 8, both as high
 as the line.
@@ -45,9 +48,9 @@ October          152.8 / 151.2    │           59%
 ──────────────────────────────────────────────────
 This week ⌃
 ──────────────────────    ────────────────────────
-Training           6.3    Study                  3
+● Training         6.3    ● Study                3
 ──────────────────────    ────────────────────────
-Errands              2    Family               1.5
+● Errands            2    ● Family             1.5
 ══════════════════════════════════════════════════
 ```
 
@@ -60,14 +63,22 @@ Errands              2    Family               1.5
   runs through a year, and into another one the rows and the strip go with spring 0.48. So they do for a
   week that lies in two years when a calendar has events only in its days of the other year, because the
   list names that one too, but only beside this week.
-- A cell has the name at its left, 15 `soft`, and the hours at its right, 15 semibold. The foot is 5 below
-  the middle of the row. The box of a cell is 8 wider at both sides.
+- A cell has a dot of 8 in the colour of the calendar at its left, 8 behind it the name, 15 `soft`, and the
+  hours at its right, 15 semibold. The foot is 5 below the middle of the row. The box of a cell is 8 wider at
+  both sides.
+- `Room.calendarDot(in:)` and `Room.calendarText(in:)` say where dot and texts stand. The dot begins with the
+  hairline above it and stands in the middle of the row. It keeps its size with larger text, comes and goes
+  with its row, and is there only where a tap has opened the list: not in the line, in the header, before
+  "+3" or in the list for large text.
 - 6 stay free between the last row and the strip, and the strip stays at least 80 high. When there are
   more calendars than cells, the last cell says "+3", which are all that are not on this page, and leads to
   the next ones. After the last page comes the first one, and `Screen.listPage` counts them. A page goes as
   the calendars of the line do, and the next one comes as the list does. The hours of another week change
   at once.
 - A row that is no longer needed fades while the strip rises over it.
+- The open list closes with its last calendar, also below the settings: when each of them has got a role, is
+  left out or has gone from the device. Nobody can leave out a calendar with only full days, such as
+  birthdays, so once another one is left out it does not keep the list open.
 
 | Time | Opening, 0.5 s |
 | --- | --- |

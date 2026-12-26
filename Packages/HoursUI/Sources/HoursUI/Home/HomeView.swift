@@ -11,7 +11,7 @@ struct HomeView: View {
     let figures: HomeFigures
     /// The days on site beside the hours, also while they go, or nil when there are none.
     let onSite: OnSiteColumn?
-    /// The calendars without a role, or nil when nothing is seen of them.
+    /// The other calendars, or nil when nothing is seen of them.
     let others: OtherCalendars?
     /// Those of them that fit in one line, or nil without any.
     let lineup: OthersLineup?

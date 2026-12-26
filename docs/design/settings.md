@@ -1,6 +1,6 @@
 # Settings
 
-The settings are a text of seven sentences. The words that can be changed are framed. The figures stay in
+The settings are a text of eight sentences. The words that can be changed are framed. The figures stay in
 sight below them as three plain lines above the year, so every change is seen at once. On a Mac the same
 sentences are [a window of their own](mac-window.md#settings-and-first-run) beside the figures.
 
@@ -12,6 +12,7 @@ and days called [ Sick ]
 On site when I see [ Train ]
 [ 36 h ] a week since July
 Goal on site is [ 60% ] a month
+[ 6 of 9 ] other calendars shown
 
 This week                37.5 / 36            60%
 October              152.8 / 151.2            59%
@@ -96,6 +97,7 @@ time. 4 stay free above the choices and 14 below.
 | Vacation, Holidays | calendars, those with the most full days first, then "None" | "24 full days" |
 | Sick | titles of full days in the work calendar | "3 weekdays", or for a single day its date: "Fri 25 Dec" |
 | Train | titles in the work calendar | "92 times, from 07:36" |
+| 6 of 9 | [other calendars](#other-calendars), those with the most hours in this year first | an average week as seven bars, and the hours of this year: "373.8 h" |
 
 - What speaks for a choice has one line and is never cut or wrapped. It leaves out what goes without saying:
   only VoiceOver speaks "a week" and "this year". A name that is too long for the rest goes on in further
@@ -163,6 +165,35 @@ of 2.3 in `siteText`. The last cell says "Tick all" or "Clear all", 15 semibold.
 they go from one 5% to the next after ten steps. Switched off, there is no figure, no notch and no
 remaining day. The figure comes back as it was, and after a new start of the app with 60%.
 
+## Other calendars
+
+The last sentence says how many of the [other calendars](calendars.md) are shown, and a tick in its question
+means shown. It is the only sentence that changes no figure of the work, so it stands below all others.
+
+| Case | Word |
+| --- | --- |
+| all are shown | "All" |
+| some are left out | "6 of 9", the ticks and the rows of the question |
+| all are left out | "No", regular and `soft` as "not counted" |
+| nobody knows the calendars yet, but some are left out | "Some" |
+
+- The sentence is there while two calendars can be chosen or one is left out, because a single one leaves
+  nothing to choose. It stays as long as its own question is open, so it never goes from below a finger. While
+  nobody knows the calendars it is there only when some are left out. It comes and goes as that of the goal.
+- **What can be chosen:** each calendar without a role that has an event with a time in the last, this or the
+  next year, and each one that is left out. It is three years because in January this year is empty. A calendar
+  with only full days never shows hours, so it is not offered.
+- The calendar with the most hours in this year stands first, those with none come last, and otherwise the
+  alphabet decides. A tick changes nothing about the order, so a second tap brings a calendar back. Only one
+  without an event in these three years goes with the tap that shows it, because then it is not offered.
+- The hours are those that the opened year shows. A calendar without any says "none this year" and has no bars.
+  The bars end at the same place, before the widest text among the rows that have bars.
+- **A row that is left out stands back:** its name is `soft` and its bars are `rail`. Its dot keeps its colour.
+  In the question for a role a name without a tick stays `ink`, because that calendar is only not work.
+- Two calendars with the same name in the same account are one for the settings. A tap on one changes both, and
+  both count.
+- When nothing can be chosen any more, the question closes and the settings stay open.
+
 ## What a change does
 
 - A setting that belongs to a week, such as a holiday or a target, shows itself on the strip. The strip
@@ -202,6 +233,7 @@ The first start opens the same text, filled with what the app has found.
 - "Start" stands in place of "Done". Nothing is set before it is pressed.
 - Without a commute title "Days on site are" "not counted" stands there, the sentence of the goal is missing
   and the three lines have only hours.
+- All other calendars are shown, and there is no sentence about them before "Start" has been pressed.
 - Where nothing has been found, the line above says "Choose your calendars.", and the words are "no
   calendar", "nothing" and "No weekly target". A word that does not fit behind its text begins the
   next line; it never breaks. The three lines have "–" in `soft`, without anything below those of the month

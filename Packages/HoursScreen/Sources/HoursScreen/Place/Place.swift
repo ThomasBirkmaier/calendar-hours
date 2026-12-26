@@ -33,6 +33,8 @@ public struct Place: Hashable, Sendable {
         case targets
         /// The on-site goal.
         case goal
+        /// Which of the other calendars are shown.
+        case others
     }
 
     /// What lies above the figures and hides what is open there.
@@ -128,13 +130,6 @@ public struct Place: Hashable, Sendable {
 }
 
 extension Place {
-    /// Closes each calendar that is none of the others any more, and a list without any of them.
-    ///
-    /// It does so also below the settings, and the person stays in the same week, month or year.
-    mutating func closeCalendars(except others: Set<CalendarID>) {
-        opened = opened?.among(others)
-    }
-
     /// Notes whether days on site are counted.
     ///
     /// When they no longer are, what is open about them closes, also the question for the goal.
@@ -142,8 +137,15 @@ extension Place {
         countsDaysOnSite = isCounted
         guard !isCounted else { return }
         opened = opened?.withoutRates
-        if cover == .settings(.goal) { cover = .settings(nil) }
-        if beside == .settings(.goal) { beside = .settings(nil) }
+        close(.goal)
+    }
+
+    /// Closes a question of the settings when it is open, above the figures or beside them.
+    ///
+    /// The settings stay open.
+    mutating func close(_ question: Question) {
+        if cover == .settings(question) { cover = .settings(nil) }
+        if beside == .settings(question) { beside = .settings(nil) }
     }
 
     /// Opens one of the questions of the settings in their own window, or closes it when it is

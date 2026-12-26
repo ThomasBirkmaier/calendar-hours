@@ -60,6 +60,8 @@ struct StripValueTests {
         screen.take(.tap(.other(CalendarID("Training"), .week)), at: start)
         #expect(value().valueWithFigures == "Training, \(week): 1.5 hours")
         #expect(value().value == week)
+        scenario.calendars.append("Training@Club")
+        #expect(value().valueWithFigures == "Training, Cloud, \(week): 1.5 hours")
         screen.take(.back, at: start)
         screen.take(.visit(week: Weeks.number(of: Day(1, 1, 2_050))), at: start)
         #expect(value().valueWithFigures == "Week 52, 27 December to 2 January")

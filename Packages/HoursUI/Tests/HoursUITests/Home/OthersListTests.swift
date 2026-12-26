@@ -1,5 +1,6 @@
 import CoreGraphics
 import HoursCore
+import HoursDevice
 import HoursScreen
 import SwiftUI
 import Testing
@@ -29,13 +30,19 @@ struct OthersListTests {
             turn: { Issue.record("Nobody has turned a page.") },
             take: { Issue.record("Nobody has asked for \($0).") },
         )
-        return Drawing(of: Board { view }, on: .white, width: 440, height: 860)
+        return Drawing(
+            of: Board { view }.environment(\.calendarColors, test.session.model.colors),
+            on: .white,
+            width: 440,
+            height: 860,
+        )
     }
 
     /// Returns the places of the name and of the hours in a cell, 10 high on their foot.
     private func texts(in cell: CGRect) -> [CGRect] {
         let top = cell.midY - 5
-        return [cell.minX, cell.maxX - 14].map { CGRect(x: $0, y: top, width: 14, height: 10) }
+        return [cell.minX + 16, cell.maxX - 14]
+            .map { CGRect(x: $0, y: top, width: 14, height: 10) }
     }
 
     @Test

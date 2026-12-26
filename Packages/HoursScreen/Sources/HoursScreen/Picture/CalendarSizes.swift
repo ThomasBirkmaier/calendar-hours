@@ -1,6 +1,6 @@
 import HoursCore
 
-/// What the screen has to know of the calendars without a role to make room for them.
+/// What the screen has to know of the other calendars to make room for them.
 struct CalendarSizes: Hashable {
     /// No calendar.
     static let empty = Self(longest: [:], years: [:], ends: [:])

@@ -13,7 +13,7 @@ Decided:
 
 Open:
 
-1. Which calendars does the app name? Assumed: Each one except the work calendar, the vacation calendar and the holiday calendars that has at least one timed event in the selected week or the selected year. Without a timed event in the period it stands there without calendar hours.
+1. Which calendars does the app name? Assumed: Each other calendar that has at least one timed event in the selected week or the selected year. Without a timed event in the period it stands there without calendar hours.
 2. Which year decides about the order? Assumed: The selected one, not the current one, because the calendars of an earlier year can be others.
 3. Does time count twice where two events of the same calendar overlap? Assumed: No, it counts once.
 4. Does the app also show the total commute time? Assumed: No.
@@ -24,3 +24,4 @@ Open:
 9. In which order do the titles stand? Assumed: The one with the most hours in the period first, those with the same hours in alphabetical order.
 10. Does time count twice where events with different titles overlap? Assumed: Yes, once for each title, so the titles can add up to more than the calendar.
 11. Are similar titles put together, such as “Run” and “Run 5 km”? Assumed: No.
+12. Can the user leave out an other calendar? Assumed: Yes, one by one in the settings and nowhere else. All are shown at first and so is every new one, because an absent calendar would be missed and an unwanted one is seen.

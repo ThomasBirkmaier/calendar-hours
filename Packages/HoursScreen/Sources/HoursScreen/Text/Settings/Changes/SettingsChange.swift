@@ -10,6 +10,8 @@ public enum SettingsChange: Hashable, Sendable {
     case role(RoleChange)
     /// Takes the role away from a calendar that is missing on the device.
     case release(CalendarDescription)
+    /// Leaves an other calendar out, or shows it again.
+    case other(OtherChange)
     /// Selects a title for a list, or clears its selection.
     case title(TitleChange)
     /// Sets the weekly target that applies from a month on, or removes it.
@@ -44,6 +46,7 @@ public enum SettingsChange: Hashable, Sendable {
         switch self {
         case .role(let change): change.apply(to: &settings, at: time)
         case .release(let calendar): settings.assign(nil, to: calendar, at: time)
+        case .other(let change): change.apply(to: &settings, at: time)
         case .title(let change): change.apply(to: &settings, at: time)
         case .target(let change): try change.apply(to: &settings, at: time)
         case .goal(let goal): Self.set(goal, in: &settings, at: time)

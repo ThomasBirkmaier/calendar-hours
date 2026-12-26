@@ -9,11 +9,12 @@ struct ChoiceRow<Lead: View>: View {
     let mark: String?
     /// How high the bar of each day of a week is, as a part of the height of all, or nothing.
     let week: [Double]
-    /// What speaks for the choice, and the longest one of all rows, which gives them their room.
+    /// What speaks for the choice, and the longest one of all rows with bars, so that these end at
+    /// the same place.
     let evidence: String
     let widest: String
-    /// Whether the row is chosen.
-    let isChosen: Bool
+    /// Whether the row is chosen, or left out so that it stands back.
+    let state: ChoiceState
     /// What stands in front of the name.
     @ViewBuilder
     let lead: Lead
@@ -23,6 +24,8 @@ struct ChoiceRow<Lead: View>: View {
     private var scale
     @Environment(\.signScale)
     private var signs
+
+    private var isChosen: Bool { state == .chosen }
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -99,7 +102,12 @@ struct ChoiceRow<Lead: View>: View {
     }
 
     private func name(with evidence: String?) -> some View {
-        ChoiceName(name: name, mark: mark, evidence: evidence)
+        ChoiceName(
+            name: name,
+            mark: mark,
+            evidence: evidence,
+            tone: state == .leftOut ? .soft : .ink,
+        )
     }
 
     private func words(_ text: String) -> some View {

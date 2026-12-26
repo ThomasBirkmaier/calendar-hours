@@ -32,6 +32,12 @@ struct StoredSettingsTests {
         entry("target", ["2027", "4"], changed: 1_000, value: "135000"),
     ])
 
+    /// A calendar that is left out and one that is shown again.
+    private static let leftOut = document([
+        entry("other", ["Garden", "Cloud"], changed: 1_000, value: "hidden"),
+        entry("other", ["Repairs", "Cloud"], changed: 2_000),
+    ])
+
     /// Returns the stored form of one setting.
     private static func entry(
         _ kind: String,
@@ -79,6 +85,39 @@ struct StoredSettingsTests {
         #expect(settings.hasUnreadableChoice)
         let handedOn = SettingsDocument().merged(with: settings)
         #expect(try SettingsDocument(stored: handedOn.stored()) == settings)
+    }
+
+    @Test
+    func `calendars that are left out stay so and have no role`() throws {
+        let settings = try SettingsDocument(stored: Self.leftOut)
+        #expect(settings.leftOutCalendars == [.init(title: "Garden", account: "Cloud")])
+        #expect(settings.decidedCalendars.isEmpty)
+        #expect(!settings.hasUnreadableChoice)
+        #expect(try settings.stored() == Self.leftOut)
+    }
+
+    @Test
+    func `a calendar treated in an unknown way is shown until the person decides`() throws {
+        let unknown = Self.document([
+            Self.entry("other", ["Garden", "Cloud"], changed: 1_000, value: "faded")
+        ])
+        var settings = try SettingsDocument(stored: unknown)
+        #expect(settings.leftOutCalendars.isEmpty)
+        #expect(settings.hasUnreadableChoice)
+        #expect(try settings.stored() == unknown)
+
+        let garden = DeviceCalendar(
+            id: CalendarID("garden"),
+            description: .init(title: "Garden", account: "Cloud"),
+        )
+        let assignment = CalendarAssignment(settings, calendars: [garden])
+        #expect(assignment.leftOut.isEmpty)
+        var withRole = settings
+        withRole.assign(.work, to: garden, in: assignment, at: .now)
+        #expect(!withRole.hasUnreadableChoice)
+        settings.leaveOut(garden, true, in: assignment, at: .now)
+        #expect(settings.leftOutCalendars == [garden.description])
+        #expect(!settings.hasUnreadableChoice)
     }
 
     @Test

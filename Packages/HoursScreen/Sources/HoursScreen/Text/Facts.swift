@@ -14,6 +14,9 @@ public struct Facts: Sendable {
     /// It belongs to the newest reading, also when that one no longer counts, so it changes in the
     /// same frame as the figures.
     let daysOnSite: DaysOnSite?
+    /// How much each calendar has been used, by which the settings offer the other ones, or waiting
+    /// as long as nobody knows.
+    let use: Slot<CalendarUse>
 
     /// Whether the app may read the calendars.
     public var access: CalendarAccess { moment.access }
@@ -50,16 +53,28 @@ public struct Facts: Sendable {
     ///   - settings: What the user has set. Before the first reading it says whether days on site
     ///     are used, so nothing about them comes and goes at the start.
     ///   - moment: What is true right now.
-    public init(_ reading: Reading?, by settings: SettingsDocument, at moment: Moment) {
+    ///   - use: How much the calendars of this reading have been used, or nil for a widget, which
+    ///     has no settings.
+    public init(
+        _ reading: Reading?,
+        by settings: SettingsDocument,
+        at moment: Moment,
+        use: CalendarUse? = nil,
+    ) {
         let known = if let reading { reading.daysOnSite } else { settings.daysOnSite }
-        self.init(reading, known, at: moment)
+        self.init(reading, use, known, at: moment)
     }
 
     /// Creates the facts with what is known about days on site.
-    init(_ reading: Reading?, _ daysOnSite: DaysOnSite?, at moment: Moment) {
+    init(
+        _ reading: Reading?,
+        _ use: CalendarUse?,
+        _ daysOnSite: DaysOnSite?,
+        at moment: Moment,
+    ) {
         self.moment = moment
         self.daysOnSite = daysOnSite
-        self.reading =
+        let counting: Slot<Reading> =
             if let missingAccess = moment.missingAccess {
                 .withheld(missingAccess)
             } else if let reading, moment.confirms(reading) {
@@ -67,6 +82,8 @@ public struct Facts: Sendable {
             } else {
                 .waiting
             }
+        self.reading = counting
+        self.use = counting.flatMap { _ in use.map(Slot.known) ?? .waiting }
     }
 
     /// Returns the sums over a period.
