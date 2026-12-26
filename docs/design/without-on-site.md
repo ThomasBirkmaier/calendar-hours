@@ -149,7 +149,8 @@ keys on a Mac. In the list for large text these stand right above, and the syste
   in 0.24…0.44 s. The sentence is laid out once, for its end, so that it never breaks on the way.
 - **The sentence of the goal** closes in 0.48 s with the same curve and fades in 0…0.15 s. When it comes back
   it opens as long and fades in 0.15…0.40 s.
-- **Reduce Motion.** The whole picture fades over in 0.22 s, with the sentences and the open question.
+- **Reduce Motion.** The whole picture fades over in 0.22 s, with the sentences and the open question. Only
+  the sentence of the goal goes and comes at once, because the last sentence takes and leaves its line then.
 
 At the start the settings on the device say which of the two it is, before anything has been read. This also
 holds for a widget. So nothing of days on site comes and goes there.
