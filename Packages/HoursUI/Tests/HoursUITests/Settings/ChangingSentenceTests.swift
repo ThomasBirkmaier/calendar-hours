@@ -93,6 +93,26 @@ struct ChangingSentenceTests {
         return host
     }
 
+    /// Returns what stands there after some sentences that follow each other in a window, where
+    /// everything takes its time.
+    private func settled(
+        after sentences: [SettingsSentence],
+        each seconds: Double,
+    ) async throws -> Drawing {
+        let host = host(view(of: try #require(sentences.first), isAtOnce: false))
+        let window = NSWindow()
+        window.isReleasedWhenClosed = false
+        window.contentView?.addSubview(host)
+        for sentence in sentences {
+            host.rootView = view(of: sentence, isAtOnce: false)
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .seconds(seconds))
+        }
+        try await Task.sleep(for: .seconds(0.7))
+        host.removeFromSuperview()
+        return try Drawing(of: host, on: .white)
+    }
+
     @Test(arguments: [false, true], [false, true])
     func `it looks like every other sentence`(isCounted: Bool, isList: Bool) async throws {
         let sentence = try await sentence(isCounted)
@@ -125,6 +145,16 @@ struct ChangingSentenceTests {
         let fresh = try Drawing(of: self.host(view(of: next)), on: .white)
         #expect(after.contents(of: Self.area) == fresh.contents(of: Self.area))
         #expect(after.contents(of: Self.area) != before.contents(of: Self.area))
+    }
+
+    @Test(arguments: [0.03, 0.5])
+    func `the frame is around the word that comes back`(seconds: Double) async throws {
+        let (last, next) = (try await sentence(true), try await sentence(false))
+        let still = try await settled(after: [last], each: seconds)
+        let back = try await settled(after: [last, next, last], each: seconds)
+        #expect(back.contents(of: Self.area) == still.contents(of: Self.area))
+        let other = try await settled(after: [last, next], each: seconds)
+        #expect(other.contents(of: Self.area) != still.contents(of: Self.area))
     }
 
     @Test
