@@ -50,6 +50,8 @@ struct VoiceStopTests {
         #expect(order.allSatisfy { VoiceOrder.strip < $0 && $0 < VoiceOrder.sentences })
         #expect(order[before.count - 1] > VoiceOrder.events)
         #expect(VoiceOrder.events > order[before.count])
+        // The titles take no room from the weeks on the strip, which end with the screen.
+        #expect(stops.last?.box.maxX == 440 && stops.map(\.box.maxX).max() == 440)
     }
 
     @Test(arguments: [nil, Step.tap(.hours(.month))])

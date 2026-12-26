@@ -102,6 +102,13 @@ struct WorkInLineTests {
         )
         #expect(try Self.drawing(test).isPainted(in: place))
         test.session.take(.tap(.hours(.month)))
+        test.clock.go(on: 0.02)
+        let (now, heights) = (try test.figures(), test.measures.heights)
+        #expect(now.others == nil && now.seenOthers != nil && test.measures.periodOpen > 0.9)
+        // The hairline above it goes little by little as well.
+        let hairline = CGRect(x: 100, y: heights.others - 2, width: 200, height: 4)
+        let darkest = try Self.drawing(test).contents(of: hairline).min()
+        #expect(try #require(darkest) < 250)
         var last = 1.0
         while test.measures.periodOpen > 0.61 {
             let seen = test.measures.strengthOfLine(of: try test.figures().seenOthers)
@@ -148,26 +155,27 @@ struct WorkInLineTests {
         #expect(try row("January", club).changing.hasPrefix("January") == false)
     }
 
-    @Test
-    func `its sign says that it is open`() async throws {
-        let test = try await Self.workOnly()
-        test.finish(.tap(.hours(.month)))
+    @Test(arguments: [true, false])
+    func `its sign says that it is open`(isAlone: Bool) async throws {
+        let test = try await isAlone ? Self.workOnly() : Self.september(text: 1)
+        if isAlone { test.finish(.tap(.hours(.month))) }
         let widths = test.session.widths
         let others = try #require(try test.figures().others)
         let end =
-            OthersRow.width(ofPeriodIn: others, text: 1, widths) + 2 * OthersRow.side
+            OthersRow.width(ofPeriodIn: others, text: 1, widths) + OthersRow.side
             + widths.width(of: "Work", size: 15, weight: .regular)
         let isSigned = {
-            let left = test.measures.columns.left + end + 2
+            // The next calendar begins right behind it as long as it is not there.
+            let left = test.measures.columns.left + end + 9
             let top = test.measures.heights.calendars - 11
-            let sign = CGRect(x: left, y: top, width: 20, height: 11)
+            let sign = CGRect(x: left, y: top, width: 8, height: 11)
             return try Self.drawing(test).isPainted(in: sign)
         }
         #expect(try !isSigned())
         let step = try #require(others.work).step
         test.finish(step)
         #expect(try isSigned())
-        #expect(try test.titles().map(\.name) == ["Review"])
+        #expect(try test.figures().others?.work?.isOpen == true)
         test.finish(step)
         #expect(try !isSigned())
     }
