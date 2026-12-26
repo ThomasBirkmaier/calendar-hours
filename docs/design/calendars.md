@@ -88,8 +88,8 @@ A tap on a calendar, in the line or in the list, shows its hours on the strip an
   without days in it. It is as wide as the column of a week.
 - The longest week of this calendar takes 0.69 of the strip without its upper 14, so it stays clear of the
   head of the cursor. A calendar with less than 2 hours in every week is drawn as if its longest had 2.
-- Days, target and ring fade away, and the hairline of the cursor ends 3 above the block. Between two
-  weeks it goes evenly from one block to the other.
+- The days, the lines at their targets and the ring fade away, and the hairline of the cursor ends 3 above
+  the block. Between two weeks it goes evenly from one block to the other.
 - The hours of each week stand in place of its date. A week without hours has nothing there, but the week
   that is read has its date, which goes on the way to the next week. In a year each month has its sum.
 - The hours are those of the events behind the titles of the same time: overlapping events count once, and of
@@ -238,8 +238,9 @@ the strip with the hours of the weeks
   0.6…1 of `Pose.periodOpen`. `HomeFigures.coveredOthers` has the words while they go.
 
 Its titles have the places and the ways of those of a calendar, and no commute is among them. The strip gets
-lower and keeps everything else that it has with the open hours: columns, target, ring and the hours of the
-weeks or months. "Target today" goes, as beside an open calendar.
+lower and keeps everything else that it has with the open hours: the columns, a line above each week that
+[misses its target](strip.md#three-lengths-of-time), the ring, the tick of the present week and the hours of
+the weeks or months. "Target today" goes, as beside an open calendar.
 
 "Work" touched again and `Step.back` lead back to the open month or year, and a tap on the framed figure does,
 too. From a month to a year and back "Work" stays open, and in a week it closes with the hours. When a work
