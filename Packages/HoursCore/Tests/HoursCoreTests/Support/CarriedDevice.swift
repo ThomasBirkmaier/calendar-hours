@@ -21,7 +21,7 @@ struct CarriedDevice {
     private var unsent: Set<StoredValues.Name> = []
     private var seen: [StoredValues.Name: Int] = [:]
 
-    init(clockError: Int = 0) {
+    init(clockError: Int) {
         self.clockError = clockError
     }
 

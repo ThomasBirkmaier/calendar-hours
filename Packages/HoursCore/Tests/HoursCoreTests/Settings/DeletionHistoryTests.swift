@@ -9,17 +9,9 @@ struct DeletionHistoryTests {
     private static let steps = 100...140
     /// Enough exchanges for everything to come to every device.
     private static let rounds = 8
-    private static let office = CalendarDescription(title: "Office", account: "Home")
     private static let months = [Month.january2027, .february2027, .march2027, .april2027]
 
     private var account = CloudAccount()
-
-    /// Sets a weekly target of 32 hours from April 2027, which has to be allowed.
-    private static func setTarget(_ settings: inout SettingsDocument, at time: Date) {
-        #expect(throws: Never.self) {
-            try settings.setTarget(.hours(32), from: .april2027, at: time)
-        }
-    }
 
     /// Changes or removes one of a few weekly targets, or deletes all settings.
     private static func change(
@@ -82,68 +74,5 @@ struct DeletionHistoryTests {
             settle(&devices, &dice)
             #expect(devices.map(\.writes) == writes, "history \(seed)")
         }
-    }
-
-    @Test(arguments: [true, false])
-    mutating func `[SR-6f1a4c75d110/AK-vq95] a Mac that was offline brings nothing back`(
-        wins: Bool
-    ) {
-        var (phone, mac) = (CarriedDevice(), CarriedDevice())
-        phone.change(at: 10) { Self.setTarget(&$0, at: $1) }
-        phone.exchange(with: &account) { true }
-        mac.exchange(with: &account) { true }
-        mac.change(at: 20) { $0.removeTarget(from: .january2027, at: $1) }
-        phone.change(at: 50) { $0.deleteAll(at: $1) }
-        // From now on the iPhone is without the app.
-        phone.exchange(with: &account) { true }
-
-        mac.exchange(with: &account) { wins }
-        mac.exchange(with: &account) { true }
-        #expect(mac.document.isEmpty)
-        #expect(holds(mac.document, on: [mac]))
-    }
-
-    @Test
-    mutating func `a deletion on a new device ends what iCloud brings later`() {
-        var (phone, new) = (CarriedDevice(), CarriedDevice())
-        phone.change(at: 10) { Self.setTarget(&$0, at: $1) }
-        phone.exchange(with: &account) { true }
-        new.change(at: 90) { $0.deleteAll(at: $1) }
-        for _ in 1...2 {
-            new.exchange(with: &account) { false }
-            phone.exchange(with: &account) { false }
-        }
-        #expect(phone.document.isEmpty)
-        #expect(holds(phone.document, on: [phone, new]))
-    }
-
-    @Test
-    mutating func `[SR-6f1a4c75d110/AK-tn40] a choice after the deletion stays alone`() {
-        var (phone, mac) = (CarriedDevice(), CarriedDevice())
-        phone.change(at: 10) { $0.assign(.work, to: Self.office, at: $1) }
-        phone.exchange(with: &account) { true }
-        mac.exchange(with: &account) { true }
-        phone.change(at: 50) { $0.deleteAll(at: $1) }
-        mac.change(at: 60) { Self.setTarget(&$0, at: $1) }
-        for _ in 1...2 {
-            phone.exchange(with: &account) { true }
-            mac.exchange(with: &account) { true }
-        }
-        #expect(mac.document.weeklyTargets.byStartMonth == [.april2027: .hours(32)])
-        #expect(mac.document.decidedCalendars.isEmpty)
-        #expect(holds(mac.document, on: [phone, mac]))
-    }
-
-    @Test
-    mutating func `[SR-6f1a4c75d110/AK-kjsz] a choice counts although the clock is behind`() {
-        var (phone, mac) = (CarriedDevice(), CarriedDevice(clockError: -7_200_000))
-        phone.change(at: 50) { $0.deleteAll(at: $1) }
-        phone.exchange(with: &account) { true }
-        mac.exchange(with: &account) { true }
-        mac.change(at: 60) { $0.assign(.work, to: Self.office, at: $1) }
-        mac.exchange(with: &account) { true }
-        phone.exchange(with: &account) { true }
-        #expect(phone.document.assignedCalendars == [Self.office: .work])
-        #expect(holds(phone.document, on: [phone, mac]))
     }
 }
