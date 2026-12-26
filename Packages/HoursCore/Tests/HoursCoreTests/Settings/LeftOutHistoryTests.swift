@@ -8,7 +8,7 @@ struct LeftOutHistoryTests {
     private static let histories = 300
     private static let steps = 10
     private static let accounts = ["Home", "Cloud", "Club"]
-    private static let roles = [nil, .work, .vacation] as [CalendarRole?]
+    private static let roles = [nil, .work, .vacation, .commute] as [CalendarRole?]
 
     /// Returns the calendars of a device, each with a title in an account.
     private static func calendars(_ names: [(String, String)]) -> [DeviceCalendar] {
@@ -67,7 +67,7 @@ struct LeftOutHistoryTests {
                 let calendars = devices[.random(in: 0...1, using: &dice)]
                 let calendar = try #require(calendars.randomElement(using: &dice))
                 if Bool.random(using: &dice) {
-                    let role = Self.roles[.random(in: 0...2, using: &dice)]
+                    let role = Self.roles[.random(in: 0...3, using: &dice)]
                     Self.assign(role, to: calendar, among: calendars, in: &settings)
                     Self.assign(role, to: calendar, among: calendars, in: &rolesOnly)
                 } else {

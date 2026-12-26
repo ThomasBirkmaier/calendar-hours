@@ -70,20 +70,21 @@ struct DeliveredSettingsTests {
         #expect(try Self.settings(of: phone, receiving: mac).leftOutCalendars.isEmpty)
     }
 
-    @Test(arguments: [[earlier, later], [later, earlier]])
+    @Test(arguments: [[earlier, later], [later, earlier]], [CalendarRole.work, .commute])
     mutating func `[SR-48a4cedc4c57/AK-bqsf] a role goes before the choice to leave out`(
-        times: [Date]
+        times: [Date],
+        role: CalendarRole,
     ) throws {
         let garden = DeviceCalendar(
             id: CalendarID("garden"),
             description: CalendarDescription(title: "Garden", account: "Cloud"),
         )
-        phone.assign(.work, to: garden.description, at: times[0])
+        phone.assign(role, to: garden.description, at: times[0])
         mac.leaveOut(garden, true, in: CalendarAssignment(mac, calendars: [garden]), at: times[1])
         let merged = try Self.settings(of: phone, receiving: mac)
         #expect(try merged == Self.settings(of: mac, receiving: phone))
         let assignment = CalendarAssignment(merged, calendars: [garden])
-        #expect(assignment.roles == [garden.id: .work])
+        #expect(assignment.roles == [garden.id: role])
         #expect(assignment.leftOut.isEmpty)
 
         phone = merged

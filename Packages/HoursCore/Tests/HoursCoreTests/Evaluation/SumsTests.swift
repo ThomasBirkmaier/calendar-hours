@@ -84,6 +84,7 @@ struct SumsTests {
             let period = Period(.month, containing: month.first)
             let (sums, known) = (after.summary(of: period), before.summary(of: period))
             #expect(sums?.actual == known?.actual && sums?.target == known?.target)
+            #expect(sums?.withCommute == known?.withCommute)
             #expect(sums?.attendance == known?.attendance)
             #expect(
                 sums?.otherCalendars == known?.otherCalendars.filter { !leftOut.contains($0.key) }

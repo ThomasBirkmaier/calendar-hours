@@ -129,7 +129,11 @@ struct WorkPlaceTests {
         #expect(work == hours.with(.events, 1))
         #expect(work.shownCalendar == nil && hours.events == 0)
         let room = Room(size: Size(width: 402, height: 778))
-        #expect(room.heights(work) == room.heights(Pose(events: 1)))
+        // The time with the commute has no room meanwhile, with and without days on site.
+        for onSite in [1.0, 0] {
+            let titles = Pose(events: 1).with(.onSite, onSite)
+            #expect(room.heights(work.with(.onSite, onSite)) == room.heights(titles))
+        }
         #expect(room.frames(work).count == room.frames(hours).count)
     }
 }

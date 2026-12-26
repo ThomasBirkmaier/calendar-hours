@@ -27,6 +27,17 @@ struct OtherChoiceTests {
     }
 
     @Test
+    mutating func `the role commute ends the choice, and its calendar is in no list`() throws {
+        try scenario.tapOthers("Garden")
+        try scenario.tap("Garden", for: .commute)
+        let named = scenario.others(after: nil)?.all.map(\.name) ?? []
+        #expect(named.count == 8 && rows.count == 8)
+        #expect(!(named + rows.map(\.name)).contains("Garden"))
+        try scenario.tap("Garden", for: .commute)
+        #expect(scenario.others(.chosen).contains("Garden") && rows.count == 9)
+    }
+
+    @Test
     mutating func `[SR-c7b9b036cd57/AK-h5rk] VoiceOver speaks the hours, and no tick`() throws {
         try scenario.tapOthers("Garden")
         let garden = try #require(rows.first { $0.name == "Garden" })

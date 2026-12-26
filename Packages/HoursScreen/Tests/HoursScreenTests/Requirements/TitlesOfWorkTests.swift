@@ -57,6 +57,14 @@ struct TitlesOfWorkTests {
     }
 
     @Test
+    mutating func `[SR-f27c6a7804ae/AK-n9sm] a missing commute calendar leaves them`() {
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        scenario.removeCalendar(Scenario.commute)
+        #expect(scenario.facts.cause != nil && entry(after: .tap(.hours(.month))) != nil)
+        #expect(scenario.titles(after: .tap(.hours(.month)), Self.work) == [["Focus", "4"]])
+    }
+
+    @Test
     func `[SR-f27c6a7804ae/AK-h8rq] a month without work says that there are no events`() {
         let page = scenario.titlePage(after: [.tap(.hours(.month)), .move(1), Self.work])
         #expect(page?.titles == .known([]) && page?.noEvents == "No events")

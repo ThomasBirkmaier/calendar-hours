@@ -40,6 +40,14 @@ struct WorkTitlesTests {
     }
 
     @Test
+    mutating func `[SR-f27c6a7804ae/AK-n9sm] a missing commute calendar leaves them`() {
+        scenario.assign(.commute, to: Scenario.commute)
+        scenario.addWork(on: [.monday])
+        scenario.removeCalendar(Scenario.commute)
+        #expect(january == ["Project 8: 11"])
+    }
+
+    @Test
     mutating func `a missing vacation calendar leaves them`() {
         scenario.addWork(on: [.monday])
         scenario.removeCalendar(Scenario.vacation)

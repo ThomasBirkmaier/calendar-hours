@@ -19,6 +19,17 @@ struct TimeWithCommuteTests {
         for time in times { scenario.add("Train", on: monday, time, in: Scenario.commute) }
     }
 
+    /// Goes to February 2027, which has 150 hours of work and 18 of commutes beside them.
+    private mutating func addFebruary() {
+        let february = Month(2, of: 2_027)
+        scenario.today = february.first
+        let days = february.days.filter(\.weekday.isWorkingDay)
+        scenario.addWork(lasting: at(7, 30), on: days)
+        for day in days.prefix(18) {
+            scenario.add("Train", on: day, 0..<at(1), in: Scenario.commute)
+        }
+    }
+
     /// Returns the hours of this week, by default while they are open.
     private func hours(_ open: Place.Open? = .hours(.week)) -> HoursFigure {
         scenario.week(beside: open).hours
@@ -83,16 +94,20 @@ struct TimeWithCommuteTests {
 
     @Test
     mutating func `[SR-ffd7e36d99bb/AK-xnf1] a month has that of its own days`() {
-        let february = Month(2, of: 2_027)
-        scenario.today = february.first
-        let days = february.days.filter(\.weekday.isWorkingDay)
-        scenario.addWork(lasting: at(7, 30), on: days)
-        for day in days.prefix(18) {
-            scenario.add("Train", on: day, 0..<at(1), in: Scenario.commute)
-        }
+        addFebruary()
         scenario.addCommute(on: Day(1, 3, 2_027))
         let hours = scenario.row(.month, beside: .hours(.month)).hours
         #expect(hours.text == "150" && hours.withCommute == "168 with commute")
+    }
+
+    @Test
+    mutating func `[SR-ffd7e36d99bb/AK-ggfm] the titles of work take its place until they close`() {
+        addFebruary()
+        let (open, work) = (Step.tap(.hours(.month)), Step.tap(.work(.month)))
+        let hours = [[open, work], [open, work, work]]
+            .map { scenario.home(after: $0).figures?.month.hours }
+        #expect(hours.map { $0?.withCommute } == [nil, "168 with commute"])
+        #expect(hours.map { $0?.spoken.contains("with the commute") } == [false, true])
     }
 
     @Test
