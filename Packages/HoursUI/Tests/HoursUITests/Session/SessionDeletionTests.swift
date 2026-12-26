@@ -31,6 +31,14 @@ struct SessionDeletionTests {
         }
     }
 
+    /// Deletes all settings on another device and lets this one hear of it, as iCloud does.
+    private static func deleteElsewhere(_ test: TestSession) throws {
+        let account = try #require(test.places.last)
+        let other = SettingsStore(device: InventedStorage(), account: account)
+        try other.change { $0.deleteAll(at: .now) }
+        try test.session.desk.store.exchange()
+    }
+
     /// Opens the question for the goal and returns it.
     private func goal() throws -> GoalPage {
         guard case .goal(let page) = try test.ask(.goal) else {
@@ -95,11 +103,15 @@ struct SessionDeletionTests {
     }
 
     @Test
-    func `one that arrives closes the settings with their question`() async throws {
+    func `[SR-6f1a4c75d110/AK-fc1n] one that arrives closes the settings with their question`()
+        async throws
+    {
         await test.follow()
         _ = try test.ask(.calendars(.vacation))
-        try test.session.desk.store.change { $0.deleteAll(at: .now) }
+        let arrival = ContinuousClock.now
+        try Self.deleteElsewhere(test)
         await test.until(Self.asksForWork)
+        #expect(ContinuousClock.now - arrival < .seconds(5))
         #expect(test.session.screen.place.open == nil && !test.session.desk.shown.isProposal)
     }
 
@@ -111,7 +123,7 @@ struct SessionDeletionTests {
         await first.follow { $0.figures(at: $0.restsFrom)?.year.hours.actual.content != nil }
         first.rest()
         first.set(.goal(OnSiteGoal(percent: 70)))
-        try first.session.desk.store.change { $0.deleteAll(at: .now) }
+        try Self.deleteElsewhere(first)
         first.session.showSettings()
         #expect(first.page?.introduction != nil)
         #expect(first.session.desk.shown.document.onSiteGoal == OnSiteGoal(percent: 70))
@@ -126,7 +138,7 @@ struct SessionDeletionTests {
         if isHere {
             test.session.deleteSettings()
         } else {
-            try test.session.desk.store.change { $0.deleteAll(at: .now) }
+            try Self.deleteElsewhere(test)
         }
         await test.until(Self.asksForWork)
         test.finish(.tap(.settings(nil)))
