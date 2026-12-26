@@ -24,14 +24,14 @@ struct SessionTapTests {
         await test.follow()
         test.finish(.tap(.settings(nil)))
         let denied = try TestSession(access: .denied)
-        let words = [
-            try #require(test.page?.links.first),
-            try #require(denied.session.missingAccess?.links.first),
-        ]
-        for word in words {
-            #expect(word.tap == .privacyPolicy)
+        for (session, links) in [
+            (test.session, test.page?.links),
+            (denied.session, denied.session.missingAccess?.links),
+        ] {
+            let tap = try #require(links?.first?.tap)
+            #expect(tap == .privacyPolicy)
             await confirmation { opens in
-                test.session.take(.privacyPolicy) { opens() }
+                session.take(tap) { opens() }
             }
         }
         #expect(test.page != nil)
