@@ -6,6 +6,8 @@ struct CauseRow: View {
     /// How long it takes to come and to go, in seconds.
     private static let comes = 0.25
     private static let goes = 0.1
+    /// What is left of the size of the cause at the least, so that it is never cut.
+    private static let least = 0.9
 
     /// What stands below the line, or nil.
     let note: WeekPage.Note?
@@ -25,6 +27,7 @@ struct CauseRow: View {
                     anchor: room.place,
                     width: room.width,
                 )
+                .minimumScaleFactor(Self.least)
                 .transition(.opacity)
                 if let word = place.word, let tap = cause.button.tap {
                     button(cause.button.text, at: word) { take(tap) }
