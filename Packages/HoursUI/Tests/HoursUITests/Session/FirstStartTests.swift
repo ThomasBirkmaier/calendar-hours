@@ -54,9 +54,19 @@ struct FirstStartTests {
     }
 
     @Test
-    func `“Start” sets the proposal and closes the settings`() async throws {
+    func `“Start” asks for the holidays, then sets the proposal and closes the settings`()
+        async throws
+    {
         await read()
         let hours = test.hoursOfYear
+        try test.press(test.figures().settings)
+        test.rest()
+        #expect(test.session.desk.shown.isProposal)
+        #expect(test.session.desk.store.document == SettingsDocument())
+        guard case .titles = test.page?.question else {
+            Issue.record("The titles of the holidays are not open.")
+            return
+        }
         try test.press(test.figures().settings)
         test.rest()
         #expect(test.page == nil)
