@@ -98,7 +98,7 @@ extension TargetPicture {
         // The last of them is the one in front.
         let (top, thick) = rests.last.flatMap(\.self) ?? (upper, whole)
         let line = line(from: top, thick, around: middle, ends)
-            .turned(to: .ink, near.part(of: Design.Label.turns))
+            .turned(to: .ink, max(near.part(of: Design.Label.turns), layer.week.pointer))
         let spaces = zip(feet, rests)
             .map { foot, rest in
                 rest.map { space(from: max(foot, $0.upper + $0.thick), around: middle, 0) }

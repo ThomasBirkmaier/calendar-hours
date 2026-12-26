@@ -24,6 +24,8 @@ struct ColumnPicture {
 
     /// The middle of the week.
     var middle: Double { scale.middle(of: number) }
+    /// How far a pointer reads the week, from 0 to 1.
+    var pointer: Double { nearness.pointer(on: number) }
     /// The corners of the blocks in the column.
     var radius: Double { scale.columnRadius }
 
