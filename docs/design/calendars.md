@@ -114,7 +114,7 @@ the titles of the period that the strip frames, each with its hours, and one of 
 October          152.8 / 151.2    │           59%
 2026           1,427.3 / 1,672    │           63%
 ──────────────────────────────────────────────────
-October  Work  Leisure 38.3 ⌃  Study 12        +2
+October  Work  Leisure 38.3 ⌃  Study 12        +3
 ──────────────────────────────────────────────────
 Strength                                     15.5
 ──────────────────────────────────────────────────
@@ -154,7 +154,8 @@ middle, `EventGrid.foot` below its top. It is a title, or an event of the open o
 | | times | end at `right` | 15, `soft`: "18:30 – 20:00", or "6:30 – 8:00 PM" |
 
 - The title with the most hours stands first. The hours have up to two decimals, as those of a day do, so that
-  they add up to those in the line.
+  they add up to those in the line. Only where events with different titles overlap do they add up to more,
+  because the time counts for each of these titles.
 - Only a title with a single event has a day, and only while it is closed. The room of the chevron and of the
   day stays free, so no name gets another line when its title opens.
 - A hairline in `line` lies above each title and none between its events. The events say neither the title nor
@@ -217,7 +218,7 @@ or nil.
 October          152.8 / 151.2    │           59%
 2026           1,427.3 / 1,672    │           63%
 ──────────────────────────────────────────────────
-October  Work ⌃  Training 27  Study 12         +3
+October  Work ⌃  Leisure 38.3  Study 12        +3
 ──────────────────────────────────────────────────
 Project North                                61.5
 ──────────────────────────────────────────────────

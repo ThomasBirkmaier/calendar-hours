@@ -65,8 +65,8 @@ flowchart LR
    titles and events, hundreds in a year, are made only for the rows that are seen.
 
 `Evaluation` keeps one record for each day, and the events of each title with its hours of each day. Every
-sum is asked for when it is shown: a year costs less than 0.1 ms. So no cache of sums or texts exists that
-could disagree with the days.
+sum is asked for when it is shown: a year costs less than 0.1 ms, and its titles up to 0.5 ms when each of
+1,500 events has its own. So no cache of sums or texts exists that could disagree with the days.
 
 ## Where the person is
 
