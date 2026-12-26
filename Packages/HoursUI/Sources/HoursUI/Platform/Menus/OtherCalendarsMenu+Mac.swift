@@ -2,8 +2,7 @@
     import HoursScreen
     import SwiftUI
 
-    /// The menu of the calendars that hold neither work nor days off, with a tick at the one on the
-    /// strip.
+    /// The menu of the other calendars that are not left out, with a tick at the one on the strip.
     struct OtherCalendarsMenu: View {
         /// The calendars, none when something else stands in their place.
         let calendars: [OtherCalendarFigure]

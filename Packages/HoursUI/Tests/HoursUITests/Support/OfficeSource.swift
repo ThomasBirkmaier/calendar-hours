@@ -11,7 +11,7 @@ import Synchronization
 final class OfficeSource: CalendarSource {
     private struct Store: CalendarStore {
         let access = CalendarAccess.granted
-        let calendars: [DeviceCalendar]
+        var calendars: [DeviceCalendar]
         var events: [CalendarEvent]
 
         func events(in _: DateInterval, clock _: DayClock) -> [CalendarEvent] { events }
@@ -81,6 +81,18 @@ final class OfficeSource: CalendarSource {
         store.withLock { store in
             guard let club = store.calendars.dropFirst().first else { return }
             store.events.append(Self.event(title, in: club, at: start))
+        }
+    }
+
+    /// Creates the calendar of a club whose only event takes an hour.
+    func createClub(_ title: String, playingAt start: Date) {
+        let club = DeviceCalendar(
+            id: CalendarID(title),
+            description: CalendarDescription(title: title, account: "Cloud"),
+        )
+        store.withLock { store in
+            store.calendars.append(club)
+            store.events.append(Self.event("Match", in: club, at: start))
         }
     }
 
