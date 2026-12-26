@@ -8,7 +8,7 @@ extension Evaluation {
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
 
-    /// Returns the calendars without a role that are named beside a week, in their order.
+    /// Returns the other calendars that are named beside a week, in their order.
     ///
     /// These are the ones with a timed event in the week or in the year beside it, which does not
     /// hold all days of a week at its ends. The one with the most hours in the year comes first,

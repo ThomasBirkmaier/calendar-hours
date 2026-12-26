@@ -5,14 +5,14 @@
 ///
 /// While a calendar that a figure depends on is missing, the evaluation leaves the figure out.
 public struct Evaluation: Sendable {
-    /// The titles of the timed events of each calendar without a role, and under nil those of the
-    /// work events, in the order of the alphabet.
+    /// The titles of the timed events of each other calendar, and under nil those of the work
+    /// events, in the order of the alphabet.
     let titles: [CalendarID?: [TitleEvents]]
     let clock: DayClock
 
     /// The record of each day, also of those whose figures a missing work calendar withholds.
     private let records: [Day: DayRecord]
-    /// The calendars without a role that have a timed event.
+    /// The other calendars that have a timed event.
     private let others: [CalendarID: OtherCalendar]
     private let known: CalendarAssignment.Known
     private let countsAttendance: Bool

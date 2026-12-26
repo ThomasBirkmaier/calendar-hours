@@ -21,12 +21,15 @@ struct EventIndex {
     private var workStarts: Set<Day> = []
     /// The work events and commute events of each day.
     private(set) var work: [Day: [Share]] = [:]
-    /// The timed events of each calendar without a role, by the days they touch.
+    /// The timed events of each other calendar, by the days they touch.
+    ///
+    /// An other calendar has no role, and the user has not left it out. This is the only place that
+    /// skips those that are left out.
     private(set) var other: [CalendarID: [Day: [Share]]] = [:]
     private let rules: EvaluationRules
     private let clock: DayClock
 
-    /// The calendars without a role that have a timed event.
+    /// The other calendars that have a timed event.
     var others: [CalendarID: OtherCalendar] {
         other.mapValues { days in
             OtherCalendar(
@@ -105,6 +108,7 @@ struct EventIndex {
                 work[day, default: []].append(share)
             }
         case nil:
+            guard !rules.leftOut.contains(event.calendar) else { return }
             let counted = CountedEvent(title: event.title, time: interval, isCommute: false)
             for (day, share) in shares(of: counted) {
                 other[event.calendar, default: [:]][day, default: []].append(share)

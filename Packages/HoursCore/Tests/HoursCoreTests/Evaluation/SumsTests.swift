@@ -65,6 +65,34 @@ struct SumsTests {
         }
     }
 
+    @Test(arguments: 1...8 as ClosedRange<UInt64>)
+    func `whatever is left out, no figure of work and of the others changes`(seed: UInt64) throws {
+        var dice = Dice(seed: seed)
+        var scenario = try Self.scenario(&dice)
+        scenario.calendars += Self.others
+        let before = scenario.evaluation(of: Self.days)
+        let leftOut = seed.isMultiple(of: 2) ? Self.others : [Scenario.training]
+        for calendar in leftOut { scenario.leaveOut(calendar) }
+        let after = scenario.evaluation(of: Self.days)
+        for day in Self.days {
+            #expect(after.record(of: day) == before.record(of: day))
+        }
+        let goal = try #require(OnSiteGoal(percent: 60))
+        for month in (1...12).map({ Month($0, of: 2_027) }) {
+            let period = Period(.month, containing: month.first)
+            let (sums, known) = (after.summary(of: period), before.summary(of: period))
+            #expect(sums?.actual == known?.actual && sums?.target == known?.target)
+            #expect(sums?.attendance == known?.attendance)
+            #expect(
+                sums?.otherCalendars == known?.otherCalendars.filter { !leftOut.contains($0.key) }
+            )
+            #expect(after.titles(of: nil, in: period) == before.titles(of: nil, in: period))
+            let remaining = [after, before]
+                .map { $0.remainingDays(in: month, goal: goal, today: month.first) }
+            #expect(remaining[0] == remaining[1])
+        }
+    }
+
     @Test
     func `days with a gap have the sums of the periods that lie in them, and no other`() {
         var scenario = Scenario()

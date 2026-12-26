@@ -1,6 +1,6 @@
 extension EventIndex {
-    /// The titles of the timed events of each calendar without a role, and under nil those of the
-    /// work events, in the order of the alphabet.
+    /// The titles of the timed events of each other calendar, and under nil those of the work
+    /// events, in the order of the alphabet.
     var titles: [CalendarID?: [TitleEvents]] {
         let actual = work.mapValues { $0.filter { !$0.event.isCommute } }
         return other.reduce(into: [nil: Self.titles(of: actual)]) { all, calendar in
