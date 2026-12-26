@@ -136,6 +136,9 @@ look_around() {
   press 'keystroke "?" using command down'
   take rules-light
   press 'key code 53'
+  press 'keystroke "," using command down'
+  take settings-light all
+  press 'key code 53'
 
   ask 'tell appearance preferences to set dark mode to true'
   sleep 2
@@ -162,8 +165,8 @@ if [[ "${sees}" != true ]]; then
   take week-dark
   quit_app
 fi
-# On a Mac, nothing leads to the settings yet but the first start, which opens them by itself.
+# The first start opens the settings by itself, beside the window with the figures.
 start_app -settings empty
-take first-start-light
+take first-start-light all
 quit_app
 exit "${wrong}"

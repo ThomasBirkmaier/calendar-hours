@@ -278,4 +278,3 @@ The views draw every arrangement of a window as [Mac](design/mac.md) tells. What
 | --- | --- |
 | `WeekDrawing.event(at:)` for a pointer | nothing: a click reads an event, a pointer over it does not yet |
 | `PointerReading`, `Screen.pointed`, `StripPicture.read(by:at:)` and `label(on:width:)` | nothing: a pointer over the strip shows nothing yet |
-| `Place.beside`, `HomeFigures.settingsBeside`, `ShownSettings.undo` | the settings above the figures; Undo in the menu, which does nothing yet |
