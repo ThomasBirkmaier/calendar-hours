@@ -22,20 +22,28 @@ struct Chevron: View {
     )
     private static let half = 180.0
 
-    /// Whether it points up, because the figure is open.
-    let isOpen: Bool
+    /// How far it has turned from pointing down to pointing up, because the figure is open, from 0
+    /// to 1.
+    let turn: Double
     /// How far its middle stands above the foot of the text beside it, in points.
     let rise: Double
     @Environment(\.palette)
     private var palette
 
-    private var scale: Double { isOpen ? Size.small : 1 }
+    private var scale: Double { 1.0.mixed(with: Size.small, turn) }
 
     var body: some View {
         ChevronShape()
             .stroke(palette.color(of: .soft), style: Self.line)
-            .rotationEffect(.degrees(isOpen ? Self.half : 0))
+            .rotationEffect(.degrees(Self.half * turn))
             .frame(width: Size.width * scale, height: Size.height * scale)
             .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + rise }
+    }
+}
+
+extension Chevron {
+    /// Creates a sign that stands still.
+    init(isOpen: Bool, rise: Double) {
+        self.init(turn: isOpen ? 1 : 0, rise: rise)
     }
 }

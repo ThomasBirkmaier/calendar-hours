@@ -14,11 +14,21 @@ public struct CauseText: Hashable, Sendable {
     /// The button that leads to the figures.
     public let button: TapText
 
+    /// Creates the text for a cause, with the settings of the system named as on a phone.
+    init(_ cause: Cause) {
+        self.init(cause, isInWindow: false)
+    }
+
     /// Creates the text for a cause.
     ///
     /// With several missing calendars the button leads to the choice for the first one: work before
     /// vacation, vacation before holidays, holidays before commutes.
-    init(_ cause: Cause) {
+    ///
+    /// - Parameters:
+    ///   - cause: What is wrong.
+    ///   - isInWindow: Whether it stands in a window of a Mac, whose settings of the system have
+    ///     another name.
+    init(_ cause: Cause, isInWindow: Bool) {
         typealias Words = Wording.Causes
         switch cause {
         case .accessUndecided:
@@ -30,7 +40,10 @@ public struct CauseText: Hashable, Sendable {
             title = Words.noAccess
             spoken = title
             detail = Words.whyAccess
-            button = TapText(Words.openSettings, .systemSettings)
+            button = TapText(
+                isInWindow ? Words.openSystemSettings : Words.openSettings,
+                .systemSettings,
+            )
         case .noWorkCalendar:
             title = Words.noWorkCalendar
             spoken = title

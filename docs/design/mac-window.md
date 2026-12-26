@@ -152,9 +152,10 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 - When a button with the focus goes, the one that asks for the same gets it, as the header of the list for
   "+2", otherwise the strip. Without a focus no key would reach the content. So every button of the content
   is a stop, but for the ones that Escape stands for: beside a sheet and beside an open question.
-- The ring is that of the system, on the box of a figure, a day and a calendar. For the strip it lies around
-  the glass by `contentShape(.focusEffect, …)`. It is seen only after a key. Figures take it when keyboard
-  navigation is on in System Settings.
+- The ring is a line of `Design.Line.target`, 2 outside of the box of a figure, a day or a calendar, and for
+  the strip of the glass. It is seen from the first key without ⌘ to the next click, and only in the window
+  in front. That of the system is thick, and around the strip it would be there from the start. Figures take
+  the focus when keyboard navigation is on in System Settings.
 - The app has a grey accent colour, so the ring is quiet: #2B2B2B, in the dark #DADADA. A person who has
   chosen a colour of their own in System Settings gets this one.
 
@@ -192,9 +193,9 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   `sensoryFeedback(.alignment, trigger:)`; `onContinuousHover`; `pointerStyle` with `.grabIdle` and
   `.grabActive`; `allowsWindowActivationEvents(false)`; `appearsActive`.
 - **Keys:** `focusable(interactions:)` with `.edit` for strip and days and `.activate` for figures,
-  `onKeyPress`, `onExitCommand`, `contentShape(.focusEffect, …)`. `defaultFocus` comes too early: there is no
-  strip before the window has a size, so the strip takes the focus when it appears. `NSAccentColorName` in
-  `Info.plist` names the grey for the ring.
+  `onKeyPress`, `onExitCommand`, `focusEffectDisabled` for the own ring; `NSEvent.addLocalMonitorForEvents`
+  tells keys and clicks. `defaultFocus` comes too early: there is no strip before the window has a size, so
+  the strip takes the focus when it appears. `NSAccentColorName` in `Info.plist` names the grey for the ring.
 - **Glass and settings of a person:** `glassEffect(.clear.interactive(), in:)`, `colorSchemeContrast`,
   `accessibilityReduceTransparency`, `accessibilityReduceMotion`, `accessibilityShowBorders`, `displayScale`.
 - **Widgets:** `widgetRenderingMode` `.fullColor` and `.vibrant`; `containerBackground(for: .widget)`.

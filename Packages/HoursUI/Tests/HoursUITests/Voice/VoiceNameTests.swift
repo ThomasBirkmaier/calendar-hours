@@ -22,15 +22,4 @@ struct VoiceNameTests {
         for name in gone { #expect(name.next(in: left)?.tap == name.tap?.onHours) }
         #expect(names.filter { $0.tap?.onHours == nil }.allSatisfy { $0.next(in: left) == nil })
     }
-
-    @Test
-    func `the keys of a Mac go to the same place`() {
-        let steps = [Period.Unit.week, .month, .year].map { Step.tap(.attendance($0)) }
-        let stops = steps.map { ContentStop.button(.step($0)).hours }
-        #expect(
-            stops == [.week, .month, .year].map { .button(.step(.tap(.hours($0)))) }
-        )
-        #expect(ContentStop.strip.hours == nil && ContentStop.button(nil).hours == nil)
-        #expect(ContentStop.button(.step(.tap(.hours(.week)))).hours == nil)
-    }
 }

@@ -25,10 +25,10 @@ struct HomeView: View {
     let days: [DayPlace]
     /// The day whose events are open, or nil.
     let openDay: OpenDay?
-    /// The lines around what is open.
+    /// The line between two leaves, and those around what is open.
     let frames: [Mark]
-    /// Where the person is, which says what is open.
-    let place: Place
+    /// What is open, or nil at rest.
+    let open: Place.Open?
     /// Where everything stands.
     let measures: HomeMeasures
     /// Measures the texts.
@@ -45,14 +45,14 @@ struct HomeView: View {
     private var memory = HomeMemory()
 
     /// What closes the list of all calendars, or nil while it is not open.
-    var closing: Step? { place.unitOfList.map { .tap(.others($0)) } }
+    var closing: Step? { open?.unitOfList.map { .tap(.others($0)) } }
 
     /// The name of the period whose hours the other calendars show, or nil when there are none.
     ///
     /// An open list has a name in a year without any as well, because the name closes it. The name
     /// then goes after the list has closed.
     private var nameOfOthers: String? {
-        others?.name.title ?? memory.list(at: place).map { figures.name(of: $0).title }
+        others?.name.title ?? memory.list(with: open).map { figures.name(of: $0).title }
     }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
@@ -62,15 +62,15 @@ struct HomeView: View {
             EventsLayer(
                 events: events,
                 grid: eventGrid,
-                stage: memory.stage(at: place),
+                stage: memory.stage(with: open),
                 measures: measures,
                 widths: widths,
             ) { take(.step($0)) }
             .accessibilitySortPriority(VoiceOrder.events)
         }
         .environment(\.hasCause, hasCause)
-        .onChange(of: place, initial: true) { memory.keep($1) }
-        .onChange(of: isAtRest) { if isAtRest { memory.rest(at: place) } }
+        .onChange(of: open, initial: true) { memory.keep($1) }
+        .onChange(of: isAtRest) { if isAtRest { memory.rest(with: open) } }
     }
 
     private var unspoken: some View {
@@ -80,10 +80,11 @@ struct HomeView: View {
                 figures: figures,
                 week: week,
                 frames: frames,
-                isAtRest: place.open == nil,
+                isAtRest: open == nil,
                 onSite: onSite,
-                daysOnSite: memory.daysOnSite(at: place),
+                daysOnSite: memory.daysOnSite(with: open),
                 measures: measures,
+                widths: widths,
                 meter: meter,
             )
             .allowsHitTesting(false)
@@ -91,27 +92,44 @@ struct HomeView: View {
             Board {
                 CauseRow(note: figures.week.note, place: week.note, take: take)
                     .fills(measures.whole)
-                if let nameOfOthers {
-                    OthersView(
-                        name: nameOfOthers,
-                        others: others,
-                        lineup: lineup,
-                        closing: closing,
-                        stage: memory.stage(at: place),
-                        measures: measures,
-                        turn: turn,
-                    ) { take(.step($0)) }
-                }
+                seenOthers
             }
+        }
+    }
+
+    @ViewBuilder
+    private var seenOthers: some View {
+        if measures.isWide {
+            WideOthers(
+                others: figures.others,
+                lineup: lineup,
+                key: figures.dayKey,
+                measures: measures,
+            ) { take(.step($0)) }
+        } else if let nameOfOthers {
+            OthersView(
+                name: nameOfOthers,
+                others: others,
+                lineup: lineup,
+                closing: closing,
+                stage: memory.stage(with: open),
+                measures: measures,
+                turn: turn,
+            ) { take(.step($0)) }
+            .fades(in: nil, out: measures.hasTitleBar ? WideOthers.leaves : nil)
         }
     }
 
     private var boxes: some View {
         Board {
-            // A finger can pull everywhere above the strip, also between the boxes.
-            Color.clear
-                .contentShape(.rect)
-                .fills(measures.whole)
+            if measures.isWide {
+                EventClicks(week: week, days: days) { take(.step($0)) }.fills(measures.whole)
+            } else {
+                // A finger can pull everywhere above the strip, also between the boxes.
+                Color.clear
+                    .contentShape(.rect)
+                    .fills(measures.whole)
+            }
             if openDay != nil {
                 // A tap beside the sheet only takes the sheet away.
                 Button {

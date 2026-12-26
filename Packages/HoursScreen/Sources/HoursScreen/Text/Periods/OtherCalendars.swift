@@ -23,6 +23,11 @@ public struct OtherCalendars: Hashable, Sendable {
     public let widestHours: String
     /// What closes the list of all calendars, or nil while only a line of them is on show.
     public let closing: TapText?
+    /// Whether the number of the others leads to the next ones, and not to the list of all.
+    ///
+    /// Then a calendar that is open shows its events in the days of the week. So nothing takes the
+    /// place of the line, which has no sign that closes it.
+    public var isPaged: Bool { turns != nil }
     /// How many pages of them have been turned, or nil where the number of the others opens the
     /// list of all.
     let turns: Int?

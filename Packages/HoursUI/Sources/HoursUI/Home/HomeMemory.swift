@@ -10,33 +10,33 @@ struct HomeMemory: Equatable {
     private var stage = OthersStage.line
 
     /// Notes what is open now.
-    mutating func keep(_ place: Place) {
-        list = list(at: place)
-        daysOnSite = daysOnSite(at: place)
-        stage = stage(at: place)
+    mutating func keep(_ open: Place.Open?) {
+        list = list(with: open)
+        daysOnSite = daysOnSite(with: open)
+        stage = stage(with: open)
     }
 
     /// Forgets the list of all calendars once everything rests without it.
-    mutating func rest(at place: Place) {
-        list = place.unitOfList
+    mutating func rest(with open: Place.Open?) {
+        list = open?.unitOfList
     }
 
     /// Returns the length of time that the list of all calendars covers, or nil when it is neither
     /// open nor still on its way out.
-    func list(at place: Place) -> Period.Unit? {
-        place.unitOfList ?? list
+    func list(with open: Place.Open?) -> Period.Unit? {
+        open?.unitOfList ?? list
     }
 
     /// Returns the length of the period whose days on site are open, or of the last ones that were.
-    func daysOnSite(at place: Place) -> Period.Unit? {
-        place.open?.unitOnSite ?? daysOnSite
+    func daysOnSite(with open: Place.Open?) -> Period.Unit? {
+        open?.unitOnSite ?? daysOnSite
     }
 
     /// Returns what stands in the row of the other calendars.
     ///
     /// The titles of one of them take the place of the list only when it was open right before.
-    func stage(at place: Place) -> OthersStage {
-        switch place.open {
+    func stage(with open: Place.Open?) -> OthersStage {
+        switch open {
         case .others: stage.tiesLineToEvents ? .listAfterEvents : .list
         case .other: stage == .line ? .line : .eventsAfterList
         case .hours, .attendance, .remaining, .work, .settings, nil: .line

@@ -1,4 +1,5 @@
 import Foundation
+import HoursCore
 import HoursScreen
 
 /// Where everything above the strip stands at one moment, and how far what is open has opened.
@@ -8,18 +9,32 @@ import HoursScreen
 struct HomeMeasures: Equatable {
     /// The heights and the sizes of the figures.
     let heights: Heights
-    /// The columns.
+    /// The columns of the week.
     let columns: Columns
-    /// The line for the time with the commute below the hours that are open.
-    let commute: CommuteLines
+    /// Where the month and the year stand.
+    let month: PeriodPlace
+    let year: PeriodPlace
+    /// Where the time with the commute stands below the hours of the week, and the height that this
+    /// line has wherever hours are open.
+    let commute: CommutePlace
+    let heightOfCommute: Double
     /// The width of the window.
     let width: Double
     /// The height of the window down to the lower edge of the strip.
     let foot: Double
-    /// How far the week is open, from 0 to 1 and a little beyond.
-    let opening: Double
+    /// Whether the name and the dates of the week stand in a title bar and not above its figure.
+    let hasTitleBar: Bool
     /// How far the hours have turned into days on site.
     let share: Double
+    /// How much is seen of the title above the days on site of the week, and how far a sign behind
+    /// it moves it to the left, both in a window.
+    let rateTitle: Double
+    let besideSign: Double
+    /// From where to where the hairline goes beside the days on site of the week.
+    let besideWeek: ClosedRange<Double>
+    /// How much is seen of what stands behind the target of the week only where its days always
+    /// stand.
+    let behindTarget: Double
     /// How much room the days on site have beside the hours, from 0 to 1.
     let onSite: Double
     /// How far the settings are open.
@@ -39,9 +54,20 @@ struct HomeMeasures: Equatable {
     let cells: [Box]
     /// The room for the dot of a calendar in each of them, or nil while there are none.
     let inCell: CalendarCell.Space?
+    /// Where the other calendars stand in one line, and their places on a sheet, or none elsewhere.
+    let others: Box
+    let places: [Box]
+    /// The boxes around the figures where the days of the week always stand, or nil elsewhere.
+    let wide: WideBoxes?
     /// The pixels of the screen.
     let grid: PixelGrid
 
+    /// Whether the days of the week always stand below its figure.
+    var isWide: Bool { wide != nil }
+    /// How far the week is open, from 0 to 1 and a little beyond.
+    ///
+    /// Where its days always stand, it is not.
+    var opening: Double { heights.opened }
     /// How far the rows of month and year have become narrow, from 0 to 1.
     var narrowing: Double { heights.narrowing }
 
@@ -58,23 +84,41 @@ struct HomeMeasures: Equatable {
     ///   - density: How many pixels lie side by side in one point of the screen.
     init(of screen: Screen, at moment: Date, density: Double) {
         let pose = screen.pose(at: moment)
-        heights = screen.room.heights(pose)
-        columns = screen.room.columns(pose)
-        commute = CommuteLines(in: screen.room, pose)
-        let strip = screen.room.strip(pose)
+        let room = screen.room
+        heights = room.heights(pose)
+        columns = room.columns(pose)
+        let strip = room.strip(pose)
         width = strip.width
         foot = strip.bottom
-        opening = pose.opening
-        share = pose.share
+        hasTitleBar = room.hasTitleBar
+        share = pose.shareAbove
+        rateTitle = room.rateTitle(pose)
+        besideSign = room.besideChevron(pose)
+        besideWeek = room.besideWeek(pose)
+        behindTarget = room.besideFigure(pose)
         onSite = pose.onSite
         settings = pose.settings
         events = pose.events
         periodOpen = pose.periodOpen
         (page, turnedPages) = (screen.listPage, screen.turnedPages)
-        text = screen.room.text
-        isListed = screen.place.unitOfList != nil
-        cells = screen.room.calendarCells(pose)
-        inCell = cells.first.map { CalendarCell.Space(in: $0, on: screen.room) }
+        text = room.text
+        let place = { heights, unit in
+            PeriodPlace(
+                heights: heights,
+                columns: room.columns(pose, of: unit),
+                space: room.space(pose, of: unit),
+                text: room.text,
+                commute: room.placeOfCommute(in: unit, pose),
+            )
+        }
+        commute = room.placeOfCommute(in: .week, pose)
+        heightOfCommute = room.heightOfCommute(onSite: pose.onSite)
+        (month, year) = (place(heights.month, .month), place(heights.year, .year))
+        isListed = screen.open?.unitOfList != nil
+        cells = room.calendarCells(pose)
+        inCell = cells.first.map { CalendarCell.Space(in: $0, on: room) }
+        (others, places) = (room.others(pose), room.calendarGrid(pose))
+        wide = room.arrangement.isWide ? WideBoxes(in: room, pose) : nil
         grid = PixelGrid(density: density)
     }
 

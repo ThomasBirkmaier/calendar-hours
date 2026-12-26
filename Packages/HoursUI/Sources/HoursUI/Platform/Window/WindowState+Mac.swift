@@ -17,7 +17,7 @@
         /// What the strip goes on by, or nil before the window is there.
         var strip: StripValue?
         /// What the app has to say while the present week is read, also without any figures.
-        var notices: [Notice] = []
+        var notices: [NoticeRow] = []
 
         deinit {
             // Nothing has to be given back.

@@ -7,6 +7,7 @@ extension Wording {
         static let whyAccess = "Hours are read from your calendars. Nothing is ever changed there."
         static let askForAccess = "Continue"
         static let openSettings = "Open Settings"
+        static let openSystemSettings = "Open System Settings"
         static let noWorkCalendar = "Which calendar is for work?"
         static let choose = "Choose"
 

@@ -4,7 +4,7 @@ import HoursCore
 public struct RemainingDays: Hashable, Sendable {
     /// The number in words, such as “1 more day”.
     public let text: String
-    /// The same without the last word, for `Room.text(of:_:width:)`.
+    /// The same without the last word, for `PeriodSpace`.
     let shortText: String
     /// The sentence that VoiceOver speaks.
     public let spoken: String

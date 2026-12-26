@@ -130,7 +130,7 @@ struct ListPageTests {
         test.session.turnList()
         test.finish(.tap(.settings(nil)))
         test.finish(.tap(.settings(nil)))
-        #expect(test.session.screen.place.unitOfList == .week && test.session.screen.listPage == 1)
+        #expect(test.session.screen.open?.unitOfList == .week && test.session.screen.listPage == 1)
     }
 
     @Test

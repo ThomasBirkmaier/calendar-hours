@@ -9,22 +9,36 @@ struct PeriodRowView: View {
     let onSite: OnSiteFigures?
     /// Whether these days on site are open, or still go.
     let hasSign: Bool
-    /// The upper edge of the row.
-    let top: Double
+    /// Where it stands.
+    let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
+    /// Measures the texts.
+    let widths: TextWidths
 
     var body: some View {
-        PeriodTitle(row: row, top: top, measures: measures)
-        PeriodHours(row: row, top: top, measures: measures)
-        if let onSite {
-            PeriodRate(
-                onSite: onSite,
-                hasSign: hasSign,
-                top: top,
-                measures: measures,
-            )
+        let words = PeriodWords(of: row, onSite, in: place, widths)
+        Group {
+            PeriodTitle(row: row, name: words.name, place: place, measures: measures)
+            PeriodHours(row: row, part: words.part, place: place, measures: measures)
+            Group {
+                if let onSite {
+                    PeriodRate(
+                        onSite: onSite,
+                        remaining: words.remaining,
+                        hasSign: hasSign,
+                        place: place,
+                        measures: measures,
+                    )
+                }
+                bar
+            }
+            .opacity(place.columns.seen)
         }
+        .opacity(place.heights.seen)
+    }
+
+    private var bar: some View {
         Fading(value: onSite, isInstant: measures.movesDaysOnSite) { onSite in
             RateBar(
                 part: onSite.rate.part,
@@ -36,9 +50,9 @@ struct PeriodRowView: View {
         .opacity(measures.strengthOfBars)
         .fills(
             measures.bar(
-                at: top + measures.heights.month.bar,
-                from: measures.columns.share,
-                to: measures.columns.shareEnd,
+                at: place.height(of: \.bar),
+                from: place.columns.share,
+                to: place.columns.shareEnd,
             )
         )
     }

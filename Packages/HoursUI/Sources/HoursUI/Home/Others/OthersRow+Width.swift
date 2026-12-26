@@ -13,7 +13,7 @@ extension OthersRow {
             let name = width(ofName: figure.name, text: text, widths)
             let hours = widestHours(of: figure, known.widestHours(of: figure))
             return side
-                + (figure.isOpen
+                + (figure.isOpen && !known.isPaged
                     ? name + OtherCalendarText.sign : min(name, OtherCalendarText.widest))
                 + OtherCalendarText.gap + width(of: hours, .semibold, text: text, widths) + side
         }

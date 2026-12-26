@@ -10,7 +10,6 @@
         /// Whether the pointer holds the strip.
         @State
         private var isHeld = false
-        private let session: Session
 
         var body: some View {
             Color.clear
@@ -24,7 +23,7 @@
                 )
                 .pointerStyle(isHeld ? .grabActive : .grabIdle)
                 .background { WheelReader { hand.follow($0) } }
-                .modifier(StripFocus(session: session))
+                .modifier(StripFocus())
                 .onDisappear { hand.end() }
         }
 
@@ -34,7 +33,6 @@
         ///   - scroll: Tells the session what a hand does.
         ///   - session: The session whose weeks move.
         init(scroll: StripScroll, session: Session) {
-            self.session = session
             _hand = State(
                 initialValue: StripHand(
                     session,

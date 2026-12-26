@@ -25,6 +25,16 @@ extension Design {
         static let taken = 0.0...0.55
     }
 
+    /// The upright hairline between the hours of the week and its days on site.
+    enum Upright {
+        /// From the foot of the headline to its upper end, and from the line of the week to its
+        /// lower one.
+        static let head = 14.0
+        static let foot = 32.0
+        /// The same from the bar of the days on site where the days of the week always stand.
+        static let footOfPage = 3.0
+    }
+
     /// The figures of the week.
     ///
     /// The widths are those of the widest figure, as a part of the size of its text.

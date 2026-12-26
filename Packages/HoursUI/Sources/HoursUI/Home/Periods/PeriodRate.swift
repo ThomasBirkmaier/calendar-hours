@@ -4,47 +4,54 @@ import SwiftUI
 /// The days on site of a month or a year in words: the rate, the days that it is made of, and those
 /// that a month still needs.
 struct PeriodRate: View {
-    /// From the end of the split to the middle of the chevron, and how far this stands above the
-    /// foot.
+    /// From the rate to the middle of the sign before it, and how far this stands above the foot,
+    /// as a part of the size of the rate.
     private static let chevron = 12.0
-    private static let rise = 5.5
+    private static let rise = 0.33
 
     /// The days on site.
     let onSite: OnSiteFigures
+    /// The form of the days that a month still needs for which there is room, or nil when it needs
+    /// none.
+    let remaining: String?
     /// Whether these days are open, or still go.
     let hasSign: Bool
-    /// The upper edge of the row.
-    let top: Double
+    /// Where it stands.
+    let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
 
-    private var heights: Heights { measures.heights }
-    private var columns: Columns { measures.columns }
+    private var columns: Columns { place.columns }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            split
+            if place.space.split > 0 { split }
             Spacer(minLength: HomeDesign.Row.split)
             if let rate = onSite.rate.percent.text {
+                if place.space.choosesForms {
+                    Chevron(isOpen: true, rise: place.heights.shareSize * Self.rise)
+                        .padding(.trailing, Self.chevron - Chevron.Size.half)
+                        .opacity(place.space.sign)
+                }
                 FigureText(text: rate, number: onSite.rate.part)
                     .lettering(
-                        measures.rowSize,
+                        place.size(of: \.shareSize),
                         .semibold,
                         onSite.rate.percent.content == nil ? .soft : .ink,
                     )
                     .fixedSize()
             }
         }
-        .stands(place(top + heights.month.figure))
-        if let remaining = onSite.remaining {
-            Text(verbatim: remaining.text)
+        .stands(end(above: \.figure))
+        if let remaining {
+            Text(verbatim: remaining)
                 .lettering(HomeDesign.Size.note, .regular, .soft)
                 .minimumScaleFactor(measures.least(HomeDesign.Row.least))
                 .opacity(
                     measures.narrowing.rest(of: HomeDesign.Row.remainingGo)
-                        * measures.strengthOfNotes
+                        * measures.strengthOfNotes * measures.heights.notes
                 )
-                .stands(place(top + heights.month.note))
+                .stands(end(above: \.note))
         }
     }
 
@@ -52,23 +59,19 @@ struct PeriodRate: View {
     private var split: some View {
         if let days = onSite.split {
             let isWide = measures.width >= HomeDesign.Row.wide
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(verbatim: (isWide ? days.text : days.shortText).text ?? "")
-                    .lettering(HomeDesign.Size.small, .regular, .soft)
-                    .minimumScaleFactor(measures.least(HomeDesign.Row.leastSplit))
-                if hasSign {
-                    Chevron(isOpen: true, rise: Self.rise * measures.text)
-                        .padding(.leading, Self.chevron - Chevron.Size.half)
-                        .transition(.opacity)
-                }
-            }
-            .animation(.calm(Springs.sign), value: hasSign)
-            .opacity(measures.share.part(of: HomeDesign.Row.splitComes))
+            SplitText(text: (isWide ? days.text : days.shortText).text ?? "", hasSign: hasSign)
+                .minimumScaleFactor(measures.least(HomeDesign.Row.leastSplit))
+                .opacity(measures.share.part(of: HomeDesign.Row.splitComes) * place.space.split)
         }
     }
 
-    /// Returns a place at the right edge of the days on site.
-    private func place(_ foot: Double) -> TextPlace {
-        TextPlace(foot: foot, left: columns.share, right: columns.shareEnd, lean: .part(1))
+    /// Returns the end of a line at the right edge of the days on site.
+    private func end(above foot: KeyPath<RowHeights, Double>) -> TextPlace {
+        TextPlace(
+            foot: place.height(of: foot),
+            left: columns.share,
+            right: columns.shareEnd,
+            lean: .part(1),
+        )
     }
 }

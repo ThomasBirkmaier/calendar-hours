@@ -17,7 +17,7 @@ struct MenuStepTests {
 
     /// Lets the strip frame a length of time as the menu does it.
     private func frame(_ unit: Period.Unit) {
-        test.session.command(place.step(toFrame: unit))
+        test.session.command(.frame(unit))
         test.rest()
     }
 
@@ -29,7 +29,8 @@ struct MenuStepTests {
         #expect(place.open == .hours(.year))
         frame(.week)
         #expect(place.open == nil)
-        #expect(place.step(toFrame: .week) == nil)
+        frame(.week)
+        #expect(place.open == nil)
     }
 
     @Test
@@ -97,8 +98,8 @@ struct MenuStepTests {
     @Test
     func `the settings frame a year and nothing else`() {
         test.finish(.tap(.settings(nil)))
-        #expect(place.step(toFrame: .week) == nil)
-        #expect(place.unit == .year)
+        frame(.week)
+        #expect(place.open == .settings(nil) && place.unit == .year)
     }
 
     @Test
