@@ -32,6 +32,8 @@ struct TitleRowView: View {
         }
         .frame(height: grid.height(ofRow: shape.lines))
         .overlay(alignment: .top) { ListLine().modifier(EventColumn(space: grid.space)) }
+        // Its day and its fill take a time of their own to go, but they move with the row.
+        .geometryGroup()
         .modifier(
             Spoken(
                 words: title.spoken,
