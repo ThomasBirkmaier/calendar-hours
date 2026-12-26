@@ -32,6 +32,8 @@ struct LeftOutCalendarsTests {
         leaveOut(Self.home, among: Self.home, Self.club, isLeftOut: false)
         #expect(leftOut(among: Self.home, Self.club).isEmpty)
         #expect(settings.leftOutCalendars.isEmpty)
+        // No version of the app has a value for a calendar that is shown.
+        #expect(!settings.hasUnreadableChoice)
     }
 
     @Test

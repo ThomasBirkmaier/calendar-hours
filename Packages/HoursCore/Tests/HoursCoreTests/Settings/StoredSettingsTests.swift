@@ -97,7 +97,7 @@ struct StoredSettingsTests {
     }
 
     @Test
-    func `a calendar treated in an unknown way is shown until it is left out`() throws {
+    func `a calendar treated in an unknown way is shown until the person decides`() throws {
         let unknown = Self.document([
             Self.entry("other", ["Garden", "Cloud"], changed: 1_000, value: "faded")
         ])
@@ -112,6 +112,9 @@ struct StoredSettingsTests {
         )
         let assignment = CalendarAssignment(settings, calendars: [garden])
         #expect(assignment.leftOut.isEmpty)
+        var withRole = settings
+        withRole.assign(.work, to: garden, in: assignment, at: .now)
+        #expect(!withRole.hasUnreadableChoice)
         settings.leaveOut(garden, true, in: assignment, at: .now)
         #expect(settings.leftOutCalendars == [garden.description])
         #expect(!settings.hasUnreadableChoice)

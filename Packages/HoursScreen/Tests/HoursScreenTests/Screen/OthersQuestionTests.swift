@@ -137,6 +137,16 @@ struct OthersQuestionTests {
     }
 
     @Test
+    mutating func `a tap in the settings counts before the next reading is there`() throws {
+        let last = scenario.facts
+        try scenario.tapOthers("Garden")
+        let page = SettingsPage(scenario.shown, .others, last, .british)
+        #expect(page.sentences.last?.written == "[8 of 9] other calendars shown")
+        let rows = CalendarsPage(ofOthers: scenario.settings, last, .british).choices.content
+        #expect(rows?.filter { $0.state == .leftOut }.map(\.name) == ["Garden"])
+    }
+
+    @Test
     mutating func `a tap in the settings shows at once and changes no week of work`() throws {
         let work = scenario.week()
         try scenario.tapOthers("Leisure", "Garden")

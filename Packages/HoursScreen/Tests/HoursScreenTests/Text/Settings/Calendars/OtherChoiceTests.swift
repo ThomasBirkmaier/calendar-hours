@@ -44,6 +44,9 @@ struct OtherChoiceTests {
         let choir = try #require(rows.first { $0.name == "Choir" })
         #expect(choir.week == work?.week && choir.week.count == 7 && choir.week[0] > 0)
         #expect(choir.evidence?.text == "68\u{202F}h")
+        // They are still there once it is left out.
+        try scenario.tapOthers("Choir")
+        #expect(rows.first { $0.name == "Choir" }?.week == choir.week)
         // An event of June says nothing about the last weeks.
         #expect(rows.first?.name == "Leisure" && rows.first?.week.isEmpty == true)
     }
@@ -93,6 +96,24 @@ struct OtherChoiceTests {
         scenario.assign(.work, to: "Garden@Club")
         scenario.addOther("Garden@Club", 8..<9, on: scenario.today)
         #expect(rows.last?.account == "Cloud")
+    }
+
+    @Test
+    mutating func `a tap changes nothing about a namesake that another device has`() throws {
+        scenario = Scenario()
+        scenario.addOther("Diary@School", 8..<9, on: scenario.today)
+        scenario.leaveOut("Diary@School")
+        let choices = scenario.settings.leftOutCalendars
+        scenario.removeCalendar("Diary@School")
+        // The one with a role is not offered here, but it is a namesake as well.
+        for name in ["Diary@Home", "Diary@Club"] {
+            scenario.addOther(name, 8..<9, on: scenario.today)
+        }
+        scenario.assign(.work, to: "Diary@Club")
+        try scenario.tapOthers("Diary@Home")
+        #expect(scenario.settings.leftOutCalendars.count == 2)
+        try scenario.tapOthers("Diary@Home")
+        #expect(scenario.settings.leftOutCalendars == choices && choices.count == 1)
     }
 
     @Test
