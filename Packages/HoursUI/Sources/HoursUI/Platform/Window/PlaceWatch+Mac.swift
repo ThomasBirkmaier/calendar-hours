@@ -24,6 +24,8 @@
             session.missingAccess?.notices ?? window.bar.figures?.notices ?? []
         }
 
+        private var rows: [NoticeRow] { NoticeRow.rows(of: notices, in: session.screen.room) }
+
         private var talk: Talk {
             let figures = window.bar.figures
             var texts = notices.map(\.words.spoken)
@@ -37,7 +39,7 @@
             Color.clear
                 .onChange(of: session.screen.place, initial: true) { window.place = $1 }
                 .onChange(of: session.strip, initial: true) { window.strip = $1 }
-                .onChange(of: notices, initial: true) { window.notices = $1 }
+                .onChange(of: rows, initial: true) { window.notices = $1 }
                 .onChange(of: talk, initial: true) { _, talk in
                     for text in announcer.news(in: talk.texts, isAll: talk.isAll) {
                         AccessibilityNotification.Announcement(text).post()
