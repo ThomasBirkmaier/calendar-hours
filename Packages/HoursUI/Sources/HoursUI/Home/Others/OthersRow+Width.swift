@@ -1,7 +1,8 @@
 import HoursScreen
 
 extension OthersRow {
-    /// Returns the width that a line needs at most, whatever the hours of the moment are.
+    /// Returns the width that the period and a line need at most, whatever the hours of the moment
+    /// are.
     static func width(
         of line: OtherCalendars.Line,
         among known: OtherCalendars,
@@ -18,6 +19,12 @@ extension OthersRow {
         }
         return width(ofPeriodIn: known, text: text, widths) + figures.reduce(0, +)
             + (line.figures.count < known.all.count ? rest : 0)
+    }
+
+    /// Returns the width that the word for the work needs between the period and the calendars.
+    static func width(of work: WorkEntry, text: Double, _ widths: TextWidths) -> Double {
+        side + width(ofName: work.text, text: text, widths)
+            + (work.isOpen ? OtherCalendarText.sign : 0) + side
     }
 
     /// Returns the width that the name of the period needs in front of the calendars.

@@ -25,7 +25,7 @@ struct HomePicture: View {
 
     var body: some View {
         Board {
-            Hairlines(hasRate: onSite != nil, measures: measures)
+            Hairlines(hasRate: onSite != nil, others: figures.seenOthers, measures: measures)
             WeekName(
                 name: figures.week.name,
                 isBesideRate: isBesideRate,

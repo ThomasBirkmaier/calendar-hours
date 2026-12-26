@@ -19,8 +19,6 @@ struct OtherCalendarText: View {
     let room: Double
     /// How much is seen of the sign, from 0 to 1.
     let closing: Double
-    @Environment(\.textScale)
-    private var text
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
@@ -36,14 +34,6 @@ struct OtherCalendarText: View {
                 )
                 .fixedSize()
         }
-        .overlay(
-            alignment: Alignment(horizontal: .trailing, vertical: .firstTextBaseline)
-        ) {
-            Chevron(isOpen: true, rise: Self.rise * text)
-                .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] - Self.chevron }
-                .opacity(closing)
-        }
-        .padding(.trailing, figure.isOpen ? Self.sign : 0)
-        .modifier(OnMiddle())
+        .modifier(LineSign(isOpen: figure.isOpen, strength: closing))
     }
 }

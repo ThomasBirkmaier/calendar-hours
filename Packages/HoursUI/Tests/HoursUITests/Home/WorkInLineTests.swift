@@ -1,0 +1,149 @@
+import CoreGraphics
+import HoursCore
+import HoursScreen
+import SwiftUI
+import Testing
+
+@testable import HoursUI
+
+@MainActor
+@Suite("The word for the work in front of the other calendars")
+struct WorkInLineTests {
+    /// Returns a session on a screen of 375 points that reads September 2026.
+    private static func september(text: Double) async throws -> TestSession {
+        let test = try TestSession(on: Day(16, in: Month(9, of: 2_026)))
+        let room = Room(size: Size(width: 375, height: 667), text: text)
+        test.session.adapt(to: room, reducesMotion: false)
+        await test.follow()
+        test.finish(.tap(.hours(.month)))
+        return test
+    }
+
+    /// Creates a session in which all calendars have a role, with a month open.
+    private static func workOnly() async throws -> TestSession {
+        let source = OfficeSource()
+        source.createWork("Review", at: TestClock(.wednesday, hour: 12).now)
+        let test = try TestSession(source: source) { OfficeSource.choose(in: &$0) }
+        await test.follow { !$0.picture.isEmpty }
+        test.rest()
+        return test
+    }
+
+    /// Draws everything above the strip.
+    private static func drawing(_ test: TestSession) throws -> Drawing {
+        Drawing(of: try test.homeView(), on: .white, width: 440, height: 860)
+    }
+
+    @Test(arguments: [1, 1.235])
+    func `it stands between the time and the calendars, also on a small screen`(
+        text: Double
+    ) async throws {
+        let test = try await Self.september(text: text)
+        let lineup = { try #require(test.lineup(of: try test.figures())) }
+        let closed = try lineup()
+        #expect(closed.hasPeriod && closed.work?.isOpen == false && !closed.figures.isEmpty)
+        #expect(closed.opened == nil)
+        test.finish(try #require(closed.work).step)
+        let opened = try lineup()
+        #expect(opened.hasPeriod && opened.opened == .work && !opened.figures.isEmpty)
+        #expect(opened.figures.allSatisfy { !$0.isOpen })
+        // From here a tap opens a calendar, which has its whole name.
+        let calendar = try #require(opened.figures.first)
+        test.finish(calendar.step)
+        let other = try lineup()
+        #expect(other.opened == .calendar(calendar.id) && other.room == nil)
+        #expect(other.work?.isOpen != true)
+    }
+
+    @Test
+    func `it stays when a calendar leaves the line, and gives way to a long name`() async throws {
+        let test = try await TestSession.club(playing: [1], in: .month)
+        let widths = TextWidths()
+        func lineup(in space: Double) throws -> OthersLineup {
+            let others = try #require(try test.figures().others)
+            return try #require(OthersLineup(of: others, in: space, text: 1, widths))
+        }
+        let opened = try #require(try test.figures().others)
+        let work = OthersRow.width(of: try #require(opened.work), text: 1, widths)
+        let all = opened.lines.map { OthersRow.width(of: $0, among: opened, text: 1, widths) }
+        // The calendars behind the open one leave first, then the work, then the time.
+        #expect(try lineup(in: all[0] + work).figures.count == 3)
+        let one = try lineup(in: all[2] + work)
+        #expect(one.figures.count == 1 && one.work != nil && one.hasPeriod)
+        let named = try lineup(in: all[2] + work - 1)
+        #expect(named.work == nil && named.hasPeriod && named.room == nil)
+        #expect(try !lineup(in: all[2] - 1).hasPeriod)
+        // With nothing open it is one of the two that always stand there.
+        test.finish(.tap(.hours(.month)))
+        let least = try lineup(in: 0)
+        #expect(least.work != nil && least.hasPeriod && least.figures.count == 1)
+        test.finish(.tap(.hours(.month)))
+        let week = try lineup(in: 0)
+        #expect(week.work == nil && week.figures.count == 2)
+    }
+
+    @Test
+    func `without other calendars the line comes and goes with the open month`() async throws {
+        let test = try await Self.workOnly()
+        #expect(try test.figures().others == nil)
+        let foot = test.measures.heights.calendars
+        let line = CGRect(x: 20, y: foot - 12, width: 120, height: 12)
+        #expect(try !Self.drawing(test).isPainted(in: line))
+        test.finish(.tap(.hours(.month)))
+        let figures = try test.figures()
+        let others = try #require(figures.others)
+        #expect(others.all.isEmpty && test.lineup(of: figures)?.line == nil)
+        #expect(test.measures.strengthOfLine(of: others) == 1)
+        let place = CGRect(
+            x: 20,
+            y: test.measures.heights.calendars - 12,
+            width: 120,
+            height: 12,
+        )
+        #expect(try Self.drawing(test).isPainted(in: place))
+        test.session.take(.tap(.hours(.month)))
+        var last = 1.0
+        while test.measures.periodOpen > 0.61 {
+            let seen = test.measures.strengthOfLine(of: try test.figures().seenOthers)
+            #expect(seen <= last && abs(seen - (test.measures.periodOpen - 0.6) / 0.4) < 0.001)
+            last = seen
+            test.clock.go(on: 0.01)
+        }
+        test.rest()
+        #expect(test.measures.strengthOfLine(of: others) == 0)
+    }
+
+    @Test
+    func `the line of other calendars stays while a month closes`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        let others = try #require(try test.figures().others)
+        #expect(test.measures.periodOpen == 0)
+        #expect(test.measures.strengthOfLine(of: others) == 1)
+        #expect(test.measures.strengthOfLine(of: nil) == 1)
+    }
+
+    @Test
+    func `its sign says that it is open`() async throws {
+        let test = try await Self.workOnly()
+        test.finish(.tap(.hours(.month)))
+        let widths = test.session.widths
+        let others = try #require(try test.figures().others)
+        let end =
+            OthersRow.width(ofPeriodIn: others, text: 1, widths) + 2 * OthersRow.side
+            + widths.width(of: "Work", size: 15, weight: .regular)
+        let isSigned = {
+            let left = test.measures.columns.left + end + 2
+            let top = test.measures.heights.calendars - 11
+            let sign = CGRect(x: left, y: top, width: 20, height: 11)
+            return try Self.drawing(test).isPainted(in: sign)
+        }
+        #expect(try !isSigned())
+        let step = try #require(others.work).step
+        test.finish(step)
+        #expect(try isSigned())
+        #expect(try test.titles().map(\.name) == ["Review"])
+        test.finish(step)
+        #expect(try !isSigned())
+    }
+}
