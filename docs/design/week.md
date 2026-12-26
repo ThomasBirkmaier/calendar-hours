@@ -89,8 +89,8 @@ or 10 before the first one if there is only room there. A long reason is shorter
 any form of it the dot stands alone, 62 behind `left`, between the date and the times.
 
 **A weekday without anything** says so in the same place, without a dot: "No work, no commute", or "No
-events" where this is too long. Who does not use days on site reads "No work". A week that holds nothing
-at all says it once above its rows and not in each of them.
+events" where this is too long. Without days on site, or [while a commute calendar is missing](states.md), it
+says "No work". A week that holds nothing at all says it once above its rows and not in each of them.
 
 ## Events of a day
 
@@ -125,7 +125,7 @@ Fri 16     [ Focus ] [    ]                    6.3
 - A title that comes closer to the times than 14 goes on in the next line, `DaySheet.line` below. Two lines
   of one title stand closer than two events, so nobody takes the second one for an event.
 - On a day off its reason is the first line, 13 in `soft`. A weekday without anything says "No work, no
-  commute", or only "No work" without days on site.
+  commute", or only "No work" without days on site and while a commute calendar is missing.
 - Events that have no room for all of them scroll in their box. It ends with a whole line then, which
   dissolves in `pane` over 14, so it is seen that more follow.
 - It comes and goes with spring 0.28, out of its row and back into it. It dissolves on the second half of
@@ -174,9 +174,9 @@ It closes the same way back: a tap on the figures, a pull up, `Step.back`, or a 
 
 ## Box of the figures
 
-The box of the hours goes from 6 to 31 below the foot of the figure, which is 14 above the foot of the
-times, and from 8 to `Columns.line`. That of the days on site has the same height, on the other side of the
-line. A tap there closes the week and opens the days on site.
+The box of the hours begins at 6 and ends 31 below the foot of the figure, which is 14 above the foot of the
+times. It goes from 8 to `Columns.line`. That of the days on site has the same height, on the other side of
+the line. A tap there closes the week and opens the days on site.
 
 ## How the package draws it
 

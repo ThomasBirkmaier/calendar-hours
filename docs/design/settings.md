@@ -63,7 +63,7 @@ is open.
 | the holidays are not known, because their calendar is missing or nothing has been read yet | "days" | the same |
 | the present target is the earliest one | "36 h" | " a week", and no "since July" |
 | no target at all | "No weekly target" | nothing |
-| no calendar for commutes | "Days on site are" and "not counted" | nothing, and there is no sentence for the goal |
+| no commute calendar | "Days on site are" and "not counted" | nothing, and there is no sentence for the goal |
 | no goal | "off" | nothing: " a month" goes |
 
 "since July" names the month in which these hours began: a target that only repeats the one before it changes
@@ -115,7 +115,7 @@ time. 4 stay free above the choices and 14 below.
   calendar first." or "No all-day events yet".
 - **Titles of a missing calendar.** Those that are ticked stand there still. The same row above them says which
   calendar is missing, and nothing speaks for any title, because that calendar could say more.
-- **The first calendar for commutes.** When none has the role as the question opens, `CalendarsPage.explanation`
+- **The first commute calendar.** When none has the role as the question opens, `CalendarsPage.explanation`
   stands above the choices, 15 in `soft`: "Commutes in a calendar of their own don't count as work, and a day
   with one is on site." Its lines are 19 apart, 8 above the first and 10 below the last one. It stays until the
   question closes, also after the first tick, so that no calendar moves below the finger. When every calendar
@@ -196,7 +196,7 @@ The first start opens the same text, filled with what the app has found.
 - The sentences come one after another: each from 10 below in 0.5 s, the first after 0.25 s and the next
   ones 0.09 s apart. The columns of the year grow from the line in 0.57 s meanwhile.
 - "Start" stands in place of "Done". Nothing is set before it is pressed.
-- Without a calendar for commutes "Days on site are" "not counted" stands there, the sentence of the goal is missing
+- Without a commute calendar "Days on site are" "not counted" stands there, the sentence of the goal is missing
   and the three lines have only hours.
 - Where nothing has been found, the line above says "Choose your calendars.", and the words are "no
   calendar", "nothing" and "No weekly target". A word that does not fit behind its text begins the

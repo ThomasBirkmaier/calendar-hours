@@ -108,7 +108,7 @@ the sheet by `S` 300…540, and one of widths by `W` 680…1040 in the page and 
     foot, the name 18 and 14 above its top. The calendars have the next three rows.
   - "Target today" stands on the foot of the name and ends with the column of the hours. The time with the
     commute has its foot 20 below the bar. For it 2026 stands 10 higher WITH, also with nothing open. Where its
-    two rows have less than 90, it takes the place of "Target today", but VoiceOver speaks both.
+    two rows have less than 90, it replaces "Target today" in the open year. The mark stays, and both are spoken.
 
 To test against, with five days and a toolbar of 52, so `H` is the height of the window less 52. "In a year"
 is the width of a week there. The last column is the figure WITHOUT days on site; all else is the same.
@@ -145,7 +145,7 @@ is the width of a week there. The last column is the figure WITHOUT days on site
   names beside the blocks of this day go. If even that is not enough, the dot stands alone, and the reason is
   read with an event.
 - **Day without events:** "No work, no commute" stands in the place of a reason, without a dot, or "No work"
-  WITHOUT days on site.
+  WITHOUT days on site and [while a commute calendar is missing](states.md).
 
 ## Strip in page and sheet
 

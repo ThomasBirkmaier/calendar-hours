@@ -123,7 +123,7 @@ the medium one.
 
 ## From one to the other
 
-It begins with the reading that brings the first calendar for commutes or no longer has one, wherever that was
+It begins with the reading that brings the first commute calendar or no longer has one, wherever that was
 changed. `Pose.onSite` takes 0.48 s without bounce, so the hours never go over the margin. Nothing is
 announced by VoiceOver. A focus on days on site goes to the hours of the same period, in the picture and for the
 keys on a Mac. In the list for large text these stand right above, and the system finds the next place itself.

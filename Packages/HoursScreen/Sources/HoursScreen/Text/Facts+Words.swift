@@ -2,7 +2,7 @@ import HoursCore
 
 extension Facts {
     /// What stands for a day without an event, which names a commute only when there can be one and
-    /// no calendar of commutes is missing.
+    /// no commute calendar is missing.
     var noWork: String {
         knowsCommutes ? Wording.Days.noWorkAndNoCommute : Wording.Days.noWork
     }

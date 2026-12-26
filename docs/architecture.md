@@ -122,7 +122,7 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
    own. A second change on the way does not replace them.
 6. **A reading is replaced as a whole**, never in parts, and never moves the strip. It closes only what
    it no longer knows, also below the settings: the events of a calendar that has got a role or has gone
-   from the device, those of a day without a row, and all about days on site without a calendar for commutes.
+   from the device, those of a day without a row, and all about days on site without a commute calendar.
 7. **A cause stands in the box of the figure it replaces**, so the strip never moves under a finger.
 8. **There is one `EKEventStore` in a process**, and no call that changes a calendar.
 

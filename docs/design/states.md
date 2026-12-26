@@ -31,7 +31,7 @@ October                  152.8 h
 A commute makes a day one on site even when it is off. So no missing calendar can change that, and only the
 rate is withheld. The time with the commute stays as well while a calendar of days off is missing.
 
-**A calendar for commutes is missing.** It changes neither the hours nor the target, so both stay with
+**A commute calendar is missing.** It changes neither the hours nor the target, so both stay with
 everything that compares them: the difference, bars, rails, notches, "Target today", the target line of the
 strip with its ring, and the days off with their dots. What tells of days on site goes as above, and the hours
 keep the room that they have beside them. The row of the cause takes the place of the reasons, which each day

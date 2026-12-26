@@ -19,7 +19,7 @@ public struct SettingsDocument: Hashable, Sendable {
 
     /// The attendance rate that the user wants to reach in every month, or nil without a goal.
     ///
-    /// It stays set without a calendar for commutes. Whether it counts is said by `daysOnSite`.
+    /// It stays set without a commute calendar. Whether it counts is said by `daysOnSite`.
     public var onSiteGoal: OnSiteGoal? {
         choices[.onSiteGoal]?.value.flatMap { Int($0) }.flatMap(OnSiteGoal.init)
     }

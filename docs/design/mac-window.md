@@ -70,7 +70,7 @@ changes, and back:
 | Help | How It Counts ⌘? |
 
 - Week, Month and Year say with a tick what the strip frames. They keep what is open for the new length.
-- "Days on Site" has a tick while they are open and is dimmed while a calendar is missing, also one for commutes.
+- "Days on Site" has a tick while they are open and is dimmed while a calendar is missing, also a commute calendar.
   WITHOUT it is not there, not only dimmed as is usual, because nothing of "on site" exists anywhere then.
 - "Other Calendars" lists all of them, with a tick at the one on the strip.
 - "Previous" and "Next" name what is framed. "Go to Today" is dimmed while the present week is read. Undo

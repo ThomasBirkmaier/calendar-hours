@@ -85,7 +85,8 @@ extension WidgetPage.Glance {
     /// Creates the hours of a month.
     ///
     /// The target hours stand at the foot, because the number of a month is too long to have them
-    /// behind it. Only where a cause takes this place they stand there, and all of it is smaller.
+    /// behind it. Only where a cause takes this place they stand there, and the large figure gets
+    /// smaller for them.
     private init(
         ofMonth row: WidgetPage.Row,
         _ hours: String?,
