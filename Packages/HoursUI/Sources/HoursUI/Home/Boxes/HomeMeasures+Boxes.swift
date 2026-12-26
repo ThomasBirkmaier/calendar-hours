@@ -12,8 +12,9 @@ extension HomeMeasures {
 
     /// The upper edge of the boxes of the week.
     private static let head = 6.0
-    /// How far the boxes of the week reach below the foot of the figure while its days are open,
-    /// or below the time with the commute, above the times of day.
+    /// How far the boxes of the week reach below the foot of the figure while its days are open.
+    ///
+    /// The line for the time with the commute comes on top.
     private static let footOfOpen = 15.0
     /// How far they reach below the line of the week when a cause stands there.
     private static let footOfCause = 14.0

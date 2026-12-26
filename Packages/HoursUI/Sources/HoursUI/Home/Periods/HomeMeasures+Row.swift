@@ -7,7 +7,7 @@ extension HomeMeasures {
     func foot(of row: PeriodRow, in top: Double) -> Double {
         let foot = top + heights.month.figure
         guard row.line == nil else { return foot }
-        let alone = top + heights.month.height.half + HomeDesign.Row.alone * text
+        let alone = top + heights.month.closedHeight.half + HomeDesign.Row.alone * text
         return alone.mixed(with: foot, lining)
     }
 }

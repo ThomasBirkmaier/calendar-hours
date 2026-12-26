@@ -61,6 +61,24 @@ struct WithCommuteTests {
     }
 
     @Test(arguments: [Period.Unit.month, .year])
+    func `it is not seen before its row has room for it`(unit: Period.Unit) throws {
+        let columns = test.measures.columns
+        let isSeen = {
+            let place = try Self.place(of: unit, in: test)
+            let words = Board {
+                WithCommute(text: "42 with commute", place: place, columns: columns)
+            }
+            let drawing = Drawing(of: words, on: .white, width: 440, height: 860)
+            return drawing.isPainted(
+                in: CGRect(x: columns.left, y: place.foot - 9, width: 90, height: 9)
+            )
+        }
+        #expect(try !isSeen())
+        test.finish(.tap(.hours(unit)))
+        #expect(try isSeen())
+    }
+
+    @Test(arguments: [Period.Unit.month, .year])
     func `it gives way to what takes the place below the hours`(unit: Period.Unit) throws {
         test.finish(.tap(.hours(unit)))
         for open in [Place.Open.others(unit), .attendance(unit), .settings(nil)] {

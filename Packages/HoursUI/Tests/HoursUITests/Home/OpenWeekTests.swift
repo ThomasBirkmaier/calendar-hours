@@ -119,8 +119,13 @@ struct OpenWeekTests {
         await cause.follow()
         let row = try cause.figures().month
         #expect(row.line == nil)
-        let rest = cause.measures
-        #expect(abs(rest.foot(of: row, in: 0) - rest.heights.month.figure - 17.5) < 0.01)
+        // The hours of a month or a year give their row a line more, but no text moves for it.
+        for open in [nil, Step.tap(.hours(.month)), .tap(.hours(.year))] {
+            if let open { cause.finish(open) }
+            let wide = cause.measures
+            #expect(abs(wide.foot(of: row, in: 0) - wide.heights.month.figure - 17.5) < 0.01)
+        }
+        cause.finish(.tap(.hours(.year)))
         for open in [Step.tap(.hours(.week)), .tap(.others(.week))] {
             cause.finish(open)
             let narrow = cause.measures

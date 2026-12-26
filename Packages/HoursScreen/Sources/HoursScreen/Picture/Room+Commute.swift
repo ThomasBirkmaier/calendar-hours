@@ -65,9 +65,9 @@ extension Heights {
         let month = line * pose.openHours(of: .month)
         let year = line * pose.openHours(of: .year)
         var heights = self
-        heights.month.height += month
+        heights.month.extend(by: month)
         heights.year.top += month
-        heights.year.height += year
+        heights.year.extend(by: year)
         for edge in [\Self.others, \.othersEnd, \.calendars, \.strip] {
             heights[keyPath: edge] += month + year
         }
@@ -79,8 +79,8 @@ extension Heights {
     func extended(inPageBy line: Double, _ pose: Pose) -> Self {
         let more = line * min(pose.openHours(of: .month) + pose.openHours(of: .year), 1)
         var heights = self
-        heights.month.height += more
-        heights.year.height += more
+        heights.month.extend(by: more)
+        heights.year.extend(by: more)
         heights.strip += more
         return heights
     }
@@ -96,8 +96,9 @@ extension Heights {
     /// - Returns: The heights, of which only those of month and year have changed.
     func extended(inSheetBy part: Double, _ pose: Pose) -> Self {
         var heights = self
-        heights.month.height +=
-            Design.WideFrame.commute * pose.openHours(of: .month) * pose.onSite
+        heights.month.extend(
+            by: Design.WideFrame.commute * pose.openHours(of: .month) * pose.onSite
+        )
         heights.year = year.raised(by: Design.Open.commuteFoot.half * part * pose.onSite)
         return heights
     }

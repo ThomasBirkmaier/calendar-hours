@@ -31,13 +31,26 @@ public struct RowHeights: Hashable, Sendable {
     /// Where it would have to pass another one, it goes where it stands and comes where it will.
     public internal(set) var seen = 1.0
 
+    /// How much of its height is the line at its foot for the time with the commute.
+    private(set) var commute = 0.0
+
     /// The lower edge of its space.
     public var bottom: Double { top + height }
+    /// The height that it has as long as its hours are closed.
+    ///
+    /// What stands in its middle keeps its place when they open.
+    public var closedHeight: Double { height - commute }
     /// The same row once more, right below this one.
     var next: Self {
         var row = self
         row.top = bottom
         return row
+    }
+
+    /// Gives the row a line at its foot for the time with the commute, or a part of it.
+    mutating func extend(by line: Double) {
+        height += line
+        commute += line
     }
 
     /// Returns the row with another upper edge and no higher than a height, with its texts still in
@@ -80,6 +93,7 @@ public struct RowHeights: Hashable, Sendable {
             shareSize: shareSize.mixed(with: other.shareSize, sizePart),
             stacked: stacked.mixed(with: other.stacked, part),
             seen: seen.mixed(with: other.seen, part),
+            commute: commute.mixed(with: other.commute, part),
         )
     }
 }

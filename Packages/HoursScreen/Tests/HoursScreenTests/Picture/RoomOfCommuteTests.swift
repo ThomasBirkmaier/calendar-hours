@@ -82,6 +82,7 @@ struct RoomOfCommuteTests {
         let (row, still) = unit == .month ? (open.month, rest.month) : (open.year, rest.year)
         #expect(open.line == rest.line && row.top == still.top)
         #expect(abs(row.height - still.height - 16 * text) < 1e-6)
+        #expect(abs(row.closedHeight - still.height) < 1e-6)
         // All in the row keeps its distance from the upper edge.
         #expect([row.name, row.figure, row.note] == [still.name, still.figure, still.note])
         #expect(open.year.top == open.month.bottom)
