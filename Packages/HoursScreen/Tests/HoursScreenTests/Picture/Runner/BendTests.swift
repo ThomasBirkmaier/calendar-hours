@@ -72,6 +72,19 @@ struct BendTests {
     }
 
     @Test
+    func `in a year nothing rises, because its weeks rest in the rims`() {
+        // On the way there the edges sink evenly to their height.
+        let heights = [1, 2, 3, 4, 5.0]
+            .map { zoom in
+                let pose = Pose.resting(.hours(.year)).with(.zoom, zoom)
+                let left = RunnerShape(on: StripScale(pose)).box.left
+                #expect(seen(left + 1, 400, pose).left < left)
+                return 400 - seen(left + 1, 400, pose).top
+            }
+        #expect(heights == heights.sorted(by: >) && heights[3] > 0 && heights[4] == 0)
+    }
+
+    @Test
     func `the rims follow the glass while it changes`() {
         for grasp in [0, 0.5, 1] {
             for zoom in [0, 0.5, 1, 3, 5.0] {

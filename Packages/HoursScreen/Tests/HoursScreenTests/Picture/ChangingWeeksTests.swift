@@ -35,7 +35,13 @@ struct ChangingWeeksTests {
 
     /// Returns the marks of the week and of its target that are seen.
     private func marks(_ picture: StripPicture, on scale: StripScale) -> [Mark] {
-        picture.weeks(Self.week...Self.week, on: scale, isOnGlass: true).filter(\.isSeen)
+        picture.weeks(Self.week...Self.week, on: scale, isOnGlass: true, isBent: true)
+            .filter(\.isSeen)
+    }
+
+    /// Returns the heights of the days or of the parts of the bar.
+    private func heights(_ picture: StripPicture, on scale: StripScale) -> [Double] {
+        marks(picture, on: scale).filter { $0.tone != .open }.compactMap(\.block?.height)
     }
 
     @Test(arguments: [0.0, 1, 5], [0.0, 1])
@@ -54,7 +60,7 @@ struct ChangingWeeksTests {
         let half = change.columns(in: scale(0.5).pose)[Self.week]
         #expect(half?.days.map(\.hours) == [7, 6, 2.5] && half?.target == 33)
         let bars = [0.0, 0.5, 1]
-            .map { marks(change, on: scale($0, zoom: 5)).compactMap(\.block?.height) }
+            .map { heights(change, on: scale($0, zoom: 5)) }
         #expect(abs(bars[1][0] - (bars[0][0] + bars[2][0]) / 2) < 1e-6)
     }
 
@@ -72,7 +78,7 @@ struct ChangingWeeksTests {
         let half = marks(change, on: scale(0.5)).filter { $0.block != nil && $0.opacity < 1 }
         #expect(half.map(\.opacity) == [0.5, 0.5] && half.map(\.tone) == [.site, .home])
         // In a year it is the part of the bar on site that grows.
-        let bars = marks(change, on: scale(0.5, zoom: 5)).compactMap(\.block?.height)
+        let bars = heights(change, on: scale(0.5, zoom: 5))
         #expect(bars.count == 2 && abs(bars[0] - bars[1]) < 1.01)
     }
 
@@ -95,9 +101,7 @@ struct ChangingWeeksTests {
         let change = picture(Self.after).replacing(picture(nil), on: scale(1))
         #expect(marks(change, on: scale(0)).compactMap(\.block).isEmpty)
         let heights = [0.25, 0.5, 1]
-            .map { part in
-                marks(change, on: scale(part, zoom: 5)).compactMap(\.block?.height).reduce(0, +)
-            }
+            .map { heights(change, on: scale($0, zoom: 5)).reduce(0, +) }
         #expect(abs(heights[1] - heights[2] / 2) < 1.01 && heights[0] < heights[1])
     }
 

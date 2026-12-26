@@ -25,7 +25,7 @@ struct SeenCalendars {
         shown = present
         covered =
             if present == nil, state.isOnWay {
-                state.unitOfCoveredOthers.flatMap { calendars($0, state.openBesideCovered) }
+                state.unitOfCoveredOthers.flatMap { calendars($0, state.covered) }
                     ?? state.closingHours.flatMap { calendars($0.unit, $0) }
             } else {
                 nil

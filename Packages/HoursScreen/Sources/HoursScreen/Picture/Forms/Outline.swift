@@ -4,9 +4,9 @@ extension Mark {
     /// Any form in straight pieces, so short that round corners look round.
     public struct Outline: Hashable, Sendable {
         /// The ends of the pieces, in their order.
+        ///
+        /// One more piece leads from the last of them back to the first one.
         public let points: [Spot]
-        /// Whether another piece leads from the last point back to the first one.
-        public let isClosed: Bool
         /// The width of the line along the pieces, or nil when the area between them is filled.
         public let width: Double?
     }
@@ -38,7 +38,6 @@ extension Mark.Outline {
                 )
                 return Self.corner(index, around: middle, radius: radius)
             }
-        isClosed = true
         self.width = width
     }
 
@@ -64,8 +63,7 @@ extension Mark.Outline {
     /// Returns the points, and one more wherever a piece goes over one of some places, which lie so
     /// far from the left edge of the screen and are in their order.
     func cut(at places: [Double]) -> [Spot] {
-        let ends = points.dropFirst() + (isClosed ? points.prefix(1) : points.suffix(1))
-        return zip(points, ends)
+        zip(points, points.dropFirst() + points.prefix(1))
             .flatMap { start, end -> [Spot] in
                 let bounds = min(start.left, end.left)...max(start.left, end.left)
                 let between = places.filter { bounds.lowerBound < $0 && $0 < bounds.upperBound }

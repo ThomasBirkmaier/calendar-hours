@@ -1,6 +1,6 @@
 /// A rule by which the app counts.
 public struct RuleLine: Hashable, Sendable, Identifiable {
-    /// What stands in front of a rule, as the picture of the week draws it.
+    /// What stands in front of a rule, as the picture draws it.
     public enum Sign: Hashable, Sendable {
         /// Two blocks with a break between them.
         case work
@@ -10,7 +10,9 @@ public struct RuleLine: Hashable, Sendable, Identifiable {
         case atHome
         /// A day off.
         case dayOff
-        /// The place of today on a line of hours.
+        /// A week with a line above it, and beside it one that has reached its target.
+        case target
+        /// The place of today on a bar of hours.
         case today
     }
 

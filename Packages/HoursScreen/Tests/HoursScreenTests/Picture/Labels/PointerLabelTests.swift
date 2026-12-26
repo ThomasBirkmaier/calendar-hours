@@ -137,7 +137,7 @@ struct PointerLabelTests {
     @Test(arguments: opens)
     func `the week or the day that is read has its full tone, and nothing else changes`(
         open: Place.Open?
-    ) throws {
+    ) {
         let scale = screen(Size(width: 1_120, height: 720), open).scale(at: start)
         let isGrid = scale.pose.showsDays
         let week = picture.present + 2
@@ -146,16 +146,19 @@ struct PointerLabelTests {
         let (plain, marks) = (picture.marks(on: scale), picture(read).marks(on: scale))
         #expect(plain.count == marks.count && picture(nil).marks(on: scale) == plain)
         let changed = zip(plain, marks).filter { $0 != $1 }.map(\.1)
-        #expect(!changed.isEmpty || open == .hours(.year))
+        #expect(!changed.isEmpty)
         let column = scale.middle(of: week)
         let tones: [Tone] =
             scale.pose.calendar > 0 ? [.soft, .ink] : [.site, .home, .ink, .siteText]
         for mark in changed {
-            let box = try #require(mark.block ?? mark.label?.room)
+            let box = mark.bounds
             #expect(abs(box.middle - column) < 1 && mark.blend == nil)
             #expect(tones.contains(mark.tone))
             #expect(!isGrid || box.contains(Spot(left: column, top: scale.level(of: .monday))))
         }
+        // The line at its target goes with it, where there are lines.
+        let isOnlyWork = !isGrid && scale.pose.calendar == 0
+        #expect(changed.contains { $0.weight != nil } == isOnlyWork)
         // Its date has the weight of the one that is read.
         let dates = changed.compactMap(\.label)
         #expect(open != nil || dates.map(\.style) == [Design.Label.read])

@@ -81,7 +81,7 @@ struct WideStripTests {
     }
 
     @Test
-    func `the target line has two pixels of a window, and four of a phone`() {
+    func `the line at a target has two pixels of a window, and four of a phone`() throws {
         let today = Day(14, 10, 2_026)
         let week = WeekColumn.of([(8, .onSite)])
         let strip = StripPicture([Weeks.number(of: today): week], today: today)
@@ -89,12 +89,13 @@ struct WideStripTests {
         let rooms = [(Room.window(Self.page), 1), (.window(440), 1), (phone, 4.0 / 3)]
         for (room, width) in rooms {
             let scale = room.scale(nil)
-            let marks = strip.marks(on: scale)
-            let gap = marks.firstIndex { $0.tone == .open && $0.weight == 4 } ?? 0
-            #expect(abs((marks[gap + 1].weight ?? 0) - width) < 1e-9)
+            let line = try #require(
+                strip.marks(on: scale).first { $0.tone == .ink && $0.weight != nil }
+            )
+            #expect(abs((line.weight ?? 0) - width) < 1e-9)
             // The hairline of the cursor ends in the middle of this line, where its ring stands.
             let ring = strip.runner(on: scale, isBent: false).cursor.first { $0.dot != nil }
-            #expect(ring?.dot?.top == marks[gap + 1].line.first?.top)
+            #expect(ring?.dot?.top == line.line.first?.top)
         }
     }
 }

@@ -173,7 +173,7 @@ remaining day. The figure comes back as it was, and after a new start of the app
   or counts otherwise for the days on site. A day that is off anyway does not count, so nobody is led to a
   week in which nothing happens. The week has the month and the year of its Thursday.
 - When another year is on show, the strip sets out from there and comes home to the present one.
-- Every other setting changes the whole year in place: the target line glides, bars grow and shrink,
+- Every other setting changes the whole year in place: the lines of the targets glide, bars grow and shrink,
   figures roll. While the strip is on its way to a week or stays there, it goes home at once for this.
 - A hand on the strip goes first: the figures are right at once and the strip stays until the hand has
   left, and 1.05 s longer. While a hand holds it, a change is only seen in place.
