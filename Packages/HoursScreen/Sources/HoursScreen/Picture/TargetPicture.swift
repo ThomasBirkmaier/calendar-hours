@@ -85,9 +85,10 @@ extension TargetPicture {
     /// them, and it goes as evenly as the bar.
     private func marks(at level: Double, behind layer: Layer) -> (line: Mark, spaces: [Mark]) {
         let near = 1 - abs(Double(layer.week.number) - scale.pose.week)
-        // Where weeks are narrow, there is no room for ends beside the days.
-        let ends =
-            near.part(of: Design.Target.endsCome) * scale.width.part(of: Design.Column.radiusGrows)
+        // Where weeks are narrow, there is no room for ends beside the days. In a wide window the
+        // glass makes room for itself.
+        let room = scale.width.part(of: Design.Column.radiusGrows).mixed(with: 1, scale.space.wide)
+        let ends = near.part(of: Design.Target.endsCome) * room
         let (middle, upper) = (layer.week.middle, level - air)
         let feet = layer.bodies.map { body in
             // Days that reach the target hide the line, also when a pixel is missing.
@@ -95,14 +96,13 @@ extension TargetPicture {
         }
         let rests = feet.map { rest(from: upper, to: $0) }
         // The last of them is the one in front.
-        let thick = rests.reduce(whole) { $1 > 0 ? $1 : whole }
-        let line = line(from: upper, thick, around: middle, ends)
+        let (top, thick) = rests.last.flatMap(\.self) ?? (upper, whole)
+        let line = line(from: top, thick, around: middle, ends)
             .turned(to: .ink, near.part(of: Design.Label.turns))
         let spaces = zip(feet, rests)
             .map { foot, rest in
-                rest > 0
-                    ? space(from: max(foot, upper + rest), around: middle, 0)
-                    : space(from: foot, around: middle, ends)
+                rest.map { space(from: max(foot, $0.upper + $0.thick), around: middle, 0) }
+                    ?? space(from: foot, around: middle, ends)
             }
         // The one in front hides the line as a whole, the other one as far as it is seen.
         let parts = layer.bodies.dropLast().map(\.seen) + [layer.week.seen]
@@ -116,15 +116,17 @@ extension TargetPicture {
         }
     }
 
-    /// Returns how thick a line stays that has its upper edge at one height, while the space of the
-    /// days begins at another one, or 0 when they reach the line.
+    /// Returns what is seen of a line with its upper edge at one height, while the space of the
+    /// days begins at another one, or nil when they reach the line.
     ///
-    /// A line that this space would cut is thinner from end to end, and always has a pixel.
-    private func rest(from upper: Double, to foot: Double) -> Double {
-        guard foot > upper else { return 0 }
-        let pixels = scale.pixels
-        return (pixels.edge(near: foot) - pixels.edge(near: upper))
-            .clamped(to: pixels.width(0)...whole)
+    /// A line that this space would cut is thinner from end to end, and always has a pixel. Where
+    /// the days keep no more than one free, this pixel goes above it.
+    private func rest(from upper: Double, to foot: Double) -> (upper: Double, thick: Double)? {
+        guard foot > upper else { return nil }
+        let (pixels, pixel) = (scale.pixels, scale.pixels.width(0))
+        let thick = pixels.edge(near: foot) - pixels.edge(near: upper)
+        let isInTheWay = thick < pixel.half && air <= pixel
+        return (isInTheWay ? upper - pixel : upper, thick.clamped(to: pixel...whole))
     }
 
     /// Returns the line below its upper edge, with a part of its ends.

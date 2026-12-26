@@ -147,8 +147,9 @@ glass. The layers from below:
   already: the view paints finished outlines. The outer edge is bent and the line of a day at home lies
   just inside it, so days on site and at home end at the same place. The line at a target goes to the side
   with the edges of its days and stays at its height, because this height is a value. So days that rise in
-  a rim can hide the line of a small miss there, but only while their week passes: in a year, whose weeks
-  rest below the rims, nothing rises. No text is bent, and neither are the small lines below the columns.
+  a rim can hide the line of a small miss there, but only while their week passes: in a year on an iPhone,
+  whose weeks rest below the rims, nothing rises. No text is bent, and neither are the small lines below the
+  columns.
 - The glass swells by `Design.Runner.swell` at both ends when a finger comes down on it, and by
   `swellOfSide` on each side, as that of the system does. It stays so until the finger leaves. A finger
   beside it moves the strip and leaves the glass as it is, because the glass of the system answers only a
