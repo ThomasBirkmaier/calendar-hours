@@ -86,7 +86,7 @@ public struct Room: Hashable, Sendable {
             .mixed(with: open(onSite: pose.onSite), opened, figure: opened.eased)
             .mixed(withSizesOf: days, pose.share.clamped(to: 0...1))
             .mixed(withSettings: settings, pose.settings.clamped(to: 0...1))
-            .extended(by: lineOfCommute(onSite: pose.onSite), pose)
+            .extended(by: heightOfCommute(onSite: pose.onSite), pose)
     }
 
     /// Returns the columns above the strip at one moment.

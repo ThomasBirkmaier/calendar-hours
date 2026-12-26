@@ -9,7 +9,7 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Strip](design/strip.md) | weeks, scale, dates, months, cursor and what a hand does with them |
 | [Week open](design/week.md) | the days of the week by time of day |
 | [Month, year and days on site](design/periods.md) | the other figures that open |
-| [Without days on site](design/without-on-site.md) | what is different for somebody without a calendar for commutes, and the way between both |
+| [Without days on site](design/without-on-site.md) | what is different for somebody without a commute calendar, and the way between both |
 | [Other calendars](design/calendars.md) | the line, the list, one calendar on the strip and its events |
 | [Settings](design/settings.md) | sentences, their questions, first run |
 | [Causes, notices and rules](design/states.md) | a calendar is missing, a change is not saved, no access, how the app counts |
@@ -258,7 +258,7 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | `HoursScreen` | What it replaces in `HoursUI` |
 | --- | --- |
 | `HoursFigure.withCommute` with `Room.placeOfCommute(in:_:)` | nothing: a new view beside `HoursText`, and a line in `WeekGroup` and `PeriodGroup` of the list for large text |
-| `Room.lineOfCommute(onSite:)` | in `HomeMeasures+Boxes` the 15 below the foot of the open week, which are 15 and this line |
+| `Room.heightOfCommute(onSite:)` | in `HomeMeasures+Boxes` the 15 below the foot of the open week, which are 15 and this line |
 | `Heights.year`, `Heights.others` | `month + row` and `month + row + row` in `HomePicture`, `Hairlines` and `HomeMeasures+Boxes` |
 | `Room.sheet(around:lines:onSite:)` | the same without `onSite` in `OpenDay` |
 | `CalendarsPage.explanation` | that of `TitlesPage` in `TitlesView`, `KeptExplanation` and `QuestionPage+Explanation` |

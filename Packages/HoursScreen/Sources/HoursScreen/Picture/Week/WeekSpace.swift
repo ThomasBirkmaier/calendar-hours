@@ -57,7 +57,7 @@ struct WeekSpace {
         share = pose.share.clamped(to: 0...1)
         way = heights.line - room.rest.line
         filling = pose.filling
-        seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
+        seen = pose.besideSettings
     }
 
     /// Returns the columns of a step of the week at rest.

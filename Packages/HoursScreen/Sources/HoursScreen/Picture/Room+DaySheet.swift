@@ -14,7 +14,7 @@ extension Room {
     public func sheet(around row: Box, lines: [Int], onSite: Double) -> DaySheet {
         typealias Sheet = Design.DaySheet
         let open = open(onSite: onSite)
-        let figures = open.figure + Sheet.head * text + lineOfCommute(onSite: onSite)
+        let figures = open.figure + Sheet.head * text + heightOfCommute(onSite: onSite)
         let above = row.top - figures
         let below = open.month - Design.Open.daysFoot - row.bottom
         let isBelow = below > above

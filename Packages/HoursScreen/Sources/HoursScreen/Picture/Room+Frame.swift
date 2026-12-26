@@ -11,9 +11,8 @@ extension Room {
     /// same month or year have one of their own.
     public func frames(_ pose: Pose) -> [Mark] {
         let (heights, columns) = (heights(pose), columns(pose))
-        let seen = 1 - pose.settings.part(of: Design.WeekChange.goesForSettings)
         return ([week(pose, heights, columns)] + others(pose, heights, columns))
-            .map { $0.faded(to: seen) }
+            .map { $0.faded(to: pose.besideSettings) }
             .filter(\.isSeen)
     }
 
@@ -26,7 +25,7 @@ extension Room {
     /// Returns the frame of the open week, which comes with the finger that pulls it open.
     private func week(_ pose: Pose, _ heights: Heights, _ columns: Columns) -> Mark {
         let top = heights.headline - Figure.head * text
-        let foot = heights.figure + Figure.foot * text + lineOfCommute(onSite: pose.onSite)
+        let foot = heights.figure + Figure.foot * text + heightOfCommute(onSite: pose.onSite)
         let box = Box(
             left: Figure.side,
             top: top,

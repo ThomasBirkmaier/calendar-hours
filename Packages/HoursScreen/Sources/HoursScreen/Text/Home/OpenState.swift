@@ -57,7 +57,7 @@ extension OpenState {
         // A finger that closes the week moves the rows of the days, so the events go before that.
         let isRowMoving = goal.opening > 0 && seen.opening <= Design.DaySheet.stays
         shownDay = isRowMoving ? nil : place.shownDay
-        showsNote = seen.settings < Design.WeekChange.goesForSettings.upperBound
+        showsNote = seen.besideSettings > 0
         showsReasons = showsNote && seen.opening < Design.WeekChange.reasonsGo.upperBound
         openHours = Set(
             Period.Unit.allCases.filter { unit in

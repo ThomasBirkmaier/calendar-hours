@@ -58,12 +58,12 @@ extension Room {
 
     /// Returns the upper edge of the first day.
     private func daysTop(onSite: Double) -> Double {
-        figure + Design.Open.daysHead * text + lineOfCommute(onSite: onSite)
+        figure + Design.Open.daysHead * text + heightOfCommute(onSite: onSite)
     }
 
     /// Returns the foot of the times of day between the figures and the first day.
     func footOfTimes(onSite: Double) -> Double {
-        figure + Design.DayScale.foot * text + lineOfCommute(onSite: onSite)
+        figure + Design.DayScale.foot * text + heightOfCommute(onSite: onSite)
     }
 
     /// Returns everything at rest except for month and year: their rows begin at a height and are

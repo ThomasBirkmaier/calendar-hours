@@ -7,7 +7,9 @@ extension Room {
     /// The hours have this line as long as days on site are used, also in a period without a
     /// commute. So nothing moves while the strip runs. The strip gives the height, and no day of
     /// the week gets lower.
-    public func lineOfCommute(onSite: Double) -> Double { Design.Open.withCommute * text * onSite }
+    public func heightOfCommute(onSite: Double) -> Double {
+        Design.Open.withCommute * text * onSite
+    }
 
     /// Returns where the time with the commute stands below the hours of a week, a month or a year
     /// at one moment.
@@ -21,8 +23,7 @@ extension Room {
             case .year: heights.year + note
             }
         let open = pose.openHours(of: unit).part(of: Design.Open.commuteComes)
-        let settings = pose.settings.part(of: Design.WeekChange.goesForSettings)
-        return CommutePlace(foot: foot, opacity: open * (1 - settings) * pose.onSite)
+        return CommutePlace(foot: foot, opacity: open * pose.besideSettings * pose.onSite)
     }
 }
 
