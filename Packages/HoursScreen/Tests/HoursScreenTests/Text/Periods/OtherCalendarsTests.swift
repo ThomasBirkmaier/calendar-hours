@@ -54,6 +54,7 @@ struct OtherCalendarsTests {
         #expect(all(scenario)?.first?.spoken == "Diary, October: 6 hours")
         scenario.assign(.work, to: "Diary@Club")
         #expect(all(scenario)?.first?.spoken == "Diary, October: 6 hours")
+        #expect(scenario.unread.namesakes.isEmpty)
     }
 
     @Test(arguments: [(Period.Unit.week, "88.8"), (.month, "888.8"), (.year, "8,888.8")])
