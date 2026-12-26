@@ -17,6 +17,13 @@ extension Facts {
         }
     }
 
+    /// The names that more than one other calendar has, so that VoiceOver speaks their account.
+    var namesakes: Set<String> {
+        let others = otherCalendars.content ?? []
+        let calendars = snapshot.content?.calendars ?? []
+        return calendars.filter { others.contains($0.id) }.map(\.description).sharedNames
+    }
+
     /// Whether the calendars are known and the settings can ask for none of the other ones.
     var offersNoCalendar: Bool {
         guard let assignment = reading.content?.assignment else { return false }

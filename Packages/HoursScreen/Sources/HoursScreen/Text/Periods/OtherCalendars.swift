@@ -1,6 +1,6 @@
 import HoursCore
 
-/// The calendars without a role and their hours in the period that is on show, behind the word that
+/// The other calendars and their hours in the period that is on show, behind the word that
 /// opens the titles of the work.
 public struct OtherCalendars: Hashable, Sendable {
     /// The name of the period whose hours these are.
@@ -60,8 +60,18 @@ public struct OtherCalendars: Hashable, Sendable {
         )
         // A calendar whose titles are open stays, also in a year without any of them.
         let opened = calendars.filter { open == .other($0.id, unit) && !named.contains($0) }
+        let namesakes = facts.namesakes
         let figures = (named + opened)
-            .map { OtherCalendarFigure($0, in: periodName, beside: open, summary, formats) }
+            .map { calendar in
+                OtherCalendarFigure(
+                    calendar,
+                    among: namesakes,
+                    in: periodName,
+                    beside: open,
+                    summary,
+                    formats,
+                )
+            }
         let list = Place.Open.others(unit)
         let knowsWork = facts.cause?.ofActualHours == nil
         let entry =
@@ -76,14 +86,15 @@ public struct OtherCalendars: Hashable, Sendable {
         let widest = { Design.OtherCalendars.widestHours(in: unit, isOpen: $0) }
         widestHours = formats.hours.hours(widest(false))
         widestOfOpen = formats.hours.hours(widest(true))
-        closing =
-            open == list
-            ? TapText(
-                text: periodName.title,
-                spoken: Wording.OtherCalendars.closeList,
-                tap: .step(.tap(list)),
-            )
-            : nil
+        closing = open == list ? Self.closing(list, of: periodName) : nil
+    }
+
+    private static func closing(_ list: Place.Open, of name: PeriodName) -> TapText {
+        TapText(
+            text: name.title,
+            spoken: Wording.OtherCalendars.closeList,
+            tap: .step(.tap(list)),
+        )
     }
 
     /// Returns hours as wide as those of one of the calendars become.
