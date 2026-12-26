@@ -81,14 +81,11 @@ struct TargetPicture {
     /// Returns how far the middle of the line above a week has gone up, because the days leave less
     /// room for it.
     ///
-    /// The ring of the cursor goes with it. The hours decide and not the days, which leave their
-    /// height on the way into the grid.
+    /// The ring of the cursor goes with it.
     func lift(of number: Int) -> Double {
         guard let column = columns[number], let level = level(of: number) else { return 0 }
-        let upper = level - air
-        let foot = foot(below: scale.base - scale.height(of: column.hours), column, upper)
-        let line = rest(from: upper, to: foot, column.reached)
-        return upper - line.upper + (whole - line.thick).half
+        let line = rest(from: level - air, above: column)
+        return level - air - line.upper + (whole - line.thick).half
     }
 }
 
@@ -109,17 +106,15 @@ extension TargetPicture {
 
     /// Returns the line at a height behind a column, and the spaces that its days take from it.
     ///
-    /// While the days of a year come out of their bar, this bar alone says how thick the line is.
-    /// They rise before much of them is seen, so they hide only as much of the line as is seen of
-    /// them, and it goes as evenly as the bar.
+    /// While the days of a year come out of their bar, they rise before much of them is seen. So
+    /// they hide only as much of the line as is seen of them, and it goes as evenly as the bar.
     private func marks(at level: Double, behind layer: Layer) -> (line: Mark, spaces: [Mark]) {
         let near = 1 - abs(Double(layer.week.number) - scale.pose.week)
         let come = near.part(of: Design.Target.endsCome)
         let ends = come > 0 ? come * room : 0
         let (middle, upper, column) = (layer.week.middle, level - air, layer.week.column)
         let feet = layer.bodies.map { foot(below: top(of: $0.marks), column, upper) }
-        // The last of them is the one in front.
-        let front = rest(from: upper, to: feet.reduce(.infinity) { $1 }, column.reached)
+        let front = rest(from: upper, above: column)
         let thick = scale.pixels.width(front.thick)
         let line = line(from: front.upper, thick, around: middle, ends)
             .turned(to: .ink, max(near.part(of: Design.Label.turns), layer.week.pointer))
@@ -137,6 +132,18 @@ extension TargetPicture {
         // The one in front hides the line as a whole, the other one as far as it is seen.
         let parts = layer.bodies.dropLast().map(\.seen) + [layer.week.seen]
         return (line.faded(to: layer.week.seen), zip(spaces, parts).map { $0.faded(to: $1) })
+    }
+
+    /// Returns what is left of a line with its upper edge at a height above a column.
+    ///
+    /// The hours decide and not the days, which leave their height on the way into the grid.
+    /// Otherwise the line would get thinner at once as they rise past it.
+    private func rest(
+        from upper: Double,
+        above column: WeekColumn,
+    ) -> (upper: Double, thick: Double) {
+        let foot = foot(below: scale.base - scale.height(of: column.hours), column, upper)
+        return rest(from: upper, to: foot, column.reached)
     }
 
     /// Returns where the space of the days of a column begins, which end at a height.

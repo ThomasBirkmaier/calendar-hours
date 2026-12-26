@@ -42,9 +42,10 @@ each week, see [Month, year and days on site](periods.md).
   stands on it also in a week that has reached its target. Narrow weeks have shorter ends, and those of a
   year on an iPhone have none: the ring hides the line of its own week, and one beside the ring belongs to
   the week beside it. On the way to a year the ends go before the bar is seen, which is wider than the days.
-- The ring stands around the middle of this line, also of a thinner one. When a change lets the week reach
-  its target, or miss it, its line goes evenly from thin to whole or back, and the ring with it. When hours
-  and target change together, as with a new day off, a line comes or goes at most once.
+- The ring stands around the middle of this line, also of a thinner one. How thick the line is follows from
+  the hours alone, so it stays the same while the days rise past it into the grid. When a change lets the
+  week reach its target, or miss it, its line goes evenly from thin to whole or back, and the ring with it.
+  When hours and target change together, as with a new day off, a line comes or goes at most once.
 - A week without a target, or with nothing to work because every day is off, has no line.
 - A day off has no block. It is seen as a lower target, and as a dot in the grid.
 - The strip fades out at both edges of the screen, because it goes on there. A year does not fade.
