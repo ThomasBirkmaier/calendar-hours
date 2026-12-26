@@ -162,8 +162,10 @@ middle, `EventGrid.foot` below its top. It is a title, or an event of the open o
   their hours. The weekday and the date stand in the first row of a day only.
 - The box of a title is its whole row, from 8 to `W` − 8. Nothing in the row of an event can be touched.
 - Without events the first row says "No events" at `left`, 15 in `soft`.
-- A year can have hundreds of titles. `TitleRow` makes its texts when they are asked for, so the view asks
-  only for the rows that are seen: a `LazyVStack` with the rows as its elements.
+- A year can have hundreds of titles. `TitleRow` makes its texts when they are asked for, so the view makes
+  only the rows that are seen and a few above and below them. `MadeTitles` works out where each of them stands.
+  A `LazyVStack` guesses the height of the rows that it has not made, so with an open title it would go to a
+  wrong place. Only the events of the open title are in one, because all of them have the same height.
 
 **One title is open at a time.** The same title touched again closes it, and another one takes its place. It
 closes with another period, another length of time and another calendar, and `Step.back` closes the calendar

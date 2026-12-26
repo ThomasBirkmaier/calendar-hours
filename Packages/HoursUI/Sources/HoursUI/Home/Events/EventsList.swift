@@ -29,29 +29,37 @@ struct EventsList: View {
     /// The least height of the list, which it needs for the way to a title that opens, or nil.
     @State
     private var height: CGFloat?
+    @State
+    private var rowWatch = RowWatch()
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
     private var goesOn: Bool { events.grid.height(of: plan.counts) > seen }
     private var way: Animation? { reducesMotion ? nil : .calm(Springs.others) }
+    /// The first titles, which also know where the open one stands.
+    private var titles: MadeTitles {
+        MadeTitles(of: events, near: [0], text: measures.text, widths)
+    }
 
     var body: some View {
+        let top = titles
         GeometryReader { space in
             ScrollView {
                 rows
                     .frame(minHeight: height, alignment: .top)
-                    .onChange(of: events.openTitle) { last, _ in
-                        follow(from: last, in: space.size.height)
-                    }
             }
             .scrollPosition($position)
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
             .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.init) { _, new in
                 watch.reach = new
+                rowWatch.pass(top.rowsPassed(at: new.offset))
             }
             .onScrollPhaseChange { _, phase in
-                if phase == .interacting { isMoved = true }
+                if phase == .interacting {
+                    isMoved = true
+                    rowWatch.arrive()
+                }
             }
             .mask {
                 EventsFade(
@@ -61,21 +69,27 @@ struct EventsList: View {
                 )
             }
         }
-        .onChange(of: events.source) {
-            (isMoved, height) = (false, nil)
-            position.scrollTo(edge: .top)
+        .onChange(of: events) { last, events in
+            if last.source != events.source {
+                (isMoved, height, rowWatch) = (false, nil, RowWatch())
+                position.scrollTo(edge: .top)
+            } else if last.openTitle != events.openTitle {
+                follow(way)
+            }
         }
+        // The settings can have covered the list while a title was open in it.
+        .onAppear { if events.openTitle != nil { follow(nil) } }
     }
 
     private var rows: some View {
-        LazyVStack(spacing: 0) {
-            TitleRows(
-                events: events,
-                measures: measures,
-                widths: widths,
-                take: take,
-            )
-        }
+        TitleRows(
+            events: events,
+            watch: rowWatch,
+            foot: isMoved ? .infinity : seen,
+            measures: measures,
+            widths: widths,
+            take: take,
+        )
         .animation(way, value: events.openTitle)
         // The titles cross by themselves for who wants less motion.
         .transaction { $0.disablesAnimations = false }
@@ -83,21 +97,28 @@ struct EventsList: View {
         .id(events.source)
     }
 
-    /// Goes as far as needed to see the title that has opened with its events.
-    private func follow(from last: EventTitle?, in space: Double) {
-        let reach = events.reach(from: watch.reach, after: last)
-        let offset = events.offset(in: reach, below: plan.name) { title in
-            events.shape(of: title, text: measures.text, widths).lines
-        }
+    /// Goes as far as needed to see the title that is open with its events.
+    ///
+    /// - Parameter way: How it goes there, or nil to be there at once.
+    private func follow(_ way: Animation?) {
+        let known = titles
+        let offset = known.offset(from: watch.reach.offset, below: plan.name)
         // The rows give way little by little, but the way needs all of the new height at once.
-        height = space + reach.offset + reach.rest
+        let needed: CGFloat = known.height
+        height = needed
+        rowWatch.go(to: known.rowsPassed(at: offset))
         withAnimation(
             way,
             {
                 isMoved = true
                 position.scrollTo(y: offset)
             },
-            completion: { height = nil },
+            completion: {
+                // Another title can have opened on the way.
+                guard height == needed else { return }
+                height = nil
+                rowWatch.arrive()
+            },
         )
     }
 }

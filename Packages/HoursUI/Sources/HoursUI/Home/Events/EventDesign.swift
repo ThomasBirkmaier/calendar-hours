@@ -8,6 +8,8 @@ enum EventDesign {
     static let sign = 40.0
     /// How much of the list dissolves at its foot where it goes on.
     static let fade = 14.0
+    /// How many rows the list has ready above and below what is seen.
+    static let ready = 4
     /// The part of the way on which the first row comes, how much later each other one does, and
     /// the last row that waits for the one before it, counted from 0.
     static let comes = 0.3...0.62

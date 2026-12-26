@@ -16,12 +16,17 @@ struct TitleRowsTests {
     /// Draws the titles that are open now, from the top of their space on.
     private static func drawing(of test: TestSession) throws -> Drawing {
         let events = try test.events()
-        let widths = test.session.widths
-        let rows = TitleRows(events: events, measures: test.measures, widths: widths) { step in
+        let rows = TitleRows(
+            events: events,
+            watch: RowWatch(),
+            foot: .infinity,
+            measures: test.measures,
+            widths: test.session.widths,
+        ) { step in
             Issue.record("Nobody has asked for \(step).")
         }
         let height = Int(events.grid.space.height)
-        return Drawing(of: VStack(spacing: 0) { rows }, on: .white, width: 440, height: height)
+        return Drawing(of: rows, on: .white, width: 440, height: height)
     }
 
     /// Returns a box around what stands on the foot of a line.
@@ -105,17 +110,17 @@ struct TitleRowsTests {
         test.finish(title: title)
         let opened = try Self.drawing(of: test)
         #expect(closed.isPainted(in: day) && !opened.isPainted(in: day))
-        // The sign is all that the last line has more than before.
-        let (left, right) = (Int(grid.space.left), Int(shape.day))
-        let end = { (drawing: Drawing) in
-            (left..<right)
+        // The sign is all that the last line has more than before, except for the day.
+        let end = { (drawing: Drawing, right: Double) in
+            (Int(grid.space.left)..<Int(right))
                 .last { column in
                     let edge = Double(column)
                     return drawing.isPainted(in: Self.box(from: edge, to: edge + 1, last))
                 }
         }
-        let (name, sign) = (try #require(end(opened)), try #require(end(closed)))
-        #expect(lines == 1 || (15...21).contains(name - sign))
+        let name = try #require(end(closed, shape.name))
+        let sign = try #require(end(opened, shape.day))
+        #expect((15...21).contains(sign - name))
     }
 
     @Test

@@ -6,6 +6,10 @@ import SwiftUI
 struct TitleRows: View {
     /// The titles.
     let events: OpenEvents
+    /// Knows near which of them rows are made.
+    let watch: RowWatch
+    /// How far down the rows are seen, because a finger that touches nothing opens no title.
+    let foot: Double
     /// Where everything stands.
     let measures: HomeMeasures
     /// Measures the texts.
@@ -14,37 +18,44 @@ struct TitleRows: View {
     let take: (Step) -> Void
 
     private var grid: EventGrid { events.grid }
-    private var titles: [TitleRow] { events.page.titles.content ?? [] }
 
     var body: some View {
-        // While the list comes, only the only title is open, so the numbers are those of the rows.
-        ForEach(titles.enumerated(), id: \.element.id) { number, title in
-            VStack(spacing: 0) {
-                TitleRowView(
-                    title: title,
-                    shape: events.shape(of: title, text: measures.text, widths),
-                    grid: grid,
-                    take: take,
-                )
-                .modifier(EventFall(strength: measures.strengthOfEvent(number)))
-                TitleEvents(title: title, first: number + 1, grid: grid, measures: measures)
-            }
-        }
-        if let noEvents = events.page.noEvents {
-            Board {
-                Text(verbatim: noEvents)
-                    .lettering(HomeDesign.Size.small, .regular, .soft)
-                    .stands(
-                        TextPlace(
-                            foot: grid.foot,
-                            left: grid.space.left,
-                            right: grid.space.right,
-                            lean: .part(0),
-                        )
+        let titles = MadeTitles(of: events, near: watch.places, text: measures.text, widths)
+        let noEvents = events.page.noEvents
+        ZStack(alignment: .top) {
+            ForEach(titles.rows) { row in
+                VStack(spacing: 0) {
+                    TitleRowView(title: row.title, shape: row.shape, grid: grid, take: take)
+                        .allowsHitTesting(row.top < foot)
+                        .modifier(EventFall(strength: measures.strengthOfEvent(row.number)))
+                    TitleEvents(
+                        title: row.title,
+                        first: row.number + 1,
+                        grid: grid,
+                        measures: measures,
                     )
+                }
+                .padding(.top, row.top)
             }
-            .frame(height: grid.row)
-            .modifier(EventFall(strength: measures.strengthOfEvent(0)))
+            if let noEvents { words(noEvents) }
         }
+        .frame(height: noEvents == nil ? titles.height : grid.row, alignment: .top)
+    }
+
+    private func words(_ text: String) -> some View {
+        Board {
+            Text(verbatim: text)
+                .lettering(HomeDesign.Size.small, .regular, .soft)
+                .stands(
+                    TextPlace(
+                        foot: grid.foot,
+                        left: grid.space.left,
+                        right: grid.space.right,
+                        lean: .part(0),
+                    )
+                )
+        }
+        .frame(height: grid.row)
+        .modifier(EventFall(strength: measures.strengthOfEvent(0)))
     }
 }

@@ -69,4 +69,10 @@ extension TestSession {
     func plan() throws -> EventsPlan {
         EventsPlan(for: try events(), text: 1, session.widths)
     }
+
+    /// Returns the titles that the list makes when some rows lie above what is seen.
+    func made(near rows: Int...) throws -> MadeTitles {
+        let places = rows.isEmpty ? [0] : rows
+        return MadeTitles(of: try events(), near: places, text: 1, session.widths)
+    }
 }
