@@ -128,6 +128,17 @@ struct RoomOfCommuteTests {
         }
     }
 
+    @Test(arguments: lengths, [400.0, 440, 640])
+    func `a narrow window on a Mac has the same line`(unit: Period.Unit, width: Double) {
+        let (room, pose) = (Room.window(width), Pose.resting(.hours(unit)))
+        let (rest, open) = (room.rest.month, room.heights(pose))
+        let row = unit == .month ? open.month : open.year
+        let place = room.placeOfCommute(in: unit, pose)
+        #expect(place.opacity == 1 && abs(place.foot - row.top - rest.note - 16) < 1e-6)
+        #expect(abs(row.bottom - place.foot - rest.height + rest.note) < 1e-6)
+        #expect(abs(open.strip - room.rest.strip - 16) < 1e-6)
+    }
+
     @Test(arguments: Period.Unit.allCases)
     func `it comes on the last part of the way into its hours`(unit: Period.Unit) {
         let part =
