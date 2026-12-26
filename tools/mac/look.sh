@@ -37,6 +37,15 @@ check_alive() {
   pgrep -x "${NAME}" >/dev/null || fail "the app is gone: $1"
 }
 
+# Goes on without the answers of the system. Its question whether this script may ask lies over the
+# app, so it goes.
+go_blind() {
+  printf 'the system does not answer, so the pictures show the whole screen\n'
+  sees=false
+  wrong=1
+  killall UserNotificationCenter universalAccessAuthWarn 2>/dev/null || true
+}
+
 # Takes a picture of the window, or of the whole screen when asked for or when nobody tells where
 # the window is.
 # Usage: take <name> [all]
@@ -66,6 +75,11 @@ take() {
 start_app() {
   local title="" start="${SECONDS}"
   open "${APP}" --args -invented "${TODAY}" -AppleLocale en_GB "$@"
+  if [[ "${sees}" != true ]]; then
+    sleep 10
+    check_alive "after its start"
+    return
+  fi
   while [[ -z "${title}" || "${title}" == "${NAME}" ]] && ((SECONDS - start < 20)); do
     sleep 1
     title="$(ask_app 'get name of window 1' 2>/dev/null)"
@@ -77,7 +91,7 @@ start_app() {
     wrong=1
     tell_why
   fi
-  if [[ -z "${title}" ]]; then sees=false; fi
+  if [[ -z "${title}" ]]; then go_blind; fi
 }
 
 # Says what the app does instead of showing its figures.
@@ -88,15 +102,16 @@ tell_why() {
   sed -n '/^Call graph/,$p' "${OUT}/sample.txt" | head -n 50 | cut -c 1-200 || true
 }
 
-# Ends the app by its own key.
+# Ends the app by its own key, as far as it hears one.
 quit_app() {
-  if [[ "${sees}" == true ]]; then press 'keystroke "q" using command down'; fi
-  if pgrep -x "${NAME}" >/dev/null; then
+  if [[ "${sees}" == true ]]; then
+    press 'keystroke "q" using command down'
+    pgrep -x "${NAME}" >/dev/null || return 0
     printf 'the app did not end by its key\n'
     wrong=1
-    pkill -x "${NAME}" || true
-    sleep 1
   fi
+  pkill -x "${NAME}" || true
+  sleep 1
 }
 
 # Goes through the window as it is at the first start, in both looks and both widths.
@@ -135,10 +150,18 @@ look_around() {
 }
 
 [[ -d "${APP}" ]] || fail "there is no app to start"
+# macOS 27 keeps the right to ask in a place that GitHub may not have been able to prepare.
+answer="$(ask 'get name of first process')"
+[[ -n "${answer}" ]] || go_blind
 start_app
 take week-light
 if [[ "${sees}" == true ]]; then look_around; fi
 quit_app
+if [[ "${sees}" != true ]]; then
+  start_app -AppleInterfaceStyle Dark
+  take week-dark
+  quit_app
+fi
 # On a Mac, nothing leads to the settings yet but the first start, which opens them by itself.
 start_app -settings empty
 take first-start-light

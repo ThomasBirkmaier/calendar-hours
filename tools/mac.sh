@@ -6,8 +6,9 @@
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
 
-# The parts and how many seconds each may take, together less than 14 minutes.
-PARTS=(prepare:45 build:420 look:120 tests:220 report:30)
+# The parts and how many seconds each may take, together less than 14 minutes. The tests may also
+# use what the parts before them have left over, which is much after a quick build.
+PARTS=(prepare:45 build:460 look:140 tests:160 report:30)
 
 # Prints the newest Xcode of this machine that is no beta. Its standard one can be older.
 newest_xcode() {
@@ -28,17 +29,21 @@ export DEVELOPER_DIR="${xcode}/Contents/Developer"
 
 failed=""
 times=""
+left=0
 for part in "${PARTS[@]}"; do
   name="${part%:*}"
   seconds="${part#*:}"
+  if [[ "${name}" == tests ]]; then seconds=$((seconds + left)); fi
   start="${SECONDS}"
   result=passed
   printf '::group::%s\n' "${name}"
   "${TOOLS_DIR}/mac/limit.sh" "${seconds}" "${TOOLS_DIR}/mac/${name}.sh" "${seconds}" ||
     result=FAILED
   printf '::endgroup::\n'
+  took=$((SECONDS - start))
+  left=$((left + seconds - took))
   line="$(printf '%-8s %s after %s s, of at most %s s' \
-    "${name}" "${result}" "$((SECONDS - start))" "${seconds}")"
+    "${name}" "${result}" "${took}" "${seconds}")"
   printf '%s\n' "${line}"
   times+="${line}"$'\n'
   if [[ "${result}" == FAILED ]]; then failed+=" ${name}"; fi

@@ -131,9 +131,10 @@ git push origin HEAD:mac/<name>
 It builds the app with the newest Xcode there, takes pictures of its window with invented calendars and
 runs the UI tests. The commit is signed for that machine alone, so the app has neither its group nor its
 store in iCloud there. A warning does not end the build, because that Xcode can be another one than the
-pinned one. Each part has a time limit, and the next one runs even after a failure. Everything that it
-finds stands in the log, the pictures as text between `picture-begin` and `picture-end`. One minute costs
-far more than on Linux, so nothing else starts it.
+pinned one. Each part has a time limit, and the next one runs even after a failure. When the system does
+not let a script use the menus and keys of the app, the pictures show the whole screen, and those of the
+UI tests stand in for the rest. Everything that it finds stands in the log, the pictures as text between
+`picture-begin` and `picture-end`. One minute costs far more than on Linux, so nothing else starts it.
 
 ## Start with invented calendars
 

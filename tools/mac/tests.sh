@@ -23,16 +23,21 @@ keep_pictures() {
   done
 }
 
-# Prints the last picture of each test that failed, or of every test when there is no other picture.
-show_failures() {
-  local only=() file name number=0
-  if compgen -G "${PICTURES}/*.jpg" >/dev/null; then only=(--only-failures); fi
+# Prints the last picture of each test that failed. When tools/mac/look.sh could not go through the
+# window, it prints the last two of every test: one of them shows what the test has opened.
+show_tests() {
+  local only=(--only-failures) last=1 file name number=0
+  if [[ ! -f "${PICTURES}/month-light.jpg" ]]; then
+    only=()
+    last=2
+  fi
   "${LIMIT}" 20 xcrun xcresulttool export attachments --path "${RESULTS}" --output-path "${FOUND}" \
     ${only[@]+"${only[@]}"} >/dev/null
-  jq -r '.[] | .testIdentifier as $test
-    | [.attachments[].exportedFileName | select(test("[.](png|jpe?g|heic)$"; "i"))]
-    | last | select(. != null) | "\(.) \($test)"' "${FOUND}/manifest.json" |
-    head -n 8 | while read -r file name; do
+  jq -r --argjson last "${last}" '.[] | .testIdentifier as $test
+    | [.attachments | sort_by(.timestamp // 0)[].exportedFileName
+        | select(test("[.](png|jpe?g|heic)$"; "i"))]
+    | .[-$last:][] | "\(.) \($test)"' "${FOUND}/manifest.json" |
+    head -n 12 | while read -r file name; do
     number=$((number + 1))
     printf 'test-%s is of %s\n' "${number}" "${name}"
     show_picture "test-${number}" "${FOUND}/${file}"
@@ -51,11 +56,16 @@ status=0
   -maximum-test-execution-time-allowance 60 -collect-test-diagnostics never \
   >"${LOG}" 2>&1 || status="$?"
 
-if ! grep -E "^Test Case .* (passed|failed|skipped)|error: |Executed [0-9]+ test" "${LOG}" |
+RESULT='^Test Case .* (passed|failed|skipped)|error: |Executed [0-9]+ test|^stopped, '
+if ! grep -E "${RESULT}" "${LOG}" |
   sed "s|${PWD}/${SOURCE}/||g" | awk '!seen[$0]++' | cut -c 1-400; then
   printf 'no test ran:\n'
   tail -n 40 "${LOG}" | cut -c 1-300
 fi
-show_failures &
+show_tests &
 wait "$!" || printf 'there are no further pictures of the tests\n'
-[[ "${status}" -eq 0 ]] || fail "xcodebuild ended with ${status}"
+if [[ "${status}" -ne 0 ]]; then
+  # When the time was over, this one did not end.
+  grep '^Test Case .* started' "${LOG}" | tail -n 1 || true
+  fail "xcodebuild ended with ${status}"
+fi
