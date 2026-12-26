@@ -98,6 +98,15 @@ struct TitlePlaceTests {
     }
 
     @Test
+    func `it does not come back with a year that shares the week of today`() {
+        var screen = Screen.on(Day(2, 1, 2_027))
+        let steps = [Step.tap(.work(.year)), .move(-1), .title(run), .today, .move(-1)]
+        for (count, step) in steps.enumerated() { screen.take(step, at: start + Double(count)) }
+        #expect(screen.place.period(.year) == Period(.year, containing: Day(1, 1, 2_026)))
+        #expect(title(on: screen) == nil)
+    }
+
+    @Test
     func `it is open again after the settings, unless these lead to another period`() {
         var screen = screen(.other(Self.training, .month))
         screen.take(.tap(.settings(nil)), at: start)
