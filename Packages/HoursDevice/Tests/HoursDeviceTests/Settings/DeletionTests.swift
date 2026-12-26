@@ -62,6 +62,54 @@ struct DeletionTests {
     }
 
     @Test
+    func `what another device has kept as not readable goes when the deletion arrives`() throws {
+        let damaged = Data("{Office".utf8)
+        // Without a connection, both places of this device keep it under the second name.
+        for place in [otherDevice, otherAccount] { place.set(damaged, forKey: Self.name) }
+        try other.change { try $0.setGoal() }
+        #expect(otherAccount.object(forKey: Self.unreadableName) as? Data == damaged)
+        try deleteAll()
+        account.replace(otherAccount, only: Self.deletedName)
+        account.replace(otherAccount, only: Self.name)
+        try other.exchange()
+        for place in [otherDevice, otherAccount] {
+            #expect(!place.contains("Office"))
+            #expect(place.object(forKey: Self.unreadableName) == nil)
+        }
+    }
+
+    @Test(arguments: [true, false])
+    func `what is not readable does not stay beside the time of a deletion`(isHere: Bool) throws {
+        let place = isHere ? device : account
+        let damaged = Data("{Office".utf8)
+        try deleteAll()
+        place.set(damaged, forKey: Self.name)
+        try store.exchange()
+        #expect(!place.contains("Office"))
+        #expect(SettingsDocument(in: place) == store.document)
+        // The next change does not keep it under the second name either.
+        place.set(damaged, forKey: Self.name)
+        try store.change { try $0.setGoal() }
+        #expect(!place.contains("Office"))
+        let writes = device.writes + account.writes
+        try store.exchange()
+        #expect(device.writes + account.writes == writes)
+    }
+
+    @Test
+    func `the time of a deletion is written once, before anything else`() throws {
+        var times: [Int?] = []
+        for place in [device, account] {
+            place.afterWrite = { times.append(place.object(forKey: Self.deletedName) as? Int) }
+        }
+        try deleteAll()
+        // Each place gets the time and the settings.
+        #expect(times == Array(repeating: store.document.deleted, count: 4))
+        try store.change { try $0.setGoal() }
+        #expect(times.count == 6)
+    }
+
+    @Test
     func `a deletion survives a restart, also without readable settings`() throws {
         try deleteAll()
         for value in [device.object(forKey: Self.name), nil, "text"] as [Any?] {

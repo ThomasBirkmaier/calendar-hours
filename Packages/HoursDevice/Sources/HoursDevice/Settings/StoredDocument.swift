@@ -38,17 +38,28 @@ extension KeyValueStorage {
     /// When the user last deleted all settings, or nil when this place knows of no deletion.
     var deleted: Int? { object(forKey: Self.deletedName) as? Int }
 
+    /// Whether something that is not readable stands here beside the time of a deletion.
+    ///
+    /// It can hold names, and nobody can tell how old it is, so it goes with the settings that the
+    /// deletion has ended.
+    var hasRemains: Bool {
+        guard deleted != nil else { return false }
+        if case .unreadable = storedDocument { return true }
+        return object(forKey: Self.unreadableName) != nil
+    }
+
     /// Replaces the settings.
     ///
-    /// What stands in their place and is not readable is kept under a second name, but not beyond
-    /// a deletion. The time of a deletion is written first: from then on, nothing older that still
-    /// stands here has an effect.
+    /// What stands in their place and is not readable is kept under a second name, but never where
+    /// the settings have been deleted. The time of a deletion is written first: from then on,
+    /// nothing older that still stands here has an effect. It is not written again, because in
+    /// iCloud it could replace the later time of another device.
     ///
     /// - Throws: `EncodingError` when the settings cannot be written.
     func keep(_ settings: SettingsDocument) throws {
         let data = try settings.stored()
-        if let end = settings.deleted, end != deleted {
-            set(end, forKey: Self.deletedName)
+        if let end = settings.deleted {
+            if end != deleted { set(end, forKey: Self.deletedName) }
             removeObject(forKey: Self.unreadableName)
         } else if case .unreadable(let value) = storedDocument {
             Logger.settings.error("What was not readable is kept under a second name.")

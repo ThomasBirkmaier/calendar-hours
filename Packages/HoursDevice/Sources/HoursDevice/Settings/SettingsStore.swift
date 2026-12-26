@@ -64,8 +64,8 @@ public final class SettingsStore {
         let received = SettingsDocument(in: account)
         let settings = changed.merged(with: document).merged(with: kept).merged(with: received)
         // Writing what is there already would wake the other devices without need.
-        if settings != kept { try device.keep(settings) }
-        if settings != received { try account.keep(settings) }
+        if settings != kept || device.hasRemains { try device.keep(settings) }
+        if settings != received || account.hasRemains { try account.keep(settings) }
         if settings != document { document = settings }
         // Whoever hears of these writes can answer with a change, which is on the device by now.
         let latest = SettingsDocument(in: device)
