@@ -55,7 +55,7 @@ struct WideCausePlaceTests {
     mutating func `every cause has room beside the figure, and the framed word is below it`() throws
     {
         let window = Size(width: 1_120, height: 720)
-        for role in [Scenario.vacation, Scenario.holidays, Scenario.work] {
+        for role in [Scenario.commute, Scenario.vacation, Scenario.holidays, Scenario.work] {
             scenario.removeCalendar(role)
             guard case .cause(let cause) = scenario.week().note else {
                 Issue.record("a cause without \(role)")

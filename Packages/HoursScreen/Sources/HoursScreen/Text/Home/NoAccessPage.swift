@@ -13,10 +13,10 @@ public struct NoAccessPage: Hashable, Sendable {
     /// So nobody has to give the access again to delete them.
     public let links: [TapText]
 
-    /// Creates the page for the access that is missing.
-    init(_ missingAccess: Cause, _ settings: ShownSettings, _ facts: Facts) {
+    /// Creates the page for the access that is missing, in a window or on a phone.
+    init(_ missingAccess: Cause, _ settings: ShownSettings, _ facts: Facts, isInWindow: Bool) {
         notices = Notice.all(settings, facts, isAsked: false)
-        cause = CauseText(missingAccess)
+        cause = CauseText(missingAccess, isInWindow: isInWindow)
         let canDelete = missingAccess == .accessDenied && !settings.document.isEmpty
         links = canDelete ? [.privacyPolicy, .deletion] : [.privacyPolicy]
     }

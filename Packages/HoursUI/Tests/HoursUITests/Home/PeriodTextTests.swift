@@ -75,12 +75,51 @@ struct PeriodTextTests {
         #expect(try drawingOfNote().contains { $0 < 200 })
     }
 
+    @Test
+    func `the words for today go with their row while they fade`() async throws {
+        let view = {
+            let (measures, figures) = (test.measures, try test.figures())
+            let today = try #require(figures.year.upToToday)
+            return Board {
+                TargetToday(
+                    today: today,
+                    hasCommute: figures.year.hours.withCommute != nil,
+                    place: measures.year,
+                    measures: measures,
+                )
+            }
+        }
+        test.finish(.tap(.hours(.year)))
+        let last = test.measures.year.height(of: \.note)
+        let window = HiddenWindow(try view(), size: CGSize(width: 440, height: 860))
+        try await Task.sleep(for: .seconds(0.05))
+        // The open month needs a line more, so the year goes down.
+        test.finish(.tap(.hours(.month)))
+        let next = test.measures.year.height(of: \.note)
+        #expect(next == last + 16)
+        window.show(try view())
+        try await Task.sleep(for: .seconds(0.05))
+        let drawing = try window.drawing()
+        let isSeen = { (foot: Double) in
+            drawing.contents(of: CGRect(x: 0, y: foot - 9, width: 440, height: 9))
+                .contains { $0 < 255 }
+        }
+        #expect(isSeen(next) && !isSeen(last))
+    }
+
     /// Returns what is painted of the words below the mark of today in the row of the year.
     private func drawingOfNote() throws -> [UInt8] {
         let (measures, figures) = (test.measures, try test.figures())
         let today = try #require(figures.year.upToToday)
-        let view = Board { TargetToday(today: today, top: 0, measures: measures) }
-        return Drawing(of: view, on: .white, width: 440, height: 100)
-            .contents(of: CGRect(x: 0, y: 0, width: 440, height: 100))
+        let view = Board {
+            TargetToday(
+                today: today,
+                hasCommute: figures.year.hours.withCommute != nil,
+                place: measures.year,
+                measures: measures,
+            )
+        }
+        return Drawing(of: view, on: .white, width: 440, height: 860)
+            .contents(of: CGRect(x: 0, y: 0, width: 440, height: 860))
     }
 }

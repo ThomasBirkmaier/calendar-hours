@@ -36,6 +36,7 @@ struct WeekHeadTests {
             onSite: test.session.onSite(of: figures, at: test.clock.now),
             daysOnSite: .week,
             measures: test.measures,
+            widths: TextWidths(),
             meter: nil,
         )
         return Drawing(of: picture, on: .white, width: 440, height: 860)

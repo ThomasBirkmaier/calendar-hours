@@ -19,6 +19,8 @@ struct ArrangementWay {
 
     /// How far figure, rows and strip have gone to their places in the page.
     var rows: Double { page.part(of: Page.rows) }
+    /// How much is seen of the days in words of which a rate is made, which only the column has.
+    var splits: Double { 1 - page.part(of: Page.ofWeekGoes) }
     /// How far they have gone from there to those in the sheet, and week and year to their leaves.
     var toSheet: Double { sheet.eased }
     var leaves: Double { sheet.part(of: Sheet.leaves).eased }

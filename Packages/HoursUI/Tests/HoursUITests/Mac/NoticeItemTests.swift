@@ -15,7 +15,8 @@ struct NoticeItemTests {
         _ notices: [Notice],
         _ scheme: ColorScheme = .light,
     ) -> (height: Double, drawing: Drawing) {
-        let item = NoticeItem(notices: notices) { tap in
+        let room = Room(size: Size(width: 440, height: 860), hasTitleBar: true)
+        let item = NoticeItem(rows: NoticeRow.rows(of: notices, in: room)) { tap in
             Issue.record("Nobody has asked for \(tap).")
         }
         var ideal = CGSize.zero
@@ -36,10 +37,10 @@ struct NoticeItemTests {
     func `a question that stands alone is as high as a button of the bar`() {
         let (height, drawing) = Self.drawing([.holidaysOpen])
         #expect(height == 36)
-        // The hairline around it is about 23 high there, and 19 below another notice.
+        // The hairline around it is 23 high there, and 19 below another notice.
         let middle = Self.width / 4
         let lines = (0..<60).filter { drawing.brightness(middle, $0) < 250 }
-        #expect(((lines.last ?? 0) - (lines.first ?? 0) - 22).magnitude <= 1)
+        #expect(((lines.last ?? 0) - (lines.first ?? 0) - 22).magnitude < 1)
         let below = Self.drawing([.updateNeeded, .holidaysOpen])
         #expect(below.height == 17 + 19)
     }

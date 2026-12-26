@@ -13,6 +13,7 @@ extension Session {
         let week = week(at: moment, figures.week.note)
         let openDay = openDay(of: figures, in: week, measures)
         let lineup = figures.others.flatMap { measures.lineup(of: $0, widths) }
-        return measures.stops(of: figures, days(in: week), week.note?.word, openDay, lineup)
+        let days = measures.isWide ? week.rows : days(in: week)
+        return measures.stops(of: figures, days, week.note?.word, openDay, lineup)
     }
 }

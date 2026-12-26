@@ -4,7 +4,7 @@
 
     /// The menu of the other calendars that are not left out, with a tick at the one on the strip.
     struct OtherCalendarsMenu: View {
-        /// The calendars, none when something else stands in their place.
+        /// The calendars, also while something else has their place in the window.
         let calendars: [OtherCalendarFigure]
         /// Does what an item asks for.
         let take: (Step) -> Void

@@ -5,8 +5,7 @@
 
     /// Keeps the focus in the content when the view that has it goes away.
     ///
-    /// The focus goes to the view that is now what the last one was, or to the strip when there is
-    /// none. From days on site that are gone, it goes to the hours of the same period.
+    /// The focus goes to the first of the heirs of the last one that is there.
     ///
     /// Without a focus, no key would reach the content any more. So each view that takes it is a
     /// `ContentStop`.
@@ -52,7 +51,7 @@
         }
 
         private func giveBack() async {
-            for next in [last, last.hours, .strip].compactMap(\.self) {
+            for next in last.heirs {
                 try? await Task.sleep(for: .seconds(Self.pause))
                 guard !Task.isCancelled, stop.wrappedValue == nil, !isCovered, !isInBar
                 else { return }

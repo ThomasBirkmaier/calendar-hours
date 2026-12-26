@@ -1,15 +1,16 @@
 #if os(macOS)
+    import HoursCore
     import HoursScreen
     import SwiftUI
 
-    /// The stop of the Tab key on the days of an opened week, with the ring on one of them.
+    /// The stop of the Tab key on the days of the week, with the ring on one of them.
     ///
     /// It is none of the buttons of the days. These go while the strip runs to another week, and
     /// the focus would go with them.
     struct DayStop: View {
         private static let arrows: Set<KeyEquivalent> = [.upArrow, .downArrow]
 
-        /// The session whose week is open.
+        /// The session whose days are seen.
         let session: Session
         @State
         private var choice = DayChoice()
@@ -34,22 +35,28 @@
                             guard press.modifiers.isDisjoint(with: ContentKey.others) else {
                                 return .ignored
                             }
-                            session.take(.day(row.id))
+                            session.press(on: row.id)
                             return .handled
                         }
                         .fills(CGRect(row.box))
                 }
             }
-            .onChange(of: session.screen.place.shownDay, initial: true) { choice.follow($1) }
+            .onChange(of: readDay, initial: true) { choice.follow($1) }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
 
+        /// The day whose events are open or of which one is read, or nil without any.
+        private var readDay: Day? {
+            let place = session.screen.place
+            return place.shownDay ?? place.event?.day
+        }
+
         private var ring: some View {
             Color.clear
-                .contentShape(.focusEffect, .rect(cornerRadius: PressFill.corner))
                 .focusable(interactions: .edit)
-                .focused(stop, equals: .days)
+                .stands(for: .days, in: stop)
+                .modifier(FocusRing(stop: .days, form: PressFill.form))
         }
     }
 #endif

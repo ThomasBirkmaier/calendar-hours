@@ -27,6 +27,11 @@ struct WideFrameTests {
         return ways.allSatisfy { abs($0) < 0.76 }
     }
 
+    /// Returns whether a frame goes around a box, but for a pixel of the display.
+    private func isAlike(_ frame: Box?, _ box: Box) -> Bool {
+        goes(frame, from: (box.left, box.top), to: (box.right, box.bottom))
+    }
+
     @Test(arguments: [page, sheet, large])
     func `a month and a year have it on their leaf, from outside of it to the upright line`(
         window: Size
@@ -76,6 +81,36 @@ struct WideFrameTests {
             #expect(frame(.hours(.month), in: room)?.top == box?.top)
         }
         #expect(heights.base == base)
+    }
+
+    @Test(arguments: [page, sheet, large])
+    func `each figure takes a click where its frame stands, also while it is closed`(window: Size) {
+        let room = Room.window(window)
+        for onSite in [1.0, 0] {
+            let pose = Pose.resting(in: room.arrangement).with(.onSite, onSite)
+            for unit in Self.units {
+                let hours = room.box(of: unit, isOnSite: false, pose)
+                let columns = room.columns(pose, of: unit)
+                #expect(hours.left == columns.left - 12)
+                // The hours of the week always stand, so they have no frame to compare with.
+                let open = Pose.resting(.hours(unit), in: room.arrangement).with(.onSite, onSite)
+                let opened = room.box(of: unit, isOnSite: false, open)
+                #expect(unit == .week || isAlike(room.frames(open).first?.block, opened))
+                // The time with the commute has its line only while they are open.
+                #expect(opened.left == hours.left && opened.top == hours.top)
+                #expect(opened.right == hours.right)
+                let line = opened.bottom - hours.bottom
+                #expect(onSite == 1 ? line >= 0 : line == 0)
+                guard onSite == 1 else {
+                    #expect(hours.right == columns.right + 12)
+                    continue
+                }
+                let days = room.box(of: unit, isOnSite: true, pose)
+                #expect(isAlike(frame(.attendance(unit), in: room), days))
+                #expect(hours.right == days.left && hours.top == days.top)
+                #expect(hours.bottom == days.bottom)
+            }
+        }
     }
 
     @Test(arguments: [page, sheet])

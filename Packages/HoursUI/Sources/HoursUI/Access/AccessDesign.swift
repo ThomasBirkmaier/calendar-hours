@@ -19,7 +19,6 @@ enum AccessDesign {
 
     /// The title.
     enum Title {
-        static let size = 34.0
         /// The height of a line as a part of the size.
         static let line = 1.15
         static let tracking = -0.025
@@ -29,8 +28,8 @@ enum AccessDesign {
 
     /// Why the app needs the access.
     enum Detail {
-        static let size = 17.0
         static let line = 1.4
+        /// The most width on a phone, which gets less with smaller letters.
         static let widest = 330.0
         /// Between the title and this text.
         static let head = 8.0
@@ -40,20 +39,15 @@ enum AccessDesign {
     enum Button {
         /// Between the last line and the button.
         static let head = 26.0
-        static let height = 50.0
         static let side = 24.0
         /// Between the button and the words below it.
         static let foot = 12.0
-        /// The least room above and below large words.
-        static let air = 14.0
         /// How much is seen of it while a finger presses it.
         static let pressed = 0.85
     }
 
     /// From the edge of the window to the texts.
     static let left = 20.0
-    /// The part of the width that stays free at the foot of the window.
-    static let free = 0.08
     /// How long the page takes to come.
     static let comes = 0.3
 }

@@ -9,7 +9,7 @@ struct OthersRow: View {
     /// The box of the words for the calendars that are left out, and what they keep free on their
     /// right.
     static let rest = 44.0
-    private static let end = 12.0
+    nonisolated static let end = 12.0
     /// How long a calendar for which there is room now waits, so that the others have made it, and
     /// how long it takes to come, in seconds.
     static let wait = 0.18
@@ -100,8 +100,10 @@ struct OthersRow: View {
         } label: {
             OtherCalendarText(
                 figure: figure,
-                room: figure.isOpen ? lineup.room ?? .infinity : OtherCalendarText.widest,
+                room: figure.isOpen && !lineup.isPaged
+                    ? lineup.room ?? .infinity : OtherCalendarText.widest,
                 closing: opened == .calendar(figure.id) ? closing : 0,
+                isPaged: lineup.isPaged,
             )
             .padding(.horizontal, Self.side)
         }

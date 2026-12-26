@@ -13,6 +13,7 @@ This goes by `page` from 0 to 1 and back, like the opening of the week:
 - 0…0.5: October draws back to its half and 2026, still below it, to the other. 0.4…1: 2026 rises beside it.
 - The calendars go in 0…0.18 below 2026 and come in 0.85…1 above October. The index line comes in 0.7…1.
 - October and 2026 get as low as the rows of an open week, and never reach into the strip.
+- Days on site that are open lose the days of which the rate is made in 0…0.25. Their chevron comes with the rows.
 - On the strip of a month its name goes down in the first half, and the dates come above it in the second.
 
 ## Page to sheet
