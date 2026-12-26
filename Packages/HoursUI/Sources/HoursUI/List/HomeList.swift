@@ -86,9 +86,9 @@ struct HomeList: View {
         )
     }
     /// The month with what is open of it.
-    var month: some View { period(figures.month) }
+    var month: some View { period(figures.month, .month) }
     /// The year with what is open of it.
-    var year: some View { period(figures.year) }
+    var year: some View { period(figures.year, .year) }
 
     /// Scrolls to a sentence once its question has unfolded, because there is room only then.
     private func bringIntoView(_ place: Int, _ reader: ScrollViewProxy) async {
@@ -100,11 +100,13 @@ struct HomeList: View {
     }
 
     @ViewBuilder
-    private func period(_ row: PeriodRow) -> some View {
+    private func period(_ row: PeriodRow, _ length: Period.Unit) -> some View {
+        // The work of a month or a year opens below its weeks or months, which stay.
+        let isOpen = row.hours.isOpen || length == unit && figures.others?.work?.isOpen == true
         PeriodGroup(
             row: row,
             rateTitle: figures.week.rateTitle,
-            parts: figures.parts?.content ?? [],
+            parts: isOpen ? figures.parts?.content ?? [] : [],
             attendance: attendance,
             take: take,
         )

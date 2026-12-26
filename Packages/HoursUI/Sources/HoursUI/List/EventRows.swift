@@ -11,6 +11,7 @@ struct EventRows: View {
             ForEach(events) { event in
                 ListRow(
                     name: event.title,
+                    nameTone: .soft,
                     detail: nil,
                     value: event.times,
                     tone: .soft,

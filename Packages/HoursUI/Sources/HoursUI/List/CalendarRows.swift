@@ -46,6 +46,7 @@ struct CalendarRows: View {
     private func row(of title: TitleRow) -> some View {
         ListRow(
             name: title.name,
+            nameTone: .ink,
             detail: title.day,
             value: title.hours,
             tone: .ink,

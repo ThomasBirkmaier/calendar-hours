@@ -5,6 +5,8 @@ import SwiftUI
 struct ListRow: View {
     /// The name.
     let name: String
+    /// The tone of the name, unless it stands out.
+    let nameTone: Tone
     /// What stands between both, or nil when there is nothing.
     let detail: String?
     /// The figure, or nil as long as there is none.
@@ -32,7 +34,7 @@ struct ListRow: View {
 
     private var title: some View {
         Text(verbatim: name)
-            .listText(.subheadline, isStrong ? .semibold : .regular, isStrong ? .ink : .soft)
+            .listText(.subheadline, isStrong ? .semibold : .regular, isStrong ? .ink : nameTone)
     }
 
     @ViewBuilder

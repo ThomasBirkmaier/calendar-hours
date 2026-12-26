@@ -27,6 +27,7 @@ struct OthersGroup: View {
             ) {
                 ListRow(
                     name: work.text,
+                    nameTone: .ink,
                     detail: nil,
                     value: nil,
                     tone: .ink,
@@ -44,6 +45,7 @@ struct OthersGroup: View {
             ) {
                 ListRow(
                     name: calendar.name,
+                    nameTone: .soft,
                     detail: nil,
                     value: calendar.hours.text,
                     tone: calendar.hours.content == nil ? .soft : .ink,

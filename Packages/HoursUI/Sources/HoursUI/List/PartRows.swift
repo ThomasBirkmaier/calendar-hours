@@ -14,6 +14,7 @@ struct PartRows: View {
                 ListButton(spoken: part.spoken, state: nil, step: part.step, take: take) {
                     ListRow(
                         name: part.name.dates ?? part.name.title,
+                        nameTone: .soft,
                         detail: nil,
                         value: part.value.text,
                         tone: part.value.content == nil ? .soft : .ink,
