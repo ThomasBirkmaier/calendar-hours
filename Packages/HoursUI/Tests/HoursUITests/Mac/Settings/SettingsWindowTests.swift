@@ -27,6 +27,15 @@ struct SettingsWindowTests {
     }
 
     @Test
+    func `after the deletion the sentences stand until the window is gone`() async throws {
+        let plain = host.height
+        session.deleteSettings()
+        while host.page != nil { try await host.draw() }
+        try await host.draw()
+        #expect(session.screen.place.beside == nil && host.height == plain)
+    }
+
+    @Test
     func `a question makes the window higher, and lower again when it closes`() async throws {
         let plain = host.height
         session.take(.tap(.settings(.targets)))

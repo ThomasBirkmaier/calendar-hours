@@ -108,11 +108,13 @@ struct SessionDeletionTests {
     {
         await test.follow()
         _ = try test.ask(.calendars(.vacation))
+        test.session.asksForDeletion = true
         let arrival = ContinuousClock.now
         try Self.deleteElsewhere(test)
         await test.until(Self.asksForWork)
         #expect(ContinuousClock.now - arrival < .seconds(5))
         #expect(test.session.screen.place.open == nil && !test.session.desk.shown.isProposal)
+        #expect(!test.session.asksForDeletion)
     }
 
     @Test

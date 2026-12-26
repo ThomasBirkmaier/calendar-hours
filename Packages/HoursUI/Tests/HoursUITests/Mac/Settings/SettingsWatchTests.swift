@@ -74,6 +74,18 @@ struct SettingsWatchTests {
     }
 
     @Test
+    func `a window that an alert still covers closes once this has gone`() async throws {
+        let ends = NSWindow.didEndSheetNotification
+        try await draw { isOpen }
+        NotificationCenter.default.post(name: ends, object: nil)
+        #expect(pane.closings == 0)
+        test.session.deleteSettings()
+        try await draw { pane.closings == 1 }
+        NotificationCenter.default.post(name: ends, object: nil)
+        #expect(pane.closings == 2 && !isOpen)
+    }
+
+    @Test
     func `both close when the app may not read the calendars any more`() async throws {
         try await draw { isOpen }
         source.denyAccess()

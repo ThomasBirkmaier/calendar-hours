@@ -21,7 +21,8 @@ WITHOUT.
 
 - ⌘, opens a window with the [sentences of the iPhone](settings.md), 440 wide and as high as its text. With
   the one about the [other calendars](settings.md#other-calendars) it is a line of 40 higher. The
-  [last line](settings.md#the-last-line) takes 36 more, and its alert belongs to this window.
+  [last line](settings.md#the-last-line) takes 36 more, and its alert belongs to this window. After "Delete"
+  the sentences stand until the alert has gone, and then the window closes.
 - Sentences are 20 in lines of 40, with 26 at the sides, 8 above them and 20 below. In the dark the ground is
   #171717, because no shadow parts black from black. Above 640, or 0.72 of the display, the text scrolls.
 - A question opens below its sentence. A click beside it or Escape closes it, a second Escape the window.

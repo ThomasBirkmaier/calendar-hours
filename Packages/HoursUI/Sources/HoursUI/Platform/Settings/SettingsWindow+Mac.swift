@@ -12,6 +12,11 @@
         let window: WindowState
         @State
         private var anchor = SettingsAnchor()
+        /// What the settings have said last, or nil before they have said anything.
+        ///
+        /// It stands there until the window is gone: after the deletion, the alert goes first.
+        @State
+        private var last: SettingsPage?
         @Environment(\.dismiss)
         private var dismiss
         @Environment(\.openURL)
@@ -23,8 +28,9 @@
 
         var body: some View {
             let figures = window.bar.figures
+            let now = figures?.settingsBeside
             Group {
-                if let page = figures?.settingsBeside {
+                if let page = now ?? last {
                     SettingsSheet(
                         page: page,
                         start: figures?.start,
@@ -45,7 +51,11 @@
             .background(TonePalette(scheme, contrast).settings, ignoresSafeAreaEdges: .all)
             .background { SettingsWatch(session: session) { dismiss() } }
             .onAppear { anchor.watch(NSApplication.shared.settingsWindow) }
-            .onDisappear { anchor.end() }
+            .onChange(of: now, initial: true) { last = $1 ?? last }
+            .onDisappear {
+                anchor.end()
+                last = nil
+            }
         }
 
         private func take(_ tap: Tap) {

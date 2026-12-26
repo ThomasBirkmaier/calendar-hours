@@ -25,14 +25,16 @@ extension Session {
     /// They also close when the device cannot store it, because the notice that says so stands
     /// outside of them.
     func deleteSettings() {
-        // Once the settings are closed, the other window would ask again.
-        asksForDeletion = false
         desk.delete(at: now())
         closeSettings()
         showSettings()
     }
 
+    /// Closes the settings with the question whether all of them are to be deleted.
+    ///
+    /// On a Mac, the window with the figures would otherwise go on asking.
     private func closeSettings() {
+        asksForDeletion = false
         move { $0.closeSettings(at: $1) }
     }
 
