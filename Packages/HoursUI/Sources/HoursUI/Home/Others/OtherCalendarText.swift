@@ -28,6 +28,7 @@ struct OtherCalendarText: View {
             AtMostLayout(width: room) {
                 Text(verbatim: figure.name)
                     .lettering(HomeDesign.Size.small, .regular, .soft)
+                    .modifier(WholeName(name: figure.name))
                     .modifier(LineBelow(isSeen: isPaged && figure.isOpen))
             }
             FigureText(text: figure.hours.text ?? "", number: figure.hoursNumber)

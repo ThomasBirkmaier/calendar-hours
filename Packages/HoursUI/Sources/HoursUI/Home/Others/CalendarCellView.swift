@@ -43,6 +43,7 @@ struct CalendarCellView: View {
         }
         Text(verbatim: figure.name)
             .lettering(HomeDesign.Size.small, .regular, .soft)
+            .modifier(WholeName(name: figure.name))
             .modifier(LineBelow(isSeen: isOnSheet && figure.isOpen))
             .modifier(OnMiddle())
         Spacer(minLength: Self.gap)
