@@ -74,8 +74,9 @@ extension OpenState {
         // On the way to another period, the title closes in the frame in which this one is read.
         let isRead = place.period(place.unit).days.contains(screen.day(at: time))
         title = isRead ? place.title : nil
-        closingHours =
-            seen.monthOpen > 0 ? .hours(.month) : seen.yearOpen > 0 ? .hours(.year) : nil
+        // The one that gives way to the other is open further as long as its line is seen.
+        let nearer = seen.monthOpen > seen.yearOpen ? Period.Unit.month : .year
+        closingHours = seen.periodOpen > 0 ? .hours(nearer) : nil
         isOnWay = max(seen.opening, seen.share, seen.settings) < 1
         // A finger that closes the week moves the rows of the days, so the events go before that.
         let isRowMoving = goal.opening > 0 && seen.opening <= Design.DaySheet.stays

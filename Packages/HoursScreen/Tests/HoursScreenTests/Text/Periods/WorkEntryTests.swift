@@ -98,6 +98,20 @@ struct WorkEntryTests {
         #expect(scenario.home(after: []).figures?.coveredOthers == nil)
     }
 
+    @Test(arguments: [(.month, .year), (.year, .month)] as [(Period.Unit, Period.Unit)])
+    func `the line that closes keeps the name of its period below a rate of the other length`(
+        closes: Period.Unit,
+        opens: Period.Unit,
+    ) {
+        var screen = scenario.screen(.hours(closes))
+        screen.take(.tap(.attendance(opens)), at: start + 9)
+        // Then the line has faded.
+        for time in [0, 0.02, 0.05, 0.1] {
+            let line = scenario.home(on: screen, at: start + 9 + time).figures?.coveredOthers
+            #expect(line?.work == entry(after: .hours(closes)))
+        }
+    }
+
     @Test
     func `a menu of the calendars does not know it`() {
         let figures = scenario.figures(in: 440, after: [.tap(.hours(.month))])
