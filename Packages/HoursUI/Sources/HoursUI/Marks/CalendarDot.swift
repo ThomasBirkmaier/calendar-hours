@@ -5,14 +5,14 @@ import SwiftUI
 struct CalendarDot: View {
     /// What tells the calendar from all others.
     let calendar: CalendarChoice.Identity
+    /// Its width and its height, in points.
+    let size: Double
     @Environment(\.calendarColors)
     private var colors
     @Environment(\.palette)
     private var palette
     @Environment(\.displayScale)
     private var density
-    @Environment(\.signScale)
-    private var scale
 
     var body: some View {
         ZStack {
@@ -26,9 +26,7 @@ struct CalendarDot: View {
             case .noCalendar: EmptyView()
             }
         }
-        .frame(width: ChoiceDesign.Dot.size * scale, height: ChoiceDesign.Dot.size * scale)
-        .padding(.leading, ChoiceDesign.Dot.left)
-        .padding(.trailing, ChoiceDesign.Dot.right)
+        .frame(width: size, height: size)
     }
 
     private func dot(in color: Color) -> some View {

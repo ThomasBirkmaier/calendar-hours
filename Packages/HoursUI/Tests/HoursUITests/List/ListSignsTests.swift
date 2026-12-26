@@ -49,9 +49,22 @@ struct ListSignsTests {
     }
 
     @Test
-    func `the ring of a missing calendar grows`() throws {
-        let calendar = CalendarDescription(title: "Days off", account: "Cloud")
-        #expect(try Self.grows(CalendarDot(calendar: .missing(calendar))))
+    func `the ring of a missing calendar grows`() async throws {
+        let test = try TestSession { settings in
+            let gone = CalendarDescription(title: "Days off", account: "Cloud")
+            settings.assign(.vacation, to: gone, at: .distantFuture)
+        }
+        await test.follow()
+        guard case .calendars(let page) = try test.ask(.calendars(.vacation)) else {
+            Issue.record("The question for the vacation is not open.")
+            return
+        }
+        // The missing calendar is the first one, and its ring stands before its name.
+        let ring = CalendarsView(page: page) { Issue.record("Nobody has asked for \($0).") }
+            .frame(width: 300)
+            .frame(width: 20, height: 44, alignment: .topLeading)
+            .clipped()
+        #expect(try Self.grows(ring))
     }
 
     @Test

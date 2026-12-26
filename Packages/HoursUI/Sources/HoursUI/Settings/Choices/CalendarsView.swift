@@ -7,6 +7,8 @@ struct CalendarsView: View {
     let page: CalendarsPage
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.signScale)
+    private var signs
 
     var body: some View {
         let choices = page.choices.content ?? []
@@ -30,7 +32,11 @@ struct CalendarsView: View {
                         isChosen: choice.state == .chosen,
                     ) {
                         // “None” begins where the dots of the others stand.
-                        if choice.id != .noCalendar { CalendarDot(calendar: choice.id) }
+                        if choice.id != .noCalendar {
+                            CalendarDot(calendar: choice.id, size: ChoiceDesign.Dot.size * signs)
+                                .padding(.leading, ChoiceDesign.Dot.left)
+                                .padding(.trailing, ChoiceDesign.Dot.right)
+                        }
                     }
                 }
             }
