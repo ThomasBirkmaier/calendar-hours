@@ -7,6 +7,9 @@ struct SumsTests {
     private static let days = Day(1, in: .december2026)...Day(31, in: Month(12, of: 2_027))
     private static let weekly = [Month.january2027: 40, .april2027: 32, .may2027: 0]
     private static let others = [Scenario.training, Scenario.household]
+    private static let titles = [
+        "Project", " project", "Commute", "Sick", "Epiphany", "Elan", "Élan", "",
+    ]
 
     /// Returns 400 events with any title and length in any calendar.
     private static func scenario(_ dice: inout Dice) throws -> Scenario {
@@ -21,9 +24,7 @@ struct SumsTests {
             [Scenario.work, Scenario.work, Scenario.vacation, Scenario.holidays] + others
         for _ in 1...400 {
             let day = days.lowerBound.advanced(by: .random(in: -3...399, using: &dice))
-            let title = ["Project", "Commute", "Sick", "Epiphany"][
-                .random(in: 0...3, using: &dice)
-            ]
+            let title = Self.titles[.random(in: 0..<Self.titles.count, using: &dice)]
             let calendar = calendars[.random(in: 0..<calendars.count, using: &dice)]
             if Int.random(in: 1...4, using: &dice) == 1 {
                 let last = day.advanced(by: .random(in: 0...3, using: &dice))
@@ -56,8 +57,10 @@ struct SumsTests {
             #expect(summary.attendance?.recordedDays ?? 0 == direct.attendance[1])
             for calendar in Self.others {
                 #expect(summary.otherCalendars[calendar] == direct.hours(of: calendar))
-                let events = evaluation.events(of: calendar, in: period)
-                #expect(events.map(\.time) == direct.events(of: calendar))
+            }
+            for calendar in Self.others + [nil] {
+                let found = evaluation.titles(of: calendar, in: period).map(DirectSums.Title.init)
+                #expect(found == direct.titles(of: calendar))
             }
         }
     }

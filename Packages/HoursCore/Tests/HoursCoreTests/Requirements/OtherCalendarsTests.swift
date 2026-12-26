@@ -60,7 +60,7 @@ struct OtherCalendarsTests {
     mutating func `a calendar whose events have no duration has a total of nothing`() throws {
         train(on: .tuesday, at(18)..<at(18))
         #expect(try week == [Scenario.training: "0"])
-        #expect(events(of: Scenario.training) == ["Running"])
+        #expect(scenario.titles() == ["Running 0: 12"])
     }
 
     @Test
@@ -98,19 +98,6 @@ struct OtherCalendarsTests {
     }
 
     @Test
-    mutating func `[SR-eb5ae3eec25f/AK-jcr4] a total has its events, each one once`() {
-        scenario.add(
-            "Night ride",
-            on: .monday.advanced(by: -1),
-            at(22)..<at(50),
-            in: Scenario.training,
-        )
-        scenario.add("Ride", on: .saturday, at(9)..<at(12), in: Scenario.training)
-        scenario.add("Run", on: .tuesday, at(18)..<at(19, 30), in: Scenario.training)
-        #expect(events(of: Scenario.training) == ["Night ride", "Run", "Ride"])
-    }
-
-    @Test
     mutating func `an event stands on each day that it touches`() {
         scenario.add("Night ride", on: .monday, at(22)..<at(26), in: Scenario.training)
         scenario.add("Run", on: .monday, at(6)..<at(7), in: Scenario.training)
@@ -128,15 +115,9 @@ struct OtherCalendarsTests {
     @Test
     mutating func `[SR-eb5ae3eec25f/AK-hy0s] an all-day event is not among them`() {
         scenario.addAllDay("Rest week", on: .monday ... .sunday, in: Scenario.training)
-        #expect(events(of: Scenario.training).isEmpty)
-        #expect(events(of: Scenario.household).isEmpty)
-    }
-
-    private func events(of calendar: CalendarID) -> [String] {
-        let period = Period(.week, containing: .monday)
-        return scenario.evaluation(of: period.days)
-            .events(of: calendar, in: period)
-            .map(\.title.text)
+        let evaluation = scenario.evaluation(of: .monday ... .sunday)
+        #expect(evaluation.events(of: Scenario.training, on: .monday).isEmpty)
+        #expect(scenario.titles().isEmpty)
     }
 
     private mutating func train(on day: Day, _ time: Range<Int>) {

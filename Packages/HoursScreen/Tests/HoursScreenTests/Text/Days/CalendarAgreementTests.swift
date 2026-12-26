@@ -39,7 +39,9 @@ struct CalendarAgreementTests {
     /// this period.
     private func hoursOfPage(_ unit: Period.Unit, at day: Day) throws -> Double {
         let period = Period(unit, containing: day)
-        let events = try #require(facts.evaluation.content).events(of: Self.training, in: period)
+        let events = try #require(facts.evaluation.content)
+            .titles(of: Self.training, in: period)
+            .flatMap(\.events)
         let page = try #require(scenario.other("Training", in: unit, at: day))
         let rows = page.days.content?.flatMap(\.events) ?? []
         #expect(rows.count == events.count && (page.noEvents == nil) == !events.isEmpty)

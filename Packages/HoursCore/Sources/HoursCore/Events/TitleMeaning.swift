@@ -7,6 +7,12 @@ struct TitleMeaning: Hashable, Sendable {
     /// The text that all titles with this meaning have in common.
     let key: String
 
+    /// The text without what does not count in the alphabet: capital letters, accents and spaces at
+    /// its ends.
+    var sortedText: String {
+        key.folding(options: .diacriticInsensitive, locale: nil)
+    }
+
     init(of text: String) {
         key =
             text

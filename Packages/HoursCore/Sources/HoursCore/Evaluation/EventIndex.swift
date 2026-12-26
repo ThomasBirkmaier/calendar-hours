@@ -4,10 +4,12 @@ import Foundation
 /// evaluated.
 struct EventIndex {
     /// What a timed event has to do with one of the days it touches.
-    private struct Share {
+    struct Share {
         let event: CountedEvent
         /// The part of the event that lies on the day.
         let time: DateInterval?
+        /// Whether the event starts on the day.
+        let isStart: Bool
     }
 
     /// The days off with the reason that counts first.
@@ -18,9 +20,9 @@ struct EventIndex {
     /// The days on which a work event starts.
     private var workStarts: Set<Day> = []
     /// The work events and commute events of each day.
-    private var work: [Day: [Share]] = [:]
+    private(set) var work: [Day: [Share]] = [:]
     /// The timed events of each calendar without a role, by the days they touch.
-    private var other: [CalendarID: [Day: [Share]]] = [:]
+    private(set) var other: [CalendarID: [Day: [Share]]] = [:]
     private let rules: EvaluationRules
     private let clock: DayClock
 
@@ -28,7 +30,7 @@ struct EventIndex {
     var others: [CalendarID: OtherCalendar] {
         other.mapValues { days in
             OtherCalendar(
-                hours: days.mapValues { CoveredTime.duration(of: $0.compactMap(\.time)) },
+                hours: days.mapValues(Self.hours),
                 events: days.mapValues { $0.map(\.event).sorted() },
             )
         }
@@ -45,6 +47,11 @@ struct EventIndex {
         }
     }
 
+    /// Returns the time that at least one of the shares of a day covers.
+    static func hours(of shares: [Share]) -> Duration {
+        CoveredTime.duration(of: shares.compactMap(\.time))
+    }
+
     /// Returns the work events and commute events that touch a day, the earliest one first.
     func events(on day: Day) -> [CountedEvent] {
         work[day, default: []].map(\.event).sorted()
@@ -52,8 +59,7 @@ struct EventIndex {
 
     /// Returns the time on a day that at least one work event covers.
     func actual(on day: Day) -> Duration {
-        let shares = work[day, default: []].filter { !$0.event.isCommute }
-        return CoveredTime.duration(of: shares.compactMap(\.time))
+        Self.hours(of: work[day, default: []].filter { !$0.event.isCommute })
     }
 
     /// Returns what a day is for the attendance rate, or nil when it is no recorded day.
@@ -71,12 +77,16 @@ struct EventIndex {
     private func shares(of event: CountedEvent) -> [(Day, Share)] {
         let days = clock.days(in: event.time)
         guard days.count > 1 else {
-            return [(days.lowerBound, Share(event: event, time: event.time))]
+            return [(days.lowerBound, Share(event: event, time: event.time, isStart: true))]
         }
         return days.map { day in
             (
                 day,
-                Share(event: event, time: event.time.intersection(with: clock.interval(of: day))),
+                Share(
+                    event: event,
+                    time: event.time.intersection(with: clock.interval(of: day)),
+                    isStart: day == days.lowerBound,
+                ),
             )
         }
     }

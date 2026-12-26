@@ -33,7 +33,9 @@ public struct OtherCalendarPage: Hashable, Sendable {
         let period = Period(unit, containing: day)
         // Only a period that has been read has a summary.
         let evaluation = facts.summary(of: period).flatMap { _ in facts.evaluation }
-        let events = evaluation.map { $0.events(of: calendar, in: period) }
+        let events = evaluation.map { evaluation in
+            evaluation.titles(of: calendar, in: period).flatMap(\.events).sorted()
+        }
         name = facts.name(of: calendar)
         days = events.map { CalendarDay.all(of: $0, in: period, facts.moment, formats) }
         noEvents = events.content?.isEmpty == true ? Wording.Days.noEvents : nil
