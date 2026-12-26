@@ -53,6 +53,13 @@ check_evidence() {
     fail "tools/evidence.sh is due, the last evidence failed or is outdated:"$'\n'"${open}"
 }
 
+# The settings lead to the privacy policy, and App Review looks for the way. Without an address the word
+# does nothing, and no other check notices.
+check_policy() {
+  grep -A 1 '<key>PrivacyPolicy</key>' App/Config/App-Info.plist | grep -q '<string>https://' ||
+    fail "PrivacyPolicy in App/Config/App-Info.plist needs the address of the privacy policy"
+}
+
 # Every commit on the main branch raises the number, and the same commit always has the same one. So
 # it needs no memory, and Apple refuses a second upload of the same state.
 build_number() {
@@ -147,7 +154,10 @@ commit="$(git rev-parse HEAD)"
 check_state
 check_results
 check_selftest
-if [[ "${uploads}" == true ]]; then check_evidence; fi
+if [[ "${uploads}" == true ]]; then
+  check_evidence
+  check_policy
+fi
 number="$(build_number)"
 key_id="$(credential ASC_KEY_ID)"
 issuer="$(credential ASC_ISSUER_ID)"

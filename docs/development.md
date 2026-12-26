@@ -175,7 +175,7 @@ testers of the own team; the App Store does not take such a build. The version f
 `App/Config/Project.xcconfig`.
 
 `PrivacyPolicy` in `App/Config/App-Info.plist` is the address of the privacy policy, the same as in App
-Store Connect. As long as it is empty, “Privacy policy” opens nothing.
+Store Connect. As long as it is empty, “Privacy policy” opens nothing and an upload is refused.
 
 `App/Config/Mac.entitlements` holds all rights of the app on a Mac. The script gives them to the app
 itself, because Xcode does so only for a Mac that is registered at Apple.
