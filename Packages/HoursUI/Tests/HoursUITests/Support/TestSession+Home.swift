@@ -50,7 +50,7 @@ extension TestSession {
             days: session.days(in: week),
             openDay: session.openDay(of: figures, in: week, measures),
             frames: session.frames(at: clock.now),
-            place: session.screen.place,
+            open: session.screen.open,
             measures: measures,
             widths: session.widths,
             meter: nil,

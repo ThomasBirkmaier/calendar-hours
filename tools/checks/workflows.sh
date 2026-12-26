@@ -7,5 +7,9 @@ source "$(dirname "$0")/../lib.sh"
 actions="$(own_files ':(glob)**/action.yml' ':(glob)**/action.yaml' | tr '\0' ' ')"
 [[ -z "${actions}" ]] || fail "write these steps into a workflow or a script: ${actions}"
 
-own_files '.github/workflows/*.yml' '.github/workflows/*.yaml' | xargs -0 -r actionlint
+# actionlint does not know this label yet, which GitHub has for its Macs with macOS 27. Every other
+# unknown one is still refused.
+LABELS='self-hosted-runner: { labels: [xcode-27] }'
+own_files '.github/workflows/*.yml' '.github/workflows/*.yaml' |
+  xargs -0 -r actionlint -config-file <(printf '%s\n' "${LABELS}")
 zizmor --offline --no-progress --persona=auditor --strict-collection .github

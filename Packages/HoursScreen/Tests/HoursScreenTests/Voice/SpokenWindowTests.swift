@@ -65,6 +65,20 @@ struct SpokenWindowTests {
     }
 
     @Test
+    mutating func `what has nothing to tap says what it tells of`() throws {
+        scenario.addOrdinaryDays(days)
+        let subjects = try elements().map(\.subject)
+        #expect(subjects.first == .hoursOfWeek)
+        let expected = days.prefix(5).map { SpokenHome.Element.Subject.day($0) }
+        #expect(subjects.dropFirst().compactMap(\.self) == expected)
+        let open = try elements(after: [.tap(.attendance(.month))])
+        #expect(open.filter { $0.subject == .dayKey }.map(\.tap) == [nil])
+        // In the column everything can be tapped that is no part of something else.
+        let column = try elements(in: 440, after: [.tap(.hours(.week))])
+        #expect(column.allSatisfy { $0.subject == nil })
+    }
+
+    @Test
     mutating func `a cause comes before the days, because it stands beside the figures`() throws {
         scenario.removeCalendar(Scenario.vacation)
         let spoken = try elements().map(\.spoken)

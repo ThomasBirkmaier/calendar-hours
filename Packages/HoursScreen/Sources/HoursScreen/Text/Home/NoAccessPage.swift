@@ -8,9 +8,9 @@ public struct NoAccessPage: Hashable, Sendable {
     /// Why there is no figure.
     public let cause: CauseText
 
-    /// Creates the page for the access that is missing.
-    init(_ missingAccess: Cause, _ settings: ShownSettings, _ facts: Facts) {
+    /// Creates the page for the access that is missing, in a window or on a phone.
+    init(_ missingAccess: Cause, _ settings: ShownSettings, _ facts: Facts, isInWindow: Bool) {
         notices = Notice.all(settings, facts, isAsked: false)
-        cause = CauseText(missingAccess)
+        cause = CauseText(missingAccess, isInWindow: isInWindow)
     }
 }

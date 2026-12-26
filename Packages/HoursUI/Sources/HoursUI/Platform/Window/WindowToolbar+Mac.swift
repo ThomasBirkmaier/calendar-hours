@@ -7,7 +7,7 @@
         /// What the buttons say and do, or nil while there are no figures.
         let figures: HomeFigures?
         /// What the app has to say, which has the place of “Today” in the present week.
-        let notices: [Notice]
+        let notices: [NoticeRow]
         /// Does what a click asks for.
         let take: (Tap) -> Void
         /// Hides the rules, unless something else has hidden them already.
@@ -23,7 +23,7 @@
                 }
             }
             .hidden(figures?.today == nil)
-            ToolbarItem { NoticeItem(notices: notices, take: take) }
+            ToolbarItem { NoticeItem(rows: notices, take: take) }
                 .sharedBackgroundVisibility(.hidden)
                 .hidden(figures?.today != nil || notices.isEmpty)
             ToolbarSpacer(.fixed)

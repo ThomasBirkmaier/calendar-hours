@@ -11,7 +11,11 @@ struct WindowSizeTests {
         density: Double
     ) {
         func room(_ height: Double) -> Room {
-            Room(size: Size(width: WindowSize.leastWidth, height: height), density: density)
+            Room(
+                size: Size(width: WindowSize.leastWidth, height: height),
+                density: density,
+                hasTitleBar: true,
+            )
         }
         #expect(room(WindowSize.leastHeight).fits)
         #expect(!room(WindowSize.leastHeight - 30).fits)

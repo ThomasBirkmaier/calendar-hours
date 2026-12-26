@@ -3,10 +3,6 @@ import SwiftUI
 
 /// The hairlines between the rows and between the hours and the days on site.
 struct Hairlines: View {
-    /// From the headline to the upper end of the upright line of the week, and from the line of the
-    /// week to its foot.
-    private static let head = 14.0
-    private static let foot = 32.0
     /// What an upright line keeps free above and below it in the row of a month or a year.
     private static let air = 12.0
 
@@ -14,6 +10,8 @@ struct Hairlines: View {
     let hasRate: Bool
     /// The other calendars that stand on the screen, or nil when there are none.
     let others: OtherCalendars?
+    /// Whether the key of the signs of the days stands in their place.
+    let hasKey: Bool
     /// Where everything stands.
     let measures: HomeMeasures
     @Environment(\.palette)
@@ -22,42 +20,57 @@ struct Hairlines: View {
     private var heights: Heights { measures.heights }
     private var line: some View { Rectangle().fill(palette.color(of: .line)) }
 
+    /// Whether something stands in the place of the other calendars.
+    private var hasOthers: Bool { others != nil || hasKey }
+
     var body: some View {
-        level(measures.headOfLines).opacity(measures.strengthOfHead)
-        level(heights.month.top)
-        level(heights.year.top)
-        // It goes with the line below it, because the strip comes to its place.
-        level(heights.others)
-            .opacity(others == nil ? 0 : measures.strengthOfLine(of: others))
-            .animation(.calm(Springs.sign), value: others == nil)
-        upright(from: heights.headline + Self.head * measures.text, to: footOfWeek)
-        upright(from: heights.month.top + Self.air, to: heights.month.bottom - Self.air)
-        upright(from: heights.year.top + Self.air, to: heights.year.bottom - Self.air)
+        let lines = measures.linesOfOthers
+        level(measures.headOfLines, in: measures.columns).opacity(measures.strengthOfHead)
+        level(heights.month.top, in: measures.month.columns)
+            // Beside the week, the month has no line above it.
+            .opacity(heights.month.seen * (1 - heights.month.stacked))
+        level(heights.year.top, in: measures.year.columns)
+        // They go with what stands below them, because the strip comes to its place.
+        ForEach(lines.indices, id: \.self) { index in
+            level(lines[index], from: measures.others.left, to: measures.others.right)
+                .opacity(hasOthers ? measures.strengthOfLine(of: others) : 0)
+                .animation(.calm(Springs.sign), value: hasOthers)
+        }
+        upright(
+            at: measures.columns.line,
+            from: measures.besideWeek.lowerBound,
+            to: measures.besideWeek.upperBound,
+        )
+        .opacity(measures.columns.seen)
+        upright(in: measures.month)
+        upright(in: measures.year)
     }
 
-    /// With the week open, the line ends beside the figures.
-    private var footOfWeek: Double {
-        (heights.line + Self.foot * measures.text)
-            .mixed(with: heights.figure, measures.opening.part(of: 0...1))
+    private func level(_ height: Double, in columns: Columns) -> some View {
+        level(height, from: columns.left, to: columns.right)
     }
 
-    private func level(_ height: Double) -> some View {
+    private func level(_ height: Double, from left: Double, to right: Double) -> some View {
         line.fills(
-            measures.grid.level(
-                height,
-                from: measures.columns.left,
-                to: measures.columns.right,
-                width: LineWidth.hair,
-            )
+            measures.grid.level(height, from: left, to: right, width: LineWidth.hair)
         )
     }
 
-    private func upright(from top: Double, to foot: Double) -> some View {
+    private func upright(in place: PeriodPlace) -> some View {
+        upright(
+            at: place.columns.line,
+            from: place.heights.top + Self.air,
+            to: place.heights.bottom - Self.air,
+        )
+        .opacity(place.columns.seen * place.heights.seen)
+    }
+
+    private func upright(at middle: Double, from top: Double, to foot: Double) -> some View {
         Fading(value: hasRate ? foot : nil, isInstant: measures.movesDaysOnSite) { _ in line }
             .opacity(measures.strengthOfBars)
             .fills(
                 measures.grid.upright(
-                    measures.columns.line,
+                    middle,
                     from: top,
                     to: foot,
                     width: LineWidth.hair,

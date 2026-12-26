@@ -9,12 +9,15 @@ struct WeekHours: View {
     private static let rise = 0.3
     /// Half of the width of the chevron.
     private static let half = 5.0
+    /// From the end of the target to what else is said of the week, across the chevron, which is
+    /// not seen there.
+    private static let remark = 20.0
     /// The part of the way into the week on which it goes, also below a finger.
     private static let signGoes = 0.0...0.3
 
     /// What the week says.
     let week: WeekPage
-    /// Whether nothing is open above the strip, so that the sign is there.
+    /// Whether nothing is open above the strip.
     let isAtRest: Bool
     /// Where everything stands.
     let measures: HomeMeasures
@@ -35,6 +38,21 @@ struct WeekHours: View {
             .mixed(with: HomeDesign.Week.targetInLine, max(share, measures.lining))
     }
 
+    /// Whether the sign that figures open stands behind the target.
+    ///
+    /// In a window it stays there while the week is open, and turns round, because it is the way
+    /// back.
+    private var hasSign: Bool {
+        guard measures.hasTitleBar else { return isAtRest }
+        return week.hours.isButton && (isAtRest || week.hours.isOpen)
+    }
+    private var turnOfSign: Double {
+        measures.hasTitleBar ? measures.opening.part(of: 0...1) : 0
+    }
+    private var strengthOfSign: Double {
+        measures.hasTitleBar ? 1 : measures.opening.rest(of: Self.signGoes)
+    }
+
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             if let hours = week.hours.text {
@@ -44,13 +62,15 @@ struct WeekHours: View {
                     .foregroundStyle(palette.color(of: week.hours.tone))
                     .layoutPriority(1)
                 target
-                Chevron(isOpen: false, rise: heights.targetSize * Self.rise)
+                Chevron(turn: turnOfSign, rise: heights.targetSize * Self.rise)
                     .padding(.leading, Self.chevron - Self.half)
                     // Beside the open days on site, the target needs the room of the chevron.
                     .padding(.leading, -share * (Self.chevron + Self.half))
-                    .opacity(isAtRest ? 1 : 0)
-                    .animation(.calm(Springs.sign), value: isAtRest)
-                    .opacity(measures.strengthOfNotes * measures.opening.rest(of: Self.signGoes))
+                    .opacity(hasSign ? 1 : 0)
+                    .animation(.calm(Springs.sign), value: hasSign)
+                    .opacity(measures.strengthOfNotes * strengthOfSign)
+                WeekRemark(week: week, strength: measures.behindTarget)
+                    .padding(.leading, Self.remark - Self.chevron - Self.half)
             }
         }
         .monospacedDigit()

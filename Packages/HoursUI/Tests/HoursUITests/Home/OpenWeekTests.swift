@@ -26,7 +26,7 @@ struct OpenWeekTests {
 
     /// Returns the area between the hours of an open week and its first day.
     private static func aboveDays(of test: TestSession) throws -> CGRect {
-        let head = test.measures.heights.figure + 15
+        let head = test.measures.heights.figure + 15 + test.measures.heightOfCommute
         let first = try #require(try test.drawing().rows.first)
         return CGRect(x: 20, y: head, width: 400, height: first.box.top - head)
     }
@@ -119,12 +119,20 @@ struct OpenWeekTests {
         await cause.follow()
         let row = try cause.figures().month
         #expect(row.line == nil)
-        let rest = cause.measures
-        #expect(abs(rest.foot(of: row, in: 0) - rest.heights.month.figure - 17.5) < 0.01)
+        // Returns how far they stand below the place of texts with a bar.
+        func way() -> Double {
+            let (measures, place) = (cause.measures, cause.measures.month)
+            return measures.foot(of: \.figure, row, in: place) - place.height(of: \.figure)
+        }
+        // The hours of a month or a year give their row a line more, but no text moves for it.
+        for open in [nil, Step.tap(.hours(.month)), .tap(.hours(.year))] {
+            if let open { cause.finish(open) }
+            #expect(abs(way() - 17.5) < 0.01)
+        }
+        cause.finish(.tap(.hours(.year)))
         for open in [Step.tap(.hours(.week)), .tap(.others(.week))] {
             cause.finish(open)
-            let narrow = cause.measures
-            #expect(abs(narrow.foot(of: row, in: 0) - narrow.heights.month.figure - 6.5) < 0.01)
+            #expect(abs(way() - 6.5) < 0.01)
             cause.finish(open)
         }
     }

@@ -11,13 +11,16 @@ struct StripView: View {
     @State
     private var scroll: StripScroll
 
+    /// Whether a pointer reads the figures of a week on the strip, so that VoiceOver has to too.
+    private var isInWindow: Bool { session.screen.room.hasTitleBar }
+
     var body: some View {
         let strip = session.strip
         StripSurface(scroll: scroll, session: session)
             .onAppear { scroll.appear() }
             .accessibilityElement()
             .accessibilityLabel(strip.name)
-            .accessibilityValue(strip.value)
+            .accessibilityValue(isInWindow ? strip.valueWithFigures : strip.value)
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: session.take(strip.next)

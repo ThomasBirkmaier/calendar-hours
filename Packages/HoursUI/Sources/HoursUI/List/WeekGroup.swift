@@ -28,6 +28,9 @@ struct WeekGroup: View {
                 if let difference = week.difference.content {
                     Text(verbatim: difference.text).listText(.body, .regular, .soft)
                 }
+                if let commute = week.hours.withCommute {
+                    Text(verbatim: commute).listText(.body, .regular, .soft)
+                }
             }
         }
         if week.hours.isOpen {

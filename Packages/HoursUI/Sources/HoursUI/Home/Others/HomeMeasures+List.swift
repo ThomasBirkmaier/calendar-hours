@@ -15,7 +15,7 @@ extension HomeMeasures {
         let half = heights.calendars - OnMiddle.foot * text - heights.others
         return box(
             from: columns.left,
-            to: width - Self.side,
+            to: columns.right + OthersRow.end,
             top: heights.others,
             foot: heights.others + half + half,
         )

@@ -106,8 +106,9 @@ struct OthersListTests {
                 row: figures.month,
                 onSite: figures.onSite(beside: figures.month),
                 hasSign: false,
-                top: test.measures.heights.month.top,
+                place: test.measures.month,
                 measures: test.measures,
+                widths: TextWidths(),
             )
         }
         let painted = {

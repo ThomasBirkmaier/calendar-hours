@@ -43,6 +43,7 @@ struct RunnerView: View {
                 RunnerPainter(palette: palette, isGlass: isGlass).paint(runner, in: context)
             }
         }
+        .modifier(GlassRing(runner: runner))
     }
 
     /// Returns whether the runner is of glass, which each of the two settings rules out.
