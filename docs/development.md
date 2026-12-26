@@ -63,6 +63,9 @@ something changes that the gate is made of. The gate of a pull request runs the 
 request, so a person looks at every change to `tools/`, `.githooks/`, `.github/` and the
 configuration of the tools.
 
+After a merge, the checks on `main` run again only when its files are not exactly those with which the
+pull request has passed.
+
 ## Tests
 
 A test that checks an acceptance criterion starts the name of its function with the reference of that

@@ -21,17 +21,27 @@ jobs:
   gate:
     name: Gate
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     permissions:
+      checks: read # to see what the pull request has passed
       contents: read # to check the files out
+      pull-requests: read # to find the pull request
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0 # the secret scan reads the history
+      - name: Look whether the pull request has passed with the same files
+        if: github.event_name == 'push'
+        id: before
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/passed-tree.sh Gate >>"${GITHUB_OUTPUT}"
       - name: Install the pinned tools
+        if: steps.before.outputs.passed != 'true'
         run: tools/install.sh
       - name: Make room for the analyzer
+        if: steps.before.outputs.passed != 'true'
         # On Linux, it keeps about 25 MB of each file that it has read, more than this machine has. The
         # disk has room for the rest without the Android SDK, which nothing here needs.
         run: |
@@ -43,4 +53,5 @@ jobs:
           free --mebi
           df --human-readable /
       - name: Run the gate
+        if: steps.before.outputs.passed != 'true'
         run: tools/in-container.sh "${SWIFT_IMAGE}" tools/gate.sh

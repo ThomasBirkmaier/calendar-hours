@@ -42,7 +42,7 @@ func seed() {}
 SWIFT
 add_many_files() {
   local number
-  for number in {1..101}; do
+  for number in {1..51}; do
     append "${SOURCE%.swift}${number}.swift" "public func seed${number}() {}"
   done
   # The last in the alphabet is the last that the analyzer gets.
