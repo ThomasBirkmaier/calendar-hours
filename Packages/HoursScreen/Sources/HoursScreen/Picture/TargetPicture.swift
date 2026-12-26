@@ -6,12 +6,15 @@ struct TargetPicture {
     /// A column in front of a line.
     struct Layer {
         let week: ColumnPicture
+        /// The forms of its days, what lies behind first.
+        let bodies: [ColumnPicture.Body]
+
         /// The marks of its days.
-        let days: [Mark]
+        var days: [Mark] { bodies.flatMap(\.marks) }
 
         init(_ week: ColumnPicture) {
             self.week = week
-            days = week.marks()
+            bodies = week.bodies
         }
     }
 
@@ -41,8 +44,8 @@ struct TargetPicture {
     ///   - number: The number of the week.
     ///   - layers: Its columns, whose days can be on their way into the grid.
     ///   - part: How much of the week is seen, from 0 to 1.
-    /// - Returns: The line and the space that the days take from it, or nothing when the week has
-    ///   no target or no hours to work.
+    /// - Returns: The lines and the spaces that the days take from them, or nothing when the week
+    ///   has no target or no hours to work.
     func marks(of number: Int, behind layers: [Layer], seen part: Double) -> [Mark] {
         guard let column = columns[number], let target = column.target,
             let level = level(of: number)
@@ -50,7 +53,7 @@ struct TargetPicture {
         let seen = part * opacity * column.targetPart * target.part(of: Design.Target.comes)
         guard seen > 0 else { return [] }
         let marks = layers.map { marks(at: level, behind: $0) }
-        return marks.map { $0.line.faded(to: seen) } + marks.map(\.space)
+        return marks.map { $0.line.faded(to: seen) } + marks.flatMap(\.spaces)
     }
 
     /// Returns how much a week has a target, from 0 to 1.
@@ -75,24 +78,34 @@ struct TargetPicture {
 }
 
 extension TargetPicture {
-    /// Returns the line at a height behind a column, and the space that its days take from it.
-    private func marks(at level: Double, behind layer: Layer) -> (line: Mark, space: Mark) {
+    /// Returns the line at a height behind a column, and the spaces that its days take from it.
+    ///
+    /// While the days of a year come out of their bar, this bar alone says how thick the line is.
+    /// They rise before much of them is seen, so they hide only as much of the line as is seen of
+    /// them, and it goes as evenly as the bar.
+    private func marks(at level: Double, behind layer: Layer) -> (line: Mark, spaces: [Mark]) {
         let near = 1 - abs(Double(layer.week.number) - scale.pose.week)
         // Where weeks are narrow, there is no room for ends beside the days.
         let ends =
             near.part(of: Design.Target.endsCome) * scale.width.part(of: Design.Column.radiusGrows)
-        let middle = layer.week.middle
-        let (upper, lower) = (level - air, top(of: layer.days) - air)
-        let isHidden = layer.week.column.reachesTarget || lower <= upper
-        let thick = isHidden ? whole : thickness(from: upper, to: lower)
-        let line = line(from: upper, thick, around: middle, ends)
+        let (middle, upper) = (layer.week.middle, level - air)
+        let feet = layer.bodies.map { body in
+            // Days that reach the target hide the line, also when a pixel is missing.
+            min(top(of: body.marks) - air, layer.week.column.reachesTarget ? upper : .infinity)
+        }
+        let rests = feet.map { rest(from: upper, to: $0) }
+        let front = rests.last ?? 0
+        let line = line(from: upper, front > 0 ? front : whole, around: middle, ends)
             .turned(to: .ink, near.part(of: Design.Label.turns))
-        let space = space(
-            from: isHidden ? min(lower, upper) : max(lower, upper + thick),
-            around: middle,
-            isHidden ? ends : 0,
-        )
-        return (line.faded(to: layer.week.seen), space.faded(to: layer.week.seen))
+        let spaces = zip(feet, rests)
+            .map { foot, rest in
+                rest > 0
+                    ? space(from: max(foot, upper + rest), around: middle, 0)
+                    : space(from: foot, around: middle, ends)
+            }
+        // The one in front hides the line as a whole, the other one as far as it is seen.
+        let parts = layer.bodies.dropLast().map(\.seen) + [layer.week.seen]
+        return (line.faded(to: layer.week.seen), zip(spaces, parts).map { $0.faded(to: $1) })
     }
 
     /// Returns where the highest of some days ends, on its way into the grid as well.
@@ -102,13 +115,14 @@ extension TargetPicture {
         }
     }
 
-    /// Returns how thick a line is that has its upper edge at one height, while the space of the
-    /// days begins at another one below it.
+    /// Returns how thick a line stays that has its upper edge at one height, while the space of the
+    /// days begins at another one, or 0 when they reach the line.
     ///
     /// A line that this space would cut is thinner from end to end, and always has a pixel.
-    private func thickness(from upper: Double, to lower: Double) -> Double {
+    private func rest(from upper: Double, to foot: Double) -> Double {
+        guard foot > upper else { return 0 }
         let pixels = scale.pixels
-        return (pixels.edge(near: lower) - pixels.edge(near: upper))
+        return (pixels.edge(near: foot) - pixels.edge(near: upper))
             .clamped(to: pixels.width(0)...whole)
     }
 
@@ -145,7 +159,7 @@ extension TargetPicture {
             corners: Corners(upper: ends * scale.columnRadius + side, lower: 0),
             outline: nil,
         )
-        // It does not fade with the week, otherwise the line would shine through its days.
+        // It does not fade with the line, otherwise this would shine through the days.
         return Mark(form: .block(block), tone: .open, opacity: 1)
     }
 }

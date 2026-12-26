@@ -30,7 +30,8 @@ each week, see [Month, year and days on site](periods.md).
   a line above a week says that the target is not reached, and a week without one needs no second look. The
   days keep half of the width of the line free above them, in whole pixels, on their way into the grid as
   well. So the line is thinner above a week that misses its target by less than half an hour, and no day is
-  ever cut.
+  ever cut. In a year the days rise out of their bar before much of them is seen. They hide only as much of
+  a line as is seen of them, so all lines fade evenly there.
 - The line is `soft`. Near the cursor it turns to `ink` as the date of its week does, and goes on for
   `Design.Target.ends` beside the days, which keep the same space free there. So the ring of the cursor
   stands on it also in a week that has reached its target. Narrow weeks have shorter ends, and those of a

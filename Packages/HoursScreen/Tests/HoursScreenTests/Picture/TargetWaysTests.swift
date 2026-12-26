@@ -69,6 +69,34 @@ struct TargetWaysTests {
         return marks.first.map { Look(line: $0, spaces: Array(marks.dropFirst()), days: days) }
     }
 
+    @Test(arguments: [Pixels(density: 2), .sharpest])
+    func `from a year into its days each line fades and none goes at once`(screen: Pixels) {
+        // About the longest step that a frame of 8 ms takes on this way.
+        let shares = stride(from: 0.0, through: 0.48, by: 0.04)
+        let step = 0.04 / Design.Target.goes.upperBound
+        for missing in [0.3, 0.5, 1, 2, 4, 16] {
+            let seen = shares.map { share in
+                look(36 - missing, of: 36, on: scale(on: screen, zoom: 5, share: share))?
+                    .thickness(on: screen) ?? 0
+            }
+            let whole = Design.Line.target * screen.density
+            #expect(seen[0] >= 1 && seen.last == 0)
+            #expect(zip(seen, seen.dropFirst()).allSatisfy { $0 - $1 < whole * step + 0.75 })
+        }
+    }
+
+    @Test(arguments: [Pixels(density: 2), .sharpest])
+    func `a line stays as thick while its days melt into the bar of a year`(screen: Pixels) {
+        for missing in [0.051, 0.3, 0.5, 4] {
+            let seen = stride(from: 0.9, through: 5, by: 0.1)
+                .map { zoom in
+                    look(36 - missing, of: 36, on: scale(on: screen, away: 2, zoom: zoom))?
+                        .thickness(on: screen) ?? 0
+                }
+            #expect(seen[0] > 0.99 && seen.allSatisfy { abs($0 - seen[0]) < 0.01 })
+        }
+    }
+
     @Test(arguments: [Pixels(density: 2), .sharpest], [0.0, 1, 5])
     func `a line above a week never stands on its days`(screen: Pixels, zoom: Double) {
         for target in stride(from: 30.0, to: 33, by: 0.1) {
@@ -83,27 +111,30 @@ struct TargetWaysTests {
     }
 
     @Test(arguments: [Pixels(density: 2), .sharpest], [0.0, 1])
-    func `beside a day the line has a pixel of air or no end`(screen: Pixels, zoom: Double) {
+    func `beside a day the line has a pixel of air or no end`(screen: Pixels, zoom: Double) throws {
         for away in stride(from: 0.0, to: 0.32, by: 0.004) {
-            guard let look = look(40, of: 36, on: scale(on: screen, away: away, zoom: zoom)),
-                let day = look.days.first?.block
-            else { continue }
+            let scale = scale(on: screen, away: away, zoom: zoom)
+            let look = try #require(look(40, of: 36, on: scale))
+            let day = try #require(look.days.first?.block)
             let (air, end) = (day.left - look.side, look.side - look.end)
             #expect(end * screen.density < 0.01 || air * screen.density > 0.99)
         }
     }
 
     @Test(arguments: [Pixels(density: 2), .sharpest], [375.0, 1_200])
-    func `no end of the line is seen through the bar of a year`(screen: Pixels, width: Double) {
+    func `no end of a line is seen through the bar of a year`(screen: Pixels, width: Double) throws
+    {
         // A month swings a little beyond its zoom, and nothing jumps there.
-        let sides = [1, 1.02]
-            .map { look(40, of: 36, on: scale(on: screen, zoom: $0, width: width))?.side }
-        #expect(abs((sides[0] ?? 0) - (sides[1] ?? .infinity)) < 1)
+        let sides = try [1, 1.02]
+            .map { zoom in
+                let scale = scale(on: screen, zoom: zoom, width: width)
+                return try #require(look(40, of: 36, on: scale)).side
+            }
+        #expect(abs(sides[0] - sides[1]) < 1)
         for zoom in stride(from: 1.0, through: 5, by: 0.04) {
             let scale = scale(on: screen, zoom: zoom, width: width)
-            guard let look = look(40, of: 36, on: scale), let bar = look.days.last?.block else {
-                continue
-            }
+            let look = try #require(look(40, of: 36, on: scale))
+            let bar = try #require(look.days.last?.block)
             let seen = look.side - max(look.end, bar.left)
             #expect(scale.year < 0.15 || seen * screen.density < 0.01)
         }
