@@ -115,10 +115,10 @@ html:not(.js) #hand{display:none}
 @media (hover:hover){.touch:hover{background:var(--press)}}
 .t-week{--y:9;--h:228}.t-site{--x:326;--w:106;--y:9;--h:415}.t-month{--y:246;--h:88}.t-year{--y:339;--h:88}
 .t-start,html:not(.js) .touch{display:none} /* without the script a touch would scroll away to the list below, which does the same */
-.sheet:has(#o-week:checked){.t-start{display:block;--y:9;--h:80;--w:312}.t-week{display:none}.t-site{--h:80}.t-month{--y:396;--h:54}.t-year{--y:456;--h:54}}
+.sheet:has(#o-week:checked){.t-start{display:block;--y:9;--h:96;--w:312}.t-week{display:none}.t-site{--h:96}.t-month{--y:412;--h:54}.t-year{--y:472;--h:54}}
 .sheet:has(#o-site:checked){.t-start{display:block;--x:136;--y:9;--w:296;--h:234}.t-site{display:none}.t-week,.t-month,.t-year{--w:126}}
-.sheet:has(#o-month:checked){.t-start{display:block;--y:243;--h:93}.t-month{display:none}}
-.sheet:has(#o-year:checked){.t-start{display:block;--y:336;--h:94}.t-year{display:none}}
+.sheet:has(#o-month:checked){.t-start{display:block;--y:243;--h:109}.t-month{display:none}.t-year{--y:355}.t-site{--h:431}}
+.sheet:has(#o-year:checked){.t-start{display:block;--y:336;--h:110}.t-year{display:none}.t-site{--h:431}}
 
 /* 5. their names, one row for each. The chosen one is framed like an open number in the app */
 .numbers{padding-top:26px}
