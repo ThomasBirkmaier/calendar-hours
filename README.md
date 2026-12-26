@@ -41,7 +41,7 @@ the app, its widget extension and the UI tests.
 | --- | --- |
 | [Architecture](docs/architecture.md) | the packages, the way of the data, the rules that keep the figures true |
 | [Design](docs/design.md) | the look and the movement of every screen |
-| [Development](docs/development.md) | the gate, the tests, the evidence, the release |
+| [Development](docs/development.md) | the gate, the tests, the evidence, the homepage, the release |
 
 ## Start
 
