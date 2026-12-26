@@ -14,7 +14,7 @@ public struct OtherCalendarFigure: Hashable, Sendable, Identifiable {
     public let spoken: String
     /// What a tap does.
     public let step: Step
-    /// Whether the events of the calendar are open.
+    /// Whether the titles of the calendar are open.
     public let isOpen: Bool
 
     /// Creates the hours of a calendar in a period with a name, beside what is open.
