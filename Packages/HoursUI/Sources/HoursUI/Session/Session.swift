@@ -25,6 +25,8 @@ public final class Session {
     private(set) var picture: StripPicture
     /// The week above the strip, which is made from it.
     private(set) var weekPicture: WeekPicture
+    /// The event that is read above the days where these always stand, also while it comes or goes.
+    private(set) var eventFade = EventFade()
     /// Whether something is on its way, so that each frame has to be drawn.
     private(set) var isMoving = false
     /// What has hold of the strip.
@@ -63,12 +65,12 @@ public final class Session {
     private var isInFront = false
 
     /// When everything comes to rest after the newest change, or the distant past at rest.
-    var restsFrom: Date { screen.restsFrom(at: changed) }
+    var restsFrom: Date { restsFrom(at: changed) }
 
     /// How long something still moves from now on, which is not positive at rest.
     private var secondsToRest: TimeInterval {
         let moment = now()
-        return screen.restsFrom(at: moment).timeIntervalSince(moment)
+        return restsFrom(at: moment).timeIntervalSince(moment)
     }
 
     /// Creates the session at rest in the week of today.
@@ -104,6 +106,11 @@ public final class Session {
         weekPicture = WeekPicture(above: strip)
     }
 
+    /// Returns when everything comes to rest, or the distant past when it rests at a moment.
+    private func restsFrom(at moment: Date) -> Date {
+        max(screen.restsFrom(at: moment), eventFade.restsFrom(at: moment))
+    }
+
     /// Returns the moment that a frame shows.
     func moment(ofFrame time: Date) -> Date {
         // At rest, the time of the last frame stands still, and it can lie before the end.
@@ -123,9 +130,10 @@ public final class Session {
         changed = moment
         let opensOther = next.place.open != screen.place.open
         screen = next
+        eventFade.read(next.place.event, at: moment)
         // The app proposes settings only while the settings are open.
         if opensOther { showSettings() }
-        let end = next.restsFrom(at: moment)
+        let end = restsFrom(at: moment)
         isMoving = end > moment
         landing.follow(next)
         let heights = next.room.heights(next.pose(at: max(end, moment)))

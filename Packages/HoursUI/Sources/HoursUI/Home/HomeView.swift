@@ -121,10 +121,14 @@ struct HomeView: View {
 
     private var boxes: some View {
         Board {
-            // A finger can pull everywhere above the strip, also between the boxes.
-            Color.clear
-                .contentShape(.rect)
-                .fills(measures.whole)
+            if measures.isWide {
+                EventClicks(week: week) { take(.step($0)) }.fills(measures.whole)
+            } else {
+                // A finger can pull everywhere above the strip, also between the boxes.
+                Color.clear
+                    .contentShape(.rect)
+                    .fills(measures.whole)
+            }
             if openDay != nil {
                 // A tap beside the sheet only takes the sheet away.
                 Button {
