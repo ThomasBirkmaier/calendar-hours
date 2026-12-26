@@ -103,6 +103,8 @@ options="$(strict_options)"
 modules="$(modules)"
 for platform in "${PLATFORMS[@]}"; do check_options "${platform}" "${modules}" "${options}"; done
 check_start_options
+# A UI test that ends with the name of a platform is built for this one only.
+analyze App App/.build/iOS.log +Mac.swift
+analyze App App/.build/macOS.log +iOS.swift
 # The check `unused-code` sees only what the Mac builds of these packages.
-analyze App App/.build/iOS.log
 for package in ${APPLE_ONLY}; do analyze "Packages/${package}/Sources" App/.build/iOS.log; done

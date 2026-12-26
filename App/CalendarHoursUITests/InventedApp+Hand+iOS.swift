@@ -1,4 +1,4 @@
-import XCUIAutomation
+import Foundation
 
 extension InventedApp {
     /// How long a slow simulator may take to show something.
