@@ -265,11 +265,11 @@ tools/release.sh --upload
 It refuses a state that GitHub has not passed and runs the gate again. The last self-test on the main
 branch must have passed, too, even if it ran on an earlier commit. An upload is refused while a
 requirement has failed or outdated evidence. Without any evidence TestFlight still takes the build,
-while the App Store will need some.
+while the App Store will need some. The App Store gets the very build that the testers have tried: after the
+upload, somebody chooses it by hand in App Store Connect, and until then only the own team has it.
 
 The number of the build is the count of commits on the main branch: it grows with each change, needs
-no memory, and tells which state a build holds. `App/Config/ExportOptions.plist` limits a build to the
-testers of the own team; the App Store does not take such a build. The version for users stands in
+no memory, and tells which state a build holds. The version for users stands in
 `App/Config/Project.xcconfig`.
 
 `PrivacyPolicy` in `App/Config/App-Info.plist` is the address of the privacy policy, the same as in App

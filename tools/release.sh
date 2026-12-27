@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Makes the app for the iPhone and the Mac as TestFlight takes it, from the newest state of the main
-# branch, and uploads it only when asked. TestFlight gives the builds to nobody outside of the team.
+# branch, and uploads it only when asked. TestFlight gives a build to the testers of the own team
+# alone, until somebody chooses it for others or for the App Store by hand.
 # With the name of a system, it makes only that app, so that a failed upload can be repeated.
 # Usage: tools/release.sh [--upload] [iOS|macOS]
 # shellcheck source=tools/lib.sh
