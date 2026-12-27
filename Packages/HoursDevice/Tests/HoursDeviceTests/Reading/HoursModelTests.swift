@@ -72,9 +72,11 @@ struct HoursModelTests {
         await followed.source.change(access: .undecided)
         await followed.untilReading { $0.cause == .accessUndecided }
         #expect(followed.model.reading?.evaluation == nil)
+        #expect(followed.model.colors.isEmpty)
         try await followed.model.requestAccess()
         await followed.untilReading { $0.cause == nil }
         #expect(followed.hours == .zero)
+        #expect(followed.model.colors == [FakeStore.work.id: FakeSource.color])
     }
 
     @Test
