@@ -15,6 +15,20 @@ tools/gate.sh      # all checks
 tools/format.sh    # lays out all Swift files
 ```
 
+### On a device of your own
+
+The app is signed for its own team. To run it on your iPhone or Mac, put your own values into these files.
+Without a paid membership at Apple there is no iCloud, so take the two keys with `ubiquity` out as well.
+
+| File | What |
+| --- | --- |
+| `App/Config/Project.xcconfig` | `DEVELOPMENT_TEAM` and `APP_IDENTIFIER` |
+| `App/Config/CalendarHours.entitlements`, `App/Config/Mac.entitlements` | the App Group, `group.` and your identifier |
+| `Packages/HoursUI/Sources/HoursUI/Start/UserDefaults+Shared.swift` | the same App Group |
+
+An app that you pass on needs a name and an icon of its own, see `NOTICE`. The name stands in
+`App/Config/App.xcconfig` and `App/Config/Product.xcconfig`, the icon is `App/CalendarHours/AppIcon.icon`.
+
 ## The gate
 
 A change is added only when `tools/gate.sh` passes. The hooks run it too: before a commit, the
@@ -183,9 +197,8 @@ is ahead of that. When a release is out, somebody starts the workflow `Site` on 
 gh workflow run site.yml
 ```
 
-It delivers `site/` as https://thomasbirkmaier.github.io/calendar-hours/, which is public although the
-repository is private. Pages has to be on before, in the settings of the repository, with GitHub
-Actions as its source.
+It delivers `site/` as https://thomasbirkmaier.github.io/calendar-hours/. Pages has to be on before, in the
+settings of the repository, with GitHub Actions as its source.
 
 The page promises to load nothing from other hosts and to set no cookies, and the check `site` holds
 it to that. Each page also carries a policy with which the browser refuses other hosts, scripts inside
@@ -223,6 +236,13 @@ screen, below the 69 of the status bar:
 - `--y`, `--s` and `data-wide`, the width of a text, in `site/index.html`
 
 With other figures, the events, the texts of the pictures (`alt`) and `span` in `page.js` change.
+
+`README.md` shows the same page: the glass while it runs over the week, and the app with a number open.
+After a change to the page or its pictures, this makes its pictures in `docs/readme` anew:
+
+```sh
+tools/site/readme.sh
+```
 
 ## Release
 
