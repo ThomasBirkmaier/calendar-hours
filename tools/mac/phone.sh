@@ -24,11 +24,13 @@ shoot() {
   xcrun simctl bootstatus "${phone}" -b | tail -n 2
   xcrun simctl status_bar "${phone}" override --time 9:41 --batteryState discharging \
     --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4 --operatorName ''
+  # XCUIDevice has no effect on the look here.
+  xcrun simctl ui "${phone}" appearance dark
   "${LIMIT}" "$3" xcodebuild test -project "${SOURCE}/App/CalendarHours.xcodeproj" \
     -scheme CalendarHours -destination "platform=iOS Simulator,id=${phone}" \
     -derivedDataPath "${OUT}/phone-build" -resultBundlePath "${OUT}/$2.xcresult" \
     -onlyUsePackageVersionsFromResolvedFile -parallel-testing-enabled NO \
-    -only-testing:CalendarHoursUITests/StorePictureTests >"${log}" 2>&1 || status="$?"
+    -only-testing:CalendarHoursUITests/StorePictureTests/testDark >"${log}" 2>&1 || status="$?"
   printf '%s ended with %s\n' "$1" "${status}"
   if [[ "${status}" -ne 0 ]]; then wrong=1; fi
   grep -E '^Test Case .* (passed|failed)|error: ' "${log}" | cut -c 1-300 | head -n 40 ||
@@ -46,5 +48,10 @@ shoot() {
 
 xcrun simctl list runtimes | grep iOS || true
 shoot "iPhone 18 Pro Max" phone "$(($1 * 6 / 10))"
-shoot "iPhone Duo" duo "$(($1 * 3 / 10))"
+# What a test can do with the iPhone that folds.
+duo="$(newest 'iPhone Duo')"
+xcrun simctl boot "${duo}" || true
+xcrun simctl help 2>&1 | head -n 80
+xcrun simctl help ui 2>&1 | head -n 60
+xcrun simctl io "${duo}" enumerate 2>&1 | head -n 80
 exit "${wrong}"

@@ -7,7 +7,6 @@ final class StorePictureTests: XCTestCase {
 
     /// Goes through the views that the App Store shows, in the light.
     func testLight() {
-        XCUIDevice.shared.appearance = .light
         let app = InventedApp(on: Self.day)
         XCTAssertTrue(app.shows(year: "2026"))
         keep("1-home-light")
@@ -31,13 +30,11 @@ final class StorePictureTests: XCTestCase {
         keep("5-settings-light")
     }
 
-    /// Shows the first view in the dark.
+    /// Shows the first view in the look that the device has.
     func testDark() {
-        XCUIDevice.shared.appearance = .dark
         let app = InventedApp(on: Self.day)
         XCTAssertTrue(app.shows(year: "2026"))
         keep("6-home-dark")
-        XCUIDevice.shared.appearance = .light
     }
 
     /// Keeps a picture of the screen once everything has come to rest.
