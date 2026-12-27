@@ -1,0 +1,58 @@
+{
+  "subtitle": "Work hours from your calendar",
+  "promotionalText": "See week, month and year against your weekly target, and your share of days on site. The app reads the calendar that you keep anyway, and changes nothing in it.",
+  "keywords": "timesheet,overtime,tracker,office,attendance,commute,weekly,target,hybrid,flextime,vacation,home",
+  "description": [
+    "Your working hours are in your calendar already. Calendar Hours reads them and shows week, month and year against your weekly target. There is nothing to start, to stop or to type in twice.",
+    "",
+    "ON ONE SCREEN",
+    "Hours and target of this week, this month and this year. What is planned counts like what is done, so on Monday you see how the week will end.",
+    "",
+    "EVERY NUMBER OPENS",
+    "Open the hours and see the days and events they are made of. Slide the glass over the strip of weeks to look at any other week.",
+    "",
+    "DAYS OFF",
+    "Vacation, sick days and holidays lower the target of their week by one fifth each. Your target can change with any month.",
+    "",
+    "DAYS ON SITE, IF YOU WANT THEM",
+    "Keep your commutes in a calendar of their own, and the app shows your share of days on site, how many more your goal needs, and your time with the commute. Without such a calendar nothing of it appears.",
+    "",
+    "OTHER CALENDARS",
+    "See how many hours went into training, studies or anything else, down to the single title. Leave out the calendars you do not want to see.",
+    "",
+    "WIDGETS",
+    "For the Home Screen, the Lock Screen and the desktop of the Mac.",
+    "",
+    "YOUR CALENDAR STAYS YOURS",
+    "The app only reads. It has no account, no server, no tracking, no advertising and no code of third parties. Events never leave your device. Only the settings go to your own iCloud, so that iPhone and Mac show the same. The source code is public, so everybody can check this.",
+    "",
+    "Calendar Hours is made for a working week from Monday to Friday. It is in English and free."
+  ],
+  "copyright": "2026 Thomas Birkmaier",
+  "supportUrl": "https://thomasbirkmaier.github.io/legal.html#impressum",
+  "marketingUrl": "https://thomasbirkmaier.github.io/calendar-hours/",
+  "privacyPolicyUrl": "https://thomasbirkmaier.github.io/calendar-hours/privacy.html",
+  "primaryCategory": "PRODUCTIVITY",
+  "secondaryCategory": "BUSINESS",
+  "pictures": {
+    "IOS": {
+      "APP_IPHONE_67": [
+        "phone-1-home-light.png",
+        "phone-2-week-light.png",
+        "phone-3-on-site-light.png",
+        "phone-4-year-light.png",
+        "phone-5-settings-light.png",
+        "phone-6-home-dark.png"
+      ]
+    },
+    "MAC_OS": {
+      "APP_DESKTOP": [
+        "mac-1-week-light.png",
+        "mac-2-month-light.png",
+        "mac-3-year-light.png",
+        "mac-4-week-dark.png",
+        "mac-5-settings-light.png"
+      ]
+    }
+  }
+}
