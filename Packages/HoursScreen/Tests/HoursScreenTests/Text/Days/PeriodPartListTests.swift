@@ -62,11 +62,23 @@ struct PeriodPartListTests {
     }
 
     @Test
-    mutating func `a week with work in another month is not off`() {
+    mutating func `a week is off in a month when only its days in another one have work`() {
         scenario.addOrdinaryDays(Day(28, 9, 2_026)...Day(30, 9, 2_026))
         scenario.addAllDay("Hiking", on: Day(1, 10, 2_026)...Day(2, 10, 2_026))
-        let week = scenario.parts(of: .hours(.month))[0]
-        #expect(week.spoken == "Week 40, 28 September to 4 October: actual 0 hours")
+        let (september, october) = (Day(30, 9, 2_026), Day(1, 10, 2_026))
+        let hours = scenario.parts(of: .hours(.month), at: september).last?.spoken
+        #expect(hours == "Week 40, 28 to 30 September: actual 24 hours")
+        #expect(
+            scenario.parts(of: .hours(.month), at: october)[0].spoken
+                == "Week 40, 1 to 4 October: off"
+        )
+    }
+
+    @Test
+    mutating func `a weekend alone is not off, and a single day is spoken as one`() {
+        scenario.addAllDay("Hiking", on: Month(10, of: 2_026).days)
+        let november = scenario.parts(of: .hours(.month), at: Day(2, 11, 2_026))
+        #expect(november[0].spoken == "Week 44, 1 November: actual 0 hours")
     }
 
     @Test
