@@ -23,11 +23,6 @@ extension InventedApp {
         flick(way, in: app, at: height)
     }
 
-    /// Everything stands in one column already.
-    func makeNarrow() {
-        // The window cannot be wider.
-    }
-
     /// Opens the settings.
     func openSettings() { press("settings") }
 
