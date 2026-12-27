@@ -7,6 +7,8 @@ struct CalendarGridView: View {
     let lineup: OthersLineup
     /// The places, of which the first one belongs to the period.
     let places: [Box]
+    /// The room for the dot in each of them.
+    let dots: CalendarCell.Space
     /// Does what a tap asks for.
     let take: (Step) -> Void
 
@@ -27,7 +29,7 @@ struct CalendarGridView: View {
         Button {
             take(step)
         } label: {
-            CalendarCellView(content: content, isOnSheet: true, space: nil)
+            CalendarCellView(content: content, isOnSheet: true, space: dots)
                 .padding(.horizontal, HomeMeasures.besideCell)
         }
         .buttonStyle(PressStyle())
