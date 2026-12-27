@@ -114,65 +114,61 @@ quit_app() {
   sleep 1
 }
 
-# Goes through the window as it is at the first start, in both looks and both widths.
-look_around() {
-  printf 'its first place and size: '
-  ask_app 'get {position, size} of window 1'
-  printf 'its menus: '
-  ask_app 'get name of every menu item of menu 1 of every menu bar item of menu bar 1'
-
-  # The menu stays open until a key closes it, and so long the app answers nothing.
-  ask_app 'click menu bar item "View" of menu bar 1' &
-  sleep 2
-  take menu-view-light all
-  ask 'key code 53'
-  wait
-
-  press 'keystroke "2" using command down'
-  take month-light
-  press 'keystroke "3" using command down'
-  take year-light
-  press 'keystroke "1" using command down'
-  press 'keystroke "i" using command down'
-  take rules-light
-  press 'key code 53'
-  press 'keystroke "," using command down'
-  take settings-light all
-  press 'key code 53'
-
-  ask 'tell appearance preferences to set dark mode to true'
-  sleep 2
-  take week-dark
-  ask_app 'set size of window 1 to {400, 700}'
-  sleep 2
-  take narrow-dark
-  ask 'tell appearance preferences to set dark mode to false'
-  sleep 2
-  take narrow-light
-  press 'key code 123 using command down'
-  take narrow-today
-  press 'keystroke "t" using command down'
-  ask_app 'set size of window 1 to {1120, 772}'
+# Prints a file as it is, for a picture in all its pixels.
+# Usage: hand_out <name> <file>
+hand_out() {
+  local bytes sum
+  bytes="$(wc -c <"$2" | tr -d ' ')"
+  sum="$(cksum <"$2" | cut -d ' ' -f 1)"
+  printf 'picture-begin %s.png %s %s\n' "$1" "${bytes}" "${sum}"
+  base64 <"$2" | tr -d '\n' | fold -w 2000
+  printf '\npicture-end %s.png\n' "$1"
 }
 
-[[ -d "${APP}" ]] || fail "there is no app to start"
-# macOS 27 keeps the right to ask in a place that GitHub may not have been able to prepare.
-answer="$(ask 'get name of first process')"
-[[ -n "${answer}" ]] || go_blind
-start_app
-take week-light
-if [[ "${sees}" == true ]]; then look_around; fi
+# Takes the front window of the app with its shadow, as far as it lies in the usual layer.
+# Usage: snap <name>
+snap() {
+  local file="${OUT}/$1.png" number
+  check_alive "before the picture $1"
+  "${OUT}/windows" | sed "s/^/$1: /"
+  number="$("${OUT}/windows" | awk '$2 == 0 { print $1; exit }')"
+  "${LIMIT}" 10 screencapture -x -l "${number}" "${file}" || return 0
+  sips -g pixelWidth -g pixelHeight "${file}" | tail -n 2
+  hand_out "$1" "${file}"
+}
+
+# Goes through what the window shows in one look.
+# Usage: go_through <name of the look>
+go_through() {
+  snap "week-$1"
+  press 'keystroke "2" using command down'
+  snap "month-$1"
+  press 'keystroke "3" using command down'
+  snap "year-$1"
+  press 'keystroke "1" using command down'
+}
+
+"${TOOLS_DIR}/mac/helpers.sh"
+"${OUT}/display" &
+display="$!"
+sleep 8
+system_profiler SPDisplaysDataType || true
+start_app -settings complete
+ask_app 'set position of window 1 to {160, 60}'
+ask_app 'set size of window 1 to {1120, 772}'
+sleep 2
+take screen-light all
+go_through light
+press 'key code 48'
+snap key-light
+press 'key code 53'
+press 'keystroke "," using command down'
+snap settings-light
+take settings-screen all
+press 'keystroke "w" using command down'
+ask 'tell appearance preferences to set dark mode to true'
+sleep 2
+go_through dark
 quit_app
-if [[ "${sees}" != true ]]; then
-  start_app -AppleInterfaceStyle Dark
-  take week-dark
-  quit_app
-fi
-# The first start opens the settings by itself, beside the window with the figures.
-start_app -settings empty
-take first-start-light all
-quit_app
-start_app -settings empty "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
-take first-start-narrow all
-quit_app
+kill "${display}"
 exit "${wrong}"
