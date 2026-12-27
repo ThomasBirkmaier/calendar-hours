@@ -118,65 +118,74 @@ quit_app() {
 # macOS 27 keeps the right to ask in a place that GitHub may not have been able to prepare.
 answer="$(ask 'get name of first process')"
 [[ -n "${answer}" ]] || go_blind
-# Lists everything in the window with its role, its name and its place.
+# Lists everything in the window of an app with its role, its names and its place.
 cat >"${OUT}/tree.scpt" <<'END'
-on run
+on run arguments
   set found to ""
-  tell application "System Events" to tell process "Calendar Hours"
+  tell application "System Events" to tell process (item 1 of arguments)
     set all_ to entire contents of window 1
     repeat with n from 1 to count of all_
       set e to item n of all_
+      set one to (n as text) & " " & (role of e)
       try
-        set {x, y} to position of e
-        set {w, h} to size of e
-        set found to found & n & " " & role of e & " (" & x & " " & y & " " & w & " " & h & ") " & \
-          description of e & linefeed
+        set one to one & " at " & (item 1 of (get position of e)) & " " & (item 2 of (get position of e))
+        set one to one & " size " & (item 1 of (get size of e)) & " " & (item 2 of (get size of e))
       end try
+      try
+        set one to one & " description=" & (description of e)
+      end try
+      try
+        set one to one & " value=" & ((value of e) as text)
+      end try
+      set found to found & one & linefeed
     end repeat
   end tell
   return found
 end run
 END
-cat >"${OUT}/open.scpt" <<'END'
-on run
-  tell application "System Events" to tell process "Calendar Hours"
-    set all_ to entire contents of window 1
-    repeat with n from 1 to count of all_
-      set e to item n of all_
-      try
-        if description of e starts with "Training, October" then
-          perform action "AXPress" of e
-          return "opened"
-        end if
-      end try
-    end repeat
-  end tell
-  return "not found"
-end run
-END
 
-# Asks at some places of the window what lies there.
-probe() {
-  local place
-  for place in "200 280" "106 375" "200 408" "200 440" "200 470" "220 600" "60 640"; do
-    printf '%s at %s: ' "$1" "${place}"
-    ask "click at {${place% *}, $((30 + ${place#* }))}"
-    sleep 1
-  done
+# A plain window with a text and a button, to tell what the system does from what our app does.
+mkdir -p "${OUT}/plain"
+cat >"${OUT}/plain/main.swift" <<'END'
+import SwiftUI
+
+struct Plain: App {
+    var body: some Scene {
+        WindowGroup("Plain") {
+            VStack(spacing: 0) {
+                Text("A text").frame(width: 300, height: 100)
+                Button("A button") {}.frame(width: 300, height: 100)
+                ScrollView { Button("In a list") {}.frame(width: 300, height: 100) }.frame(height: 100)
+            }
+        }
+    }
 }
 
-for way in none 1 2 3; do
-  printf 'way %s\n' "${way}"
-  start_app -probe "${way}" "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
-  press 'keystroke "2" using command down'
-  probe "way ${way}, month"
-  "${LIMIT}" 40 osascript "${OUT}/open.scpt" || true
-  sleep 2
-  take "way-${way}"
-  if [[ "${way}" == none || "${way}" == 3 ]]; then
-    "${LIMIT}" 60 osascript "${OUT}/tree.scpt" || true
-  fi
-  probe "way ${way}, titles"
-  quit_app
+NSApplication.shared.setActivationPolicy(.regular)
+Plain.main()
+END
+swiftc -o "${OUT}/plain/plain" "${OUT}/plain/main.swift"
+"${OUT}/plain/plain" &
+plain=$!
+sleep 6
+"${LIMIT}" 60 osascript "${OUT}/tree.scpt" plain || true
+corner="$("${LIMIT}" 20 osascript -e 'tell application "System Events" to tell process "plain" to get position of window 1')"
+printf 'the plain window is at %s\n' "${corner}"
+x="${corner%%,*}"
+y="${corner##*, }"
+for down in 80 180 280; do
+  printf 'plain, %s below the top: ' "${down}"
+  "${LIMIT}" 20 osascript -e "tell application \"System Events\" to tell process \"plain\" to click at {$((x + 150)), $((y + down))}" || true
 done
+kill "${plain}"
+
+start_app "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
+press 'keystroke "2" using command down'
+take month
+"${LIMIT}" 100 osascript "${OUT}/tree.scpt" "Calendar Hours" || true
+for place in "106 375" "200 408" "200 440"; do
+  printf 'app at %s: ' "${place}"
+  ask "click at {${place% *}, $((30 + ${place#* }))}"
+done
+quit_app
 exit "${wrong}"
