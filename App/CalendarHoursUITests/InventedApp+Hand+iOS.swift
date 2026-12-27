@@ -6,9 +6,8 @@ extension InventedApp {
     /// The button that leads to the settings of the device.
     static let systemSettings = "Open Settings"
 
-    /// Both windows take the whole display, and need no options for that.
+    /// The window takes the whole display, and needs no options for that.
     static let wide: [String] = []
-    static let narrow: [String] = []
 
     /// Returns whether a figure stands open for good, which none does on a phone.
     static func isAlwaysOpen(_: Figure) -> Bool { false }
@@ -22,6 +21,11 @@ extension InventedApp {
     func go(_ way: Way) {
         let height = 0.2
         flick(way, in: app, at: height)
+    }
+
+    /// Everything stands in one column already.
+    func makeNarrow() {
+        // The window cannot be wider.
     }
 
     /// Opens the settings.

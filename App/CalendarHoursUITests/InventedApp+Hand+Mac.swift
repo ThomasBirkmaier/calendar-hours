@@ -10,14 +10,7 @@ extension InventedApp {
     ///
     /// The numbers are its left and lower edge, its size and the display that they were made for,
     /// which the system fits to the real one.
-    static let wide = anew + [frame, "0 0 1120 720 0 0 1120 743 "]
-    /// Starts with a window in which everything stands in one column, as on an iPhone.
-    static let narrow = anew + [frame, "0 0 440 720 0 0 1120 743 "]
-    /// Keeps the system from bringing back the window of the last test, which would win over its
-    /// place.
-    private static let anew = ["-ApplePersistenceIgnoreState", "YES"]
-    /// The name by which the system keeps the place of the window, over which an option wins.
-    private static let frame = "-NSWindow Frame main"
+    static let wide = ["-NSWindow Frame main", "0 0 1120 720 0 0 1120 743 "]
 
     /// Returns whether a figure stands open for good, as the week does in the wide window of the
     /// first start.
@@ -32,6 +25,24 @@ extension InventedApp {
     /// Goes to the next week, month or year on the way with the keys of the menu.
     func go(_ way: Way) {
         app.typeKey(way == .back ? .leftArrow : .rightArrow, modifierFlags: .command)
+    }
+
+    /// Pulls the right edge of the window to the left until everything stands in one column.
+    ///
+    /// An option for the place, as for a wide window, loses against what the system remembers of
+    /// the tests before.
+    func makeNarrow() {
+        let window = app.windows["main"]
+        let (middle, width, moment) = (0.5, 440.0, 0.3)
+        window.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: middle))
+            .withOffset(CGVector(dx: -1, dy: 0))
+            .click(
+                forDuration: moment,
+                thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: middle))
+                    .withOffset(CGVector(dx: width, dy: 0)),
+                withVelocity: .default,
+                thenHoldForDuration: moment,
+            )
     }
 
     /// Opens the window with the settings.
