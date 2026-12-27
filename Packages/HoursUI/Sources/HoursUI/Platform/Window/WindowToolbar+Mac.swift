@@ -26,7 +26,7 @@
             ToolbarItem {
                 // The bar measures an item only once, so there is none before it has its words.
                 if !notices.isEmpty {
-                    NoticeItem(rows: notices, take: take).id(notices.map(\.id))
+                    NoticeItem(rows: notices, take: take).id(notices.map(\.words))
                 }
             }
             .sharedBackgroundVisibility(.hidden)

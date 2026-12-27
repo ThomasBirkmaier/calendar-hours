@@ -19,7 +19,7 @@
             VStack(alignment: .trailing, spacing: 0) {
                 ForEach(rows) { row in
                     text(of: row)
-                        .accessibilityLabel(Text(verbatim: row.notice.words.spoken))
+                        .accessibilityLabel(Text(verbatim: row.words.spoken))
                 }
             }
             .fixedSize()
@@ -29,7 +29,7 @@
 
         @ViewBuilder
         private func text(of row: NoticeRow) -> some View {
-            let words = row.notice.words
+            let words = row.words
             if let tap = words.tap {
                 Button(words.text) { take(tap) }
                     .buttonStyle(

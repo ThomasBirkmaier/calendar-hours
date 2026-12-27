@@ -14,8 +14,9 @@ struct NoticeItemTests {
     private static func drawing(
         _ notices: [Notice],
         _ scheme: ColorScheme = .light,
-    ) -> (height: Double, drawing: Drawing) {
-        let room = Room(size: Size(width: 440, height: 860), hasTitleBar: true)
+        window: Double = 1_120,
+    ) -> (size: CGSize, drawing: Drawing) {
+        let room = Room(size: Size(width: window, height: 860), hasTitleBar: true)
         let item = NoticeItem(rows: NoticeRow.rows(of: notices, in: room)) { tap in
             Issue.record("Nobody has asked for \(tap).")
         }
@@ -23,26 +24,28 @@ struct NoticeItemTests {
         ImageRenderer(content: item).render { size, _ in ideal = size }
         let ground = scheme == .dark ? Color.black : .white
         let view = item.environment(\.colorScheme, scheme)
-        return (ideal.height, Drawing(of: view, on: ground, width: width, height: 60))
+        return (ideal, Drawing(of: view, on: ground, width: width, height: 60))
     }
 
     @Test
     func `texts are 17 apart, and 15 when there are three`() {
-        #expect(Self.drawing([.notStored]).height == 17)
-        #expect(Self.drawing([.notStored, .updateNeeded]).height == 34)
-        #expect(Self.drawing([.notStored, .updateNeeded, .holidaysOpen]).height == 15 + 15 + 19)
+        #expect(Self.drawing([.notStored]).size.height == 17)
+        #expect(Self.drawing([.notStored, .updateNeeded]).size.height == 34)
+        #expect(
+            Self.drawing([.notStored, .updateNeeded, .holidaysOpen]).size.height == 15 + 15 + 19
+        )
     }
 
     @Test
     func `a question that stands alone is as high as a button of the bar`() {
-        let (height, drawing) = Self.drawing([.holidaysOpen])
-        #expect(height == 36)
+        let (size, drawing) = Self.drawing([.holidaysOpen])
+        #expect(size.height == 36)
         // The hairline around it is 23 high there, and 19 below another notice.
         let middle = Self.width / 4
         let lines = (0..<60).filter { drawing.brightness(middle, $0) < 250 }
         #expect(((lines.last ?? 0) - (lines.first ?? 0) - 22).magnitude < 1)
         let below = Self.drawing([.updateNeeded, .holidaysOpen])
-        #expect(below.height == 17 + 19)
+        #expect(below.size.height == 17 + 19)
     }
 
     @Test(arguments: [(Notice.notStored, UInt8(120)), (.holidaysOpen, 200)])
@@ -55,9 +58,16 @@ struct NoticeItemTests {
         #expect(brightest > light)
     }
 
+    // With all its words, macOS 27 hides the question and the button in a menu there.
+    @Test(arguments: [Notice.notStored, .updateNeeded, .holidaysOpen])
+    func `in a narrow window a notice is short`(notice: Notice) {
+        #expect(Self.drawing([notice], window: 400).size.width < 90)
+        #expect(Self.drawing([notice], window: 500).size.width > 100)
+    }
+
     @Test
     func `nothing to say takes no room`() {
-        #expect(Self.drawing([]).height == 0)
+        #expect(Self.drawing([]).size.height == 0)
         #expect(!Self.drawing([]).drawing.isPainted(from: 0, to: Self.width))
     }
 }

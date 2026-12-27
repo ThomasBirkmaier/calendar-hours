@@ -140,19 +140,20 @@ of it is no evidence (`architecture.md`, “Tests and evidence”).
 ## Look at the app on a Mac of GitHub
 
 The gate builds the app for the Mac but does not start it, and nothing else here runs it on the system
-that it needs. A push to a branch below `mac/` starts `tools/mac.sh` on a Mac of GitHub with macOS 27:
+that it needs. A push to a branch below `mac/` starts `tools/mac.sh` on a Mac of GitHub with macOS 27, and
+beside it the whole gate, with the parts that Linux leaves out:
 
 ```sh
 git push origin HEAD:mac/<name>
 ```
 
-It builds the app with the newest Xcode there, takes pictures of its window with invented calendars and
-runs the UI tests. The commit is signed for that machine alone, so the app has neither its group nor its
-store in iCloud there. A warning does not end the build, because that Xcode can be another one than the
-pinned one. Each part has a time limit, and the next one runs even after a failure. When the system does
-not let a script use the menus and keys of the app, the pictures show the whole screen, and those of the
-UI tests stand in for the rest. Everything that it finds stands in the log, the pictures as text between
-`picture-begin` and `picture-end`. One minute costs far more than on Linux, so nothing else starts it.
+`tools/mac.sh` builds the app with the newest Xcode there, takes pictures of its window with invented
+calendars and runs the UI tests. The commit is signed for that machine alone, so the app has neither its group
+nor its store in iCloud there. A warning does not end the build, because that Xcode can be another one than
+the pinned one. Each part has a time limit, and the next one runs even after a failure. When the system does
+not let a script use the menus and keys of the app, the pictures show the whole screen, and those of the UI
+tests stand in for the rest. Everything that it finds stands in the log, the pictures as text between
+`picture-begin` and `picture-end`.
 
 ## Start with invented calendars
 

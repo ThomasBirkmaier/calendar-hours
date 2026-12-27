@@ -17,6 +17,18 @@ struct ToolbarNoticesTests {
     }
 
     @Test
+    func `a narrow window shows short words and speaks all of them`() {
+        let (narrow, wide) = (Room.window(499), Room.window(500))
+        for notice in [Notice.notStored, .updateNeeded, .holidaysOpen] {
+            #expect(wide.wordsInToolbar(of: notice) == notice.words)
+            let words = narrow.wordsInToolbar(of: notice)
+            #expect(words.text.count <= 10 && words.text.count < notice.words.text.count)
+            #expect(words.spoken == notice.words.spoken)
+            #expect(words.tap == notice.words.tap)
+        }
+    }
+
+    @Test
     func `their rows stand close together around the middle of the toolbar`() {
         let room = Room.window(1_120)
         let heights = { (notices: [Notice]) in room.rows(of: notices).map(\.height) }

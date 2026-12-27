@@ -5,4 +5,11 @@ extension Wording {
         static let updateNeeded = "App update needed"
         static let holidaysOpen = "Which holidays are off?"
     }
+
+    /// The same in the toolbar of a narrow window.
+    enum ShortNotices {
+        static let notStored = "Not saved"
+        static let updateNeeded = "Update app"
+        static let holidaysOpen = "Holidays?"
+    }
 }

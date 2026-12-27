@@ -281,7 +281,7 @@ WITH, all feet and the bar of 2026 are 10 less in these sheets, where its two ro
 
 | | A cause: a figure is missing | A notice: no figure is missing |
 | --- | --- | --- |
-| Texts | "Vacation calendar missing", "Commute calendar missing", "Calendars missing", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?" |
+| Texts | "Vacation calendar missing", "Commute calendar missing", "Calendars missing", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?"; in a window less than 500 wide "Not saved", "Update app", "Holidays?", spoken in full |
 | Place | page and sheet: right end of the leaf of the week, its top 14 above the foot of "On site"; column: the row below the line of the week, as on the iPhone | every arrangement: in the toolbar in the place of "Today", its right end 6 before the i |
 | Form | 15 `soft` in one line, ends at the right; the framed word "Choose" 9 below | 13 `soft` in one line; the question is a framed word itself, 13 semibold |
 | Gives way | days on site, bars, targets, difference, as on the iPhone; [only the days on site](states.md) while nothing but a commute calendar is missing | nothing |

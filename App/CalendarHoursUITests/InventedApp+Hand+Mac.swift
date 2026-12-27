@@ -2,8 +2,6 @@ import XCUIAutomation
 
 extension InventedApp {
     /// How long a Mac may take to show something.
-    ///
-    /// Each minute of its time costs money.
     static let patience: TimeInterval = 8
     /// The button that leads to the settings of the device.
     static let systemSettings = "Open System Settings"
