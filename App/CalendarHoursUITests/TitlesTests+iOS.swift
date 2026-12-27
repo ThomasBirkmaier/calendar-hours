@@ -1,6 +1,8 @@
 import XCTest
 
 /// How a calendar and the work open into their titles, and a title into its events.
+///
+/// A Mac hides the names of these buttons from tests, because VoiceOver speaks others there.
 @MainActor
 final class TitlesTests: XCTestCase {
     /// A calendar opens in a month, a title of it opens, and each tap leads back again.
