@@ -143,12 +143,14 @@ of it is no evidence (`architecture.md`, “Tests and evidence”).
 ## Look at the app on a Mac of GitHub
 
 The gate builds the app for the Mac but does not start it, and nothing else here runs it on the system
-that it needs. A push to a branch below `mac/` starts `tools/mac.sh` on a Mac of GitHub with macOS 27, and
-beside it the whole gate, with the parts that Linux leaves out:
+that it needs. A push to a branch below `mac/` starts `tools/mac.sh` on a Mac of GitHub with macOS 27:
 
 ```sh
 git push origin HEAD:mac/<name>
 ```
+
+Beside it run the whole gate, with the parts that Linux leaves out, and `tools/evidence.sh`. The log has the
+file of the evidence as packed text between `evidence-begin` and `evidence-end`.
 
 `tools/mac.sh` builds the app with the newest Xcode there, takes pictures of its window with invented
 calendars and runs the UI tests. The commit is signed for that machine alone, so the app has neither its group

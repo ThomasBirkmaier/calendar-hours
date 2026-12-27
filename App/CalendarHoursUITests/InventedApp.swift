@@ -35,12 +35,6 @@ struct InventedApp {
         self.init(on: day, region: region, options: Self.wide)
     }
 
-    /// Starts the app on a day in a window as narrow as an iPhone, where the titles of a calendar
-    /// open as well.
-    init(narrowOn day: String) {
-        self.init(on: day, region: "en_GB", options: Self.narrow)
-    }
-
     private init(on day: String, region: String, options: [String]) {
         app.launchArguments = ["-invented", day, "-AppleLocale", region] + options
         app.launch()

@@ -21,16 +21,6 @@ tell_machine() {
   automationmodetool || true
 }
 
-# The machines of GitHub have less motion and no glass, unlike the Mac of most people.
-show_all_effects() {
-  local effect
-  for effect in reduceMotion reduceTransparency; do
-    defaults write com.apple.universalaccess "${effect}" -bool false || true
-    printf '%s: ' "${effect}"
-    defaults read com.apple.universalaccess "${effect}" || true
-  done
-}
-
 # Changes a file of the copy, and refuses to go on when it does not hold what has to change.
 # Usage: change <file> <text to find> <text in its place, as sed takes it>
 change() {
@@ -70,5 +60,5 @@ allow_warnings
 leave_out_rights
 printf 'In the copy that is built here:\n'
 printf -- '- %s\n' 'warnings are no errors' 'the app has no group and no store in iCloud'
-show_all_effects
+"${TOOLS_DIR}/mac/effects.sh"
 tell_machine
