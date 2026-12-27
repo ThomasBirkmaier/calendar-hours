@@ -192,7 +192,9 @@ public final class HoursModel {
     /// show neither figures nor a cause.
     private func look(_ demand: Demand) async -> Look {
         let look = await Self.look(at: source, for: demand, clock: moment.clock)
-        let found = await Self.colors(of: source)
+        // Before the person has decided, even this question could let the system ask them.
+        let isGranted = look.snapshot.access == .granted
+        let found = isGranted ? await Self.colors(of: source) : [:]
         if colors != found { colors = found }
         if !Task.isCancelled, currentMoment() != moment { refresh() }
         return look
