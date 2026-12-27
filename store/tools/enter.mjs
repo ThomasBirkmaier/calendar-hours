@@ -1,5 +1,6 @@
 // Shows, or enters, the texts and pictures for the App Store. It never submits and never deletes.
 // Usage: node enter.mjs show
+//        node enter.mjs offer          (no to every question on age, no price, all countries)
 //        node enter.mjs enter <listing.json> <folder with the pictures as PNG>
 // The access comes from ~/.appstoreconnect, as in tools/release.sh. Nothing of it is printed.
 import { createHash, createPrivateKey, sign } from "node:crypto";
@@ -34,11 +35,11 @@ const token = () => {
   return `${body}.${signature.toString("base64url")}`;
 };
 
-const ask = async (method, path, data) => {
+const ask = async (method, path, data, included) => {
   const answer = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
     method,
     headers: { authorization: `Bearer ${token()}`, "content-type": "application/json" },
-    body: data && JSON.stringify({ data }),
+    body: data && JSON.stringify({ data, included }),
   });
   const text = await answer.text();
   if (!answer.ok) {
@@ -80,8 +81,8 @@ const show = async () => {
       console.log(`  ${kind}`, category.data?.id ?? "none");
     }
   }
-  const { data: app } = await get(`/v1/apps/${APP}`);
-  console.log("APP", JSON.stringify(app.attributes));
+  const { data: record } = await get(`/v1/apps/${APP}`);
+  console.log("APP", JSON.stringify(record.attributes));
   for (const [name, path] of [
     ["PRICE", `/v1/apps/${APP}/appPriceSchedule`],
     ["COUNTRIES", `/v1/apps/${APP}/appAvailabilityV2`],
@@ -185,7 +186,105 @@ const enter = async (listing, folder) => {
   });
 };
 
+const NO = [
+  "advertising",
+  "ageAssurance",
+  "gambling",
+  "healthOrWellnessTopics",
+  "lootBox",
+  "messagingAndChat",
+  "parentalControls",
+  "unrestrictedWebAccess",
+  "userGeneratedContent",
+];
+const NONE = [
+  "alcoholTobaccoOrDrugUseOrReferences",
+  "contests",
+  "gamblingSimulated",
+  "gunsOrOtherWeapons",
+  "horrorOrFearThemes",
+  "matureOrSuggestiveThemes",
+  "medicalOrTreatmentInformation",
+  "profanityOrCrudeHumor",
+  "sexualContentGraphicAndNudity",
+  "sexualContentOrNudity",
+  "violenceCartoonOrFantasy",
+  "violenceRealistic",
+  "violenceRealisticProlongedGraphicOrSadistic",
+];
+
+const enterAge = async () => {
+  const info = (await infos()).find(isDraft);
+  const { data: age } = await get(`/v1/appInfos/${info.id}/ageRatingDeclaration`);
+  const asked = Object.keys(age.attributes);
+  console.log("not answered here:", asked.filter((one) => ![...NO, ...NONE].includes(one)).join(", "));
+  await change("ageRatingDeclarations", age.id, {
+    ...Object.fromEntries(NO.filter((one) => asked.includes(one)).map((one) => [one, false])),
+    ...Object.fromEntries(NONE.filter((one) => asked.includes(one)).map((one) => [one, "NONE"])),
+  });
+};
+
+const app = { data: { type: "apps", id: APP } };
+
+const enterPrice = async () => {
+  if ((await get(`/v1/apps/${APP}/appPriceSchedule`).catch(() => ({}))).data) {
+    console.log("a price is there already, so it stays");
+    return;
+  }
+  const points = await get(`/v1/apps/${APP}/appPricePoints?filter[territory]=USA&limit=200`);
+  const free = points.data.find((one) => Number(one.attributes.customerPrice) === 0);
+  const price = { type: "appPrices", id: "${free}" };
+  await ask(
+    "POST",
+    "/v1/appPriceSchedules",
+    {
+      type: "appPriceSchedules",
+      relationships: {
+        app,
+        baseTerritory: { data: { type: "territories", id: "USA" } },
+        manualPrices: { data: [price] },
+      },
+    },
+    [
+      {
+        ...price,
+        attributes: { startDate: null, endDate: null },
+        relationships: { appPricePoint: { data: { type: "appPricePoints", id: free.id } } },
+      },
+    ],
+  );
+  console.log("entered: free");
+};
+
+const enterCountries = async () => {
+  if ((await get(`/v1/apps/${APP}/appAvailabilityV2`).catch(() => ({}))).data) {
+    console.log("countries are chosen already, so they stay");
+    return;
+  }
+  const territories = (await get("/v1/territories?limit=200")).data;
+  const entry = (one) => ({ type: "territoryAvailabilities", id: `\${${one.id}}` });
+  await ask(
+    "POST",
+    "/v2/appAvailabilities",
+    {
+      type: "appAvailabilities",
+      attributes: { availableInNewTerritories: true },
+      relationships: { app, territoryAvailabilities: { data: territories.map(entry) } },
+    },
+    territories.map((one) => ({
+      ...entry(one),
+      attributes: { available: true },
+      relationships: { territory: { data: { type: "territories", id: one.id } } },
+    })),
+  );
+  console.log("entered: countries", territories.length);
+};
+
 const [mode, file, folder] = process.argv.slice(2);
 if (mode === "show") await show();
-else if (mode === "enter" && folder) await enter(JSON.parse(readFileSync(file, "utf8")), folder);
-else throw new Error("usage: enter.mjs show | enter <listing.json> <folder>");
+else if (mode === "offer") {
+  await enterAge();
+  await enterPrice();
+  await enterCountries();
+} else if (mode === "enter" && folder) await enter(JSON.parse(readFileSync(file, "utf8")), folder);
+else throw new Error("usage: enter.mjs show | offer | enter <listing.json> <folder>");
