@@ -246,6 +246,9 @@ tools/site/readme.sh
 
 ## Release
 
+This is the way of the app to TestFlight. A release on GitHub, with its tag and its notes, is described in
+[releases](releases/README.md).
+
 The command makes the app for the iPhone and the Mac from the newest state of the main branch, signed
 for TestFlight, and leaves both in `App/.build/release`. It uploads them only with `--upload`. An
 upload that fails does not stop the other one. To repeat only the failed one, name its system at the

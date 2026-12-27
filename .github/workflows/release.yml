@@ -1,0 +1,51 @@
+# Publishes a release on GitHub: its tag, and a text with every change since the release before. The
+# app itself goes to the App Store another way. Somebody starts it on the main branch, first without
+# "publish" to read the text, since the tag of a release can never be used again.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 1.0 or 1.0-beta.1
+        type: string
+        required: true
+      publish:
+        description: Publish it, instead of only showing the text
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false # a release that has begun comes to its end
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Text and tag
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # to set the tag and write the release
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the changes since the release before
+      - name: Write the text
+        run: |
+          tools/release-notes.sh "${VERSION}" >"${RUNNER_TEMP}/text.md"
+          cat "${RUNNER_TEMP}/text.md" >>"${GITHUB_STEP_SUMMARY}"
+      - name: Publish it
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rank=--latest
+          if [[ "${VERSION}" == *-* ]]; then rank=--prerelease; fi
+          gh release create "v${VERSION}" --target "${GITHUB_SHA}" "${rank}" \
+            --title "Calendar Hours ${VERSION}" --notes-file "${RUNNER_TEMP}/text.md"
