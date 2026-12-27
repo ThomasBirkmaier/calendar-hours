@@ -55,6 +55,8 @@ extension TestSession {
             widths: session.widths,
             meter: nil,
             turn: { Issue.record("Nobody has turned a page.") },
+            // A view that goes tells that no pointer lies on it any more.
+            point: { #expect($0 == nil, "No pointer lies on an event.") },
             take: { Issue.record("Nobody has asked for \($0).") },
         )
     }

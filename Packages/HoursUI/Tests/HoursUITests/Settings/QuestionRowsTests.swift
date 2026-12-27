@@ -36,7 +36,7 @@ struct QuestionRowsTests {
     @Test(arguments: [Place.Question.calendars(.work), .calendars(.commute), .titles(.holidays)])
     func `the counted rows fill the question`(kind: Place.Question) throws {
         let question = try test.ask(kind)
-        let rows = QuestionRows(question, explanation: question.explanation, scale: 1)
+        let rows = QuestionRows(question, explanation: question.explanation, scale: 1, .touch)
         let whole = height(of: question)
         let last = rows.start(in: whole) + Double(rows.count) * rows.height + 14
         // Hairlines between the rows are what is left.
@@ -46,7 +46,7 @@ struct QuestionRowsTests {
     @Test
     func `the explanation stands above the first calendar`() throws {
         let question = try test.ask(.calendars(.commute))
-        let rows = QuestionRows(question, explanation: question.explanation, scale: 1)
+        let rows = QuestionRows(question, explanation: question.explanation, scale: 1, .touch)
         #expect(rows.texts == 1 && rows.height == 44)
         #expect(rows.start(in: height(of: question)) > 4 + 16)
     }
@@ -54,9 +54,13 @@ struct QuestionRowsTests {
     @Test
     func `with small text the rows stay as high as a finger needs`() throws {
         let question = try test.ask(.calendars(.work))
-        #expect(QuestionRows(question, explanation: question.explanation, scale: 0.8).height == 44)
         #expect(
-            QuestionRows(question, explanation: question.explanation, scale: 1.2).height == 44 * 1.2
+            QuestionRows(question, explanation: question.explanation, scale: 0.8, .touch).height
+                == 44
+        )
+        #expect(
+            QuestionRows(question, explanation: question.explanation, scale: 1.2, .touch).height
+                == 44 * 1.2
         )
     }
 }

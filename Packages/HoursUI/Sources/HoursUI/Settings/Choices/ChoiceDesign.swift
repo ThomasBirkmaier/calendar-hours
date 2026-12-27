@@ -35,8 +35,6 @@ enum ChoiceDesign {
 
     /// The box of a holiday.
     enum Box {
-        static let size = 22.0
-        static let corner = 6.0
         static let right = 9.0
         /// The square of the tick in it, and its line.
         static let tick = 15.0

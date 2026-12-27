@@ -19,6 +19,10 @@
                 Button(MenuWords.close) { NSApplication.shared.keyWindow?.performClose(nil) }
                     .keyboardShortcut("w")
             }
+            CommandGroup(replacing: .appSettings) {
+                SettingsItem(session: session, window: window)
+            }
+            CommandGroup(replacing: .undoRedo) { UndoItems(session: session, window: window) }
             CommandGroup(replacing: .toolbar) {
                 ViewItems(
                     place: window.place,

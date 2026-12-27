@@ -138,4 +138,14 @@ struct VoiceStopTests {
             ]
         )
     }
+
+    @Test(arguments: WideWindow.allCases)
+    func `a wide window has a name for each figure as well`(window: WideWindow) async throws {
+        let test = try TestSession()
+        await test.follow()
+        window.open(test)
+        let names = test.stops().compactMap(\.identifier)
+        #expect(names.count == 6 && Set(names).count == 6)
+        #expect(names.first == "hours of the week")
+    }
 }

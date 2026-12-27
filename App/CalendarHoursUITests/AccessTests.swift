@@ -5,7 +5,9 @@ import XCTest
 final class AccessTests: XCTestCase {
     /// Only the cause and its button are there, neither figures nor weeks nor buttons for them.
     func testNoWeeksWithoutAccess() {
-        for (access, answer) in [("undecided", "Continue"), ("denied", "Open Settings")] {
+        for (access, answer) in [
+            ("undecided", "Continue"), ("denied", InventedApp.systemSettings),
+        ] {
             let invented = InventedApp(access: access)
             let button = invented.app.buttons["access"]
             XCTAssertTrue(button.waitForExistence(timeout: InventedApp.patience))

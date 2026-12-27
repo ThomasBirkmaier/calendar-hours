@@ -6,7 +6,7 @@ import SwiftUI
 /// All parts of a colour go from 0 to 255.
 struct TonePalette: Equatable {
     /// How bright a grey is on a light and on a dark background.
-    private typealias Grey = (light: Double, dark: Double)
+    typealias Grey = (light: Double, dark: Double)
 
     /// The greys that are others for a person who asks for more contrast.
     private enum Stronger {
@@ -155,7 +155,8 @@ struct TonePalette: Equatable {
         return color(of: grey)
     }
 
-    private func color(of grey: Grey) -> Color {
+    /// Returns the one of both greys that belongs to the background.
+    func color(of grey: Grey) -> Color {
         Color(white: (scheme == .dark ? grey.dark : grey.light) / Self.white)
     }
 }

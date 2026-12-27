@@ -27,7 +27,7 @@ struct NoAccessViewTests {
     private func air() throws -> Int {
         let page = try #require(try TestSession(access: .denied).session.missingAccess)
         let line = SettingsLinks(links: page.links) { Issue.record("Nobody has asked for \($0).") }
-        return Int(SettingsDesign.Links.height) - 1 - (try #require(rows(of: line).last))
+        return Int(SettingsSizes.touch.links) - 1 - (try #require(rows(of: line).last))
     }
 
     @Test

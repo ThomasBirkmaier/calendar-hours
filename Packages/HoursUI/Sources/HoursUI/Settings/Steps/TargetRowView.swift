@@ -13,6 +13,8 @@ struct TargetRowView: View {
     let formats: Formats
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
 
@@ -32,12 +34,12 @@ struct TargetRowView: View {
                         Spacer(minLength: 0)
                         removal
                     }
-                    hours.padding(.leading, -StepDesign.left)
+                    hours.padding(.leading, -sizes.left)
                 }
             }
         }
         .buttonStyle(StepStyle())
-        .frame(minHeight: SettingsDesign.Question.box(SettingsDesign.Question.row, scale))
+        .frame(minHeight: sizes.box(sizes.target, scale))
         .accessibilityElement(children: .contain)
     }
 
@@ -48,10 +50,10 @@ struct TargetRowView: View {
         if let move = row.move {
             HStack(spacing: 0) {
                 step(move.earlier, .earlier)
-                start.frame(minWidth: StepDesign.month * scale)
+                start.frame(minWidth: StepDesign.month * scale * sizes.letters)
                 step(move.later, .later)
             }
-            .padding(.leading, -StepDesign.left)
+            .padding(.leading, -sizes.left)
         } else {
             start
         }
@@ -59,7 +61,7 @@ struct TargetRowView: View {
 
     private var start: some View {
         Text(verbatim: row.start)
-            .lettering(HomeDesign.Size.name, .regular, .ink)
+            .lettering(sizes.name, .regular, .ink)
             // The buttons speak it with their values.
             .accessibilityHidden(true)
     }
@@ -72,10 +74,10 @@ struct TargetRowView: View {
                 }
             } else {
                 // The hours stand below those of the rows that have a cross.
-                Color.clear.frame(width: StepDesign.box, height: StepDesign.box)
+                Color.clear.frame(width: sizes.button, height: sizes.button)
             }
         }
-        .padding(.trailing, -StepDesign.right)
+        .padding(.trailing, -sizes.right)
     }
 
     private func step(_ text: TapText, _ sign: StepSign) -> some View {

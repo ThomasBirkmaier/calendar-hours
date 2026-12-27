@@ -54,7 +54,7 @@ struct WideWindowTests {
         window.open(test)
         let event = try firstEvent()
         let session = test.session
-        #expect(session.eventFade.reading(at: test.clock.now) == nil)
+        #expect(session.pointing.events.reading(at: test.clock.now) == nil)
         #expect(session.restsFrom <= test.clock.now)
         let rest = try test.drawing()
         session.take(.event(event))
@@ -62,7 +62,9 @@ struct WideWindowTests {
         #expect(session.isMoving && session.restsFrom > test.clock.now + 0.2)
         #expect(try test.drawing().marks == rest.marks)
         test.rest()
-        #expect(session.eventFade.reading(at: test.clock.now) == EventReading(event, seen: 1))
+        #expect(
+            session.pointing.events.reading(at: test.clock.now) == EventReading(event, seen: 1)
+        )
         #expect(try test.drawing().marks != rest.marks)
         test.finish(.event(event))
         #expect(try test.drawing().marks == rest.marks)

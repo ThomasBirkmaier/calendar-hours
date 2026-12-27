@@ -21,9 +21,10 @@ WITHOUT.
 
 - ⌘, opens a window with the [sentences of the iPhone](settings.md), 440 wide and as high as its text. With
   the one about the [other calendars](settings.md#other-calendars) it is a line of 40 higher. The
-  [last line](settings.md#the-last-line) takes 36 more, and its alert belongs to this window.
-- Sentences are 20 in lines of 40, with 26 at the sides. In the dark the ground is #171717, because no shadow
-  parts black from black. Above 640, or 0.72 of the display, the text scrolls.
+  [last line](settings.md#the-last-line) takes 36 more, and its alert belongs to this window. After "Delete"
+  the sentences stand until the alert has gone, and then the window closes.
+- Sentences are 20 in lines of 40, with 26 at the sides, 8 above them and 20 below. In the dark the ground is
+  #171717, because no shadow parts black from black. Above 640, or 0.72 of the display, the text scrolls.
 - A question opens below its sentence. A click beside it or Escape closes it, a second Escape the window.
   There is no "Done", and Minimize and Zoom are dimmed.
 - It first opens 16 beside the main window at the same height, on the right or else on the left. Without room
@@ -45,7 +46,7 @@ A pointer needs less than a finger, so a question is smaller than on the iPhone:
 | its box | 18, corners 5 | 22, corners 6 |
 | a target | 38 high, 15 | 48 high, 17 |
 | "−", "+" and "×" | 30, with a sign of 15, that of "×" 11 | 44 |
-| switch | 42 × 24 | that of the system |
+| switch | that of the system | that of the system |
 | first line; "Start" | 15 in 32; 32 high, 14 semibold | 17 in 34; 48 high |
 | last line | 36 high, 13 | 40 high, 15 |
 
@@ -85,11 +86,13 @@ changes, and back:
 
 | Over | What it shows | Shape |
 | --- | --- | --- |
-| a figure that opens | `press` behind it, and the chevron down | arrow |
+| a figure that opens | `press` behind it, and behind the name of a month or a year a chevron down | arrow |
 | a week on the strip | the week and the line at its target in `ink`, date semibold; label "5 – 11 Oct  38.8 / 36  40%" | open hand |
 | a day of the grid | the day in full tone; label "Tue 13 Oct  On site  7.5" | open hand |
 | an event in page and sheet | its begin and end in `ink` on the line of the times, a hairline from each to the row | arrow |
 
+- The days on site and the other calendars get no chevron. In their narrow columns it would stand close to
+  the figure or push it aside, and `press` already says that they open.
 - The label lies in the free band at the top of the strip, 5 below its edge, 18 high, 13 semibold and medium,
   on `ground`, over the middle of its week, 6 clear of the glass and 8 of the window. In the glass is none.
 - Where a side of the glass has no room for it, the label first says less: without the share, without the
@@ -98,8 +101,8 @@ changes, and back:
   cut by the window. For a day of the week in the glass the label stands on the left of the glass.
 - The label says "Off" for a week without a working day and "h" behind the hours of one without a target. With
   a calendar on the strip it says "Training 1.5", then the hours alone. A day without anything has none.
-- The view keeps a `PointerReading`. It gives it what `Screen.pointed` answers after each move of the pointer
-  and each change of the screen, or nil for a window behind, and draws as long as `restsFrom` says:
+- The session keeps a `PointerReading`. It gives it what `Screen.pointed` answers after each move of the
+  pointer and each change of the screen, or nil for a window behind, and draws as long as `restsFrom` says:
   `StripPicture.read(by:at:)`, then `marks(on:)` and above them `label(on:width:)`.
 - The two hairlines of an event lie over those of the times and end at the upper edge of its block, those of
   a way to work at its line. Times of the scale beside those of the event fade.
@@ -108,8 +111,9 @@ changes, and back:
   day off stands before the name when its row has no room for it. A way to work says so: "Train, commute".
 - An event is met in the whole height of its row and up to 3 beside it, by the pointer and by a click. Where
   two are, it is the shorter one. Nothing else dims, because a pointer passes many events.
-- Nothing opens or moves by the pointer alone. It shows nothing while the strip runs, while a button is held
-  and in a window behind. All that it shows comes and goes in 0.24 s.
+- Nothing opens or moves by the pointer alone. It shows nothing while the strip runs and in a window behind,
+  and the strip nothing while a button is held on it. An event stays read then, because the click on it
+  keeps it. All that the pointer shows comes and goes in 0.24 s.
 
 ## Hand
 

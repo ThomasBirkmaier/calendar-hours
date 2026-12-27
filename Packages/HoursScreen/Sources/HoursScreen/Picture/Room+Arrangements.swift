@@ -84,6 +84,11 @@ extension Room {
         )
     }
 
+    /// Returns where the times above the days of the week end, also while the days are closed.
+    public func footOfTimes(_ pose: Pose) -> Double {
+        rows(of: Double(Design.Open.workingDays), pose).top - Design.DayScale.foot
+    }
+
     /// Returns the rows of some days of the week at one moment.
     func rows(of days: Double, _ pose: Pose) -> DayRows {
         let (way, column) = (arrangementWay(pose), rows(of: days, onSite: pose.onSite))

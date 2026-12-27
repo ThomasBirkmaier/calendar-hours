@@ -16,6 +16,8 @@ struct StepperView: View {
     private var less = HeldRun(clock: ContinuousClock())
     @State
     private var more = HeldRun(clock: ContinuousClock())
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
 
@@ -30,8 +32,8 @@ struct StepperView: View {
         HStack(spacing: 0) {
             button(figure.less, now.spoken, less, isAtEnd: now.less.tap == nil, .less)
             Text(verbatim: now.text)
-                .lettering(HomeDesign.Size.name, .semibold, .ink)
-                .frame(minWidth: StepDesign.figure * scale)
+                .lettering(sizes.name, .semibold, .ink)
+                .frame(minWidth: StepDesign.figure * scale * sizes.letters)
                 // The buttons speak the figure as their value.
                 .accessibilityHidden(true)
             button(figure.more, now.spoken, more, isAtEnd: now.more.tap == nil, .more)

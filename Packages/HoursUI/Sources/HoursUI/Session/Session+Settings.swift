@@ -30,7 +30,11 @@ extension Session {
         showSettings()
     }
 
+    /// Closes the settings with the question whether all of them are to be deleted.
+    ///
+    /// On a Mac, the window with the figures would otherwise go on asking.
     private func closeSettings() {
+        asksForDeletion = false
         move { $0.closeSettings(at: $1) }
     }
 
@@ -60,5 +64,15 @@ extension Session {
         let seconds = max(end.timeIntervalSince(now()), 0)
         guard (try? await Task.sleep(for: .seconds(seconds))) != nil else { return }
         showSettings()
+    }
+
+    /// Takes over what other devices set, until the task is cancelled.
+    func followSettings() async {
+        do { try await desk.store.follow() } catch { Self.report(error) }
+    }
+
+    /// Gives other devices what has been set here, and takes over what they have set.
+    func exchangeSettings() {
+        do { try desk.store.exchange() } catch { Self.report(error) }
     }
 }

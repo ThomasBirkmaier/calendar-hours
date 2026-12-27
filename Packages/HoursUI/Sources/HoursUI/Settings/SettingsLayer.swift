@@ -34,8 +34,10 @@ struct SettingsLayer: View {
                     page: page,
                     geometry: SettingsGeometry(
                         area: area,
+                        fitsText: false,
                         text: room.text,
                         line: room.sentenceLine,
+                        sizes: .touch,
                     ),
                     sides: box.left...max(box.left, box.right),
                     formats: formats,

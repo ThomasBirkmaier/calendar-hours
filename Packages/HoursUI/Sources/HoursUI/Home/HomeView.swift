@@ -37,12 +37,17 @@ struct HomeView: View {
     let meter: StripMeter?
     /// Shows the next page of the list of all calendars.
     let turn: () -> Void
+    /// Reads the event below the pointer, or nil when there is none.
+    let point: (DayEvent?) -> Void
     /// Does what a tap asks for.
     let take: (Tap) -> Void
     @Environment(\.isAtRest)
     private var isAtRest
     @State
     private var memory = HomeMemory()
+    /// What a click on the figure below the pointer asks for, or nil beside all figures.
+    @State
+    private var pointed: Step?
 
     /// What closes the list of all calendars, or nil while it is not open.
     var closing: Step? { open?.unitOfList.map { .tap(.others($0)) } }
@@ -69,6 +74,7 @@ struct HomeView: View {
             .accessibilitySortPriority(VoiceOrder.events)
         }
         .environment(\.hasCause, hasCause)
+        .environment(\.stepBelowPointer, pointed)
         .onChange(of: open, initial: true) { memory.keep($1) }
         .onChange(of: isAtRest) { if isAtRest { memory.rest(with: open) } }
     }
@@ -123,7 +129,8 @@ struct HomeView: View {
     private var boxes: some View {
         Board {
             if measures.isWide {
-                EventClicks(week: week, days: days) { take(.step($0)) }.fills(measures.whole)
+                EventClicks(week: week, days: days, take: { take(.step($0)) }, point: point)
+                    .fills(measures.whole)
             } else {
                 // A finger can pull everywhere above the strip, also between the boxes.
                 Color.clear
@@ -149,6 +156,10 @@ struct HomeView: View {
                     Color.clear
                 }
                 .answersKeys(.step(figure.id), isSeen: true) { take(.step(figure.id)) }
+                .onHover { isOver in
+                    // The pointer can be over the next figure before it has left this one.
+                    if isOver || pointed == figure.id { pointed = isOver ? figure.id : nil }
+                }
                 .fills(figure.box)
             }
         }

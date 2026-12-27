@@ -36,13 +36,15 @@ run_rules() {
 }
 
 # Refuses each import and each declaration that the Swift files in a folder do not use.
-# Usage: analyze <folder> <log of a clean build>
+# Usage: analyze <folder> <log of a clean build> [<end of the names that this build leaves out>]
 analyze() {
   local folder names files=() file rules first runs=() ended=0 refused=0
   # The log names the files without symbolic links.
   folder="$(pwd -P)"
   names="$(swift_files "$1" | sort)"
-  while IFS= read -r file; do files+=("${folder}/${file}"); done <<<"${names}"
+  while IFS= read -r file; do
+    [[ -n "${3:-}" && "${file}" == *"$3" ]] || files+=("${folder}/${file}")
+  done <<<"${names}"
   rules="$(rules_for_one_file "${COMPARING_RULES}")"
   [[ -n "${rules}" ]] || fail "SwiftLint does not say which rules belong to the analyzer"
 

@@ -6,11 +6,13 @@ struct HeldStyle: ButtonStyle {
     let run: HeldRun
     /// Is called when the finger has left, wherever it is then.
     let leave: () -> Void
+    @Environment(\.settingsSizes)
+    private var sizes
 
     func makeBody(configuration: Configuration) -> some View {
         let isPressed = configuration.isPressed
         configuration.label
-            .frame(width: StepDesign.box, height: StepDesign.box)
+            .frame(width: sizes.button, height: sizes.button)
             .modifier(PressFill(isPressed: isPressed))
             .onChange(of: isPressed) { if !$1 { leave() } }
             .task(id: isPressed) {

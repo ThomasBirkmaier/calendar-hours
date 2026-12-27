@@ -8,7 +8,9 @@ extension Session {
     private static let instant = 0.01
 
     /// Whether nothing moves and nothing is held.
-    var isAtRest: Bool { !isMoving && !hold.isHeld }
+    ///
+    /// What a pointer reads does not count.
+    var isAtRest: Bool { !isUnderWay && !hold.isHeld }
 
     /// Returns whether the digits of a figure that changes at a moment roll.
     ///

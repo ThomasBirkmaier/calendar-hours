@@ -25,12 +25,18 @@ public final class Session {
     private(set) var picture: StripPicture
     /// The week above the strip, which is made from it.
     private(set) var weekPicture: WeekPicture
-    /// The event that is read above the days where these always stand, also while it comes or goes.
-    private(set) var eventFade = EventFade()
+    /// What is read in a window beside the figures, also while it comes or goes.
+    private(set) var pointing = Pointing()
     /// Whether something is on its way, so that each frame has to be drawn.
     private(set) var isMoving = false
+    /// Whether the screen itself is on its way, and not only what a pointer reads on it.
+    private(set) var isUnderWay = false
     /// What has hold of the strip.
     var hold = Hold()
+    /// How often something beside the settings has led to them while they are open there.
+    ///
+    /// Their window comes to the front each time.
+    var settingsCalls = 0
     /// Whether the app asks now if all settings are to be deleted.
     var asksForDeletion = false
     /// How often the picture has jumped, because the person wants less motion.
@@ -110,7 +116,7 @@ public final class Session {
 
     /// Returns when everything comes to rest, or the distant past when it rests at a moment.
     private func restsFrom(at moment: Date) -> Date {
-        max(screen.restsFrom(at: moment), eventFade.restsFrom(at: moment))
+        max(screen.restsFrom(at: moment), pointing.restsFrom(at: moment))
     }
 
     /// Returns the moment that a frame shows.
@@ -130,15 +136,15 @@ public final class Session {
         edit(&next, moment)
         guard next != screen else { return }
         changed = moment
-        let opensOther = next.place.open != screen.place.open
+        let (last, new) = (screen.place, next.place)
+        let opensOther = new.open != last.open || new.beside != last.beside
         screen = next
-        eventFade.read(next.place.event, at: moment)
+        pointing.read(next, at: moment)
         // The app proposes settings only while the settings are open.
         if opensOther { showSettings() }
-        let end = restsFrom(at: moment)
-        isMoving = end > moment
+        noteMovements(at: moment)
         landing.follow(next)
-        let heights = next.room.heights(next.pose(at: max(end, moment)))
+        let heights = next.room.heights(next.pose(at: max(restsFrom, moment)))
         if stripTop != heights.strip { stripTop = heights.strip }
         let period = next.periodToRead(at: moment)
         if model.period != period { model.period = period }
@@ -157,10 +163,28 @@ public final class Session {
         }
     }
 
-    /// Shows the next page of the list of all calendars, unless the tap belongs to a zoom.
-    func turnList() {
-        guard hold.meansButton(at: now()) else { return }
-        move { screen, _ in screen.turnList() }
+    /// Changes what a pointer lies over now.
+    func point(_ edit: @escaping (inout Pointing) -> Void) {
+        turns.take {
+            var next = self.pointing
+            edit(&next)
+            self.read(next)
+        }
+    }
+
+    /// Reads what a pointer lies over on the screen as this is now, and notes what still moves.
+    private func read(_ pointing: Pointing) {
+        let moment = now()
+        var next = pointing
+        next.read(screen, at: moment)
+        if next != self.pointing { (self.pointing, changed) = (next, moment) }
+        noteMovements(at: moment)
+    }
+
+    /// Notes what is still on its way at a moment.
+    private func noteMovements(at moment: Date) {
+        isMoving = restsFrom(at: moment) > moment
+        isUnderWay = screen.restsFrom(at: moment) > moment
     }
 
     /// Waits until everything has come to rest and lets the frames stop.
@@ -168,7 +192,7 @@ public final class Session {
         while isMoving {
             let seconds = secondsToRest
             if seconds <= 0 {
-                turns.take { self.isMoving = self.secondsToRest > 0 }
+                turns.take { self.read(self.pointing) }
             } else if (try? await Task.sleep(for: .seconds(seconds))) == nil {
                 return
             }
@@ -254,14 +278,6 @@ public final class Session {
             if !screen.tellsOfLastFacts(at: moment) { self.lastNews = self.news }
             screen.show(setting, in: settings, self.news.facts, at: moment)
         }
-    }
-
-    private func followSettings() async {
-        do { try await desk.store.follow() } catch { Self.report(error) }
-    }
-
-    private func exchangeSettings() {
-        do { try desk.store.exchange() } catch { Self.report(error) }
     }
 
     deinit {

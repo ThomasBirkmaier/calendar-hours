@@ -7,8 +7,12 @@ struct WordRow: View {
     let text: TapText
     /// The size of the word, in points.
     let size: Double
+    /// The least height of the row, in points.
+    let height: Double
     /// Does what the word says.
     let act: () -> Void
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
 
@@ -18,7 +22,7 @@ struct WordRow: View {
                 .lettering(size, .semibold, .ink)
                 .frame(
                     maxWidth: .infinity,
-                    minHeight: SettingsDesign.Question.box(SettingsDesign.Question.row, scale),
+                    minHeight: sizes.box(height, scale),
                     alignment: .leading,
                 )
                 .padding(.horizontal, SettingsDesign.Question.over)

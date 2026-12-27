@@ -15,7 +15,7 @@ extension Session {
             pose,
             in: screen.room,
             note,
-            reading: eventFade.reading(at: moment),
+            reading: pointing.events.reading(at: moment),
             width: widths.width(of:in:),
         )
     }

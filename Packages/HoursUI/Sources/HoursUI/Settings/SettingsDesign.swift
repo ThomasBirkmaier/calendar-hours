@@ -2,8 +2,6 @@
 enum SettingsDesign {
     /// The text as a whole.
     enum Text {
-        /// What an introduction above the sentences takes.
-        static let introduction = 34.0
         /// What an introduction can lose of its size so that it fits.
         static let least = 0.65
         /// How high the text fades out at its edges where it goes on.
@@ -31,7 +29,6 @@ enum SettingsDesign {
 
     /// A sentence with its words.
     enum Sentence {
-        static let size = 22.0
         /// The letters stand closer than the font has them, as a part of the size.
         static let tracking = -0.012
         /// Between the words around a framed word and its frame.
@@ -64,7 +61,6 @@ enum SettingsDesign {
 
     /// The last line, which leads to the privacy policy and to the deletion of all settings.
     enum Links {
-        static let height = 40.0
         /// Between the words.
         static let gap = 24.0
         /// How far the box of each goes over its sides.
@@ -79,9 +75,6 @@ enum SettingsDesign {
         static let unfolds = 0.38
         static let comes = 0.25
         static let scrolls = 0.42
-        /// The height of a choice, and that of a holiday or a target.
-        static let choice = 44.0
-        static let row = 48.0
         /// From one line of a text among the choices to the next one, and what stays free above
         /// and below an explanation.
         static let line = 19.0
@@ -90,10 +83,5 @@ enum SettingsDesign {
         /// How far the fill of a touched row goes over its sides, and how far anything does.
         static let over = 8.0
         static let reach = 16.0
-
-        /// Returns the height of a row, which is never too low for a finger.
-        static func box(_ height: Double, _ scale: Double) -> Double {
-            max(height * scale, choice)
-        }
     }
 }

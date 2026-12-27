@@ -267,14 +267,3 @@ changed setting takes effect: `.sensoryFeedback(.selection, trigger:)`.
 | --- | --- |
 | `Pose.daysOnSite`, whose days on site are seen, on every way | `HomeMemory.daysOnSite(with:)` and `Place.Open.unitOnSite` |
 | `RateSplit.shortestText` | the split of a year in `PeriodRate` where the short form would be smaller than 11, at a width of 375 from a text of 1.24 on |
-
-### In a window on a Mac
-
-The views draw every arrangement of a window as [Mac](design/mac.md) tells. What they do not take from
-`HoursScreen` yet is missing in it.
-
-| `HoursScreen` | What it replaces in `HoursUI` on a Mac |
-| --- | --- |
-| `WeekDrawing.event(at:)` for a pointer | nothing: a click reads an event, a pointer over it does not yet |
-| `PointerReading`, `Screen.pointed`, `StripPicture.read(by:at:)` and `label(on:width:)` | nothing: a pointer over the strip shows nothing yet |
-| `Place.beside`, `HomeFigures.settingsBeside`, `ShownSettings.undo` | the settings above the figures; Undo in the menu, which does nothing yet |

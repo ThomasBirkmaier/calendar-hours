@@ -47,7 +47,7 @@ struct TitlesViewTests {
         }
         #expect(page.note == "Calendar missing: Hall")
         let chosen = page.choices.content?.firstIndex(where: \.isChosen)
-        let rows = QuestionRows(.titles(page), explanation: nil, scale: 1)
+        let rows = QuestionRows(.titles(page), explanation: nil, scale: 1, .touch)
         #expect(rows.texts == 1 && rows.count == page.choices.content?.count)
         // Without what speaks for them, the foot of the note is that of small text.
         let drawing = drawing(of: page)

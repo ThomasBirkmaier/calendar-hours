@@ -122,8 +122,7 @@ extension Room {
         let (ofWeek, ofRow) = daysOnSite(pose)
         let head = (Figure.head * text).mixed(with: Wide.head, wide)
         // It stays clear of the times of day, which begin close below the bar in a low window.
-        let times = rows(of: Double(Design.Open.workingDays), pose).top - Design.DayScale.foot
-        let foot = min(heights.line + Wide.foot, times - Wide.times)
+        let foot = min(heights.line + Wide.foot, footOfTimes(pose) - Wide.times)
         // The month goes to the sheet at once, because nothing of it is seen then.
         let row = heightsBeforeSheet(pose).month.top
         return [

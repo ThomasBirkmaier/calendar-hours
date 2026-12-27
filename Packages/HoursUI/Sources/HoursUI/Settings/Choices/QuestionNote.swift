@@ -9,6 +9,8 @@ struct QuestionNote: View {
     let text: String
     /// Whether it is a row like that of a choice, and not an explanation of the choices.
     let isRow: Bool
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
 
@@ -16,16 +18,16 @@ struct QuestionNote: View {
         Text(verbatim: text)
             .modifier(
                 WrappedLettering(
-                    size: HomeDesign.Size.small,
+                    size: sizes.evidence,
                     tone: .soft,
-                    line: Design.line * scale,
+                    line: Design.line * scale * sizes.letters,
                 )
             )
             .padding(.top, isRow ? 0 : Design.above * scale)
             .padding(.bottom, isRow ? 0 : Design.below * scale)
             .frame(
                 maxWidth: .infinity,
-                minHeight: isRow ? Design.box(Design.choice, scale) : nil,
+                minHeight: isRow ? sizes.box(sizes.choice, scale) : nil,
                 alignment: .leading,
             )
     }

@@ -31,10 +31,13 @@ struct WideKeysTests {
     /// Returns what a click at a place means now.
     private func event(at place: CGPoint) throws -> DayEvent? {
         let week = try test.drawing()
-        let clicks = EventClicks(week: week, days: test.session.days(in: week)) { step in
-            Issue.record("Nobody has asked for \(step).")
-        }
-        return clicks.event(at: place)
+        let clicks = EventClicks(
+            week: week,
+            days: test.session.days(in: week),
+            take: { Issue.record("Nobody has asked for \($0).") },
+            point: { Issue.record("No pointer lies on \(String(describing: $0)).") },
+        )
+        return clicks.event(at: Spot(left: place.x, top: place.y))
     }
 
     @Test(arguments: WideWindow.allCases)

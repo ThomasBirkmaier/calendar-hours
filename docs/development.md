@@ -36,7 +36,7 @@ commits, all checks. For such a push, the branch is checked out and holds no unc
 | `manifests` | every package has the strict settings for all targets, the project of the app holds no settings, and all code is Swift in `Sources/<module>/` or `Tests/<module>/` of a package, except the file of the app, the file of its widget extension and the UI tests |
 | `packages` | the packages build without a warning, with the versions in `Package.resolved`, and pass their tests in three time zones; in each zone, every test runs and evaluates all its expectations, and the tests run every line of the functions of each package in `FULLY_COVERED` in `tools/packages/list.sh` |
 | `unused-code` | the sources of a package use every import and every declaration that is not public, tests not counted |
-| `app` | the app, its widget extension and its UI tests build for iPhone and, as the user gets it, for the Mac, without a warning and with the strict settings; the app that the user gets takes no options at its start; their files and the packages that need Apple frameworks use every import, except that of WidgetKit, and every declaration that is not public |
+| `app` | the app, its widget extension and its UI tests build for iPhone and, as the user gets it, for the Mac, without a warning and with the strict settings; the app that the user gets takes no options at its start; their files, on both platforms, and the packages that need Apple frameworks use every import, except that of WidgetKit, and every declaration that is not public |
 | `requirements` | `spec/` and `reqseq-practices/` are free of errors and warnings, except for relations to an element that changed since and evidence for an earlier version of a requirement |
 | `scripts` | every shell script passes ShellCheck, known by `.sh` or by its first line |
 | `workflows` | every workflow is valid and safe, and no action hides steps from this check |
@@ -94,9 +94,9 @@ xcodebuild test -scheme HoursDevice -destination 'platform=iOS Simulator,name=iP
 
 The result of a UI test holds only a name of letters and digits. So a UI test ends its name with the
 reference, without the signs in it, as in `testStartSR09f5de7985f6AKwpxd`. ReqSeq finds it there with
-`--name-pattern '{prefix}{id}AK{ak}'`. What needs two fingers or the home button lies in a file whose
-name ends with `+iOS`, which is not built for the Mac. The gate builds the UI tests but does not run
-them, as they need a simulator. In `App/`:
+`--name-pattern '{prefix}{id}AK{ak}'`. What needs fingers or the home button lies in a file whose name
+ends with `+iOS`, which is not built for the Mac, and what needs a pointer or keys in one with `+Mac`. The
+gate builds the UI tests but does not run them, as they need a simulator. In `App/`:
 
 ```sh
 xcodebuild test -scheme CalendarHours -destination 'platform=iOS Simulator,name=iPhone 17'

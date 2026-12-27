@@ -55,6 +55,12 @@ final class EvenSource: CalendarSource {
         return access
     }
 
+    /// Takes the access away, as the person can do in the settings of the system.
+    func denyAccess() {
+        decision.withLock { $0 = .denied }
+        signal.yield()
+    }
+
     func snapshot(of days: [ClosedRange<Day>], clock: DayClock) -> Snapshot {
         let noon = clock.start(of: today) + 43_200
         return Snapshot(

@@ -7,15 +7,19 @@ struct StepIcon: View {
     let sign: StepSign
     @Environment(\.palette)
     private var palette
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.signScale)
     private var scale
+
+    private var cross: Double { sizes.cross / sizes.signs }
 
     private var size: CGSize {
         switch sign {
         case .less, .more: CGSize(width: StepDesign.sign, height: StepDesign.sign)
         case .earlier, .later:
             CGSize(width: StepDesign.chevron.half, height: StepDesign.chevron)
-        case .cross: CGSize(width: StepDesign.cross, height: StepDesign.cross)
+        case .cross: CGSize(width: cross, height: cross)
         }
     }
 

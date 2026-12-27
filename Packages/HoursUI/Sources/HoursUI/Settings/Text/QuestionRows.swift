@@ -28,8 +28,9 @@ extension QuestionRows {
     ///   - question: The question.
     ///   - explanation: What stands above its calendars, or nil.
     ///   - scale: How much larger than by default the device shows text.
-    init(_ question: QuestionPage, explanation: String?, scale: Double) {
-        let (choice, row) = (Design.box(Design.choice, scale), Design.box(Design.row, scale))
+    ///   - sizes: How high the rows are by default.
+    init(_ question: QuestionPage, explanation: String?, scale: Double, _ sizes: SettingsSizes) {
+        let choice = sizes.box(sizes.choice, scale)
         switch question {
         case .calendars(let page):
             let texts = explanation == nil ? 0 : 1
@@ -42,11 +43,12 @@ extension QuestionRows {
             } else {
                 // The word for all of them stands behind the last one.
                 let pairs = count / ChoiceDesign.pair + 1
-                self.init(count: pairs, height: row, texts: texts)
+                self.init(count: pairs, height: sizes.box(sizes.holiday, scale), texts: texts)
             }
         case .targets(let page):
+            let row = sizes.box(sizes.target, scale)
             self.init(count: page.rows.count + 1, height: row, texts: 0)
-        case .goal: self.init(count: 1, height: row, texts: 0)
+        case .goal: self.init(count: 1, height: sizes.box(sizes.target, scale), texts: 0)
         }
     }
 }

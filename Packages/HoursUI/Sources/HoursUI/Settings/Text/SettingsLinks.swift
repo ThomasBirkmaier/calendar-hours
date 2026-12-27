@@ -12,6 +12,8 @@ struct SettingsLinks: View {
     let links: [TapText]
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    @Environment(\.settingsSizes)
+    private var sizes
     @Environment(\.textScale)
     private var scale
 
@@ -35,8 +37,8 @@ struct SettingsLinks: View {
             take(tap)
         } label: {
             Text(verbatim: link.text)
-                .lettering(HomeDesign.Size.small, .semibold, .soft)
-                .frame(minHeight: Design.height * scale)
+                .lettering(sizes.evidence, .semibold, .soft)
+                .frame(minHeight: sizes.links * scale)
                 .padding(.horizontal, Design.over)
         }
         .buttonStyle(PressStyle())

@@ -9,7 +9,9 @@ import Testing
 struct FilledButtonStyleTests {
     private static func height(scale: Double, _ sizes: AccessSizes = .screen) -> Double {
         let button = Button("Open Settings") { Issue.record("Nobody has pressed it.") }
-            .buttonStyle(FilledButtonStyle(sizes: sizes))
+            .buttonStyle(
+                FilledButtonStyle(size: sizes.detail, height: sizes.button, air: sizes.air)
+            )
             .environment(\.textScale, scale)
         return NSHostingView(rootView: button).fittingSize.height
     }

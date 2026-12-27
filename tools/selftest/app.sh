@@ -210,6 +210,10 @@ refuses app "a declaration for the iPhone that nothing uses" "unused_declaration
     func seed() {}
 #endif
 SWIFT
+refuses app "a declaration for the UI tests of the Mac that nothing uses" "unused_declaration" \
+  "${UI_TEST%.swift}+Mac.swift" <<'SWIFT'
+func seed() {}
+SWIFT
 leave_package_out_of_app() {
   cp -R Packages/HoursCore Packages/Extra
   sed 's/APPLE_ONLY="/&Extra /' tools/packages/list.sh >seed.sh

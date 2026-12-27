@@ -1,6 +1,8 @@
+import HoursScreen
 import SwiftUI
 
-/// Fills the box of a button while a finger lies on it, and makes all of the box take the finger.
+/// Fills the box of a button while a finger or a pointer lies on it, and makes all of the box take
+/// both.
 struct PressFill: ViewModifier {
     /// The radius of the corners.
     static let corner = 14.0
@@ -19,18 +21,23 @@ struct PressFill: ViewModifier {
     private var isAtRest
     @Environment(\.palette)
     private var palette
+    @State
+    private var hasPointer = false
 
     func body(content: Content) -> some View {
         content
             .background {
                 Self.form
                     .fill(palette.press)
-                    .opacity(isPressed && isAtRest ? 1 : 0)
+                    .opacity((isPressed || hasPointer) && isAtRest ? 1 : 0)
                     .animation(
                         .easeOut(duration: isPressed ? Self.comes : Self.goes),
                         value: isPressed,
                     )
             }
             .contentShape(.rect)
+            .onHover { isOver in
+                withAnimation(.easeOut(duration: PointerReading.fades)) { hasPointer = isOver }
+            }
     }
 }

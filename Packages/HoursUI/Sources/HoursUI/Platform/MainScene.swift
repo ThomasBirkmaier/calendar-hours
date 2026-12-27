@@ -23,11 +23,21 @@ public struct MainScene: Scene {
     /// The scene itself.
     public var body: some Scene {
         #if os(macOS)
-            Window(MainWindow.name, id: "main") { MainWindow(session: session, window: window) }
-                .windowToolbarLabelStyle(fixed: .iconOnly)
-                .windowResizability(.contentMinSize)
-                .defaultSize(width: WindowSize.width, height: WindowSize.height)
-                .commands { MainCommands(session: session, window: window) }
+            Window(MainWindow.name, id: MainWindow.id) {
+                MainWindow(session: session, window: window)
+            }
+            .windowToolbarLabelStyle(fixed: .iconOnly)
+            .windowResizability(.contentMinSize)
+            .defaultSize(width: WindowSize.width, height: WindowSize.height)
+            .commands { MainCommands(session: session, window: window) }
+            Settings { SettingsWindow(session: session, window: window) }
+                .windowResizability(.contentSize)
+                .restorationBehavior(.disabled)
+                .defaultWindowPlacement { content, _ in
+                    let size = content.sizeThatFits(.unspecified)
+                    let spot = SettingsSpot(session)
+                    return WindowPlacement(spot?.corner(for: size), size: size)
+                }
         #else
             WindowGroup {
                 RootView(session: session)

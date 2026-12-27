@@ -8,9 +8,12 @@
     final class PointerRecognizer: NSPanGestureRecognizer {
         /// The way of the pointer since it came down.
         private(set) var way = PointerWay()
+        /// Takes whether the button is down, from the first moment on.
+        var press: ((Bool) -> Void)?
 
         override func mouseDown(with event: NSEvent) {
             way.press(at: event.locationInWindow)
+            press?(true)
             super.mouseDown(with: event)
         }
 
@@ -23,6 +26,11 @@
         override func mouseUp(with event: NSEvent) {
             if way.hasBegun { way.go(to: event.locationInWindow, at: event.timestamp) }
             super.mouseUp(with: event)
+        }
+
+        override func reset() {
+            press?(false)
+            super.reset()
         }
 
         /// Returns the part of the way since the last one, or nil when it says nothing new.
