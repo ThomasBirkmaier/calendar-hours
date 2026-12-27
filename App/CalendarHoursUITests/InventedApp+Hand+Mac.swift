@@ -12,6 +12,9 @@ extension InventedApp {
     /// which the system fits to the real one.
     static let wide = ["-NSWindow Frame main", "0 0 1120 720 0 0 1120 743 "]
 
+    /// The window with the figures.
+    var window: XCUIElement { app.windows["main"] }
+
     /// Returns whether a figure stands open for good, as the week does in the wide window of the
     /// first start.
     static func isAlwaysOpen(_ figure: Figure) -> Bool { figure == .hoursOfWeek }
@@ -27,13 +30,12 @@ extension InventedApp {
         app.typeKey(way == .back ? .leftArrow : .rightArrow, modifierFlags: .command)
     }
 
-    /// Pulls the right edge of the window to the left until everything stands in one column.
+    /// Pulls the right edge of the window until it is as wide as this.
     ///
-    /// An option for the place, as for a wide window, loses against what the system remembers of
-    /// the tests before.
-    func makeNarrow() {
-        let window = app.windows["main"]
-        let (middle, width, moment) = (0.5, 440.0, 0.3)
+    /// An option for the place, as at the start, loses against what the system remembers of the
+    /// tests before.
+    func pullEdge(to width: Double) {
+        let (middle, moment) = (0.5, 0.3)
         window.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: middle))
             .withOffset(CGVector(dx: -1, dy: 0))
             .click(
