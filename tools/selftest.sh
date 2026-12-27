@@ -73,7 +73,7 @@ run_case() {
     evidence) set -- "${TOOLS_DIR}/evidence.sh" ;;
     release*)
       read -ra words <<<"${check}"
-      words[0]="${TOOLS_DIR}/release.sh"
+      words[0]="${TOOLS_DIR}/${words[0]}.sh"
       set -- "${words[@]}"
       ;;
     gate\ *) set -- tools/gate.sh "${check#gate }" ;;
