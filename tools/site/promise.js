@@ -13,7 +13,7 @@ const POLICY =
 const PICTURES = new Set([".avif", ".webp", ".png"]);
 const LOADS = new Set(["src", "href", "xlink:href", "srcset", "poster", "data", "action"]);
 const COMMENT = { ".html": /<!--.*?-->/gs, ".svg": /<!--.*?-->/gs, ".css": /\/\*.*?\*\//gs };
-const TAG = /<([a-z][\w-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>/gi;
+const TAG = /<([a-z][\w-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"'][^\s>]*))?)*)\s*\/?>/gi;
 const ATTRIBUTE = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|(\S+))/g;
 const INNER = /<(script|style)\b[^>]*>(.*?)<\/\1>/gis;
 const STYLE = /url\(\s*["']?([^"')]+)|@import\s*["']([^"']+)/gi;
@@ -101,7 +101,8 @@ for (const file of files) {
     found.add(`${file}: nobody reads what this kind of file loads`);
     continue;
   }
-  const text = readFileSync(file, "utf8").replace(COMMENT[kind] ?? /$^/, "");
+  const source = readFileSync(file, "utf8");
+  const text = kind in COMMENT ? source.replace(COMMENT[kind], "") : source;
   READ[kind](file, text);
   if (kind !== ".js") hosts(file, text);
 }
