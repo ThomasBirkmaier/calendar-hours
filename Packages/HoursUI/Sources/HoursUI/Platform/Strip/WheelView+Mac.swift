@@ -9,6 +9,7 @@
         private let report: (Swipe) -> Void
         private var reader = SwipeReader()
         private var monitor: Any?
+        private var all: Any?
         private weak var home: NSWindow?
 
         /// Creates the view, which lies where the strip is.
@@ -22,14 +23,24 @@
         @available(*, unavailable)
         required init?(coder _: NSCoder) { nil }
 
+        private static func tell(_ text: String) {
+            FileHandle.standardError.write(Data((text + "\n").utf8))
+        }
+
         override func viewWillMove(toWindow next: NSWindow?) {
             super.viewWillMove(toWindow: next)
             endWatch()
             home = next
+            Self.tell("moves to window \(next?.windowNumber ?? -1)")
             guard next != nil else { return }
             let kind = NSEvent.EventTypeMask.scrollWheel
             monitor = NSEvent.addLocalMonitorForEvents(matching: kind) { [weak self] event in
-                self?.take(event) == true ? nil : event
+                Self.tell("monitor, view is there: \(self != nil)")
+                return self?.take(event) == true ? nil : event
+            }
+            all = NSEvent.addLocalMonitorForEvents(matching: .any) { event in
+                if event.type != .mouseMoved { Self.tell("event of type \(event.type.rawValue)") }
+                return event
             }
         }
 
@@ -40,8 +51,8 @@
         func take(_ event: NSEvent) -> Bool {
             let seen =
                 "\(event.phase.rawValue) \(event.momentumPhase.rawValue) \(event.scrollingDeltaX) "
-                + "\(event.scrollingDeltaY) \(event.windowNumber) \(home?.windowNumber ?? -1)\n"
-            FileHandle.standardError.write(Data(seen.utf8))
+                + "\(event.scrollingDeltaY) \(event.windowNumber) \(home?.windowNumber ?? -1)"
+            Self.tell(seen)
             guard event.windowNumber == home?.windowNumber else { return false }
             let isOverStrip = bounds.contains(convert(event.locationInWindow, from: nil))
             let swipes = reader.read(WheelTurn(event), isOverStrip: isOverStrip)
@@ -52,6 +63,8 @@
         private func endWatch() {
             if let monitor { NSEvent.removeMonitor(monitor) }
             monitor = nil
+            if let all { NSEvent.removeMonitor(all) }
+            all = nil
         }
 
         isolated deinit {

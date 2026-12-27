@@ -145,6 +145,92 @@ while let line = readLine() {
 END
 swiftc -o "${OUT}/swipe/swipe" "${OUT}/swipe/main.swift"
 
+# What the system says about scrolling in its own files.
+sdk="$(xcrun --sdk macosx --show-sdk-path)"
+kit="${sdk}/System/Library/Frameworks/AppKit.framework/Headers"
+for file in NSEvent NSGestureRecognizer NSPanGestureRecognizer NSScrollView NSView NSResponder NSWindow; do
+  printf '\n%s:\n' "${file}"
+  grep -n -i -B 6 'macos(27\|macosx(27\|macos(26' "${kit}/${file}.h" | cut -c 1-260 | head -n 90 || true
+done
+printf '\nscrolling in NSGestureRecognizer:\n'
+grep -n -i 'scroll' "${kit}"/NSGesture*.h "${kit}/NSPanGestureRecognizer.h" "${kit}/NSEvent.h" |
+  sed "s|${kit}/||" | cut -c 1-300 | head -n 60 || true
+
+# Two plain windows, one of AppKit alone and one of SwiftUI, that tell what comes to them.
+mkdir -p "${OUT}/plain"
+cat >"${OUT}/plain/main.swift" <<'END'
+import SwiftUI
+
+func tell(_ text: String) { FileHandle.standardError.write(Data((text + "\n").utf8)) }
+
+final class Watcher: NSView {
+    var name = ""
+    var takes = true
+    var monitor: Any?
+    override func viewWillMove(toWindow next: NSWindow?) {
+        super.viewWillMove(toWindow: next)
+        tell("\(name) moves to window \(next?.windowNumber ?? -1)")
+        guard next != nil, monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .any) { [name] event in
+            if event.type == .scrollWheel {
+                tell("\(name) monitor: wheel \(event.phase.rawValue) \(event.scrollingDeltaX)")
+            } else if event.type != .mouseMoved {
+                tell("\(name) monitor: type \(event.type.rawValue)")
+            }
+            return event
+        }
+    }
+    override func hitTest(_ point: NSPoint) -> NSView? { takes ? super.hitTest(point) : nil }
+    override func scrollWheel(with event: NSEvent) {
+        tell("\(name) view: wheel \(event.phase.rawValue) \(event.scrollingDeltaX)")
+        super.scrollWheel(with: event)
+    }
+}
+
+struct Watch: NSViewRepresentable {
+    let name: String
+    let takes: Bool
+    func makeNSView(context: Context) -> Watcher {
+        let view = Watcher()
+        (view.name, view.takes) = (name, takes)
+        return view
+    }
+    func updateNSView(_: Watcher, context: Context) {}
+}
+
+struct Plain: App {
+    var body: some Scene {
+        WindowGroup("Plain") {
+            VStack(spacing: 0) {
+                Color.clear.contentShape(.rect).background { Watch(name: "behind", takes: false) }
+                    .frame(width: 400, height: 150)
+                Watch(name: "front", takes: true).frame(width: 400, height: 150)
+                ScrollView(.horizontal) { Color.red.frame(width: 4_000, height: 150) }
+                    .frame(width: 400, height: 150)
+                    .onScrollGeometryChange(for: Double.self) {
+                        $0.contentOffset.x
+                    } action: { tell("list at \($1)") }
+            }
+        }
+    }
+}
+
+NSApplication.shared.setActivationPolicy(.regular)
+if CommandLine.arguments.contains("kit") {
+    let place = NSRect(x: 100, y: 200, width: 400, height: 450)
+    let window = NSWindow(contentRect: place, styleMask: [.titled], backing: .buffered, defer: false)
+    let view = Watcher(frame: place)
+    view.name = "kit"
+    window.contentView = view
+    window.makeKeyAndOrderFront(nil)
+    NSApplication.shared.activate()
+    NSApplication.shared.run()
+} else {
+    Plain.main()
+}
+END
+swiftc -swift-version 5 -o "${OUT}/plain/plain" "${OUT}/plain/main.swift"
+
 # Prints the rest of a swipe to the left behind its first events.
 rest() {
   local count
@@ -170,15 +256,39 @@ swipe() {
   sleep 2
   printf '%s, after: ' "$1"
   ask_app 'get name of window 1'
-  head -n 12 "${OUT}/app.log"
+  tr -d '\0' <"${OUT}/app.log" | head -n 12
 }
 
+# Sends the same to a plain window, over some heights below its top.
+# Usage: plain <kind> <height> …
+plain() {
+  local pid corner down
+  "${OUT}/plain/plain" "$1" 2>"${OUT}/plain/$1.log" &
+  pid="$!"
+  sleep 5
+  corner="$(ask 'get position of window 1 of process "plain"')"
+  printf '\n%s stands at %s\n' "$1" "${corner}"
+  cat "${OUT}/plain/$1.log"
+  printf '%s\n' '128 0 0 0' '1 0 -6 0' >"${OUT}/swipe/events"
+  rest >>"${OUT}/swipe/events"
+  for down in "${@:2}"; do
+    : >"${OUT}/plain/$1.log"
+    "${LIMIT}" 20 "${OUT}/swipe/swipe" "$((${corner%%,*} + 200))" "$((${corner##*, } + down))" \
+      <"${OUT}/swipe/events" || true
+    sleep 1
+    printf '%s, %s below its top:\n' "$1" "${down}"
+    tr -d '\0' <"${OUT}/plain/$1.log" | sort | uniq -c | sort -rn | head -n 14
+  done
+  kill "${pid}"
+}
+plain kit 200
+plain swift 100 250 400
+
 start_app "-NSWindow Frame main" "0 0 1120 720 0 0 1120 743 "
+printf 'at the start:\n'
+head -n 20 "${OUT}/app.log"
 take week-light
 swipe ideal 500 640 '128 0 0 0' '1 0 -6 0'
-swipe still 500 640 '128 0 0 0' '1 0 0 0'
-swipe slanted 500 640 '128 0 0 0' '1 0 -1 -1'
-swipe upright 500 640 '128 0 0 0' '1 0 0 -1' '2 0 -3 -1'
 swipe above 500 300 '128 0 0 0' '1 0 -6 0'
 take after
 quit_app
