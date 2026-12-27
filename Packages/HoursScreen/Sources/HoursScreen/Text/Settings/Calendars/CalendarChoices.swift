@@ -27,19 +27,15 @@ struct CalendarChoices {
     init(
         for role: CalendarRole,
         _ settings: SettingsDocument,
-        _ snapshot: Snapshot,
-        today: Day,
+        _ calendars: [DeviceCalendar],
+        _ evidence: [CalendarID: CalendarEvidence],
     ) {
         self.role = role
-        calendars = snapshot.calendars
+        self.calendars = calendars
         assignment = CalendarAssignment(settings, calendars: calendars)
         missing = assignment.missing.filter { $0.value == role }.keys
             .sorted { ($0.title, $0.account) < ($1.title, $1.account) }
-        evidence = CalendarEvidence.all(
-            in: snapshot.events,
-            clock: snapshot.clock,
-            today: today,
-        )
+        self.evidence = evidence
         sharedNames = (missing + calendars.map(\.description)).sharedNames
     }
 

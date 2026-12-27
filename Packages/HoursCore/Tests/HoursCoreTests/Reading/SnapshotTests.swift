@@ -56,6 +56,7 @@ struct SnapshotTests {
             .friday ... .saturday,
         )
         #expect(snapshot.events.map(\.title.text) == ["Release", "Audit", "Trade fair"])
+        #expect(snapshot.allDayEvents.map(\.title.text) == ["Trade fair"])
     }
 
     @Test

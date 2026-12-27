@@ -36,10 +36,14 @@ extension SettingsChange {
         guard (try? apply(to: &next, at: time)) != nil, let snapshot = facts.snapshot.content,
             let old = facts.rules(by: settings).content, let new = facts.rules(by: next).content
         else { return nil }
+        // The hours of a day do not change its target, and there are many more of them.
+        let events = isTarget ? snapshot.allDayEvents : snapshot.events
+        let clock = snapshot.clock
         return days(from: old, to: new, facts, settings)
             .first { day in
                 day.weekday.isWorkingDay
-                    && meaning(of: day, in: snapshot, old) != meaning(of: day, in: snapshot, new)
+                    && meaning(of: day, in: events, clock, old)
+                        != meaning(of: day, in: events, clock, new)
             }
     }
 
@@ -68,17 +72,18 @@ extension SettingsChange {
     /// frame.
     private func meaning(
         of day: Day,
-        in snapshot: Snapshot,
+        in events: [CalendarEvent],
+        _ clock: DayClock,
         _ rules: EvaluationRules,
     ) -> Meaning {
-        let hours = snapshot.clock.interval(of: day)
-        let events = snapshot.events.filter { event in
+        let hours = clock.interval(of: day)
+        let touching = events.filter { event in
             switch event.time {
             case .timed(let time): time.intersects(hours)
             case .allDay(let days): days.contains(day)
             }
         }
-        let record = Evaluation(of: [day], events: events, rules: rules, clock: snapshot.clock)
+        let record = Evaluation(of: [day...day], events: touching, rules: rules, clock: clock)
             .record(of: day)
         return Meaning(target: record?.target, attendance: record?.attendance)
     }

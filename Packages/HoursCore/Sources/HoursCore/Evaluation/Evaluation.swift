@@ -22,18 +22,19 @@ public struct Evaluation: Sendable {
     /// Creates an evaluation.
     ///
     /// - Parameters:
-    ///   - days: The days to be evaluated.
+    ///   - days: The days to be evaluated, in ranges of which no two share a day.
     ///   - events: All events that touch these days, in any order.
     ///   - rules: What the user has set.
     ///   - clock: The clock of the time zone in which the days are counted.
     public init(
-        of days: some Sequence<Day>,
+        of days: [ClosedRange<Day>],
         events: some Sequence<CalendarEvent>,
         rules: EvaluationRules,
         clock: DayClock,
     ) {
-        let index = EventIndex(events, rules: rules, clock: clock)
-        records = days.reduce(into: [:]) { $0[$1] = DayRecord(of: $1, in: index, rules: rules) }
+        let index = EventIndex(events, on: days, rules: rules, clock: clock)
+        records = days.joined()
+            .reduce(into: [:]) { $0[$1] = DayRecord(of: $1, in: index, rules: rules) }
         others = index.others
         titles = index.titles
         self.rules = rules
