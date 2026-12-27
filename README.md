@@ -1,75 +1,72 @@
-# Calendar Hours
+<h1>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="site/icons/icon-dark.svg"><img src="site/icons/icon-light.svg" width="34" height="34" alt="" align="top"></picture>
+  Calendar Hours
+</h1>
 
-An app for iPhone and Mac that reads your working hours from the calendars you keep anyway. It shows
-each week, month and year against your weekly target and, if you want to know it, your share of days
-on site. It is not out yet.
+<p>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/readme/week-narrow-dark-still.webp">
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="docs/readme/week-narrow-light-still.webp">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/week-narrow-dark.webp">
+    <source media="(max-width: 600px)" srcset="docs/readme/week-narrow-light.webp">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/readme/week-wide-dark-still.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/week-wide-light-still.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/week-wide-dark.webp">
+    <img src="docs/readme/week-wide-light.webp" width="100%" alt="Your working hours, read from your calendar. A glass runs over a calendar week from Monday to Friday. Each day that it has read lies down in the app, until the week shows 37.5 of 36 hours and 60% on site.">
+  </picture>
+</p>
 
-## How it counts
+See week, month and year against your weekly target, and your share of days on site. Free, for iPhone and Mac.
 
-- **The calendar is the only truth.** The app never changes an event. What is planned counts like
-  what is done.
-- **Hours** are the time covered by events of the work calendar. Two events at the same time count
-  once, and a gap is a break.
-- **The target** is set for a week from Monday to Friday, and can change with the first day of any
-  month. Vacation, sickness and a holiday without work lower it by one fifth for each day.
-- **On site** is a day with a commute, and a day off counts as one. Commutes stand in a calendar of their own,
-  so they are no work. Who has none sees nothing of it.
+**[Homepage](https://thomasbirkmaier.github.io/calendar-hours/)** &nbsp;·&nbsp; [Privacy](https://thomasbirkmaier.github.io/calendar-hours/privacy.html) &nbsp;·&nbsp; [Build it](#build-it) &nbsp;·&nbsp; [Look inside](#look-inside) &nbsp;·&nbsp; [License](#license)
+
+Not out yet: a closed test is running, the App Store comes next. For iOS 27 and macOS 27 or later.
+
+## See what a number is made of
+
+<p>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/numbers-narrow-dark.webp">
+    <source media="(max-width: 600px)" srcset="docs/readme/numbers-narrow-light.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/numbers-wide-dark.webp">
+    <img src="docs/readme/numbers-wide-light.webp" width="100%" alt="The app four times, each with another number open. Week: each day with its events and hours. On site: the share of days with a commute. Month: its weeks, and in red the target today. Year: every week, and hours by month.">
+  </picture>
+</p>
+
+## You keep your calendar. The app counts.
+
+- **Hours** are what the events of your work calendar cover. A gap is a break, and what is planned counts too.
+- **The target** is yours for each week, and can change with any month. A day off lowers it by a fifth.
+- **On site** is a day with a commute in your calendar. Without a calendar for commutes you see nothing of it.
 - **Other calendars** have their hours as well, without a target.
 
-`spec/` holds the exact rules as requirements, and the [glossary](docs/glossary.md) the terms.
+## The app only reads
 
-## What it does without
+It changes nothing in your calendar. No account, no location, no server, no tracking, no AI, no third-party code. Only its settings leave your device, to your own iCloud.
 
-No account, no server, no tracking, no code of third parties. Events never leave the device and are
-not stored. Only the settings go to the user's own iCloud, so that iPhone and Mac show the same.
+The code is held to that: [the gate](docs/development.md#the-gate) refuses a change that writes to a calendar or opens a connection.
 
-## How it is built
+## Build it
 
-Swift and SwiftUI for the current iOS and macOS, in four packages:
-
-| Package | What it does |
-| --- | --- |
-| `HoursCore` | the rules: days, periods, hours, targets, settings |
-| `HoursScreen` | what stands where, how it moves and what it says, as plain values |
-| `HoursDevice` | the calendars, the storage and iCloud |
-| `HoursUI` | the views, the gestures and the widgets |
-
-The first two know nothing of Apple's frameworks, so their tests run on Linux too. `App/` holds only
-the app, its widget extension and the UI tests.
-
-| Page | What it tells |
-| --- | --- |
-| [Architecture](docs/architecture.md) | the packages, the way of the data, the rules that keep the figures true |
-| [Design](docs/design.md) | the look and the movement of every screen |
-| [Development](docs/development.md) | the gate, the tests, the evidence, the homepage, the release |
-
-## Start
-
-It needs a Mac with the Xcode of `.xcode-version`. On Linux, the Swift of `.swift-version` builds
-`HoursCore` and `HoursScreen`.
+On a Mac with Xcode 27.3:
 
 ```sh
-tools/install.sh   # the pinned tools and the Git hooks
-tools/gate.sh      # all checks
+git clone https://github.com/ThomasBirkmaier/calendar-hours.git
+cd calendar-hours
+open App/CalendarHours.xcodeproj
 ```
 
-Then open `App/CalendarHours.xcodeproj`. With `-invented 2027-01-13` among the arguments of the
-scheme, a debug build shows invented calendars instead of your own.
+Run the scheme `CalendarHours` in a simulator. For your own iPhone or Mac, first [set your team and your identifiers](docs/development.md#on-a-device-of-your-own). To change something, `tools/install.sh` gets the tools and `tools/gate.sh` runs all checks.
 
-## From a need to its test
+## Look inside
 
-Every need, requirement and decision is a file in `spec/`, written with
-[ReqSeq](https://github.com/ThomasBirkmaier/ReqSeq). A test names the criterion that it checks:
+- **[Architecture](docs/architecture.md)**: four Swift packages, and how an event becomes a figure
+- **[Design](docs/design.md)**: one screen, true greys, hairlines, and one red that means “now”
+- **[Requirements](spec)**: every rule from the need to its test, kept with [ReqSeq](https://github.com/ThomasBirkmaier/ReqSeq)
+- **[Development](docs/development.md)**: the gate, the tests, the homepage, the release
 
-```swift
-@Test
-func `[SR-b2fd07b05821/AK-xfw5] overlapping events count once`() { … }
-```
+## License
 
-```sh
-.tools/bin/reqseq workspace check --workspace spec      # what is wrong or out of date
-.tools/bin/reqseq evidence degree --workspace spec      # how much is verified
-```
+[Apache License 2.0](LICENSE): use it, change it, build on it. Only the name and the icon are [not included](NOTICE).
 
-A change comes in by a pull request and only when the gate has passed. No warning is left standing and
-no test is switched off.
+A bug or a question is welcome as an [issue](https://github.com/ThomasBirkmaier/calendar-hours/issues), a security problem [in private](SECURITY.md).
