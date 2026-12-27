@@ -74,7 +74,7 @@ take() {
 # Usage: start_app <further option of the app> …
 start_app() {
   local title="" start="${SECONDS}"
-  open "${APP}" --args -invented "${TODAY}" -AppleLocale en_GB "$@"
+  open --stderr "${PWD}/${OUT}/app.log" "${APP}" --args -invented "${TODAY}" -AppleLocale en_GB "$@"
   if [[ "${sees}" != true ]]; then
     sleep 10
     check_alive "after its start"
@@ -114,65 +114,72 @@ quit_app() {
   sleep 1
 }
 
-# Goes through the window as it is at the first start, in both looks and both widths.
-look_around() {
-  printf 'its first place and size: '
-  ask_app 'get {position, size} of window 1'
-  printf 'its menus: '
-  ask_app 'get name of every menu item of menu 1 of every menu bar item of menu bar 1'
-
-  # The menu stays open until a key closes it, and so long the app answers nothing.
-  ask_app 'click menu bar item "View" of menu bar 1' &
-  sleep 2
-  take menu-view-light all
-  ask 'key code 53'
-  wait
-
-  press 'keystroke "2" using command down'
-  take month-light
-  press 'keystroke "3" using command down'
-  take year-light
-  press 'keystroke "1" using command down'
-  press 'keystroke "i" using command down'
-  take rules-light
-  press 'key code 53'
-  press 'keystroke "," using command down'
-  take settings-light all
-  press 'key code 53'
-
-  ask 'tell appearance preferences to set dark mode to true'
-  sleep 2
-  take week-dark
-  ask_app 'set size of window 1 to {400, 700}'
-  sleep 2
-  take narrow-dark
-  ask 'tell appearance preferences to set dark mode to false'
-  sleep 2
-  take narrow-light
-  press 'key code 123 using command down'
-  take narrow-today
-  press 'keystroke "t" using command down'
-  ask_app 'set size of window 1 to {1120, 772}'
-}
-
 [[ -d "${APP}" ]] || fail "there is no app to start"
 # macOS 27 keeps the right to ask in a place that GitHub may not have been able to prepare.
 answer="$(ask 'get name of first process')"
 [[ -n "${answer}" ]] || go_blind
-start_app
+
+# Sends what a trackpad sends: a line for each event with its phase, the phase of its momentum and
+# its way to the right and down.
+mkdir -p "${OUT}/swipe"
+cat >"${OUT}/swipe/main.swift" <<'END'
+import AppKit
+
+let arguments = CommandLine.arguments
+let place = CGPoint(x: Double(arguments[1])!, y: Double(arguments[2])!)
+print("may post: \(CGPreflightPostEventAccess())")
+CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: place, mouseButton: .left)?
+    .post(tap: .cghidEventTap)
+usleep(300_000)
+while let line = readLine() {
+    let parts = line.split(separator: " ").compactMap { Int32($0) }
+    let event = CGEvent(
+        scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: parts[3],
+        wheel2: parts[2], wheel3: 0)!
+    event.location = place
+    event.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(parts[0]))
+    event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: Int64(parts[1]))
+    event.post(tap: .cghidEventTap)
+    usleep(8_000)
+}
+END
+swiftc -o "${OUT}/swipe/swipe" "${OUT}/swipe/main.swift"
+
+# Prints the rest of a swipe to the left behind its first events.
+rest() {
+  local count
+  for ((count = 0; count < 20; count++)); do printf '2 0 -10 0\n'; done
+  printf '4 0 0 0\n0 1 -10 0\n'
+  for ((count = 0; count < 12; count++)); do printf '0 2 -6 0\n'; done
+  printf '0 3 0 0\n'
+}
+
+# Sends a swipe over a place in the window and prints what the window shows then.
+# Usage: swipe <name> <left> <top> <first events>
+swipe() {
+  local corner
+  press 'keystroke "t" using command down'
+  corner="$(ask_app 'get position of window 1')"
+  : >"${OUT}/app.log"
+  printf '%s, before: ' "$1"
+  ask_app 'get name of window 1'
+  printf '%s\n' "${@:4}" >"${OUT}/swipe/events"
+  rest >>"${OUT}/swipe/events"
+  "${LIMIT}" 20 "${OUT}/swipe/swipe" "$((${corner%%,*} + $2))" "$((${corner##*, } + $3))" \
+    <"${OUT}/swipe/events" || printf 'the swipe has failed\n'
+  sleep 2
+  printf '%s, after: ' "$1"
+  ask_app 'get name of window 1'
+  head -n 12 "${OUT}/app.log"
+}
+
+start_app "-NSWindow Frame main" "0 0 1120 720 0 0 1120 743 "
 take week-light
-if [[ "${sees}" == true ]]; then look_around; fi
-quit_app
-if [[ "${sees}" != true ]]; then
-  start_app -AppleInterfaceStyle Dark
-  take week-dark
-  quit_app
-fi
-# The first start opens the settings by itself, beside the window with the figures.
-start_app -settings empty
-take first-start-light all
-quit_app
-start_app -settings empty "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
-take first-start-narrow all
+swipe ideal 500 640 '128 0 0 0' '1 0 -6 0'
+swipe still 500 640 '128 0 0 0' '1 0 0 0'
+swipe slanted 500 640 '128 0 0 0' '1 0 -1 -1'
+swipe upright 500 640 '128 0 0 0' '1 0 0 -1' '2 0 -3 -1'
+swipe above 500 300 '128 0 0 0' '1 0 -6 0'
+take after
 quit_app
 exit "${wrong}"

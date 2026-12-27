@@ -38,6 +38,10 @@
 
         /// Hands an event of its window on, and returns whether it was meant for the strip.
         func take(_ event: NSEvent) -> Bool {
+            let seen =
+                "\(event.phase.rawValue) \(event.momentumPhase.rawValue) \(event.scrollingDeltaX) "
+                + "\(event.scrollingDeltaY) \(event.windowNumber) \(home?.windowNumber ?? -1)\n"
+            FileHandle.standardError.write(Data(seen.utf8))
             guard event.windowNumber == home?.windowNumber else { return false }
             let isOverStrip = bounds.contains(convert(event.locationInWindow, from: nil))
             let swipes = reader.read(WheelTurn(event), isOverStrip: isOverStrip)
