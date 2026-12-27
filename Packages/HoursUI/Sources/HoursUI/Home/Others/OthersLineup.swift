@@ -18,9 +18,13 @@ struct OthersLineup: Equatable {
     ///
     /// It does not change with the hours, so the name always ends with the same letter.
     let room: Double?
-    /// Whether the number of the others leads to the next ones, and what is open has a line below
-    /// its name in place of a sign.
-    private(set) var isPaged = false
+    /// The room for the dots before the names, or nil where the number of the others opens the list
+    /// of all, which has them.
+    private(set) var dots: CalendarCell.Space?
+
+    /// Whether this number leads to the next ones, and what is open has a line below its name in
+    /// place of a sign.
+    var isPaged: Bool { dots != nil }
 
     /// The calendars that the line names.
     var figures: [OtherCalendarFigure] { line?.figures ?? [] }
@@ -36,7 +40,13 @@ extension HomeMeasures {
     @MainActor
     func lineup(of others: OtherCalendars, _ widths: TextWidths) -> OthersLineup? {
         if others.isPaged {
-            OthersLineup(pageOf: others, on: places, in: boxOfLine.width, widths)
+            OthersLineup(
+                pageOf: others,
+                with: calendarDots,
+                on: places,
+                in: boxOfLine.width,
+                widths,
+            )
         } else {
             OthersLineup(of: others, in: boxOfLine.width, text: text, widths)
         }

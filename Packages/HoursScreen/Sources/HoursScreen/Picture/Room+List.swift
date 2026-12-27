@@ -24,7 +24,8 @@ extension Room {
         return cells(in: count, first)
     }
 
-    /// Returns where the dot in the colour of a calendar stands in one of these cells.
+    /// Returns where the dot in the colour of a calendar stands in one of these cells, or in one
+    /// on a sheet.
     ///
     /// It begins where the cell does and stands in the middle of its height. It is no letter, so it
     /// stays as it is in larger text.

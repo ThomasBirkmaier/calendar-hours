@@ -49,7 +49,12 @@ struct WideOthers: View {
                 )
                 .fills(measures.boxOfLine)
             } else {
-                CalendarGridView(lineup: lineup, places: measures.places, take: take)
+                CalendarGridView(
+                    lineup: lineup,
+                    places: measures.places,
+                    dots: measures.calendarDots,
+                    take: take,
+                )
             }
         }
     }
