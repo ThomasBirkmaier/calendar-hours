@@ -128,8 +128,11 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   does nothing. A click on a running strip only stops it.
 - In a year the drag moves the glass. It comes to the pointer in 0.12 s, then it follows and stays there.
 - **Two fingers.** A local `NSEvent` monitor for `.scrollWheel` of the main window. Precise deltas move the
-  strip everywhere in the window, with the momentum of the system. The first event decides: a swipe that
-  begins upright does nothing. 90 ms after the last event the strip goes to the nearest week.
+  strip everywhere in the window, with the momentum of the system. A swipe takes hold of it once its whole
+  way is more than 10 to the side and further to the side than up or down, and moves it from there on. The
+  first event decides nothing: its way is about a point, often upright, as fingers roll when they come down.
+  So fingers that rest and a swipe up or down move nothing. Momentum alone never takes hold. 90 ms after the
+  last event the strip goes to the nearest week.
 - **A wheel with notches** counts only over the strip. A notch goes to the week beside the present goal, by
   `Step.visit(week:)`, whatever the strip frames. `Step.move` would go a month on in an open month.
 - **Pinch** goes over all widths between a year and a week and ends at the nearest length of time. An open
