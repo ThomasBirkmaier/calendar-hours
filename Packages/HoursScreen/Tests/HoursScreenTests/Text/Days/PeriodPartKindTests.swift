@@ -36,7 +36,7 @@ struct PeriodPartKindTests {
     func `an open calendar has its own hours, in a month only those of its days`() {
         let weeks = scenario.parts(of: .other(training, .month))
         #expect(weeks.map(\.value.text) == ["3", "–", "–", "–", "–"])
-        #expect(weeks[0].spoken == "Week 40, 28 September to 4 October: 3 hours")
+        #expect(weeks[0].spoken == "Week 40, 1 to 4 October: 3 hours")
         #expect(weeks[1].spoken == "Week 41, 5 to 11 October: no hours")
         #expect(
             figures(.other(training, .year)) == Array(repeating: "–", count: 8)

@@ -78,7 +78,7 @@ struct SpokenOpenHomeTests {
                 "Work, October", "Training, October: 2 hours",
                 "Event, Wednesday, 14 October, 2 hours",
                 "Wednesday, 14 October: Event from 18:00 to 20:00", "Choir, October: 1 hour",
-                "Week 40, 28 September to 4 October: no hours",
+                "Week 40, 1 to 4 October: no hours",
             ]
         )
         let empty = SpokenHome(scenario.home(after: [.tap(calendar), .move(-1)])).elements
