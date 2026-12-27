@@ -6,7 +6,8 @@ them can be opened. A tap leads to the app.
 The background is `card`, given with `.containerBackground(for: .widget)`. Texts have fixed sizes, so all
 of them are complete at every size of text that the user has set. Lines and bars lie on whole pixels, at a
 `displayScale` of 2 as well as of 3. Blocks are filled or outlined, so they keep their meaning when the
-system tints a widget.
+system tints a widget. Where the system takes the background and the hues away, as behind the windows of a
+Mac, they get the [greys for it](mac-window.md#voiceover-widgets-and-accessibility-settings).
 
 The places are those of the sizes named here. In another size the texts keep their distance from the edges
 and the lines get longer or shorter. A widget lower than 155 is arranged at a height of 155 and shown
@@ -66,7 +67,8 @@ a scale of its own there.
 
 ## Lock Screen, one line
 
-"This week 37.5 / 36" as plain text of the system.
+"This week 37.5 / 36" as plain text of the system, which arranges it itself. So it gets the text without a
+box of the app around it.
 
 ## This month, small and round
 
