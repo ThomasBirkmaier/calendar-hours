@@ -69,6 +69,11 @@
 
         /// Follows a wheel or two fingers on a trackpad, unless a pointer holds the strip.
         func follow(_ swipe: Swipe) {
+            defer {
+                let week = session.screen.pose(at: session.now()).week
+                let text = "hand \(swipe) \(isPressed) \(phase) \(scroll.offset) \(week)\n"
+                FileHandle.standardError.write(Data(text.utf8))
+            }
             guard !isPressed else { return }
             switch swipe {
             case .begins:

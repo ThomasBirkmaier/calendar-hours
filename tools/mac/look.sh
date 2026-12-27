@@ -100,196 +100,140 @@ quit_app() {
 answer="$(ask 'get name of first process')"
 [[ -n "${answer}" ]] || fail "the system does not answer"
 
-# Sends what a trackpad sends: a line for each event with its phase, the phase of its momentum and
-# its way to the right and down.
+# Sends what two real fingers and their momentum have sent, or drags with the button of a mouse.
 mkdir -p "${OUT}/swipe"
 cat >"${OUT}/swipe/main.swift" <<'END'
 import AppKit
 
-// Sends a swipe of one kind to a place, and tells what of it passes the system.
 let arguments = CommandLine.arguments
 let place = CGPoint(x: Double(arguments[1])!, y: Double(arguments[2])!)
-let kind = arguments[3]
-var seen = [String: Int]()
-
-func listen(_ name: String, _ location: CGEventTapLocation) {
-    let port = CGEvent.tapCreate(
-        tap: location, place: .tailAppendEventTap, options: .listenOnly,
-        eventsOfInterest: CGEventMask(1 << 22 | 1 << 5),
-        callback: { _, type, event, info in
-            let name = Unmanaged<NSString>.fromOpaque(info!).takeUnretainedValue() as String
-            seen["\(name) type \(type.rawValue)", default: 0] += 1
-            return Unmanaged.passUnretained(event)
-        }, userInfo: Unmanaged.passRetained(name as NSString).toOpaque())
-    guard let port else { return print("no tap \(name)") }
-    CFRunLoopAddSource(
-        CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
-}
+let source = CGEventSource(stateID: .hidSystemState)
 
 func rest(_ seconds: Double) { RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds)) }
 
-listen("session", .cgSessionEventTap)
-listen("annotated", .cgAnnotatedSessionEventTap)
-let source = CGEventSource(stateID: kind.contains("source") ? .hidSystemState : .privateState)
-let tap: CGEventTapLocation = kind.contains("session") ? .cgSessionEventTap : .cghidEventTap
-CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: place, mouseButton: .left)?
-    .post(tap: tap)
-rest(0.3)
-var steps: [(phase: Int64, momentum: Int64, way: Int32)] = [(128, 0, 0), (1, 0, -6)]
-steps += Array(repeating: (2, 0, -10), count: 20) + [(4, 0, 0), (0, 1, -10)]
-steps += Array(repeating: (0, 2, -6), count: 12) + [(0, 3, 0)]
-for step in steps {
-    let isLine = kind.contains("line")
+func mouse(_ type: CGEventType, _ way: Double) {
+    let spot = CGPoint(x: place.x + way, y: place.y)
+    CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: spot, mouseButton: .left)?
+        .post(tap: .cghidEventTap)
+}
+
+func scroll(_ phase: Int64, _ momentum: Int64, _ right: Int32, _ down: Int32) {
     let event = CGEvent(
-        scrollWheelEvent2Source: source, units: isLine ? .line : .pixel, wheelCount: 2, wheel1: 0,
-        wheel2: isLine ? step.way.signum() : step.way, wheel3: 0)!
-    if kind.contains("phase") {
-        event.setIntegerValueField(.scrollWheelEventScrollPhase, value: step.phase)
-        event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: step.momentum)
-    }
-    if kind.contains("place") { event.location = place }
-    event.post(tap: tap)
+        scrollWheelEvent2Source: source, units: .pixel, wheelCount: 2, wheel1: down, wheel2: right,
+        wheel3: 0)!
+    event.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
+    event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
+    event.post(tap: .cghidEventTap)
     rest(0.008)
 }
+
+mouse(.mouseMoved, 0)
 rest(0.3)
-print("\(kind): \(seen.sorted { $0.key < $1.key })")
+if arguments[3] == "drag" {
+    mouse(.leftMouseDown, 0)
+    rest(0.05)
+    for step in 1...30 {
+        mouse(.leftMouseDragged, Double(step) * -10)
+        rest(0.008)
+    }
+    mouse(.leftMouseUp, -300)
+} else if arguments[3] == "click" {
+    mouse(.leftMouseDown, 0)
+    rest(0.05)
+    mouse(.leftMouseUp, 0)
+} else {
+    let fingers: [(Int32, Int32)] = [
+        (-1, 0), (-2, 0), (-2, 0), (-4, 0), (-4, 1), (-6, 1), (-8, 2), (-11, 3), (-16, 4), (-21, 6),
+        (-27, 9), (-36, 13), (-26, 12), (-23, 8),
+    ]
+    scroll(128, 0, 0, 0)
+    rest(0.03)
+    for (index, way) in fingers.enumerated() { scroll(index == 0 ? 1 : 2, 0, way.0, way.1) }
+    scroll(4, 0, 0, 0)
+    for (index, way) in stride(from: Int32(-41), to: 0, by: 1).enumerated() {
+        scroll(0, index == 0 ? 1 : 2, way, 0)
+    }
+    scroll(0, 3, 0, 0)
+}
+rest(1)
 END
 swiftc -o "${OUT}/swipe/swipe" "${OUT}/swipe/main.swift"
 
-# Two plain windows, one of AppKit alone and one of SwiftUI, that tell what comes to them.
-mkdir -p "${OUT}/plain"
-cat >"${OUT}/plain/main.swift" <<'END'
-import SwiftUI
-
-func tell(_ text: String) { FileHandle.standardError.write(Data((text + "\n").utf8)) }
-
-final class Watcher: NSView {
-    var name = ""
-    var takes = true
-    var monitor: Any?
-    override func viewWillMove(toWindow next: NSWindow?) {
-        super.viewWillMove(toWindow: next)
-        tell("\(name) moves to window \(next?.windowNumber ?? -1)")
-        guard next != nil, monitor == nil else { return }
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .any) { [name] event in
-            if event.type == .scrollWheel {
-                tell("\(name) monitor: wheel \(event.phase.rawValue) \(event.scrollingDeltaX)")
-            } else if event.type != .mouseMoved {
-                tell("\(name) monitor: type \(event.type.rawValue)")
-            }
-            return event
-        }
-    }
-    override func hitTest(_ point: NSPoint) -> NSView? { takes ? super.hitTest(point) : nil }
-    override func scrollWheel(with event: NSEvent) {
-        tell("\(name) view: wheel \(event.phase.rawValue) \(event.scrollingDeltaX)")
-        super.scrollWheel(with: event)
-    }
+# Prints the names of the windows of the app with their places.
+tell_windows() {
+  printf 'windows: '
+  ask_app 'get {name, position, size} of windows'
 }
 
-struct Watch: NSViewRepresentable {
-    let name: String
-    let takes: Bool
-    func makeNSView(context: Context) -> Watcher {
-        let view = Watcher()
-        (view.name, view.takes) = (name, takes)
-        return view
-    }
-    func updateNSView(_: Watcher, context: Context) {}
+# Lets a hand do something over the strip of the window with the figures and prints what comes of
+# it: what the monitor sees, what the reader makes of it and where the hand leads the strip.
+# Usage: act <name> <drag, click or swipe>
+act() {
+  local corner
+  : >"${OUT}/app.log"
+  corner="$(ask_app 'get position of (first window whose name contains "eek")')"
+  "${LIMIT}" 20 "${OUT}/swipe/swipe" "$((${corner%%,*} + 400))" "$((${corner##*, } + 640))" "$2" ||
+    printf 'the hand has failed\n'
+  sleep 1
+  printf '\n%s, %s over %s leads to: ' "$1" "$2" "${corner}"
+  tell_windows
+  tr -d '\0' <"${OUT}/app.log" | cut -c 1-160 >"${OUT}/act.log"
+  grep -c '^turn' "${OUT}/act.log" || true
+  grep -v '^turn' "${OUT}/act.log" | head -n 4
+  grep '^hand' "${OUT}/act.log" | tail -n 2 || true
 }
 
-struct Plain: App {
-    var body: some Scene {
-        WindowGroup("Plain") {
-            VStack(spacing: 0) {
-                Color.clear.contentShape(.rect).background { Watch(name: "behind", takes: false) }
-                    .frame(width: 400, height: 150)
-                Watch(name: "front", takes: true).frame(width: 400, height: 150)
-                ScrollView(.horizontal) { Color.red.frame(width: 4_000, height: 150) }
-                    .frame(width: 400, height: 150)
-                    .onScrollGeometryChange(for: Double.self) {
-                        $0.contentOffset.x
-                    } action: { tell("list at \($1)") }
-            }
-        }
-    }
-}
+wide=("-NSWindow Frame main" "0 0 1120 720 0 0 1120 743 ")
 
-NSApplication.shared.setActivationPolicy(.regular)
-if CommandLine.arguments.contains("kit") {
-    let place = NSRect(x: 100, y: 200, width: 400, height: 450)
-    let window = NSWindow(contentRect: place, styleMask: [.titled], backing: .buffered, defer: false)
-    let view = Watcher(frame: place)
-    view.name = "kit"
-    window.contentView = view
-    window.makeKeyAndOrderFront(nil)
-    NSApplication.shared.activate()
-    NSApplication.shared.run()
-} else {
-    Plain.main()
-}
-END
-swiftc -swift-version 5 -o "${OUT}/plain/plain" "${OUT}/plain/main.swift"
-
-KINDS=(line pixel pixel-source pixel-session phase phase-source phase-session phase-source-place)
-
-# Sends swipes of all kinds over a place in the window and prints what the window shows then.
-# Usage: swipe <name> <left> <top>
-swipe() {
-  local corner kind
-  for kind in "${KINDS[@]}"; do
-    press 'keystroke "t" using command down'
-    corner="$(ask_app 'get position of window 1')"
-    : >"${OUT}/app.log"
-    "${LIMIT}" 20 "${OUT}/swipe/swipe" "$((${corner%%,*} + $2))" "$((${corner##*, } + $3))" \
-      "${kind}" || printf 'the swipe has failed\n'
-    sleep 1
-    printf '%s, %s leads to: ' "$1" "${kind}"
-    ask_app 'get name of window 1'
-    tr -d '\0' <"${OUT}/app.log" | sort | uniq -c | sort -rn | head -n 5
-  done
-}
-
-# Sends the same to a plain window, over some heights below its top.
-# Usage: plain <kind> <height> …
-plain() {
-  local pid corner down kind
-  "${OUT}/plain/plain" "$1" 2>"${OUT}/plain/$1.log" &
-  pid="$!"
-  sleep 6
-  corner="$(ask 'get position of window 1 of process "plain"')"
-  printf '\n%s stands at %s\n' "$1" "${corner}"
-  cat "${OUT}/plain/$1.log"
-  for down in "${@:2}"; do
-    for kind in "${KINDS[@]}"; do
-      : >"${OUT}/plain/$1.log"
-      "${LIMIT}" 20 "${OUT}/swipe/swipe" "$((${corner%%,*} + 200))" \
-        "$((${corner##*, } + down))" "${kind}" || true
-      printf '%s, %s below its top:\n' "$1" "${down}"
-      tr -d '\0' <"${OUT}/plain/$1.log" | sort | uniq -c | sort -rn | head -n 6
-    done
-  done
-  kill "${pid}"
-  wait "${pid}" || true
-}
-plain kit 200
-plain swift 100 250 400
-
-start_app "-NSWindow Frame main" "0 0 1120 720 0 0 1120 743 "
-printf 'at the start:\n'
-head -n 20 "${OUT}/app.log"
-swipe strip 500 640
-swipe above 500 300
-take after
+printf '\n== the first start with invented calendars\n'
+start_app -settings empty "${wide[@]}"
+cat "${OUT}/app.log"
+tell_windows
+take first all
+act 'with the settings open' swipe
+act 'with the settings open' drag
+act 'with the settings open' swipe
+ask 'keystroke "w" using command down'
+sleep 1
+act 'after the settings' swipe
+act 'after the settings' click
+act 'after the settings' swipe
+act 'after the settings' drag
+act 'after the settings' swipe
+take later all
 quit_app
 
-# What the UI tests of Xcode send.
-tests=("${PWD}/${PRODUCTS}"/*.xctestrun)
-"${LIMIT}" 150 xcodebuild test-without-building -xctestrun "${tests[0]}" \
-  -destination 'platform=macOS,arch=arm64' -parallel-testing-enabled NO \
-  -only-testing:CalendarHoursUITests/StripTouchTests/testTwoFingersMoveTheStrip \
-  >"${OUT}/one.log" 2>&1 || true
-grep -E 'Test Case|error: ' "${OUT}/one.log" | cut -c 1-300 || true
-log show --last 3m --style compact --predicate 'subsystem == "probe"' |
-  cut -c 1-200 | tail -n 60 || true
+printf '\n== the first start with the calendars of this Mac\n'
+open --stderr "${PWD}/${OUT}/app.log" "${APP}" --args -AppleLocale en_GB "${wide[@]}"
+sleep 6
+take asks all
+for process in UserNotificationCenter "${NAME}" CoreServicesUIAgent; do
+  printf '%s: ' "${process}"
+  ask "get {name, position, size} of windows of process \"${process}\""
+  ask "get name of buttons of windows of process \"${process}\""
+done
+ask 'click button "Allow Full Access" of window 1 of process "UserNotificationCenter"'
+sleep 4
+take allowed all
+cat "${OUT}/app.log"
+tell_windows
+act 'after the question of the system' swipe
+act 'after the question of the system' drag
+act 'after the question of the system' swipe
+ask 'keystroke "w" using command down'
+sleep 1
+tell_windows
+act 'after the first window' swipe
+take real all
+pkill -x "${NAME}" || true
+sleep 2
+
+printf '\n== the second start with them\n'
+open --stderr "${PWD}/${OUT}/app.log" "${APP}" --args -AppleLocale en_GB "${wide[@]}"
+sleep 6
+cat "${OUT}/app.log"
+tell_windows
+act 'at the second start' swipe
+take second all
+pkill -x "${NAME}" || true
 exit "${wrong}"
