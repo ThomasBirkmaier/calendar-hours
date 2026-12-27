@@ -115,6 +115,8 @@ time. 4 stay free above the choices and 14 below.
 - **A calendar that is missing** stands first and keeps its tick, so that it can be taken away. In place of
   the dot it has a ring of 8.8 in `home`, `Design.Line.plain` wide and without `rim`. So a ring always means a
   missing calendar, never a colour that has not been read. "missing" is what speaks about it.
+  A tap on another calendar gives it the role in place of the missing one, which has often only got another
+  name. A missing one whose account is not on this device keeps its tick, because another device can hold it.
 - **Nothing to choose from.** One row in place of the choices says why, 44 high, 15 in `soft`: "This device
   has no calendars.", "All calendars are in use.", "Choose your work calendar first.", "Choose your holiday
   calendar first." or "No all-day events yet".
