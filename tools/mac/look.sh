@@ -118,26 +118,33 @@ quit_app() {
 look_around() {
   cat >"${OUT}/strip.applescript" <<'SCRIPT'
 tell application "System Events" to tell process "Calendar Hours"
-  set found to ""
-  set tried to 0
+  set found to "title " & (name of window 1)
   repeat with one in (entire contents of window 1)
-    set tried to tried + 1
+    set line_ to linefeed & "ELEMENT "
+    repeat with name_ in {"AXRole", "AXIdentifier", "AXDescription", "AXValue", "AXValueDescription"}
+      try
+        set line_ to line_ & " | " & name_ & "=" & (value of attribute name_ of one as text)
+      on error message_
+        set line_ to line_ & " | " & name_ & "?"
+      end try
+    end repeat
+    set done_ to ""
     try
-      set mark to value of attribute "AXIdentifier" of one
-      if mark is "strip" or mark starts with "probe" then
-        set found to found & linefeed & "ELEMENT " & mark & " " & (role of one)
-        repeat with name_ in (name of every attribute of one)
-          try
-            set found to found & linefeed & "  " & name_ & " = " & (value of attribute name_ of one)
-          on error
-            set found to found & linefeed & "  " & name_ & " = ?"
-          end try
-        end repeat
-        set found to found & linefeed & "  actions " & (name of every action of one)
-      end if
+      repeat with action_ in (every action of one)
+        set done_ to done_ & " " & (name of action_)
+      end repeat
+    on error message_
+      set done_ to message_
     end try
+    set line_ to line_ & " | actions" & done_
+    if done_ contains "AXIncrement" and line_ contains "AXIdentifier=strip" then
+      perform action "AXIncrement" of one
+      delay 2
+      set line_ to line_ & " | then " & (name of window 1)
+    end if
+    set found to found & line_
   end repeat
-  return "tried " & tried & found
+  return found
 end tell
 SCRIPT
   "${LIMIT}" 90 osascript "${OUT}/strip.applescript" 2>&1 || true

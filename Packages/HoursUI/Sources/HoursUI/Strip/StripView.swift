@@ -21,6 +21,7 @@ struct StripView: View {
             .accessibilityElement()
             .accessibilityLabel(strip.name)
             .accessibilityValue(isInWindow ? strip.valueWithFigures : strip.value)
+            .accessibilityAddTraits(isInWindow ? .isStaticText : [])
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: session.take(strip.next)
