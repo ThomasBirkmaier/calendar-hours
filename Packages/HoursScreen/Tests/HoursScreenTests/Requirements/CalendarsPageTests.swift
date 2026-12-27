@@ -102,13 +102,27 @@ struct CalendarsPageTests {
     }
 
     @Test
-    mutating func `another calendar takes the place of a missing one at once`() throws {
+    mutating func `[SR-9f9a6d40a1f1/AK-y9zz] another calendar takes the place of a missing one`()
+        throws
+    {
         scenario.removeCalendar(Scenario.vacation)
         scenario.calendars.append("Time off")
         scenario.addAllDay("Hiking", on: scenario.today...scenario.today, in: "Time off")
         try scenario.tap("Time off", for: .vacation)
         #expect(scenario.chosen(for: .vacation) == ["Time off"])
         #expect(scenario.facts.cause == nil && scenario.chosen(for: .work) == ["Office"])
+    }
+
+    @Test
+    mutating func `[SR-9f9a6d40a1f1/AK-pbyd] one in an account that is not here keeps its role`()
+        throws
+    {
+        scenario.assign(nil, to: Scenario.work)
+        scenario.assign(.work, to: "Shifts@Company")
+        scenario.calendars.append("Projects")
+        try scenario.tap("Projects", for: .work)
+        #expect(scenario.chosen(for: .work) == ["Shifts", "Projects"])
+        #expect(scenario.week().hours.actual.content == nil)
     }
 
     @Test

@@ -17,7 +17,7 @@ enum InventedSettings: String {
         for (calendar, role) in settings.assignedCalendars where role == .vacation {
             settings.assign(nil, to: calendar, at: later)
         }
-        let gone = CalendarDescription(title: "Time off", account: "Cloud")
+        let gone = CalendarDescription(title: "Time off", account: "Calendar")
         settings.assign(.vacation, to: gone, at: later)
     }
 
