@@ -126,12 +126,13 @@ hand_out() {
 }
 
 # Takes the front window of the app with its shadow, as far as it lies in the usual layer.
-# Usage: snap <name>
+# Usage: snap <name> [which of the windows, counted from the front]
 snap() {
   local file="${OUT}/$1.png" number
   check_alive "before the picture $1"
   "${OUT}/windows" | sed "s/^/$1: /"
-  number="$("${OUT}/windows" | awk '$2 == 0 { print $1; exit }')"
+  number="$("${OUT}/windows" | awk -v which="${2:-1}" '
+    $2 == 0 && ++seen == which { print $1; exit }')"
   "${LIMIT}" 10 screencapture -x -l "${number}" "${file}" || return 0
   sips -g pixelWidth -g pixelHeight "${file}" | tail -n 2
   hand_out "$1" "${file}"
@@ -159,11 +160,9 @@ ask_app 'set size of window 1 to {1120, 772}'
 sleep 2
 take screen-light all
 go_through light
-press 'key code 48'
-snap key-light
-press 'key code 53'
 press 'keystroke "," using command down'
 snap settings-light
+snap behind-light 2
 take settings-screen all
 press 'keystroke "w" using command down'
 ask 'tell appearance preferences to set dark mode to true'
