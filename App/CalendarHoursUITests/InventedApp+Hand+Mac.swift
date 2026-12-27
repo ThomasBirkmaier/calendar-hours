@@ -10,9 +10,12 @@ extension InventedApp {
     ///
     /// The numbers are its left and lower edge, its size and the display that they were made for,
     /// which the system fits to the real one.
-    static let wide = [frame, "0 0 1120 720 0 0 1120 743 "]
+    static let wide = anew + [frame, "0 0 1120 720 0 0 1120 743 "]
     /// Starts with a window in which everything stands in one column, as on an iPhone.
-    static let narrow = [frame, "0 0 440 720 0 0 1120 743 "]
+    static let narrow = anew + [frame, "0 0 440 720 0 0 1120 743 "]
+    /// Keeps the system from bringing back the window of the last test, which would win over its
+    /// place.
+    private static let anew = ["-ApplePersistenceIgnoreState", "YES"]
     /// The name by which the system keeps the place of the window, over which an option wins.
     private static let frame = "-NSWindow Frame main"
 
