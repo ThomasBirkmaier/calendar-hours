@@ -10,6 +10,8 @@ struct ArrangementWayTests {
         Size(width: 664, height: 600), Size(width: 680, height: 944),
         Size(width: 1_024, height: 600), Size(width: 1_040, height: 720),
         Size(width: 1_039, height: 1_400), Size(width: 1_512, height: 944),
+        Size(width: 680, height: 1_900), Size(width: 1_512, height: 1_700),
+        Size(width: 1_080, height: 2_500),
     ]
     private static let parts = (0...100).map { Double($0) / 100 }
 
