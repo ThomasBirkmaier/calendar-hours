@@ -18,11 +18,16 @@ struct MediumView: View {
         Board {
             if page.rows.isEmpty {
                 if let note = page.note {
-                    OnlyNote(note: note, foot: Design.first, rail: Design.rail, measures: measures)
+                    OnlyNote(
+                        note: note,
+                        foot: Design.first,
+                        rails: [Design.rail],
+                        measures: measures,
+                    )
                 }
             } else {
                 ForEach(Array(zip(page.rows, places.rows)), id: \.0.id) { row, place in
-                    MediumRow(
+                    WidgetRow(
                         row: row,
                         place: place,
                         age: row.id == .week ? page.age?.text : nil,
@@ -55,7 +60,7 @@ struct MediumView: View {
         if places.hasColumn {
             line.fills(
                 measures.grid.upright(
-                    measures.size.width - Design.line,
+                    measures.right - Design.line,
                     from: measures.height(of: Design.top),
                     to: measures.height(of: Design.bottom),
                     width: LineWidth.hair,
@@ -84,7 +89,7 @@ struct MediumView: View {
             .stands(
                 TextPlace(
                     foot: measures.height(of: Design.first),
-                    left: measures.size.width - Design.onSite,
+                    left: measures.right - Design.onSite,
                     right: measures.right,
                     lean: .part(1),
                 )

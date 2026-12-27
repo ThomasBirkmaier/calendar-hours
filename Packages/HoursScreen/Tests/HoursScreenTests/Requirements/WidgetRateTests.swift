@@ -3,7 +3,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// The attendance rates that the medium widget shows.
+/// The attendance rates that the medium and the large widget show.
 struct WidgetRateTests {
     private var scenario = Scenario()
 
@@ -41,5 +41,20 @@ struct WidgetRateTests {
         let rates = try rates()
         #expect(rates[0].percent == .known("60%"))
         #expect(rates[2].percent == .known("63%"))
+    }
+
+    @Test
+    mutating func `[SR-2f176a635318/AK-my28] the large widget has the same for month and year`()
+        throws
+    {
+        addWork(on: 15, withCommute: 9, in: .month)
+        let october = scenario.today.month.days
+        let others = Period(.year, containing: scenario.today).days
+            .filter { $0.weekday.isWorkingDay && !october.contains($0) }
+        for day in others.prefix(207) { scenario.add("Project", on: day, at(9)..<at(17)) }
+        for day in others.prefix(132) { scenario.addCommute(on: day) }
+        let rows = try scenario.widget(.large).rows
+        #expect(rows.map(\.name.title) == ["October", "2026"])
+        #expect(rows.map(\.onSite?.rate.percent) == [.known("60%"), .known("63%")])
     }
 }

@@ -19,6 +19,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Holiday calendar | A calendar with the calendar role holidays. |
 | Hours of a title | The time within a period that is covered by at least one event of a calendar with this title; for the work calendar, by at least one work event with it. All-day events do not count. |
 | Hours summary | The actual hours and the target hours of a period side by side. |
+| Large widget | The widget in the large square size that the operating system offers for the Home Screen of the iPhone. |
 | Left-out calendar | A calendar in the device calendar without a calendar role that the user has left out. The app shows it only in the settings. |
 | Medium widget | The widget in the medium of the sizes that the operating system offers. |
 | Non-working holiday | A holiday whose title the user has selected as non-working. |

@@ -203,7 +203,7 @@ struct TimeWithCommuteTests {
     }
 
     @Test
-    mutating func `it is written as the device does, and no widget has it`() throws {
+    mutating func `it is written as the device does, and only the large widget has it`() throws {
         addWork(at(8)..<at(12))
         addWays(at(6, 30)..<at(8))
         let week = scenario.week(.german, beside: .hours(.week))
@@ -211,6 +211,7 @@ struct TimeWithCommuteTests {
         for form in WidgetPage.Form.allCases {
             #expect(try scenario.widget(form).rows.allSatisfy { $0.hours.withCommute == nil })
         }
+        #expect(try scenario.widget(.large).glass?.hours.withCommute == "5.5 with commute")
     }
 
     @Test(arguments: Period.Unit.allCases)

@@ -6,6 +6,8 @@ enum WidgetShape {
     case small
     /// The wide one beside it.
     case medium
+    /// The large square on the Home Screen of the iPhone.
+    case large
     /// The rectangle on the Lock Screen.
     case rectangle
     /// The circle on the Lock Screen.
@@ -16,7 +18,7 @@ enum WidgetShape {
     /// Whether it lies on the wallpaper, where the system gives all colours.
     var isOnWallpaper: Bool {
         switch self {
-        case .small, .medium: false
+        case .small, .medium, .large: false
         case .rectangle, .circle, .line: true
         }
     }
@@ -27,6 +29,7 @@ enum WidgetShape {
         return switch self {
         case .small: .small
         case .medium: .medium
+        case .large: .large
         case .rectangle, .circle, .line: .lockScreen
         }
     }

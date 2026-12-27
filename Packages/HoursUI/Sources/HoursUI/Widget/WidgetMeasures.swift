@@ -4,29 +4,41 @@ import CoreGraphics
 ///
 /// What stands at an edge keeps its distance from it, and what stands between moves in proportion.
 struct WidgetMeasures {
-    /// The height of the drawn widget, and what of it belongs to the upper and to the lower edge.
-    private static let height = 170.0
+    /// The widget that was drawn.
+    struct Drawn {
+        /// The small and the medium one.
+        static let usual = Self(height: WidgetDesign.height, side: WidgetDesign.side)
+        /// The large one.
+        static let large = Self(height: LargeDesign.height, side: LargeDesign.side)
+
+        /// Its height.
+        let height: Double
+        /// What lies between a text and the side of it.
+        let side: Double
+    }
+
+    /// What of the drawn widget belongs to its upper and to its lower edge.
     private static let head = 32.0
     private static let foot = 37.0
-    /// Between a text and the side.
-    private static let side = 16.0
 
     /// The size of the widget, in points.
     let size: CGSize
     /// The pixels of the screen.
     let grid: PixelGrid
+    /// The widget that the places belong to.
+    var drawn = Drawn.usual
 
     /// The left edge of the texts and lines.
-    var left: Double { Self.side }
+    var left: Double { drawn.side }
     /// Their right edge.
-    var right: Double { size.width - Self.side }
+    var right: Double { size.width - drawn.side }
 
     /// Returns the height at which something stands that is drawn at this one.
-    func height(of drawn: Double) -> Double {
-        let end = Self.height - Self.foot
-        if drawn <= Self.head { return drawn }
-        if drawn >= end { return size.height - (Self.height - drawn) }
-        let part = (drawn - Self.head) / (end - Self.head)
+    func height(of place: Double) -> Double {
+        let end = drawn.height - Self.foot
+        if place <= Self.head { return place }
+        if place >= end { return size.height - (drawn.height - place) }
+        let part = (place - Self.head) / (end - Self.head)
         return Self.head.mixed(with: size.height - Self.foot, part)
     }
 

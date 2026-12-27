@@ -13,27 +13,24 @@ public struct WeekLine: Hashable, Sendable {
     /// Creates the line of a week, or nil as long as nobody knows its days and when it is off as a
     /// whole.
     ///
-    /// With the room of the attendance rates it is wider as soon as there are none.
-    init?(of week: Period, _ facts: Facts, hasRoomOfRates: Bool) {
+    /// - Parameters:
+    ///   - week: The week.
+    ///   - room: The hours for which the line has room, if the week does not need more.
+    ///   - facts: What is known.
+    ///   - formats: How the device writes numbers.
+    init?(of week: Period, room: Duration, _ facts: Facts, _ formats: Formats) {
         guard !facts.isOff(week), let records = facts.records(of: week.days).content else {
             return nil
         }
         let actual = records.map(\.actual).reduce(.zero, +)
         let summary = facts.knows(.targetHours) ? facts.summary(of: week).content : nil
         let expected = summary?.target ?? .zero
-        // In two such weeks the same hours are equally long. Only where the line has taken the
-        // width of the rates its target stands above those of the month and of the year, as in the
-        // app.
-        let isWide = hasRoomOfRates && !facts.countsDaysOnSite
-        let whole = isWide ? facts.wholeLine(of: week) : nil
-        let length = max(whole ?? .hours(Design.WeekLine.leastHours), actual, expected)
+        let length = max(room, actual, expected)
         var before = Duration.zero
         var days: [Block] = []
         for record in records where record.actual > .zero {
-            let part = record.actual / length
-            days.append(
-                Block(record, from: before / length, part, isAlike: !facts.countsDaysOnSite)
-            )
+            let place = (before / length, record.actual / length)
+            days.append(Block(record, at: place, facts, formats))
             before += record.actual
         }
         blocks = days

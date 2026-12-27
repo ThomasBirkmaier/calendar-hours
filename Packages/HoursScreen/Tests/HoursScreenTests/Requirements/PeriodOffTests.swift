@@ -91,5 +91,7 @@ struct PeriodOffTests {
             #expect(week.hours.text == "Off" && week.week == nil)
         }
         #expect(try scenario.widget(.lockScreen).text == "This week Off")
+        let large = try scenario.widget(.large)
+        #expect(large.glass?.hours.text == "Off" && large.weeks.first?.line == nil)
     }
 }

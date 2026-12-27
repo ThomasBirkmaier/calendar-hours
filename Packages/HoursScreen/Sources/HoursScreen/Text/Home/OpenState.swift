@@ -19,6 +19,20 @@ struct OpenState: Hashable {
         standingDays: nil,
     )
 
+    /// The state of the week on the glass of a widget, which says what the app says of an opened
+    /// one.
+    static let glass = Self(
+        open: .hours(.week),
+        below: nil,
+        isOnWay: false,
+        shownDay: nil,
+        showsNote: true,
+        showsReasons: true,
+        openHours: [.week],
+        showsRates: false,
+        standingDays: nil,
+    )
+
     /// What is open, or nil at rest.
     ///
     /// Where the days of the week always stand, the hours of the week are open at rest.

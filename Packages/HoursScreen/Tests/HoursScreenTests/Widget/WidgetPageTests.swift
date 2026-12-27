@@ -100,7 +100,8 @@ struct WidgetPageTests {
     func `after the next month a widget asks to open the app`(form: WidgetPage.Form) throws {
         let seen = scenario.time(on: Day(1, 12, 2_026), 0)
         let widget = try scenario.widget(form, seen: seen)
-        #expect(widget.rows.isEmpty && widget.age == nil)
+        #expect(widget.rows.isEmpty && widget.glass == nil && widget.weeks.isEmpty)
+        #expect(widget.age == nil)
         #expect(widget.note?.text == "Open the app to refresh")
         #expect(widget.spoken == "Open the app to refresh")
     }

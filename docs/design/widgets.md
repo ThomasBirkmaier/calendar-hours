@@ -1,16 +1,20 @@
 # Widgets
 
-The widgets show the same marks as the app: the line of the week, the bars and their notches. Nothing in
-them can be opened. A tap leads to the app.
+The widgets show the same marks as the app: the line of the week, the bars and their notches. A tap leads to
+the app. Only the weeks in the list of the [large widget](#large-378--394) do something else.
 
-The background is `card`, given with `.containerBackground(for: .widget)`. Texts have fixed sizes, so all
-of them are complete at every size of text that the user has set. Lines and bars lie on whole pixels, at a
-`displayScale` of 2 as well as of 3. Blocks are filled or outlined, so they keep their meaning when the
-system tints a widget.
+The background is `card`, given with `.containerBackground(for: .widget)`, in the large widget a gradient. On a
+Home Screen that is clear or tinted the system takes it away and gives one colour, so the tones become
+strengths, as on the Lock Screen: `soft` 0.85, `homeAway` 0.65, `rail` 0.55, `siteAway` 0.5, `line` 0.3.
+
+Texts have fixed sizes, so all of them are complete at every size of text that the user has set. Lines and bars
+lie on whole pixels, at a `displayScale` of 2 as well as of 3. Blocks are filled or outlined, so they keep their
+meaning when the system tints a widget.
 
 The places are those of the sizes named here. In another size the texts keep their distance from the edges
 and the lines get longer or shorter. A widget lower than 155 is arranged at a height of 155 and shown
-smaller as a whole, because its rows would touch otherwise.
+smaller as a whole, because its rows would touch otherwise. The large one is always arranged at a height of
+394 and shown smaller or larger as a whole. This leaves it a width between 372 and 394 on every iPhone.
 
 ## Small, 170 × 170
 
@@ -44,6 +48,52 @@ Three rows: "This week", "October" and "2026", with their feet at 32, 84 and 133
 
 [Without days on site](without-on-site.md#widgets) the rows have the whole width, and the line of the week has
 a scale of its own there.
+
+## Large, 378 × 394
+
+On the Home Screen of the iPhone. A week lies under a glass, below it the weeks before it run back in time, and
+the month and the year stand at the foot. The margins of the texts are 20 and 358.
+
+**Glass.** From 7 to 371, 7 to 175, with corners of 26, which follow those of the widget. It is drawn: a
+gradient from #FFFFFF to #F6F6F6, in the dark from #2E2E2E to #1D1D1D, on a ground from #F7F7F7 to #EAEAEA, in
+the dark from #1E1E1E to #0D0D0D. Its edge is `Design.Line.fine` wide and bright at the upper left and the lower
+right corner. A wide shadow lies below it and a close one around it. For a person who asks for more contrast it
+has a border of 1 in `edge`. Where the system gives the colour, it has 0.08 of the strength and no shadow. At
+its foot the glass shows the first week of the list once more, 0.325 as high and with 0.45 of the strength.
+
+| Element | Place | Look |
+| --- | --- | --- |
+| name and dates | 20, foot at 35 | 17: "This week" semibold in `ink`, 8 behind it "12 – 18 Oct" regular in `soft` |
+| "On site" | end at 358, foot at 35 | 15, `soft` |
+| hours | 18, foot at 85 | 54 medium, tracking −2.4, `ink` |
+| target | 8 behind the hours, same foot | 24, `soft` |
+| attendance rate | end at 358, foot at 85 | 34 medium, tracking −1.4, `ink` |
+| time with the commute | 20, foot at 104 | 13, `soft`: "42 with commute" |
+| day off beside work | end at 358, foot at 104 | a dot and the reason, 13 `soft`: "• Sick" |
+| days | 20 to 324, middle at 138 | 36 high, corners of 7, 1.5 free at both sides; notches 4.5 long |
+| in each day | in the middle, feet 3.2 above and 13.6 below that of the days | the letter 13 semibold, the hours 13, on a filled day in `siteText`, or cut out where the system gives the colour. A day narrower than 20 has no hours |
+| today | 6.5 below the day | 12 wide, `Design.Line.now` in `now` |
+| difference | end at 358, foot at 143 | 15, `soft`: "+1.5" |
+
+**List.** Four weeks, 31 apart, the first one with its middle at 190.5.
+
+| Element | Place | Look |
+| --- | --- | --- |
+| date of the Monday | 20, foot 4.6 below the middle | 13 medium, `soft`: "28", and in the first week that begins in a month "5 Oct" |
+| days | 66 to 314 | 13 high like those of the small widget, in `siteAway` and `homeAway`, notches in `soft` from 2 outside |
+| hours | end at 358 | 13 medium, `soft` |
+
+All five weeks have one scale: 44 hours, or more if one of them needs it.
+
+**Another week.** A tap on a week of the list brings it onto the glass, without the app. The list then holds the
+three weeks before it, and as its last row the present week, "Now" 13 semibold in `now` below a hairline. A tap
+there leads back, and after five minutes the present week stands on the glass again by itself. Each week is one
+view in both places, so the system moves its days from one to the other. The digits of the figures roll. A row
+is 31 high from edge to edge for a finger.
+
+**Month and year.** Level hairlines at 302 and 344, texts with their feet at 325 and 366, bars 11.5 below them.
+Everything else is that of the medium widget, counted from the right margin. Without days on site the rows have
+the whole width.
 
 ## Lock Screen, rectangular, 172 × 76
 
@@ -103,9 +153,18 @@ somebody who does not use days on site. `WidgetPage` has the forms `month` and `
 | nothing planned | "0" in `soft`, empty rail with its notches | the same, days on site "–" | the same |
 | days off alone | "Off" in `soft`; for a week no line, for the month an empty rail | the same for each row, the year like the month | the same |
 
+**The large widget.** It says the same as the medium one, with these differences. Beside figures the cause ends
+at 358 on the foot at 104, in the place of the reason for a day off, and it tells the role of the calendar. The
+attendance rates go with their column, so the month and the year have the whole width. A week off as a whole has
+no line: a dot and the reason stand in its place, 15 on the glass and 13 in the list, where they also take the
+place of the hours. A week without an event has an empty rail, and on the glass "Nothing recorded" below it, 13
+in `soft`, foot at 158. The age of old figures takes the place of the dates.
+
 **Only a text.** Without a single figure there is no name either. The text stands in its place: at 16, foot
 at 31 in the small and at 32 in the medium widget, 15 in `soft`, its lines 19 apart. An empty rail in `rail`
-closes the picture: at 133 from 16 to 154, or at 146 from 16 to 348. So it is the same widget at a glance.
+closes the picture: at 133 from 16 to 154, or at 146 from 16 to 348. In the large widget it stands on the glass,
+foot at 35, with a rail in the place of the days, of each week and of both bars. So it is the same widget at a
+glance.
 
 **Old figures.** Once figures are older than two hours, the widget says so: "As of 14:20", 13 in `soft`.
 In the small widget it stands at 16 with its foot at 158. A cause takes its place. In the medium widget it
@@ -123,8 +182,13 @@ and Trips".
 
 ## VoiceOver
 
-Each widget is one element. It speaks the period with its hours and its target, in the medium widget one
-sentence for each row with the days on site, then the cause or the age.
+Each widget but the large one is one element. It speaks the period with its hours and its target, in the medium
+widget one sentence for each row with the days on site, then the cause or the age.
+
+The large widget has one element for the glass, a button for each week of the list, and one element each for the
+month and the year. The glass speaks the hours with the target and the time with the commute, the attendance
+rate, the difference and the reasons for days off, then the cause or the age. A button speaks the name, the
+dates and the hours of its week, and the reason for one that is off as a whole.
 
 The widget of the month speaks one sentence, the same in both sizes: the attendance rate with the days that
 the goal still needs, or the hours of the month with their target. This is more than its words show, because

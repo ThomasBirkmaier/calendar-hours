@@ -15,6 +15,10 @@ struct WidgetTextTests {
     nonisolated private static let mediumSizes = [
         (292, 141), (329, 155), (338, 158), (364, 170),
     ]
+    /// The sizes of the large widget, which is arranged in nearly the same width in all of them.
+    nonisolated private static let largeSizes = [
+        (321, 324), (329, 345), (364, 382), (378, 394),
+    ]
     private static let today = Day(14, in: Month(10, of: 2_026))
 
     /// Returns a reader that finds some calendars no longer, for somebody who uses days on site or
@@ -23,8 +27,9 @@ struct WidgetTextTests {
         without roles: [CalendarRole],
         region: String = "en_GB",
         countsDaysOnSite: Bool = true,
+        weeksBack: Int? = nil,
     ) throws -> WidgetReader {
-        try WidgetReader(on: today, region: region) { settings in
+        try WidgetReader(on: today, region: region, weeksBack: weeksBack) { settings in
             settings.countDaysOnSite(countsDaysOnSite)
             for role in roles {
                 let title = role == .work ? "Office" : "US Holidays of \(role.rawValue)"
@@ -79,6 +84,30 @@ struct WidgetTextTests {
             let page = try #require(await reader.timeline(form).entries.first).page
             #expect(!isCut(page, .circle, (76, 76)))
             #expect(form == .roundMonth || !isCut(page, .rectangle, (172, 76)))
+        }
+    }
+
+    @Test(
+        arguments: ["en_GB", "en_US"],
+        [[], [.vacation, .holidays], [.work]] as [[CalendarRole]],
+    )
+    func `the large widget has room for all its texts`(
+        region: String,
+        roles: [CalendarRole],
+    ) async throws {
+        let cases: [(usesDaysOnSite: Bool, weeksBack: Int?)] = [
+            (true, nil), (true, 1), (false, nil),
+        ]
+        for (uses, weeksBack) in cases {
+            let reader = try Self.reader(
+                without: roles,
+                region: region,
+                countsDaysOnSite: uses,
+                weeksBack: weeksBack,
+            )
+            for entry in await reader.timeline(.large).entries.prefix(4) {
+                for size in Self.largeSizes { #expect(!isCut(entry.page, .large, size)) }
+            }
         }
     }
 

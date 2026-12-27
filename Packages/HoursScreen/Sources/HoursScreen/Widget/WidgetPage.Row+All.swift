@@ -2,6 +2,9 @@ import HoursCore
 
 extension WidgetPage.Row {
     /// Creates the row of a week.
+    ///
+    /// In two weeks the same hours are equally long. Only where the line has taken the width of the
+    /// rates its target stands above those of the month and of the year, as in the app.
     private init(ofWeek period: Period, _ facts: Facts, _ formats: Formats, showsRate: Bool) {
         let name = facts.name(of: period, formats)
         let hours = HoursFigure(of: name, .nothing, facts, formats, saying: nil)
@@ -9,7 +12,9 @@ extension WidgetPage.Row {
         id = period.unit
         self.name = name
         self.hours = hours
-        week = WeekLine(of: period, facts, hasRoomOfRates: showsRate)
+        let isWide = showsRate && !facts.countsDaysOnSite
+        let room = isWide ? facts.wholeLine(of: period) : nil
+        week = WeekLine(of: period, room: room ?? WeekLine.usualRoom, facts, formats)
         line = nil
         upToToday = nil
         onSite = figures
@@ -67,14 +72,17 @@ extension WidgetPage.Row {
         case .small, .lockScreen: [Self(ofWeek: week, facts, formats, showsRate: false)]
         case .medium:
             [Self(ofWeek: week, facts, formats, showsRate: true)]
-                + [month, Period(.year, containing: day)]
+                + all(in: .large, around: day, facts, formats)
+        case .large:
+            [month, Period(.year, containing: day)]
                 .map { Self(PeriodRow(of: $0, .nothing, facts, formats)) }
         case .month, .roundMonth:
             [Self(ofMonth: month, in: form, facts, formats)].compactMap(\.self)
         }
     }
 
-    private static func sentences(_ hours: HoursFigure, _ onSite: OnSiteFigures?) -> [String] {
+    /// Returns what VoiceOver speaks of the hours and the days on site of a period.
+    static func sentences(_ hours: HoursFigure, _ onSite: OnSiteFigures?) -> [String] {
         let rates = [onSite?.rate].compactMap(\.self).filter(\.percent.hasAnswer)
         return [hours.spoken] + rates.map(\.spoken)
     }

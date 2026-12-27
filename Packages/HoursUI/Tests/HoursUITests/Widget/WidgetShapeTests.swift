@@ -19,8 +19,8 @@ struct WidgetShapeTests {
 
     @Test
     func `the system colours all widgets of the Lock Screen and no other one`() {
-        let shapes = [WidgetShape.small, .medium, .rectangle, .circle, .line]
-        #expect(shapes.map(\.isOnWallpaper) == [false, false, true, true, true])
+        let shapes = [WidgetShape.small, .medium, .large, .rectangle, .circle, .line]
+        #expect(shapes.map(\.isOnWallpaper) == [false, false, false, true, true, true])
         #expect(
             shapes.map { $0.form(isOfMonth: false) == .lockScreen } == shapes.map(\.isOnWallpaper)
         )

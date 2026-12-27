@@ -16,7 +16,8 @@ struct WidgetCauseTests {
     private func onlyText(_ form: WidgetPage.Form) throws -> String? {
         let widget = try scenario.widget(form)
         let isAlone =
-            widget.rows.isEmpty && widget.age == nil && widget.spoken == widget.note?.spoken
+            widget.rows.isEmpty && widget.glass == nil && widget.weeks.isEmpty
+            && widget.age == nil && widget.spoken == widget.note?.spoken
         return isAlone ? widget.note?.text : nil
     }
 
@@ -80,6 +81,25 @@ struct WidgetCauseTests {
         #expect(widget.rows.first?.week?.target == known.first?.week?.target)
         #expect(widget.rows.allSatisfy { $0.onSite?.rate.percent.content == nil })
         #expect(widget.rows.allSatisfy { $0.onSite?.rate.percent != .nothing })
+    }
+
+    @Test
+    mutating func `[SR-fa15447615b1/AK-w713] in the large widget as well`() throws {
+        scenario.removeCalendar(Scenario.commute)
+        let widget = try scenario.widget(.large)
+        let glass = try #require(widget.glass)
+        #expect(widget.note?.text == "Commute calendar missing")
+        #expect(glass.hours.text == "37.5" && glass.hours.behindActual == "/ 40")
+        #expect(glass.difference == "−2.5" && glass.hours.withCommute == nil)
+        #expect(glass.rateTitle == nil && glass.onSite?.rate.percent.content == nil)
+        #expect(widget.rows.map(\.hours.behindActual) == ["/ 176", "/ 2,088"])
+        #expect(widget.rows.allSatisfy { $0.onSite?.rate.percent.content == nil })
+        #expect(
+            widget.spoken == """
+                This week, 12 to 18 October: actual 37.5 hours, target 40 hours, \
+                2.5 hours under the target. Commute calendar missing: Commute
+                """
+        )
     }
 
     @Test

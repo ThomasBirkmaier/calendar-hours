@@ -25,6 +25,21 @@ struct WidgetTimeTests {
     }
 
     @Test
+    mutating func `[SR-d8ac060163a0/AK-j083] the list of the large widget goes on with the week`()
+        throws
+    {
+        let monday = Day(18, 1, 2_027)
+        scenario.today = Day(13, 1, 2_027)
+        scenario.addWork(from: Day(11, 1, 2_027), 37, 30)
+        scenario.addWork(from: monday, 3)
+        let widget = try scenario.widget(.large, seen: scenario.time(on: monday, at(8)))
+        #expect(widget.glass?.name.title == "This week" && widget.glass?.hours.text == "3")
+        #expect(widget.glass?.name.dates == "18 – 24 Jan")
+        #expect(widget.list.map(\.label) == ["11", "4 Jan", "28", "21"])
+        #expect(widget.list.first?.hours.text == "37.5")
+    }
+
+    @Test
     mutating func `[SR-d8ac060163a0/AK-v0y3] in February no rate of January`() throws {
         scenario.today = january2027.days.upperBound
         scenario.addOrdinaryDays(january2027.days)
@@ -46,7 +61,7 @@ struct WidgetTimeTests {
         #expect(year.onSite?.rate.spoken == "2028: 0 percent on site")
     }
 
-    @Test(arguments: [WidgetPage.Form.small, .medium])
+    @Test(arguments: [WidgetPage.Form.small, .medium, .large])
     func `[SR-cb242e3203aa/AK-gmn7] [SR-cb242e3203aa/AK-k549] old figures tell their time`(
         form: WidgetPage.Form
     ) throws {
@@ -59,6 +74,17 @@ struct WidgetTimeTests {
         #expect(try age(at: at(15, 5)) == nil)
     }
 
+    @Test
+    func `[SR-cb242e3203aa/AK-r8s9] in the large widget in the place of the dates`() throws {
+        let read = scenario.time(on: scenario.today, at(14, 20))
+        let subtitles = try [at(16, 19), at(17, 5)]
+            .map { minutes in
+                let seen = scenario.time(on: scenario.today, minutes)
+                return try scenario.widget(.large, read: read, seen: seen).glass?.subtitle
+            }
+        #expect(subtitles == ["12 – 18 Oct", "As of 14:20"])
+    }
+
     @Test(arguments: [WidgetPage.Form.small, .month])
     mutating func `[SR-cb242e3203aa/AK-tqkq] a cause takes the place of the age`(
         form: WidgetPage.Form
@@ -69,6 +95,8 @@ struct WidgetTimeTests {
         let small = try scenario.widget(form, read: read, seen: seen)
         #expect(small.note?.short == "Calendar missing" && small.age == nil)
         #expect(small.spoken.hasSuffix("Vacation calendar missing: Vacation"))
-        #expect(try scenario.widget(.medium, read: read, seen: seen).age?.text == "As of 14:20")
+        for roomy in [WidgetPage.Form.medium, .large] {
+            #expect(try scenario.widget(roomy, read: read, seen: seen).age?.text == "As of 14:20")
+        }
     }
 }

@@ -53,10 +53,9 @@ flowchart LR
    call. It looks a second time when the store changes meanwhile, so an access that ends or a
    calendar that goes never leaves zero hours behind, but a cause.
 2. `Reading(snapshot, settings)` evaluates it. A changed setting evaluates the same snapshot again,
-   without another look at the calendars. `CalendarUse(snapshot)` says how long each calendar has been used. No
-   figure depends on it: `Facts` take it only for the settings, which offer the other calendars by it.
-   `HoursModel` makes it with each look, away from the main actor, and it changes together with the reading of
-   that look.
+   without another look at the calendars. `CalendarUse(snapshot)` says how long each calendar has been
+   used. No figure depends on it: `Facts` take it only for the settings, which offer the other calendars
+   by it. `HoursModel` makes it with each look, away from the main actor, together with the reading.
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
@@ -247,8 +246,8 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
 
 `Session` owns the screen, the model and the settings. Every touch, step and reading changes the
 screen in its `change`, which notes the moment, tells `StripLanding` and the model, and lets the frames
-run until everything rests. What runs for long hangs on `.task` of the root
-view and ends with it. After an `await`, a cancelled task changes nothing.
+run until everything rests. What runs for long hangs on `.task` of the root view and ends with it. After
+an `await`, a cancelled task changes nothing.
 
 ## Widgets
 
@@ -258,13 +257,14 @@ like `HomePage`: its rows bring the same lines and marks, for the week the `Week
 `WidgetSchedule` plans an entry for now, for the time from which the figures are old, and for each new
 day, week and month until the end of the next month, so a widget moves on without a new reading.
 
-No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on
-the desktop, figures older than two hours show their time, with the weekday when it was another day
-of this week and with the date from the next week on. The Lock Screen has no room for it. The app asks
-for a reload after each change, at most once in a second, and when it leaves the foreground. A setting
-from another device reaches the widget at its next reading. Filled and outlined carry the meaning,
-because the system tints widgets, and what is open is cut out and not painted. The small and the round
-widgets show a `Glance` of a page: of the week, or of the month for somebody who chooses that widget.
+No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on the
+desktop, figures older than two hours show their time, with the weekday when it was another day of this
+week and with the date from the next week on. The Lock Screen has no room for it. The app asks for a
+reload after each change, at most once in a second, and when it leaves the foreground. A setting from
+another device reaches the widget at its next reading. Filled and outlined carry the meaning, because
+the system tints widgets, and what is open is cut out and not painted. The small and the round widgets
+show a `Glance` of a page: of the week, or of the month if somebody chooses it. In the large one a tap
+on a `Week` runs the App Intent `ReadWeek`, which keeps a `WeekChoice` on this device.
 
 ## Accessibility
 

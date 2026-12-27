@@ -28,6 +28,9 @@ extension WidgetPage {
                 .joined(separator: " ")
         }
 
+        /// What VoiceOver speaks where the row is an element of its own.
+        public var spoken: String { Wording.sentence(name.spoken, joining: sentences) }
+
         /// The sentences that VoiceOver speaks.
         let sentences: [String]
     }

@@ -7,6 +7,10 @@ extension WeekLine {
         public let id: Day
         /// The letter of its weekday, such as “M”.
         public let letter: String
+        /// The hours, such as “7.25”.
+        public let hours: String
+        /// Whether it is today.
+        public let isToday: Bool
         /// Where the hours begin.
         public let start: Double
         /// How long they are.
@@ -16,13 +20,19 @@ extension WeekLine {
         /// For somebody who does not use days on site all days are alike and filled.
         public let isFilled: Bool
 
-        /// Creates the block of a day at a place on the line.
-        init(_ record: DayRecord, from beginning: Double, _ part: Double, isAlike: Bool) {
+        /// Creates the block of a day at a place on the line, which the day takes a part of.
+        init(
+            _ record: DayRecord,
+            at place: (start: Double, length: Double),
+            _ facts: Facts,
+            _ formats: Formats,
+        ) {
             id = record.day
             letter = record.day.weekday.letter
-            start = beginning
-            length = part
-            isFilled = isAlike || record.attendance == .onSite
+            hours = formats.hours.hoursOfDay(record.actual)
+            isToday = record.day == facts.moment.today
+            (start, length) = place
+            isFilled = !facts.countsDaysOnSite || record.attendance == .onSite
         }
     }
 }

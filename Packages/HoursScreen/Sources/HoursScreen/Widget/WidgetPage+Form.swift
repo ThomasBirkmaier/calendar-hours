@@ -5,6 +5,9 @@ extension WidgetPage {
         case small
         /// The medium widget on the Home Screen and on the desktop.
         case medium
+        /// The large widget on the Home Screen, with a list of the weeks before the one that is
+        /// read.
+        case large
         /// All widgets of the week on the Lock Screen: the circle, the rectangle and the line above
         /// the time.
         case lockScreen
@@ -13,13 +16,16 @@ extension WidgetPage {
         /// The round widget of the current month on the Lock Screen.
         case roundMonth
 
+        /// How many weeks the widget lists before the one that is read.
+        public var listedWeeks: Int { self == .large ? Design.LargeWidget.rows : 0 }
+
         /// Whether old figures say when they were read.
         ///
         /// Below a single figure a cause has the place of the age.
         func showsAge(beside note: Note?) -> Bool {
             switch self {
             case .small, .month: note == nil
-            case .medium: true
+            case .medium, .large: true
             case .lockScreen, .roundMonth: false
             }
         }

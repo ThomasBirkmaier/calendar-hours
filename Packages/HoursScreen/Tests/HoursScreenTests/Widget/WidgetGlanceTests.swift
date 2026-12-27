@@ -66,9 +66,10 @@ struct WidgetGlanceTests {
         #expect(month.figure == "–" && month.isFaint && month.line != nil)
     }
 
-    @Test
-    func `the medium widget has no single figure`() throws {
-        #expect(try scenario.widget(.medium).glance == nil)
+    @Test(arguments: [WidgetPage.Form.medium, .large])
+    func `a widget with several rows has no single figure`(form: WidgetPage.Form) throws {
+        #expect(try scenario.widget(form).glance == nil)
+        #expect(try !scenario.widget(form).rows.isEmpty)
     }
 
     @Test

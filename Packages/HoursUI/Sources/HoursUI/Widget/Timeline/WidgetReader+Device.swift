@@ -16,6 +16,7 @@ extension WidgetReader {
                     account: NSUbiquitousKeyValueStore.default,
                 )
             },
+            choice: { UserDefaults.shared.weekChoice },
             now: { (.now, DayClock(timeZone: .current)) },
             formats: Formats(locale: .current),
         )

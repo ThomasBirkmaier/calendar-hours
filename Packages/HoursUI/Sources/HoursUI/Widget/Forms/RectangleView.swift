@@ -39,7 +39,7 @@ struct RectangleView: View {
                 width: max(size.width - Design.lineLeft - Design.lineRight, 0),
                 height: Design.day,
             ),
-            hasLetters: true,
+            look: .letters,
             grid: grid,
         )
         .fills(CGRect(origin: .zero, size: size))

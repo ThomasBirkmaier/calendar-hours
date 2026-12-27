@@ -19,7 +19,8 @@ public struct PeriodName: Hashable, Sendable {
     /// Creates the name of a period.
     ///
     /// A month has no year in its name and a week none in its dates, because the year itself
-    /// always stands beside them.
+    /// always stands beside them. A widget can show a week of an earlier year above the present
+    /// one, but whoever reads it has come there through the weeks between them.
     init(_ period: Period, today: Day, format: DateFormat) {
         self.period = period
         let first = period.days.lowerBound

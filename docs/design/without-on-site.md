@@ -1,9 +1,9 @@
 # Without days on site
 
-Days on site are used as long as at least one calendar has the role commute. For everybody else nothing of
-them exists, and the hours have their room. This page names what is different then. Everything else is the
-same: the heights at rest, the strip with its scale and its runner, the row and the list of the other
-calendars, both buttons, the names and the dates. WITH and WITHOUT stand for the two states. The wide windows of a
+Days on site are used as long as at least one calendar has the role commute. For everybody else nothing of them
+exists, and the hours have their room. This page names what is different then. Everything else is the same: the
+heights at rest, the strip with its scale and its runner, the row and the list of the other calendars, both
+buttons, the names and the dates. WITH and WITHOUT stand for the two states. The wide windows of a
 [Mac](mac.md#states) have numbers of their own.
 
 ```text
@@ -115,6 +115,9 @@ other widgets, at least 44 hours.
 
 The cause has a line of its own here, so it tells the role of the calendar: `WidgetPage.note.text`, "Vacation
 calendar missing". Its longest words fit into the 332 of this line.
+
+The [large widget](widgets.md#large-378--394) has neither the rate on its glass nor the column beside the month
+and the year, so the hours of both have the whole width.
 
 The [widget of the month](widgets.md#this-month-small-and-round) shows the hours, with the target at 0.94 as in
 the medium one.

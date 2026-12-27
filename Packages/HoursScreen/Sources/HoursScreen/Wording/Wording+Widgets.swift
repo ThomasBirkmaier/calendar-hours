@@ -6,6 +6,8 @@ extension Wording {
         static let noWorkCalendar = "No work calendar"
         static let outdated = "Open the app to refresh"
         static let outdatedShort = "Open app"
+        /// Stands before the present week as long as another one is read.
+        static let now = "Now"
         /// Stands behind the name of a month and below its attendance rate.
         static let onSite = "on site"
 

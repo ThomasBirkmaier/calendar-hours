@@ -1,8 +1,8 @@
 import HoursScreen
 import SwiftUI
 
-/// The row of a week, a month or a year in the medium widget.
-struct MediumRow: View {
+/// The row of a week, a month or a year in the medium widget and in the large one.
+struct WidgetRow: View {
     private typealias Design = WidgetDesign.Medium
 
     /// The figures.
@@ -20,7 +20,6 @@ struct MediumRow: View {
     @Environment(\.palette)
     private var palette
 
-    private var width: Double { measures.size.width }
     private var foot: Double { measures.height(of: place.foot) }
     /// The middle of the line, which keeps its distance from the texts in a widget of any size.
     private var middle: Double? { place.line.map { foot + $0 - place.foot } }
@@ -36,7 +35,7 @@ struct MediumRow: View {
             TextPlace(
                 foot: foot,
                 left: measures.left,
-                right: hasColumn ? width - Design.hours : measures.right,
+                right: hasColumn ? measures.right - Design.hours : measures.right,
                 lean: .part(0),
             )
         )
@@ -48,7 +47,7 @@ struct MediumRow: View {
 
     @ViewBuilder
     private func line(at middle: Double) -> some View {
-        let right = hasColumn ? width - Design.bars : measures.right
+        let right = hasColumn ? measures.right - Design.bars : measures.right
         if let week = row.week {
             WeekLineView(
                 line: week,
@@ -58,7 +57,7 @@ struct MediumRow: View {
                     from: measures.left,
                     to: right,
                 ),
-                hasLetters: !hasColumn,
+                look: hasColumn ? .plain : .letters,
                 grid: measures.grid,
             )
             .fills(CGRect(origin: .zero, size: measures.size))
@@ -76,7 +75,7 @@ struct MediumRow: View {
 
     @ViewBuilder
     private func rate(_ onSite: OnSiteFigures, at middle: Double) -> some View {
-        let left = width - Design.onSite
+        let left = measures.right - Design.onSite
         if let rate = onSite.rate.percent.text {
             Text(verbatim: rate)
                 .lettering(

@@ -15,6 +15,13 @@ enum Wording {
         return said.isEmpty ? subject : "\(subject): \(said)"
     }
 
+    /// Returns sentences about the same subject as a single one, which names it only once.
+    static func sentence(_ subject: String, joining sentences: [String]) -> String {
+        let statements = sentences.filter { $0 != subject }
+            .map { String($0.trimmingPrefix("\(subject): ")) }
+        return sentence(subject, statements)
+    }
+
     /// Returns words one after the other, such as “3 on site, 2 home”, without those that are
     /// absent.
     static func joined(_ words: [String?]) -> String {

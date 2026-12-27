@@ -15,6 +15,16 @@ enum WidgetDesign {
         static let tracking = -1.8
     }
 
+    /// The days of a week.
+    enum Day {
+        static let corner = 3.0
+        /// What stays free at both sides of a day.
+        static let air = 1.0
+        /// How far outside the days the notches at the target begin, and how long they are.
+        static let start = 2.5
+        static let notch = 3.0
+    }
+
     /// The bars.
     enum Lane {
         /// How thick they are: usually, the large one, and the one in a circle.
@@ -61,12 +71,12 @@ enum WidgetDesign {
         /// The ends of the upright hairline.
         static let top = 18.0
         static let bottom = 152.0
-        /// The edges before the right side of the widget: where the hours and their bars end, the
-        /// upright hairline, and where the days on site begin.
-        static let hours = 126.0
-        static let bars = 122.0
-        static let line = 111.0
-        static let onSite = 96.0
+        /// The edges before the right margin: where the hours and their bars end, the upright
+        /// hairline, and where the days on site begin.
+        static let hours = 110.0
+        static let bars = 106.0
+        static let line = 95.0
+        static let onSite = 80.0
         /// Between the name of the week and the age of the figures.
         static let age = 8.0
         /// What the age can lose of its size before it stands there alone.
@@ -111,4 +121,9 @@ enum WidgetDesign {
         /// How many lines a cause can have.
         static let lines = 2
     }
+
+    /// The height of the drawn small and medium widget, and what lies between their texts and their
+    /// sides.
+    static let height = 170.0
+    static let side = 16.0
 }

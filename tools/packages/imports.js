@@ -8,7 +8,7 @@ import { report } from "./report.js";
 // The modules of Apple that the code may use. None of them opens a connection by itself but
 // Foundation and SwiftUI, and the check `network` looks for the calls that do.
 const LISTED = new Set([
-  ...["EventKit", "Foundation", "OSLog", "ObjectiveC", "Observation", "SwiftUI"],
+  ...["AppIntents", "EventKit", "Foundation", "OSLog", "ObjectiveC", "Observation", "SwiftUI"],
   ...["AppKit", "CoreGraphics", "QuartzCore", "Synchronization", "Testing", "UIKit", "WidgetKit"],
   ...["XCTest", "XCUIAutomation", "os"],
 ]);

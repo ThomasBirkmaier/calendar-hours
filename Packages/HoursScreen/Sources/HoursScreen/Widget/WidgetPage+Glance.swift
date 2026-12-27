@@ -36,7 +36,7 @@ extension WidgetPage.Glance {
     }
 
     /// Creates the figure of a widget from its first row, or nil without one and for the medium
-    /// widget, which has several.
+    /// and the large widget, which have several.
     init?(
         _ row: WidgetPage.Row?,
         in form: WidgetPage.Form,
@@ -48,7 +48,7 @@ extension WidgetPage.Glance {
         switch form {
         case .small, .lockScreen:
             self.init(ofWeek: row)
-        case .medium:
+        case .medium, .large:
             return nil
         case .month, .roundMonth:
             if let onSite = row.onSite {

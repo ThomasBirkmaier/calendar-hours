@@ -3,15 +3,23 @@ public import HoursCore
 /// What a widget shows from one entry of its schedule on.
 ///
 /// The day is that of the entry, not that of the reading. So “This week” is the week in which
-/// somebody looks at the widget. A tap opens the app wherever it lands.
+/// somebody looks at the widget. A tap opens the app, except on a week in the list of the large
+/// one.
 public struct WidgetPage: Hashable, Sendable {
     /// The week, and in the medium widget below it the month and the year, or the month in a widget
     /// of its own.
     ///
-    /// There is none when the calendars leave every figure open or the figures no longer last.
+    /// The large widget has the month and the year alone, below its weeks. There is none when the
+    /// calendars leave every figure open or the figures no longer last.
     public let rows: [Row]
-    /// The one figure of a small or a round widget, or nil without a row and for the medium one.
+    /// The one figure of a small or a round widget, or nil without a row and for the medium and
+    /// the large one.
     public let glance: Glance?
+    /// What stands on the glass of the large widget, or nil without a figure and for any other one.
+    public let glass: Glass?
+    /// The week on the glass of the large widget and those of the list below it, from the top to
+    /// the bottom, or none as well.
+    public let weeks: [Week]
     /// Why figures are absent, or nil when nothing is wrong.
     public let note: Note?
     /// When the calendars were read, or nil as long as the figures are not old.
@@ -21,7 +29,8 @@ public struct WidgetPage: Hashable, Sendable {
     /// The most important in one short text, such as “This week 37.5 / 36”, for the line above the
     /// time on the Lock Screen.
     public let text: String
-    /// What VoiceOver speaks for the whole widget.
+    /// What VoiceOver speaks for the whole widget, in the large one for the glass alone, because
+    /// its weeks and its rows speak for themselves.
     public let spoken: String
 
     /// Creates the page of an entry.
@@ -49,9 +58,16 @@ public struct WidgetPage: Hashable, Sendable {
         let isAged = entry.isOld && day != nil && form.showsAge(beside: words)
         glance = Glance(shown.first, in: form, showsAge: isAged, later, formats)
         let reading = isAged ? later.reading.content : nil
-        age = reading.map { Self.age(of: $0.snapshot, later, formats) }
+        let time = reading.map { Self.age(of: $0.snapshot, later, formats) }
+        age = time
+        let present = day.map { Period(.week, containing: $0) }
+        let week = form == .large ? present.map { entry.chosenWeek ?? $0 } : nil
+        let onGlass = week.map { Glass(of: $0, age: time, later, formats) }
+        glass = onGlass
+        weeks = week.map { Week.all(reading: $0, later, formats) } ?? []
         spoken = Wording.Voice.sentences(
-            rows.flatMap(\.sentences) + [note?.spoken, age?.spoken].compactMap(\.self)
+            (onGlass?.sentences ?? shown.flatMap(\.sentences))
+                + [words?.spoken, time?.spoken].compactMap(\.self)
         )
     }
 }
