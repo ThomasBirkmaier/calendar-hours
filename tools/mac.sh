@@ -6,9 +6,9 @@
 # shellcheck source=tools/lib.sh
 source "$(dirname "$0")/lib.sh"
 
-# The parts and how many seconds each may take, together less than 14 minutes. The tests may also
+# The parts and how many seconds each may take, together less than 18 minutes. The tests may also
 # use what the parts before them have left over, which is much after a quick build.
-PARTS=(prepare:45 build:460 look:390)
+PARTS=(prepare:45 build:460 look:560)
 
 # Prints the newest Xcode of this machine that is released. Its standard one can be older.
 newest_xcode() {

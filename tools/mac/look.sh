@@ -37,15 +37,6 @@ check_alive() {
   pgrep -x "${NAME}" >/dev/null || fail "the app is gone: $1"
 }
 
-# Goes on without the answers of the system. Its question whether this script may ask lies over the
-# app, so it goes.
-go_blind() {
-  printf 'the system does not answer, so the pictures show the whole screen\n'
-  sees=false
-  wrong=1
-  killall UserNotificationCenter universalAccessAuthWarn 2>/dev/null || true
-}
-
 # Takes a picture of the window, or of the whole screen when asked for or when nobody tells where
 # the window is.
 # Usage: take <name> [all]
@@ -89,17 +80,7 @@ start_app() {
   sleep 2
   if [[ -z "${title}" || "${title}" == "${NAME}" ]]; then
     wrong=1
-    tell_why
   fi
-  if [[ -z "${title}" ]]; then go_blind; fi
-}
-
-# Says what the app does instead of showing its figures.
-tell_why() {
-  # Unlike before, this tells of a missing permission as well.
-  ask_app 'get name of every window'
-  "${LIMIT}" 10 sample "${NAME}" 1 -file "${OUT}/sample.txt" >/dev/null || return 0
-  sed -n '/^Call graph/,$p' "${OUT}/sample.txt" | head -n 50 | cut -c 1-200 || true
 }
 
 # Ends the app by its own key, as far as it hears one.
@@ -117,7 +98,7 @@ quit_app() {
 [[ -d "${APP}" ]] || fail "there is no app to start"
 # macOS 27 keeps the right to ask in a place that GitHub may not have been able to prepare.
 answer="$(ask 'get name of first process')"
-[[ -n "${answer}" ]] || go_blind
+[[ -n "${answer}" ]] || fail "the system does not answer"
 
 # Sends what a trackpad sends: a line for each event with its phase, the phase of its momentum and
 # its way to the right and down.
@@ -125,36 +106,55 @@ mkdir -p "${OUT}/swipe"
 cat >"${OUT}/swipe/main.swift" <<'END'
 import AppKit
 
+// Sends a swipe of one kind to a place, and tells what of it passes the system.
 let arguments = CommandLine.arguments
 let place = CGPoint(x: Double(arguments[1])!, y: Double(arguments[2])!)
-print("may post: \(CGPreflightPostEventAccess())")
-CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: place, mouseButton: .left)?
-    .post(tap: .cghidEventTap)
-usleep(300_000)
-while let line = readLine() {
-    let parts = line.split(separator: " ").compactMap { Int32($0) }
-    let event = CGEvent(
-        scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: parts[3],
-        wheel2: parts[2], wheel3: 0)!
-    event.location = place
-    event.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(parts[0]))
-    event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: Int64(parts[1]))
-    event.post(tap: .cghidEventTap)
-    usleep(8_000)
+let kind = arguments[3]
+var seen = [String: Int]()
+
+func listen(_ name: String, _ location: CGEventTapLocation) {
+    let port = CGEvent.tapCreate(
+        tap: location, place: .tailAppendEventTap, options: .listenOnly,
+        eventsOfInterest: CGEventMask(1 << 22 | 1 << 5),
+        callback: { _, type, event, info in
+            let name = Unmanaged<NSString>.fromOpaque(info!).takeUnretainedValue() as String
+            seen["\(name) type \(type.rawValue)", default: 0] += 1
+            return Unmanaged.passUnretained(event)
+        }, userInfo: Unmanaged.passRetained(name as NSString).toOpaque())
+    guard let port else { return print("no tap \(name)") }
+    CFRunLoopAddSource(
+        CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
 }
+
+func rest(_ seconds: Double) { RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds)) }
+
+listen("session", .cgSessionEventTap)
+listen("annotated", .cgAnnotatedSessionEventTap)
+let source = CGEventSource(stateID: kind.contains("source") ? .hidSystemState : .privateState)
+let tap: CGEventTapLocation = kind.contains("session") ? .cgSessionEventTap : .cghidEventTap
+CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: place, mouseButton: .left)?
+    .post(tap: tap)
+rest(0.3)
+var steps: [(phase: Int64, momentum: Int64, way: Int32)] = [(128, 0, 0), (1, 0, -6)]
+steps += Array(repeating: (2, 0, -10), count: 20) + [(4, 0, 0), (0, 1, -10)]
+steps += Array(repeating: (0, 2, -6), count: 12) + [(0, 3, 0)]
+for step in steps {
+    let isLine = kind.contains("line")
+    let event = CGEvent(
+        scrollWheelEvent2Source: source, units: isLine ? .line : .pixel, wheelCount: 2, wheel1: 0,
+        wheel2: isLine ? step.way.signum() : step.way, wheel3: 0)!
+    if kind.contains("phase") {
+        event.setIntegerValueField(.scrollWheelEventScrollPhase, value: step.phase)
+        event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: step.momentum)
+    }
+    if kind.contains("place") { event.location = place }
+    event.post(tap: tap)
+    rest(0.008)
+}
+rest(0.3)
+print("\(kind): \(seen.sorted { $0.key < $1.key })")
 END
 swiftc -o "${OUT}/swipe/swipe" "${OUT}/swipe/main.swift"
-
-# What the system says about scrolling in its own files.
-sdk="$(xcrun --sdk macosx --show-sdk-path)"
-kit="${sdk}/System/Library/Frameworks/AppKit.framework/Headers"
-for file in NSEvent NSGestureRecognizer NSPanGestureRecognizer NSScrollView NSView NSResponder NSWindow; do
-  printf '\n%s:\n' "${file}"
-  grep -n -i -B 6 'macos(27\|macosx(27\|macos(26' "${kit}/${file}.h" | cut -c 1-260 | head -n 90 || true
-done
-printf '\nscrolling in NSGestureRecognizer:\n'
-grep -n -i 'scroll' "${kit}"/NSGesture*.h "${kit}/NSPanGestureRecognizer.h" "${kit}/NSEvent.h" |
-  sed "s|${kit}/||" | cut -c 1-300 | head -n 60 || true
 
 # Two plain windows, one of AppKit alone and one of SwiftUI, that tell what comes to them.
 mkdir -p "${OUT}/plain"
@@ -231,55 +231,46 @@ if CommandLine.arguments.contains("kit") {
 END
 swiftc -swift-version 5 -o "${OUT}/plain/plain" "${OUT}/plain/main.swift"
 
-# Prints the rest of a swipe to the left behind its first events.
-rest() {
-  local count
-  for ((count = 0; count < 20; count++)); do printf '2 0 -10 0\n'; done
-  printf '4 0 0 0\n0 1 -10 0\n'
-  for ((count = 0; count < 12; count++)); do printf '0 2 -6 0\n'; done
-  printf '0 3 0 0\n'
-}
+KINDS=(line pixel pixel-source pixel-session phase phase-source phase-session phase-source-place)
 
-# Sends a swipe over a place in the window and prints what the window shows then.
-# Usage: swipe <name> <left> <top> <first events>
+# Sends swipes of all kinds over a place in the window and prints what the window shows then.
+# Usage: swipe <name> <left> <top>
 swipe() {
-  local corner
-  press 'keystroke "t" using command down'
-  corner="$(ask_app 'get position of window 1')"
-  : >"${OUT}/app.log"
-  printf '%s, before: ' "$1"
-  ask_app 'get name of window 1'
-  printf '%s\n' "${@:4}" >"${OUT}/swipe/events"
-  rest >>"${OUT}/swipe/events"
-  "${LIMIT}" 20 "${OUT}/swipe/swipe" "$((${corner%%,*} + $2))" "$((${corner##*, } + $3))" \
-    <"${OUT}/swipe/events" || printf 'the swipe has failed\n'
-  sleep 2
-  printf '%s, after: ' "$1"
-  ask_app 'get name of window 1'
-  tr -d '\0' <"${OUT}/app.log" | head -n 12
+  local corner kind
+  for kind in "${KINDS[@]}"; do
+    press 'keystroke "t" using command down'
+    corner="$(ask_app 'get position of window 1')"
+    : >"${OUT}/app.log"
+    "${LIMIT}" 20 "${OUT}/swipe/swipe" "$((${corner%%,*} + $2))" "$((${corner##*, } + $3))" \
+      "${kind}" || printf 'the swipe has failed\n'
+    sleep 1
+    printf '%s, %s leads to: ' "$1" "${kind}"
+    ask_app 'get name of window 1'
+    tr -d '\0' <"${OUT}/app.log" | sort | uniq -c | sort -rn | head -n 5
+  done
 }
 
 # Sends the same to a plain window, over some heights below its top.
 # Usage: plain <kind> <height> …
 plain() {
-  local pid corner down
+  local pid corner down kind
   "${OUT}/plain/plain" "$1" 2>"${OUT}/plain/$1.log" &
   pid="$!"
-  sleep 5
+  sleep 6
   corner="$(ask 'get position of window 1 of process "plain"')"
   printf '\n%s stands at %s\n' "$1" "${corner}"
   cat "${OUT}/plain/$1.log"
-  printf '%s\n' '128 0 0 0' '1 0 -6 0' >"${OUT}/swipe/events"
-  rest >>"${OUT}/swipe/events"
   for down in "${@:2}"; do
-    : >"${OUT}/plain/$1.log"
-    "${LIMIT}" 20 "${OUT}/swipe/swipe" "$((${corner%%,*} + 200))" "$((${corner##*, } + down))" \
-      <"${OUT}/swipe/events" || true
-    sleep 1
-    printf '%s, %s below its top:\n' "$1" "${down}"
-    tr -d '\0' <"${OUT}/plain/$1.log" | sort | uniq -c | sort -rn | head -n 14
+    for kind in "${KINDS[@]}"; do
+      : >"${OUT}/plain/$1.log"
+      "${LIMIT}" 20 "${OUT}/swipe/swipe" "$((${corner%%,*} + 200))" \
+        "$((${corner##*, } + down))" "${kind}" || true
+      printf '%s, %s below its top:\n' "$1" "${down}"
+      tr -d '\0' <"${OUT}/plain/$1.log" | sort | uniq -c | sort -rn | head -n 6
+    done
   done
   kill "${pid}"
+  wait "${pid}" || true
 }
 plain kit 200
 plain swift 100 250 400
@@ -287,9 +278,18 @@ plain swift 100 250 400
 start_app "-NSWindow Frame main" "0 0 1120 720 0 0 1120 743 "
 printf 'at the start:\n'
 head -n 20 "${OUT}/app.log"
-take week-light
-swipe ideal 500 640 '128 0 0 0' '1 0 -6 0'
-swipe above 500 300 '128 0 0 0' '1 0 -6 0'
+swipe strip 500 640
+swipe above 500 300
 take after
 quit_app
+
+# What the UI tests of Xcode send.
+tests=("${PWD}/${PRODUCTS}"/*.xctestrun)
+"${LIMIT}" 150 xcodebuild test-without-building -xctestrun "${tests[0]}" \
+  -destination 'platform=macOS,arch=arm64' -parallel-testing-enabled NO \
+  -only-testing:CalendarHoursUITests/StripTouchTests/testTwoFingersMoveTheStrip \
+  >"${OUT}/one.log" 2>&1 || true
+grep -E 'Test Case|error: ' "${OUT}/one.log" | cut -c 1-300 || true
+log show --last 3m --style compact --predicate 'subsystem == "probe"' |
+  cut -c 1-200 | tail -n 60 || true
 exit "${wrong}"

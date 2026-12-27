@@ -1,5 +1,6 @@
 #if os(macOS)
     import AppKit
+    import os
 
     /// Sees every turn of a wheel and every swipe of two fingers in its window.
     ///
@@ -25,6 +26,7 @@
 
         private static func tell(_ text: String) {
             FileHandle.standardError.write(Data((text + "\n").utf8))
+            Logger(subsystem: "probe", category: "wheel").notice("\(text, privacy: .public)")
         }
 
         override func viewWillMove(toWindow next: NSWindow?) {
