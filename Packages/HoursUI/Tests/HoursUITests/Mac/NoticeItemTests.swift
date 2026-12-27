@@ -10,21 +10,20 @@ import Testing
 struct NoticeItemTests {
     private static let width = 240
 
-    /// Draws notices, and returns how high they are and the rows in which their letters begin.
+    /// Draws notices, and returns how large they are and the rows in which their letters begin.
     private static func drawing(
         _ notices: [Notice],
         _ scheme: ColorScheme = .light,
         window: Double = 1_120,
-    ) -> (size: CGSize, drawing: Drawing) {
+    ) -> (size: Size, drawing: Drawing) {
         let room = Room(size: Size(width: window, height: 860), hasTitleBar: true)
         let item = NoticeItem(rows: NoticeRow.rows(of: notices, in: room)) { tap in
             Issue.record("Nobody has asked for \(tap).")
         }
-        var ideal = CGSize.zero
-        // The sum of the rows can miss the whole number by next to nothing.
+        var ideal = Size(width: 0, height: 0)
         ImageRenderer(content: item)
             .render { size, _ in
-                ideal = CGSize(width: size.width, height: (size.height * 100).rounded() / 100)
+                ideal = Size(width: size.width, height: size.height)
             }
         let ground = scheme == .dark ? Color.black : .white
         let view = item.environment(\.colorScheme, scheme)
