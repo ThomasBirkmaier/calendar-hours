@@ -30,11 +30,32 @@ struct StripView: View {
             }
             .accessibilityAction(.escape) { session.take(.back) }
             .accessibilityIdentifier("strip")
+            .overlay(alignment: .topLeading) { probes }
+    }
+
+    private var probes: some View {
+        HStack {
+            probe("plain")
+            probe("adjustable").accessibilityAdjustableAction { _ in session.take(.back) }
+            probe("escapable").accessibilityAction(.escape) { session.take(.back) }
+            probe("text").accessibilityAddTraits(.isStaticText)
+                .accessibilityAdjustableAction { _ in session.take(.back) }
+            probe("updating").accessibilityAddTraits(.updatesFrequently)
+        }
     }
 
     /// Creates the part of the screen for a session.
     init(session: Session) {
         self.session = session
         _scroll = State(initialValue: StripScroll(session: session, clock: ContinuousClock()))
+    }
+
+    private func probe(_ name: String) -> some View {
+        let side = 20.0
+        return Color.clear.frame(width: side, height: side)
+            .accessibilityElement()
+            .accessibilityLabel(name)
+            .accessibilityValue("value of \(name)")
+            .accessibilityIdentifier("probe \(name)")
     }
 }

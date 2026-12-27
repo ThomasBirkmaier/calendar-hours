@@ -114,29 +114,33 @@ quit_app() {
   sleep 1
 }
 
-# Prints all that the system knows of the strip.
+# Prints all that the system knows of the strip and of the probes.
 look_around() {
-  "${LIMIT}" 60 osascript <<'SCRIPT' || true
+  cat >"${OUT}/strip.applescript" <<'SCRIPT'
 tell application "System Events" to tell process "Calendar Hours"
   set found to ""
+  set tried to 0
   repeat with one in (entire contents of window 1)
+    set tried to tried + 1
     try
-      set found to found & (role of one) & " "
-      if value of attribute "AXIdentifier" of one is "strip" then
+      set mark to value of attribute "AXIdentifier" of one
+      if mark is "strip" or mark starts with "probe" then
+        set found to found & linefeed & "ELEMENT " & mark & " " & (role of one)
         repeat with name_ in (name of every attribute of one)
           try
-            set found to found & linefeed & name_ & " = " & (value of attribute name_ of one)
+            set found to found & linefeed & "  " & name_ & " = " & (value of attribute name_ of one)
           on error
-            set found to found & linefeed & name_ & " = ?"
+            set found to found & linefeed & "  " & name_ & " = ?"
           end try
         end repeat
-        return found
+        set found to found & linefeed & "  actions " & (name of every action of one)
       end if
     end try
   end repeat
-  return "none: " & found
+  return "tried " & tried & found
 end tell
 SCRIPT
+  "${LIMIT}" 90 osascript "${OUT}/strip.applescript" 2>&1 || true
 }
 
 [[ -d "${APP}" ]] || fail "there is no app to start"
