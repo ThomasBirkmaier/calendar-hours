@@ -114,79 +114,69 @@ quit_app() {
   sleep 1
 }
 
-# Goes through the window as it is at the first start, in both looks and both widths.
-look_around() {
-  printf 'its first place and size: '
-  ask_app 'get {position, size} of window 1'
-  printf 'its menus: '
-  ask_app 'get name of every menu item of menu 1 of every menu bar item of menu bar 1'
-
-  # The menu stays open until a key closes it, and so long the app answers nothing.
-  ask_app 'click menu bar item "View" of menu bar 1' &
-  sleep 2
-  take menu-view-light all
-  ask 'key code 53'
-  wait
-
-  press 'keystroke "2" using command down'
-  take month-light
-  press 'keystroke "3" using command down'
-  take year-light
-  press 'keystroke "1" using command down'
-  press 'keystroke "i" using command down'
-  take rules-light
-  press 'key code 53'
-  press 'keystroke "," using command down'
-  take settings-light all
-  press 'key code 53'
-
-  ask 'tell appearance preferences to set dark mode to true'
-  sleep 2
-  take week-dark
-  ask_app 'set size of window 1 to {400, 700}'
-  sleep 2
-  take narrow-dark
-  ask 'tell appearance preferences to set dark mode to false'
-  sleep 2
-  take narrow-light
-  # What assistive tools find where the pointer is.
-  press 'keystroke "2" using command down'
-  local left top place where
-  where="$(ask_app 'get position of window 1')"
-  left="${where%%,*}"
-  top="${where##* }"
-  for place in "160 245" "106 344" "220 375" "220 409" "60 375"; do
-    printf 'at %s: ' "${place}"
-    ask "click at {$((left + ${place% *})), $((top + ${place#* }))}"
-    sleep 2
-  done
-  take narrow-titles
-  ask_app 'get {role, description, position, size} of every UI element of window 1' | cut -c 1-1500
-  press 'keystroke "1" using command down'
-  press 'key code 123 using command down'
-  take narrow-today
-  press 'keystroke "t" using command down'
-  ask_app 'set size of window 1 to {1120, 772}'
-}
-
 [[ -d "${APP}" ]] || fail "there is no app to start"
 # macOS 27 keeps the right to ask in a place that GitHub may not have been able to prepare.
 answer="$(ask 'get name of first process')"
 [[ -n "${answer}" ]] || go_blind
-start_app
-take week-light
-if [[ "${sees}" == true ]]; then look_around; fi
-quit_app
-if [[ "${sees}" != true ]]; then
-  start_app -AppleInterfaceStyle Dark
-  take week-dark
+# Lists everything in the window with its role, its name and its place.
+cat >"${OUT}/tree.scpt" <<'END'
+on run
+  set found to ""
+  tell application "System Events" to tell process "Calendar Hours"
+    set all_ to entire contents of window 1
+    repeat with n from 1 to count of all_
+      set e to item n of all_
+      try
+        set {x, y} to position of e
+        set {w, h} to size of e
+        set found to found & n & " " & role of e & " (" & x & " " & y & " " & w & " " & h & ") " & \
+          description of e & linefeed
+      end try
+    end repeat
+  end tell
+  return found
+end run
+END
+cat >"${OUT}/open.scpt" <<'END'
+on run
+  tell application "System Events" to tell process "Calendar Hours"
+    set all_ to entire contents of window 1
+    repeat with n from 1 to count of all_
+      set e to item n of all_
+      try
+        if description of e starts with "Training, October" then
+          perform action "AXPress" of e
+          return "opened"
+        end if
+      end try
+    end repeat
+  end tell
+  return "not found"
+end run
+END
+
+# Asks at some places of the window what lies there.
+probe() {
+  local place
+  for place in "200 280" "106 375" "200 408" "200 440" "200 470" "220 600" "60 640"; do
+    printf '%s at %s: ' "$1" "${place}"
+    ask "click at {${place% *}, $((30 + ${place#* }))}"
+    sleep 1
+  done
+}
+
+for way in none 1 2 3; do
+  printf 'way %s\n' "${way}"
+  start_app -probe "${way}" "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
+  press 'keystroke "2" using command down'
+  probe "way ${way}, month"
+  "${LIMIT}" 40 osascript "${OUT}/open.scpt" || true
+  sleep 2
+  take "way-${way}"
+  if [[ "${way}" == none || "${way}" == 3 ]]; then
+    "${LIMIT}" 60 osascript "${OUT}/tree.scpt" || true
+  fi
+  probe "way ${way}, titles"
   quit_app
-fi
-# The first start opens the settings by itself, beside the window with the figures.
-start_app -settings empty
-take first-start-light all
-quit_app
-start_app -settings empty "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
-take first-start-narrow all
-quit_app
+done
 exit "${wrong}"

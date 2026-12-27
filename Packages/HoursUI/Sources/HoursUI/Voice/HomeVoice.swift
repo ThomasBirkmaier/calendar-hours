@@ -1,3 +1,4 @@
+import Foundation
 import HoursScreen
 import SwiftUI
 
@@ -26,7 +27,7 @@ struct HomeVoice: View {
                     .fills(stop.box)
             }
         }
-        .allowsHitTesting(false)
+        .allowsHitTesting(["1", "3"].contains(UserDefaults.standard.string(forKey: "probe")))
         .onChange(of: stops.map(\.id)) { focus = focus?.next(in: $1) ?? focus }
     }
 }

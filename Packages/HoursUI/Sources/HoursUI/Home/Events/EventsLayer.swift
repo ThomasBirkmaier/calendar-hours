@@ -34,7 +34,7 @@ struct EventsLayer: View {
         }
         .modifier(ListedBy(time: .line, stage: stage, belongsToList: false))
         .disabled(events == nil)
-        .accessibilityElement(children: .contain)
+        .modifier(Contained())
         .accessibilityHidden(events == nil)
         .onChange(of: events, initial: true) { if let events { last = events } }
     }

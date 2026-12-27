@@ -8,13 +8,5 @@ extension XCUIElement {
     /// The same of a value, such as that of the strip, which tells its hours as well on a Mac.
     var periodOnShow: String { Self.period(of: valueText) }
 
-    /// Where its upper edge lies, in whole points.
-    var top: Int { Int(frame.minY.rounded()) }
-
     private static func period(of words: String) -> String { String(words.prefix { $0 != ":" }) }
-
-    /// Returns whether its upper edge comes to a height, in whole points.
-    func comes(to height: Int) -> Bool {
-        wait(for: \.top, toEqual: height, timeout: InventedApp.patience)
-    }
 }
