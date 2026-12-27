@@ -27,7 +27,10 @@ struct LeapOfWidthTests {
         #expect(ways[0] == ways[1])
     }
 
-    @Test(arguments: Array(stride(from: 500.0, through: 664, by: 12)), [600.0, 720, 1_000])
+    @Test(
+        arguments: Array(stride(from: 500.0, through: 664, by: 12)),
+        [600.0, 720, 1_000, 1_400, 1_900],
+    )
     func `month and year reach neither into each other nor into the days or the strip`(
         width: Double,
         height: Double,
