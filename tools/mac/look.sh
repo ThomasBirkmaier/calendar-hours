@@ -149,6 +149,20 @@ look_around() {
   ask 'tell appearance preferences to set dark mode to false'
   sleep 2
   take narrow-light
+  # What assistive tools find where the pointer is.
+  press 'keystroke "2" using command down'
+  local left top place where
+  where="$(ask_app 'get position of window 1')"
+  left="${where%%,*}"
+  top="${where##* }"
+  for place in "160 245" "106 344" "220 375" "220 409" "60 375"; do
+    printf 'at %s: ' "${place}"
+    ask "click at {$((left + ${place% *})), $((top + ${place#* }))}"
+    sleep 2
+  done
+  take narrow-titles
+  ask_app 'get {role, description, position, size} of every UI element of window 1' | cut -c 1-1500
+  press 'keystroke "1" using command down'
   press 'key code 123 using command down'
   take narrow-today
   press 'keystroke "t" using command down'

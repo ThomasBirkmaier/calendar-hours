@@ -18,7 +18,9 @@ final class TitlesTests: XCTestCase {
             .choose()
         let title = "Strength, 6.25 hours"
         XCTAssertTrue(app.offers(title))
-        app.press(title)
+        app.app.buttons[title]
+            .coordinate(withNormalizedOffset: CGVector(dx: middle, dy: middle))
+            .choose()
         let words = "Thursday, 15 October: Strength from 18:30 to 19:45"
         let event = app.app.descendants(matching: .any)[words]
         XCTAssertTrue(event.waitForExistence(timeout: InventedApp.patience))

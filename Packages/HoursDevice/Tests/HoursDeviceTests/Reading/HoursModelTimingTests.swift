@@ -8,13 +8,18 @@ import Testing
 struct HoursModelTimingTests {
     @Test
     func `several changes in a short time lead to one reading`() async throws {
-        let followed = try FollowedModel(pause: .milliseconds(300))
+        let pause = Duration.milliseconds(300)
+        let followed = try FollowedModel(pause: pause)
         let reads = try await followed.untilSilence()
+        let start = ContinuousClock.now
         for _ in 1...10 {
             followed.model.refresh()
             try await Task.sleep(for: .milliseconds(5))
         }
-        #expect(try await followed.untilSilence(after: reads) == reads + 1)
+        // A busy computer can need more than a pause for them.
+        let pauses = Int((ContinuousClock.now - start) / pause)
+        let more = try await followed.untilSilence(after: reads) - reads
+        #expect((1...1 + pauses).contains(more))
     }
 
     @Test
