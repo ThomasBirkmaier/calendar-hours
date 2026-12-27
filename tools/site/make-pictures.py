@@ -1,8 +1,8 @@
-"""Makes the pictures of the homepage: python3 -I tools/site/make-pictures.py <folder> [name ...]
+"""Makes the pictures of the homepage: python3 -I tools/site/make-pictures.py [name ...]
 
-The folder is a checkout of the branch "pictures", and pictures.json says what is taken from it.
-Each picture becomes an AVIF with three pixels for each point and a WebP with two for older browsers,
-or fewer where the file has fewer. A picture whose file is not in the folder stays as it is."""
+The pictures of the app are in docs/app, and pictures.json says what is taken from them. Each
+becomes an AVIF with three pixels for each point and a WebP with two for older browsers, or fewer
+where the file has fewer. A picture whose file is not there stays as it is."""
 import json
 import pathlib
 import sys
@@ -11,6 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
+APP = HERE.parent.parent / "docs" / "app"
 OUT = HERE.parent.parent / "site" / "pictures"
 LIST = json.loads((HERE / "pictures.json").read_text())
 KINDS = {
@@ -20,9 +21,9 @@ KINDS = {
 
 
 def make(job):
-    folder, entry, look = job
+    entry, look = job
     name = f"{entry['name']}-{look}"
-    source = folder / entry["from"].format(look=look)
+    source = APP / f"{name}.webp"
     if not source.is_file():
         return f"{name}: stays as it is, there is no {source}"
     picture = Image.open(source).convert("RGB")
@@ -41,13 +42,12 @@ def make(job):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    folder, names = pathlib.Path(sys.argv[1]), sys.argv[2:]
-    if not (folder / "screens").is_dir():
-        sys.exit(f"{folder} is no checkout of the branch \"pictures\": it has no folder screens")
+    names = sys.argv[1:]
+    unknown = set(names) - {entry["name"] for entry in LIST["pictures"]}
+    if unknown:
+        sys.exit(f"pictures.json has no {', '.join(sorted(unknown))}")
     jobs = [
-        (folder, entry, look)
+        (entry, look)
         for entry in LIST["pictures"]
         for look in ("light", "dark")
         if not names or entry["name"] in names

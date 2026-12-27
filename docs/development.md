@@ -212,19 +212,17 @@ After a change, try it in a browser. This needs Node with Playwright and its Chr
 tools/site/check.sh
 ```
 
-The pictures of the app come from the branch `pictures`. `tools/site/pictures.json` says which file
-and which piece of it each one is. The command makes them all anew, with the one that a link to the
-page shows. It also needs Python with Pillow. Behind the folder, names such as `settings` make only
-these:
+The pictures of the app are in `docs/app`, taken with invented calendars on an iPhone 16 Pro Max and
+stored without loss. `tools/site/pictures.json` says which piece of each one the page shows. The command
+makes them all anew, with the one that a link to the page shows. It also needs Python with Pillow. With
+names such as `settings` it makes only these:
 
 ```sh
-git worktree add ../pictures origin/pictures
-tools/site/pictures.sh ../pictures
+tools/site/pictures.sh
 ```
 
 The Lock Screen is still a drawing after [the design of the widgets](design/widgets.md), because
-`screens/{light,dark}/26-lock-screen.png` is missing there. A picture whose file is missing stays as it
-is.
+`docs/app/widget-lock-{light,dark}.webp` is missing. A picture whose file is missing stays as it is.
 
 While the hand moves the glass, the head of the app is text that lies exactly on its picture. So
 with another layout of the app the places in the page change too, all of them in points of its
