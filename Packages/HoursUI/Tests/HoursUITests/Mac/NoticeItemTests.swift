@@ -21,7 +21,11 @@ struct NoticeItemTests {
             Issue.record("Nobody has asked for \(tap).")
         }
         var ideal = CGSize.zero
-        ImageRenderer(content: item).render { size, _ in ideal = size }
+        // The sum of the rows can miss the whole number by next to nothing.
+        ImageRenderer(content: item)
+            .render { size, _ in
+                ideal = CGSize(width: size.width, height: (size.height * 100).rounded() / 100)
+            }
         let ground = scheme == .dark ? Color.black : .white
         let view = item.environment(\.colorScheme, scheme)
         return (ideal, Drawing(of: view, on: ground, width: width, height: 60))
