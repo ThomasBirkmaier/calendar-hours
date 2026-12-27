@@ -11,7 +11,7 @@ const BARE = 'body{overflow:hidden}.top,.hint,.lead{display:none!important}';
 const NUMBERS = { wide: { width: 1200, height: 600, dots: 1.5, columns: 4, side: 44, gap: 28, text: 54 }, narrow: { width: 440, height: 970, dots: 2, columns: 2, side: 16, gap: 18, text: 74 } };
 const OPEN = {
   week: ['Week', 'Each day with its events and\u00a0hours'],
-  'on-site': ['On site', 'The share of days with a\u00a0commute'],
+  'on-site': ['On site', 'Days on site, days\u00a0off\u00a0included'],
   month: ['Month', 'Its weeks. Red is the\u00a0target\u00a0today'],
   year: ['Year', 'Every week, and hours by\u00a0month'],
 };

@@ -1,15 +1,15 @@
 {
-  "about": "What make-pictures.py takes from the pictures of the app. from: a file below the folder that it is given, light and dark. wide: how many points wide it is, with any number of pixels for each point. Without it, the file shows a whole screen of an iPhone 16 Pro Max. cut: x, y, width and height of the piece that the page shows, in these points. The first 69 of a screen are the status bar.",
+  "about": "What make-pictures.py takes from the pictures of the app in docs/app, light and dark. name: the first part of their file. wide: how many points wide they are, with any number of pixels for each point. Without it, they show a whole screen of an iPhone 16 Pro Max. cut: x, y, width and height of the piece that the page shows, in these points. The first 69 of a screen are the status bar.",
   "wide": 440,
   "pictures": [
-    { "name": "week", "from": "screens/{look}/01-home.png", "cut": [0, 69, 440, 853] },
-    { "name": "week-open", "from": "screens/{look}/02-week-open.png", "cut": [0, 69, 440, 853] },
-    { "name": "on-site", "from": "screens/{look}/05-days-on-site-week.png", "cut": [0, 69, 440, 853] },
-    { "name": "month-open", "from": "screens/{look}/03-month-open.png", "cut": [0, 69, 440, 853] },
-    { "name": "year-open", "from": "screens/{look}/04-year-open.png", "cut": [0, 69, 440, 853] },
-    { "name": "settings", "from": "screens/{look}/12-settings.png", "cut": [0, 69, 440, 414] },
-    { "name": "widget-small", "from": "first-look/widgets/drawn/small-{look}.png", "wide": 170, "cut": [0, 0, 170, 170] },
-    { "name": "widget-medium", "from": "first-look/widgets/drawn/medium-{look}.png", "wide": 364, "cut": [0, 0, 364, 170] },
-    { "name": "widget-lock", "from": "screens/{look}/26-lock-screen.png", "cut": [10, 108, 420, 268] }
+    { "name": "week", "cut": [0, 69, 440, 853] },
+    { "name": "week-open", "cut": [0, 69, 440, 853] },
+    { "name": "on-site", "cut": [0, 69, 440, 853] },
+    { "name": "month-open", "cut": [0, 69, 440, 853] },
+    { "name": "year-open", "cut": [0, 69, 440, 853] },
+    { "name": "settings", "cut": [0, 69, 440, 414] },
+    { "name": "widget-small", "wide": 170, "cut": [0, 0, 170, 170] },
+    { "name": "widget-medium", "wide": 364, "cut": [0, 0, 364, 170] },
+    { "name": "widget-lock", "cut": [10, 108, 420, 268] }
   ]
 }

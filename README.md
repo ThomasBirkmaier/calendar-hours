@@ -29,7 +29,7 @@ Not out yet: a closed test is running, the App Store comes next. For iOS 27 and 
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/numbers-narrow-dark.webp">
     <source media="(max-width: 600px)" srcset="docs/readme/numbers-narrow-light.webp">
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/numbers-wide-dark.webp">
-    <img src="docs/readme/numbers-wide-light.webp" width="100%" alt="The app four times, each with another number open. Week: each day with its events and hours. On site: the share of days with a commute. Month: its weeks, and in red the target today. Year: every week, and hours by month.">
+    <img src="docs/readme/numbers-wide-light.webp" width="100%" alt="The app four times, each with another number open. Week: each day with its events and hours. On site: the days on site, days off included. Month: its weeks, and in red the target today. Year: every week, and hours by month.">
   </picture>
 </p>
 
@@ -37,7 +37,7 @@ Not out yet: a closed test is running, the App Store comes next. For iOS 27 and 
 
 - **Hours** are what the events of your work calendar cover. A gap is a break, and what is planned counts too.
 - **The target** is yours for each week, and can change with any month. A day off lowers it by a fifth.
-- **On site** is a day with a commute in your calendar. Without a calendar for commutes you see nothing of it.
+- **On site** is a day with a commute in your calendar, and a day off counts as one. It is up to you: without a calendar for commutes, the app leaves it out.
 - **Other calendars** have their hours as well, without a target.
 
 ## The app only reads
@@ -62,11 +62,11 @@ Run the scheme `CalendarHours` in a simulator. For your own iPhone or Mac, first
 
 - **[Architecture](docs/architecture.md)**: four Swift packages, and how an event becomes a figure
 - **[Design](docs/design.md)**: one screen, true greys, hairlines, and one red that means “now”
-- **[Requirements](spec)**: every rule from the need to its test, kept with [ReqSeq](https://github.com/ThomasBirkmaier/ReqSeq)
+- **[Requirements](spec)**: every rule with its need and the criteria that the tests name, kept with [ReqSeq](https://github.com/ThomasBirkmaier/ReqSeq)
 - **[Development](docs/development.md)**: the gate, the tests, the homepage, the release
 
 ## License
 
-[Apache License 2.0](LICENSE): use it, change it, build on it. Only the name and the icon are [not included](NOTICE).
+[Apache License 2.0](LICENSE): fork it, change it, build on it. Only the name and the icon are [not included](NOTICE).
 
-A bug or a question is welcome as an [issue](https://github.com/ThomasBirkmaier/calendar-hours/issues), a security problem [in private](SECURITY.md).
+A bug or a question is welcome as an [issue](https://github.com/ThomasBirkmaier/calendar-hours/issues), a security problem [in private](SECURITY.md). Only the owner changes this repository, so your own changes belong in your fork.
