@@ -81,6 +81,6 @@ public struct CalendarEvidence: Hashable, Sendable {
         let touching = events.filter { event in
             if case .timed(let time) = event.time { time.intersects(interval) } else { false }
         }
-        return EventIndex(touching, clock: clock).others.mapValues(\.hours)
+        return EventIndex(touching, on: days, clock: clock).others.mapValues(\.hours)
     }
 }

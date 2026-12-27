@@ -21,7 +21,7 @@ extension Facts {
         }
         guard !reading.assignment.leftOut.isEmpty else { return others.isEmpty }
         return reading.evaluation?.hasOtherCalendars == false
-            && others.isSubset(of: reading.snapshot.events.map(\.calendar))
+            && others.isSubset(of: reading.snapshot.allDayEvents.map(\.calendar))
     }
 
     /// The names that more than one other calendar has, so that VoiceOver speaks their account.

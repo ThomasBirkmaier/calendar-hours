@@ -45,7 +45,7 @@ public struct Reading: Sendable {
         evaluation =
             missingAccess == nil
             ? Evaluation(
-                of: snapshot.days.joined(),
+                of: snapshot.days,
                 events: snapshot.events,
                 rules: rules,
                 clock: snapshot.clock,

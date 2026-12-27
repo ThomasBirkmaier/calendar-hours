@@ -18,6 +18,10 @@ public struct Snapshot: Hashable, Sendable {
     public let calendars: [DeviceCalendar]
     /// The events that touch the days, each one once, also when it touches several of the ranges.
     public let events: [CalendarEvent]
+    /// Those of them that take whole days, which are few.
+    ///
+    /// A frame can ask for the titles among them, so they are not looked for each time.
+    public let allDayEvents: [CalendarEvent]
 
     /// Asks a store for everything that belongs to one moment.
     ///
@@ -47,5 +51,6 @@ public struct Snapshot: Hashable, Sendable {
         access = look.access
         calendars = look.calendars
         events = look.events
+        allDayEvents = look.events.filter(\.isAllDay)
     }
 }
