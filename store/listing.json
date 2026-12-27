@@ -54,5 +54,14 @@
         "mac-5-settings-light.png"
       ]
     }
-  }
+  },
+  "reviewNotes": [
+    "Calendar Hours shows hours of events in the calendars of the device. On a device without events it has nothing to count, so please do this first:",
+    "",
+    "1. In the Calendar app, add a calendar \"Work\" with some events with times from Monday to Friday of this week, for example \"Project\" from 9:00 to 12:00.",
+    "2. Add a calendar \"Commute\" with one event with times on one of these days.",
+    "3. Open Calendar Hours, allow full access to the calendars and confirm the proposed calendars.",
+    "",
+    "The app asks for full access because the system has no permission for reading alone. It never creates, changes or deletes an event. There is no account and nothing to sign in to. The settings are kept in the key-value store of the user's own iCloud."
+  ]
 }
