@@ -70,7 +70,7 @@ changes, and back:
 | View: time | Week ⌘1, Month ⌘2, Year ⌘3 · Go to Today ⌘T, Previous Week ⌘←, Next Week ⌘→ |
 | View: more | Days on Site ⌘4, Other Calendars ▸ (between the two groups above) · Enter Full Screen |
 | Window | Minimize ⌘M, Zoom, Fill, Center, Move & Resize ▸, Bring All to Front, the window |
-| Help | How It Counts ⌘? |
+| Help | How It Counts ⌘I |
 
 - Week, Month and Year say with a tick what the strip frames. They keep what is open for the new length. The
   titles of work stay from a month to a year and back, and ⌘1 leads from them to the week.
@@ -81,6 +81,7 @@ changes, and back:
   brings back a removed weekly target while the settings offer it. Redo and the entries for text are dimmed.
   There is no menu "Go", as in Calendar, and no entry of the app has a symbol.
 - A command of the menu closes the popover "How it counts" first.
+- ⌘I stands for the i on the button of the rules. ⌘? would be usual, but the system opens the menu "Help" with it.
 
 ## Pointer
 

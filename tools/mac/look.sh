@@ -133,7 +133,7 @@ look_around() {
   press 'keystroke "3" using command down'
   take year-light
   press 'keystroke "1" using command down'
-  press 'keystroke "?" using command down'
+  press 'keystroke "i" using command down'
   take rules-light
   press 'key code 53'
   press 'keystroke "," using command down'
@@ -149,6 +149,9 @@ look_around() {
   ask 'tell appearance preferences to set dark mode to false'
   sleep 2
   take narrow-light
+  press 'key code 123 using command down'
+  take narrow-today
+  press 'keystroke "t" using command down'
   ask_app 'set size of window 1 to {1120, 772}'
 }
 
@@ -168,5 +171,8 @@ fi
 # The first start opens the settings by itself, beside the window with the figures.
 start_app -settings empty
 take first-start-light all
+quit_app
+start_app -settings empty "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
+take first-start-narrow all
 quit_app
 exit "${wrong}"

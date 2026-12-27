@@ -23,9 +23,14 @@
                 }
             }
             .hidden(figures?.today == nil)
-            ToolbarItem { NoticeItem(rows: notices, take: take) }
-                .sharedBackgroundVisibility(.hidden)
-                .hidden(figures?.today != nil || notices.isEmpty)
+            ToolbarItem {
+                // The bar measures an item only once, so there is none before it has its words.
+                if !notices.isEmpty {
+                    NoticeItem(rows: notices, take: take).id(notices.map(\.id))
+                }
+            }
+            .sharedBackgroundVisibility(.hidden)
+            .hidden(figures?.today != nil || notices.isEmpty)
             ToolbarSpacer(.fixed)
             ToolbarItem {
                 if let figures {

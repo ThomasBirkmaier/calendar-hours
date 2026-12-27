@@ -8,6 +8,16 @@ extension InventedApp {
     /// The button that leads to the settings of the device.
     static let systemSettings = "Open System Settings"
 
+    /// Starts with a wide window, wherever the last one was.
+    ///
+    /// The numbers are its left and lower edge, its size and the display that they were made for,
+    /// which the system fits to the real one.
+    static let wide = [frame, "0 0 1120 720 0 0 1120 743 "]
+    /// Starts with a window in which everything stands in one column, as on an iPhone.
+    static let narrow = [frame, "0 0 440 720 0 0 1120 743 "]
+    /// The name by which the system keeps the place of the window, over which an option wins.
+    private static let frame = "-NSWindow Frame main"
+
     /// Returns whether a figure stands open for good, as the week does in the wide window of the
     /// first start.
     static func isAlwaysOpen(_ figure: Figure) -> Bool { figure == .hoursOfWeek }

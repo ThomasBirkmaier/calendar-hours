@@ -8,7 +8,7 @@ final class AccessTests: XCTestCase {
         for (access, answer) in [
             ("undecided", "Continue"), ("denied", InventedApp.systemSettings),
         ] {
-            let invented = InventedApp(access: access)
+            let invented = InventedApp(options: ["-access", access])
             let button = invented.app.buttons["access"]
             XCTAssertTrue(button.waitForExistence(timeout: InventedApp.patience))
             XCTAssertEqual(button.label, answer)

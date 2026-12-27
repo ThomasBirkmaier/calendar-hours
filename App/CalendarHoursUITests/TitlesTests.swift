@@ -5,7 +5,7 @@ import XCTest
 final class TitlesTests: XCTestCase {
     /// A calendar opens in a month, a title of it opens, and each tap leads back again.
     func testCalendarOpensIntoTitlesAndEvents() {
-        let app = InventedApp(on: "2026-10-14")
+        let app = InventedApp(narrowOn: "2026-10-14")
         app.tap(.hoursOfMonth)
         XCTAssertTrue(app.offers("Training, 16.8"))
         app.press("Training, 16.8")
@@ -25,7 +25,7 @@ final class TitlesTests: XCTestCase {
 
     /// A title with more events than have room goes to the top of the list.
     func testListGoesToTheTitleThatOpens() {
-        let app = InventedApp(on: "2026-10-14")
+        let app = InventedApp(narrowOn: "2026-10-14")
         app.tap(.hoursOfYear)
         XCTAssertTrue(app.offers("Training, 179"))
         app.press("Training, 179")
@@ -43,7 +43,7 @@ final class TitlesTests: XCTestCase {
 
     /// A title far below the many events of another one is in sight once it has opened or closed.
     func testTitleBelowALongOneOpensInSight() {
-        let app = InventedApp(on: "2026-10-14")
+        let app = InventedApp(narrowOn: "2026-10-14")
         app.tap(.hoursOfMonth)
         XCTAssertTrue(app.offers("Work"))
         app.press("Work")
@@ -66,7 +66,7 @@ final class TitlesTests: XCTestCase {
 
     /// "Work" opens the titles of the work, and another month closes the open one.
     func testWorkOpensIntoItsTitles() {
-        let app = InventedApp(on: "2026-10-14")
+        let app = InventedApp(narrowOn: "2026-10-14")
         XCTAssertFalse(app.app.buttons["Work"].exists)
         app.tap(.hoursOfMonth)
         XCTAssertTrue(app.offers("Work"))

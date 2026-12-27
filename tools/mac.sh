@@ -21,7 +21,7 @@ newest_xcode() {
 }
 
 # It changes settings of the system and ends apps, which nobody wants on a Mac of their own.
-[[ "${SYSTEM}" == Darwin && "${GITHUB_ACTIONS:-}" == true ]] ||
+[[ "${SYSTEM}" == Darwin && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]] ||
   fail "this runs only on a Mac of GitHub"
 xcode="$(newest_xcode)"
 [[ -d "${xcode}" ]] || fail "there is no Xcode"

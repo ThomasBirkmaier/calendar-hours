@@ -6,6 +6,10 @@ extension InventedApp {
     /// The button that leads to the settings of the device.
     static let systemSettings = "Open Settings"
 
+    /// Both windows take the whole display, and need no options for that.
+    static let wide: [String] = []
+    static let narrow: [String] = []
+
     /// Returns whether a figure stands open for good, which none does on a phone.
     static func isAlwaysOpen(_: Figure) -> Bool { false }
 

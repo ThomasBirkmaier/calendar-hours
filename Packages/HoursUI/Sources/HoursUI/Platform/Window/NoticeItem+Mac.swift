@@ -20,11 +20,9 @@
                 ForEach(rows) { row in
                     text(of: row)
                         .accessibilityLabel(Text(verbatim: row.notice.words.spoken))
-                        .transition(.opacity)
                 }
             }
             .fixedSize()
-            .animation(.easeInOut(duration: GlassDesign.fade), value: rows)
             // The bar lies outside of the content, which has a look of its own.
             .modifier(Look())
         }
