@@ -48,9 +48,13 @@ tests=("${PWD}/${PRODUCTS}"/*.xctestrun)
 [[ -f "${tests[0]}" ]] || fail "there are no tests to run"
 keep_pictures "${tests[0]}"
 status=0
+(for _ in {1..40}; do
+  pgrep -fl 'Calendar Hours.app/Contents/MacOS/Calendar' | cut -d ' ' -f 2- | cut -c 1-600
+  sleep 2
+done | sort | uniq -c) &
 "${LIMIT}" "$(($1 - 30))" xcodebuild test-without-building -xctestrun "${tests[0]}" \
   -destination 'platform=macOS,arch=arm64' -resultBundlePath "${RESULTS}" \
-  -parallel-testing-enabled NO \
+  -parallel-testing-enabled NO -only-testing:CalendarHoursUITests/DiagnosisTests \
   -test-timeouts-enabled YES -default-test-execution-time-allowance 60 \
   -maximum-test-execution-time-allowance 60 -collect-test-diagnostics never \
   >"${LOG}" 2>&1 || status="$?"

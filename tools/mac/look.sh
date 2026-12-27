@@ -114,45 +114,29 @@ quit_app() {
   sleep 1
 }
 
-# Goes through the window as it is at the first start, in both looks and both widths.
+# Prints all that the system knows of the strip.
 look_around() {
-  printf 'its first place and size: '
-  ask_app 'get {position, size} of window 1'
-  printf 'its menus: '
-  ask_app 'get name of every menu item of menu 1 of every menu bar item of menu bar 1'
-
-  # The menu stays open until a key closes it, and so long the app answers nothing.
-  ask_app 'click menu bar item "View" of menu bar 1' &
-  sleep 2
-  take menu-view-light all
-  ask 'key code 53'
-  wait
-
-  press 'keystroke "2" using command down'
-  take month-light
-  press 'keystroke "3" using command down'
-  take year-light
-  press 'keystroke "1" using command down'
-  press 'keystroke "i" using command down'
-  take rules-light
-  press 'key code 53'
-  press 'keystroke "," using command down'
-  take settings-light all
-  press 'key code 53'
-
-  ask 'tell appearance preferences to set dark mode to true'
-  sleep 2
-  take week-dark
-  ask_app 'set size of window 1 to {400, 700}'
-  sleep 2
-  take narrow-dark
-  ask 'tell appearance preferences to set dark mode to false'
-  sleep 2
-  take narrow-light
-  press 'key code 123 using command down'
-  take narrow-today
-  press 'keystroke "t" using command down'
-  ask_app 'set size of window 1 to {1120, 772}'
+  "${LIMIT}" 60 osascript <<'SCRIPT' || true
+tell application "System Events" to tell process "Calendar Hours"
+  set found to ""
+  repeat with one in (entire contents of window 1)
+    try
+      set found to found & (role of one) & " "
+      if value of attribute "AXIdentifier" of one is "strip" then
+        repeat with name_ in (name of every attribute of one)
+          try
+            set found to found & linefeed & name_ & " = " & (value of attribute name_ of one)
+          on error
+            set found to found & linefeed & name_ & " = ?"
+          end try
+        end repeat
+        return found
+      end if
+    end try
+  end repeat
+  return "none: " & found
+end tell
+SCRIPT
 }
 
 [[ -d "${APP}" ]] || fail "there is no app to start"

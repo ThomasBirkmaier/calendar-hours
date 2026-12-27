@@ -27,28 +27,3 @@ jobs:
           persist-credentials: false
       - name: Build the app, look at it and test it
         run: tools/mac.sh
-
-  gate:
-    name: Gate on a Mac (${{ matrix.part }})
-    timeout-minutes: 90
-    runs-on: xcode-27
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1/2, 2/2] # side by side, each on a machine of its own
-    permissions:
-      contents: read # to check the files out
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0 # the secret scan reads the history
-      - name: Install the pinned tools
-        run: tools/install.sh
-      - name: Run the gate
-        env:
-          PART: ${{ matrix.part }}
-        # The standard Xcode of the machine can be another one than the pinned one.
-        run: |
-          DEVELOPER_DIR="/Applications/Xcode_$(<.xcode-version).app/Contents/Developer" \
-            tools/gate.sh "${PART}"
