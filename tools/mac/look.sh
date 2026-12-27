@@ -119,7 +119,9 @@ look_around() {
   cat >"${OUT}/strip.applescript" <<'SCRIPT'
 tell application "System Events" to tell process "Calendar Hours"
   set found to "title " & (name of window 1)
-  repeat with one in (entire contents of window 1)
+  set all_ to entire contents of window 1
+  repeat with number_ from 1 to count of all_
+    set one to item number_ of all_
     set line_ to linefeed & "ELEMENT "
     repeat with name_ in {"AXRole", "AXIdentifier", "AXDescription", "AXValue", "AXValueDescription"}
       try

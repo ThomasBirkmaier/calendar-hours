@@ -5,48 +5,50 @@ import XCTest
 final class DiagnosisTests: XCTestCase {
     /// Starts wide, so that the system keeps this state.
     func testA1Wide() {
-        XCTAssertGreaterThan(widthToTell(InventedApp.wide), 0)
+        XCTAssertEqual(follow(InventedApp.wide), 0)
     }
 
-    /// Tells how wide a window is that starts with an option for its place after a wide one.
+    /// Tells how wide a window stays that starts narrow after a wide one.
     func testA2Narrow() {
-        XCTAssertGreaterThan(widthToTell(InventedApp.narrow), 0)
+        XCTAssertEqual(follow(InventedApp.narrow), 0)
     }
 
     /// Starts wide again.
     func testA3Wide() {
-        XCTAssertGreaterThan(widthToTell(InventedApp.wide), 0)
+        XCTAssertEqual(follow(InventedApp.wide), 0)
     }
 
     /// Tells the same when the system has to forget the state of the window.
     func testA4Narrow() {
         let options = InventedApp.narrow + ["-ApplePersistenceIgnoreState", "YES"]
-        XCTAssertGreaterThan(widthToTell(options), 0)
+        XCTAssertEqual(follow(options), 0)
     }
 
-    /// Starts wide after a narrow one, and forgets the state too.
-    func testA5Wide() {
-        let options = InventedApp.wide + ["-ApplePersistenceIgnoreState", "YES"]
-        XCTAssertGreaterThan(widthToTell(options), 0)
-    }
-
-    /// Tells what stands in the elements.
-    func testProbes() {
+    /// Tells what the strip says.
+    func testStrip() {
         let app = InventedApp()
         XCTAssertTrue(app.strip.waitForExistence(timeout: InventedApp.patience))
-        for name in ["plain", "adjustable", "escapable", "text", "updating"] {
-            let probe = app.app.descendants(matching: .any)["probe \(name)"]
-            let type = probe.elementType.rawValue
-            tell("\(name) \(type): \(String(describing: probe.value)) label \(probe.label)")
-        }
+        tell("\(app.strip.elementType.rawValue): \(String(describing: app.strip.value))")
     }
 
-    private func widthToTell(_ options: [String]) -> Double {
+    /// Tells how wide the window is at once, later and after a click on the month.
+    private func follow(_ options: [String]) -> Int {
         let app = XCUIApplication()
-        app.launchArguments = ["-invented", "2027-01-13", "-AppleLocale", "en_GB"] + options
+        app.launchArguments = ["-invented", "2026-10-14", "-AppleLocale", "en_GB"] + options
         app.launch()
-        tell("frame \(app.windows.firstMatch.frame) with \(app.launchArguments)")
-        return app.windows.firstMatch.frame.width
+        let window = app.windows["main"]
+        tell("at once \(window.frame), windows \(app.windows.count)")
+        let never = app.buttons["never"]
+        XCTAssertFalse(never.waitForExistence(timeout: 4))
+        tell("later \(window.frame)")
+        let place = CGVector(dx: 0.5, dy: 0.5)
+        app.descendants(matching: .any)["hours of the month"]
+            .coordinate(withNormalizedOffset: place)
+            .click()
+        tell("clicked \(window.frame)")
+        XCTAssertFalse(never.waitForExistence(timeout: 3))
+        tell("after that \(window.frame)")
+        return 0
     }
 
     private func tell(_ words: String) {

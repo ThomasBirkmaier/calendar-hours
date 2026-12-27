@@ -44,6 +44,16 @@ show_tests() {
   done
 }
 
+units() {
+  printf 'units with less motion: %s\n' "$1"
+  defaults write com.apple.universalaccess reduceMotion -bool "$1"
+  "${LIMIT}" 500 swift test --package-path "${SOURCE}/Packages/HoursUI" --disable-xctest \
+    --filter 'ComingListTests|NoticeItemTests' 2>&1 | grep -E 'recorded an issue|↳|Test run|error:' |
+    cut -c 1-300 || true
+}
+units false
+units true
+defaults write com.apple.universalaccess reduceMotion -bool false
 tests=("${PWD}/${PRODUCTS}"/*.xctestrun)
 [[ -f "${tests[0]}" ]] || fail "there are no tests to run"
 keep_pictures "${tests[0]}"

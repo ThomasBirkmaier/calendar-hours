@@ -66,6 +66,20 @@ struct NoticeItemTests {
     }
 
     @Test
+    func `tells the sizes`() {
+        let sets: [[Notice]] = [
+            [.notStored], [.updateNeeded], [.holidaysOpen], [.notStored, .updateNeeded],
+            [.updateNeeded, .holidaysOpen], [.notStored, .updateNeeded, .holidaysOpen],
+        ]
+        #expect(sets.count == 6)
+        for set in sets {
+            for window in [400.0, 1_120] {
+                Issue.record("\(set) at \(window): \(Self.drawing(set, window: window).size)")
+            }
+        }
+    }
+
+    @Test
     func `nothing to say takes no room`() {
         #expect(Self.drawing([]).size.height == 0)
         #expect(!Self.drawing([]).drawing.isPainted(from: 0, to: Self.width))
