@@ -67,6 +67,6 @@ Run the scheme `CalendarHours` in a simulator. For your own iPhone or Mac, first
 
 ## License
 
-[Apache License 2.0](LICENSE): use it, change it, build on it. Only the name and the icon are [not included](NOTICE).
+[Apache License 2.0](LICENSE): fork it, change it, build on it. Only the name and the icon are [not included](NOTICE).
 
-A bug or a question is welcome as an [issue](https://github.com/ThomasBirkmaier/calendar-hours/issues), a security problem [in private](SECURITY.md).
+A bug or a question is welcome as an [issue](https://github.com/ThomasBirkmaier/calendar-hours/issues), a security problem [in private](SECURITY.md). Only the owner changes this repository, so your own changes belong in your fork.
