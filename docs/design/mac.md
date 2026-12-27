@@ -281,16 +281,16 @@ WITH, all feet and the bar of 2026 are 10 less in these sheets, where its two ro
 
 | | A cause: a figure is missing | A notice: no figure is missing |
 | --- | --- | --- |
-| Texts | "Vacation calendar missing", "Commute calendar missing", "Calendars missing", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?" |
+| Texts | "Vacation calendar missing", "Commute calendar missing", "Calendars missing", "Which calendar is for work?" | "Last change not saved", "App update needed", "Which holidays are off?"; in a window less than 500 wide "Not saved", "Update app", "Holidays?", spoken in full |
 | Place | page and sheet: right end of the leaf of the week, its top 14 above the foot of "On site"; column: the row below the line of the week, as on the iPhone | every arrangement: in the toolbar in the place of "Today", its right end 6 before the i |
 | Form | 15 `soft` in one line, ends at the right; the framed word "Choose" 9 below | 13 `soft` in one line; the question is a framed word itself, 13 semibold |
 | Gives way | days on site, bars, targets, difference, as on the iPhone; [only the days on site](states.md) while nothing but a commute calendar is missing | nothing |
 
 - Several missing calendars are one cause. "Choose" opens the first of these questions, which has their names.
 - A notice belongs to no week. It stands while the present week is read; in every other week "Today" has the
-  place. Both fade in 0.25 s. It goes when its reason has gone. It stays while the settings are beside, but
-  the question goes while the holidays are open there, because a click would close them. The notices stay while
-  the strip shows the week of a changed setting: nobody reads that week, so "Today" does not come.
+  place. The toolbar fades both. It goes when its reason has gone. It stays while the settings are beside, but
+  the question goes while the holidays are open there, because a click would close them. The notices stay
+  while the strip shows the week of a changed setting: nobody reads that week, so "Today" does not come.
 - Several notices stand one below another in the order of `HomeFigures.notices`, in the middle of the height
   of the toolbar: 17 from line to line, 15 when there are three. The box of the question is 23 high alone and
   19 below another notice. When it stands alone, it takes its click in a height of 36, as the buttons beside it.

@@ -29,6 +29,19 @@ public enum Notice: Hashable, Sendable, Identifiable {
         }
     }
 
+    /// The same in few letters, for the toolbar of a narrow window.
+    ///
+    /// VoiceOver speaks all of it.
+    var shortWords: TapText {
+        let text =
+            switch self {
+            case .notStored: Wording.ShortNotices.notStored
+            case .updateNeeded: Wording.ShortNotices.updateNeeded
+            case .holidaysOpen: Wording.ShortNotices.holidaysOpen
+            }
+        return TapText(text: text, spoken: words.spoken, tap: words.tap)
+    }
+
     /// Looks for all that has to be said.
     ///
     /// - Parameters:

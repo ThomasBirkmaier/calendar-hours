@@ -48,11 +48,12 @@ tests=("${PWD}/${PRODUCTS}"/*.xctestrun)
 [[ -f "${tests[0]}" ]] || fail "there are no tests to run"
 keep_pictures "${tests[0]}"
 status=0
+# The longest test takes 95 s there.
 "${LIMIT}" "$(($1 - 30))" xcodebuild test-without-building -xctestrun "${tests[0]}" \
   -destination 'platform=macOS,arch=arm64' -resultBundlePath "${RESULTS}" \
   -parallel-testing-enabled NO \
-  -test-timeouts-enabled YES -default-test-execution-time-allowance 60 \
-  -maximum-test-execution-time-allowance 60 -collect-test-diagnostics never \
+  -test-timeouts-enabled YES -default-test-execution-time-allowance 180 \
+  -maximum-test-execution-time-allowance 180 -collect-test-diagnostics never \
   >"${LOG}" 2>&1 || status="$?"
 
 RESULT='^Test Case .* (passed|failed|skipped)|error: |Executed [0-9]+ test|^stopped, '

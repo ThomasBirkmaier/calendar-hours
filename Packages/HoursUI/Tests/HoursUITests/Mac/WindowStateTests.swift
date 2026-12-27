@@ -54,7 +54,7 @@ struct WindowStateTests {
         view.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(20))
         view.layoutSubtreeIfNeeded()
-        #expect(state.notices.map(\.notice) == [.updateNeeded])
+        #expect(state.notices.map(\.id) == [.updateNeeded])
     }
 
     @Test

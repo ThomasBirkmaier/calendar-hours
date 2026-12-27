@@ -27,6 +27,8 @@ extension Design {
 
     /// The notices in the toolbar of a window, in every arrangement.
     enum ToolbarNotices {
+        /// Below this width of the window, title and button leave room for few letters only.
+        static let narrow = 500.0
         /// The height of the toolbar, which lies above the heights of the room.
         static let toolbar = 52.0
         /// From the last button to the edge of the window, its width, and from it to the notices.

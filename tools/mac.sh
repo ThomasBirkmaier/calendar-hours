@@ -10,18 +10,18 @@ source "$(dirname "$0")/lib.sh"
 # use what the parts before them have left over, which is much after a quick build.
 PARTS=(prepare:45 build:460 look:140 tests:160 report:30)
 
-# Prints the newest Xcode of this machine that is no beta. Its standard one can be older.
+# Prints the newest Xcode of this machine that is released. Its standard one can be older.
 newest_xcode() {
   local plist version
   for plist in /Applications/Xcode*.app/Contents/version.plist; do
-    [[ "${plist}" != *[Bb]eta* ]] || continue
+    [[ "${plist}" != *[Bb]eta* && "${plist}" != *Candidate* ]] || continue
     version="$(plutil -extract CFBundleShortVersionString raw "${plist}")"
     printf '%s %s\n' "${version}" "${plist%/Contents/version.plist}"
   done | sort -V | tail -n 1 | cut -d ' ' -f 2-
 }
 
 # It changes settings of the system and ends apps, which nobody wants on a Mac of their own.
-[[ "${SYSTEM}" == Darwin && "${GITHUB_ACTIONS:-}" == true ]] ||
+[[ "${SYSTEM}" == Darwin && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]] ||
   fail "this runs only on a Mac of GitHub"
 xcode="$(newest_xcode)"
 [[ -d "${xcode}" ]] || fail "there is no Xcode"

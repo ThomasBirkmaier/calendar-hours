@@ -17,7 +17,12 @@ struct InventedApp {
 
     /// Starts the app in the United Kingdom on Wednesday, 13 January 2027.
     init() {
-        self.init(on: "2027-01-13")
+        self.init(options: [])
+    }
+
+    /// Starts the app there and on this day with further options, such as `-access` and `denied`.
+    init(options: [String]) {
+        self.init(on: "2027-01-13", region: "en_GB", options: Self.wide + options)
     }
 
     /// Starts the app in the United Kingdom on a day such as `2027-01-13`.
@@ -25,27 +30,19 @@ struct InventedApp {
         self.init(on: day, region: "en_GB")
     }
 
-    /// Starts the app.
-    ///
-    /// - Parameters:
-    ///   - day: The day of today, such as `2027-01-13`.
-    ///   - region: The language and the region of the device.
+    /// Starts the app on a day, with the language and the region of a device such as `en_US`.
     init(on day: String, region: String) {
-        app.launchArguments = ["-invented", day, "-AppleLocale", region]
-        app.launch()
+        self.init(on: day, region: region, options: Self.wide)
     }
 
-    /// Starts the app in the United Kingdom without the calendar access.
-    init(access: String) {
-        app.launchArguments = [
-            "-invented", "2027-01-13", "-access", access, "-AppleLocale", "en_GB",
-        ]
+    private init(on day: String, region: String, options: [String]) {
+        app.launchArguments = ["-invented", day, "-AppleLocale", region] + options
         app.launch()
     }
 
     /// Returns whether the strip comes to frame the period with this name.
     func frames(_ name: String) -> Bool {
-        strip.wait(for: \.valueText, toEqual: name, timeout: Self.patience)
+        strip.wait(for: \.periodOnShow, toEqual: name, timeout: Self.patience)
     }
 
     /// Returns whether a button with this name comes to be there.

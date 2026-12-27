@@ -21,6 +21,8 @@ struct StripView: View {
             .accessibilityElement()
             .accessibilityLabel(strip.name)
             .accessibilityValue(isInWindow ? strip.valueWithFigures : strip.value)
+            // A Mac speaks a value only of an element that it knows, such as a text.
+            .accessibilityAddTraits(isInWindow ? .isStaticText : [])
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: session.take(strip.next)

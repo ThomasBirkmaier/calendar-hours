@@ -12,12 +12,24 @@ OUT=App/.build/evidence
 SOURCE="${OUT}/source"
 SIMULATOR="${1:-iPhone 17}"
 
+# Prints the identifier of the simulator with the newest system, which stands last in the list.
+find_simulator() {
+  xcrun simctl list devices available |
+    sed -nE "s/^ *${SIMULATOR} \\(([0-9A-F-]+)\\).*/\\1/p" | tail -n 1
+}
+
 # Runs the UI tests. What failed stands in their result, so the run goes on after a failure. When the
 # app does not build, Xcode still writes a result, but one without a test.
 run_ui_tests() {
+  local simulator
+  simulator="$(find_simulator)"
+  [[ -n "${simulator}" ]] || fail "there is no simulator with the name ${SIMULATOR}"
   printf 'UI tests on the %s …\n' "${SIMULATOR}"
+  # The first start takes minutes on a slow Mac, and the tests do not wait so long for it.
+  xcrun simctl bootstatus "${simulator}" -b >"${OUT}/simulator.log" 2>&1 ||
+    fail "the simulator does not start, see ${OUT}/simulator.log"
   xcodebuild test -project "${SOURCE}/App/CalendarHours.xcodeproj" -scheme CalendarHours \
-    -destination "platform=iOS Simulator,name=${SIMULATOR}" -derivedDataPath "${OUT}/build" \
+    -destination "platform=iOS Simulator,id=${simulator}" -derivedDataPath "${OUT}/build" \
     -resultBundlePath "${OUT}/ui.xcresult" -onlyUsePackageVersionsFromResolvedFile \
     >"${OUT}/ui.log" 2>&1 || passed=false
   {

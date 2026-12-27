@@ -12,6 +12,13 @@ extension Room {
         )
     }
 
+    /// Returns what a notice says in the toolbar.
+    ///
+    /// Without room for its words, the system would hide it and the button beside it in a menu.
+    public func wordsInToolbar(of notice: Notice) -> TapText {
+        size.width < Design.ToolbarNotices.narrow ? notice.shortWords : notice.words
+    }
+
     /// Returns the rows of the notices in the toolbar of a window, one below the other around its
     /// middle.
     ///

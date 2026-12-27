@@ -33,7 +33,7 @@
             }
             CommandGroup(replacing: .help) {
                 Button(MenuWords.rules) { session.take(.rules) }
-                    .keyboardShortcut("?")
+                    .keyboardShortcut("i")
                     .disabled(window.bar.figures == nil)
             }
         }
