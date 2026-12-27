@@ -254,8 +254,8 @@ an `await`, a cancelled task changes nothing.
 The provider in `HoursUI` reads EventKit itself and merges the settings of the app group with those that
 iCloud has brought to the device, because the app may not have run for days. `WidgetPage` is a value
 like `HomePage`: its rows bring the same lines and marks, for the week the `WeekLine` of its days.
-`WidgetSchedule` plans an entry for now, for the time from which the figures are old, and for each new
-day, week and month until the end of the next month, so a widget moves on without a new reading.
+`WidgetSchedule` plans entries for now, for the time from which the figures are old, for tomorrow, and for
+each new week and month until the end of the next month, so a widget moves on without a new reading.
 
 No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on the
 desktop, figures older than two hours show their time, with the weekday when it was another day of this

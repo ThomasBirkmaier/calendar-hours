@@ -1,4 +1,3 @@
-import HoursScreen
 import SwiftUI
 
 /// The block of a day on the line of a week: filled, or as an outline.
