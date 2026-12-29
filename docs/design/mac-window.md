@@ -114,10 +114,11 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   of the menu are `Step.move`.
 - `onKeyPress` and `onExitCommand` stand at the root of the content, which holds everything that takes the
   focus. In the toolbar only Tab, Space and Return do something. The menu works from everywhere.
-- Tab goes to the days on site of the week, the days (one stop), October, its days on site, 2026, its days on
-  site, "Work", each calendar with its titles and "+2", the strip, "Today" or the question of a notice, "How it
-  counts". The hours of the week are a stop only when a click does something. The strip has the focus at the
-  start.
+- Tab goes row by row through the window, each from the left to the right: the hours and the days on site of
+  each period, the days (one stop, at the height of the day that it stands on), "Work", each calendar with its
+  titles and "+2", the strip, "Today" or the question of a notice, "How it counts". A stop lies 3 inside of its
+  box, because the system takes rows that touch for one. The hours of the week are a stop only when a click
+  does something. The strip has the focus at the start.
 - The popover takes the focus and gives it back when it closes. When a figure with the focus stops being a
   button, as the hours of the week when a column gets wider, the focus goes to the days, and back.
 - When a button with the focus goes, the one that asks for the same gets it, as the header of the list for

@@ -4,6 +4,12 @@
     /// Makes a button of the content a stop of the Tab key, where Space and Return do what a click
     /// does.
     struct FigureKeys: ViewModifier {
+        /// How far the stop lies inside the button on every side.
+        ///
+        /// Rows whose stops touch are one row for the system, which goes through it from the left
+        /// to the right and so up and down between them.
+        private static let gap = 3.0
+
         /// Which stop it is.
         let stop: ContentStop
         /// Whether the button is there to be used, and not only on its way out.
@@ -17,7 +23,9 @@
             content
                 // The button itself would be a second stop, without a ring.
                 .focusable(false)
+                .padding(-Self.gap)
                 .focusable(isSeen, interactions: .activate)
+                .padding(Self.gap)
                 .stands(for: stop, in: focus)
                 .modifier(FocusRing(stop: stop, form: PressFill.form))
                 .onChange(of: stop) { last, next in
