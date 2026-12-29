@@ -78,7 +78,7 @@ struct LightViewTests {
         session.read(.goal, by: .sentence)
         test.rest()
         #expect(try brightness(of: year, in: .full) < 60)
-        #expect(100..<200 ~= (try brightness(of: year, in: light)))
+        #expect(try (100..<200).contains(brightness(of: year, in: light)))
         #expect(try brightness(of: rate, in: light) < 60)
     }
 

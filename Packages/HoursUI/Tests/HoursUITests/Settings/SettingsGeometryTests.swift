@@ -1,6 +1,6 @@
-import HoursScreen
 import Testing
 
+@testable import HoursScreen
 @testable import HoursUI
 
 @Suite("How far the text of the settings scrolls")
