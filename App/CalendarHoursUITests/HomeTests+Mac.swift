@@ -15,7 +15,8 @@ extension HomeTests {
 
     /// Tab goes from the weeks to the days on site of the week and on to the hours of the month.
     func testHoursOfTheMonthByKeysSR9537f7d274bbAKh5z7() {
-        let app = InventedApp(options: InventedApp.keyboardNavigation)
+        XCTAssertTrue(InventedApp.isKeyboardNavigationOn, "System Settings must turn it on.")
+        let app = InventedApp()
         XCTAssertTrue(app.isClosed())
         app.app.typeKey(.tab, modifierFlags: [])
         app.app.typeKey(.tab, modifierFlags: [])

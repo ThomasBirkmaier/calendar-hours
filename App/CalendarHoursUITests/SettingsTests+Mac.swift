@@ -52,7 +52,8 @@ extension SettingsTests {
 
     /// Tab goes from one word of the sentences to the next, and the space bar opens its question.
     func testTabGoesFromWordToWord() {
-        let app = InventedApp(options: InventedApp.keyboardNavigation)
+        XCTAssertTrue(InventedApp.isKeyboardNavigationOn, "System Settings must turn it on.")
+        let app = InventedApp()
         app.openSettings()
         XCTAssertTrue(app.offers(Self.work))
         app.app.typeKey(.tab, modifierFlags: [])
