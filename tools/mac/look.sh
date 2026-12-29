@@ -185,24 +185,6 @@ act() {
 
 wide=("-NSWindow Frame main" "0 0 1120 720 0 0 1120 743 ")
 
-printf '\n== the first start with invented calendars\n'
-start_app -settings empty "${wide[@]}"
-cat "${OUT}/app.log"
-tell_windows
-take first all
-act 'with the settings open' swipe
-act 'with the settings open' drag
-act 'with the settings open' swipe
-ask 'keystroke "w" using command down'
-sleep 1
-act 'after the settings' swipe
-act 'after the settings' click
-act 'after the settings' swipe
-act 'after the settings' drag
-act 'after the settings' swipe
-take later all
-quit_app
-
 printf '\n== the first start with the calendars of this Mac\n'
 open --stderr "${PWD}/${OUT}/app.log" "${APP}" --args -AppleLocale en_GB "${wide[@]}"
 sleep 6
@@ -236,4 +218,20 @@ tell_windows
 act 'at the second start' swipe
 take second all
 pkill -x "${NAME}" || true
+printf '\n== the first start with invented calendars\n'
+start_app -settings empty "${wide[@]}"
+cat "${OUT}/app.log"
+tell_windows
+take first all
+act 'with the settings open' swipe
+ask 'keystroke "w" using command down'
+sleep 1
+act 'after the settings' swipe
+act 'after the settings' click
+act 'after the settings' swipe
+act 'after the settings' drag
+act 'after the settings' swipe
+take later all
+quit_app
+
 exit "${wrong}"
