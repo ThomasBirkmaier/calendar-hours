@@ -17,7 +17,9 @@ struct YearPullTests {
     private func period(_ year: Int) -> Period { Period(.year, containing: Day(1, 7, year)) }
 
     @Test(arguments: [-9_000.0, -900, -200, 200, 900, 9_000])
-    func `each push goes on by one year, however fast it is`(speed: Double) {
+    func `[SR-47608d630086/AK-yrnz] each push goes on by one year, however fast it is`(
+        speed: Double
+    ) {
         var screen = year()
         var view = FakeScrollView()
         let step = speed < 0 ? -1 : 1
@@ -88,7 +90,7 @@ struct YearPullTests {
     }
 
     @Test(arguments: [-70.0, -30, 30, 70])
-    func `a short way leads back to the year that was pulled`(way: Double) {
+    func `[SR-47608d630086/AK-qpvb] a short way leads back to the year`(way: Double) {
         var screen = year()
         let place = screen.place
         var view = FakeScrollView()

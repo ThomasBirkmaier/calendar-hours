@@ -68,6 +68,13 @@ struct RowSwipeTests {
     }
 
     @Test
+    func `only the beginning says where the finger came down`() {
+        let spot = Spot(left: 300, top: 200)
+        #expect(Drag.begins(.across, from: spot).start == spot)
+        #expect([Drag.moves(9), .ends(speed: 9), .lost].allSatisfy { $0.start == nil })
+    }
+
+    @Test
     func `on the events of a day the finger goes on by weeks`() {
         var screen = Screen.on()
         screen.take(.day(Day(12, 10, 2_026)), at: start - 9)

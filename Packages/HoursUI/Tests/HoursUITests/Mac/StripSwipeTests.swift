@@ -55,7 +55,7 @@ struct StripSwipeTests {
     }
 
     @Test(arguments: [(-90.0, 1), (90.0, -1), (-20.0, 0)])
-    func `over a year each swipe goes on by one year and does not wait for its momentum`(
+    func `[SR-47608d630086/AK-wzd3] each swipe over a year goes on by one year at once`(
         way: Double,
         years: Int,
     ) {
