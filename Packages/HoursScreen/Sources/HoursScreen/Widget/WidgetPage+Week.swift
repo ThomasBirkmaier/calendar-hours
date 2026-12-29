@@ -7,7 +7,7 @@ extension WidgetPage {
         public let id: Int
         /// Where it stands.
         public let place: Place
-        /// What stands before its days: the date of its Monday, such as “5 Oct” or “28”, or “Now”.
+        /// What stands before its days: the date of its Monday, such as “5 Oct”, or “Now”.
         public let label: String
         /// Whether it is the present week.
         public let isNow: Bool
@@ -47,7 +47,7 @@ extension WidgetPage.Week {
         let texts = daysOff.map(\.text)
         id = Weeks.number(of: week.days.lowerBound)
         self.place = place
-        label = isPresent ? Wording.Widgets.now : formats.dates.inList(week)
+        label = isPresent ? Wording.Widgets.now : formats.dates.date(week.days.lowerBound)
         isNow = isPresent
         hours = HoursFigure(
             of: facts.name(of: week, formats),

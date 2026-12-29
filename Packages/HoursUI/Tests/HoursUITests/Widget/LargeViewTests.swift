@@ -61,8 +61,11 @@ struct LargeViewTests {
             for column in [Self.names, Self.hours] {
                 #expect(drawing.isPainted(in: column.offsetBy(dx: 0, dy: middle - 6)))
             }
-            let days = CGRect(x: 66, y: middle - 6, width: 200, height: 12)
+            let days = CGRect(x: 74, y: middle - 6, width: 200, height: 12)
             #expect(drawing.contents(of: days).contains { $0 < 200 })
+            // Even a date with two digits ends before them.
+            let gap = CGRect(x: 65, y: middle - 6, width: 7, height: 13)
+            #expect(!drawing.isPainted(in: gap))
         }
     }
 

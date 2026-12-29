@@ -35,7 +35,7 @@ struct WidgetTimeTests {
         let widget = try scenario.widget(.large, seen: scenario.time(on: monday, at(8)))
         #expect(widget.glass?.name.title == "This week" && widget.glass?.hours.text == "3")
         #expect(widget.glass?.name.dates == "18 – 24 Jan")
-        #expect(widget.list.map(\.label) == ["11", "4 Jan", "28", "21"])
+        #expect(widget.list.map(\.label) == ["11 Jan", "4 Jan", "28 Dec", "21 Dec"])
         #expect(widget.list.first?.hours.text == "37.5")
     }
 

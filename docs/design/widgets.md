@@ -81,8 +81,8 @@ its foot the glass shows the first week of the list once more, 0.325 as high and
 
 | Element | Place | Look |
 | --- | --- | --- |
-| date of the Monday | 20, foot 4.6 below the middle | 13 medium, `soft`: "28", and in the first week that begins in a month "5 Oct" |
-| days | 66 to 314 | 13 high like those of the small widget, in `siteAway` and `homeAway`, notches in `soft` from 2 outside |
+| date of the Monday | 20, foot 4.6 below the middle | 13 medium, `soft`: "28 Sep" |
+| days | 74 to 314 | 13 high like those of the small widget, in `siteAway` and `homeAway`, notches in `soft` from 2 outside |
 | hours | end at 358 | 13 medium, `soft` |
 
 All five weeks have one scale: 44 hours, or more if one of them needs it.

@@ -60,10 +60,10 @@ struct LargeWidgetTests {
         #expect(atRest.map(\.place) == places)
         #expect(atRest.map(\.id) == (0...4).map { present - $0 })
         #expect(atRest.map(\.isNow) == [true, false, false, false, false])
-        let chosen = try scenario.widget(tapping: ["28": at(12)]).weeks
+        let chosen = try scenario.widget(tapping: ["28 Sep": at(12)]).weeks
         #expect(chosen.map(\.place) == places)
         #expect(chosen.map(\.id) == [present - 2, present - 3, present - 4, present - 5, present])
-        #expect(chosen.map(\.label) == ["28", "21", "14", "7 Sep", "Now"])
+        #expect(chosen.map(\.label) == ["28 Sep", "21 Sep", "14 Sep", "7 Sep", "Now"])
     }
 
     @Test
@@ -196,7 +196,7 @@ struct LargeWidgetTests {
 
     @Test
     func `a week without any event says so, and the list keeps its line for the target`() throws {
-        let widget = try scenario.widget(tapping: ["14": at(12), "7 Sep": at(12, 1)])
+        let widget = try scenario.widget(tapping: ["14 Sep": at(12), "7 Sep": at(12, 1)])
         #expect(widget.glass?.nothing == "Nothing recorded")
         #expect(widget.glass?.hours.isZero == true && widget.weeks.first?.line?.filled == 0)
         #expect(widget.weeks.first?.line?.target != nil)
@@ -215,7 +215,7 @@ struct LargeWidgetTests {
         #expect(widget.glass?.name.title == "This week" && widget.glass?.subtitle == "12 – 18 Oct")
         #expect(widget.glass?.hours.text == nil && widget.glass?.rateTitle == "On site")
         #expect(widget.glass?.nothing == nil && widget.glass?.difference == nil)
-        #expect(widget.weeks.map(\.label) == ["Now", "5 Oct", "28", "21", "14"])
+        #expect(widget.weeks.map(\.label) == ["Now", "5 Oct", "28 Sep", "21 Sep", "14 Sep"])
         #expect(widget.weeks.allSatisfy { $0.line == nil && $0.hours.text == nil })
         #expect(widget.weeks.flatMap(\.reasons).isEmpty)
         #expect(widget.rows.map(\.spoken) == ["October", "2026"])

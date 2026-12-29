@@ -18,8 +18,12 @@ struct WidgetListTests {
     @Test
     func `[SR-2f176a635318/AK-txfy] each week has the date of its Monday`() throws {
         let american = try scenario.widget(.large, .american)
-        #expect(american.list.map(\.label) == ["Jan 4", "28", "21", "14"])
-        #expect(try scenario.widget(.large).list.map(\.label) == ["4 Jan", "28", "21", "14"])
+        #expect(american.list.map(\.label) == ["Jan 4", "Dec 28", "Dec 21", "Dec 14"])
+        #expect(
+            try scenario.widget(.large).list.map(\.label) == [
+                "4 Jan", "28 Dec", "21 Dec", "14 Dec",
+            ]
+        )
     }
 
     @Test

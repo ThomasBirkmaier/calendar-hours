@@ -62,7 +62,7 @@ enum LargeDesign {
         /// How high the days are, where they begin, and what they leave free up to the right
         /// margin.
         static let day = 13.0
-        static let left = 66.0
+        static let left = 74.0
         static let rest = 44.0
         /// How far outside the days the notches begin.
         static let start = 2.0

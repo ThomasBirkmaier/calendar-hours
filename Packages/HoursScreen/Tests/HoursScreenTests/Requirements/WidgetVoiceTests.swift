@@ -89,7 +89,7 @@ struct WidgetVoiceTests {
         #expect(widget.spoken.hasSuffix("percent on site. As of Wednesday 12:00"))
         let large = try scenario.widget(.large, seen: seen, .german)
         #expect(large.glass?.name.title == "This week" && large.glass?.difference == "+1,5")
-        #expect(large.list.map(\.label) == ["5 Oct", "28", "21", "14"])
+        #expect(large.list.map(\.label) == ["5 Oct", "28 Sep", "21 Sep", "14 Sep"])
         #expect(large.weeks.first?.line?.blocks.map(\.hours).last == "6,25")
     }
 }

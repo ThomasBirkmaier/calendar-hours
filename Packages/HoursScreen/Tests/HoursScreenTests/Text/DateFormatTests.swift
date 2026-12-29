@@ -37,19 +37,6 @@ struct DateFormatTests {
         #expect(format(locale).spoken(days[0]) == day)
     }
 
-    @Test(arguments: [
-        ("en_GB", ["31", "7 Sep", "14", "28", "5 Oct"]),
-        ("en_US", ["31", "Sep 7", "14", "28", "Oct 5"]),
-    ])
-    func `in a list only the first week of a month names it`(locale: String, texts: [String]) {
-        let mondays = [
-            Day(31, 8, 2_026), Day(7, 9, 2_026), Day(14, 9, 2_026), Day(28, 9, 2_026),
-            Day(5, 10, 2_026),
-        ]
-        let weeks = mondays.map { Period(.week, containing: $0) }
-        #expect(weeks.map { format(locale).inList($0) } == texts)
-    }
-
     @Test
     func `numbers have the digits of the device and no marks between them`() {
         #expect(format("en_US").number(2_026) == "2026")
