@@ -16,6 +16,8 @@ struct WeekName: View {
     let isBesideRate: Bool
     /// Where everything stands.
     let measures: HomeMeasures
+    @Environment(\.light)
+    private var light
 
     private var strength: Double {
         let beside = isBesideRate ? measures.share.rest(of: HomeDesign.Week.datesGo) : 1
@@ -26,6 +28,7 @@ struct WeekName: View {
         HStack(alignment: .firstTextBaseline, spacing: HomeDesign.Week.dates) {
             Text(verbatim: name.title)
                 .lettering(HomeDesign.Size.name, .semibold, .ink)
+                .opacity(light[.names])
                 .layoutPriority(1)
             if let dates = name.dates {
                 HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Chevron.Size.half) {
@@ -41,7 +44,7 @@ struct WeekName: View {
         }
         .stands(
             TextPlace(
-                foot: measures.heights.headline,
+                foot: measures.footOfName,
                 left: measures.columns.left,
                 right: measures.endOfName,
                 lean: .part(0),

@@ -38,13 +38,8 @@ struct HomePicture: View {
                 hasKey: figures.dayKey != nil,
                 measures: measures,
             )
-            if !measures.hasTitleBar {
-                WeekName(
-                    name: figures.week.name,
-                    isBesideRate: isBesideRate,
-                    measures: measures,
-                )
-            }
+            WeekName(name: figures.week.name, isBesideRate: isBesideRate, measures: measures)
+                .opacity(measures.strengthOfName)
             WeekHours(week: figures.week, isAtRest: isAtRest, measures: measures)
             WeekDifference(text: figures.week.difference.content?.text, measures: measures)
             WeekNoteText(note: figures.week.note, place: week.note)

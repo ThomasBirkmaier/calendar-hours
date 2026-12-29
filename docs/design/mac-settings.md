@@ -19,13 +19,15 @@ the strip with a whole year
 ## Opening and closing
 
 - The gear stands left of the i, and both share one glass. Its tooltip is "Calendars and rules". It turns by
-  −135° in a spring of 0.51, which are three of its teeth, so in the end it looks as before. ⌘, does the same.
+  −135° in a spring of 0.51, which are three of its teeth, so in the end it looks as before. As long as the
+  settings are open, it stands on a round ground of 30 that darkens the glass by 0.11. ⌘, does the same.
 - `Pose.settings` leads the way, as on the iPhone. `Room.settingsWay(_:)` says how far each part has given
   way, `Room.settingsSpace(_:)` where the text stands and how far it is uncovered.
 - The strip frames the whole year meanwhile, and the week that was read stays read. "Today" stays in the
   toolbar while it is another one.
 - The text stands still and comes in 0.02…0.14 of the way, because the figures cover it until they have passed.
   When they come back, they cover it again: it goes in 0.12 s, but in page and sheet only after 0.3 s.
+- In a column the week needs a name in its line, as only the title bar has one before. It comes in 0.6…1.
 - What was open before is open again afterwards, and the strip frames it again.
 - Escape closes the open question first and then the settings. There is no "Done". ⌘1, ⌘2 and ⌘3 close them
   and frame a week, a month or a year.

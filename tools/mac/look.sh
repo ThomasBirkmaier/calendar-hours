@@ -175,6 +175,8 @@ look_around() {
 }
 
 [[ -d "${APP}" ]] || fail "there is no app to start"
+# The key Tab goes to the buttons, too. The system leaves that out unless a person asks for it.
+defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 # macOS 27 keeps the right to ask in a place that GitHub may not have been able to prepare.
 answer="$(ask 'get name of first process')"
 [[ -n "${answer}" ]] || go_blind
@@ -194,4 +196,6 @@ quit_app
 start_app -settings empty "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
 take first-start-narrow
 quit_app
+# The tests see a Mac as it comes.
+defaults delete NSGlobalDomain AppleKeyboardUIMode
 exit "${wrong}"

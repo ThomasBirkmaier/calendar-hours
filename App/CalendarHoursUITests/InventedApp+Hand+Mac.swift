@@ -47,6 +47,13 @@ extension InventedApp {
             )
     }
 
+    /// Returns whether a button comes to be there whose name begins with these words.
+    func offers(anyNamed words: String) -> Bool {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", words))
+            .firstMatch
+            .waitForExistence(timeout: Self.patience)
+    }
+
     /// Opens the settings.
     func openSettings() { app.typeKey(",", modifierFlags: .command) }
 

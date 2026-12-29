@@ -12,6 +12,8 @@ extension HomeMeasures {
     private static let titleGoes = 0.0...0.4
     /// The one on which the hairline above the week comes.
     private static let hairlineComes = 0.5...1.0
+    /// The one on which the name of the week comes in a window, whose title bar has it before.
+    private static let nameComes = 0.6...1.0
     /// The one on which the figure of the week gets small and everything goes to its line.
     private static let linesUp = 0.12...0.72
 
@@ -27,6 +29,11 @@ extension HomeMeasures {
     var strengthOfTitle: Double { settings.week.rest(of: Self.titleGoes) }
     /// How much is seen of the hairline above the line of the week.
     var strengthOfHead: Double { settings.week.part(of: Self.hairlineComes) }
+
+    /// How much is seen of the name of the week, which in a window only the plain line has.
+    var strengthOfName: Double { hasTitleBar ? settings.week.part(of: Self.nameComes) : 1 }
+    /// The foot of this name, which in a window comes on the line of the hours.
+    var footOfName: Double { hasTitleBar ? heights.figure : heights.headline }
 
     /// How far the figures have gone to their places in the plain lines, from 0 to 1.
     var lining: Double { settings.week.part(of: Self.linesUp) }

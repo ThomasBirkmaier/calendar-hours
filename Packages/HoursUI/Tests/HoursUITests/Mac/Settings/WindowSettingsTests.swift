@@ -1,6 +1,8 @@
+import CoreGraphics
 import HoursCore
 import HoursDevice
 import HoursScreen
+import SwiftUI
 import Testing
 
 @testable import HoursUI
@@ -102,22 +104,18 @@ struct WindowSettingsTests {
     }
 
     @Test
-    func `the gear looks the same before and after its turn`() throws {
-        let words = try test.figures().settings
-        let gears = [false, true]
-            .map { isOpen in
-                let gear = SettingsGear(text: words, isOpen: isOpen) { tap in
-                    Issue.record("Nobody has asked for \(tap).")
-                }
-                return Drawing(of: gear.buttonStyle(.plain), on: .white, width: 40, height: 40)
-            }
-        #expect(gears.allSatisfy { $0.isPainted(from: 0, to: 40) })
-        let differences = (0..<40)
-            .flatMap { row in
-                zip(gears[0].contents(of: row), gears[1].contents(of: row))
-                    .map { abs(Int($0) - Int($1)) }
-            }
-        // The edges of its teeth fall on other parts of a pixel.
-        #expect(differences.reduce(0, +) < 6 * differences.count)
+    func `in a narrow window the week gets a name in its line, like the month and the year`()
+        throws
+    {
+        let size = Size(width: 440, height: 720)
+        session.adapt(to: Room(size: size, hasTitleBar: true), reducesMotion: false)
+        test.finish(.tap(.settings(nil)))
+        let drawing = Drawing(of: try test.homeView(), on: .white, width: 440, height: 720)
+        let measures = test.measures
+        let rows = [measures.month, measures.year].map { $0.height(of: \.name) }
+        for foot in [measures.footOfName] + rows {
+            let name = CGRect(x: measures.columns.left, y: foot - 10, width: 40, height: 10)
+            #expect(drawing.isPainted(in: name))
+        }
     }
 }
