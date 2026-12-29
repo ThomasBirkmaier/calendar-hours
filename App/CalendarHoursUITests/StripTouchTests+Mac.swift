@@ -5,8 +5,11 @@ extension StripTouchTests {
     /// up and down they do not.
     func testTwoFingersMoveTheStrip() {
         let app = InventedApp()
-        let (little, much) = (8.0, 200.0)
-        for place in [app.strip, app.figure(.hoursOfWeek)] {
+        let (little, much, middle) = (8.0, 200.0, 0.5)
+        // The elements only speak, and what lies below them is meant.
+        let spot = CGVector(dx: middle, dy: middle)
+        for element in [app.strip, app.figure(.hoursOfWeek)] {
+            let place = element.coordinate(withNormalizedOffset: spot)
             XCTAssertTrue(app.frames("This week, 11 to 17 January"))
             place.scroll(byDeltaX: little, deltaY: much)
             XCTAssertTrue(app.frames("This week, 11 to 17 January"))
