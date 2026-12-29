@@ -12,6 +12,8 @@ struct WeekDifference: View {
     let text: String?
     /// Where everything stands.
     let measures: HomeMeasures
+    @Environment(\.light)
+    private var light
 
     var body: some View {
         if let text {
@@ -19,6 +21,7 @@ struct WeekDifference: View {
                 .lettering(HomeDesign.Size.name, .regular, .soft)
                 .fixedSize()
                 .opacity(measures.opening.part(of: Self.comes) * measures.strengthOfNotes)
+                .opacity(light[.target])
                 .stands(
                     TextPlace(
                         foot: measures.heights.figure,

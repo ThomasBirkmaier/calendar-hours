@@ -20,7 +20,7 @@ struct HoursPicture {
     var foot: Double { days.lowerBound - Design.DayScale.foot * space.text }
     /// How much of the scale is seen, from 0 to 1.
     private var seen: Double {
-        space.opening.part(of: Design.WeekChange.scaleComes) * frame.seen
+        space.opening.part(of: Design.WeekChange.scaleComes) * frame.seen * space.hours
     }
 
     /// A short line at each hour.

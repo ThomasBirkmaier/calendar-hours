@@ -14,4 +14,10 @@ struct DayRows {
             block: block.mixed(with: other.block, part),
         )
     }
+
+    /// Returns the rows pressed together a part of the way, until all of them lie on an edge below
+    /// them.
+    func pressed(on edge: Double, _ part: Double) -> Self {
+        Self(top: top.mixed(with: edge, part), row: row * (1 - part), block: block * (1 - part))
+    }
 }

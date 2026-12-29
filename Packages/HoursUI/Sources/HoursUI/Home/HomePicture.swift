@@ -23,6 +23,8 @@ struct HomePicture: View {
     let widths: TextWidths
     /// Measures the drawing, or nil.
     let meter: StripMeter?
+    @Environment(\.light)
+    private var light
 
     private var isBesideRate: Bool { daysOnSite == .week }
     private var whole: CGRect { measures.whole }
@@ -36,13 +38,8 @@ struct HomePicture: View {
                 hasKey: figures.dayKey != nil,
                 measures: measures,
             )
-            if !measures.hasTitleBar {
-                WeekName(
-                    name: figures.week.name,
-                    isBesideRate: isBesideRate,
-                    measures: measures,
-                )
-            }
+            WeekName(name: figures.week.name, isBesideRate: isBesideRate, measures: measures)
+                .opacity(measures.strengthOfName)
             WeekHours(week: figures.week, isAtRest: isAtRest, measures: measures)
             WeekDifference(text: figures.week.difference.content?.text, measures: measures)
             WeekNoteText(note: figures.week.note, place: week.note)
@@ -73,7 +70,7 @@ struct HomePicture: View {
                 isOpen: isBesideRate,
                 measures: measures,
             )
-            .opacity(measures.columns.seen)
+            .opacity(measures.columns.seen * light[.rates])
         }
         WeekRateBar(part: onSite?.week.rate.part, measures: measures)
             .opacity(measures.columns.seen)

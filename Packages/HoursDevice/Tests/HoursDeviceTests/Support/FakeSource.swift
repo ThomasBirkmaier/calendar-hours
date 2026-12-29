@@ -11,6 +11,8 @@ actor FakeSource: CalendarSource {
 
     /// The number of times that the source was asked for a snapshot.
     private(set) var reads = 0
+    /// The time of the last snapshot.
+    private(set) var lastTime = Date.distantPast
 
     private let store: Mutex<FakeStore>
     private var silentAccess: CalendarAccess?
@@ -45,6 +47,7 @@ actor FakeSource: CalendarSource {
         if let silentAccess { store.withLock { $0.access = silentAccess } }
         silentAccess = nil
         let snapshot = store.withLock { Snapshot(of: days, clock: clock, at: .now, in: $0) }
+        lastTime = snapshot.time
         if isHeld {
             isHeld = false
             await withCheckedContinuation { gate = $0 }

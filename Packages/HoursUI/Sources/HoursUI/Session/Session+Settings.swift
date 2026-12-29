@@ -31,8 +31,6 @@ extension Session {
     }
 
     /// Closes the settings with the question whether all of them are to be deleted.
-    ///
-    /// On a Mac, the window with the figures would otherwise go on asking.
     private func closeSettings() {
         asksForDeletion = false
         move { $0.closeSettings(at: $1) }

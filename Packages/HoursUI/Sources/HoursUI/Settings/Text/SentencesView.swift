@@ -22,6 +22,10 @@ struct SentencesView: View {
     private var sizes
     @Environment(\.textScale)
     private var scale
+    @Environment(\.sentenceBelowPointer)
+    private var sentenceBelowPointer
+    @Environment(\.questionOfFigure)
+    private var questionOfFigure
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -36,8 +40,10 @@ struct SentencesView: View {
             }
             slot(of: .goal)
             slot(of: .others)
-            SettingsLinks(links: page.links, take: take)
-                .modifier(Arriving(after: delay(of: page.sentences.count)))
+            if !page.links.isEmpty {
+                SettingsLinks(links: page.links, take: take)
+                    .modifier(Arriving(after: delay(of: page.sentences.count)))
+            }
         }
         .onAppear { isNew = false }
     }
@@ -53,8 +59,9 @@ struct SentencesView: View {
     /// Returns a sentence with the places of its questions below it.
     private func part(_ sentence: SettingsSentence, at place: Int) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            line(sentence, isResting: page.openPlace.map { $0 != place } ?? false)
+            line(sentence, isResting: isResting(sentence, at: place))
                 .frame(maxWidth: .infinity, minHeight: line, alignment: .leading)
+                .onHover { isOver in point(at: sentence, isOver) }
                 .modifier(Arriving(after: delay(of: place)))
                 .id(SentencePlace(sentence: sentence.id))
             ForEach(sentence.words, id: \.step) { word in
@@ -79,6 +86,23 @@ struct SentencesView: View {
                 take: { take(.step($0)) },
                 place: nil,
             )
+        }
+    }
+
+    /// Returns whether a sentence steps back, because the question of another one is open or below
+    /// the pointer with its figure.
+    private func isResting(_ sentence: SettingsSentence, at place: Int) -> Bool {
+        guard page.openPlace == nil, let questionOfFigure else { return page.isResting(place) }
+        return !sentence.asks(questionOfFigure)
+    }
+
+    /// Notes whether the pointer lies on a sentence.
+    ///
+    /// It can be on the next one before it has left this one.
+    private func point(at sentence: SettingsSentence, _ isOver: Bool) {
+        guard let pointed = sentenceBelowPointer else { return }
+        if isOver || pointed.wrappedValue == sentence.id {
+            pointed.wrappedValue = isOver ? sentence.id : nil
         }
     }
 

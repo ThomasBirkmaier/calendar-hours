@@ -31,7 +31,8 @@ struct SeenCalendars {
                 nil
             }
         let listed =
-            screen.room.hasTitleBar ? present ?? calendars(state.unitOfMenu, state.open) : nil
+            screen.room.hasTitleBar
+            ? present ?? calendars(screen.place.unitOfMenu, state.open) : nil
         all = listed?.all ?? []
     }
 }

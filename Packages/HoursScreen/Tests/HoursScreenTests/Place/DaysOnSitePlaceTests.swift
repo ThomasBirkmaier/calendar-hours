@@ -30,7 +30,7 @@ struct DaysOnSitePlaceTests {
         ended.follow(Self.counting)
         #expect(ended.open == change.to)
         var never = Place(today: Self.today, countsDaysOnSite: false)
-        if let open = change.from { never.tap(open, today: Self.today) }
+        if let open = change.from { never.tap(open, home: Self.today) }
         #expect(never.open == change.to)
     }
 
@@ -39,7 +39,7 @@ struct DaysOnSitePlaceTests {
         var ended = Place(today: Self.today, after: [.settings(.goal)])
         ended.follow(Self.notCounting)
         #expect(ended.open == .settings(nil))
-        ended.tap(.settings(.goal), today: Self.today)
+        ended.tap(.settings(.goal), home: Self.today)
         #expect(ended.open == .settings(.goal))
         ended.follow(Self.counting)
         #expect(ended.open == .settings(.goal))

@@ -18,6 +18,8 @@ struct HoursText: View {
     private var palette
     @Environment(\.textScale)
     private var scale
+    @Environment(\.light)
+    private var light
 
     /// Grows with the hours, and with the target as long as the hours stay as they are.
     ///
@@ -29,22 +31,26 @@ struct HoursText: View {
     var body: some View {
         let actual = hours.text ?? ""
         let target = hours.behindActual.map { " " + $0 } ?? ""
-        Text(run(actual, size, .semibold, hours.tone) + run(target, targetSize, .regular, .soft))
-            .lineLimit(1)
-            .modifier(Rolling(text: actual + target, number: number))
+        Text(
+            run(actual, size, .semibold, hours.tone, .hours)
+                + run(target, targetSize, .regular, .soft, .target)
+        )
+        .lineLimit(1)
+        .modifier(Rolling(text: actual + target, number: number))
     }
 
-    /// Returns a part of the text in its weight and tone.
+    /// Returns a part of the text in its weight, its tone and its light.
     private func run(
         _ words: String,
         _ size: Double,
         _ weight: Font.Weight,
         _ tone: Tone,
+        _ part: Light.Part,
     ) -> AttributedString {
         var run = AttributedString(words)
         run.swiftUI.font = .system(size: size, weight: weight).monospacedDigit()
         run.swiftUI.tracking = Lettering.mark(of: scale)
-        run.swiftUI.foregroundColor = palette.color(of: tone)
+        run.swiftUI.foregroundColor = palette.color(of: tone).opacity(light[part])
         return run
     }
 }

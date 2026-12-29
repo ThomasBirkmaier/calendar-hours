@@ -47,7 +47,7 @@ struct EventsList: View {
                 rows
             }
             .scrollPosition($position)
-            .scrollIndicators(.hidden)
+            .scrollIndicators(.never)
             .scrollBounceBehavior(.basedOnSize)
             .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.init) { last, new in
                 watch.reach = new

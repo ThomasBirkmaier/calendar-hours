@@ -1,64 +1,22 @@
 # Window on a Mac
 
-What a Mac brings besides the picture: a window with a toolbar, settings of their own, menus, a pointer and
-keys. What stands where in the window is in [Mac](mac.md), with the words "column", "page", "sheet", WITH and
-WITHOUT.
+What a Mac brings besides the picture: a window with a toolbar, menus, a pointer and keys. What stands where
+in the window is in [Mac](mac.md), with the words "column", "page", "sheet", WITH and WITHOUT, and how the
+settings come into it in [Settings on a Mac](mac-settings.md).
 
 ## Window and toolbar
 
 - One window, its toolbar also in full screen. Closing it ends the app. The system keeps its size and place.
 - The least size is a content of 400 × (600 − height of the toolbar), or 400 × 600 as `minSize` of the window.
 - The title is "This week" or "Week 38", the subtitle "12 – 18 Oct". The toolbar has no ground and no line.
-- On the right stand "Today" and "How it counts", an i, each in the glass of the system. "Today" is there only
-  while another week is read, never dimmed, with a chevron to the side on which today lies. In the present
-  week a [notice](mac.md#states) can have its place, without glass. The i has a tooltip, because it has no
-  word. Its popover is 342 wide and hides the figures below it.
+- On the right stand "Today", then the gear of the [settings](mac-settings.md) and "How it counts", an i, in
+  the glass of the system, which the last two share. "Today" is there only while another week is read, never
+  dimmed, with a chevron to the side on which today lies. In the present week a [notice](mac.md#states) can
+  have its place, without glass. Gear and i have a tooltip, because they have no word. The popover of the i
+  is 342 wide and hides the figures below it. At the first run "Start" stands in the place of the gear.
 - Behind other windows the system greys the lights and the title, and the runner has no shadow and no light.
   Figures, tones and red stay, because it is read there too. The first click only brings it to the front.
 - On many displays two pixels stand for a point. `Pixels` then makes a line of `Design.Line.now` 1.5 wide.
-
-## Settings and first run
-
-- ⌘, opens a window with the [sentences of the iPhone](settings.md), 440 wide and as high as its text. With
-  the one about the [other calendars](settings.md#other-calendars) it is a line of 40 higher. The
-  [last line](settings.md#the-last-line) takes 36 more, and its alert belongs to this window. After "Delete"
-  the sentences stand until the alert has gone, and then the window closes.
-- Sentences are 20 in lines of 40, with 26 at the sides, 8 above them and 20 below. In the dark the ground is
-  #171717, because no shadow parts black from black. Above 640, or 0.72 of the display, the text scrolls.
-- A question opens below its sentence. A click beside it or Escape closes it, a second Escape the window.
-  There is no "Done", and Minimize and Zoom are dimmed.
-- It first opens 16 beside the main window at the same height, on the right or else on the left. Without room
-  there it stands 10 beside the left edge of the display, 8 below the foot of the times. Over a main window
-  in full screen it opens in the same place. The system keeps its place.
-- Its lower edge stays 10 above the lower edge of `visibleFrame`: when a question makes the window higher, it
-  moves up as far as it has to, and back when the question closes.
-- When it closes, the focus goes back to where it was in the main window.
-- At the first run it opens by itself, with the line about what has been found above the sentences and "Start"
-  below them. It works as [on the iPhone](settings.md#first-run) and stays in sight below the text when this
-  scrolls, because the holidays are longer than the window.
-
-A pointer needs less than a finger, so a question is smaller than on the iPhone:
-
-| Part | Mac | iPhone |
-| --- | --- | --- |
-| a choice, what speaks for it | 34 high, 15; 13 | 44 high, 17; 15 |
-| a holiday, its date | 40 high, 14; 12 | 48 high, 15; 13 |
-| its box | 18, corners 5 | 22, corners 6 |
-| a target | 38 high, 15 | 48 high, 17 |
-| "−", "+" and "×" | 30, with a sign of 15, that of "×" 11 | 44 |
-| switch | that of the system | that of the system |
-| first line; "Start" | 15 in 32; 32 high, 14 semibold | 17 in 34; 48 high |
-| last line | 36 high, 13 | 40 high, 15 |
-
-**Cause and effect.** The main window stays as it is, and the strip goes to the first week that a change
-changes, and back:
-
-- The change is written at once. For a week that a holiday or a target changes, the strip closes to weeks and
-  goes there in about 0.5 s. Title and figures turn when it is 1.5 weeks away, the new sums come at 0.12.
-- It stays 1.05 s and goes back, a little slower, to the week and the length of time it came from.
-- A hand on the strip goes first: all sums are right at once, and the strip stays with the hand.
-- While days on site or a calendar are open, and with Reduce Motion, it does not travel. The sums change in a
-  fade. All other questions change the sums in place.
 
 ## Menus
 
@@ -80,7 +38,8 @@ changes, and back:
 - "Previous" and "Next" name what is framed. "Go to Today" is dimmed while the present week is read. Undo
   brings back a removed weekly target while the settings offer it. Redo and the entries for text are dimmed.
   There is no menu "Go", as in Calendar, and no entry of the app has a symbol.
-- A command of the menu closes the popover "How it counts" first.
+- A command of the menu closes the popover "How it counts" first. "Settings…" opens the settings in the
+  window and closes them again. Every other command that shows something else closes them first.
 - ⌘I stands for the i on the button of the rules. ⌘? would be usual, but the system opens the menu "Help" with it.
 
 ## Pointer
@@ -112,6 +71,7 @@ changes, and back:
   day off stands before the name when its row has no room for it. A way to work says so: "Train, commute".
 - An event is met in the whole height of its row and up to 3 beside it, by the pointer and by a click. Where
   two are, it is the shorter one. Nothing else dims, because a pointer passes many events.
+- While the settings are open, a sentence below the pointer [lights up](mac-settings.md#light) what it is about.
 - Nothing opens or moves by the pointer alone. It shows nothing while the strip runs and in a window behind,
   and the strip nothing while a button is held on it. An event stays read then, because the click on it
   keeps it. All that the pointer shows comes and goes in 0.24 s.
@@ -148,21 +108,26 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 | ←, → and Page Up, Page Down | one week back or on, or four, wherever the focus is in the content; no Home, no End |
 | ↑ and ↓ | a longer or a shorter time; on a day the day above or below |
 | Space or Return | opens or closes a figure; on a day goes to the next event |
-| Escape | one step back: popover, the event that is read or the events of a day, what is open |
+| Escape | one step back: popover, the event that is read or the events of a day, the question of the settings, what is open |
 
 - One week or four are `Step.visit(week:)` from the present goal, whatever the strip frames. Only ⌘← and ⌘→
   of the menu are `Step.move`.
 - `onKeyPress` and `onExitCommand` stand at the root of the content, which holds everything that takes the
   focus. In the toolbar only Tab, Space and Return do something. The menu works from everywhere.
-- Tab goes to the days on site of the week, the days (one stop), October, its days on site, 2026, its days on
-  site, "Work", each calendar with its titles and "+2", the strip, "Today" or the question of a notice, "How it
-  counts". The hours of the week are a stop only when a click does something. The strip has the focus at the
-  start.
+- Tab goes row by row through the window, each from the left to the right: the hours and the days on site of
+  each period, the days (one stop, at the height of the day that it stands on), "Work", each calendar with its
+  titles and "+2", the strip, "Today" or the question of a notice, "How it counts". A stop lies 3 inside of its
+  box, because the system takes rows that touch for one. The hours of the week are a stop only when a click
+  does something. The strip has the focus at the start.
 - The popover takes the focus and gives it back when it closes. When a figure with the focus stops being a
   button, as the hours of the week when a column gets wider, the focus goes to the days, and back.
 - When a button with the focus goes, the one that asks for the same gets it, as the header of the list for
   "+2", otherwise the strip. Without a focus no key would reach the content. So every button of the content
   is a stop, but for the ones that Escape stands for: beside a sheet and beside an open question.
+- When the settings open, the focus goes to their first word, or to the one whose question is open, and Tab
+  goes on through the words and what their questions offer, column by column, before it goes to the days and
+  the strip. When they close, it goes back to where it was. Without keyboard navigation in System Settings no
+  word takes the focus, so it stays where it is.
 - The ring is a line of `Design.Line.target`, 2 outside of the box of a figure, a day or a calendar, and for
   the strip of the glass. It is seen from the first key without ⌘ to the next click, and only in the window
   in front. That of the system is thick, and around the strip it would be there from the start. Figures take
@@ -196,8 +161,6 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 - **Window:** `Window` as the main scene ends the app when it closes. `defaultSize`, `windowResizability` with
   `.contentMinSize`, `navigationTitle`, `navigationSubtitle`, `toolbarBackgroundVisibility(.hidden, …)`.
 - **Toolbar:** `ToolbarSpacer`, flexible before "Today" and fixed behind it; `help`; `popover`.
-- **Settings:** `Settings`, `openSettings`, `defaultWindowPlacement`. Places beside another window exist only
-  on visionOS, so the place comes from the frames of `NSWindow` and `NSScreen`.
 - **Menus:** `CommandGroup` in place of `.toolbar`, `.undoRedo`, `.help`; `Toggle` gives the ticks. The group
   `.pasteboard` stays as it is.
 - **Hand:** `NSPanGestureRecognizer`; `NSEvent.addLocalMonitorForEvents(matching: .scrollWheel)`, where
@@ -214,8 +177,7 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 
 ## Only to be judged on a Mac
 
-- Height of the toolbar, whether title, lights and three notices have room at a width of 400, the first place
-  of the settings.
+- Height of the toolbar, whether title, lights and three notices have room at a width of 400.
 - Whether each frame is there in time while an edge is dragged, and the springs at 680 and 1040 meanwhile.
 - The glass over the strip at factor 1 and 2, and in a window behind.
 - Momentum, the snap to a week, wheels with and without notches, the light tap.

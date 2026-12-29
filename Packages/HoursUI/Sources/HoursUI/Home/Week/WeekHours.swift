@@ -23,6 +23,8 @@ struct WeekHours: View {
     let measures: HomeMeasures
     @Environment(\.palette)
     private var palette
+    @Environment(\.light)
+    private var light
 
     private var heights: Heights { measures.heights }
     private var isDash: Bool { week.hours.actual.content == nil }
@@ -60,6 +62,7 @@ struct WeekHours: View {
                     .tracking(size * HomeDesign.Week.tracking * (1 - measures.lining))
                     .font(.system(size: size, weight: .medium))
                     .foregroundStyle(palette.color(of: week.hours.tone))
+                    .opacity(light[.hours])
                     .layoutPriority(1)
                 target
                 Chevron(turn: turnOfSign, rise: heights.targetSize * Self.rise)
@@ -69,7 +72,7 @@ struct WeekHours: View {
                     .opacity(hasSign ? 1 : 0)
                     .animation(.calm(Springs.sign), value: hasSign)
                     .opacity(measures.strengthOfNotes * strengthOfSign)
-                WeekRemark(week: week, strength: measures.behindTarget)
+                WeekRemark(week: week, strength: measures.behindTarget * light[.target])
                     .padding(.leading, Self.remark - Self.chevron - Self.half)
             }
         }
@@ -87,6 +90,7 @@ struct WeekHours: View {
                 .font(.system(size: heights.targetSize))
                 .tracking(Lettering.mark(of: measures.text))
                 .foregroundStyle(palette.color(of: .soft))
+                .opacity(light[.target])
                 .frame(minWidth: room(for: words))
                 .padding(.leading, gap)
         }

@@ -10,21 +10,32 @@ extension Screen {
         }
     }
 
+    /// The day that the person reads once the settings have closed.
+    ///
+    /// On a phone it is today, where every change can be read. In a window the figures go on above
+    /// the settings or beside them, so they stay what they are.
+    var home: Day { room.hasTitleBar ? place.day : today }
+
     /// Opens something, or closes it when it is open.
     ///
     /// Where the days of the week always stand, all calendars have a place of their own, and what
-    /// opens the list in the column leads to the next of them. In a window with a title bar the
-    /// settings have a window of their own.
+    /// opens the list in the column leads to the next of them.
     mutating func tap(_ target: Place.Open) {
-        if room.hasTitleBar, case .settings(let question) = target {
-            place.tapBeside(question)
-        } else if room.arrangement.isWide, case .others = target {
+        if room.arrangement.isWide, case .others = target {
             turnList()
         } else {
             // In a list the events of a day stand below its row and cover nothing.
             if !room.fits { place.hideDay() }
-            place.tap(target, today: today, in: room.arrangement)
+            place.tap(target, home: home, in: room.arrangement)
         }
+    }
+
+    /// Lets the strip frame a week, a month or a year, for which the settings close in a window.
+    ///
+    /// Only its menu asks for this while they are open.
+    mutating func frame(_ unit: Period.Unit) {
+        if room.hasTitleBar { place.closeSettings(home) }
+        place.frame(unit)
     }
 
     /// Returns what a tap at a spot of the strip asks for, or nil when it means no week.

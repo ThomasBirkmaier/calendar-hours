@@ -1,12 +1,23 @@
 import CoreGraphics
 import HoursScreen
 
-/// What VoiceOver finds only where the days of the week always stand.
 extension HomeMeasures {
-    /// Returns where something lies that has nothing to tap, or nil where it has no place.
-    func box(of subject: SpokenHome.Element.Subject, _ days: [DayPlace]) -> CGRect? {
+    /// Returns where a figure lies, also when it has nothing to tap, or nil where it has no place.
+    ///
+    /// - Parameters:
+    ///   - subject: What the figure tells of.
+    ///   - figures: The boxes of all figures that can be tapped.
+    ///   - days: Where the rows of the days lie.
+    /// - Returns: The box.
+    func box(
+        of subject: SpokenHome.Element.Subject,
+        among figures: [FigureBox],
+        _ days: [DayPlace],
+    ) -> CGRect? {
         switch subject {
-        case .hoursOfWeek: (wide?.hoursOfWeek).map { CGRect($0) }
+        case .hours, .onSite:
+            wide?.box(of: subject).map { CGRect($0) }
+                ?? figures.first { $0.id == subject }?.box
         case .day(let day): days.first { $0.id == day }.map { CGRect($0.box) }
         case .dayKey:
             places.isEmpty ? boxOfLine : places.map(CGRect.init).reduce(.null) { $0.union($1) }

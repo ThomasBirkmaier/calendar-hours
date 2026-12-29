@@ -129,8 +129,8 @@ struct VoiceStopTests {
         if let step { test.finish(step) }
         let stops = test.stops()
         for figure in try test.boxes() {
-            let stop = try #require(stops.first { $0.element.tap == .step(figure.id) })
-            #expect(stop.box == figure.box)
+            let stop = try #require(stops.first { $0.element.subject == figure.id })
+            #expect(stop.box == figure.box && stop.element.tap == .step(figure.step))
         }
         #expect(
             stops.compactMap(\.identifier).prefix(2) == [

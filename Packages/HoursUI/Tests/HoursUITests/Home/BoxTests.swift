@@ -10,15 +10,15 @@ import Testing
 @MainActor
 @Suite("Where a finger opens a figure")
 struct BoxTests {
-    private static let steps = [Period.Unit.week, .month, .year]
-        .flatMap { [Step.tap(.hours($0)), .tap(.attendance($0))] }
+    private static let subjects = [Period.Unit.week, .month, .year]
+        .flatMap { [SpokenHome.Element.Subject.hours($0), .onSite($0)] }
 
     @Test
     func `the boxes leave no gap between the figures`() async throws {
         let test = try TestSession()
         await test.follow()
         let boxes = try test.boxes()
-        #expect(boxes.map(\.id) == Self.steps)
+        #expect(boxes.map(\.id) == Self.subjects)
         #expect(boxes.allSatisfy { $0.box.height >= 44 && $0.box.width >= 44 })
         for column in [stride(from: 0, to: 6, by: 2), stride(from: 1, to: 6, by: 2)] {
             let rows = column.map { boxes[$0].box }
@@ -34,7 +34,7 @@ struct BoxTests {
         let figures = try test.figures()
         #expect(!figures.hasDaysOnSite && figures.onSite(beside: figures.month) == nil)
         let boxes = try test.boxes()
-        #expect(boxes.map(\.id) == [Self.steps[0], Self.steps[2], Self.steps[4]])
+        #expect(boxes.map(\.id) == [Self.subjects[0], Self.subjects[2], Self.subjects[4]])
         #expect(boxes.allSatisfy { $0.box.minX == 8 && $0.box.maxX == 432 })
     }
 
@@ -68,7 +68,8 @@ struct BoxTests {
         // Each day has a row of its own, one below the other and above the row of the month.
         let days = boxes.dropFirst(6)
         let known = try #require(try test.figures().week.days.content)
-        #expect(days.map(\.id) == known.map(\.step) && days.count == 5)
+        #expect(days.map(\.step) == known.map(\.step) && days.count == 5)
+        #expect(days.map(\.id) == known.map { .day($0.id) })
         #expect(days.allSatisfy { $0.box.minX == 8 && $0.box.maxX == 432 })
         #expect(zip(days, days.dropFirst()).allSatisfy { abs($0.box.maxY - $1.box.minY) < 0.001 })
         let first = try #require(days.first)
@@ -88,7 +89,7 @@ struct BoxTests {
         for _ in 0..<20 {
             test.clock.go(on: 0.04)
             let boxes = try test.boxes()
-            #expect(boxes.map(\.id) == Self.steps)
+            #expect(boxes.map(\.id) == Self.subjects)
             #expect(abs(boxes[0].box.maxY - test.measures.heights.month.top) < 0.001)
         }
     }
@@ -100,10 +101,10 @@ struct BoxTests {
         test.session.take(.tap(.hours(.week)))
         for _ in 0..<20 {
             test.clock.go(on: 0.04)
-            let days = try test.boxes().dropFirst(Self.steps.count).map(\.box)
+            let days = try test.boxes().dropFirst(Self.subjects.count).map(\.box)
             #expect(zip(days, days.dropFirst()).allSatisfy { $0.maxY <= $1.minY + 0.001 })
         }
-        #expect(try test.boxes().count == Self.steps.count + 5)
+        #expect(try test.boxes().count == Self.subjects.count + 5)
     }
 
     @Test
@@ -130,7 +131,7 @@ struct BoxTests {
         await test.follow()
         test.finish(.tap(.hours(.week)))
         let day = try #require(try test.boxes().last)
-        test.finish(day.id)
+        test.finish(day.step)
         #expect(test.session.screen.place.shownDay == .january(15))
     }
 }

@@ -76,7 +76,7 @@ struct RootView: View {
         // Without a least size, the picture of a wider window would hold a narrower one open.
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .background(TonePalette(scheme, contrast).ground, ignoresSafeAreaEdges: .all)
-        .modifier(DeletionAlert(session: session, isBeside: false))
+        .modifier(DeletionAlert(session: session))
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
         .onChange(of: surroundings, initial: true) { _, new in
             session.adapt(to: new.room, reducesMotion: new.reducesMotion)

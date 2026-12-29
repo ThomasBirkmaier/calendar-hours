@@ -1,3 +1,5 @@
+import HoursScreen
+
 /// The sizes of the settings that a pointer needs smaller than a finger, in points.
 struct SettingsSizes: Hashable {
     /// The size of a sentence, and the height of the line that introduces them.
@@ -29,6 +31,9 @@ struct SettingsSizes: Hashable {
 
     /// How large the letters of a choice are, as a part of what a finger gets.
     var letters: Double { name / Self.touch.name }
+
+    /// Returns the sizes in a room: in a window for a pointer, and on a screen for a finger.
+    static func sizes(in room: Room) -> Self { room.hasTitleBar ? .pointer : .touch }
 
     /// Returns the size of a sign that has one of its own here.
     ///

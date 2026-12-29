@@ -1,8 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// The one button on a page without figures or below the first settings: a filled capsule, which is
-/// not glass.
+/// The one button on a page without figures: a filled capsule, which is not glass.
 struct FilledButtonStyle: ButtonStyle {
     private typealias Design = AccessDesign.Button
 

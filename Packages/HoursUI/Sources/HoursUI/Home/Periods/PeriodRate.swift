@@ -1,3 +1,4 @@
+import HoursCore
 import HoursScreen
 import SwiftUI
 
@@ -11,6 +12,8 @@ struct PeriodRate: View {
 
     /// The days on site.
     let onSite: OnSiteFigures
+    /// The length of the period.
+    let unit: Period.Unit
     /// The form of the days that a month still needs for which there is room, or nil when it needs
     /// none.
     let remaining: String?
@@ -20,6 +23,8 @@ struct PeriodRate: View {
     let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
+    @Environment(\.light)
+    private var light
 
     private var columns: Columns { place.columns }
 
@@ -42,6 +47,7 @@ struct PeriodRate: View {
                     .fixedSize()
             }
         }
+        .opacity(light[unit.litRate])
         .stands(end(above: \.figure))
         if let remaining {
             Text(verbatim: remaining)
@@ -49,7 +55,8 @@ struct PeriodRate: View {
                 .minimumScaleFactor(measures.least(HomeDesign.Row.least))
                 .opacity(
                     measures.narrowing.rest(of: HomeDesign.Row.remainingGo)
-                        * measures.strengthOfNotes * measures.heights.notes
+                        * measures.strengthOfPeriodNotes * measures.heights.notes
+                        * light[.goal]
                 )
                 .stands(end(above: \.note))
         }

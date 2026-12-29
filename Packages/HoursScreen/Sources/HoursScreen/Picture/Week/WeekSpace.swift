@@ -1,5 +1,7 @@
 /// Where the week stands above the strip at one moment, whatever its days are.
 struct WeekSpace {
+    private typealias Curtain = Design.Curtain
+
     let room: Room
     /// The columns as they stand now.
     let columns: Columns
@@ -15,7 +17,12 @@ struct WeekSpace {
     let filling: Double
     /// How much of the week is seen, because it goes when the settings open.
     let seen: Double
-    /// How far down the days go with their line when the settings open.
+    /// How much is seen of the days, of their texts, and of the hours above and behind them, while
+    /// the settings press the days of a page together.
+    let days: Double
+    let words: Double
+    let hours: Double
+    /// How far down the days go with their line when the settings open in the column.
     let way: Double
     let pose: Pose
     /// Whose events are seen in the rows of the days, if any are.
@@ -61,9 +68,13 @@ struct WeekSpace {
         mostHours = pose.hours
         opening = pose.standing
         share = pose.shareAbove
-        way = heights.line - room.rest.line
+        way = (heights.line - room.rest.line) * (1 - room.arrangementWay(pose).rows)
         filling = pose.filling
-        seen = pose.besideSettings
+        let settings = room.settingsWay(pose)
+        seen = settings.besideLine
+        days = 1 - settings.days.part(of: Curtain.daysGo)
+        words = 1 - settings.days.part(of: Curtain.wordsGo)
+        hours = 1 - settings.days.part(of: Curtain.scaleGoes)
         source = pose.rowSource
     }
 

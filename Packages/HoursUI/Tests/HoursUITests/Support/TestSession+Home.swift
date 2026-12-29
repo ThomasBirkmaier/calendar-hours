@@ -31,7 +31,7 @@ extension TestSession {
 
     /// Returns the days of the week and the places of their texts now.
     func drawing() throws -> WeekDrawing {
-        session.week(at: clock.now, try figures().week.note)
+        session.week(at: clock.now, try figures().week.note, in: .full)
     }
 
     /// Returns everything above the strip as it is now, without anybody who taps it.
@@ -57,6 +57,7 @@ extension TestSession {
             turn: { Issue.record("Nobody has turned a page.") },
             // A view that goes tells that no pointer lies on it any more.
             point: { #expect($0 == nil, "No pointer lies on an event.") },
+            ask: { #expect($0 == nil, "No pointer lies on a figure.") },
             take: { Issue.record("Nobody has asked for \($0).") },
         )
     }

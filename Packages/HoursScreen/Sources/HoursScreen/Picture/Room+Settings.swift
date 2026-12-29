@@ -7,9 +7,9 @@ extension Room {
         // Whole points, so that the lines keep the same distance on every screen.
         let row = (Settings.row.value(at: growth) * text).rounded()
         let rows = row + row + row
-        let above = (Settings.sentences * Settings.sentence + Settings.links) * text
+        let above = (Settings.sentences * canvas.sentence + canvas.links) * text
         let room = base - rows - Settings.rowsHead - above
-        let most = Settings.strip.value(at: growth)
+        let most = canvas.stripOfSettings.value(at: growth)
         var heights = rest
         heights.strip = base - room.clamped(to: Settings.leastStrip...most)
         heights.others = heights.strip
@@ -31,8 +31,9 @@ extension Room {
         return heights
     }
 
-    /// Where the sentences of the settings scroll, above the three lines with the figures.
-    public var sentences: Box {
+    /// Where the sentences of the settings scroll in the column, above the three lines with the
+    /// figures.
+    var sentences: Box {
         let (columns, top) = (columns(Pose()), Design.Settings.textHead)
         return Box(
             left: columns.left,
@@ -43,10 +44,10 @@ extension Room {
     }
 
     /// The height of a line of the sentences, so that all of them fit with what else stands there.
-    public var sentenceLine: Double {
+    var sentenceLine: Double {
         typealias Settings = Design.Settings
-        let space = footOfSentences - Settings.links * text
-        let line = (space / Settings.sentences / text).clamped(to: Settings.sentenceLines) * text
+        let space = footOfSentences - canvas.links * text
+        let line = (space / Settings.sentences / text).clamped(to: canvas.sentences) * text
         // Half points are sharp on every screen, and rounded up the last line would be cut.
         return (line + line).rounded(.down).half
     }

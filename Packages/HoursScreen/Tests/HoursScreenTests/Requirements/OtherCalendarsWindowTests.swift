@@ -89,16 +89,28 @@ struct OtherCalendarsWindowTests {
     }
 
     @Test(arguments: [756, sheet])
-    func `[SR-a12787a3bdfc/AK-ywk8] [SR-a12787a3bdfc/AK-s3xx] they stay beside all but a rate`(
+    func `[SR-a12787a3bdfc/AK-ywk8] they stay beside all but a rate and the settings`(
         width: Double
     ) {
         let hours = { [scenario] (steps: Step...) -> String? in
             scenario.figures(in: width, after: steps)?.others?.all.first?.hours.content
         }
         let (month, back) = (Step.tap(.hours(.month)), Step.tap(.hours(.week)))
-        #expect(hours() == "1" && hours(.tap(.settings(nil))) == "1")
+        #expect(hours() == "1")
         #expect(hours(.tap(.hours(.year))) == "45" && hours(month, back) == "1")
         #expect(hours(.tap(.attendance(.week))) == nil && hours(.tap(.remaining)) == nil)
+    }
+
+    @Test(arguments: [440, 756, sheet])
+    func `[SR-a12787a3bdfc/AK-w1q6] the settings take their place in every window`(width: Double) {
+        let settings = Step.tap(.settings(nil))
+        #expect(scenario.figures(in: width, after: [settings])?.others == nil)
+        #expect(scenario.figures(in: width, after: [settings, settings])?.others != nil)
+        let screen = scenario.window(width, after: [.tap(.hours(.month)), settings])
+        let covered = { [scenario] (time: Double) in
+            scenario.home(on: screen, at: start + time).figures?.coveredOthers
+        }
+        #expect(covered(0.1)?.name.title == "October" && covered(9) == nil)
     }
 
     @Test
@@ -108,7 +120,6 @@ struct OtherCalendarsWindowTests {
         #expect(scenario.figures(in: 756)?.others?.isPaged == true)
         #expect(scenario.figures(in: 440, after: [hours])?.others == nil)
         #expect(scenario.figures(in: 440, after: [hours, hours])?.others != nil)
-        #expect(scenario.figures(in: 440, after: [.tap(.settings(nil))])?.others != nil)
         // A window that gets wide shows both.
         var screen = scenario.window(440, after: [hours])
         screen.adapt(to: .window(Self.sheet), at: start)

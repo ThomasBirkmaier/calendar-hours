@@ -33,14 +33,13 @@ struct WideWindowTests {
         window: WideWindow
     ) throws {
         window.open(test)
-        let others: [Step] = [
-            .tap(.attendance(.week)), .tap(.hours(.month)), .tap(.attendance(.month)),
-            .tap(.hours(.year)), .tap(.attendance(.year)),
+        let others: [SpokenHome.Element.Subject] = [
+            .onSite(.week), .hours(.month), .onSite(.month), .hours(.year), .onSite(.year),
         ]
         #expect(try test.boxes().map(\.id) == others)
         test.finish(.tap(.hours(.month)))
         let boxes = try test.boxes()
-        #expect(boxes.map(\.id) == [.tap(.hours(.week))] + others)
+        #expect(boxes.map(\.id) == [.hours(.week)] + others)
         for (index, box) in boxes.enumerated() {
             #expect(window.whole.contains(box.box) && box.box.height > 40)
             let rest = boxes.dropFirst(index + 1)

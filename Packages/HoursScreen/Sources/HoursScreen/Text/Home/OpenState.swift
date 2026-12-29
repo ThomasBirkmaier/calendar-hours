@@ -63,6 +63,11 @@ struct OpenState: Hashable {
     /// A finger that pulls the week down shows its days before the week counts as open. Where these
     /// always stand, the hours of the week are among them whatever is open.
     let openHours: Set<Period.Unit>
+    /// Whether the settings have pressed the days of the week together where these always stand.
+    private(set) var hidesDays = false
+    /// Whether the settings are open above figures that lead to what they are set by, as in a
+    /// window.
+    private(set) var leadsToSettings = false
     /// Whether the strip shows anything of the days behind an attendance rate.
     let showsRates: Bool
     /// The days of the week where they always stand and as long as a window that gets narrow still
@@ -86,7 +91,7 @@ extension OpenState {
         let goal = Pose(at: place, in: screen.room.arrangement)
         let seen = screen.pose(at: time)
         open = place.open(in: screen.room.arrangement)
-        below = place.below
+        below = place.below(in: screen.room.arrangement)
         daysStand = screen.room.arrangement.isWide
         event = daysStand ? place.event : nil
         title = place.title(at: screen.day(at: time))
@@ -97,13 +102,16 @@ extension OpenState {
         // A finger that closes the week moves the rows of the days, so the events go before that.
         let isRowMoving = goal.opening > 0 && seen.opening <= Design.DaySheet.stays
         shownDay = isRowMoving ? nil : place.shownDay
-        showsNote = seen.besideSettings > 0
+        showsNote = screen.room.settingsWay(seen).besideLine > 0
         showsReasons = showsNote && seen.standing < Design.WeekChange.reasonsGo.upperBound
         openHours = Set(
             Period.Unit.allCases.filter { unit in
                 max(goal.openHours(of: unit), seen.openHours(of: unit)) > 0
             }
         )
+        let pressed = [goal, seen].map { screen.room.settingsWay($0).days }
+        hidesDays = pressed.allSatisfy { $0 == 1 }
+        leadsToSettings = place.isInSettings && screen.room.hasTitleBar
         showsRates = max(goal.share, seen.share) > 0
         standingDays =
             max(goal.page, seen.page) > 0

@@ -16,11 +16,15 @@ struct PeriodTitle: View {
     let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
-    @Environment(\.stepBelowPointer)
-    private var stepBelowPointer
+    @Environment(\.figureBelowPointer)
+    private var figureBelowPointer
+    @Environment(\.light)
+    private var light
 
     /// Whether a pointer lies on the hours, which a click would open.
-    private var isPointed: Bool { !row.hours.isOpen && stepBelowPointer == row.hours.step }
+    private var isPointed: Bool {
+        !row.hours.isOpen && figureBelowPointer == .hours(row.hours.unit)
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.chevron - Chevron.Size.half) {
@@ -34,15 +38,17 @@ struct PeriodTitle: View {
                         isUsed: measures.hasTitleBar,
                     )
                 )
+                .opacity(light[.names])
             Chevron(isOpen: true, rise: Self.rise * measures.text)
                 .opacity(row.hours.isOpen ? 1 : 0)
+                .animation(.calm(Springs.sign), value: row.hours.isOpen)
+                .opacity(measures.strengthOfPeriodNotes)
                 .overlay {
+                    // In a window a click opens something beside the settings as well.
                     Chevron(isOpen: false, rise: 0)
                         .opacity(isPointed ? 1 : 0)
+                        .animation(.calm(Springs.sign), value: isPointed)
                 }
-                .animation(.calm(Springs.sign), value: row.hours.isOpen)
-                .animation(.calm(Springs.sign), value: isPointed)
-                .opacity(measures.strengthOfNotes)
         }
         .stands(placeOfName)
     }

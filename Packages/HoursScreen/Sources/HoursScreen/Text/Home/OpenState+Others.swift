@@ -17,9 +17,9 @@ extension OpenState {
     /// What is open while something else covers the calendars, so that nothing about them changes
     /// as they fade.
     ///
-    /// Where the days of the week always stand, only a rate covers them, and it tells of the same
-    /// period. In the column it is what lies below the settings.
-    var covered: Place.Open? { daysStand ? open : below }
+    /// It is what lies below the settings. Where the days of the week always stand, a rate covers
+    /// them as well, and it tells of the same period.
+    var covered: Place.Open? { daysStand && !isInSettings ? open : below }
 
     /// The length of the period whose hours the covered calendars show, or nil for none.
     var unitOfCoveredOthers: Period.Unit? {
@@ -34,9 +34,6 @@ extension OpenState {
         default: nil
         }
     }
-
-    /// The length of the period in which a menu opens one of them.
-    var unitOfMenu: Period.Unit { open?.unit ?? .week }
 
     /// What is open on a page of its own or on the strip, or nil.
     var openOnPage: Place.Open? { daysStand && open?.calendar != nil ? nil : open }

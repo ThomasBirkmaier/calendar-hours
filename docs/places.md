@@ -15,8 +15,8 @@ picture to it, see [Architecture](architecture.md).
   length of time and in the frame in which the figures turn to another period. The only title of a period
   needs none of this, because it is always open.
 - Above it lie the settings, with one question or none, or a day with its events, and never both. What
-  lies below stays as it was, so it is there again when they go. A figure that is tapped below the
-  settings closes them and opens.
+  lies below stays as it was, so it is there again when they go. On a phone a figure that is tapped below
+  the settings closes them and opens.
 - The events of a day lie as a sheet on the opened week. A tap on a figure beside it, or on the week that
   the strip already shows, takes only the sheet away, and the next one does what it always does. Only the
   settings open at once, because their button lies apart. In a list the events stand below their row and
@@ -24,7 +24,8 @@ picture to it, see [Architecture](architecture.md).
 - `Step.back` takes away one thing at a time, from above to below: the rules, the day, the question, the
   settings, one calendar or the titles of work, the list or the open figure. An open title goes with its
   calendar, so each step back is seen.
-- Who closes the settings comes to the present week, because every change can be read there.
+- Who closes the settings on a phone comes to the present week, because every change can be read there. In a
+  window the figures stay on show beside them, so the week that was read stays.
 - Without days on site, neither a rate nor the remaining days can be open. When they end while a rate
   is open, the hours of the same month or year are, and in a week nothing. So the strip frames the same
   period, and the hours take the room with the movement that every other change has. The question for
@@ -33,16 +34,16 @@ picture to it, see [Architecture](architecture.md).
   the settings. The list from which it came is open then, as long as there is any other calendar. Once one is
   left out, those with only full days do not keep the list open. A year without an event closes nothing.
   While nothing is known of the calendars, nothing of them closes.
-- The question for the other calendars closes when the settings can ask for none any more, also in a window of
-  their own. The settings stay open.
+- The question for the other calendars closes when the settings can ask for none any more. The settings stay
+  open.
 - What is open for a week, a month or a year and is tapped for another length of time does not close, but
   goes over to this one. The titles of work go from a month to a year and back, and close for a week.
 
 ## In a window on a Mac
 
-- In every window with a title bar the settings have a window of their own. `Place.beside` says so, and `open`
-  stays as it was. A tap on `beside` closes its question first and then the settings. `Step.back` and another
-  day leave them open.
+- While the settings are open, a figure opens the question that it depends on, `Place.Open.basis`, and a
+  second click closes it. Another week leaves them open, and so does an event that is read. A length of time
+  that the menu asks for closes them.
 - Where the days of the week always stand, `Place.open(in:)` says what the person reads: nil is read like the
   open hours of the week, and the list of all calendars and the titles of work like the hours that lie behind
   them. `Step.back` passes over both. All of them are open again in the column. A tap on the hours of the week

@@ -41,7 +41,7 @@ public struct ShownSettings: Sendable {
         _ facts: Facts,
         at time: Date,
     ) {
-        let isOpen = screen.place.hasSettings
+        let isOpen = screen.place.isInSettings
         proposal = isOpen ? Proposal(memory.answers, document, facts) : nil
         let shown = proposal?.settings ?? document
         self.document = shown

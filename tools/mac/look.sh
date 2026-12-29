@@ -137,18 +137,37 @@ look_around() {
   take rules-light
   press 'key code 53'
   press 'keystroke "," using command down'
-  take settings-light all
+  take settings-light
+  # The key Tab goes on to the sentence about vacation, whose days the strip then points out.
+  press 'key code 48'
+  take vacation-light
+  ask_app 'set size of window 1 to {800, 640}'
+  sleep 2
+  take settings-page-light
+  # The key Return opens the question of the sentence on which the focus stands.
+  press 'key code 36'
+  take question-page-light
+  ask_app 'set size of window 1 to {1120, 772}'
+  sleep 2
+  take question-light
+  press 'key code 53'
   press 'key code 53'
 
   ask 'tell appearance preferences to set dark mode to true'
   sleep 2
   take week-dark
+  press 'keystroke "," using command down'
+  take settings-dark
+  press 'keystroke "," using command down'
   ask_app 'set size of window 1 to {400, 700}'
   sleep 2
   take narrow-dark
   ask 'tell appearance preferences to set dark mode to false'
   sleep 2
   take narrow-light
+  press 'keystroke "," using command down'
+  take settings-narrow-light
+  press 'key code 53'
   press 'key code 123 using command down'
   take narrow-today
   press 'keystroke "t" using command down'
@@ -156,6 +175,8 @@ look_around() {
 }
 
 [[ -d "${APP}" ]] || fail "there is no app to start"
+# The key Tab goes to the buttons, too. The system leaves that out unless a person asks for it.
+defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 # macOS 27 keeps the right to ask in a place that GitHub may not have been able to prepare.
 answer="$(ask 'get name of first process')"
 [[ -n "${answer}" ]] || go_blind
@@ -168,11 +189,13 @@ if [[ "${sees}" != true ]]; then
   take week-dark
   quit_app
 fi
-# The first start opens the settings by itself, beside the window with the figures.
+# The first start opens the settings by itself, in the window with the figures.
 start_app -settings empty
-take first-start-light all
+take first-start-light
 quit_app
 start_app -settings empty "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
-take first-start-narrow all
+take first-start-narrow
 quit_app
+# The tests see a Mac as it comes.
+defaults delete NSGlobalDomain AppleKeyboardUIMode
 exit "${wrong}"

@@ -14,6 +14,8 @@ struct WithCommute: View {
     /// The foot of the name, on whose line they end where nothing has room below the hours, or nil
     /// where they always have it.
     let footOfName: Double?
+    @Environment(\.light)
+    private var light
 
     var body: some View {
         words(seen: place.opacity, on: place.foot, lean: 0)
@@ -33,7 +35,7 @@ struct WithCommute: View {
             }
         }
         .animation(.calm(Springs.sign), value: text == nil)
-        .opacity(seen)
+        .opacity(seen * light[.commute])
         .stands(
             TextPlace(foot: foot, left: columns.left, right: columns.hours, lean: .part(lean))
         )

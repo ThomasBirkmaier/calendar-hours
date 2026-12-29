@@ -7,16 +7,17 @@ enum SettingsDesign {
         /// How high the text fades out at its edges where it goes on.
         static let headFade = 18.0
         static let footFade = 22.0
+        /// How far the area of a column goes over its text on each side, where the first signs and
+        /// the ground of an open word stand.
+        static let side = 20.0
     }
 
-    /// How the text comes and goes with the figures.
+    /// How the text goes when the figures come back.
     enum Curtain {
-        /// The part of the way to the settings in which the text comes.
-        static let comes = 0.05...0.5
         /// How long it takes to go.
         static let goes = 0.12
-        /// How far above the line of the week the text is cut off.
-        static let edge = 18.0
+        /// How long it stays before that in a wide window, where the figures cover it.
+        static let stays = 0.3
     }
 
     /// How the sentences come at the first start, one after the other.

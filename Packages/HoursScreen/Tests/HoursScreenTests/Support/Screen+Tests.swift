@@ -29,7 +29,7 @@ extension Place {
     /// Creates the same place on which some things have been tapped one after the other.
     init(today: Day, after taps: [Open]) {
         self.init(today: today)
-        for open in taps { tap(open, today: today) }
+        for open in taps { tap(open, home: today) }
     }
 }
 

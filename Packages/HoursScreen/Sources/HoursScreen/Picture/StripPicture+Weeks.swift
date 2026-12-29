@@ -26,12 +26,15 @@ extension StripPicture {
             scale: scale,
             isBent: isBent,
         )
+        let daysOff = DaysOffPicture(columns: columns(in: scale.pose), scale: scale, light: light)
         return zip(numbers, pictures(of: numbers, on: scale, isOnGlass: isOnGlass))
             .flatMap { number, pictures in
                 let part = seen * scale.visibility(of: number)
                 let layers = pictures.map(TargetPicture.Layer.init)
+                let days = layers.flatMap(\.days).lit(by: light, as: .home)
                 return target.marks(of: number, behind: layers, seen: part)
-                    + layers.flatMap(\.days).map { $0.faded(to: part) }
+                    .lit(by: light, as: .target)
+                    + (days + daysOff.marks(of: number)).map { $0.faded(to: part) }
             }
     }
 
@@ -123,5 +126,6 @@ extension StripPicture {
                     !isOnGlass
                 }
             }
+            .lit(by: light, as: .scale)
     }
 }
