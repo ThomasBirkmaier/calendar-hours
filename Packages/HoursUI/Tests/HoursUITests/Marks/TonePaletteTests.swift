@@ -105,6 +105,26 @@ struct TonePaletteTests {
         #expect(strengths[1] > strengths[2] && strengths[2] > strengths[3])
     }
 
+    @Test(arguments: [
+        (ColorSchemeContrast.standard, [0xFF, 0xFF, 0xFF, 0xB3, 0x99, 0x99, 0x55]),
+        (.increased, [0xFF, 0xFF, 0xFF, 0xCC, 0xF2, 0xA8, 0x75]),
+    ])
+    func `without hues every tone is a light grey in every appearance`(
+        contrast: ColorSchemeContrast,
+        greys: [Int],
+    ) {
+        for scheme in [ColorScheme.light, .dark] {
+            let palette = TonePalette(scheme, contrast).withoutHue()
+            let tones = [Tone.ink, .site, .now, .soft, .home, .rail, .line]
+            let seen = tones.map { tone in
+                let color = palette.color(of: tone).resolve(in: EnvironmentValues())
+                return Int((Double(color.green) * 255).rounded())
+            }
+            #expect(seen == greys)
+            #expect(palette.color(of: .now) == palette.color(of: .ink))
+        }
+    }
+
     @Test
     func `a mark on its way to another tone has a colour between both`() {
         let palette = TonePalette(.light, .standard)
