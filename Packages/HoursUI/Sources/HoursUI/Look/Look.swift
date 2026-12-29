@@ -3,7 +3,7 @@ import SwiftUI
 /// Gives everything in a window the colours and the size of text that the person has chosen.
 struct Look: ViewModifier {
     @ScaledMetric
-    private var text = 1.0
+    private var text = TextScale.length
     @Environment(\.colorScheme)
     private var scheme
     @Environment(\.colorSchemeContrast)
@@ -12,6 +12,6 @@ struct Look: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.palette, TonePalette(scheme, contrast))
-            .environment(\.textScale, text)
+            .environment(\.textScale, text / TextScale.length)
     }
 }

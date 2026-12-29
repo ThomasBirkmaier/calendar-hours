@@ -182,10 +182,10 @@ system does: `Touch` says where it is, and `Screen` knows where the glass lies. 
 are nowhere. `StripScroll` reports `lifted` when the last finger leaves.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
-direction is that of the speed at the beginning, because the way is still zero there. A
-pinch changes the zoom and frames the nearest period. Two touches never hold the same number: the
-last one takes it over from where it is seen. When the app leaves the front, no finger holds anything
-any more, because the system tells the end of a pinch only once the fingers are lifted.
+direction is that of the speed at the beginning, because the way is still zero there. A pinch changes the
+zoom and frames the nearest period. Two touches never hold the same number: the last one takes it over from
+where it is seen. When `AppFront` says that the app has left the front, no finger holds anything any more,
+because the system tells the end of a pinch only once the fingers are lifted.
 
 ## Drawing
 
