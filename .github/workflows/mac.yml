@@ -1,12 +1,9 @@
-# Builds the app for the Mac, starts it, takes pictures of it and runs the UI tests, on a Mac of
-# GitHub that has macOS 27. Beside that, the whole gate runs there, with the parts that need Xcode,
-# and all tests, those of the app on an iPhone of the simulator.
-# Only a push to a branch below mac/ starts it: no pull request, no plan and not the main branch.
+# Tries the changes of a review on a Mac of GitHub.
 name: Mac
 
 on:
   push:
-    branches: ["mac/**"]
+    branches: ["mac/review"]
 
 concurrency:
   group: mac-${{ github.ref }}
@@ -15,6 +12,19 @@ concurrency:
 permissions: {}
 
 jobs:
+  phone:
+    name: Tests and pictures on an iPhone
+    timeout-minutes: 80
+    runs-on: xcode-27
+    permissions:
+      contents: read # to check the files out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the UI tests and look at each size of text
+        run: tools/review-phone.sh
+
   mac:
     name: App on a Mac
     # The parts of tools/mac.sh end before that, so whatever hangs, the others still tell something.
@@ -36,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1/2, 2/2] # side by side, each on a machine of its own
+        part: [2/2, 1/2] # side by side, each on a machine of its own
     permissions:
       contents: read # to check the files out
     steps:
@@ -55,30 +65,3 @@ jobs:
         run: |
           DEVELOPER_DIR="/Applications/Xcode_$(<.xcode-version).app/Contents/Developer" \
             tools/gate.sh "${PART}"
-
-  evidence:
-    name: Tests on a Mac and an iPhone
-    timeout-minutes: 90
-    runs-on: xcode-27
-    permissions:
-      contents: read # to check the files out
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the pinned tools and show all effects
-        run: |
-          tools/install.sh
-          tools/mac/effects.sh
-      - name: Run all tests, those of the app on an iPhone of the simulator
-        run: |
-          DEVELOPER_DIR="/Applications/Xcode_$(<.xcode-version).app/Contents/Developer" \
-            tools/evidence.sh
-      - name: Print the evidence, packed as text
-        if: "!cancelled()"
-        run: |
-          for file in spec/evidence/*-"${GITHUB_SHA::12}".xml; do
-            printf 'evidence-begin %s\n' "${file}"
-            gzip -9c "${file}" | base64 | fold -w 2000
-            printf 'evidence-end\n'
-          done
