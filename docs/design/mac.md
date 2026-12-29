@@ -56,8 +56,8 @@ Only the width of the window chooses the arrangement. The height only chooses si
 - There are no buttons at the bottom. The line of the columns is 55…60 above the lower edge of the window.
 - `Design.Window.heights` is 588…808 here, a row of month and year 60, the row of the calendars 42 and the
   strip 164…244. The space left over goes in parts: figure 0.12, line 0.1, month 0.15, each row 0.22.
-- `Design.Window.mostAir` has no limit: the strip never gets higher than 244. So from `H` 1200 or so on
-  the row of the month lies lower at rest than with the week open, and goes up when it opens.
+- `Design.Window.mostAir` has no limit: the strip never gets higher than 244. What is left over above 350,
+  `Design.Open.mostAir`, moves the open week down with the row of the month, so it always opens downwards.
 - When the days on site open, their figure is as large as the hours were and takes the place of "On site",
   which goes in 0…0.3 of the way. The chevron up stands behind the split below the line, "3 on site, 2 home",
   as for a month: 12 behind it, its middle 5.5 above the foot.
