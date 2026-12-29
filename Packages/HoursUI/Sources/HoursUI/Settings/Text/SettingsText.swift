@@ -59,6 +59,7 @@ struct SettingsText: View {
             )
             .background { ClosingButton(page: page, take: take) }
         }
+        .modifier(LeftOut(key: "scroll"))
         .scrollPosition($position)
         // With a mouse, a Mac would show them all the same if they were only hidden.
         .scrollIndicators(.never)

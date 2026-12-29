@@ -1,6 +1,8 @@
 #if os(macOS)
+    import AppKit
     import HoursCore
     import HoursScreen
+    import OSLog
     import SwiftUI
 
     /// Lets the views in a window hand on the focus and see whether the person goes by keys.
@@ -43,6 +45,7 @@
                 .onAppear { sight.watch() }
                 .onDisappear { sight.end() }
                 .modifier(FocusKeeper(stop: stop, word: word, session: session))
+                .onChange(of: stop.wrappedValue, tell)
                 .onChange(of: asked) { session.read(asked, by: .keys) }
                 .onChange(of: session.screen.place.open) { _, open in
                     question = if case .settings(let next) = open { next ?? question } else { nil }
@@ -52,6 +55,16 @@
                     before = isOpen ? stop.wrappedValue : nil
                     stop.wrappedValue = next
                 }
+        }
+
+        private func tell(_ last: ContentStop?, _ next: ContentStop?) {
+            let holder = NSApplication.shared.keyWindow?.firstResponder
+            let words = "from \(name(last)) to \(name(next)) at \(name(holder))"
+            Logger(subsystem: "focus", category: "focus").notice("\(words, privacy: .public)")
+        }
+
+        private func name(_ value: (some Any)?) -> String {
+            value.map { String(describing: $0) } ?? "nothing"
         }
     }
 #endif

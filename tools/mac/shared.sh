@@ -14,7 +14,7 @@ NAME="Calendar Hours"
 export OUT SOURCE PRODUCTS APP PICTURES LIMIT NAME
 
 # All pictures of a run have less bytes than this. As text in the log, they take a third more.
-ROOM=3000000
+ROOM=7000000
 
 # Prints a picture into the log, as nothing else that this run makes is kept. Its text stands
 # between `picture-begin <name> <bytes> <check sum>` and `picture-end <name>`.

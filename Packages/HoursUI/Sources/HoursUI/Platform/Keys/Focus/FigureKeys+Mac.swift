@@ -15,6 +15,7 @@
 
         func body(content: Content) -> some View {
             content
+                .modifier(LeftOut(key: "inner"))
                 .focusable(isSeen, interactions: .activate)
                 .stands(for: stop, in: focus)
                 .modifier(FocusRing(stop: stop, form: PressFill.form))

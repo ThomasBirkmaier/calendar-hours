@@ -8,8 +8,6 @@ source "$(dirname "$0")/../lib.sh"
 source "${TOOLS_DIR}/mac/shared.sh"
 
 TODAY=2026-10-14
-# So much of what lies around the window is in its picture, too, such as its shadow.
-AROUND=24
 wrong=0
 # Whether the system tells where the window is and takes keys for it.
 sees=true
@@ -44,30 +42,6 @@ go_blind() {
   sees=false
   wrong=1
   killall UserNotificationCenter universalAccessAuthWarn 2>/dev/null || true
-}
-
-# Takes a picture of the window, or of the whole screen when asked for or when nobody tells where
-# the window is.
-# Usage: take <name> [all]
-take() {
-  local place="" file="${OUT}/$1.png"
-  check_alive "before the picture $1"
-  if [[ "${2:-}" != all && "${sees}" == true ]]; then
-    place="$(ask_app 'get {position, size} of window 1' | awk -F ', *' -v around="${AROUND}" '
-      NF == 4 {
-        left = $1 > around ? $1 - around : 0
-        top = $2 > around ? $2 - around : 0
-        right = $1 + $3 + around
-        bottom = $2 + $4 + around
-        print "-R" left "," top "," (right - left) "," (bottom - top)
-      }')"
-  fi
-  if "${LIMIT}" 10 screencapture -x "${place:--m}" "${file}"; then
-    show_picture "$1" "${file}"
-  else
-    printf 'the system took no picture %s\n' "$1"
-    wrong=1
-  fi
 }
 
 # Starts the app and waits for its window with figures, which then has the name of the week.
@@ -114,88 +88,156 @@ quit_app() {
   sleep 1
 }
 
-# Goes through the window as it is at the first start, in both looks and both widths.
-look_around() {
-  printf 'its first place and size: '
-  ask_app 'get {position, size} of window 1'
-  printf 'its menus: '
-  ask_app 'get name of every menu item of menu 1 of every menu bar item of menu bar 1'
-
-  # The menu stays open until a key closes it, and so long the app answers nothing.
-  ask_app 'click menu bar item "View" of menu bar 1' &
-  sleep 2
-  take menu-view-light all
-  ask 'key code 53'
-  wait
-
-  press 'keystroke "2" using command down'
-  take month-light
-  press 'keystroke "3" using command down'
-  take year-light
-  press 'keystroke "1" using command down'
-  press 'keystroke "i" using command down'
-  take rules-light
-  press 'key code 53'
-  press 'keystroke "," using command down'
-  take settings-light
-  # The key Tab goes on to the sentence about vacation, whose days the strip then points out.
-  press 'key code 48'
-  take vacation-light
-  ask_app 'set size of window 1 to {800, 640}'
-  sleep 2
-  take settings-page-light
-  # The key Return opens the question of the sentence on which the focus stands.
-  press 'key code 36'
-  take question-page-light
-  ask_app 'set size of window 1 to {1120, 772}'
-  sleep 2
-  take question-light
-  press 'key code 53'
-  press 'key code 53'
-
-  ask 'tell appearance preferences to set dark mode to true'
-  sleep 2
-  take week-dark
-  press 'keystroke "," using command down'
-  take settings-dark
-  press 'keystroke "," using command down'
-  ask_app 'set size of window 1 to {400, 700}'
-  sleep 2
-  take narrow-dark
-  ask 'tell appearance preferences to set dark mode to false'
-  sleep 2
-  take narrow-light
-  press 'keystroke "," using command down'
-  take settings-narrow-light
-  press 'key code 53'
-  press 'key code 123 using command down'
-  take narrow-today
-  press 'keystroke "t" using command down'
-  ask_app 'set size of window 1 to {1120, 772}'
+# Prints a file as it is, for a picture in all its pixels.
+# Usage: hand_out <name> <file>
+hand_out() {
+  local bytes sum
+  bytes="$(wc -c <"$2" | tr -d ' ')"
+  sum="$(cksum <"$2" | cut -d ' ' -f 1)"
+  printf 'picture-begin %s.png %s %s\n' "$1" "${bytes}" "${sum}"
+  base64 <"$2" | tr -d '\n' | fold -w 2000
+  printf '\npicture-end %s.png\n' "$1"
 }
 
-[[ -d "${APP}" ]] || fail "there is no app to start"
-# The key Tab goes to the buttons, too. The system leaves that out unless a person asks for it.
-defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
-# macOS 27 keeps the right to ask in a place that GitHub may not have been able to prepare.
-answer="$(ask 'get name of first process')"
-[[ -n "${answer}" ]] || go_blind
-start_app
-take week-light
-if [[ "${sees}" == true ]]; then look_around; fi
-quit_app
-if [[ "${sees}" != true ]]; then
-  start_app -AppleInterfaceStyle Dark
-  take week-dark
+# Prints the number of the window of the app.
+window() {
+  "${OUT}/windows" | awk '$2 == 0 { print $1; exit }'
+}
+
+# Takes the window with its shadow, in all its pixels.
+# Usage: snap <name>
+snap() {
+  local file="${OUT}/$1.png" number
+  check_alive "before the picture $1"
+  number="$(window)"
+  "${LIMIT}" 10 screencapture -x -l "${number}" "${file}" || return 0
+  hand_out "$1" "${file}"
+}
+
+# Takes a small picture of the window.
+# Usage: glance <name>
+glance() {
+  local file="${OUT}/$1.png" number
+  check_alive "before the picture $1"
+  number="$(window)"
+  "${LIMIT}" 10 screencapture -x -o -l "${number}" "${file}" || return 0
+  sips -Z 1120 "${file}" >/dev/null
+  show_picture "$1" "${file}"
+}
+
+# Presses a key and takes pictures on the way that follows.
+# Usage: film <name> <key as AppleScript names it>
+film() {
+  local number step shots=()
+  number="$(window)"
+  ask_app 'set frontmost to true'
+  ask "$2" &
+  shots+=("$!")
+  for step in 01 02 03 04 05 06 07 08 09 10 11 12; do
+    screencapture -x -o -l "${number}" "${OUT}/$1-${step}.png" &
+    shots+=("$!")
+    sleep 0.08
+  done
+  # The display goes on, so there is no waiting for everything.
+  wait "${shots[@]}" || true
+  sleep 2
+  for step in 01 02 03 04 05 06 07 08 09 10 11 12; do
+    sips -Z 640 "${OUT}/$1-${step}.png" >/dev/null
+    show_picture "$1-${step}" "${OUT}/$1-${step}.png"
+  done
+}
+
+# Goes with the pointer to a button, or to a place when there is none with these words.
+# Usage: point <words> <left> <top> [press]
+point() {
+  "${OUT}/point" "$@" || true
+  sleep 2
+}
+
+# Presses the key Tab again and again and tells what has the focus each time.
+# Usage: go_on <how often>
+go_on() {
+  local step
+  for ((step = 1; step <= $1; step++)); do
+    ask 'key code 48'
+    sleep 0.5
+    printf '%s ' "${step}"
+    "${OUT}/point" '?' || true
+  done
+}
+
+# Goes by the key Tab through the week and through the settings.
+# Usage: go_by_keys <further option of the app> …
+go_by_keys() {
+  printf 'by keys: %s\n' "$*"
+  start_app -settings complete "$@"
+  ask_app 'set frontmost to true'
+  go_on 7
+  press 'keystroke "," using command down'
+  "${OUT}/point" '?' || true
+  go_on 5
+  glance "tab${1:-}"
   quit_app
-fi
-# The first start opens the settings by itself, in the window with the figures.
+}
+
+"${TOOLS_DIR}/mac/helpers.sh"
+"${OUT}/display" >"${OUT}/display.log" 2>&1 &
+display="$!"
+sleep 8
+cat "${OUT}/display.log"
+start_app -settings complete
+ask_app 'set position of window 1 to {160, 60}'
+ask_app 'set size of window 1 to {1120, 772}'
+sleep 2
+film opens 'keystroke "," using command down'
+snap settings-light
+point Vacation 1000 170
+glance vacation-light
+point 60 1000 400
+glance goal-light
+point 36 900 370 press
+glance targets-light
+point '' 1439 899
+glance targets-away-light
+press 'key code 53'
+point Holidays 1000 200 press
+glance holidays-light
+press 'key code 53'
+film closes 'key code 53'
+press 'keystroke "2" using command down'
+film from-month 'keystroke "," using command down'
+press 'key code 53'
+press 'keystroke "1" using command down'
+ask_app 'set size of window 1 to {900, 740}'
+sleep 2
+film page 'keystroke "," using command down'
+point Commute 600 300
+glance commute-page-light
+point Office 300 300 press
+glance work-page-light
+press 'key code 53'
+press 'key code 53'
+ask 'tell appearance preferences to set dark mode to true'
+sleep 2
+ask_app 'set size of window 1 to {440, 780}'
+sleep 2
+film column 'keystroke "," using command down'
+glance settings-column-dark
+ask_app 'set size of window 1 to {1120, 772}'
+point 60 1000 400
+snap settings-dark
+quit_app
 start_app -settings empty
-take first-start-light
+ask_app 'set position of window 1 to {160, 60}'
+ask_app 'set size of window 1 to {1120, 772}'
+point '' 1439 899
+glance first-start-dark
 quit_app
-start_app -settings empty "-NSWindow Frame main" "0 0 440 720 0 0 1120 743 "
-take first-start-narrow
-quit_app
-# The tests see a Mac as it comes.
-defaults delete NSGlobalDomain AppleKeyboardUIMode
+defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
+go_by_keys
+go_by_keys -inner YES
+go_by_keys -scroll YES
+found="$(log show --last 5m --style compact --predicate 'subsystem == "focus"' || true)"
+cut -c 1-420 <<<"${found}"
+kill "${display}"
 exit "${wrong}"
