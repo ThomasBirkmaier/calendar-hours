@@ -26,7 +26,7 @@ struct LightViewTests {
 
     /// Returns how bright the darkest point of a figure is in a light, from 0 for black to 255.
     private func brightness(of box: CGRect, in light: Light) throws -> UInt8 {
-        let size = session.screen.room.size
+        let size = WideWindow.sheet.box.size
         let drawing = Drawing(
             of: try test.homeView().environment(\.light, light),
             on: .white,

@@ -9,7 +9,7 @@ import Testing
 @Suite("The text of the settings behind the figures of a window")
 struct SettingsLayerTests {
     /// A window of each kind, from the narrowest to the widest.
-    private static let sizes = [
+    nonisolated private static let sizes = [
         CGSize(width: 440, height: 720), CGSize(width: 756, height: 600),
         CGSize(width: 1_120, height: 720),
     ]
@@ -35,7 +35,7 @@ struct SettingsLayerTests {
     private func layer(_ size: CGSize) throws -> (SettingsSpace, Drawing) {
         let screen = test.session.screen
         let space = screen.room.settingsSpace(screen.pose(at: test.clock.now))
-        let take = { (tap: Tap) in Issue.record("Nobody has asked for \(tap).") }
+        let take: (Tap) -> Void = { Issue.record("Nobody has asked for \($0).") }
         let layer = SettingsLayer(
             page: test.page,
             space: space,
