@@ -98,13 +98,19 @@ struct OthersRow: View {
         Button {
             take(figure.step)
         } label: {
-            OtherCalendarText(
-                figure: figure,
-                room: figure.isOpen && !lineup.isPaged
-                    ? lineup.room ?? .infinity : OtherCalendarText.widest,
-                closing: opened == .calendar(figure.id) ? closing : 0,
-                isPaged: lineup.isPaged,
-            )
+            HStack(spacing: 0) {
+                if let dots = lineup.dots {
+                    CalendarDot(calendar: .device(figure.id), size: dots.dot)
+                        .frame(width: dots.name, alignment: .leading)
+                }
+                OtherCalendarText(
+                    figure: figure,
+                    room: figure.isOpen && !lineup.isPaged
+                        ? lineup.room ?? .infinity : OtherCalendarText.widest,
+                    closing: opened == .calendar(figure.id) ? closing : 0,
+                    isPaged: lineup.isPaged,
+                )
+            }
             .padding(.horizontal, Self.side)
         }
         .answersKeys(.step(figure.step), isSeen: isSeen) { take(figure.step) }
