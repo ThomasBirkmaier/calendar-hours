@@ -56,12 +56,21 @@ a scale of its own there.
 On the Home Screen of the iPhone. A week lies under a glass, below it the weeks before it run back in time, and
 the month and the year stand at the foot. The margins of the texts are 20 and 358.
 
-**Glass.** From 7 to 371, 7 to 175, with corners of 26, which follow those of the widget. It is drawn: a
-gradient from #FFFFFF to #F6F6F6, in the dark from #2E2E2E to #1D1D1D, on a ground from #F7F7F7 to #EAEAEA, in
-the dark from #1E1E1E to #0D0D0D. Its edge is `Design.Line.fine` wide and bright at the upper left and the lower
-right corner. A wide shadow lies below it and a close one around it. For a person who asks for more contrast it
-has a border of 1 in `edge`. Where the system gives the colour, it has 0.08 of the strength and no shadow. At
-its foot the glass shows the first week of the list once more, 0.325 as high and with 0.45 of the strength.
+**Glass.** From 7 to 371, 7 to 175, with corners of 26, which follow those of the widget. It is drawn as a matt
+body that stands out as the camera does on the back of an iPhone, and nothing of the list is seen in it: a
+gradient from #FFFFFF to #F8F8F8, in the dark from #323232 to #222222, on a ground from #F7F7F7 to #EAEAEA, in
+the dark from #1E1E1E to #0D0D0D. Light comes from above:
+
+- The shoulder is round over about 8: light lies on it at the top and a little shade at the foot.
+- The edge is `Design.Line.plain` wide: #D4D4D4, in the dark from #9E9E9E at the top to #3D3D3D in the middle.
+  It ends before the foot, where only the shadow follows. A line above it would look like a second edge.
+- Three shadows of black fall down from it, each with its radius, its way down and its strength on a light and on
+  a dark background: 3, 2.5 and 0.34 or 0.8 where it stands, 7, 4 and 0.2 or 0.6 around it, and 21, 13 and 0.15
+  or 0.45 for the long one. The first week below keeps a contrast of 4.5 to 1.
+
+For a person who asks for more contrast the edge has the tone `edge`. Where the system gives the colour, there is
+no shadow: the pane has 0.24 of the strength at its top, soon 0.13, and 0.04 at its foot, and its edge 0.9 at the
+upper left and the lower right corner and 0.35 between them.
 
 | Element | Place | Look |
 | --- | --- | --- |

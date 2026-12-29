@@ -70,6 +70,16 @@ struct LargeViewTests {
     }
 
     @Test
+    func `the glass stands out, with a calm foot and a shadow below it`() async throws {
+        let drawing = try await widget().drawing
+        // No week of the list is seen in it.
+        #expect(!drawing.isPainted(in: CGRect(x: 30, y: 166, width: 318, height: 5)))
+        let shadow = drawing.contents(of: CGRect(x: 40, y: 177, width: 298, height: 1))
+        let ground = drawing.contents(of: CGRect(x: 40, y: 205, width: 20, height: 1))
+        #expect(shadow.allSatisfy { $0 < 215 } && ground.allSatisfy { $0 > 225 })
+    }
+
+    @Test
     func `the present week stands apart as long as another one is read`() async throws {
         // The hairline above the last week, between two rows of days.
         let line = CGRect(x: 30, y: Self.weeks[3] - 17, width: 318, height: 3)

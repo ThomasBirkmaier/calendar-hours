@@ -87,14 +87,6 @@ enum LargeDesign {
         static let rows = [MediumPlaces.Row(month), MediumPlaces.Row(year)]
     }
 
-    /// The foot of the glass, in which the first week of the list is seen once more.
-    enum Seam {
-        /// How high it is, how flat it draws what lies below the glass, and how strong that is.
-        static let height = 13.0
-        static let part = 0.325
-        static let strength = 0.45
-    }
-
     /// The height of the drawn widget, and what lies between its texts and its sides.
     static let height = 394.0
     static let side = 20.0

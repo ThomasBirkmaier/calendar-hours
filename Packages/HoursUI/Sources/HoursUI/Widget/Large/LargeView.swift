@@ -29,7 +29,6 @@ struct LargeView: View {
         Board {
             GlassPane(grid: measures.grid).fills(pane)
             if let glass = page.glass, let read = page.weeks.first {
-                seam
                 ForEach(page.weeks) { week in
                     LargeWeek(week: week, measures: measures).fills(whole)
                 }
@@ -47,27 +46,6 @@ struct LargeView: View {
         }
         .accessibilityHidden(true)
         .overlay { LargeTouch(page: page, measures: measures) }
-    }
-
-    /// The first week of the list once more, flat, where the glass bends the light at its foot.
-    @ViewBuilder
-    private var seam: some View {
-        if let next = page.weeks.first(where: { $0.place == .row(0) }) {
-            LargeWeek(week: next, measures: measures)
-                .id(next.id)
-                .scaleEffect(
-                    x: 1,
-                    y: Design.Seam.part,
-                    anchor: UnitPoint(x: 0, y: (pane.maxY - Design.Seam.height) / whole.height),
-                )
-                .opacity(Design.Seam.strength)
-                .mask(alignment: .topLeading) {
-                    RoundedRectangle(cornerRadius: Design.Glass.corner, style: .continuous)
-                        .frame(width: pane.width, height: pane.height)
-                        .offset(x: pane.minX, y: pane.minY)
-                }
-                .fills(whole)
-        }
     }
 
     /// The month and the year.
