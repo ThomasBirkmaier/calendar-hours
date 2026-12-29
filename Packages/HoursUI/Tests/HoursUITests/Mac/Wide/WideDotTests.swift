@@ -1,4 +1,5 @@
 import CoreGraphics
+import HoursDevice
 import HoursScreen
 import SwiftUI
 import Testing
