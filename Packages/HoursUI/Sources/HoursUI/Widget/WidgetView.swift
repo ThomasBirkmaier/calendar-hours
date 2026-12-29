@@ -71,7 +71,12 @@ struct WidgetView: View {
                 measures: WidgetMeasures(size: size, grid: grid, drawn: .large),
             )
         case .rectangle: RectangleView(page: page, size: size, grid: grid)
-        case .circle: CircleView(page: page, size: size, grid: grid)
+        case .circle:
+            if let tally = page.tally {
+                TallyView(tally: tally, size: size)
+            } else {
+                CircleView(page: page, size: size, grid: grid)
+            }
         case .line: line
         }
     }

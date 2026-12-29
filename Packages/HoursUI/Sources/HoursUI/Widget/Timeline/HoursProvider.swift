@@ -5,8 +5,8 @@ import WidgetKit
 struct HoursProvider: TimelineProvider {
     /// Looks at the calendars.
     let reader: WidgetReader
-    /// Whether the widget shows the present month alone, instead of the hours of the week.
-    let isOfMonth: Bool
+    /// What the widget tells of.
+    let topic: WidgetTopic
 
     func placeholder(in context: Context) -> HoursEntry {
         reader.placeholder(pageForm(context))
@@ -27,6 +27,6 @@ struct HoursProvider: TimelineProvider {
     }
 
     private func pageForm(_ context: Context) -> WidgetPage.Form {
-        context.family.shape.form(isOfMonth: isOfMonth)
+        context.family.shape.form(of: topic)
     }
 }

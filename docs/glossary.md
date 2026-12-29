@@ -28,6 +28,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Open day | A weekday from today on that is not a recorded day. |
 | Other calendar | A calendar in the device calendar without a calendar role that the user has not left out. |
 | Recorded day | A weekday on which a work event or a commute event starts or that is a day off. |
+| Rectangular widget | The widget in the wide size that the operating system offers for the Lock Screen of the iPhone. |
 | Remaining on-site days | The smallest number of further attendance days with which the attendance rate of a month, rounded to whole percent, reaches the on-site goal when all its open days have become recorded days. |
 | Role word | A whole word in the name of a calendar, in upper or lower case, that points to a calendar role: “work”, “job” or “Arbeit” to work, “vacation” or “Urlaub” to vacation, “holidays” or “Feiertage” to holidays, “commute”, “commutes”, “commuting”, “Pendeln” or “Arbeitsweg” to commute. “Office”, “business”, “Büro” and “beruflich” point to work as well, but only in a name without any other word, and only when no calendar is suggested for work by the words above. |
 | Round widget | The widget in the round size that the operating system offers for the Lock Screen of the iPhone. |

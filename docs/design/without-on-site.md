@@ -95,8 +95,9 @@ widgets `WeekLine.Block.isFilled` says so.
 
 ## Widgets
 
-All blocks are full, and nothing is kept free. The small widget and those of the Lock Screen keep all their
-places and the scale of the line. In the medium widget, 364 × 170:
+All blocks are full, and nothing is kept free. The small widget keeps all its places and the scale of the line.
+The rectangle on the Lock Screen has two lines instead of three, and the round widgets with several periods show
+the hours. In the medium widget, 364 × 170:
 
 | Element | WITH | WITHOUT | a calendar of days off is missing |
 | --- | --- | --- | --- |
@@ -119,7 +120,7 @@ calendar missing". Its longest words fit into the 332 of this line.
 The [large widget](widgets.md#large-378--394) has neither the rate on its glass nor the column beside the month
 and the year, so the hours of both have the whole width.
 
-The [widget of the month](widgets.md#this-month-small-and-round) shows the hours, with the target at 0.94 as in
+The [widget of the month](widgets.md#this-month-small) shows the hours, with the target at 0.94 as in
 the medium one.
 
 ## From one to the other

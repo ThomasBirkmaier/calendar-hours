@@ -3,7 +3,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// The attendance rates that the medium and the large widget show.
+/// The attendance rates that the medium, the large and the rectangular widget show.
 struct WidgetRateTests {
     private var scenario = Scenario()
 
@@ -56,5 +56,37 @@ struct WidgetRateTests {
         let rows = try scenario.widget(.large).rows
         #expect(rows.map(\.name.title) == ["October", "2026"])
         #expect(rows.map(\.onSite?.rate.percent) == [.known("60%"), .known("63%")])
+    }
+
+    @Test
+    mutating func `[SR-38055892fe0d/AK-hkdn] the rectangle has the rate of the week`() throws {
+        scenario.addOrdinaryDays(week)
+        let widget = try scenario.widget(.rectangle)
+        #expect(widget.rows.map(\.name.title) == ["This week"])
+        #expect(widget.rows.first?.onSite?.rate.percent == .known("60%"))
+        #expect(widget.rows.first?.rateTitle == "On site")
+        #expect(widget.spoken.hasSuffix("60 percent on site"))
+        // The line above the time and the round widget of the week have no room for it.
+        #expect(try scenario.widget(.lockScreen).rows.first?.onSite == nil)
+    }
+
+    @Test
+    mutating func `[SR-38055892fe0d/AK-mpwr] without days on site the rectangle has the hours`()
+        throws
+    {
+        scenario.addOrdinaryDays(week)
+        scenario.assign(nil, to: Scenario.commute)
+        let row = try #require(try scenario.widget(.rectangle).rows.first)
+        #expect(row.hours.actual == .known("37.5") && row.rateTitle == nil)
+    }
+
+    @Test(arguments: [Scenario.commute, Scenario.vacation])
+    mutating func `[SR-38055892fe0d/AK-j30r] with a missing calendar the hours stay`(
+        calendar: String
+    ) throws {
+        scenario.addOrdinaryDays(week)
+        scenario.removeCalendar(calendar)
+        let row = try #require(try scenario.widget(.rectangle).rows.first)
+        #expect(row.hours.actual == .known("37.5") && row.onSite == nil && row.week != nil)
     }
 }

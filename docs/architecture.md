@@ -263,8 +263,8 @@ desktop, figures older than two hours show their time, with the weekday or the d
 day. The app asks for a reload after each change, at most once in a second, and when it leaves the
 foreground. A setting from another device reaches the widget at its next reading. Filled and outlined
 carry the meaning, because the system tints widgets, and what is open is cut out and not painted. The
-small and the round widgets show a `Glance` of a page, of the week or of the month. In the large one a tap
-on a `Week` runs the App Intent `ReadWeek`, which keeps a `WeekChoice` on this device.
+small widgets and the round one of the week show a `Glance` of a page, the other round ones a `Tally`. In
+the large one a tap on a `Week` runs the App Intent `ReadWeek`, which keeps a `WeekChoice` on this device.
 
 ## Accessibility
 

@@ -66,20 +66,22 @@ struct WidgetHoursTests {
         #expect(month.behindActual == "h")
     }
 
-    @Test
-    mutating func `[SR-38055892fe0d/AK-xzfv] the hours of the week on the Lock Screen`() throws {
+    @Test(arguments: [WidgetPage.Form.rectangle, .lockScreen])
+    mutating func `[SR-38055892fe0d/AK-xzfv] the hours of the week on the Lock Screen`(
+        form: WidgetPage.Form
+    ) throws {
         try scenario.setTarget(40)
         scenario.addWork(from: scenario.today, 22, 30)
-        let hours = try hours(.lockScreen)
+        let hours = try hours(form)
         #expect(hours.map(\.actual) == [.known("22.5")] && hours.map(\.target) == [.known("40")])
     }
 
-    @Test
-    mutating func `[SR-38055892fe0d/AK-nkrp] without a target only the hours on the Lock Screen`()
-        throws
-    {
+    @Test(arguments: [WidgetPage.Form.rectangle, .lockScreen])
+    mutating func `[SR-38055892fe0d/AK-nkrp] without a target only the hours on the Lock Screen`(
+        form: WidgetPage.Form
+    ) throws {
         scenario.addWork(from: scenario.today, 22, 30)
-        let hours = try hours(.lockScreen)
+        let hours = try hours(form)
         #expect(hours.map(\.actual) == [.known("22.5")] && hours.map(\.target) == [.nothing])
     }
 }

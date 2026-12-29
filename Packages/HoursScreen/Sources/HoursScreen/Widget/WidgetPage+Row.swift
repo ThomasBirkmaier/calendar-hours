@@ -22,6 +22,9 @@ extension WidgetPage {
         /// and for somebody who does not use days on site.
         public let onSite: OnSiteFigures?
 
+        /// What stands before the attendance rate in a line of its own, or nil without one.
+        public var rateTitle: String? { onSite.map { _ in Wording.Rate.title } }
+
         /// The name with the hours, such as “This week 37.5 / 36”.
         var text: String {
             [name.title, hours.text, hours.behindActual].compactMap(\.self)
