@@ -1,5 +1,3 @@
-import Foundation
-
 extension Design {
     /// How far the picture steps back while a sentence of the settings is read beside it.
     enum Light {

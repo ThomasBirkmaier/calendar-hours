@@ -144,7 +144,7 @@ look_around() {
   ask_app 'set size of window 1 to {800, 640}'
   sleep 2
   take settings-page-light
-  # The key Return opens the question of the first sentence, on which the focus stands.
+  # The key Return opens the question of the sentence on which the focus stands.
   press 'key code 36'
   take question-page-light
   ask_app 'set size of window 1 to {1120, 772}'

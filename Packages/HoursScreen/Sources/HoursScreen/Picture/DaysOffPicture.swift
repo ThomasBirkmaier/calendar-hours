@@ -1,5 +1,3 @@
-import HoursCore
-
 /// Draws the days off for one reason above their weeks, while the sentence about them is read.
 ///
 /// Each is a dot where its hours would stand: in the room between the target of its week and that
