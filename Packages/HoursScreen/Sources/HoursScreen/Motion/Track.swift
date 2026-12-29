@@ -61,7 +61,8 @@ struct Track: Hashable {
     ///   - now: The present moment.
     mutating func plan(_ goal: Double, by spring: Spring, at start: Date, after now: Date) {
         forgetPlan(at: now)
-        if ways.isEmpty {
+        // A way that has long ended would be seen again after a clock that is set back.
+        if ways.first.map({ $0.end <= now }) ?? true {
             ways = [Way(from: Moving(value: self.goal), to: self.goal, by: spring, at: now)]
         }
         ways.append(Way(from: state(at: start), to: goal, by: spring, at: start))

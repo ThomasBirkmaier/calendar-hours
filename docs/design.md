@@ -94,10 +94,10 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
   in `paneBelowGlass` while there is glass, and in `pane` without it.
 - `now` stands for now, never for bad: the cursor on the present week, the mark and the date of today, the
   target up to today, and the present week when the glass is elsewhere. No figure of hours is red. It
-  switches and never fades into another colour. The dot of a red calendar in the opened list can be as red as
-  `now`. It stands in a column of dots before a name.
+  switches and never fades into another colour. The dot of a red calendar can be as red as `now`. It stands
+  before a name, among other dots.
 - The colours of a person's calendars appear as dots before the name: 8.8 in the settings, 8 in the opened
-  list, nowhere else.
+  list and, where no list opens, in page and sheet on a Mac. Nowhere else.
 - `rim` lies inside the edge of such a dot, over its colour, so that a white calendar is seen in the light and
   a black one in the dark. It is `Design.Line.hair` wide, with high contrast `Design.Line.fine`, which are the
   same where a point has only two pixels. It does not grow with the text.

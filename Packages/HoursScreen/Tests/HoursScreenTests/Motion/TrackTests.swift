@@ -50,6 +50,19 @@ struct TrackTests {
     }
 
     @Test
+    func `a clock that is set back shows no way that ended before a plan was made`() {
+        var track = Track(at: 0)
+        track.go(to: 9, by: Self.spring, at: start, speed: nil)
+        let later = start + 7_200
+        track.plan(4, by: Self.spring, at: later + 1, after: later)
+        #expect(track.state(at: later) == Moving(value: 9))
+        for now in [start, start + 0.1, later - 3_600] {
+            #expect(track.state(at: now) == Moving(value: 4))
+            #expect(track.restsFrom(at: now) < now)
+        }
+    }
+
+    @Test
     func `a planned way takes over place and speed when its time has come`() {
         var track = Track(at: 0)
         track.go(to: 1, by: Self.spring, at: start, speed: nil)

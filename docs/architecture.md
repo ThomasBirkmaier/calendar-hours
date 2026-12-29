@@ -104,12 +104,12 @@ it tells of, `Facts` and `Formats`. `Facts` hand out a reading only as long as i
 
 ## Rules that keep the figures true
 
-1. **The figures tell of the week under the cursor** in every frame. Only the movement knows the goal.
-   Three ways that no hand has begun are exceptions: the glide at the start, the way of the strip from
-   the settings to the week that a change begins with and back, and the way to the present week when
-   the settings close. There the figures already are those of the goal, or of the place before as long as
-   the goal is not near. `Screen.day(at:)` knows which, and the line of the week shows the same week. A
-   hand on the strip ends each of them at once.
+1. **The figures tell of the week under the cursor** in every frame, and between two years of the nearer
+   one. Only the movement knows the goal. Three ways that no hand has begun are exceptions: the glide at
+   the start, the way from the settings to the week that a change begins with and back, and the way to
+   the present week when the settings close. There the figures already are those of the goal, or of the
+   place before as long as the goal is not near. `Screen.day(at:)` knows which, and the line of the week
+   shows the same week. A hand on the strip ends each of them at once.
 2. **No figure without a reason.** A `Slot` holds a figure, nothing to show, `waiting`, or `withheld`
    with its cause. Each slot has its own cause: a missing vacation calendar leaves the actual hours, a
    missing work calendar leaves the hours of the other calendars.
@@ -152,8 +152,8 @@ wheel. Nothing in both can be seen.
 - Only the change of its offset counts, and only between touch and rest. So the scroll view can go
   back to its middle at each rest, and the strip has no end.
 - A change is divided by the width of a week at that moment, so the zoom may run meanwhile.
-- `ScrollTargetBehavior` asks the screen for the landing: always a whole week.
-- In a year the strip stands still, the cursor follows the finger, and nothing runs on.
+- `ScrollTargetBehavior` asks the screen for the landing: always a whole week, or a whole year when a
+  `YearPull` leads there. On the glass of a year the cursor follows the finger, and nothing runs on.
 - A touch is a tap only when it finds the strip at rest and no other finger, and when nothing else
   happens before it leaves: no movement, pinch, pull, swipe or step. A tap would undo it.
 - `StripHand` reports a click as a touch that lands and leaves at once, so all this holds for a mouse as
@@ -181,11 +181,11 @@ with their first way. The glass grows only when a finger or a pointer comes down
 system does: `Touch` says where it is, and `Screen` knows where the glass lies. Two fingers and a wheel
 are nowhere. `StripScroll` reports `lifted` when the last finger leaves.
 
-Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
-direction is that of the speed at the beginning, because the way is still zero there. A pinch changes the
-zoom and frames the nearest period. Two touches never hold the same number: the last one takes it over from
-where it is seen. When `AppFront` says that the app has left the front, no finger holds anything any more,
-because the system tells the end of a pinch only once the fingers are lifted.
+Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by the period of the
+row where the finger came down. Its direction is that of the speed at the beginning, as the way is still
+zero there. A pinch changes the zoom and frames the nearest period. Two touches never hold one number: the
+last one takes it over from where it is seen. When `AppFront` says that the app has left the front, no finger
+holds anything any more, because the system tells the end of a pinch only once the fingers are lifted.
 
 ## Drawing
 

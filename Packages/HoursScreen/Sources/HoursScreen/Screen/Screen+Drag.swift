@@ -1,27 +1,6 @@
 public import Foundation
 import HoursCore
 
-/// What a finger above the strip holds.
-struct Grip: Hashable {
-    let axis: Drag.Axis
-    /// Where the number that follows the finger stood when the finger took hold of it.
-    let from: Double
-    /// The rest of a movement that the finger took over, in weeks.
-    let rest: Double
-    /// How far the finger goes until the number has changed by 1, in points.
-    let length: Double
-    /// How far the finger has gone, in points.
-    var way = 0.0
-
-    /// The number that follows the finger.
-    var part: Pose.Part {
-        switch axis {
-        case .across: .week
-        case .down: .opening
-        }
-    }
-}
-
 extension Screen {
     /// Follows a finger above the strip.
     ///
@@ -29,7 +8,7 @@ extension Screen {
     /// its own hand.
     public mutating func drag(_ drag: Drag, at moment: Date) {
         switch drag {
-        case .begins(let axis):
+        case .begins(let axis, _):
             // One of two fingers that zoom the strip may lie above it, so it holds nothing itself.
             guard pinchedWidth == nil, !room.arrangement.isWide else { return }
             // It takes over from another finger above the strip.
@@ -37,7 +16,7 @@ extension Screen {
             spoilTap()
             if axis == .across { endJourney(at: moment) }
             settle(at: moment)
-            grasp(axis, at: moment)
+            grasp(axis, from: drag.start, at: moment)
         case .moves(let way): follow(way)
         case .ends(let speed): release(speed, at: moment)
         case .lost:
@@ -47,57 +26,56 @@ extension Screen {
         }
     }
 
-    private mutating func grasp(_ axis: Drag.Axis, at moment: Date) {
+    private mutating func grasp(_ axis: Drag.Axis, from finger: Spot?, at moment: Date) {
         let pose = pose(at: moment)
         switch axis {
         case .down:
             guard [nil, .hours(.week)].contains(place.open) else { return }
             let length = room.way(onSite: pose.onSite)
-            grip = Grip(axis: axis, from: pose.opening, rest: 0, length: length)
+            grip = Grip(part: .opening, from: pose.opening, rest: 0, length: length)
         case .across:
             letGoOfStrip()
-            // During a long way a swipe starts where the strip is, not where it was going. A short
-            // one may be left over from the swipes before, and each of them counts.
-            let seen = period(place.unit, at: moment)
-            let goal = place.period(place.unit)
-            let near = -Design.Touch.near...Design.Touch.near
-            if !near.contains(where: { seen.advanced(by: $0) == goal }) {
-                read(day(at: moment))
-            }
+            let unit = unit(at: finger, moment)
+            if !isNearGoal(of: unit, at: moment) { read(day(at: moment)) }
             takeHold(at: moment)
-            let from = rest.week
-            let rest = motion.goal(of: .week) - from
-            grip = Grip(axis: axis, from: from, rest: rest, length: room.week)
+            grip = grip(on: unit, at: moment)
         }
         // Holds a movement that still runs, before the finger has gone any further.
         follow(0)
+    }
+
+    /// Returns whether a swipe starts where the strip is going, and not where it is seen.
+    ///
+    /// During a long way it does not. A short one may be left over from the swipes before, and each
+    /// of them counts. From one whole year to another there is no long way.
+    private func isNearGoal(of unit: Period.Unit, at moment: Date) -> Bool {
+        guard unit != .year || place.unit != .year else { return true }
+        let seen = period(unit, at: moment)
+        let goal = place.period(unit)
+        let near = -Design.Touch.near...Design.Touch.near
+        return near.contains { seen.advanced(by: $0) == goal }
     }
 
     private mutating func follow(_ way: Double) {
         guard var grip else { return }
         grip.way = way
         self.grip = grip
-        switch grip.axis {
-        case .down:
+        switch grip.part {
+        case .opening:
             let opening = grip.from + way / grip.length
             motion.hold(.opening, at: opening.clamped(to: 0...1))
-        case .across where place.unit != .year:
-            let weeks = way / grip.length
-            let more = max(abs(weeks) - 1, 0)
-            let far = min(abs(weeks), 1) + Design.Touch.give * more / (1 + more)
-            let rest = grip.rest * max(1 - abs(weeks), 0)
-            motion.hold(.week, at: grip.from + (weeks < 0 ? far : -far) + rest)
-        case .across:
-            // A year does not follow the finger.
-            motion.hold(.week, at: grip.from + grip.rest)
+        case .time where place.unit != .year: motion.hold(.week, at: grip.place)
+        // A year stands still while a finger goes over the weeks or the months.
+        case .time: motion.hold(.week, at: grip.from + grip.rest)
+        case .years: motion.hold(YearPlace(years: grip.place))
         }
     }
 
     private mutating func release(_ speed: Double, at moment: Date) {
         guard let grip else { return }
         self.grip = nil
-        switch grip.axis {
-        case .down:
+        switch grip.part {
+        case .opening:
             let isOpen = place.open != nil
             if opens(after: grip, speed, at: moment) != isOpen {
                 // A week that closes takes the events of its day along.
@@ -105,19 +83,27 @@ extension Screen {
                 place.tap(.hours(.week), today: today)
             }
             let push = speed / grip.length
-            hand(grip.part, over: push, atMost: Design.Touch.fastestPull, at: moment)
-        case .across:
-            let isFar = abs(grip.way) / grip.length > Design.Touch.swipe
-            let goesOn = abs(speed) > Design.Touch.quickSwipe ? speed * grip.way > 0 : isFar
-            if goesOn { place.move(by: grip.way < 0 ? 1 : -1, today: today) }
+            hand(.opening, over: push, atMost: Design.Touch.fastestPull, at: moment)
+        case .time(let unit):
+            go(on: grip, by: unit, speed)
             if place.unit == .year {
                 // A year takes no speed either.
                 settle(at: moment)
             } else {
                 let push = -speed / grip.length
-                hand(grip.part, over: push, atMost: Design.Touch.fastestSwipe, at: moment)
+                hand(.week, over: push, atMost: Design.Touch.fastestSwipe, at: moment)
             }
+        case .years:
+            go(on: grip, by: .year, speed)
+            handYears(over: -speed / scale(at: moment).width, at: moment)
         }
+    }
+
+    /// Goes on by one period after a finger that has gone far enough or leaves fast.
+    private mutating func go(on grip: Grip, by unit: Period.Unit, _ speed: Double) {
+        let isFar = abs(grip.way) / room.week > Design.Touch.swipe
+        let goesOn = abs(speed) > Design.Touch.quickSwipe ? speed * grip.way > 0 : isFar
+        if goesOn { place.move(by: grip.way < 0 ? 1 : -1, of: unit, today: today) }
     }
 
     /// Returns whether the week is open after a finger has pulled and left with a speed.

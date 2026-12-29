@@ -47,19 +47,30 @@ struct StripSwipeTests {
     }
 
     @Test
-    func `the momentum of the trackpad moves the strip on, but nothing in a year`() {
+    func `the momentum of the trackpad moves the strip on`() {
         hand.follow(.begins)
         hand.follow(.moves(-28))
         hand.follow(.runsOn(-28))
         #expect(abs(test.week - (start + 1)) < 0.001)
-        test.session.take(.tap(.hours(.year)))
-        test.rest()
+    }
+
+    @Test(arguments: [(-90.0, 1), (90.0, -1), (-20.0, 0)])
+    func `[SR-47608d630086/AK-wzd3] each swipe over a year goes on by one year at once`(
+        way: Double,
+        years: Int,
+    ) {
+        test.finish(.tap(.hours(.year)))
+        let year = test.year
         hand.follow(.begins)
-        hand.follow(.moves(28))
-        let left = test.week
-        hand.follow(.runsOn(28))
-        #expect(left > start + 2, "The cursor goes with the fingers")
-        #expect(test.week == left)
+        for _ in 1...4 { hand.follow(.moves(way / 4)) }
+        #expect(!frames.isRunning)
+        // The first part of the momentum says that the fingers have left, and the rest is lost.
+        for _ in 1...9 { hand.follow(.runsOn(way / 90)) }
+        #expect(frames.isRunning)
+        frames.run(for: 9)
+        test.rest()
+        #expect(test.year == year.advanced(by: years))
+        #expect(!frames.isRunning)
     }
 
     @Test

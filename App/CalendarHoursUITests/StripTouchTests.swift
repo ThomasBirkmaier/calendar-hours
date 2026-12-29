@@ -20,6 +20,19 @@ final class StripTouchTests: XCTestCase {
         }
     }
 
+    /// While a year is open, a flick of the strip goes on by one year.
+    func testFlickToAnotherYear() {
+        let app = InventedApp()
+        app.tap(.hoursOfYear)
+        XCTAssertTrue(app.frames("2027"))
+        app.flick(.forward)
+        XCTAssertTrue(app.frames("2028"))
+        app.flick(.back)
+        XCTAssertTrue(app.frames("2027"))
+        // The week of today is read again.
+        XCTAssertTrue(app.shows(week: "This week, 11 to 17 January"))
+    }
+
     /// A tap or a click goes to the week under it.
     func testTapOnAWeek() {
         let app = InventedApp()

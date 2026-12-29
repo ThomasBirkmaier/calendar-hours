@@ -70,7 +70,7 @@ html:not(.js) #hand{display:none}
 @media (max-width:999px) and (max-height:700px){.sheet .top{min-height:44px}h1{margin-top:0}.lead{margin-top:4px}.week{margin-top:6px}.key{padding-block:5px 4px}} /* an iPhone with the bars of Safari: the days in the line of the app stay in the first view */
 
 /* 4. the app: its picture, and at its head the same as text while the hand moves */
-.app{position:relative;z-index:1;scroll-margin-top:8px;width:var(--stage);margin-inline:calc(8px - 25px);border-radius:calc(30*var(--pt));background:var(--ground);box-shadow:0 0 0 var(--hair) var(--edge);display:grid}
+.app{position:relative;z-index:1;scroll-margin-top:8px;width:var(--stage);margin-inline:calc(8px - 25px);border-radius:calc(30*var(--pt));background:var(--ground);outline:var(--hair) solid var(--edge);display:grid}
 .app picture{grid-area:1/1;visibility:hidden;transition:visibility 0s .16s} /* the new picture comes over the old one, which stays until it is hidden */
 .app img{border-radius:calc(30*var(--pt))}
 .sheet:has(#o-start:checked) .p-start,.sheet:has(#o-week:checked) .p-week,.sheet:has(#o-site:checked) .p-site,.sheet:has(#o-month:checked) .p-month,.sheet:has(#o-year:checked) .p-year{z-index:1;visibility:visible;transition:none;animation:open .16s}
@@ -128,7 +128,7 @@ html:not(.js) #hand{display:none}
 .numbers label:last-child{border-bottom:var(--hair) solid var(--line)}
 .numbers label b{flex:0 0 max(4.6em,104*var(--u,0px));font-weight:600;color:var(--ink)}
 .numbers label span{flex:1 1 11em}
-.numbers label:has(:checked){border-color:transparent;border-radius:14px;box-shadow:0 0 0 var(--hair) var(--rail);padding-inline:14px;margin-inline:-14px}
+.numbers label:has(:checked){border-color:transparent;border-radius:14px;outline:var(--hair) solid var(--rail);padding-inline:14px;margin-inline:-14px}
 .numbers label:has(:checked)+label{border-top-color:transparent}
 .numbers label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .numbers input{position:absolute;opacity:0;pointer-events:none}
@@ -142,10 +142,10 @@ html:not(.js) #hand{display:none}
 /* 7. widgets in the sizes they have relative to each other. Their corners are a part of their height, so they fit at every size */
 .widgets{--w:calc((var(--stage) - 34px)/364);display:grid;grid-template-columns:1fr calc(170*var(--w));gap:14px;margin-top:36px;align-items:center}
 .widgets p{margin-top:6px;font-size:var(--small)}
-.widgets picture{overflow:hidden;box-shadow:0 0 0 var(--hair) var(--line)}
+.widgets picture{overflow:hidden;outline:var(--hair) solid var(--line)}
 .widgets .small{border-radius:17.5%}
 .widgets .medium,.widgets .lock{grid-column:1/-1;border-radius:8.2%/17.5%}
-.widgets .lock{border-radius:9.4%/14.7%;box-shadow:none}
+.widgets .lock{border-radius:9.4%/14.7%;outline:none}
 
 /* 8. what it does not do, where to get it */
 .facts{margin-top:44px}

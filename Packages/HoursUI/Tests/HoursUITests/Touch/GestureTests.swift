@@ -12,28 +12,39 @@ struct GestureTests {
     ])
     func `the speed says where a finger goes that has no way yet`(speed: CGPoint, axis: Drag.Axis) {
         let reader = DragReader()
-        #expect(reader.read(.begins, way: .zero, speed: speed) == [.begins(axis), .moves(0)])
+        let place = CGPoint(x: 300, y: 80)
+        let drags = reader.read(.begins, at: place, way: .zero, speed: speed)
+        #expect(drags == [.begins(axis, from: Spot(left: 300, top: 80)), .moves(0)])
     }
 
     @Test
     func `the first points say in which direction a finger goes`() {
         let reader = DragReader()
+        let place = CGPoint(x: 286, y: 89)
         let across = CGPoint(x: -14, y: 9)
+        // What lies under the finger counts where it came down.
         #expect(
-            reader.read(.begins, way: across, speed: .zero) == [.begins(.across), .moves(-14)]
+            reader.read(.begins, at: place, way: across, speed: .zero)
+                == [.begins(.across, from: Spot(left: 300, top: 80)), .moves(-14)]
         )
         let later = CGPoint(x: -20, y: 90)
-        #expect(reader.read(.goesOn, way: later, speed: .zero) == [.moves(-20)])
+        #expect(reader.read(.goesOn, at: place, way: later, speed: .zero) == [.moves(-20)])
         let speed = CGPoint(x: -300, y: 900)
-        #expect(reader.read(.ends, way: later, speed: speed) == [.moves(-20), .ends(speed: -300)])
+        #expect(
+            reader.read(.ends, at: place, way: later, speed: speed)
+                == [.moves(-20), .ends(speed: -300)]
+        )
     }
 
     @Test
     func `a finger that goes down opens the week`() {
         let reader = DragReader()
-        let down = CGPoint(x: 3, y: 12)
-        #expect(reader.read(.begins, way: down, speed: .zero) == [.begins(.down), .moves(12)])
-        #expect(reader.read(.isLost, way: down, speed: .zero) == [.lost])
+        let (place, down) = (CGPoint(x: 103, y: 92), CGPoint(x: 3, y: 12))
+        #expect(
+            reader.read(.begins, at: place, way: down, speed: .zero)
+                == [.begins(.down, from: Spot(left: 100, top: 80)), .moves(12)]
+        )
+        #expect(reader.read(.isLost, at: place, way: down, speed: .zero) == [.lost])
     }
 
     @Test(arguments: [

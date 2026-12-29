@@ -16,6 +16,9 @@ struct CalendarGridTests {
         for (index, cell) in cells.enumerated() {
             #expect(cell.left == (index.isMultiple(of: 2) ? place.left : cells[1].left))
             #expect(cell.width == (place.width - 28) / 2)
+            // The dots of a column stand below the name of the period or below one another.
+            #expect(room.calendarDot(in: cell).left == cell.left)
+            #expect(abs(room.calendarText(in: cell).left - cell.left - 16) < 1e-9)
         }
         #expect(abs(cells[1].left - cells[0].right - 28) < 1e-9)
         #expect(abs(cells[1].right - place.right) < 1e-9)

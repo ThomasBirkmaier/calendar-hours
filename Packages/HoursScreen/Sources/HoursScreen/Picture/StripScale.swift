@@ -22,6 +22,11 @@ public struct StripScale: Hashable, Sendable {
     /// How far the weeks beside the one at the cursor move away from it, because the glass of a
     /// wide window covers no other week, not even in a year.
     let aside: Double
+    /// The week at the cursor, as a place on the strip.
+    ///
+    /// It is the one that is read, but in a year the cursor stays at the edge when a hand pulls
+    /// this week out of sight.
+    private let origin: Double
     /// The width of a week for each zoom, as a power, so that a pinch feels the same everywhere.
     private let widths: Steps
     /// The same at rest, whether the strip passes the month now or not.
@@ -75,8 +80,7 @@ public struct StripScale: Hashable, Sendable {
         self.space = space
         self.pixels = pixels
         let sides = space.besideYear.mixed(with: space.besideDays, pose.share)
-        let weeks = pose.lastWeek - pose.firstWeek + 1
-        let least = ((space.frame.width - sides.left - sides.right) / weeks)
+        let least = ((space.frame.width - sides.left - sides.right) / pose.weeksOfYear.length)
             .clamped(to: space.weekInYear)
         // In a wide window no way of the fingers leads to something wider than a week, so they pull
         // at nothing.
@@ -91,6 +95,7 @@ public struct StripScale: Hashable, Sendable {
         let week = max(min(pose.week, pose.lastWeek), pose.firstWeek)
         let place = middle + (week - (pose.firstWeek + pose.lastWeek).half) * least
         cursor = space.cursor.mixed(with: place, pose.year)
+        origin = pose.week.mixed(with: week, pose.year)
         let keepsDays = least.part(of: Design.WideYear.keepsDays) * space.wide
         melting = pose.year * (1 - keepsDays)
         let shrinks = width.part(of: Design.WideYear.asideShrinks)
@@ -113,13 +118,13 @@ public struct StripScale: Hashable, Sendable {
 
     /// Returns where a place in time lies, at which a whole number is the middle of a week.
     func place(of week: Double) -> Double {
-        let way = week - pose.week
+        let way = week - origin
         return cursor + way * width + aside(way)
     }
 
     /// Returns the week whose middle lies nearest to a point.
     func week(at point: Double) -> Int {
-        let week = Int((pose.week + (point - cursor) / width).rounded())
+        let week = Int((origin + (point - cursor) / width).rounded())
         guard aside > 0 else { return week }
         // Where the weeks have moved for the glass, it can be the one beside this.
         let way = point - middle(of: week)

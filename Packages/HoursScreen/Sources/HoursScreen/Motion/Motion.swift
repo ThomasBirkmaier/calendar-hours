@@ -61,6 +61,21 @@ struct Motion: Hashable {
         self[part].go(to: goal, by: .moving(part, over: weeks), at: start, speed: speed)
     }
 
+    /// Sends the strip on to another year, which comes from the side.
+    ///
+    /// A year fills the strip, so its way takes no longer than that to the next week.
+    ///
+    /// - Parameters:
+    ///   - goal: Where it comes to rest.
+    ///   - speed: The speed that a hand gives the year, or nil when everything keeps its own.
+    ///   - start: The moment at which it sets out.
+    mutating func turn(to goal: Pose, speed: Double?, at start: Date) {
+        for part in Pose.Part.time {
+            let push = Pose.Part.year.contains(part) ? speed : nil
+            self[part].go(to: goal[part], by: .moving(part, over: 1), at: start, speed: push)
+        }
+    }
+
     /// Sends one of the numbers off with a spring of its own.
     mutating func send(_ part: Pose.Part, to goal: Double, by spring: Spring, at start: Date) {
         self[part].go(to: goal, by: spring, at: start, speed: nil)
