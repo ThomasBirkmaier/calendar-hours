@@ -52,7 +52,7 @@ struct DraftCalendars {
         try settings.setTarget(.seconds(144_000), from: .january2027, at: .now)
         let assignment = CalendarAssignment(settings, calendars: calendars)
         return Evaluation(
-            of: Period.week.days,
+            of: [Period.week.days],
             events: events.compactMap { CalendarEvent($0, clock: .current) },
             rules: EvaluationRules(settings, calendars: assignment),
             clock: .current,

@@ -22,7 +22,7 @@ extension EventIndex {
                     place: [meaning.sortedText] + spellings.map(\.key.text).sorted(),
                     hours: Dictionary(grouping: shares, by: \.day)
                         .mapValues { hours(of: $0.map(\.share)) },
-                    events: shares.map(\.share).filter(\.isStart).map(\.event).sorted(),
+                    events: shares.map(\.share).filter(\.isFirst).map(\.event).sorted(),
                 )
             }
             .sorted { $0.place.lexicographicallyPrecedes($1.place) }
