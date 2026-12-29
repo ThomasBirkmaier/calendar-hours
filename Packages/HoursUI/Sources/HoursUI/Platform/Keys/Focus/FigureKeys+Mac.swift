@@ -15,6 +15,8 @@
 
         func body(content: Content) -> some View {
             content
+                // The button itself would be a second stop, without a ring.
+                .focusable(false)
                 .focusable(isSeen, interactions: .activate)
                 .stands(for: stop, in: focus)
                 .modifier(FocusRing(stop: stop, form: PressFill.form))

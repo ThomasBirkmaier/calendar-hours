@@ -12,4 +12,14 @@ extension HomeTests {
         XCTAssertTrue(app.isClosed())
         XCTAssertTrue(app.frames("This week, 11 to 17 January"))
     }
+
+    /// Tab goes from the weeks to the days on site of the week and on to the hours of the month.
+    func testHoursOfTheMonthByKeysSR9537f7d274bbAKh5z7() {
+        let app = InventedApp(options: InventedApp.keyboardNavigation)
+        XCTAssertTrue(app.isClosed())
+        app.app.typeKey(.tab, modifierFlags: [])
+        app.app.typeKey(.tab, modifierFlags: [])
+        app.app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(app.isOpen(.hoursOfMonth))
+    }
 }

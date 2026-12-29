@@ -12,6 +12,9 @@ extension InventedApp {
     /// which the system fits to the real one.
     static let wide = ["-NSWindow Frame main", "0 0 1120 720 0 0 1120 743 "]
 
+    /// Lets Tab lead to buttons, as the keyboard navigation of System Settings does.
+    static let keyboardNavigation = ["-AppleKeyboardUIMode", "2"]
+
     /// The window with the figures.
     var window: XCUIElement { app.windows["main"] }
 

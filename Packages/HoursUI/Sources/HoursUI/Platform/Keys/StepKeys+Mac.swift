@@ -1,4 +1,5 @@
 #if os(macOS)
+    import AppKit
     import HoursScreen
     import SwiftUI
 
@@ -14,7 +15,11 @@
         func body(content: Content) -> some View {
             content
                 .overlay { DayStop(session: session) }
-                .modifier(KeyFocus(stop: $stop, session: session))
+                .modifier(
+                    KeyFocus(stop: $stop, session: session) {
+                        NSApplication.shared.isFullKeyboardAccessEnabled
+                    }
+                )
                 .onKeyPress(keys: ContentKey.all, phases: [.down, .repeat]) { press in
                     guard press.modifiers.isDisjoint(with: ContentKey.others),
                         let key = ContentKey(press.key),

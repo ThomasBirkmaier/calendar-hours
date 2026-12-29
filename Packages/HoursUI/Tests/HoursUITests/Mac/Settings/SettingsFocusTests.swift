@@ -13,6 +13,8 @@ struct SettingsFocusTests {
     @MainActor
     private final class Note {
         var stop: ContentStop?
+        /// Whether the system leads the keys to buttons.
+        var leadsToButtons = true
 
         deinit {
             // Nothing has to be given back.
@@ -38,7 +40,7 @@ struct SettingsFocusTests {
                 }
             }
             .onAppear { stop = Self.figure }
-            .modifier(KeyFocus(stop: $stop, session: session))
+            .modifier(KeyFocus(stop: $stop, session: session) { note.leadsToButtons })
             .onChange(of: stop) { note.stop = $1 }
         }
 
@@ -100,5 +102,16 @@ struct SettingsFocusTests {
         session.take(.tap(.settings(.goal)))
         await reach(Self.word(.goal))
         #expect(session.screen.place.isInSettings)
+    }
+
+    @Test
+    func `they stay where they are when the system leads them to no button`() async {
+        note.leadsToButtons = false
+        session.take(.tap(.settings(nil)))
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(session.screen.place.isInSettings && note.stop == Stage.figure)
+        session.take(.back)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(note.stop == Stage.figure)
     }
 }

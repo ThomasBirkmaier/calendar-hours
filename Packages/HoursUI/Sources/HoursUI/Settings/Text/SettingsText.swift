@@ -68,6 +68,7 @@ struct SettingsText: View {
         }
         .mask { ScrollFade(watch: watch) }
         .frame(height: geometry.area)
+        .keepsKeysTogether()
         .onChange(of: page.openPlace) { if $1 == nil { goBack() } }
         .onChange(of: geometry) { if let question { keepInView(question) } }
         // The text has the new room only after the change that has given it.

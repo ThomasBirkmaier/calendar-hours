@@ -124,7 +124,9 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   "+2", otherwise the strip. Without a focus no key would reach the content. So every button of the content
   is a stop, but for the ones that Escape stands for: beside a sheet and beside an open question.
 - When the settings open, the focus goes to their first word, or to the one whose question is open, and Tab
-  goes on through the words and what their questions offer. When they close, it goes back to where it was.
+  goes on through the words and what their questions offer, column by column, before it goes to the days and
+  the strip. When they close, it goes back to where it was. Without keyboard navigation in System Settings no
+  word takes the focus, so it stays where it is.
 - The ring is a line of `Design.Line.target`, 2 outside of the box of a figure, a day or a calendar, and for
   the strip of the glass. It is seen from the first key without ⌘ to the next click, and only in the window
   in front. That of the system is thick, and around the strip it would be there from the start. Figures take
