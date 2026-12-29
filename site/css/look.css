@@ -25,6 +25,7 @@
   --side:max(32px,(100vw - 1184*var(--u))/2);
   --text:max(1rem,.5rem + 8.5*var(--u)); --small:max(.875rem,.45rem + 7.3*var(--u)); --h1:max(1.5rem,44*var(--u)); --h2:max(1.3rem,.75rem + 12*var(--u)); --gap:calc(104*var(--u));
 }}
+/* A frame is a border or an outline: a browser never rounds those to nothing. A shadow of this width loses sides in Safari when the page is zoomed out. */
 @media (min-resolution:1.5dppx){:root{--hair:.5px}}
 @media (min-resolution:2.5dppx){:root{--hair:.3334px}}
 
@@ -52,7 +53,7 @@ p,dd,label span{text-wrap:pretty}
 .top a::after,.foot a::after{content:"";position:absolute;inset:50% -8px auto;height:44px;translate:0 -50%}
 .top{display:flex;align-items:center;justify-content:space-between;font-size:var(--small);color:var(--soft);min-height:48px}
 .name{display:flex;align-items:center;gap:.6em;font-size:var(--text);font-weight:600;color:var(--ink)}
-.name img{width:30px;height:30px;border-radius:23%;box-shadow:0 0 0 var(--hair) var(--edge)}
+.name img{width:30px;height:30px;border-radius:23%;outline:var(--hair) solid var(--edge)}
 a.name{text-decoration:none}
 .foot{display:flex;flex-wrap:wrap;gap:12px 28px;padding-block:20px 32px;font-size:var(--small);color:var(--soft)}
 
