@@ -88,30 +88,9 @@ quit_app() {
   sleep 1
 }
 
-# Prints a file as it is, for a picture in all its pixels.
-# Usage: hand_out <name> <file>
-hand_out() {
-  local bytes sum
-  bytes="$(wc -c <"$2" | tr -d ' ')"
-  sum="$(cksum <"$2" | cut -d ' ' -f 1)"
-  printf 'picture-begin %s.png %s %s\n' "$1" "${bytes}" "${sum}"
-  base64 <"$2" | tr -d '\n' | fold -w 2000
-  printf '\npicture-end %s.png\n' "$1"
-}
-
 # Prints the number of the window of the app.
 window() {
   "${OUT}/windows" | awk '$2 == 0 { print $1; exit }'
-}
-
-# Takes the window with its shadow, in all its pixels.
-# Usage: snap <name>
-snap() {
-  local file="${OUT}/$1.png" number
-  check_alive "before the picture $1"
-  number="$(window)"
-  "${LIMIT}" 10 screencapture -x -l "${number}" "${file}" || return 0
-  hand_out "$1" "${file}"
 }
 
 # Takes a small picture of the window.
@@ -123,35 +102,6 @@ glance() {
   "${LIMIT}" 10 screencapture -x -o -l "${number}" "${file}" || return 0
   sips -Z 1120 "${file}" >/dev/null
   show_picture "$1" "${file}"
-}
-
-# Presses a key and takes pictures on the way that follows.
-# Usage: film <name> <key as AppleScript names it>
-film() {
-  local number step shots=()
-  number="$(window)"
-  ask_app 'set frontmost to true'
-  ask "$2" &
-  shots+=("$!")
-  for step in 01 02 03 04 05 06 07 08 09 10 11 12; do
-    screencapture -x -o -l "${number}" "${OUT}/$1-${step}.png" &
-    shots+=("$!")
-    sleep 0.08
-  done
-  # The display goes on, so there is no waiting for everything.
-  wait "${shots[@]}" || true
-  sleep 2
-  for step in 01 02 03 04 05 06 07 08 09 10 11 12; do
-    sips -Z 640 "${OUT}/$1-${step}.png" >/dev/null
-    show_picture "$1-${step}" "${OUT}/$1-${step}.png"
-  done
-}
-
-# Goes with the pointer to a button, or to a place when there is none with these words.
-# Usage: point <words> <left> <top> [press]
-point() {
-  "${OUT}/point" "$@" || true
-  sleep 2
 }
 
 # Presses the key Tab again and again and tells what has the focus each time.
@@ -172,10 +122,10 @@ go_by_keys() {
   printf 'by keys: %s\n' "$*"
   start_app -settings complete "$@"
   ask_app 'set frontmost to true'
-  go_on 7
+  go_on 1
   press 'keystroke "," using command down'
   "${OUT}/point" '?' || true
-  go_on 5
+  go_on 10
   glance "tab${1:-}"
   quit_app
 }
@@ -185,59 +135,23 @@ go_by_keys() {
 display="$!"
 sleep 8
 cat "${OUT}/display.log"
-start_app -settings complete
-ask_app 'set position of window 1 to {160, 60}'
-ask_app 'set size of window 1 to {1120, 772}'
-sleep 2
-film opens 'keystroke "," using command down'
-snap settings-light
-point Vacation 1000 170
-glance vacation-light
-point 60 1000 400
-glance goal-light
-point 36 900 370 press
-glance targets-light
-point '' 1439 899
-glance targets-away-light
-press 'key code 53'
-point Holidays 1000 200 press
-glance holidays-light
-press 'key code 53'
-film closes 'key code 53'
-press 'keystroke "2" using command down'
-film from-month 'keystroke "," using command down'
-press 'key code 53'
-press 'keystroke "1" using command down'
-ask_app 'set size of window 1 to {900, 740}'
-sleep 2
-film page 'keystroke "," using command down'
-point Commute 600 300
-glance commute-page-light
-point Office 300 300 press
-glance work-page-light
-press 'key code 53'
-press 'key code 53'
-ask 'tell appearance preferences to set dark mode to true'
-sleep 2
-ask_app 'set size of window 1 to {440, 780}'
-sleep 2
-film column 'keystroke "," using command down'
-glance settings-column-dark
-ask_app 'set size of window 1 to {1120, 772}'
-point 60 1000 400
-snap settings-dark
-quit_app
-start_app -settings empty
-ask_app 'set position of window 1 to {160, 60}'
-ask_app 'set size of window 1 to {1120, 772}'
-point '' 1439 899
-glance first-start-dark
-quit_app
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 go_by_keys
-go_by_keys -inner YES
-go_by_keys -scroll YES
-found="$(log show --last 5m --style compact --predicate 'subsystem == "focus"' || true)"
-cut -c 1-420 <<<"${found}"
+go_by_keys -stay YES
+go_by_keys -stay YES -section YES
+go_by_keys -stay YES -inside YES
+go_by_keys -stay YES -scroll YES -inside YES
+go_by_keys -keys YES
+printf 'by keys in the titles of the month\n'
+start_app -settings complete
+ask_app 'set frontmost to true'
+go_on 2
+ask 'keystroke " "'
+sleep 2
+go_on 5
+glance tab-titles
+quit_app
+found="$(log show --last 12m --style compact --predicate 'subsystem == "focus"' || true)"
+cut -c 1-1500 <<<"${found}"
 kill "${display}"
 exit "${wrong}"

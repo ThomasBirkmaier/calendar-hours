@@ -1,5 +1,6 @@
 #if os(macOS)
     import AppKit
+    import Foundation
     import HoursCore
     import HoursScreen
     import OSLog
@@ -42,7 +43,10 @@
             content
                 .environment(\.contentStop, stop)
                 .environment(\.showsFocus, sight.isByKeys)
-                .onAppear { sight.watch() }
+                .onAppear {
+                    sight.watch()
+                    KeyOrder.watch()
+                }
                 .onDisappear { sight.end() }
                 .modifier(FocusKeeper(stop: stop, word: word, session: session))
                 .onChange(of: stop.wrappedValue, tell)
@@ -51,6 +55,7 @@
                     question = if case .settings(let next) = open { next ?? question } else { nil }
                 }
                 .onChange(of: session.screen.place.isInSettings) { _, isOpen in
+                    if UserDefaults.standard.bool(forKey: "stay") { return }
                     let next = isOpen ? word : before ?? .strip
                     before = isOpen ? stop.wrappedValue : nil
                     stop.wrappedValue = next

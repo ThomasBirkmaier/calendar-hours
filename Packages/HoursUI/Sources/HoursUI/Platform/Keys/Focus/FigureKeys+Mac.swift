@@ -18,6 +18,7 @@
                 .modifier(LeftOut(key: "inner"))
                 .focusable(isSeen, interactions: .activate)
                 .stands(for: stop, in: focus)
+                .preference(key: TabStops.self, value: isSeen ? [stop] : [])
                 .modifier(FocusRing(stop: stop, form: PressFill.form))
                 .onChange(of: stop) { last, next in
                     // It is the same button, but the click now asks for something else.

@@ -58,8 +58,11 @@ struct SettingsText: View {
                 alignment: .topLeading,
             )
             .background { ClosingButton(page: page, take: take) }
+            .modifier(LeftOut(key: "inside"))
         }
         .modifier(LeftOut(key: "scroll"))
+        .modifier(LeftOut(key: "section"))
+        .modifier(LeftOut(key: "keys"))
         .scrollPosition($position)
         // With a mouse, a Mac would show them all the same if they were only hidden.
         .scrollIndicators(.never)
