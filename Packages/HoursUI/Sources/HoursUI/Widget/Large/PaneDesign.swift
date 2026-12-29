@@ -44,7 +44,7 @@ enum PaneDesign {
 
     /// The long shadow that falls down from it.
     enum Far {
-        static let strength: Strength = (0.15, 0.45)
+        static let strength: Strength = (0.11, 0.45)
         static let radius = 21.0
         static let lower = 13.0
     }
@@ -52,9 +52,9 @@ enum PaneDesign {
     /// How strong the pane is where the system gives the colour.
     enum Clear {
         /// At its top and at its foot, and between its round shoulders.
-        static let top = 0.24
-        static let upper = 0.13
-        static let lower = 0.1
+        static let top = 0.3
+        static let upper = 0.17
+        static let lower = 0.13
         static let foot = 0.04
         /// The part of the height that a shoulder has.
         static let shoulder = 0.05

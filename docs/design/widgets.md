@@ -65,11 +65,11 @@ the dark from #1E1E1E to #0D0D0D. Light comes from above:
 - The edge is `Design.Line.plain` wide: #D4D4D4, in the dark from #9E9E9E at the top to #3D3D3D in the middle.
   It ends before the foot, where only the shadow follows. A line above it would look like a second edge.
 - Three shadows of black fall down from it, each with its radius, its way down and its strength on a light and on
-  a dark background: 3, 2.5 and 0.34 or 0.8 where it stands, 7, 4 and 0.2 or 0.6 around it, and 21, 13 and 0.15
+  a dark background: 3, 2.5 and 0.34 or 0.8 where it stands, 7, 4 and 0.2 or 0.6 around it, and 21, 13 and 0.11
   or 0.45 for the long one. The first week below keeps a contrast of 4.5 to 1.
 
 For a person who asks for more contrast the edge has the tone `edge`. Where the system gives the colour, there is
-no shadow: the pane has 0.24 of the strength at its top, soon 0.13, and 0.04 at its foot, and its edge 0.9 at the
+no shadow: the pane has 0.3 of the strength at its top, soon 0.17, and 0.04 at its foot, and its edge 0.9 at the
 upper left and the lower right corner and 0.35 between them.
 
 | Element | Place | Look |

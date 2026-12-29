@@ -41,13 +41,24 @@ struct LargeViewTests {
         width: Int,
         height: Int,
     ) async throws {
+        let phone = CGSize(width: width, height: height)
+        let part = phone.height / LargeDesign.height
+        let glass = LargeDesign.glass(in: Self.size).applying(.init(scaleX: part, y: part))
+        let corner = LargeDesign.Glass.corner * part
+        // Beside the glass and close below it lies its shadow.
+        let beside = CGRect(
+            x: 8,
+            y: glass.minY + corner,
+            width: 6,
+            height: glass.height - corner - corner,
+        )
+        let below = CGRect(x: 0, y: glass.maxY + 14, width: 14, height: phone.height)
+        let left = [beside, below]
+        let right = left.map { $0.offsetBy(dx: phone.width - $0.maxX - $0.minX, dy: 0) }
         for access in [CalendarAccess.granted, .denied] {
-            let phone = CGSize(width: width, height: height)
             let drawing = try await widget(access: access, size: phone).drawing
             #expect(drawing.foot > height * 9 / 10 && drawing.foot < height - 5)
-            for left in [0, width - 14] {
-                #expect(!drawing.isPainted(in: CGRect(x: left, y: 0, width: 14, height: height)))
-            }
+            for edge in left + right { #expect(!drawing.isPainted(in: edge)) }
         }
     }
 
