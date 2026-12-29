@@ -18,7 +18,13 @@ struct StripTouch: Hashable {
     var hasScrolled = false
     /// Whether two fingers have zoomed the strip while it lay there.
     var hasZoomed = false
+    /// Where a pull from one year to another has begun, or nil when the hand moves the weeks or the
+    /// glass.
+    var start: YearPull?
     private(set) var hand: Hand
+
+    /// The pull from one year to another, as long as nobody zooms.
+    var pull: YearPull? { hasZoomed ? nil : start }
 
     /// Whether the strip would only run on because two fingers have left it.
     ///

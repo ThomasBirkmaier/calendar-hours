@@ -101,6 +101,24 @@ struct YearLabelsTests {
     }
 
     @Test
+    func `on the way to another year each month goes as it leaves the strip`() {
+        let first = Months.number(of: Month(1, of: 2_026))
+        for step in 1..<100 {
+            var pose = Pose.resting(.hours(.year), on: Day(4, 1, 2_026))
+            let place = YearPlace(years: 2_026 + Double(step) / 100)
+            (pose.firstWeek, pose.lastWeek) = (place.weeks.first, place.weeks.last)
+            let labels = labels(StripScale(pose))
+            // The months follow one after the other, from those of this year to those of the next.
+            let months = labels.map(\.id)
+            #expect(zip(months, months.dropFirst()).allSatisfy { $0 + 1 == $1 })
+            #expect((12...13).contains(months.count) && (first...first + 12).contains(months[0]))
+            #expect(labels.dropFirst().dropLast().allSatisfy { $0.name.opacity == 1 })
+            let names = labels.compactMap(\.name.label?.room)
+            #expect(zip(names, names.dropFirst()).allSatisfy { $0.right <= $1.left })
+        }
+    }
+
+    @Test
     func `in a year the figures of the hours go before those of the days come`() {
         var scenario = Scenario()
         scenario.addOrdinaryDays(Day(1, 9, 2_026)...Day(9, 10, 2_026))

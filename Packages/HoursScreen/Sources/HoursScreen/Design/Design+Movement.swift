@@ -7,6 +7,11 @@ extension Design {
         static let quickPull = 350.0
         /// After this way, in weeks, a swipe goes on to the next period.
         static let swipe = 0.4
+        /// After this way, in points, a strip that a hand has pulled aside goes on to the next
+        /// year.
+        static let year = 80.0
+        /// A finger gets hold of the narrow glass over a year as if it were as wide as this.
+        static let glass = 44.0
         /// After this part of the way, a pull opens or closes the week.
         static let pull = 0.33
         /// So many periods away from its goal, a strip that runs has only a short way left.
@@ -15,6 +20,8 @@ extension Design {
         static let give = 0.25
         /// The most speed that a swipe hands over, in weeks per second.
         static let fastestSwipe = 8.0
+        /// The same to another year, in ways that are left per second.
+        static let fastestYear = 8.0
         /// The most speed that a pull hands over, in whole ways per second.
         static let fastestPull = 6.0
         /// Slower than this, in weeks per second, the strip seems to rest, so a touch can be a tap.

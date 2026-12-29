@@ -25,13 +25,14 @@ extension Screen {
             // A touch that stops the strip, takes it over or comes beside another finger is no tap.
             let canBeTap = held.isEmpty && !runs(at: moment)
             // Only one finger at a time moves the strip, the last one.
-            if grip?.axis == .across { grip = nil }
-            let glass = RunnerShape(on: scale(at: moment)).rest
-            touch = StripTouch(at: start, finger: finger, glass: glass)
+            if grip?.goesThroughTime == true { grip = nil }
+            touch = StripTouch(at: start, finger: finger, glass: glass(at: moment))
             touch?.hasZoomed = pinchedWidth != nil
             noTaps = nil
             if !canBeTap { spoilTap() }
             handOver(at: moment)
+            let pull = yearPull(at: moment)
+            touch?.start = pull
             stop(at: moment)
         case .moved(let next):
             guard let last = touch, next != last.offset else { return }
@@ -58,8 +59,13 @@ extension Screen {
     /// The weeks get narrower under them, so their middle would lead far away. The system tells the
     /// end of the zoom only once both have left, so one that stays moves nothing either.
     private mutating func go(by points: Double, at moment: Date) {
-        guard pinchedWidth == nil, touch?.isMomentumOfPinch != true else { return }
-        let way = direction(at: moment) * points / scale(at: moment).width
+        guard pinchedWidth == nil, let touch, !touch.isMomentumOfPinch else { return }
+        let width = scale(at: moment).width
+        if let pull = touch.pull {
+            go(on: pull, by: points / width, at: moment)
+            return
+        }
+        let way = direction(at: moment) * points / width
         let week = motion.pose(at: moment).week
         bring(to: withinYear(week + way, from: week, at: moment), at: moment)
         readWeek(at: moment)
@@ -67,15 +73,20 @@ extension Screen {
         settle(at: moment)
     }
 
-    /// Returns the offset at which the strip rests on a week, near the one that the momentum of the
-    /// system leads to.
+    /// Returns the offset at which the strip rests on a week or on a whole year, near the one that
+    /// the momentum of the system leads to.
     public func landing(near proposed: Double, at moment: Date) -> Double {
         guard let touch else { return proposed }
         let offset = touch.offset
-        let week = motion.pose(at: moment).week
         let width = scale(at: moment).width
-        // In a year nothing runs on, because the cursor follows the finger, and neither does what
-        // two fingers have zoomed.
+        if let pull = touch.pull {
+            let now = motion.pose(at: moment).yearPlace
+            let goal = pull.landing(from: now, after: (proposed - offset) / width, width: width)
+            return offset + now.distance(to: goal) * width
+        }
+        let week = motion.pose(at: moment).week
+        // The glass over a year does not run on, because it follows the finger, and neither does
+        // what two fingers have zoomed.
         let isStill = unit(at: moment) == .year || touch.hasZoomed
         let goal = isStill ? week : week + (proposed - offset) / width
         return offset + direction(at: moment) * (goal.rounded() - week) * width
@@ -129,12 +140,16 @@ extension Screen {
     /// Holds the strip where it is seen, so that the person reads the week that is there.
     mutating func stop(at moment: Date) {
         takeHold(at: moment)
-        readWeek(at: moment)
-        settle(at: moment)
+        if let pull = touch?.pull {
+            go(on: pull, by: 0, at: moment)
+        } else {
+            readWeek(at: moment)
+            settle(at: moment)
+        }
     }
 
     /// Returns 1 while the strip follows the finger, or -1 while a year is seen, in which the
-    /// cursor follows it.
+    /// glass follows it.
     private func direction(at moment: Date) -> Double {
         pose(at: moment).unit == .year ? -1 : 1
     }

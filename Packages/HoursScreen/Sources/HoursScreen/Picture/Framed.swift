@@ -24,8 +24,7 @@ struct Framed {
     }
 
     private static func weeks(of period: Period) -> Stretch {
-        let numbers = Weeks.touching(period)
-        return Stretch(first: Double(numbers.lowerBound), last: Double(numbers.upperBound))
+        Stretch(Weeks.touching(period))
     }
 
     private static func days(of period: Period) -> Stretch {

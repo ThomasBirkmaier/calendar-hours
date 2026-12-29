@@ -16,10 +16,12 @@ struct RandomTouchesTests {
         var week = Self.trace
         var zoom = Self.trace
         var opening = Self.trace
+        /// The way of a finger above the strip that pulls the years along, in points.
+        var years = 0.0
 
         /// Returns the most that anything on the strip may move, in points, unless it zooms.
         func points(_ scale: StripScale) -> Double {
-            zoom > Self.trace ? .infinity : week * scale.width + Self.tracePoints
+            zoom > Self.trace ? .infinity : max(week * scale.width, years) + Self.tracePoints
         }
     }
 
@@ -86,7 +88,7 @@ struct RandomTouchesTests {
             #expect(abs(after.onSite - before.onSite) <= Leap.trace)
             #expect(screen.place.countsDaysOnSite || !isAboutRates(screen.place.open))
             if [nil, .stay(nil)].contains(screen.journey) {
-                #expect(screen.tellsOfWeekUnderCursor(at: moment))
+                #expect(screen.tellsOfWhatIsSeen(at: moment))
             }
         }
         screen.drag(.lost, at: moment)
@@ -108,13 +110,13 @@ struct RandomTouchesTests {
         }
     }
 
-    /// Returns whether a step has put another year in the place of a whole one that rests there.
+    /// Returns whether a step has put a year far away in the place of a whole one that rests there.
     ///
     /// A changed setting never does so.
     private func replacesYear(_ old: Screen, by new: Screen, at moment: Date) -> Bool {
         guard !new.isAway(at: moment) else { return false }
-        let years = [old, new].map { $0.place.period(.year) }
-        return old.pose(at: moment).year > 0.99 && years[0] != years[1]
+        let years = [old, new].map { $0.pose(at: moment).yearPlace.years }
+        return old.pose(at: moment).year > 0.99 && abs(years[0] - years[1]) > 1.5
             && [old, new].allSatisfy { $0.place.unit == .year }
     }
 
@@ -172,12 +174,14 @@ struct RandomTouchesTests {
             let step = Double.random(in: -60...60, using: &dice)
             hand.way += step
             // The finger also leads on what is left of the movement that it has taken over.
-            let weeks = 1 + abs(screen.grip?.rest ?? 0)
+            let more = 1 + abs(screen.grip?.rest ?? 0)
             screen.drag(.moves(hand.way), at: moment)
             return Leap(
-                week: fastest * weeks * abs(step) / 56 + Leap.trace,
+                week: fastest * more * abs(step) / 56 + Leap.trace,
                 // The way of a week that was pulled without days on site is a little shorter.
                 opening: abs(step) / screen.room.way(onSite: 0) + Leap.trace,
+                // On the way into a year of 53 weeks the strip goes on by one week more.
+                years: more * abs(step) * 53 / 52,
             )
         }
         return Leap()

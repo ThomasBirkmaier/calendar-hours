@@ -54,8 +54,8 @@ public struct Screen: Hashable, Sendable {
 
     /// The numbers that fingers hold.
     var held: [Pose.Part] {
-        let parts = [touch == nil ? nil : .week, grip?.part]
-        return parts.compactMap(\.self) + (pinchedWidth == nil ? [] : Pose.Part.pinched)
+        let strip = touch.map { $0.pull == nil ? [Pose.Part.week] : Pose.Part.year } ?? []
+        return strip + (grip?.parts ?? []) + (pinchedWidth == nil ? [] : Pose.Part.pinched)
     }
 
     /// The pose of the place alone.
@@ -122,7 +122,7 @@ public struct Screen: Hashable, Sendable {
 
     /// Returns the same day for what is seen at the moment.
     func day(at moment: Date, seen pose: Pose) -> Day {
-        dayOfJourney(at: moment) ?? day(in: pose.nearestWeek, at: moment)
+        dayOfJourney(at: moment) ?? day(inYearOf: pose, day(in: pose.nearestWeek, at: moment))
     }
 
     /// Returns the week, the month or the year that the figures tell of at a moment.
@@ -168,7 +168,7 @@ public struct Screen: Hashable, Sendable {
         case .hours(let day): place.openHours(of: day, in: room.arrangement)
         case .title(let title): place.toggle(title, in: period(place.unit, at: moment))
         case .frame(let unit): place.frame(unit)
-        case .move(let count): place.move(by: count, today: today)
+        case .move(let count): place.move(by: count, of: place.unit, today: today)
         case .today: place.goToToday(today)
         case .back, .rules: place.goBack(today: today, in: room.arrangement)
         case .visit, .day, .event, .nextEvent: read(step, at: moment)
@@ -229,7 +229,7 @@ extension Screen {
         if !isAway(at: moment) { read(day(at: moment)) }
     }
 
-    /// Returns whether a finger cannot lead the strip out of the year.
+    /// Returns whether a finger cannot lead the glass out of the year.
     ///
     /// Two fingers decide themselves how much time is seen, whatever is open.
     func staysInYear(at moment: Date) -> Bool {
@@ -239,7 +239,6 @@ extension Screen {
     /// Returns the length of the period that the strip frames at a moment.
     ///
     /// Unlike that of the place, it knows the weeks to which a changed setting has led the strip.
-    /// In a year the cursor follows a hand, and no momentum counts.
     public func unit(at moment: Date) -> Period.Unit { isAway(at: moment) ? .week : place.unit }
 
     /// Lets a week that no month and no year frames tell of the month and the year of today or of

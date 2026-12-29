@@ -32,6 +32,8 @@ extension Design {
         static let right = 6.0
         /// The space between two names in a year.
         static let between = 3.0
+        /// After so many weeks on the way to another year, December and January have drawn back.
+        static let parting = 2.0
         /// The room in which every month fits with three letters, and the one in which figures
         /// with three digits do.
         static let shortMonth = 28.0
