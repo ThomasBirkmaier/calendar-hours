@@ -34,7 +34,9 @@ press() {
 
 # Refuses to go on without the app.
 check_alive() {
-  pgrep -x "${NAME}" >/dev/null || fail "the app is gone: $1"
+  pgrep -x "${NAME}" >/dev/null && return
+  printf 'the app is gone: %s\n' "$1"
+  wrong=1
 }
 
 # Takes a picture of the window, or of the whole screen when asked for or when nobody tells where
@@ -165,6 +167,11 @@ tell_windows() {
   ask_app 'get {name, position, size} of windows'
 }
 
+# Closes the window of the settings by its button, because a key would go to the window in front.
+close_settings() {
+  ask_app 'click button 1 of (first window whose name contains "ettings")'
+}
+
 # Lets a hand do something over the strip of the window with the figures and prints what comes of
 # it: what the monitor sees, what the reader makes of it and where the hand leads the strip.
 # Usage: act <name> <drag, click or swipe>
@@ -202,10 +209,11 @@ tell_windows
 act 'after the question of the system' swipe
 act 'after the question of the system' drag
 act 'after the question of the system' swipe
-ask 'keystroke "w" using command down'
+close_settings
 sleep 1
 tell_windows
-act 'after the first window' swipe
+act 'after the settings' swipe
+act 'after the settings' drag
 take real all
 pkill -x "${NAME}" || true
 sleep 2
@@ -224,7 +232,7 @@ cat "${OUT}/app.log"
 tell_windows
 take first all
 act 'with the settings open' swipe
-ask 'keystroke "w" using command down'
+close_settings
 sleep 1
 act 'after the settings' swipe
 act 'after the settings' click
