@@ -13,7 +13,7 @@
         func seenDays(density: Double) -> [DayPlace] {
             let moment = moment(ofFrame: restsFrom)
             guard screen.room.fits, let figures = figures(at: moment) else { return [] }
-            let week = week(at: moment, figures.week.note)
+            let week = week(at: moment, figures.week.note, in: .full)
             let measures = measures(at: moment, density: density)
             let openDay = openDay(of: figures, in: week, measures)
             return days(in: week).filter { openDay?.hides($0) != true }
