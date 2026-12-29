@@ -2,7 +2,7 @@ import HoursScreen
 import SwiftUI
 
 extension EnvironmentValues {
-    /// What a click on the figure below the pointer asks for, or nil beside all figures.
+    /// What the figure below the pointer tells of, or nil beside all figures.
     @Entry
-    var stepBelowPointer: Step?
+    var figureBelowPointer: SpokenHome.Element.Subject?
 }

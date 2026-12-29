@@ -33,10 +33,6 @@ public final class Session {
     private(set) var isUnderWay = false
     /// What has hold of the strip.
     var hold = Hold()
-    /// How often something beside the settings has led to them while they are open there.
-    ///
-    /// Their window comes to the front each time.
-    var settingsCalls = 0
     /// Whether the app asks now if all settings are to be deleted.
     var asksForDeletion = false
     /// How often the picture has jumped, because the person wants less motion.
@@ -136,8 +132,7 @@ public final class Session {
         edit(&next, moment)
         guard next != screen else { return }
         changed = moment
-        let (last, new) = (screen.place, next.place)
-        let opensOther = new.open != last.open || new.beside != last.beside
+        let opensOther = next.place.open != screen.place.open
         screen = next
         pointing.read(next, at: moment)
         // The app proposes settings only while the settings are open.

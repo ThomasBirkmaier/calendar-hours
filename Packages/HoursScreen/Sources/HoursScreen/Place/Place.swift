@@ -79,21 +79,16 @@ public struct Place: Hashable, Sendable {
     /// week, or the days show the events of another calendar.
     public internal(set) var event: DayEvent?
     private var cover: Cover?
-    /// The settings while they are open in a window of their own, with one of their questions or
-    /// none, or nil.
-    ///
-    /// They cover nothing here, so what is open stays so, and the strip keeps what it frames.
-    public private(set) var beside: Open?
 
     /// What is open, or nil at rest.
     ///
     /// The settings lie above what was open before them, and that is open again after them.
     public var open: Open? {
-        if case .settings(let question) = cover { .settings(question) } else { opened?.onShow }
+        if case .settings(let question) = cover { .settings(question) } else { below }
     }
 
-    /// What was open before the settings and is open again after them, or nil.
-    var below: Open? { isInSettings ? opened?.onShow : nil }
+    /// What is open apart from the settings, which lie above it, or nil.
+    var below: Open? { opened?.onShow }
 
     /// The day whose events are on show, above what is open, or nil.
     ///
@@ -111,11 +106,11 @@ public struct Place: Hashable, Sendable {
     /// The length of the period that the strip frames and that a step in time moves by.
     public var unit: Period.Unit { open?.unit ?? .week }
 
-    /// Whether the settings are open, with a question or without one.
-    var isInSettings: Bool { if case .settings = cover { true } else { false } }
+    /// The length of the period in which a menu opens something, which the settings close for.
+    public var unitOfMenu: Period.Unit { below?.unit ?? .week }
 
-    /// Whether the settings are open, above the figures or beside them.
-    var hasSettings: Bool { isInSettings || beside != nil }
+    /// Whether the settings are open, with a question or without one.
+    public var isInSettings: Bool { if case .settings = cover { true } else { false } }
 
     /// Creates the place in the week of today with nothing open.
     init(today: Day, countsDaysOnSite: Bool) {
@@ -123,10 +118,8 @@ public struct Place: Hashable, Sendable {
         self.countsDaysOnSite = countsDaysOnSite
     }
 
-    /// Returns whether a question of the settings is open, above the figures or beside them.
-    func asks(_ question: Question) -> Bool {
-        cover == .settings(question) || beside == .settings(question)
-    }
+    /// Returns whether a question of the settings is open.
+    func asks(_ question: Question) -> Bool { cover == .settings(question) }
 
     /// Returns the period of a length that the person reads.
     func period(_ unit: Period.Unit) -> Period {
@@ -145,30 +138,14 @@ extension Place {
         close(.goal)
     }
 
-    /// Closes a question of the settings when it is open, above the figures or beside them.
-    ///
-    /// The settings stay open.
+    /// Closes a question of the settings when it is open, and leaves them open.
     mutating func close(_ question: Question) {
         if cover == .settings(question) { cover = .settings(nil) }
-        if beside == .settings(question) { beside = .settings(nil) }
-    }
-
-    /// Opens one of the questions of the settings in their own window, or closes it when it is
-    /// open.
-    ///
-    /// Without a question it opens or closes the settings.
-    mutating func tapBeside(_ question: Question?) {
-        let closes = question == nil && beside != nil
-        beside = closes ? nil : .settings(beside == .settings(question) ? nil : question)
     }
 
     /// Starts anew in the week of another day.
-    ///
-    /// Only the settings beside it stay.
     mutating func restart(on today: Day) {
-        let last = beside
         self = Self(today: today, countsDaysOnSite: countsDaysOnSite)
-        beside = last
     }
 }
 
@@ -181,19 +158,23 @@ extension Place {
     ///
     /// The events of a day lie as a sheet on the opened week. A tap on anything beside it only
     /// takes the sheet away, so that nobody loses the week with it.
-    mutating func tap(_ target: Open, today: Day) {
+    ///
+    /// - Parameters:
+    ///   - target: What opens or closes.
+    ///   - home: The day that the person reads once the settings have closed.
+    mutating func tap(_ target: Open, home: Day) {
         let isBesideSheet = shownDay != nil && opened == .hours(.week) && !target.isSettings
         hideDay()
         guard !isBesideSheet else { return }
         if isInSettings, !target.isSettings {
             // No figure below the settings is marked as open, so what is tapped there opens.
-            closeSettings(today)
+            closeSettings(home)
             opened = nil
         }
         if let figure = Opened(target, after: opened) {
             toggle(figure)
         } else if target == .settings(nil), isInSettings {
-            closeSettings(today)
+            closeSettings(home)
         } else if case .settings(let question) = target {
             cover = .settings(cover == .settings(question) ? nil : question)
         }
@@ -226,13 +207,15 @@ extension Place {
     /// It leads from the rules to what lies below them, from a day to what is open, from the
     /// settings to what was open before them, from one calendar to the list of all when it came
     /// from there, and at last to rest.
-    mutating func goBack(today: Day) {
+    ///
+    /// - Parameter home: The day that the person reads once the settings have closed.
+    mutating func goBack(home: Day) {
         if showsRules {
             showsRules = false
         } else if shownDay != nil {
             hideDay()
         } else if cover == .settings(nil) {
-            closeSettings(today)
+            closeSettings(home)
         } else if isInSettings {
             cover = .settings(nil)
         } else {
@@ -257,16 +240,17 @@ extension Place {
         opened = opened == nil ? .framing(unit) : opened?.framing(unit)
     }
 
+    /// Closes the settings with their question, if they are open, and goes to a day.
+    mutating func closeSettings(_ home: Day) {
+        guard isInSettings else { return }
+        cover = nil
+        day = home
+    }
+
     /// Opens a figure or closes it, or opens what is left of it without days on site.
     private mutating func toggle(_ figure: Opened) {
         let next = opened?.onShow == figure.onShow ? opened?.behind : figure
         opened = countsDaysOnSite ? next : next?.withoutRates
-    }
-
-    /// Closes the settings and goes to the present week, where every change can be read.
-    private mutating func closeSettings(_ today: Day) {
-        cover = nil
-        day = today
     }
 }
 

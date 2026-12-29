@@ -45,9 +45,9 @@ struct HomeView: View {
     private var isAtRest
     @State
     private var memory = HomeMemory()
-    /// What a click on the figure below the pointer asks for, or nil beside all figures.
+    /// The figure below the pointer, or nil beside all of them.
     @State
-    private var pointed: Step?
+    private var pointed: SpokenHome.Element.Subject?
 
     /// What closes the list of all calendars, or nil while it is not open.
     var closing: Step? { open?.unitOfList.map { .tap(.others($0)) } }
@@ -59,6 +59,7 @@ struct HomeView: View {
     private var nameOfOthers: String? {
         others?.name.title ?? memory.list(with: open).map { figures.name(of: $0).title }
     }
+    private var isInSettings: Bool { if case .settings = open { true } else { false } }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
     var body: some View {
@@ -74,7 +75,7 @@ struct HomeView: View {
             .accessibilitySortPriority(VoiceOrder.events)
         }
         .environment(\.hasCause, hasCause)
-        .environment(\.stepBelowPointer, pointed)
+        .environment(\.figureBelowPointer, pointed)
         .onChange(of: open, initial: true) { memory.keep($1) }
         .onChange(of: isAtRest) { if isAtRest { memory.rest(with: open) } }
     }
@@ -151,11 +152,12 @@ struct HomeView: View {
             }
             ForEach(measures.boxes(of: figures, days, openDay)) { figure in
                 Button {
-                    take(.step(figure.id))
+                    take(.step(figure.step))
                 } label: {
                     Color.clear
                 }
-                .answersKeys(.step(figure.id), isSeen: true) { take(.step(figure.id)) }
+                // In the settings the words of the sentences do the same.
+                .answersKeys(for: figure.id, isSeen: !isInSettings) { take(.step(figure.step)) }
                 .onHover { isOver in
                     // The pointer can be over the next figure before it has left this one.
                     if isOver || pointed == figure.id { pointed = isOver ? figure.id : nil }

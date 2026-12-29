@@ -11,7 +11,25 @@
         ///   - act: Does what a click does.
         /// - Returns: The button.
         func answersKeys(_ tap: Tap?, isSeen: Bool, _ act: @escaping () -> Void) -> some View {
-            modifier(FigureKeys(tap: tap, isSeen: isSeen, act: act))
+            modifier(FigureKeys(stop: .button(tap), isSeen: isSeen, act: act))
+        }
+
+        /// Lets the keys reach the box of a figure.
+        ///
+        /// The days have a stop of their own, so none of them is one.
+        ///
+        /// - Parameters:
+        ///   - figure: What the figure tells of.
+        ///   - isSeen: Whether the keys go to the figures now.
+        ///   - act: Does what a click does.
+        /// - Returns: The box.
+        func answersKeys(
+            for figure: SpokenHome.Element.Subject,
+            isSeen: Bool,
+            _ act: @escaping () -> Void,
+        ) -> some View {
+            let isDay = if case .day = figure { true } else { false }
+            return modifier(FigureKeys(stop: .figure(figure), isSeen: isSeen && !isDay, act: act))
         }
     }
 #endif

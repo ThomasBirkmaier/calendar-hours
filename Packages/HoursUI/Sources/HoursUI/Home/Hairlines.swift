@@ -41,7 +41,7 @@ struct Hairlines: View {
             from: measures.besideWeek.lowerBound,
             to: measures.besideWeek.upperBound,
         )
-        .opacity(measures.columns.seen)
+        .opacity(measures.columns.seen * measures.strengthOfBars)
         upright(in: measures.month)
         upright(in: measures.year)
     }
@@ -62,12 +62,11 @@ struct Hairlines: View {
             from: place.heights.top + Self.air,
             to: place.heights.bottom - Self.air,
         )
-        .opacity(place.columns.seen * place.heights.seen)
+        .opacity(place.columns.seen * place.heights.seen * measures.strengthOfPeriodUprights)
     }
 
     private func upright(at middle: Double, from top: Double, to foot: Double) -> some View {
         Fading(value: hasRate ? foot : nil, isInstant: measures.movesDaysOnSite) { _ in line }
-            .opacity(measures.strengthOfBars)
             .fills(
                 measures.grid.upright(
                     middle,

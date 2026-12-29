@@ -5,7 +5,7 @@ import Testing
 
 /// What “Start” does at the first start as long as nobody has said which holidays are off.
 struct StartWithHolidaysTests {
-    /// An iPhone, and a window on a Mac, where the settings stand beside the figures.
+    /// An iPhone, and a window on a Mac.
     private static let rooms = [Screen.on().room, .window(1_120)]
 
     private var scenario = Scenario()
@@ -15,8 +15,7 @@ struct StartWithHolidaysTests {
         scenario.home(on: screen, at: screen.restsFrom(at: start)).figures
     }
     private var page: SettingsPage? {
-        guard case .settings(let page) = figures?.opened else { return figures?.settingsBeside }
-        return page
+        if case .settings(let page) = figures?.opened { page } else { nil }
     }
     /// The titles of the holidays while the settings ask for them.
     private var holidays: TitlesPage? {
@@ -151,6 +150,7 @@ struct StartWithHolidaysTests {
         try tapStart()
         scenario.assign(.work, to: "Work")
         scenario.assign(.holidays, to: "US Holidays")
-        #expect(holidays != nil && page?.introduction == nil && button?.text == "Done")
+        #expect(holidays != nil && page?.introduction == nil)
+        #expect(button?.text == (room.hasTitleBar ? "Calendars and rules" : "Done"))
     }
 }

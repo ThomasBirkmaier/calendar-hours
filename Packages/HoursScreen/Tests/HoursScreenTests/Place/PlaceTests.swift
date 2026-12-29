@@ -32,14 +32,14 @@ struct PlaceTests {
         let open = try #require(change.from)
         var place = place(open)
         #expect(place.open == open)
-        place.tap(open, today: Self.today)
+        place.tap(open, home: Self.today)
         #expect(place.open == change.to)
     }
 
     @Test
     func `the settings close at once, also with a question open`() {
         var place = place(.settings(.targets))
-        place.tap(.settings(nil), today: Self.today)
+        place.tap(.settings(nil), home: Self.today)
         #expect(place == Place(today: Self.today))
     }
 
@@ -55,13 +55,13 @@ struct PlaceTests {
         let before = place(after: taps)
         for closing in [Step.tap(.settings(nil)), .back] {
             var place = before
-            place.tap(.settings(nil), today: Self.today)
+            place.tap(.settings(nil), home: Self.today)
             #expect(place.open == .settings(nil) && place.unit == .year)
             place.move(by: 2, today: Self.today)
             if closing == .back {
-                place.goBack(today: Self.today)
+                place.goBack(home: Self.today)
             } else {
-                place.tap(.settings(nil), today: Self.today)
+                place.tap(.settings(nil), home: Self.today)
             }
             #expect(place == before)
         }
@@ -72,7 +72,7 @@ struct PlaceTests {
         for before in [[], [Place.Open.hours(.month)]] {
             var place = place(after: before + [.settings(.goal)])
             place.move(by: 1, today: Self.today)
-            place.tap(.hours(.month), today: Self.today)
+            place.tap(.hours(.month), home: Self.today)
             #expect(place == self.place(.hours(.month)))
         }
     }
@@ -81,7 +81,7 @@ struct PlaceTests {
     func `the settings close the events of a day, and those of a day close the settings`() {
         var place = place(.hours(.week))
         place.show(Self.today)
-        place.tap(.settings(nil), today: Self.today)
+        place.tap(.settings(nil), home: Self.today)
         #expect(place.shownDay == nil && place.open == .settings(nil))
         place.show(Self.today)
         #expect(place.shownDay == Self.today && place.open == .hours(.week))
@@ -133,7 +133,7 @@ struct PlaceTests {
     func `a tap on something else opens it at once`() {
         var place = place(.hours(.month))
         place.show(Self.today)
-        place.tap(.hours(.week), today: Self.today)
+        place.tap(.hours(.week), home: Self.today)
         #expect(place.open == .hours(.week) && place.shownDay == nil)
     }
 
@@ -143,13 +143,13 @@ struct PlaceTests {
         var place = place(after: [.others(.month), one])
         place.show(Self.today)
         place.showsRules = true
-        place.goBack(today: Self.today)
+        place.goBack(home: Self.today)
         #expect(place.shownDay == Self.today && !place.showsRules)
-        place.goBack(today: Self.today)
+        place.goBack(home: Self.today)
         #expect(place.shownDay == nil && place.open == one)
         let opens = (0..<4)
             .map { _ in
-                place.goBack(today: Self.today)
+                place.goBack(home: Self.today)
                 return place.open
             }
         #expect(opens == [.others(.month), .hours(.month), nil, nil])
@@ -161,7 +161,7 @@ struct PlaceTests {
         var place = place(after: [.other(Self.training, .month), .settings(.goal)])
         let opens = (0..<4)
             .map { _ in
-                place.goBack(today: Self.today)
+                place.goBack(home: Self.today)
                 return place.open
             }
         #expect(opens == [.settings(nil), .other(Self.training, .month), .hours(.month), nil])
@@ -200,7 +200,7 @@ struct PlaceTests {
             var place = before
             place.frame(unit)
             #expect(place == before)
-            place.goBack(today: Self.today)
+            place.goBack(home: Self.today)
             #expect(place == self.place(.hours(.week)))
         }
     }
@@ -220,7 +220,7 @@ struct PlaceTests {
     func `a step moves by what the strip frames, and back again`(unit: Period.Unit, count: Int) {
         for day in Day.weekdays where day.numberInMonth < 6 {
             var place = Place(today: day)
-            place.tap(.attendance(unit), today: day)
+            place.tap(.attendance(unit), home: day)
             place.show(Self.today)
             let before = place.period(unit)
             place.move(by: count, today: day)

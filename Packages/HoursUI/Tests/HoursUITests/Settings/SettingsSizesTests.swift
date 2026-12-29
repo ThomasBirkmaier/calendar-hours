@@ -15,13 +15,6 @@ struct SettingsSizesTests {
     init() async throws {
         test = try TestSession { $0.countDaysOnSite(true) }
         await test.follow()
-        WideWindow.sheet.open(test)
-    }
-
-    /// Asks a question in the settings beside the figures.
-    private func ask(_ question: Place.Question) throws -> QuestionPage {
-        test.session.take(.tap(.settings(question)))
-        return try #require(try test.figures().settingsBeside?.question)
     }
 
     /// Returns how high a question is with the sizes for a pointer or for a finger.
@@ -48,7 +41,7 @@ struct SettingsSizesTests {
         pointer: Double,
         touch: Double,
     ) throws {
-        let page = try ask(question)
+        let page = try test.ask(question)
         for (sizes, row) in [(SettingsSizes.pointer, pointer), (.touch, touch)] {
             let rows = QuestionRows(page, explanation: nil, scale: 1, sizes)
             #expect(rows.height == row)

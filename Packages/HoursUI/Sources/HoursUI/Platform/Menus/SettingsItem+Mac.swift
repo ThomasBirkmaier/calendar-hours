@@ -1,7 +1,9 @@
 #if os(macOS)
     import SwiftUI
 
-    /// The entry of the menu that opens the settings, or brings their window to the front.
+    /// The entry of the menu that opens the settings in the window, or closes them.
+    ///
+    /// It does what the button in the bar does, but for the first start, where it confirms nothing.
     struct SettingsItem: View {
         /// The session that opens them.
         let session: Session
@@ -11,7 +13,7 @@
         var body: some View {
             Button(MenuWords.settings) {
                 session.closeRules()
-                session.callSettings(nil)
+                session.take(.tap(.settings(nil)))
             }
             .keyboardShortcut(",")
             .disabled(window.bar.figures == nil)

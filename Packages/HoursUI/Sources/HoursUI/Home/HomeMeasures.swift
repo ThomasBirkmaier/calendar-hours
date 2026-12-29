@@ -37,8 +37,8 @@ struct HomeMeasures: Equatable {
     let behindTarget: Double
     /// How much room the days on site have beside the hours, from 0 to 1.
     let onSite: Double
-    /// How far the settings are open.
-    let settings: Double
+    /// How far each part has given way to the settings.
+    let settings: SettingsWay
     /// How far the titles of an other calendar or of the work are open.
     let events: Double
     /// How far a month or a year is open, from 0 to 1.
@@ -97,7 +97,7 @@ struct HomeMeasures: Equatable {
         besideWeek = room.besideWeek(pose)
         behindTarget = room.besideFigure(pose)
         onSite = pose.onSite
-        settings = pose.settings
+        settings = room.settingsWay(pose)
         events = pose.events
         periodOpen = pose.periodOpen
         (page, turnedPages) = (screen.listPage, screen.turnedPages)

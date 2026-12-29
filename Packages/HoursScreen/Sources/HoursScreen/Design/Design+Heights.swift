@@ -56,7 +56,7 @@ extension Design {
         static let commuteComes = 0.6...1
         /// The space between this line and the lower edge of its row in which it comes, because the
         /// edge moves while hours open and while they give way to something else.
-        static let commuteAir = 0.0...5
+        static let commuteAir = 0.0...5.5
         /// How much of a calendar is on the strip of a page or a sheet while hours have less of
         /// this line.
         ///
@@ -85,17 +85,11 @@ extension Design {
         static let rowText = 6.0
         /// From the line of the week to the foot of its row.
         static let weekFoot = 3.0
-        /// Where there is space, the strip has this height, and where it gets tight at least that.
-        static let strip = 110.0...136
+        /// The least height of the strip where it gets tight.
         static let leastStrip = 80.0
-        /// What stands above the three lines: the sentences, the line of the links below them with
-        /// the space above the text, and the space between all this and the first line.
+        /// What stands above the three lines: the sentences, whose height depends on what the
+        /// column stands in, and the space between them and the first line.
         static let sentences = 8.0
-        /// The height of a line of the sentences for which the strip gives way, and how high it can
-        /// be where there is less or more space.
-        static let sentence = 42.0
-        static let sentenceLines = 37.0...52
-        static let links = 46.0
         static let rowsHead = 8.0
         /// The space above the text.
         static let textHead = 6.0
@@ -103,6 +97,12 @@ extension Design {
         /// same line, each in this part of the way.
         static let shrinks = 0.12...0.72
         static let rises = 0.45...0.95
+        /// The part of the way on which the text comes, and how far above the foot of the headline
+        /// it is cut off.
+        static let comes = 0.05...0.5
+        static let edge = 18.0
+        /// The one on which the other calendars go.
+        static let othersGo = 0.0...0.25
     }
 
     /// How the days come loose while the week opens, in parts of the way.

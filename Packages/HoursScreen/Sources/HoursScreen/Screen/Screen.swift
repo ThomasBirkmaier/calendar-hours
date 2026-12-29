@@ -135,7 +135,7 @@ public struct Screen: Hashable, Sendable {
         closePassedTitle(at: moment)
         letGoOfAll()
         if step.goesThroughTime { endJourney(at: moment) }
-        let (isAway, last) = (isAway(at: moment), place)
+        let last = place
         if step == .rules, !place.showsRules {
             place.showsRules = true
         } else {
@@ -144,8 +144,7 @@ public struct Screen: Hashable, Sendable {
         }
         // A list that closes keeps its page as long as something is seen of it.
         if place.hasList, !last.hasList { turnListBack() }
-        let leaves = last.isInSettings || isAway && last.open != place.open
-        if leaves, !place.isInSettings, !step.goesThroughTime {
+        if last.isInSettings, !place.isInSettings, !step.goesThroughTime {
             // The place is where every change can be read, so nobody has to wait for it.
             endJourney(at: moment)
             journey = .home
@@ -167,10 +166,10 @@ public struct Screen: Hashable, Sendable {
         case .tap(let target): tap(target)
         case .hours(let day): place.openHours(of: day, in: room.arrangement)
         case .title(let title): place.toggle(title, in: period(place.unit, at: moment))
-        case .frame(let unit): place.frame(unit)
+        case .frame(let unit): frame(unit)
         case .move(let count): place.move(by: count, today: today)
         case .today: place.goToToday(today)
-        case .back, .rules: place.goBack(today: today, in: room.arrangement)
+        case .back, .rules: place.goBack(home: home, in: room.arrangement)
         case .visit, .day, .event, .nextEvent: read(step, at: moment)
         }
     }
@@ -240,7 +239,9 @@ extension Screen {
     ///
     /// Unlike that of the place, it knows the weeks to which a changed setting has led the strip.
     /// In a year the cursor follows a hand, and no momentum counts.
-    public func unit(at moment: Date) -> Period.Unit { isAway(at: moment) ? .week : place.unit }
+    public func unit(at moment: Date) -> Period.Unit {
+        isAway(at: moment) && journey?.leavesYear == true ? .week : place.unit
+    }
 
     /// Lets a week that no month and no year frames tell of the month and the year of today or of
     /// its Thursday.

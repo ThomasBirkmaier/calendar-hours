@@ -33,6 +33,23 @@
             .hidden(figures?.today != nil || notices.isEmpty)
             ToolbarSpacer(.fixed)
             ToolbarItem {
+                if let start = figures?.start {
+                    StartItem(text: start, take: take)
+                }
+            }
+            .hidden(figures?.start == nil)
+            // The two buttons that belong to no week share one glass.
+            ToolbarItem {
+                if let figures {
+                    SettingsGear(
+                        text: figures.settings,
+                        isOpen: figures.settingsPage != nil,
+                        take: take,
+                    )
+                }
+            }
+            .hidden(figures == nil || figures?.start != nil)
+            ToolbarItem {
                 if let figures {
                     RulesItem(figures: figures, take: take, close: closeRules)
                 }

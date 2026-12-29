@@ -102,6 +102,20 @@ struct MenuStepTests {
         #expect(place.open == .settings(nil) && place.unit == .year)
     }
 
+    @Test(arguments: WideWindow.allCases)
+    func `in a window the settings give way to what the menu asks for`(window: WideWindow) {
+        window.open(test)
+        for unit in Period.Unit.allCases {
+            test.finish(.tap(.settings(.goal)))
+            frame(unit)
+            #expect(!place.isInSettings && place.unit == unit)
+        }
+        // Below the settings the hours of the year are open, so the item keeps to the year.
+        test.finish(.tap(.settings(nil)))
+        test.session.command(place.stepToDaysOnSite)
+        #expect(place.open == .attendance(.year))
+    }
+
     @Test
     func `the rules go with every item, also when all is as asked`() {
         test.session.take(.rules)

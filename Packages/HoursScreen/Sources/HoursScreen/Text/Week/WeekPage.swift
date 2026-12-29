@@ -24,8 +24,9 @@ public struct WeekPage: Hashable, Sendable {
     ///
     /// They are always there, because a finger can pull the week open at any time.
     public let days: Slot<[DayRow]>
-    /// Whether the days are on show, because the week is open or because they always stand there.
-    var showsDays: Bool { hours.isOpen || daysStand }
+    /// Whether the days are on show, because the week is open or because they always stand there
+    /// and no settings have pressed them together.
+    public let showsDays: Bool
     /// Whether they always stand there, where they say all of their events and open nothing.
     let daysStand: Bool
     /// The event that is read in one of them, or nil.
@@ -67,6 +68,7 @@ public struct WeekPage: Hashable, Sendable {
         note = Note(line, state, facts, formats)
         days = DayRow.all(in: week, state, facts, formats)
         daysStand = state.daysStand
+        showsDays = hours.isOpen || state.daysStand && !state.hidesDays
         event = SpokenEvent(state.event, of: state.open?.calendar, facts, formats)
     }
 

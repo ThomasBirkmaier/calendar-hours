@@ -1,3 +1,4 @@
+import Foundation
 import HoursCore
 import Testing
 
@@ -24,13 +25,29 @@ struct WideWeekTests {
 
     @Test
     func `the week says that its days are on show, beside all else where there is room`() {
-        for open in [Place.Open.hours(.month), .attendance(.week), .settings(nil)] {
+        for open in [Place.Open.hours(.month), .attendance(.week)] {
             #expect(
                 showsDays(in: 756, after: .tap(open)) && !showsDays(in: 440, after: .tap(open))
             )
         }
         #expect(showsDays(in: 1_120) && !showsDays(in: 440))
         #expect(showsDays(in: 440, after: .tap(.hours(.week))))
+    }
+
+    @Test
+    mutating func `the settings press them together where they lie across the window`() throws {
+        try scenario.setTarget(40)
+        #expect(!showsDays(in: 756, after: .tap(.settings(nil))))
+        #expect(showsDays(in: 1_120, after: .tap(.settings(nil))))
+        // They are there until they have been pressed together, and as soon as they come back.
+        var screen = scenario.window(756, after: [.tap(.settings(nil))])
+        let week = { [scenario] (screen: Screen, time: Double) in
+            scenario.home(on: screen, at: start + time).figures?.week
+        }
+        #expect(week(screen, 0.1)?.showsDays == true && week(screen, 9)?.showsDays == false)
+        #expect(week(screen, 9)?.difference.content != nil)
+        screen.take(.back, at: start + 9)
+        #expect(week(screen, 9)?.showsDays == true)
     }
 
     @Test
@@ -69,8 +86,6 @@ struct WideWeekTests {
         let rest = scenario.figures()
         #expect(rest?.week.hours.isButton == false && rest?.week.hours.isOpen == true)
         #expect(rest?.month.hours.isButton == true && rest?.year.hours.isButton == true)
-        let settings = scenario.figures(after: [.tap(.settings(nil))])
-        #expect(settings?.week.hours.isButton == false)
         for open in [Place.Open.hours(.month), .hours(.year), .attendance(.week), .remaining] {
             let hours = scenario.figures(after: [.tap(open)])?.week.hours
             #expect(hours?.isButton == true && hours?.isOpen == false)

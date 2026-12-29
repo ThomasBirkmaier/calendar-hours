@@ -1,16 +1,31 @@
 #if os(macOS)
+    import HoursScreen
     import SwiftUI
 
     /// Lets the views in a window hand on the focus and see whether the person goes by keys.
+    ///
+    /// The keys go to the sentences of the settings as soon as these open, and back to where they
+    /// were once these close.
     struct KeyFocus: ViewModifier {
         /// What has the focus.
         let stop: FocusState<ContentStop?>.Binding
-        /// What gets it when none of the heirs of the last one is there.
-        let rest: ContentStop
         /// The session that is seen.
         let session: Session
         @State
         private var sight = KeySight()
+        /// What had the focus before the settings opened, or nil without any.
+        @State
+        private var before: ContentStop?
+        /// The question that has been open last since then, or nil before the first one.
+        @State
+        private var question: Place.Question?
+
+        /// The word of the settings to which the keys go when what has the focus is gone, or nil
+        /// while they are closed: the one with the last question, or else the first one.
+        private var word: ContentStop? {
+            guard case .settings(let open) = session.screen.place.open else { return nil }
+            return .button(.step(.tap(.settings(open ?? question ?? .calendars(.work)))))
+        }
 
         func body(content: Content) -> some View {
             content
@@ -18,7 +33,15 @@
                 .environment(\.showsFocus, sight.isByKeys)
                 .onAppear { sight.watch() }
                 .onDisappear { sight.end() }
-                .modifier(FocusKeeper(stop: stop, rest: rest, session: session))
+                .modifier(FocusKeeper(stop: stop, word: word, session: session))
+                .onChange(of: session.screen.place.open) { _, open in
+                    question = if case .settings(let next) = open { next ?? question } else { nil }
+                }
+                .onChange(of: session.screen.place.isInSettings) { _, isOpen in
+                    let next = isOpen ? word : before ?? .strip
+                    before = isOpen ? stop.wrappedValue : nil
+                    stop.wrappedValue = next
+                }
         }
     }
 #endif

@@ -47,9 +47,9 @@ extension InventedApp {
             )
     }
 
-    /// Opens the window with the settings.
+    /// Opens the settings.
     func openSettings() { app.typeKey(",", modifierFlags: .command) }
 
-    /// Closes the window with the settings, which lies in front.
-    func closeSettings() { app.typeKey("w", modifierFlags: .command) }
+    /// Closes the settings by the same key.
+    func closeSettings() { openSettings() }
 }

@@ -7,6 +7,16 @@ extension Place {
     /// else is open. The list of all calendars and the titles of the work have no place there, so
     /// the hours behind them are read. All of them open again in the column.
     public func open(in arrangement: Arrangement) -> Open? {
+        read(open, in: arrangement)
+    }
+
+    /// Returns what was open before the settings and is open again after them, as it is read in an
+    /// arrangement, or nil.
+    func below(in arrangement: Arrangement) -> Open? {
+        isInSettings ? read(below, in: arrangement) : nil
+    }
+
+    private func read(_ open: Open?, in arrangement: Arrangement) -> Open? {
         guard arrangement.isWide else { return open }
         return switch open {
         case nil: .hours(.week)
@@ -19,15 +29,16 @@ extension Place {
     ///
     /// Where the days of the week always stand, their hours have nothing to open. They only close
     /// what else is open.
-    mutating func tap(_ target: Open, today: Day, in arrangement: Arrangement) {
-        if !arrangement.isWide {
-            tap(target, today: today)
+    mutating func tap(_ target: Open, home: Day, in arrangement: Arrangement) {
+        if !arrangement.isWide || target.isSettings {
+            tap(target, home: home)
         } else if target == open(in: arrangement) {
             closeWhereDaysStand()
         } else if target == .hours(.week) {
+            closeSettings(home)
             opened = nil
         } else {
-            tap(target, today: today)
+            tap(target, home: home)
         }
     }
 
@@ -51,10 +62,11 @@ extension Place {
 
     /// Goes back one step in an arrangement.
     ///
-    /// Where the days of the week always stand, the event that is read goes before all else.
-    mutating func goBack(today: Day, in arrangement: Arrangement) {
-        if !arrangement.isWide || showsRules {
-            goBack(today: today)
+    /// Where the days of the week always stand, the event that is read goes before all else but the
+    /// settings.
+    mutating func goBack(home: Day, in arrangement: Arrangement) {
+        if !arrangement.isWide || showsRules || isInSettings {
+            goBack(home: home)
         } else if event != nil {
             event = nil
         } else {

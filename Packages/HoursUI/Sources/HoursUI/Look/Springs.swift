@@ -6,6 +6,8 @@ enum Springs {
     static let bar = 0.41
     /// Chevrons and what belongs to an open figure come and go.
     static let sign = 0.42
+    /// The gear turns with the figures that uncover the settings.
+    static let gear = 0.51
     /// The sheet with the events of a day comes, goes over to another day, and goes.
     static let sheet = 0.28
     /// The target comes back when the hours of the week get shorter.

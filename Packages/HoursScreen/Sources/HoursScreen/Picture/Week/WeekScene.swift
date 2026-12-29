@@ -56,7 +56,8 @@ struct WeekScene {
     ///   - distance: How far the present week is away, in weeks.
     /// - Returns: The marks, what lies behind first.
     func marks(today: Weekday, _ distance: Double) -> [Mark] {
-        guard space.seen > 0 else { return [] }
+        let seen = space.seen * space.days
+        guard seen > 0 else { return [] }
         let hours = HoursPicture(
             frame: week.frame,
             calendar: week.calendar,
@@ -72,7 +73,7 @@ struct WeekScene {
             + days.flatMap(\.ground) + days.flatMap(\.front)
         // What only takes something away does so to the end. If it faded with what it covers, the
         // inside of a day at home would be grey on the way.
-        return marks.map { $0.tone == .open ? $0 : $0.faded(to: space.seen) }
+        return marks.map { $0.tone == .open ? $0 : $0.faded(to: seen) }
             + [present].compactMap(\.self)
     }
 

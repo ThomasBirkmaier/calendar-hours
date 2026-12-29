@@ -9,10 +9,9 @@ extension SpokenHome {
         public let tap: Tap?
         /// Whether what a tap opens is there, or nil when a tap opens nothing here.
         public let disclosure: Disclosure?
-        /// What it tells of where its tap does not say so, or nil.
+        /// What it tells of, whatever a tap on it does, or nil for all but the figures.
         ///
-        /// Where the days of the week always stand, many elements have nothing to tap. One without
-        /// both belongs to the one before it.
+        /// One without it and without a tap belongs to the one before it.
         public private(set) var subject: Subject?
     }
 }
@@ -39,11 +38,13 @@ extension SpokenHome.Element {
         }
     }
 
-    /// What an element can tell of.
+    /// What the figures above the strip tell of.
     public enum Subject: Hashable, Sendable {
-        /// The hours of the week that always stand.
-        case hoursOfWeek
-        /// A day of the week whose days always stand.
+        /// The hours of a period of a length.
+        case hours(Period.Unit)
+        /// Its days on site.
+        case onSite(Period.Unit)
+        /// A day of the week.
         case day(Day)
         /// What the signs of the days on the strip mean.
         case dayKey
@@ -75,14 +76,15 @@ extension SpokenHome.Element {
             self.init(hours.spoken, hours.step, isOpen: hours.isOpen)
         } else {
             self.init(hours.spoken)
-            subject = .hoursOfWeek
         }
+        subject = .hours(hours.unit)
     }
 
     /// Creates the attendance rate of a period, or nil when nothing can be said about it.
     init?(_ rate: RateFigure) {
         guard rate.percent.hasAnswer else { return nil }
         self.init(rate.spoken, rate.step, isOpen: rate.isOpen)
+        subject = .onSite(rate.unit)
     }
 
     /// Creates the days that a rate is made of, or nil when nothing can be said about them.
@@ -105,6 +107,7 @@ extension SpokenHome.Element {
     /// Creates a day of the opened week.
     init(_ day: DayRow) {
         self.init(day.spoken, day.step, isOpen: day.isOpen)
+        subject = .day(day.id)
     }
 
     /// Creates a day of the week where the days always stand: a tap reads its next event there, and

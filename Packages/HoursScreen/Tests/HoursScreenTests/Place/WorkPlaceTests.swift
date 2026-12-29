@@ -64,9 +64,9 @@ struct WorkPlaceTests {
     func `the settings lie above the work, which is open again after them`() {
         let before = screen(after: .hours(.month), .work(.month)).place
         var place = before
-        place.tap(.settings(nil), today: scenario.today)
+        place.tap(.settings(nil), home: scenario.today)
         #expect(place.open == .settings(nil) && place.below == .work(.month))
-        place.goBack(today: scenario.today)
+        place.goBack(home: scenario.today)
         #expect(place == before)
     }
 

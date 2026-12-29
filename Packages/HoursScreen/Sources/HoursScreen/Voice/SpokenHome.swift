@@ -65,10 +65,13 @@ public struct SpokenHome: Hashable, Sendable {
 
     /// Returns the buttons at the end, which in a window are those of its toolbar, with the notices
     /// between them.
+    ///
+    /// The rules come before the settings at the foot of a screen, and behind them in a toolbar.
     private static func buttons(of page: HomeFigures) -> [Element] {
         let rules = Element(page.rules.spoken, .rules, isOpen: page.shownRules != nil)
+        let settings = Element(page.settings)
         return [page.today?.button].compactMap(\.self).map(Element.init)
-            + elements(of: page.notices) + [rules]
-            + (page.hasTitleBar ? [] : [Element(page.settings)])
+            + elements(of: page.notices)
+            + (page.hasTitleBar ? [settings, rules] : [rules, settings])
     }
 }

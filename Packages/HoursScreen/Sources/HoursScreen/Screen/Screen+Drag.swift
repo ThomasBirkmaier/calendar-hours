@@ -102,7 +102,7 @@ extension Screen {
             if opens(after: grip, speed, at: moment) != isOpen {
                 // A week that closes takes the events of its day along.
                 place.hideDay()
-                place.tap(.hours(.week), today: today)
+                place.tap(.hours(.week), home: today)
             }
             let push = speed / grip.length
             hand(grip.part, over: push, atMost: Design.Touch.fastestPull, at: moment)

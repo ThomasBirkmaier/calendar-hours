@@ -11,10 +11,9 @@
             }
         }
 
-        /// What shows the days behind the attendance rate of the period on the strip, or hides
-        /// them.
+        /// What shows the days behind the attendance rate of the period on show, or hides them.
         var stepToDaysOnSite: Step {
-            if let open, showsDaysOnSite { .tap(open) } else { .tap(.attendance(unit)) }
+            if let open, showsDaysOnSite { .tap(open) } else { .tap(.attendance(unitOfMenu)) }
         }
     }
 #endif

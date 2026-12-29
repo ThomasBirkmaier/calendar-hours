@@ -18,16 +18,16 @@ struct DeletedSettingsTests {
     }
 
     @Test(arguments: [440.0, 1_120], questions)
-    mutating func `they close with their question, above the figures and beside them`(
+    mutating func `they close with their question, on an iPhone and in a window`(
         width: Double,
         question: Place.Question?,
     ) {
         screen.adapt(to: .window(width), at: start)
         screen.take(.tap(.hours(.month)), at: start)
         screen.take(.tap(.settings(question)), at: start)
-        #expect(screen.place.hasSettings)
+        #expect(screen.place.isInSettings)
         screen.closeSettings(at: start)
-        #expect(!screen.place.hasSettings)
+        #expect(!screen.place.isInSettings)
         #expect(screen.place.open == .hours(.month))
     }
 

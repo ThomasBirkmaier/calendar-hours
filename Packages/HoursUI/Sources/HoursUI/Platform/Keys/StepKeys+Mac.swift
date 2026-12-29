@@ -14,10 +14,11 @@
         func body(content: Content) -> some View {
             content
                 .overlay { DayStop(session: session) }
-                .modifier(KeyFocus(stop: $stop, rest: .strip, session: session))
+                .modifier(KeyFocus(stop: $stop, session: session))
                 .onKeyPress(keys: ContentKey.all, phases: [.down, .repeat]) { press in
                     guard press.modifiers.isDisjoint(with: ContentKey.others),
-                        let key = ContentKey(press.key), key.counts(at: stop)
+                        let key = ContentKey(press.key),
+                        key.counts(at: stop, inSettings: session.screen.place.isInSettings)
                     else { return .ignored }
                     session.press(key)
                     return .handled

@@ -34,8 +34,6 @@ public struct HomeFigures: Hashable, Sendable {
     ///
     /// Where the days of the week always stand, they show the events of a calendar themselves.
     public let opened: OpenedPage?
-    /// The settings in a window of their own, which cover nothing here, or nil while it is closed.
-    public let settingsBeside: SettingsPage?
     /// The day whose events are on show, or nil, also while a finger that closes the week moves the
     /// rows of its days, and always where these rows say all of them.
     public let shownDay: DayPage?
@@ -46,7 +44,7 @@ public struct HomeFigures: Hashable, Sendable {
     /// It belongs to no week, so it gives way to the way back to today, which has the same place.
     public let notices: [Notice]
     /// The way back to today, or nil while the person reads the week of today, and in the settings
-    /// above the figures.
+    /// of a phone, which close in the week of today.
     ///
     /// A week to which a changed setting leads the strip is not read, because the strip goes home
     /// by itself.
@@ -56,9 +54,10 @@ public struct HomeFigures: Hashable, Sendable {
     /// What opens and closes the settings, and at the first start confirms them.
     ///
     /// There, with a calendar for work, it first opens the question which holidays are off, as long
-    /// as nobody has answered it. An icon stands for the words until the settings are open.
+    /// as nobody has answered it. An icon stands for the words until the settings are open, and in
+    /// a window also after that.
     public let settings: TapText
-    /// Whether all of this stands in a window, whose menu leads to the settings.
+    /// Whether all of this stands in a window, whose buttons stand in a bar above it.
     let hasTitleBar: Bool
 
     /// Creates the figures that a screen shows at a moment.
@@ -88,16 +87,15 @@ public struct HomeFigures: Hashable, Sendable {
             facts,
             formats,
         )
-        settingsBeside = SettingsPage(beside: screen.place, settings, facts, formats)
         let shown = state.daysStand ? nil : state.shownDay
         shownDay = shown.map { DayPage(of: $0, facts, formats) }
         shownRules = screen.place.showsRules ? RulesPage(facts) : nil
         let read = Period(.week, containing: screen.isAway(at: time) ? screen.place.day : day)
-        today = state.isInSettings ? nil : WayToToday(from: read, today: facts.moment.today)
-        let isAsked = state.isInSettings || screen.place.asks(.titles(.holidays))
-        notices = today == nil ? Notice.all(settings, facts, isAsked: isAsked) : []
+        let leadsHome = state.isInSettings && !screen.room.hasTitleBar
+        today = leadsHome ? nil : WayToToday(from: read, today: facts.moment.today)
+        notices = today == nil ? Notice.all(settings, facts, isAsked: state.isInSettings) : []
         rules = TapText(Wording.Home.rules, .step(.rules))
-        self.settings = Self.button(for: settings, screen.place, facts)
+        self.settings = Self.button(for: settings, screen, facts)
         hasTitleBar = screen.room.hasTitleBar
     }
 
@@ -108,18 +106,18 @@ public struct HomeFigures: Hashable, Sendable {
     /// without.
     private static func button(
         for settings: ShownSettings,
-        _ place: Place,
+        _ screen: Screen,
         _ facts: Facts,
     ) -> TapText {
         typealias Words = Wording.Home
         guard let proposal = settings.proposal else {
-            let words = place.hasSettings ? Words.done : Words.settings
-            return TapText(words, .step(.tap(.settings(nil))))
+            let saysDone = screen.place.isInSettings && !screen.room.hasTitleBar
+            return TapText(saysDone ? Words.done : Words.settings, .step(.tap(.settings(nil))))
         }
         let question = Place.Question.titles(.holidays)
         let asksFirst =
             settings.document.assignedCalendars.values.contains(.work)
-            && !place.asks(question) && facts.asksForHolidays(by: settings.document)
+            && !screen.place.asks(question) && facts.asksForHolidays(by: settings.document)
         return asksFirst
             ? TapText(
                 text: Words.start,

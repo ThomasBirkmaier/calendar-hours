@@ -36,8 +36,10 @@ struct SentencesView: View {
             }
             slot(of: .goal)
             slot(of: .others)
-            SettingsLinks(links: page.links, take: take)
-                .modifier(Arriving(after: delay(of: page.sentences.count)))
+            if !page.links.isEmpty {
+                SettingsLinks(links: page.links, take: take)
+                    .modifier(Arriving(after: delay(of: page.sentences.count)))
+            }
         }
         .onAppear { isNew = false }
     }
@@ -53,7 +55,7 @@ struct SentencesView: View {
     /// Returns a sentence with the places of its questions below it.
     private func part(_ sentence: SettingsSentence, at place: Int) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            line(sentence, isResting: page.openPlace.map { $0 != place } ?? false)
+            line(sentence, isResting: page.isResting(place))
                 .frame(maxWidth: .infinity, minHeight: line, alignment: .leading)
                 .modifier(Arriving(after: delay(of: place)))
                 .id(SentencePlace(sentence: sentence.id))

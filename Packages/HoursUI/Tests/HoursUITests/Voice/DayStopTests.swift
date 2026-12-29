@@ -22,7 +22,7 @@ struct DayStopTests {
         // The name lies in the row of the day, below the button that closes the sheet.
         #expect(stops.filter(\.isOnSheet) == Array(ofDay.dropFirst()) && !events.isEmpty)
         #expect(rest.allSatisfy { !$0.isOnSheet })
-        #expect(ofDay.allSatisfy { $0.id.tap == .step(open.row.step) })
+        #expect(ofDay.allSatisfy { $0.id.subject == .day(open.row.id) })
         let boxes = ofDay.map(\.box)
         #expect(boxes == ofDay.indices.map { open.box(ofText: $0) })
         let area = CGRect(open.sheet.events).insetBy(dx: -0.001, dy: -0.001)

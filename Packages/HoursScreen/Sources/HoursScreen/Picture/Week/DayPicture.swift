@@ -33,11 +33,12 @@ struct DayPicture {
 
     /// The marks that lie behind the blocks of all days, some of which they pass on their way.
     var ground: [Mark] {
-        (commutes + namesBeside + dotOfDayOff + notes).map { $0.faded(to: space.source.seen) }
+        let (names, notes) = (words(namesBeside), words(notes))
+        return (commutes + names + dotOfDayOff + notes).map { $0.faded(to: space.source.seen) }
     }
     /// The blocks and their texts.
     var front: [Mark] {
-        events + (letters + titles).map { $0.faded(to: space.source.seen) }
+        events + words(letters + titles).map { $0.faded(to: space.source.seen) }
     }
 
     /// Creates the picture of a day with a number from Monday on.
@@ -113,6 +114,9 @@ extension DayPicture {
             )
         }
     }
+
+    /// Returns texts as far as the settings leave them.
+    private func words(_ marks: [Mark]) -> [Mark] { marks.map { $0.faded(to: space.words) } }
 
     /// Returns where the lines to an event end that is read: at its block, or before the line of a
     /// way to work.

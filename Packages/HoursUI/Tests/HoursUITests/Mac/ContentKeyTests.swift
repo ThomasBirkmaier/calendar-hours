@@ -29,12 +29,17 @@ struct ContentKeyTests {
     }
 
     @Test
-    func `only a day keeps keys for itself, up and down`() {
-        func left(at stop: ContentStop?) -> Set<KeyEquivalent> {
-            ContentKey.all.filter { ContentKey($0)?.counts(at: stop) == false }
+    func `up and down belong to a day, and beside the settings they lead nowhere`() {
+        func left(at stop: ContentStop?, inSettings: Bool) -> Set<KeyEquivalent> {
+            ContentKey.all.filter { key in
+                ContentKey(key)?.counts(at: stop, inSettings: inSettings) == false
+            }
         }
-        #expect(left(at: .days) == [.upArrow, .downArrow])
-        #expect([nil, .strip, .button(nil)].allSatisfy { left(at: $0).isEmpty })
+        #expect(left(at: .days, inSettings: false) == [.upArrow, .downArrow])
+        for stop in [nil, .strip, .button(nil)] as [ContentStop?] {
+            #expect(left(at: stop, inSettings: false).isEmpty)
+            #expect(left(at: stop, inSettings: true) == [.upArrow, .downArrow])
+        }
     }
 
     @Test

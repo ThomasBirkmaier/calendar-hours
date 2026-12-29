@@ -96,8 +96,8 @@ struct WideKeysTests {
 
     @Test
     func `the hours of the week and its days stand for each other when one goes`() {
-        let hours = { (unit: Period.Unit) in ContentStop.button(.step(.tap(.hours(unit)))) }
-        let rate = { (unit: Period.Unit) in ContentStop.button(.step(.tap(.attendance(unit)))) }
+        let hours = { (unit: Period.Unit) in ContentStop.figure(.hours(unit)) }
+        let rate = { (unit: Period.Unit) in ContentStop.figure(.onSite(unit)) }
         #expect(hours(.week).heirs == [hours(.week), .days, .strip])
         #expect(ContentStop.days.heirs == [.days, hours(.week), .strip])
         #expect(rate(.week).heirs == [rate(.week), hours(.week), .days, .strip])

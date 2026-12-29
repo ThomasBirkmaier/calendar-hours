@@ -9,9 +9,6 @@ extension HomeMeasures {
         private let hours: [Period.Unit: Box]
         private let onSite: [Period.Unit: Box]
 
-        /// The box of the hours of the week, also while there is nothing to click.
-        var hoursOfWeek: Box? { hours[.week] }
-
         /// Takes the boxes of all figures from a room.
         init(in room: Room, _ pose: Pose) {
             let boxes = { (isOnSite: Bool) in
@@ -23,6 +20,15 @@ extension HomeMeasures {
             (hours, onSite) = (boxes(false), boxes(true))
         }
 
+        /// Returns the box of a figure, also while there is nothing to click, or nil for a day.
+        func box(of subject: SpokenHome.Element.Subject) -> Box? {
+            switch subject {
+            case .hours(let unit): hours[unit]
+            case .onSite(let unit): onSite[unit]
+            case .day, .dayKey: nil
+            }
+        }
+
         /// Returns the boxes of all figures that do something.
         ///
         /// The hours of the week always stand there, so a click on them only leads back to them.
@@ -32,9 +38,9 @@ extension HomeMeasures {
                 let first = figure.isButton ? hours[unit] : nil
                 let second = onSite[unit]
                 return [
-                    first.map { FigureBox(id: figure.step, box: .init($0)) },
+                    first.map { .init(id: .hours(unit), step: figure.step, box: .init($0)) },
                     rate.flatMap { rate in
-                        second.map { FigureBox(id: rate.step, box: .init($0)) }
+                        second.map { .init(id: .onSite(unit), step: rate.step, box: .init($0)) }
                     },
                 ]
                 .compactMap(\.self)

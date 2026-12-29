@@ -112,28 +112,25 @@ struct OthersQuestionTests {
     }
 
     @Test(arguments: [false, true])
-    mutating func `it closes with the last one, and the settings stay`(isBeside: Bool) {
+    mutating func `it closes with the last one, and the settings stay`(isWindow: Bool) {
         scenario = Scenario()
         scenario.addOther("Garden", 18..<19, on: scenario.today)
         var screen = Screen.on(scenario.today)
-        if isBeside { screen.adapt(to: .window(1_120), at: start - 9) }
+        if isWindow { screen.adapt(to: .window(1_120), at: start - 9) }
         for target in [nil, Self.question] {
             screen.take(.tap(.settings(target)), at: start - 9)
         }
-        let open = { (screen: Screen) in
-            isBeside ? screen.place.beside : screen.place.open
-        }
         screen.follow(scenario.unread, at: start)
         screen.follow(scenario.facts, at: start)
-        #expect(open(screen) == .settings(Self.question))
+        #expect(screen.place.open == .settings(Self.question))
         scenario.assign(.work, to: "Garden")
         #expect(scenario.sentenceOfOthers(asking: Self.question) == nil)
         screen.follow(scenario.facts, at: start)
-        #expect(open(screen) == .settings(nil))
+        #expect(screen.place.open == .settings(nil))
         // Another question has nothing to do with it.
         screen.take(.tap(.settings(.targets)), at: start)
         screen.follow(scenario.facts, at: start)
-        #expect(open(screen) == .settings(.targets))
+        #expect(screen.place.open == .settings(.targets))
     }
 
     @Test

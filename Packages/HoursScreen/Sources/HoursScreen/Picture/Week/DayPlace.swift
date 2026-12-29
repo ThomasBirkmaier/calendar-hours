@@ -29,7 +29,7 @@ extension DayPlace {
         let space = picture.space
         let columns = space.columns
         let clear = Self.clear(picture)
-        let seen = picture.row.seen * space.seen
+        let seen = picture.row.seen * space.seen * space.words
         // Now has only one colour, so it is there at once.
         let isThere = picture.side >= max(clear, 1.0.half) && seen > 1.0.half
         let come = seen * picture.side.part(of: clear...1)

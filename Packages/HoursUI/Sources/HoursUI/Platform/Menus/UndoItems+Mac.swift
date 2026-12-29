@@ -13,7 +13,7 @@
 
         /// The target that comes back, or nil without one or while the settings are closed.
         var undo: TargetChange? {
-            window.place?.beside == nil ? nil : session.desk.shown.undo
+            window.place?.isInSettings == true ? session.desk.shown.undo : nil
         }
 
         var body: some View {

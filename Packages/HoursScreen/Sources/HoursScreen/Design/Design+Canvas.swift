@@ -40,6 +40,15 @@ extension Design {
         /// From there to the first day, with the times of day between them.
         static var openDays: Double { get }
 
+        /// The heights of the strip with the settings open where there is space.
+        static var stripOfSettings: ClosedRange<Double> { get }
+        /// The height of a line of their sentences for which the strip gives way, and how high it
+        /// can be where there is less or more space.
+        static var sentence: Double { get }
+        static var sentences: ClosedRange<Double> { get }
+        /// The line of the links below the sentences, with the space above the text.
+        static var links: Double { get }
+
         /// The part of the rest of the width that the days on site take beyond a large one.
         static var wider: Double { get }
     }
@@ -69,6 +78,10 @@ extension Design {
         static let openAir = airOfHeadline
         static let openFigure = 46.0
         static let openDays = 42.0
+        static let stripOfSettings = 110.0...136
+        static let sentence = 42.0
+        static let sentences = 37.0...52
+        static let links = 46.0
         static let wider = 0.0
     }
 
@@ -95,6 +108,11 @@ extension Design {
         static let openAir = 0.0
         static let openFigure = 27.0
         static let openDays = 44.0
+        /// The one at rest, because a pointer needs less space for the sentences.
+        static let stripOfSettings = strip
+        static let sentence = 34.0
+        static let sentences = 33.0...50
+        static let links = 42.0
         static let wider = 0.17
     }
 }

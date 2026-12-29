@@ -49,7 +49,7 @@ struct PeriodRate: View {
                 .minimumScaleFactor(measures.least(HomeDesign.Row.least))
                 .opacity(
                     measures.narrowing.rest(of: HomeDesign.Row.remainingGo)
-                        * measures.strengthOfNotes * measures.heights.notes
+                        * measures.strengthOfPeriodNotes * measures.heights.notes
                 )
                 .stands(end(above: \.note))
         }

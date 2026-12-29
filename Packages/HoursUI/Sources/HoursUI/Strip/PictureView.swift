@@ -105,10 +105,11 @@ struct PictureView: View {
 
     /// Returns the text of the settings, which a finger scrolls instead of pulling at the figures.
     private func settings(_ figures: HomeFigures, at moment: Date) -> some View {
-        SettingsLayer(
+        let screen = session.screen
+        return SettingsLayer(
             page: figures.settingsPage,
-            measures: measures(at: moment),
-            room: session.screen.room,
+            space: screen.room.settingsSpace(screen.pose(at: moment)),
+            room: screen.room,
             formats: session.formats,
             take: take,
         )

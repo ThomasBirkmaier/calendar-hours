@@ -9,7 +9,6 @@ struct SettingsGeometryTests {
 
     private let geometry = SettingsGeometry(
         area: 360,
-        fitsText: false,
         text: 1,
         line: 40,
         sizes: .touch,
@@ -34,13 +33,12 @@ struct SettingsGeometryTests {
         let area = room.sentences.height
         let fitted = SettingsGeometry(
             area: area,
-            fitsText: false,
             text: text,
             line: room.sentenceLine,
             sizes: .touch,
         )
-        #expect(fitted.height(of: 7, isIntroduced: true) <= area)
-        #expect(fitted.height(of: 8, isIntroduced: false) <= area)
+        #expect(fitted.height(of: 7, isIntroduced: true, hasLinks: true) <= area)
+        #expect(fitted.height(of: 8, isIntroduced: false, hasLinks: true) <= area)
     }
 
     @Test
