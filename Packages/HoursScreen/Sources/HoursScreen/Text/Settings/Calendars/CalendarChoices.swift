@@ -95,11 +95,15 @@ struct CalendarChoices {
 
     /// Returns what a tap on a calendar of the device changes.
     ///
-    /// It takes the place of the missing calendars with the role. They have often only got another
-    /// name, and otherwise the figures would stay away although another calendar is chosen.
+    /// It takes the place of the missing calendars with the role whose account is on this device.
+    /// They have often only got another name, and otherwise the figures would stay away although
+    /// another calendar is chosen. One in an account that is not here can be on another device,
+    /// where the tap would take it away unseen.
     private func change(of calendar: DeviceCalendar) -> SettingsChange {
         guard assignment.roles[calendar.id] != role else { return release(calendar) }
         let change = RoleChange(role: role, calendar: calendar, calendars: calendars)
-        return .all(missing.map(SettingsChange.release) + [.role(change)])
+        let accounts = Set(calendars.map(\.description.account))
+        let replaced = missing.filter { accounts.contains($0.account) }
+        return .all(replaced.map(SettingsChange.release) + [.role(change)])
     }
 }
