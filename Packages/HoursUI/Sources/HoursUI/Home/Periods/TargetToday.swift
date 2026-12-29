@@ -13,6 +13,8 @@ struct TargetToday: View {
     let place: PeriodPlace
     /// Where everything stands.
     let measures: HomeMeasures
+    @Environment(\.light)
+    private var light
 
     private var columns: Columns { place.columns }
     /// They stand around the mark, or above the hours at the end of the line of the name.
@@ -39,7 +41,7 @@ struct TargetToday: View {
             .geometryGroup()
             .opacity(
                 measures.narrowing.rest(of: HomeDesign.Row.todayGoes)
-                    * measures.strengthOfPeriodNotes * measures.heights.notes
+                    * measures.strengthOfPeriodNotes * measures.heights.notes * light[.target]
             )
             .stands(
                 TextPlace(

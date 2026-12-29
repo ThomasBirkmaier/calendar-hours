@@ -35,13 +35,15 @@ struct SettingsLayerTests {
     private func layer(_ size: CGSize) throws -> (SettingsSpace, Drawing) {
         let screen = test.session.screen
         let space = screen.room.settingsSpace(screen.pose(at: test.clock.now))
+        let take = { (tap: Tap) in Issue.record("Nobody has asked for \(tap).") }
         let layer = SettingsLayer(
             page: test.page,
             space: space,
             room: screen.room,
             formats: test.session.formats,
-        ) { tap in
-            Issue.record("Nobody has asked for \(tap).")
+            take: take,
+        ) { sentence in
+            #expect(sentence == nil, "No pointer lies on a sentence.")
         }
         return (space, try Drawing(inWindow: layer, on: .white, size))
     }

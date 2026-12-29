@@ -18,6 +18,8 @@ struct PeriodTitle: View {
     let measures: HomeMeasures
     @Environment(\.figureBelowPointer)
     private var figureBelowPointer
+    @Environment(\.light)
+    private var light
 
     /// Whether a pointer lies on the hours, which a click would open.
     private var isPointed: Bool {
@@ -36,6 +38,7 @@ struct PeriodTitle: View {
                         isUsed: measures.hasTitleBar,
                     )
                 )
+                .opacity(light[.names])
             Chevron(isOpen: true, rise: Self.rise * measures.text)
                 .opacity(row.hours.isOpen ? 1 : 0)
                 .animation(.calm(Springs.sign), value: row.hours.isOpen)

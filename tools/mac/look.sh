@@ -138,6 +138,9 @@ look_around() {
   press 'key code 53'
   press 'keystroke "," using command down'
   take settings-light
+  # The key Tab goes on to the sentence about vacation, whose days the strip then points out.
+  press 'key code 48'
+  take vacation-light
   ask_app 'set size of window 1 to {800, 640}'
   sleep 2
   take settings-page-light

@@ -25,6 +25,7 @@ struct PeriodRowView: View {
                 if let onSite {
                     PeriodRate(
                         onSite: onSite,
+                        unit: row.hours.unit,
                         remaining: words.remaining,
                         hasSign: hasSign,
                         place: place,
@@ -45,6 +46,7 @@ struct PeriodRowView: View {
                 goal: onSite.goal,
                 thickness: RateBar.thickness,
                 grid: measures.grid,
+                rate: row.hours.unit.litRate,
             )
         }
         .opacity(measures.strengthOfBars)

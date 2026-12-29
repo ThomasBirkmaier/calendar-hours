@@ -21,13 +21,18 @@ struct HoursBar: View {
     let grid: PixelGrid
     @Environment(\.palette)
     private var palette
+    @Environment(\.light)
+    private var light
 
     var body: some View {
         ZStack {
             Bar(part: line.target ?? Self.rail, thickness: LineWidth.fine, grid: grid)
-                .fill(palette.color(of: .rail))
+                .fill(palette.color(of: .rail).opacity(light[.target]))
+            // The rail is not seen through a bar that has stepped back.
             Bar(part: line.filled, thickness: Self.thickness, grid: grid)
-                .fill(palette.color(of: .ink))
+                .fill(palette.ground.opacity(light[.hours] < 1 ? 1 : 0))
+            Bar(part: line.filled, thickness: Self.thickness, grid: grid)
+                .fill(palette.color(of: .ink).opacity(light[.hours]))
             if let target = line.target {
                 Notches(
                     place: target,
@@ -35,7 +40,7 @@ struct HoursBar: View {
                     length: Self.notch,
                     grid: grid,
                 )
-                .fill(palette.color(of: .ink))
+                .fill(palette.color(of: .ink).opacity(light[.target]))
             }
             if let today {
                 UprightMark(

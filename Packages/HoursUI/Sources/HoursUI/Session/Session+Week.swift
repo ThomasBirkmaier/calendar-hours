@@ -8,16 +8,18 @@ extension Session {
     /// - Parameters:
     ///   - moment: The moment that the frame shows.
     ///   - note: What the page of the week says below its line then.
+    ///   - light: The light in which it is seen.
     /// - Returns: The marks and the places of the texts.
-    func week(at moment: Date, _ note: WeekPage.Note?) -> WeekDrawing {
+    func week(at moment: Date, _ note: WeekPage.Note?, in light: Light) -> WeekDrawing {
         let (pose, widths) = (screen.pose(at: moment), widths)
-        return weekPicture.drawing(
-            pose,
-            in: screen.room,
-            note,
-            reading: pointing.events.reading(at: moment),
-            width: widths.width(of:in:),
-        )
+        return weekPicture.lit(by: light)
+            .drawing(
+                pose,
+                in: screen.room,
+                note,
+                reading: pointing.events.reading(at: moment),
+                width: widths.width(of:in:),
+            )
     }
 
     /// Returns the rows of an opened week that take a finger, or a click on their events where the

@@ -18,6 +18,13 @@ struct SettingsLayer: View {
     let formats: Formats
     /// Does what a tap asks for.
     let take: (Tap) -> Void
+    /// Reads the sentence on which the pointer rests by its question, or nil when there is none.
+    let read: (Place.Question?) -> Void
+    /// The question of the sentence below the pointer, or nil beside all of them.
+    @State
+    private var pointed: Place.Question?
+    @Environment(\.isInFront)
+    private var isInFront
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
 
@@ -44,6 +51,8 @@ struct SettingsLayer: View {
         .frame(height: max(space.edge, 0))
         .clipped()
         .frame(maxHeight: .infinity, alignment: .top)
+        .environment(\.sentenceBelowPointer, room.hasTitleBar ? $pointed : nil)
+        .modifier(RestingOn(question: isInFront && page != nil ? pointed : nil, tell: read))
         .environment(\.settingsSizes, sizes)
         .environment(\.signScale, sizes.signs)
         .accessibilityElement(children: .contain)

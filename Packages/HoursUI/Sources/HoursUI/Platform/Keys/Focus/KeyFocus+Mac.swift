@@ -27,6 +27,14 @@
             return .button(.step(.tap(.settings(open ?? question ?? .calendars(.work)))))
         }
 
+        /// The question of the word that shows the focus, or nil without one.
+        private var asked: Place.Question? {
+            guard sight.isByKeys, case .button(.step(let step)) = stop.wrappedValue else {
+                return nil
+            }
+            return step.question
+        }
+
         func body(content: Content) -> some View {
             content
                 .environment(\.contentStop, stop)
@@ -34,6 +42,7 @@
                 .onAppear { sight.watch() }
                 .onDisappear { sight.end() }
                 .modifier(FocusKeeper(stop: stop, word: word, session: session))
+                .onChange(of: asked) { session.read(asked, by: .keys) }
                 .onChange(of: session.screen.place.open) { _, open in
                     question = if case .settings(let next) = open { next ?? question } else { nil }
                 }

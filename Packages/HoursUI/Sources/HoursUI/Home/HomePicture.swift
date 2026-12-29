@@ -23,6 +23,8 @@ struct HomePicture: View {
     let widths: TextWidths
     /// Measures the drawing, or nil.
     let meter: StripMeter?
+    @Environment(\.light)
+    private var light
 
     private var isBesideRate: Bool { daysOnSite == .week }
     private var whole: CGRect { measures.whole }
@@ -73,7 +75,7 @@ struct HomePicture: View {
                 isOpen: isBesideRate,
                 measures: measures,
             )
-            .opacity(measures.columns.seen)
+            .opacity(measures.columns.seen * light[.rates])
         }
         WeekRateBar(part: onSite?.week.rate.part, measures: measures)
             .opacity(measures.columns.seen)

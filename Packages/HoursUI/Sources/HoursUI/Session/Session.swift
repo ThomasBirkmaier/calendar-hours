@@ -273,6 +273,7 @@ public final class Session {
             if !screen.tellsOfLastFacts(at: moment) { self.lastNews = self.news }
             screen.show(setting, in: settings, self.news.facts, at: moment)
         }
+        point { $0.answer(at: self.now()) }
     }
 
     deinit {

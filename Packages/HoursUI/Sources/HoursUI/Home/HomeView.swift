@@ -39,6 +39,9 @@ struct HomeView: View {
     let turn: () -> Void
     /// Reads the event below the pointer, or nil when there is none.
     let point: (DayEvent?) -> Void
+    /// Reads the question of the settings that a click on the figure below the pointer opens, or
+    /// nil when there is none.
+    let ask: (Place.Question?) -> Void
     /// Does what a tap asks for.
     let take: (Tap) -> Void
     @Environment(\.isAtRest)
@@ -60,6 +63,11 @@ struct HomeView: View {
         others?.name.title ?? memory.list(with: open).map { figures.name(of: $0).title }
     }
     private var isInSettings: Bool { if case .settings = open { true } else { false } }
+    /// The question that a click on the figure below the pointer opens, or nil.
+    private var question: Place.Question? {
+        guard isInSettings, let pointed else { return nil }
+        return measures.boxes(of: figures, days, openDay).first { $0.id == pointed }?.step.question
+    }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
     var body: some View {
@@ -76,6 +84,7 @@ struct HomeView: View {
         }
         .environment(\.hasCause, hasCause)
         .environment(\.figureBelowPointer, pointed)
+        .modifier(RestingOn(question: question, tell: ask))
         .onChange(of: open, initial: true) { memory.keep($1) }
         .onChange(of: isAtRest) { if isAtRest { memory.rest(with: open) } }
     }
