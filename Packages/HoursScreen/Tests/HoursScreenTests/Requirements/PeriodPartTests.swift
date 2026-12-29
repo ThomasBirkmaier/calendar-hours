@@ -52,6 +52,17 @@ struct PeriodPartTests {
     }
 
     @Test
+    mutating func `[SR-c7b9b036cd57/AK-fyp8] a week that two months share is spoken for one`() {
+        for (day, hours) in [(Day(30, 9, 2_026), 8), (Day(1, 10, 2_026), 6)] {
+            scenario.add("Project", on: day, at(9)..<at(9 + hours))
+        }
+        let sentences = ["28 to 30 September: actual 8 hours", "1 to 4 October: actual 6 hours"]
+        let months = [Day(30, 9, 2_026), Day(1, 10, 2_026)]
+            .map { scenario.parts(of: .hours(.month), at: $0).map(\.spoken) }
+        #expect([months[0].last, months[1].first] == sentences.map { "Week 40, \($0)" })
+    }
+
+    @Test
     mutating func `[SR-c7b9b036cd57/AK-p8k9] a week is spoken with its dates and hours`() {
         scenario.add("Project", on: Day(9, in: february), at(4)..<at(20))
         #expect(
