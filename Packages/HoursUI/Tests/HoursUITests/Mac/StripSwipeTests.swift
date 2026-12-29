@@ -60,7 +60,7 @@ struct StripSwipeTests {
         years: Int,
     ) {
         test.finish(.tap(.hours(.year)))
-        let year = test.session.screen.place.period(.year)
+        let year = test.year
         hand.follow(.begins)
         for _ in 1...4 { hand.follow(.moves(way / 4)) }
         #expect(!frames.isRunning)
@@ -69,7 +69,7 @@ struct StripSwipeTests {
         #expect(frames.isRunning)
         frames.run(for: 9)
         test.rest()
-        #expect(test.session.screen.place.period(.year) == year.advanced(by: years))
+        #expect(test.year == year.advanced(by: years))
         #expect(!frames.isRunning)
     }
 

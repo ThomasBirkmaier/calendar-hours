@@ -117,12 +117,12 @@ struct StripHandTests {
     @Test
     func `beside the glass the pointer pulls the strip to the next year`() {
         test.finish(.tap(.hours(.year)))
-        let year = test.session.screen.place.period(.year)
+        let year = test.year
         pull(-200, rest: 0.1)
         #expect(frames.isRunning)
         frames.run(for: 9)
         test.rest()
-        #expect(test.session.screen.place.period(.year) == year.advanced(by: 1))
+        #expect(test.year == year.advanced(by: 1))
     }
 
     @Test
