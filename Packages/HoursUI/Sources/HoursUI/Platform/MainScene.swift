@@ -30,14 +30,6 @@ public struct MainScene: Scene {
             .windowResizability(.contentMinSize)
             .defaultSize(width: WindowSize.width, height: WindowSize.height)
             .commands { MainCommands(session: session, window: window) }
-            Settings { SettingsWindow(session: session, window: window) }
-                .windowResizability(.contentSize)
-                .restorationBehavior(.disabled)
-                .defaultWindowPlacement { content, _ in
-                    let size = content.sizeThatFits(.unspecified)
-                    let spot = SettingsSpot(session)
-                    return WindowPlacement(spot?.corner(for: size), size: size)
-                }
         #else
             WindowGroup {
                 RootView(session: session)

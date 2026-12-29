@@ -1,3 +1,4 @@
+import AppKit
 import XCUIAutomation
 
 extension InventedApp {
@@ -11,6 +12,9 @@ extension InventedApp {
     /// The numbers are its left and lower edge, its size and the display that they were made for,
     /// which the system fits to the real one.
     static let wide = ["-NSWindow Frame main", "0 0 1120 720 0 0 1120 743 "]
+
+    /// Whether Tab leads to buttons, which only a person can choose, in System Settings.
+    static var isKeyboardNavigationOn: Bool { NSApplication.shared.isFullKeyboardAccessEnabled }
 
     /// The window with the figures.
     var window: XCUIElement { app.windows["main"] }
@@ -47,9 +51,16 @@ extension InventedApp {
             )
     }
 
-    /// Opens the window with the settings.
+    /// Returns whether a button comes to be there whose name begins with these words.
+    func offers(anyNamed words: String) -> Bool {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", words))
+            .firstMatch
+            .waitForExistence(timeout: Self.patience)
+    }
+
+    /// Opens the settings.
     func openSettings() { app.typeKey(",", modifierFlags: .command) }
 
-    /// Closes the window with the settings, which lies in front.
-    func closeSettings() { app.typeKey("w", modifierFlags: .command) }
+    /// Closes the settings by the same key.
+    func closeSettings() { openSettings() }
 }

@@ -27,7 +27,7 @@ extension Pose {
         in arrangement: Arrangement = .column,
     ) -> Self {
         var place = Place(today: day)
-        if let open { place.tap(open, today: day) }
+        if let open { place.tap(open, home: day) }
         return Self(at: place, in: arrangement)
     }
 

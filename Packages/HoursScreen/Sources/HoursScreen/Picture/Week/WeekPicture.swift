@@ -13,11 +13,22 @@ public struct WeekPicture: Sendable {
     private let strip: StripPicture
     /// How the hours of the day are written.
     private let clock: [String]
+    /// The light in which it is seen.
+    private var light = Light.full
 
     /// Creates the picture above a strip.
     public init(above strip: StripPicture) {
         self.strip = strip
         clock = strip.texts.formats.wholeHours
+    }
+
+    /// Returns the picture as it is seen in a light.
+    ///
+    /// The texts of the days are views of their own, so their light is that of the views.
+    public func lit(by light: Light) -> Self {
+        var picture = self
+        picture.light = light
+        return picture
     }
 
     /// Draws everything of the week above the strip at one moment.
@@ -58,7 +69,7 @@ public struct WeekPicture: Sendable {
         }
         let scene = WeekScene(week, reading: event, in: space)
         let distance = abs(pose.toldWeek - Double(strip.present))
-        let marks = scene.marks(today: strip.today.weekday, distance)
+        let marks = scene.marks(today: strip.today.weekday, distance, light)
         return WeekDrawing(
             marks: marks.filter(\.isSeen).map { $0.sharp(on: room.pixels) },
             rows: shown?.read.map { scene.rows($0, today: strip.today) } ?? [],

@@ -23,7 +23,6 @@
                 .environment(window.bar)
                 .modifier(FrontWatch())
                 .background { PlaceWatch(session: session, window: window) }
-                .modifier(SettingsCall(session: session, window: window))
                 .frame(minWidth: WindowSize.leastWidth, minHeight: WindowSize.leastHeight)
                 .navigationTitle(Text(verbatim: week?.title ?? Self.name))
                 .navigationSubtitle(Text(verbatim: week?.dates ?? ""))

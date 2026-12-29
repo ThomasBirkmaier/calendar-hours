@@ -11,8 +11,7 @@ stands in [Mac](mac.md#strip-in-page-and-sheet): the glass, a year with its days
 
 ## Three lengths of time
 
-`Place.unit` says which one the strip frames. The settings always frame a year, but not on a Mac, where
-they are [a window of their own](mac-window.md#settings-and-first-run).
+`Place.unit` says which one the strip frames. The settings always frame a year.
 
 | | A few weeks | A month | A year |
 | --- | --- | --- | --- |

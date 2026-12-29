@@ -5,8 +5,12 @@ import HoursScreen
 extension HomeMeasures {
     /// The box in which a finger opens or closes a figure.
     struct FigureBox: Identifiable {
+        /// What the figure tells of.
+        ///
+        /// While the settings of a window are open, a click on several figures does the same.
+        let id: SpokenHome.Element.Subject
         /// What a tap does.
-        let id: Step
+        let step: Step
         /// Where it lies.
         let box: CGRect
     }
@@ -81,17 +85,17 @@ extension HomeMeasures {
         if let wide { return wide.boxes(of: figures) }
         let row = { row(figures.hours(of: $0), figures.rate(of: $0), from: $1, to: $2) }
         // The sentences of the settings stand above the line of the week.
-        let first = settings > 0 ? headOfLines : Self.head
+        let first = settings.week > 0 ? headOfLines : Self.head
         return row(.week, first, foot(of: figures.week))
             + row(.month, heights.month.top, heights.month.bottom)
             + row(.year, heights.year.top, heights.year.bottom)
-            + days.map { FigureBox(id: .day($0.id), box: CGRect($0.box)) }
+            + days.map { FigureBox(id: .day($0.id), step: .day($0.id), box: CGRect($0.box)) }
     }
 
     /// Returns the lower edge of the boxes of the week.
     private func foot(of week: WeekPage) -> Double {
         if week.hours.isOpen { return footOfOpenWeek }
-        if settings <= 0, case .cause = week.note { return heights.line + Self.footOfCause }
+        if settings.week <= 0, case .cause = week.note { return heights.line + Self.footOfCause }
         return heights.month.top
     }
 
@@ -105,12 +109,13 @@ extension HomeMeasures {
         let end = width - Self.side
         let middle = rate == nil ? end : columns.line
         let first = FigureBox(
-            id: hours.step,
+            id: .hours(hours.unit),
+            step: hours.step,
             box: box(from: Self.side, to: middle, top: top, foot: foot),
         )
         let second = rate.map { rate in
             let box = box(from: first.box.maxX, to: end, top: top, foot: foot)
-            return FigureBox(id: rate.step, box: box)
+            return FigureBox(id: .onSite(rate.unit), step: rate.step, box: box)
         }
         return [first, second].compactMap(\.self)
     }

@@ -7,10 +7,15 @@ struct DayTexts: View {
     let day: DayRow
     /// Where it lies.
     let place: DayPlace
+    @Environment(\.light)
+    private var light
 
     var body: some View {
         AnchoredText(text: day.weekday, anchor: place.weekday, width: nil)
+            .opacity(light[.names])
         AnchoredText(text: day.number, anchor: place.number, width: nil)
+            .opacity(light.strength(of: .names, place.number.tone))
         AnchoredText(text: day.text ?? "", anchor: place.hours, width: nil)
+            .opacity(light[.hours])
     }
 }

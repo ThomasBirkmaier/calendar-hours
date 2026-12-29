@@ -22,6 +22,8 @@ public struct StripPicture: Sendable {
     private var pastHours: [Int: ChangingWeeks<CalendarHours>.Past] = [:]
     /// What a pointer reads at the moment of the drawing.
     var pointer = PointerReading.Seen()
+    /// The light in which it is seen.
+    var light = Light.full
 
     /// Whether no reading counts, so that nothing is known of any week.
     ///
@@ -164,7 +166,8 @@ public struct StripPicture: Sendable {
             growth: scale.pose.grasp.clamped(to: 0...1),
             marks: marks + cursor.gaps.filter(\.isSeen),
             labels: labels(on: scale, isOnGlass: true),
-            months: MonthLabels(scale: scale, texts: textsOfMonths(in: scale.pose)).labels(),
+            months: MonthLabels(scale: scale, texts: textsOfMonths(in: scale.pose)).labels()
+                .map { $0.lit(by: light, showsDays: scale.pose.showsDays) },
             cursor: cursor.marks.filter(\.isSeen).map { $0.sharp(on: scale.pixels) },
         )
     }

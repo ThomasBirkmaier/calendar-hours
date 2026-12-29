@@ -54,9 +54,7 @@ struct RandomWidthsTests {
             let isWide = screen.room.arrangement.isWide
             #expect(screen.place.open(in: screen.room.arrangement) != nil || !isWide)
             #expect(isWide || screen.place.event == nil)
-            #expect(
-                screen.place.open?.isSettings != true && (!isWide || screen.place.shownDay == nil)
-            )
+            #expect(!isWide || screen.place.shownDay == nil)
         }
         screen.pinch(.lost, at: moment)
         #expect(screen.rests(soonAfter: moment, within: 4))

@@ -8,10 +8,13 @@
         case strip
         /// The days of the week, which are one stop for the Tab key.
         case days
-        /// A button, which is known by what it asks for, or by nil when it only turns a page.
+        /// A figure, which is known by what it tells of.
+        case figure(SpokenHome.Element.Subject)
+        /// Any other button, which is known by what it asks for, or by nil when it only turns a
+        /// page.
         case button(Tap?)
 
-        private static let hoursOfWeek = Self.button(.step(.tap(.hours(.week))))
+        private static let hoursOfWeek = Self.figure(.hours(.week))
 
         /// What gets the focus when this has gone, each one in case that those before it are not
         /// there.
@@ -23,7 +26,8 @@
             case .strip: [.strip]
             case .days: [.days, Self.hoursOfWeek, .strip]
             case Self.hoursOfWeek: [self, .days, .strip]
-            case .button(let tap): [self] + (tap?.onHours.map { Self.button($0).heirs } ?? [.strip])
+            case .figure(.onSite(let unit)): [self] + Self.figure(.hours(unit)).heirs
+            case .figure, .button: [self, .strip]
             }
         }
     }

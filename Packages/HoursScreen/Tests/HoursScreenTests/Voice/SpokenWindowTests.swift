@@ -5,6 +5,8 @@ import Testing
 
 /// What VoiceOver comes to in a window of a Mac.
 struct SpokenWindowTests {
+    private typealias Subject = SpokenHome.Element.Subject
+
     private let week = "This week, 12 to 18 October"
 
     private var scenario = Scenario()
@@ -65,17 +67,28 @@ struct SpokenWindowTests {
     }
 
     @Test
-    mutating func `what has nothing to tap says what it tells of`() throws {
+    mutating func `every figure says what it tells of, also without anything to tap`() throws {
         scenario.addOrdinaryDays(days)
-        let subjects = try elements().map(\.subject)
-        #expect(subjects.first == .hoursOfWeek)
-        let expected = days.prefix(5).map { SpokenHome.Element.Subject.day($0) }
-        #expect(subjects.dropFirst().compactMap(\.self) == expected)
+        let ofWeek = [Subject.hours(.week), .onSite(.week)] + days.prefix(5).map(Subject.day)
+        let ofRest = [Subject.hours(.month), .onSite(.month), .hours(.year), .onSite(.year)]
+        #expect(try elements().compactMap(\.subject) == ofWeek + ofRest)
+        let column = try elements(in: 440, after: [.tap(.hours(.week))])
+        #expect(column.compactMap(\.subject) == ofWeek + ofRest)
         let open = try elements(after: [.tap(.attendance(.month))])
         #expect(open.filter { $0.subject == .dayKey }.map(\.tap) == [nil])
-        // In the column everything can be tapped that is no part of something else.
-        let column = try elements(in: 440, after: [.tap(.hours(.week))])
-        #expect(column.allSatisfy { $0.subject == nil })
+    }
+
+    @Test(arguments: [440.0, 756, 1_120])
+    mutating func `each figure stays the same while the settings are open`(width: Double) throws {
+        scenario.addOrdinaryDays(days)
+        let subjects = Set(try elements(in: width).compactMap(\.subject))
+        let settings = try elements(in: width, after: [.tap(.settings(nil))])
+        let named = settings.filter { $0.subject != nil }
+        #expect(Set(named.compactMap(\.subject)).isSubset(of: subjects))
+        #expect(Set(named.map(\.subject)).count == named.count && named.count >= 6)
+        // All hours lead to the same sentence.
+        let hours = named.filter { if case .hours = $0.subject { true } else { false } }
+        #expect(hours.count == 3 && Set(hours.map(\.tap)).count == 1)
     }
 
     @Test
@@ -113,7 +126,8 @@ struct SpokenWindowTests {
             scenario.addOther("Calendar \(number)", 8..<(20 - number), on: scenario.today)
         }
         let calendars = { (elements: [SpokenHome.Element]) in
-            elements.map(\.spoken).filter { $0.contains("alendar") && !$0.contains("wide") }
+            // The two buttons of the toolbar come last.
+            elements.dropLast(2).map(\.spoken).filter { $0.contains("alendar") }
         }
         let first = calendars(try elements())
         #expect(first.count == 5 && first[0].hasPrefix("Calendar 1, \(week): 11 hours"))
@@ -145,13 +159,15 @@ struct SpokenWindowTests {
     }
 
     @Test(arguments: [440.0, 1_120])
-    mutating func `the toolbar comes last and has no button for the settings`(width: Double) throws
-    {
-        #expect(try elements(in: width).last?.spoken == "How it counts")
-        let later = try elements(in: width, after: [.move(1)]).suffix(2)
-        #expect(later.map(\.spoken) == ["Go to Today", "How it counts"])
+    mutating func `the toolbar comes last, with the settings before the rules`(
+        width: Double
+    ) throws {
+        let buttons = ["Calendars and rules", "How it counts"]
+        #expect(try elements(in: width).suffix(2).map(\.spoken) == buttons)
+        let later = try elements(in: width, after: [.move(1)]).suffix(3)
+        #expect(later.map(\.spoken) == ["Go to Today"] + buttons)
         scenario.memory.isStored = false
-        let said = try elements(in: width, after: [.tap(.settings(nil))]).suffix(2)
-        #expect(said.map(\.spoken) == ["Last change not saved", "How it counts"])
+        let said = try elements(in: width, after: [.tap(.settings(nil))]).suffix(3)
+        #expect(said.map(\.spoken) == ["Last change not saved"] + buttons)
     }
 }

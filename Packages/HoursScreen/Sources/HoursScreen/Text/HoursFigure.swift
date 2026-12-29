@@ -1,9 +1,11 @@
-import HoursCore
+public import HoursCore
 
 /// The actual hours and the target hours of a period, such as “37.5 / 36”.
 ///
 /// They are tapped and spoken as one, because both open the same.
 public struct HoursFigure: Hashable, Sendable {
+    /// The length of the period that they belong to.
+    public let unit: Period.Unit
     /// The actual hours, such as “37.5”, or nothing for a period that is off as a whole.
     public let actual: Slot<String>
     /// The target hours, such as “36”, or nothing as well.
@@ -71,6 +73,7 @@ public struct HoursFigure: Hashable, Sendable {
         _ formats: Formats,
         saying statement: String?,
     ) {
+        unit = name.period.unit
         let summary = facts.summary(of: name.period)
         let shown = facts.isOff(name.period) ? .nothing : summary
         let (cause, hours) = (facts.cause, formats.hours.hours)
@@ -79,11 +82,11 @@ public struct HoursFigure: Hashable, Sendable {
         actualNumber = summary.content?.actual.map { $0 / .hours(1) }
         targetNumber = shown.content?.target.map { $0 / .hours(1) }
         let whole =
-            state.openHours.contains(name.period.unit)
+            state.openHours.contains(unit)
             ? shown.content?.withCommute.map(hours) : nil
         withCommute = whole.map(Wording.Hours.withCommute)
-        isOpen = state.open == .hours(name.period.unit)
-        let standsHere = state.daysStand && name.period.unit == .week
+        isOpen = state.open == .hours(unit)
+        let standsHere = state.daysStand && unit == .week
         let statements = [
             actual.spoken(
                 { Wording.Hours.spokenActual(formats.spoken(hours: $0)) },
@@ -95,7 +98,7 @@ public struct HoursFigure: Hashable, Sendable {
             statement,
         ]
         spoken = Wording.sentence(name.spoken, statements)
-        step = .tap(.hours(name.period.unit))
+        step = state.step(to: .hours(unit))
         isButton = !(standsHere && isOpen)
     }
 }

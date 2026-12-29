@@ -16,13 +16,22 @@ struct RateBar: View {
     let thickness: Double
     /// The pixels of the screen.
     let grid: PixelGrid
+    /// Which attendance rate it shows.
+    var rate = Light.Part.rates
     @Environment(\.palette)
     private var palette
+    @Environment(\.light)
+    private var light
 
     var body: some View {
         ZStack {
-            Bar(part: 1, thickness: LineWidth.fine, grid: grid).fill(palette.color(of: .home))
-            Bar(part: part, thickness: thickness, grid: grid).fill(palette.color(of: .site))
+            Bar(part: 1, thickness: LineWidth.fine, grid: grid)
+                .fill(palette.color(of: .home).opacity(light[rate]))
+            // The line behind it is not seen through a bar that has stepped back.
+            Bar(part: part, thickness: thickness, grid: grid)
+                .fill(palette.ground.opacity(light[rate] < 1 ? 1 : 0))
+            Bar(part: part, thickness: thickness, grid: grid)
+                .fill(palette.color(of: .site).opacity(light[rate]))
             if let goal {
                 Notches(
                     place: goal,
@@ -30,7 +39,7 @@ struct RateBar: View {
                     length: Self.notch,
                     grid: grid,
                 )
-                .fill(palette.color(of: .ink))
+                .fill(palette.color(of: .ink).opacity(light[.goal]))
             }
         }
         .animation(.calm(Springs.bar), value: part)

@@ -132,11 +132,14 @@ struct CommuteWayTests {
         window: Act,
         pause: Double,
     ) {
-        // The settings stand beside the window, so nothing gives way to them.
-        let opens: [Place.Open] = [
-            .hours(.month), .settings(nil), .hours(.year), .other(Self.training, .year),
-            .attendance(.year), .hours(.month), .hours(.month),
-        ]
+        // The settings of a column make one line of the week with its days, as on a phone.
+        let isWide = if case .window(let size) = window { size.width > 600 } else { false }
+        let opens: [Place.Open] =
+            [.hours(.month)] + (isWide ? [.settings(nil), .settings(nil)] : [])
+            + [
+                .hours(.year), .other(Self.training, .year), .attendance(.year), .hours(.month),
+                .hours(.month),
+            ]
         #expect(faults(frames(in: window, after: nil, opens.map(Act.tap), every: pause)).isEmpty)
     }
 

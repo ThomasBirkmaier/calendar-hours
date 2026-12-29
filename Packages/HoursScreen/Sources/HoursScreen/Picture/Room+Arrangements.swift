@@ -7,12 +7,28 @@ extension Room {
 
     /// Returns everything as it stands at one moment.
     public func heights(_ pose: Pose) -> Heights {
+        var heights = heightsWithOthers(pose)
+        let isWide = arrangementWay(pose).hasPlacesOfPage
+        let goes = isWide ? Design.Curtain.othersGo : Design.Settings.othersGo
+        heights.othersSeen *= 1 - pose.settings.part(of: goes)
+        return heights
+    }
+
+    /// Returns the same while the settings leave the other calendars where they are.
+    private func heightsWithOthers(_ pose: Pose) -> Heights {
         let (way, before) = (arrangementWay(pose), heightsBeforeSheet(pose))
         guard way.page > 0, way.sheet > 0 else { return before }
-        let sheet = restOfSheet
-        let goal = sheet.heights
+        let (sheet, settings) = (restOfSheet, pose.settings.clamped(to: 0...1))
+        var goal = sheet.heights
             .mixed(withHoursOf: figureAlone(sheet.heights), 1 - pose.onSite)
             .extended(inSheetBy: sheet.raiseOfYear, pose)
+        let low = settingsOfSheet
+        goal.month = goal.month.mixed(with: low.month, settings, sizes: settings)
+        let year = goal.year.mixed(with: low.year, settings, sizes: settings)
+        // As the year sinks, it pushes the other calendars ahead of itself until they are gone.
+        goal.lowerOthers(by: year.bottom - goal.year.bottom)
+        goal.year = year
+        goal.strip = goal.strip.mixed(with: low.strip, settings)
         return before.mixed(toSheet: goal, way)
     }
 
@@ -23,11 +39,12 @@ extension Room {
         var column = column(pose)
         column.opened = pose.opening
         guard way.page > 0 else { return column }
-        let page = restOfPage.heights
+        let (page, part) = (restOfPage.heights, pose.settings.clamped(to: 0...1))
         var heights = column.mixed(
             toPage: page.mixed(withHoursOf: figureAlone(page), 1 - pose.onSite)
-                .extended(inPageBy: heightOfCommute(onSite: pose.onSite), pose),
-            orOpen: open(onSite: pose.onSite),
+                .extended(inPageBy: heightOfCommute(onSite: pose.onSite), pose)
+                .lowered(by: (settingsOfPage.strip - page.strip) * part),
+            orOpen: open(onSite: pose.onSite).mixed(withSettings: settings, part),
             below: endOfDays(pose),
             way,
         )
@@ -85,17 +102,22 @@ extension Room {
     }
 
     /// Returns where the times above the days of the week end, also while the days are closed.
-    public func footOfTimes(_ pose: Pose) -> Double {
+    func footOfTimes(_ pose: Pose) -> Double {
         rows(of: Double(Design.Open.workingDays), pose).top - Design.DayScale.foot
     }
 
     /// Returns the rows of some days of the week at one moment.
+    ///
+    /// The settings press those of a page together on the row of the month.
     func rows(of days: Double, _ pose: Pose) -> DayRows {
         let (way, column) = (arrangementWay(pose), rows(of: days, onSite: pose.onSite))
         guard way.page > 0 else { return column }
         let page = column.mixed(with: restOfPage.days.rows(of: days), way.rows * way.room)
-        guard way.sheet > 0 else { return page }
-        return page.mixed(with: restOfSheet.days.rows(of: days), way.toSheet)
+        let rows =
+            way.sheet > 0
+            ? page.mixed(with: restOfSheet.days.rows(of: days), way.toSheet) : page
+        let goal = settings.month.top.mixed(with: settingsOfPage.month.top, way.rows * way.room)
+        return rows.pressed(on: goal, settingsWay(pose).days)
     }
 
     /// Returns how far down the days of a week of five are at one moment.

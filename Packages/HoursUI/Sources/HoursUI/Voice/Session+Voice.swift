@@ -10,7 +10,7 @@ extension Session {
     /// - Returns: The stops, or none without calendar access.
     func stops(at moment: Date, _ measures: HomeMeasures) -> [HomeMeasures.VoiceStop] {
         guard let figures = figures(at: moment) else { return [] }
-        let week = week(at: moment, figures.week.note)
+        let week = week(at: moment, figures.week.note, in: .full)
         let openDay = openDay(of: figures, in: week, measures)
         let lineup = figures.others.flatMap { measures.lineup(of: $0, widths) }
         let days = measures.isWide ? week.rows : days(in: week)

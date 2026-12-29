@@ -19,21 +19,22 @@ extension Room {
     /// arrangement or has no room for it, so the edge of the row never crosses its digits.
     public func placeOfCommute(in unit: Period.Unit, _ pose: Pose) -> CommutePlace {
         let heights = heights(pose)
-        let seen =
-            pose.openHours(of: unit).part(of: Design.Open.commuteComes) * pose.besideSettings
-            * pose.onSite
+        let isOpen = pose.openHours(of: unit).part(of: Design.Open.commuteComes) * pose.onSite
         guard unit != .week else {
             let foot = heights.figure + Design.Open.commuteFoot * text
+            let seen = isOpen * settingsWay(pose).besideLine
             return CommutePlace(foot: foot, seen: seen, above: 1, lacking: 0)
         }
         let row = unit == .month ? heights.month : heights.year
         let below = (Design.Row.note - Design.Row.line + Design.Open.withCommute) * text
         let way = arrangementWay(pose)
         let isLow = unit == .year && way.hasPlacesOfSheet
+        // A wide window has room to let it go a little slower.
+        let words = 1 - pose.settings.part(of: Design.Curtain.wordsGo)
         let foot = row.top + row.bar + below.mixed(with: Design.Open.commuteFoot, row.stacked)
         return CommutePlace(
             foot: foot,
-            seen: seen * way.commute,
+            seen: isOpen * (way.hasPlacesOfPage ? words : pose.besideSettings) * way.commute,
             above: ((row.bottom - foot) / text).part(of: Design.Open.commuteAir),
             lacking: isLow ? 1 - restOfSheet.lineOfYear : 0,
         )

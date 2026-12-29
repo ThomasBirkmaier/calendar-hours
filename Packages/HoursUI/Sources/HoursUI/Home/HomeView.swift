@@ -39,15 +39,18 @@ struct HomeView: View {
     let turn: () -> Void
     /// Reads the event below the pointer, or nil when there is none.
     let point: (DayEvent?) -> Void
+    /// Reads the question of the settings that a click on the figure below the pointer opens, or
+    /// nil when there is none.
+    let ask: (Place.Question?) -> Void
     /// Does what a tap asks for.
     let take: (Tap) -> Void
     @Environment(\.isAtRest)
     private var isAtRest
     @State
     private var memory = HomeMemory()
-    /// What a click on the figure below the pointer asks for, or nil beside all figures.
+    /// The figure below the pointer, or nil beside all of them.
     @State
-    private var pointed: Step?
+    private var pointed: SpokenHome.Element.Subject?
 
     /// What closes the list of all calendars, or nil while it is not open.
     var closing: Step? { open?.unitOfList.map { .tap(.others($0)) } }
@@ -58,6 +61,12 @@ struct HomeView: View {
     /// then goes after the list has closed.
     private var nameOfOthers: String? {
         others?.name.title ?? memory.list(with: open).map { figures.name(of: $0).title }
+    }
+    private var isInSettings: Bool { if case .settings = open { true } else { false } }
+    /// The question that a click on the figure below the pointer opens, or nil.
+    private var question: Place.Question? {
+        guard isInSettings, let pointed else { return nil }
+        return measures.boxes(of: figures, days, openDay).first { $0.id == pointed }?.step.question
     }
     private var hasCause: Bool { if case .cause = figures.week.note { true } else { false } }
 
@@ -74,7 +83,8 @@ struct HomeView: View {
             .accessibilitySortPriority(VoiceOrder.events)
         }
         .environment(\.hasCause, hasCause)
-        .environment(\.stepBelowPointer, pointed)
+        .environment(\.figureBelowPointer, pointed)
+        .modifier(RestingOn(question: question, tell: ask))
         .onChange(of: open, initial: true) { memory.keep($1) }
         .onChange(of: isAtRest) { if isAtRest { memory.rest(with: open) } }
     }
@@ -151,11 +161,12 @@ struct HomeView: View {
             }
             ForEach(measures.boxes(of: figures, days, openDay)) { figure in
                 Button {
-                    take(.step(figure.id))
+                    take(.step(figure.step))
                 } label: {
                     Color.clear
                 }
-                .answersKeys(.step(figure.id), isSeen: true) { take(.step(figure.id)) }
+                // In the settings the words of the sentences do the same.
+                .answersKeys(for: figure.id, isSeen: !isInSettings) { take(.step(figure.step)) }
                 .onHover { isOver in
                     // The pointer can be over the next figure before it has left this one.
                     if isOver || pointed == figure.id { pointed = isOver ? figure.id : nil }

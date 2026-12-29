@@ -4,10 +4,32 @@ import HoursScreen
 ///
 /// By its place alone, VoiceOver would stay where it is and find another figure there.
 struct VoiceName: Hashable {
-    /// What a tap on it does, or on the last one before it that can be tapped.
+    /// What it tells of, or the last figure before it, or nil behind something else.
+    let subject: SpokenHome.Element.Subject?
+    /// Where nothing says what it tells of, what a tap does on it, or on the last one before it
+    /// that can be tapped.
     let tap: Tap?
-    /// Its number among those that have the same tap.
-    let number: Int
+    /// Its number among those that follow the same element.
+    private(set) var number = 0
+
+    /// Creates the first name for what an element tells of.
+    init(subject: SpokenHome.Element.Subject?, tap: Tap?) {
+        self.subject = subject
+        self.tap = subject == nil ? tap : nil
+    }
+
+    /// Creates the first name of an element, or nil when it belongs to the one before it.
+    init?(of element: SpokenHome.Element) {
+        guard element.subject != nil || element.tap != nil else { return nil }
+        self.init(subject: element.subject, tap: element.tap)
+    }
+
+    /// Returns the name with another number.
+    func numbered(_ number: Int) -> Self {
+        var name = self
+        name.number = number
+        return name
+    }
 
     /// Returns where VoiceOver goes on when nothing has this name any more.
     ///
@@ -17,7 +39,7 @@ struct VoiceName: Hashable {
     /// - Returns: One of them, or nil as long as this one is there and when VoiceOver itself
     ///   finds the next place.
     func next(in names: [Self]) -> Self? {
-        guard !names.contains(self), let hours = tap?.onHours else { return nil }
-        return names.first { $0.tap == hours }
+        guard !names.contains(self), case .onSite(let unit) = subject else { return nil }
+        return names.first { $0.subject == .hours(unit) }
     }
 }

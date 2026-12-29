@@ -23,11 +23,14 @@ struct WeekColumnTests {
     mutating func `a week shows its days as the evaluation has them`() throws {
         try scenario.setTarget(35)
         let column = try #require(WeekColumn(week, scenario.facts))
-        let days = WeekColumn.of([
-            (8, .onSite), (0, .off), (4, .home), (0, .open), (0, .open), (2, nil), (0, nil),
-        ])
-        #expect(column.days == days.days)
-        #expect(column.target == 28)
+        var days =
+            WeekColumn.of([
+                (8, .onSite), (0, .off), (4, .home), (0, .open), (0, .open), (2, nil), (0, nil),
+            ])
+            .days
+        days[1].reason = .vacation
+        #expect(column.days == days)
+        #expect(column.target == 28 && column.fullTarget == 35)
         #expect(column.stack.map(\.weekday) == [.monday, .saturday, .wednesday])
         #expect(column.hours == 14)
     }

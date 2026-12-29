@@ -1,8 +1,8 @@
 # Settings
 
 The settings are a text of eight sentences. The words that can be changed are framed. The figures stay in
-sight below them as three plain lines above the year, so every change is seen at once. On a Mac the same
-sentences are [a window of their own](mac-window.md#settings-and-first-run) beside the figures.
+sight below them as three plain lines above the year, so every change is seen at once. In a wide window on a
+Mac the same sentences stand [beside the figures](mac-settings.md).
 
 ```text
 Work is in [ Office ]

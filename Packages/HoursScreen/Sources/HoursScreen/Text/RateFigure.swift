@@ -1,7 +1,9 @@
-import HoursCore
+public import HoursCore
 
 /// The attendance rate of a period, such as “60%”.
 public struct RateFigure: Hashable, Sendable {
+    /// The length of the period that it belongs to.
+    public let unit: Period.Unit
     /// The rate with its sign.
     public let percent: Slot<String>
     /// How far the line of the rate is filled, from 0 to 1.
@@ -30,6 +32,7 @@ public struct RateFigure: Hashable, Sendable {
         _ formats: Formats,
         saying statement: String?,
     ) {
+        unit = name.period.unit
         let summary = facts.summary(of: name.period)
         let known = summary.flatMap { Slot($0.attendance, withheldBy: facts.cause) }
         percent = known.map { formats.percent($0.percent) }
@@ -39,8 +42,8 @@ public struct RateFigure: Hashable, Sendable {
             nothing: facts.noDays(in: name.period).lowercased(),
         )
         spoken = Wording.sentence(name.spoken, [rate, statement])
-        step = .tap(.attendance(name.period.unit))
-        isOpen = state.open == .attendance(name.period.unit)
+        step = state.step(to: .attendance(unit))
+        isOpen = state.open == .attendance(unit)
     }
 
     /// Returns a rate as a part of 1.

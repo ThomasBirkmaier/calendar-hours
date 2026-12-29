@@ -5,7 +5,7 @@
 
     /// Keeps the focus in the content when the view that has it goes away.
     ///
-    /// The focus goes to the first of the heirs of the last one that is there, or else to what is
+    /// The focus goes to the first of the heirs of the last one that is there. The last of them is
     /// always there.
     ///
     /// Without a focus, no key would reach the content any more. So each view that takes it is a
@@ -22,13 +22,17 @@
 
         /// What has the focus.
         let stop: FocusState<ContentStop?>.Binding
-        /// What gets it when none of the heirs is there.
-        let rest: ContentStop
+        /// The word of the settings that gets it when the last one is gone, or nil while they are
+        /// closed.
+        let word: ContentStop?
         /// The session that is seen.
         let session: Session
         @State
         private var last = ContentStop.strip
 
+        /// What gets the focus when the last one is gone, each one in case that those before it are
+        /// not there.
+        private var heirs: [ContentStop] { word.map { [last, $0, .strip] } ?? last.heirs }
         /// Whether the rules lie above the content and take the keys.
         private var isCovered: Bool { session.screen.place.showsRules }
         /// Whether the focus is in the bar of the window.
@@ -54,7 +58,7 @@
         }
 
         private func giveBack() async {
-            for next in last.heirs + [rest] {
+            for next in heirs {
                 try? await Task.sleep(for: .seconds(Self.pause))
                 guard !Task.isCancelled, stop.wrappedValue == nil, !isCovered, !isInBar
                 else { return }

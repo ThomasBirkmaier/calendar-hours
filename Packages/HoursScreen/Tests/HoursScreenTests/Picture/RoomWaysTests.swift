@@ -46,7 +46,7 @@ struct RoomWaysTests {
         var screen = Screen.on(Day(14, 10, 2_026))
         for (open, time) in [(way.start, start), (way.goal, start + 10)] {
             screen.place = Place(today: screen.today, countsDaysOnSite: true)
-            if let open { screen.place.tap(open, today: screen.today) }
+            if let open { screen.place.tap(open, home: screen.today) }
             screen.settle(at: time)
         }
         return stride(from: 10.0, through: 11.5, by: 0.01).map { screen.pose(at: start + $0) }

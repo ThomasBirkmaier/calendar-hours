@@ -41,13 +41,11 @@ acceptance-criteria:
   - key: bzcg
     text: Given the calendar “Training” holds an event of 1 h in this week, when the user opens the actual hours of this week outside a wide window, then the app does not show the calendar hours of “Training” until the user closes the actual hours again.
   - key: w1q6
-    text: Given the calendar “Training” holds an event of 1 h in this week, when the user opens the settings on an iPhone, then the app does not show the calendar hours of “Training” until the user closes them again.
+    text: Given the calendar “Training” holds an event of 1 h in this week, when the user opens the settings, then the app does not show the calendar hours of “Training” until the user closes them again.
   - key: ywk8
     text: Given a wide window with the actual hours of the month open and the calendar “Training” with 1 h in this week and 5 h in this month, when the user goes back to the hours of this week, then the app shows 1 h for “Training”.
   - key: fz4j
     text: Given a wide window, five other calendars with timed events in this week and room for two of them, when the user chooses the number of the others, then the app shows the next of them with their calendar hours in this week.
-  - key: s3xx
-    text: Given the calendar “Training” holds an event of 1 h in this week, when the user opens the settings on a Mac, then the app still shows 1 h for “Training”.
 verification-method: test
 refines:
   - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:dd3bb4e66066cf3d, title: See the hours of other calendars }
@@ -58,4 +56,4 @@ based-on:
   - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:a44e0bf455e84ba9, title: What a wide window on a Mac shows }
 ---
 
-As long as neither the hours of a week nor an attendance rate nor the settings are open, the system shall show the calendar hours of the other calendars in the selected week. In a wide window only an open attendance rate takes their place, and on a Mac the settings never do. While the hours of a month or a year are open, the calendar hours are those of this month or this year. Each other calendar with a timed event in the selected week or the selected year is named, the one with the most calendar hours in this year first and those with the same calendar hours in the alphabetical order of their names. If they do not all fit, the system shows as many as fit and the number of the others, and all of them on request, in a wide window one part after the other. A calendar whose calendar hours are open is always among those shown, in the first place if it does not fit otherwise.
+As long as neither the hours of a week nor an attendance rate nor the settings are open, the system shall show the calendar hours of the other calendars in the selected week. In a wide window only an open attendance rate and the settings take their place. While the hours of a month or a year are open, the calendar hours are those of this month or this year. Each other calendar with a timed event in the selected week or the selected year is named, the one with the most calendar hours in this year first and those with the same calendar hours in the alphabetical order of their names. If they do not all fit, the system shows as many as fit and the number of the others, and all of them on request, in a wide window one part after the other. A calendar whose calendar hours are open is always among those shown, in the first place if it does not fit otherwise.

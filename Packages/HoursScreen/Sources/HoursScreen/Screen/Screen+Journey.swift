@@ -11,8 +11,7 @@ extension Screen {
     /// a hand holds the strip or the screen is a list. It also ends a journey: all that is known is
     /// seen at once, and the strip goes home.
     ///
-    /// Beside settings in a window of their own it goes home to the place that the person reads,
-    /// and stays where it is while a rate or the hours of a calendar are open on it.
+    /// In a window it goes home to the week that the person reads.
     ///
     /// - Parameters:
     ///   - change: The change, for which the app calls it once.
@@ -25,8 +24,7 @@ extension Screen {
         _ facts: Facts,
         at moment: Date,
     ) {
-        let shows = place.hasSettings && rest.share == 0 && rest.calendar == 0
-        guard shows, held.isEmpty, !reducesMotion, room.fits else { return }
+        guard place.isInSettings, held.isEmpty, !reducesMotion, room.fits else { return }
         if let day = change.firstDay(in: settings, facts, at: moment) {
             visit(Weeks.number(of: day), at: moment)
         } else if case .visit(let visit) = journey, visit.time.contains(moment) {
@@ -37,12 +35,18 @@ extension Screen {
     }
 
     /// Sends the strip to a week, from where it is seen, and later home.
+    ///
+    /// Where the days of the week always stand, the weeks of a year are wide enough to be read. So
+    /// the year stays, and only the cursor goes to a week of it.
     private mutating func visit(_ week: Int, at moment: Date) {
         let last = day(at: moment)
-        if place.isInSettings { place.goToToday(today) }
+        place.goToToday(home)
+        let isInYear = Weeks.touching(place.period(.year)).contains(week)
+        let staysInYear = room.arrangement.isWide && isInYear
         let there = Spring(duration: Ways.visit, bounce: 0)
         motion.send(.week, to: Double(week), by: there, at: moment)
-        motion.release(.zoom, to: Pose.zooms.lowerBound, speed: nil, at: moment)
+        let zoom = staysInYear ? rest.zoom : Pose.zooms.lowerBound
+        motion.release(.zoom, to: zoom, speed: nil, at: moment)
         if !showsMonth {
             // It passes the month on both ways. One that is still seen does not go at once.
             let seen = pose(at: moment)
@@ -61,6 +65,7 @@ extension Screen {
                 nears: motion.arrival(of: .week, within: Ways.near, at: moment),
                 arrives: arrives,
                 time: planHome(at: arrives + Ways.look, after: moment),
+                staysInYear: staysInYear,
             )
         )
         renew(at: arrives, after: moment)
@@ -97,12 +102,12 @@ extension Screen {
 
     /// Gives the strip to a hand, which ends a journey at once.
     ///
-    /// The strip stays among the weeks to which a changed setting has led it, for as long as the
-    /// settings lie above the figures.
+    /// The strip stays among the weeks to which a changed setting has led it. In a year that is
+    /// still there, the person reads the week under the cursor.
     mutating func handOver(at moment: Date) {
-        let isAway = isAway(at: moment) && place.isInSettings
+        let hasLeft = isAway(at: moment) && journey?.leavesYear == true
         endJourney(at: moment)
-        guard isAway else { return }
+        guard hasLeft else { return }
         journey = .stay(nil)
         exchangeYear(at: moment)
     }

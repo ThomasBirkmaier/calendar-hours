@@ -8,6 +8,8 @@ struct WeekColumn: Hashable, Sendable {
         /// The actual hours as a decimal number.
         let hours: Double
         let look: DayLook
+        /// Why the day is off, or was before the newest change, or nil when it is not.
+        var reason: DayOff.Reason?
     }
 
     private static let tenthsInHour = 10.0
@@ -25,6 +27,8 @@ struct WeekColumn: Hashable, Sendable {
     var reaching: Double?
     /// For how much its line above the strip has room without days on site.
     var room = LineRoom.usual
+    /// The target hours of a week without days off as a decimal number, or nil without any.
+    var fullTarget: Double?
     /// Whether it tells days on site from days at home.
     var countsDaysOnSite = true
     /// Whether the days lie in their order, whatever they are, and not those on site below.
@@ -121,8 +125,10 @@ extension WeekColumn {
         isInOrder = !facts.countsDaysOnSite
         room = LineRoom(of: week, records, facts)
         target = targets.isEmpty ? nil : targets.reduce(.zero, +) / .hours(1)
+        fullTarget = facts.reading.content?.rules.targets.target(on: week.days.lowerBound)
+            .map { $0 / .hours(1) }
         days = records.map { record in
-            Entry(
+            var day = Entry(
                 weekday: record.day.weekday,
                 hours: record.actual / .hours(1),
                 kind: facts.kind(of: record),
@@ -130,6 +136,8 @@ extension WeekColumn {
                 isOff: record.dayOff != nil,
                 isCertain: facts.knows(.targetHours),
             )
+            day.reason = record.dayOff?.reason
+            return day
         }
     }
 }

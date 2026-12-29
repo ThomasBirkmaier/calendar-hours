@@ -4,8 +4,8 @@ extension Pose {
     /// How far the rows below an opening week have gone down with the finger, from 0 to 1.
     var falling: Double { opening.part(of: 0...Design.Opening.falling) }
 
-    /// How much is seen of what goes as soon as the settings open, from 0 to 1: the line of the
-    /// week with its note, the frames and the time with the commute.
+    /// How much is seen of what goes as soon as the settings open in every arrangement, from 0 to
+    /// 1: the frames, and the time with the commute of a month or a year.
     var besideSettings: Double {
         1 - settings.part(of: Design.WeekChange.goesForSettings)
     }

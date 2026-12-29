@@ -18,9 +18,9 @@ struct DaySheetTests {
         let week = Place(today: today, after: [.hours(.week)])
         var place = week
         place.show(today)
-        place.tap(target, today: today)
+        place.tap(target, home: today)
         #expect(place == week)
-        place.tap(target, today: today)
+        place.tap(target, home: today)
         #expect(place.open == (target == .hours(.week) ? nil : target))
     }
 

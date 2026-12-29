@@ -112,8 +112,9 @@ xcodebuild test -scheme HoursDevice -destination 'platform=iOS Simulator,name=iP
 The result of a UI test holds only a name of letters and digits. So a UI test ends its name with the
 reference, without the signs in it, as in `testStartSR09f5de7985f6AKwpxd`. ReqSeq finds it there with
 `--name-pattern '{prefix}{id}AK{ak}'`. What needs fingers or the home button lies in a file whose name
-ends with `+iOS`, which is not built for the Mac, and what needs a pointer or keys in one with `+Mac`. The
-gate builds the UI tests but does not run them, as they need a simulator. In `App/`:
+ends with `+iOS`, which is not built for the Mac, and what needs a pointer or keys in one with `+Mac`. Those
+that go by Tab need keyboard navigation to be on in System Settings. The gate builds the UI tests but does
+not run them, as they need a simulator. In `App/`:
 
 ```sh
 xcodebuild test -scheme CalendarHours -destination 'platform=iOS Simulator,name=iPhone 17'

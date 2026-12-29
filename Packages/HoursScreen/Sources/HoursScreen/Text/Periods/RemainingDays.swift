@@ -32,7 +32,7 @@ public struct RemainingDays: Hashable, Sendable {
         shortText = formats.count(count, Wording.Periods.more)
         statement = Wording.Periods.spokenMoreDays(text)
         spoken = Wording.sentence(name.spoken, [statement])
-        step = .tap(.remaining)
+        step = state.step(to: .remaining)
         isOpen = state.open == .remaining
     }
 }

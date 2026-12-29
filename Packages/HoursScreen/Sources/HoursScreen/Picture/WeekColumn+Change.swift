@@ -5,13 +5,14 @@ extension WeekColumn: Changing {
         let days = days.map { day in
             var look = day.look
             (look.block, look.dot) = (0, 0)
-            return Entry(weekday: day.weekday, hours: 0, look: look)
+            return Entry(weekday: day.weekday, hours: 0, look: look, reason: day.reason)
         }
         return Self(
             target: target,
             days: days,
             targetPart: 0,
             room: room,
+            fullTarget: fullTarget,
             countsDaysOnSite: countsDaysOnSite,
             isInOrder: isInOrder,
         )
@@ -25,6 +26,7 @@ extension WeekColumn: Changing {
             days: zip(days, now.days).map { $0.mixed(with: $1, part) },
             targetPart: seenTarget.mixed(with: now.seenTarget, part),
             room: room.mixed(with: now.room, part),
+            fullTarget: now.fullTarget ?? fullTarget,
             countsDaysOnSite: now.countsDaysOnSite,
             isInOrder: now.isInOrder,
         )
@@ -78,6 +80,7 @@ extension WeekColumn.Entry {
             weekday: weekday,
             hours: hours.mixed(with: now.hours, part),
             look: look.mixed(with: now.look, part),
+            reason: now.reason ?? reason,
         )
     }
 }

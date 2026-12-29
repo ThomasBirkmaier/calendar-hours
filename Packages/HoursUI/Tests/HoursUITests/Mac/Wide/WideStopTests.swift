@@ -47,7 +47,7 @@ struct WideStopTests {
     @Test(arguments: WideWindow.allCases)
     func `the hours of the week and each day have their own place`(window: WideWindow) throws {
         window.open(test)
-        let hours = try #require(stop(at: .hoursOfWeek))
+        let hours = try #require(stop(at: .hours(.week)))
         #expect(hours.element.tap == nil)
         let rows = try test.drawing().rows
         #expect(rows.count == 5)

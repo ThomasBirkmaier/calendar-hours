@@ -119,17 +119,14 @@ struct NoticeTests {
     }
 
     @Test
-    func `beside the settings it gives way only while they ask for the holidays`() {
-        let holidays = Step.tap(.settings(.titles(.holidays)))
+    func `in a window they ask for them as well`() {
         let notices = { (steps: [Step]) in
             let screen = scenario.screen(in: .window(1_120), after: steps)
             return scenario.home(on: screen, at: screen.restsFrom(at: start)).figures?.notices
         }
         #expect(notices([]) == [.holidaysOpen])
-        #expect(notices([.tap(.settings(nil))]) == [.holidaysOpen])
-        #expect(notices([.tap(.settings(.goal))]) == [.holidaysOpen])
-        #expect(notices([holidays])?.isEmpty == true)
-        #expect(notices([holidays, holidays]) == [.holidaysOpen])
+        #expect(notices([.tap(.settings(nil))])?.isEmpty == true)
+        #expect(notices([.tap(.settings(nil)), .back]) == [.holidaysOpen])
     }
 
     /// Lets the settings of a later version come from another device.
