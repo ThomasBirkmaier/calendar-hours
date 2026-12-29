@@ -88,39 +88,6 @@ quit_app() {
   sleep 1
 }
 
-# Prints a file as it is, for a picture in all its pixels.
-# Usage: hand_out <name> <file>
-hand_out() {
-  local bytes sum
-  bytes="$(wc -c <"$2" | tr -d ' ')"
-  sum="$(cksum <"$2" | cut -d ' ' -f 1)"
-  printf 'picture-begin %s.png %s %s\n' "$1" "${bytes}" "${sum}"
-  base64 <"$2" | tr -d '\n' | fold -w 2000
-  printf '\npicture-end %s.png\n' "$1"
-}
-
-# Prints the number of the window of the app.
-window() {
-  "${OUT}/windows" | awk '$2 == 0 { print $1; exit }'
-}
-
-# Takes the window with its shadow, in all its pixels.
-# Usage: snap <name>
-snap() {
-  local file="${OUT}/$1.png" number
-  check_alive "before the picture $1"
-  number="$(window)"
-  "${LIMIT}" 10 screencapture -x -l "${number}" "${file}" || return 0
-  hand_out "$1" "${file}"
-}
-
-# Goes with the pointer to a button, or to a place when there is none with these words.
-# Usage: point <words> <left> <top> [press]
-point() {
-  "${OUT}/point" "$@" || true
-  sleep 2
-}
-
 # Goes by the key Tab through the whole window. The app writes what has the focus into the log.
 # Usage: go_by_keys <width> <height> <further option of the app> …
 go_by_keys() {
@@ -145,33 +112,13 @@ go_by_keys() {
 display="$!"
 sleep 8
 cat "${OUT}/display.log"
-start_app -settings complete
-ask_app 'set position of window 1 to {160, 60}'
-ask_app 'set size of window 1 to {1120, 772}'
-sleep 2
-point '' 1439 899
-snap week-light
-press 'keystroke "2" using command down'
-snap month-light
-press 'keystroke "3" using command down'
-snap year-light
-press 'keystroke "1" using command down'
-press 'keystroke "," using command down'
-snap settings-light
-point Vacation 1000 170
-snap vacation-light
-point '' 1439 899
-press 'keystroke "," using command down'
-ask 'tell appearance preferences to set dark mode to true'
-sleep 3
-snap week-dark
-quit_app
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
-go_by_keys 1024 675
-go_by_keys 1120 772
-go_by_keys 1024 675 -grouped YES
-go_by_keys 1120 772 -grouped YES
-stops="$(log show --last 5m --style compact --predicate 'subsystem == "focus"' || true)"
+for gap in 0 3 6; do
+  go_by_keys 1200 772 -gap "${gap}"
+  go_by_keys 960 675 -gap "${gap}"
+  go_by_keys 500 700 -gap "${gap}"
+done
+stops="$(log show --last 8m --style compact --predicate 'subsystem == "focus"' || true)"
 cut -c 1-300 <<<"${stops}"
 kill "${display}"
 exit "${wrong}"

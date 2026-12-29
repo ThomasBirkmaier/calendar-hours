@@ -1,4 +1,5 @@
 #if os(macOS)
+    import Foundation
     import SwiftUI
 
     /// Makes a button of the content a stop of the Tab key, where Space and Return do what a click
@@ -13,11 +14,15 @@
         @Environment(\.contentStop)
         private var focus
 
+        private var gap: CGFloat { UserDefaults.standard.double(forKey: "gap") }
+
         func body(content: Content) -> some View {
             content
                 // The button itself would be a second stop, without a ring.
                 .focusable(false)
+                .padding(-gap)
                 .focusable(isSeen, interactions: .activate)
+                .padding(gap)
                 .stands(for: stop, in: focus)
                 .modifier(FocusRing(stop: stop, form: PressFill.form))
                 .onChange(of: stop) { last, next in
