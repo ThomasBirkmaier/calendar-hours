@@ -1,4 +1,3 @@
-import CoreGraphics
 import HoursCore
 import HoursScreen
 
@@ -40,11 +39,11 @@ extension HomeMeasures {
                 let second = onSite[unit]
                 return [
                     first.map { box in
-                        FigureBox(id: .hours(unit), step: figure.step, box: CGRect(box))
+                        FigureBox(id: .hours(unit), step: figure.step, box: .init(box))
                     },
                     rate.flatMap { rate in
                         second.map { box in
-                            FigureBox(id: .onSite(unit), step: rate.step, box: CGRect(box))
+                            FigureBox(id: .onSite(unit), step: rate.step, box: .init(box))
                         }
                     },
                 ]

@@ -1,5 +1,4 @@
 import CoreGraphics
-import HoursCore
 import HoursScreen
 
 extension HomeMeasures {

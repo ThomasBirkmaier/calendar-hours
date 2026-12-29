@@ -8,6 +8,8 @@
     struct SettingsGear: View {
         /// How far it turns while the settings open, in degrees.
         private static let turn = -135.0
+        /// How long this takes, as long as the figures that uncover them, in seconds.
+        private static let time = 0.51
         /// How wide the round ground is on which it stands while they are open, inside the glass,
         /// and how much this darkens it.
         private static let ground = 30.0
@@ -28,7 +30,7 @@
             } label: {
                 Image(systemName: "gearshape")
                     .rotationEffect(.degrees(isOpen ? Self.turn : 0))
-                    .animation(reducesMotion ? nil : .calm(Springs.gear), value: isOpen)
+                    .animation(reducesMotion ? nil : .calm(Self.time), value: isOpen)
                     .background {
                         Circle()
                             .fill(.primary.opacity(isOpen ? Self.shade : 0))
