@@ -3,6 +3,7 @@ import HoursCore
 import HoursScreen
 import SwiftUI
 import Testing
+import WidgetKit
 
 @testable import HoursUI
 

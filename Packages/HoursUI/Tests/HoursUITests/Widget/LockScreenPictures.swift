@@ -5,6 +5,7 @@ import ImageIO
 import SwiftUI
 import Testing
 import UniformTypeIdentifiers
+import WidgetKit
 
 @testable import HoursUI
 
