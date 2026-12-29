@@ -60,7 +60,8 @@ struct SettingsText: View {
             .background { ClosingButton(page: page, take: take) }
         }
         .scrollPosition($position)
-        .scrollIndicators(.hidden)
+        // With a mouse, a Mac would show them all the same if they were only hidden.
+        .scrollIndicators(.never)
         .scrollBounceBehavior(.basedOnSize)
         .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.init) { _, new in
             watch.reach = new

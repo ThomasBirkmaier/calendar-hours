@@ -45,7 +45,8 @@ the strip with a whole year
 - **Sheet.** The other calendars go in 0…0.13, before the year sinks through their place. The rows are 32…44
   high by the height of the window, and up to 8 more from 892 to 1148. Their text is 17, the middle of
   the bars 6 above the foot of the row, the foot of the text 11…15 above that.
-- **A line of the text** is 33…50 high, as the space allows. A longer text scrolls in its column.
+- **A line of the text** is 33…50 high, as the space allows. A longer text scrolls in its column,
+  without a scroll bar, also with a mouse.
 - With Reduce Motion everything fades instead.
 
 ## Text and questions

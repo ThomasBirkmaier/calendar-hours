@@ -16,7 +16,7 @@ struct SheetEvents: View {
             ScrollView {
                 rows
             }
-            .scrollIndicators(.hidden)
+            .scrollIndicators(.never)
             .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.init) { _, new in
                 watch.reach = new
             }
