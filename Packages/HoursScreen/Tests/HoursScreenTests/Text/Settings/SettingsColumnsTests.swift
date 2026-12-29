@@ -28,6 +28,7 @@ struct SettingsColumnsTests {
         #expect(columns.flatMap(\.sentences) == scenario.settingsPage.sentences)
         #expect(columns[0].links.isEmpty && columns[1].links == scenario.settingsPage.links)
         #expect(columns.allSatisfy { $0.closing == nil && $0.question == nil })
+        #expect(columns.allSatisfy { $0.introduction == nil })
     }
 
     @Test
@@ -51,6 +52,6 @@ struct SettingsColumnsTests {
         )
         let columns = page.columns(2)
         #expect(columns[0].introduction != nil && columns[0].introduction == page.introduction)
-        #expect(columns[1].introduction == nil)
+        #expect(columns[1].introduction?.isEmpty == true)
     }
 }

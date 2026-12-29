@@ -86,8 +86,9 @@ part.
 - A sentence is read while the pointer rests on it for 0.11 s, or while its word has the focus by the keys. The
   pointer on a figure reads the sentence that a click on it opens, which gets the ground of `press`. The light
   goes 0.24 s after the pointer has left, so it does not flicker from one sentence to the next.
-- 0.42 is left of everything else, and 0.27 while the question of the sentence is open, which goes first. It
-  comes and goes in 0.45 s. With Increase Contrast only 0.4 of that goes.
+- 0.42 is left of everything else. While the question of a sentence is open, this sentence goes first, and only
+  0.27 is left, but for names, times and dates: without them nobody would know which days the others are. The
+  light changes in 0.45 s. With Increase Contrast only 0.4 of what steps back does so.
 - Hairlines, the red mark, the glass and the frame of the strip never step back.
 - While a sentence about days off is read, dots above the weeks of the year show where they are: one for each
   day, as wide as 0.13 of a week and 2…3.5.

@@ -5,6 +5,9 @@ import HoursCore
 /// It tells of the settings and not of the reading, because a changed setting is on show at once.
 public struct SettingsPage: Hashable, Sendable {
     /// What stands above the sentences at the first start, or nil later on.
+    ///
+    /// A second column has nothing to say there, but keeps the room free, so that its sentences
+    /// stand beside those of the first one.
     public let introduction: String?
     /// The sentences from the top to the bottom.
     public let sentences: [SettingsSentence]
@@ -64,7 +67,7 @@ public struct SettingsPage: Hashable, Sendable {
 
     /// Creates a column of a page with some of its sentences.
     private init(_ page: Self, _ part: ArraySlice<SettingsSentence>, isFirst: Bool) {
-        introduction = isFirst ? page.introduction : nil
+        introduction = page.introduction.map { isFirst ? $0 : "" }
         sentences = Array(part)
         question = part.contains(where: \.isOpen) ? page.question : nil
         closing = page.closing
