@@ -25,7 +25,7 @@ struct StripPictureTests {
             uniqueKeysWithValues: (0...105).map { ($0, WeekColumn.invented($0)) }
         )
         let picture = picture(columns)
-        let pose = Pose(week: 80, zoom: zoom, firstWeek: 53, lastWeek: 105)
+        let pose = Pose(week: 80, zoom: zoom, firstWeek: 52, lastWeek: 104)
         let near = picture.marks(on: scale(pose))
         #expect(near.count > 40 && near.count < 700)
         #expect(near.allSatisfy { $0.opacity > 0 && $0.opacity <= 1 })
@@ -97,7 +97,7 @@ struct StripPictureTests {
     func `a year shows only its own weeks and months, and no dates`(width: Double) {
         let week = WeekColumn.of([(8, .home)], target: nil)
         let columns = Dictionary(uniqueKeysWithValues: (0...160).map { ($0, week) })
-        let pose = Pose(week: 80, zoom: 5, firstWeek: 53, lastWeek: 105)
+        let pose = Pose(week: 80, zoom: 5, firstWeek: 52, lastWeek: 104)
         let scale = scale(pose, width: width)
         let marks = picture(columns).marks(on: scale)
         #expect(marks.compactMap(\.block).count == 53 + 1)
@@ -105,7 +105,7 @@ struct StripPictureTests {
         let names = picture(columns).runner(on: scale).months.compactMap(\.name.label)
         #expect(names.compactMap(\.texts.last?.first) == Array("JFMAMJJASOND"))
         let year =
-            (scale.middle(of: 53) - scale.width / 2)...(scale.middle(of: 105) + scale.width / 2)
+            (scale.middle(of: 52) - scale.width / 2)...(scale.middle(of: 104) + scale.width / 2)
         #expect(names.map(\.room).allSatisfy { year.contains($0.left) && year.contains($0.right) })
     }
 

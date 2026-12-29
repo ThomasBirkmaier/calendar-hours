@@ -78,7 +78,7 @@ struct SwipeTests {
     }
 
     @Test
-    func `a finger that swipes from year to year holds the cursor where it is seen`() {
+    func `a finger that swipes from year to year keeps the week under the cursor`() {
         var screen = Screen.on()
         screen.take(.tap(.hours(.year)), at: start - 9)
         screen.take(.visit(week: Weeks.number(of: screen.today) - 20), at: start)

@@ -240,10 +240,10 @@ extension Place {
         }
     }
 
-    /// Moves by a number of the weeks, months or years that the strip frames.
+    /// Moves by a number of weeks, months or years, whichever of them the strip frames.
     ///
     /// It leads to the week of today or to the first week of another month or year.
-    mutating func move(by count: Int, today: Day) {
+    mutating func move(by count: Int, of unit: Period.Unit, today: Day) {
         hideDay()
         day = Weeks.entry(to: period(unit).advanced(by: count), today: today)
     }

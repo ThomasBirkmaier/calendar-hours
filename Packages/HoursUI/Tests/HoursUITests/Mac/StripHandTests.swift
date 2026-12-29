@@ -104,7 +104,7 @@ struct StripHandTests {
     func `in a year the glass goes as far as the pointer and stays there`() {
         test.finish(.tap(.hours(.year)))
         let left = CGRect(runner().rest).midX
-        hand.follow(drag(.begins, way: 0, time: 1))
+        hand.follow(drag(.begins, way: 0, time: 1, left: left))
         hand.follow(drag(.goesOn, way: 60, time: 1.1))
         #expect(abs(CGRect(runner().rest).midX - (left + 60)) < 1)
         hand.follow(drag(.ends, way: 0, time: 1.1))
@@ -112,6 +112,17 @@ struct StripHandTests {
         test.rest()
         // It rests on a whole week, which is 7.5 points wide.
         #expect(abs(CGRect(runner().rest).midX - (left + 60)) < 4)
+    }
+
+    @Test
+    func `beside the glass the pointer pulls the strip to the next year`() {
+        test.finish(.tap(.hours(.year)))
+        let year = test.session.screen.place.period(.year)
+        pull(-200, rest: 0.1)
+        #expect(frames.isRunning)
+        frames.run(for: 9)
+        test.rest()
+        #expect(test.session.screen.place.period(.year) == year.advanced(by: 1))
     }
 
     @Test

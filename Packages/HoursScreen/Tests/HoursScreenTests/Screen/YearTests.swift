@@ -61,16 +61,34 @@ struct YearTests {
         var screen = Screen.on(Day(30, 12, 2_026))
         screen.take(.tap(.hours(.year)), at: start - 9)
         screen.scroll(.touched(0), at: start)
-        screen.scroll(.moved(-500), at: start)
+        screen.scroll(.moved(-50), at: start)
         #expect(screen.day(at: start) == Day(30, 12, 2_026))
         screen.pinch(.begins, at: start)
         screen.pinch(.moves(7), at: start)
         let way = leap(&screen, at: start) { $0.pinch(.ends, at: start) }
         #expect(way < 0.01)
-        screen.scroll(.moved(-380), at: start)
+        screen.scroll(.moved(70), at: start)
         #expect(screen.period(.year, at: start).days.contains(Day(1, 6, 2_027)))
         screen.scroll(.rested, at: start)
         #expect(screen.place.unit == .week && screen.rests(soonAfter: start))
+    }
+
+    @Test(arguments: [-1, 1])
+    func `the next year comes from the side, and the figures turn on half of its way`(count: Int) {
+        var screen = Screen.on()
+        screen.take(.tap(.hours(.year)), at: start - 9)
+        let year = screen.place.period(.year)
+        screen.take(.move(count), at: start)
+        let moments = stride(from: 0, through: 1, by: frame).map { start + $0 }
+        let years = moments.map { screen.pose(at: $0).yearPlace.years }
+        let ways = years.map { ($0 - 2_026) * Double(count) }
+        #expect(ways.first == 0 && zip(ways, ways.dropFirst()).allSatisfy { $0 <= $1 })
+        for (moment, way) in zip(moments, ways) where abs(way - 0.5) > 0.01 {
+            let next = year.advanced(by: way > 0.5 ? count : 0)
+            #expect(screen.period(.year, at: moment) == next)
+        }
+        // It is there as soon as the next week would be.
+        #expect(ways[18] > 0.5 && ways[72] > 0.98 && screen.rests(soonAfter: start))
     }
 
     @Test(arguments: [0.02, 0.06, 0.1, 0.14, 0.2])

@@ -58,7 +58,7 @@ extension Screen {
     /// Lets the way to another year begin where nobody sees it.
     ///
     /// - Returns: The numbers that go there at once, because a year that rests alone on the strip
-    ///   is replaced by another one, which does not run past.
+    ///   is replaced by one far away, which does not run past. The next one comes from the side.
     private mutating func setOutForYear(_ goal: Pose, at moment: Date) -> [Pose.Part] {
         let year = motion.goal(of: .firstWeek)
         guard goal.firstWeek != year else { return [] }
@@ -68,8 +68,12 @@ extension Screen {
             seen.show(period(.year, at: moment))
             for part in Pose.Part.year { motion.hold(part, at: seen[part]) }
         }
-        let rests = seen.year > Design.Strip.wholeYear && seen.firstWeek == year
-        return place.unit == .year && rests ? Pose.Part.time : []
+        guard place.unit == .year, seen.year > Design.Strip.wholeYear else { return [] }
+        let isFar = abs(goal.yearPlace.years - seen.yearPlace.years).rounded() > 1
+        if isFar, seen.firstWeek == year { return Pose.Part.time }
+        // While a hand holds the strip, it goes nowhere on its own.
+        if held.isEmpty, !reducesMotion { motion.turn(to: goal, speed: nil, at: moment) }
+        return []
     }
 
     /// Returns the sizes of what nobody sees yet, so that it comes in its own size.

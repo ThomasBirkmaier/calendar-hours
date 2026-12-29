@@ -77,10 +77,10 @@ final class TitlesTests: XCTestCase {
         app.press("Focus, 69 hours")
         let title = app.app.buttons["Focus, 69 hours"]
         XCTAssertTrue(title.wait(for: \.valueText, toEqual: "Open", timeout: InventedApp.patience))
-        app.go(.back)
+        app.go(.back, over: .hoursOfMonth)
         XCTAssertTrue(app.frames("September"))
         XCTAssertTrue(title.waitForNonExistence(timeout: InventedApp.patience))
-        app.go(.forward)
+        app.go(.forward, over: .hoursOfMonth)
         XCTAssertTrue(app.offers("Focus, 69 hours"))
         XCTAssertEqual(title.valueText, "Closed")
         app.press("Work")

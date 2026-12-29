@@ -6,7 +6,7 @@ extension SelectPeriodTests {
         let app = InventedApp()
         app.pinch(.fromWeekToMonth)
         XCTAssertTrue(app.frames("January"))
-        app.go(.back)
+        app.go(.back, over: .hoursOfMonth)
         XCTAssertTrue(app.frames("December"))
         XCTAssertTrue(app.shows(year: "2026"))
         XCTAssertTrue(app.shows(week: "Week 49, 30 November to 6 December"))
@@ -17,7 +17,7 @@ extension SelectPeriodTests {
         let app = InventedApp()
         app.pinch(.fromWeekToYear)
         XCTAssertTrue(app.frames("2027"))
-        app.go(.forward)
+        app.go(.forward, over: .hoursOfYear)
         XCTAssertTrue(app.frames("2028"))
         XCTAssertTrue(app.shows(week: "Week 1, 3 to 9 January"))
     }
@@ -26,8 +26,8 @@ extension SelectPeriodTests {
     func testTodaySR52ce13288a6aAKsygp() {
         let app = InventedApp()
         app.pinch(.fromWeekToYear)
-        app.go(.back)
-        app.go(.back)
+        app.go(.back, over: .hoursOfYear)
+        app.go(.back, over: .hoursOfYear)
         XCTAssertTrue(app.frames("2025"))
         app.pinch(.fromYearToWeek)
         XCTAssertTrue(app.shows(year: "2025"))
