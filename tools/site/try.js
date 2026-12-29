@@ -45,7 +45,7 @@ const WEEK = 'This week 37.5 60% 5', MONDAY = 'Monday 8.5 0% 1';
   is('click Monday, what is open closes', (await open(page)) + ' ' + (await read(page)), 'o-start ' + MONDAY);
   // keys
   page = await start({ viewport: { width: 1280, height: 800 } });
-  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab'); // past the two links at the top
   if (out) await page.screenshot({ path: out + '/focus-glass.png' });
   is('focus on the glass', await page.evaluate(() => document.activeElement.id), 'hand');
   await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(900);
