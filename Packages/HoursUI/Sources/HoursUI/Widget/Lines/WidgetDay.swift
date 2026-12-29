@@ -19,7 +19,7 @@ struct WidgetDay: View {
     private var box: CGRect { CGRect(origin: .zero, size: size) }
     /// Whether what lies behind the widget shows through the words, because the system gives the
     /// colour of the day and has no other one for them.
-    private var isCut: Bool { block.isFilled && look.words != nil && palette.isOnWallpaper }
+    private var isCut: Bool { block.isFilled && look.words != nil && palette.isOfOneColor }
 
     var body: some View {
         // The system does not move what lies inside of a group, so only a day that needs it is one.

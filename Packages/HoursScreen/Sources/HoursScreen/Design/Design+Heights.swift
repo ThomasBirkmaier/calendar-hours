@@ -38,6 +38,9 @@ extension Design {
         static let block = 26.0
         /// The space above and below a block in its row, together.
         static let blockSides = 14.0
+        /// With more space left over than this, the open week goes down with the row of the month,
+        /// which would otherwise lie so low at rest that it had to go up when the week opens.
+        static let mostAir = 350.0
         static let workingDays = 5
         static let days = 7
         /// The line of the time with the commute at the foot of opened hours, also below those of a

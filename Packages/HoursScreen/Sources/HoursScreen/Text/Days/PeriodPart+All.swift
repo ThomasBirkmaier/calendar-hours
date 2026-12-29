@@ -38,11 +38,13 @@ extension PeriodPart {
                 period.parts.map { part in
                     let hours = facts.hours(of: calendar, in: part, of: period)
                     let text = hours.map { formats.hours(ofPartOf: period, $0) }
-                    let spoken =
+                    let words =
                         calendar == nil
                         ? spokenActual(text.content, in: part, of: period, facts, formats)
                         : text.content.map(formats.spoken) ?? Wording.OtherCalendars.spokenNoHours
-                    return Self(part, (value: text, spoken: spoken), at: day, facts, formats)
+                    let name = facts.spokenName(of: part, in: period, formats)
+                    let figure = (value: text, spoken: Wording.sentence(name, [words]))
+                    return Self(part, figure, at: day, facts, formats)
                 }
             }
     }
@@ -59,7 +61,7 @@ extension PeriodPart {
         _ formats: Formats,
     ) -> String {
         // With hours it cannot be off, and most parts of a year have some.
-        guard hours == nil, facts.isOff(part) else {
+        guard hours == nil, facts.isOff(on: part.days.clamped(to: period.days)) else {
             let text = hours ?? formats.hours(ofPartOf: period, .zero)
             return Wording.Hours.spokenActual(formats.spoken(hours: text))
         }
@@ -78,8 +80,10 @@ extension PeriodPart {
                 year.parts.map { month in
                     let text = facts.rate(of: month).map(formats.hours.percent)
                     let noDays = facts.noDays(in: month).lowercased()
-                    let spoken = text.content.map(Wording.Rate.spoken) ?? noDays
-                    return Self(month, (value: text, spoken: spoken), at: day, facts, formats)
+                    let words = text.content.map(Wording.Rate.spoken) ?? noDays
+                    let name = facts.spokenName(of: month, in: year, formats)
+                    let figure = (value: text, spoken: Wording.sentence(name, [words]))
+                    return Self(month, figure, at: day, facts, formats)
                 }
             }
     }

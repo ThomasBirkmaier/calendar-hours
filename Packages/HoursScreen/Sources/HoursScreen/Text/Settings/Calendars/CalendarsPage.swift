@@ -33,8 +33,10 @@ public struct CalendarsPage: Hashable, Sendable {
     ) {
         let isFirst = role == .commute && settings.daysOnSite == nil
         explanation = isFirst ? Wording.Calendars.commutes : nil
-        choices = facts.snapshot.map { snapshot in
-            CalendarChoices(for: role, settings, snapshot, today: facts.moment.today).all(formats)
+        choices = facts.use.flatMap { use in
+            facts.snapshot.map { snapshot in
+                CalendarChoices(for: role, settings, snapshot.calendars, use.evidence).all(formats)
+            }
         }
         note = choices.content?.isEmpty == true ? Self.noChoices(facts.snapshot.content) : nil
     }
@@ -49,7 +51,7 @@ public struct CalendarsPage: Hashable, Sendable {
         explanation = nil
         choices = facts.use.flatMap { use in
             facts.snapshot.map { snapshot in
-                OtherChoices(settings, snapshot, use, today: facts.moment.today).all(formats)
+                OtherChoices(settings, snapshot.calendars, use).all(formats)
             }
         }
         note = nil

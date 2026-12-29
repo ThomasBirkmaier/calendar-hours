@@ -54,8 +54,8 @@ flowchart LR
    calendar that goes never leaves zero hours behind, but a cause.
 2. `Reading(snapshot, settings)` evaluates it. A changed setting evaluates the same snapshot again,
    without another look at the calendars. `CalendarUse(snapshot)` says how long each calendar has been
-   used. No figure depends on it: `Facts` take it only for the settings, which offer the other calendars
-   by it. `HoursModel` makes it with each look, away from the main actor, together with the reading.
+   used. No figure depends on it: `Facts` take it only for the settings, which offer all calendars by it.
+   `HoursModel` makes it with each look, away from the main actor, together with the reading.
 3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
    time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
    years: today's year and that of the period on show, each with the year before and after it.
@@ -66,9 +66,10 @@ flowchart LR
    the marks from the reading, the screen and the moment. No text and no sum is kept. The texts of
    titles and events, hundreds in a year, are made only for the rows that are seen.
 
-`Evaluation` keeps one record for each day, and the events of each title with its hours of each day. Every
-sum is asked for when it is shown: a year costs less than 0.1 ms, and its titles up to 0.5 ms when each of
-1,500 events has its own. So no cache of sums or texts exists that could disagree with the days.
+`Evaluation` keeps one record for each day read, however long an event lasts, and the events of each title
+with its hours of each day. Every sum is asked for when it is shown: a year costs less than 0.1 ms, and its
+titles up to 0.5 ms when each of 1,500 events has its own. So no cache of sums or texts exists that could
+disagree with the days. Each frame asks for days off, so `Snapshot` keeps the few all-day events by themselves.
 
 ## Where the person is
 
@@ -181,10 +182,10 @@ system does: `Touch` says where it is, and `Screen` knows where the glass lies. 
 are nowhere. `StripScroll` reports `lifted` when the last finger leaves.
 
 Above the strip, a recogniser gives a `Drag`: down opens the week, across goes on by one period. Its
-direction is that of the speed at the beginning, because the way is still zero there. A
-pinch changes the zoom and frames the nearest period. Two touches never hold the same number: the
-last one takes it over from where it is seen. When the app leaves the front, no finger holds anything
-any more, because the system tells the end of a pinch only once the fingers are lifted.
+direction is that of the speed at the beginning, because the way is still zero there. A pinch changes the
+zoom and frames the nearest period. Two touches never hold the same number: the last one takes it over from
+where it is seen. When `AppFront` says that the app has left the front, no finger holds anything any more,
+because the system tells the end of a pinch only once the fingers are lifted.
 
 ## Drawing
 
@@ -258,12 +259,11 @@ like `HomePage`: its rows bring the same lines and marks, for the week the `Week
 each new week and month until the end of the next month, so a widget moves on without a new reading.
 
 No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on the
-desktop, figures older than two hours show their time, with the weekday when it was another day of this
-week and with the date from the next week on. The Lock Screen has no room for it. The app asks for a
-reload after each change, at most once in a second, and when it leaves the foreground. A setting from
-another device reaches the widget at its next reading. Filled and outlined carry the meaning, because
-the system tints widgets, and what is open is cut out and not painted. The small and the round widgets
-show a `Glance` of a page: of the week, or of the month if somebody chooses it. In the large one a tap
+desktop, figures older than two hours show their time, with the weekday or the date when it was another
+day. The app asks for a reload after each change, at most once in a second, and when it leaves the
+foreground. A setting from another device reaches the widget at its next reading. Filled and outlined
+carry the meaning, because the system tints widgets, and what is open is cut out and not painted. The
+small and the round widgets show a `Glance` of a page, of the week or of the month. In the large one a tap
 on a `Week` runs the App Intent `ReadWeek`, which keeps a `WeekChoice` on this device.
 
 ## Accessibility

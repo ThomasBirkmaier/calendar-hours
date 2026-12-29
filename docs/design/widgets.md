@@ -5,7 +5,9 @@ the app. Only the weeks in the list of the [large widget](#large-378--394) do so
 
 The background is `card`, given with `.containerBackground(for: .widget)`, in the large widget a gradient. On a
 Home Screen that is clear or tinted the system takes it away and gives one colour, so the tones become
-strengths, as on the Lock Screen: `soft` 0.85, `homeAway` 0.65, `rail` 0.55, `siteAway` 0.5, `line` 0.3.
+strengths, as on the Lock Screen: `soft` 0.85, `homeAway` 0.65, `rail` 0.55, `siteAway` 0.5, `line` 0.3. Where
+it takes the background and the hues away, as behind the windows of a Mac, they get the
+[greys for it](mac-window.md#voiceover-widgets-and-accessibility-settings).
 
 Texts have fixed sizes, so all of them are complete at every size of text that the user has set. Lines and bars
 lie on whole pixels, at a `displayScale` of 2 as well as of 3. Blocks are filled or outlined, so they keep their
@@ -116,7 +118,8 @@ the whole width.
 
 ## Lock Screen, one line
 
-"This week 37.5 / 36" as plain text of the system.
+"This week 37.5 / 36" as plain text of the system, which arranges it itself. So it gets the text without a
+box of the app around it.
 
 ## This month, small and round
 

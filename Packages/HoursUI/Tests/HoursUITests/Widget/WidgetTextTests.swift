@@ -143,12 +143,14 @@ struct WidgetTextTests {
         #expect(page.text == note.short && note.text != note.short)
         for (width, text) in [(300, note.text), (120, note.short)] {
             let view = WidgetView(page: page, shape: .line)
-            let words = Text(verbatim: text).frame(width: Double(width), height: 30)
+            // The system gets the text itself and not a box around it.
+            let words = Text(verbatim: text)
             let drawings = [
                 Drawing(of: view, on: .white, width: width, height: 30),
                 Drawing(of: words, on: .white, width: width, height: 30),
             ]
-            #expect(drawings[0].contents(of: 15) == drawings[1].contents(of: 15))
+            let all = CGRect(x: 0, y: 0, width: width, height: 30)
+            #expect(drawings[0].contents(of: all) == drawings[1].contents(of: all))
             #expect(drawings[1].isPainted(from: 0, to: width))
         }
     }

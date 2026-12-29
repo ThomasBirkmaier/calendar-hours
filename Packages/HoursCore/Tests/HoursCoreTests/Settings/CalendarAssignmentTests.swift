@@ -32,7 +32,7 @@ struct CalendarAssignmentTests {
         #expect(assignment.missing.isEmpty)
     }
 
-    @Test(arguments: [[], ["Private", "Company"], ["Cloud", "Cloud"]])
+    @Test(arguments: [[], ["Private", "Company"]])
     func `[SR-daa5cb1830db/AK-n490] a calendar that is not unique is missing`(accounts: [String]) {
         let calendars = accounts.enumerated().map { device("\($0)", "Project", in: $1) }
         let assignment = CalendarAssignment(settings, calendars: calendars)
@@ -70,7 +70,7 @@ struct CalendarAssignmentTests {
         settings.assign(.work, to: club.description, at: .now)
         let assignment = CalendarAssignment(settings, calendars: [own, club])
         #expect(assignment.roles == [club.id: .work])
-        #expect(assignment.missing == [Self.phone: .work])
+        #expect(assignment.missing.isEmpty)
     }
 
     @Test
@@ -124,6 +124,45 @@ struct CalendarAssignmentTests {
         let assignment = CalendarAssignment(settings, calendars: [own])
         settings.assign(.work, to: own, in: assignment, at: .now)
         #expect(settings.assignedCalendars == [own.description: .work])
+    }
+
+    @Test
+    mutating func `[SR-daa5cb1830db/AK-k8xt] calendars that nothing tells apart share a role`() {
+        let twins = ["one", "two"].map { device($0, "Project", in: "Cloud") }
+        for role in [.work, nil, .vacation] as [CalendarRole?] {
+            let assignment = CalendarAssignment(settings, calendars: twins)
+            settings.assign(role, to: twins[1], in: assignment, at: .now)
+            let next = CalendarAssignment(settings, calendars: twins)
+            #expect(twins.allSatisfy { next.roles[$0.id] == role } && next.missing.isEmpty)
+        }
+    }
+
+    @Test
+    mutating func `[SR-daa5cb1830db/AK-c7wv] one of several namesakes stands for the one missing`()
+    {
+        let calendars = ["Company", "Private"].map { device($0, "Project", in: $0) }
+        #expect(CalendarAssignment(settings, calendars: calendars).missing == [Self.phone: .work])
+        for role in [.vacation, .work] as [CalendarRole] {
+            let assignment = CalendarAssignment(settings, calendars: calendars)
+            settings.assign(role, to: calendars[0], in: assignment, at: .now)
+            let next = CalendarAssignment(settings, calendars: calendars)
+            #expect(next.roles == [calendars[0].id: role])
+            #expect(next.missing.isEmpty == (role == .work))
+        }
+    }
+
+    @Test
+    mutating func `[SR-daa5cb1830db/AK-q3s1] a role reaches no namesake that has lost its own`() {
+        settings = SettingsDocument()
+        let calendars = ["Cloud", "Private"].map { device($0, "Project", in: $0) }
+        for role in [.work, nil] as [CalendarRole?] {
+            let onPhone = CalendarAssignment(settings, calendars: calendars)
+            settings.assign(role, to: calendars[0], in: onPhone, at: .now)
+        }
+        let onMac = CalendarAssignment(settings, calendars: [own])
+        settings.assign(.work, to: own, in: onMac, at: .now)
+        let onPhone = CalendarAssignment(settings, calendars: calendars)
+        #expect(onPhone.roles == [calendars[1].id: .work])
     }
 
     private func device(_ id: String, _ title: String, in account: String) -> DeviceCalendar {

@@ -61,7 +61,6 @@ public struct EvaluationRules: Hashable, Sendable {
 
     /// Returns whether an event is one of those whose titles a list is made of.
     func isCandidate(_ event: CalendarEvent, for list: TitleList) -> Bool {
-        // A frame can ask this about all events, and only few of them take whole days.
         guard event.isAllDay else { return false }
         return switch (list, roles[event.calendar]) {
         case (.sickness, .work), (.holidays, .holidays): true

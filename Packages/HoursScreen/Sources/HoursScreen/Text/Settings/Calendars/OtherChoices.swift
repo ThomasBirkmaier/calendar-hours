@@ -5,24 +5,17 @@ struct OtherChoices {
     private let calendars: [DeviceCalendar]
     private let assignment: CalendarAssignment
     private let use: CalendarUse
-    private let evidence: [CalendarID: CalendarEvidence]
     /// The names that more than one calendar has, whatever its role.
     private let sharedNames: Set<String>
 
     init(
         _ settings: SettingsDocument,
-        _ snapshot: Snapshot,
+        _ calendars: [DeviceCalendar],
         _ use: CalendarUse,
-        today: Day,
     ) {
-        calendars = snapshot.calendars
+        self.calendars = calendars
         assignment = CalendarAssignment(settings, calendars: calendars)
         self.use = use
-        evidence = CalendarEvidence.all(
-            in: snapshot.events,
-            clock: snapshot.clock,
-            today: today,
-        )
         sharedNames = calendars.map(\.description).sharedNames
     }
 
@@ -36,7 +29,7 @@ struct OtherChoices {
         let isLeftOut = assignment.leftOut.contains(calendar.id)
         let description = calendar.description
         // In January the weeks before this one belong to the last year, of which nothing is said.
-        let used = use.hours[calendar.id] == nil ? nil : evidence[calendar.id]
+        let used = use.hours[calendar.id] == nil ? nil : use.evidence[calendar.id]
         let change = OtherChange(
             calendar: calendar,
             calendars: calendars,

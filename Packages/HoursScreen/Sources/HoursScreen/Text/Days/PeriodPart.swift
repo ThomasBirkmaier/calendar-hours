@@ -18,7 +18,7 @@ public struct PeriodPart: Hashable, Sendable, Identifiable {
     /// the one that the person reads where it is.
     public let step: Step
 
-    /// Creates a part with its figure, beside the day that the person reads.
+    /// Creates a part with its figure and its sentence, beside the day that the person reads.
     init(
         _ part: Period,
         _ figure: (value: Slot<String>, spoken: String),
@@ -31,7 +31,7 @@ public struct PeriodPart: Hashable, Sendable, Identifiable {
         value = figure.value
         isSelected = part.days.contains(day)
         isCurrent = part.days.contains(facts.moment.today)
-        spoken = Wording.sentence(name.spoken, [figure.spoken])
+        spoken = figure.spoken
         let entry = isSelected ? day : Weeks.entry(to: part, today: facts.moment.today)
         step = .visit(week: Weeks.number(of: entry))
     }

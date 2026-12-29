@@ -100,6 +100,9 @@ extension Design {
 }
 
 extension Design.Canvas {
+    /// The part of the space left over that goes above the row of the month.
+    static var airAboveMonth: Double { airOfHeadline + airOfFigure + airOfLine + airOfMonth }
+
     /// The height of everything above the strip but the figure.
     static var texts: Double {
         headline + figureHead + Design.Rest.lineHead + Design.Rest.monthHead + row + row + others

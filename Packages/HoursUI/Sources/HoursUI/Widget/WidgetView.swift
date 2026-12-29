@@ -19,27 +19,44 @@ struct WidgetView: View {
 
     private var palette: TonePalette {
         let tones = TonePalette(scheme, contrast)
-        return shape.isOnWallpaper || mode == .accented ? tones.onWallpaper() : tones
+        if shape.isOnWallpaper || mode == .accented { return tones.onWallpaper() }
+        return mode == .vibrant ? tones.withoutHue() : tones
     }
-    /// What lies behind the widget, where the system does not take it away.
+
+    /// What lies behind everything, which is nothing where the system gives the ground itself.
     private var ground: AnyShapeStyle {
-        if shape.isOnWallpaper { return AnyShapeStyle(.clear) }
+        if shape.isOnWallpaper || mode == .vibrant { return AnyShapeStyle(.clear) }
         guard shape == .large else { return AnyShapeStyle(palette.card) }
         return AnyShapeStyle(LargeDesign.ground(palette))
     }
 
     var body: some View {
-        GeometryReader { space in
-            let room = WidgetRoom(of: space.size, in: shape)
-            content(in: room.size, PixelGrid(density: density * room.part))
-                .frame(width: room.size.width, height: room.size.height)
-                .scaleEffect(room.part, anchor: .topLeading)
+        Group {
+            if shape == .line { line } else { picture }
         }
         .environment(\.palette, palette)
         // The large widget has several elements, because its weeks are buttons.
         .accessibilityElement(children: shape == .large ? .contain : .ignore)
         .accessibilityLabel(shape == .large ? "" : page.spoken)
         .containerBackground(ground, for: .widget)
+    }
+
+    /// The texts as they are, because the system arranges the line above the time itself.
+    private var line: some View {
+        ViewThatFits {
+            // The cause tells the role of the calendar if there is room for it.
+            if page.rows.isEmpty, let note = page.note { Text(verbatim: note.text) }
+            Text(verbatim: page.text)
+        }
+    }
+
+    private var picture: some View {
+        GeometryReader { space in
+            let room = WidgetRoom(of: space.size, in: shape)
+            content(in: room.size, PixelGrid(density: density * room.part))
+                .frame(width: room.size.width, height: room.size.height)
+                .scaleEffect(room.part, anchor: .topLeading)
+        }
     }
 
     @ViewBuilder
@@ -55,12 +72,7 @@ struct WidgetView: View {
             )
         case .rectangle: RectangleView(page: page, size: size, grid: grid)
         case .circle: CircleView(page: page, size: size, grid: grid)
-        case .line:
-            ViewThatFits {
-                // The cause tells the role of the calendar if there is room for it.
-                if page.rows.isEmpty, let note = page.note { Text(verbatim: note.text) }
-                Text(verbatim: page.text)
-            }
+        case .line: line
         }
     }
 }

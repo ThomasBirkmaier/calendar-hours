@@ -102,7 +102,7 @@ struct SumsTests {
         scenario.addWork(on: Self.days)
         let weeks = [0, 1, 3].map { Period(.week, containing: .monday).advanced(by: $0) }
         let evaluation = Evaluation(
-            of: weeks.map(\.days).joined(),
+            of: weeks.map(\.days),
             events: scenario.events,
             rules: scenario.rules,
             clock: scenario.clock,

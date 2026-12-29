@@ -67,7 +67,8 @@ public struct Room: Hashable, Sendable {
         // On a very tall screen the strip takes the rest.
         let most = numbers.mostAir
         let air = spare.clamped(to: 0...most)
-        headlineAir = air * numbers.openAir
+        let more = max(air - Design.Open.mostAir, 0)
+        headlineAir = air * numbers.openAir + more * (numbers.airAboveMonth - numbers.openAir)
         rest = Heights(
             above: strip - max(spare - most, 0)...base,
             figure: figure,

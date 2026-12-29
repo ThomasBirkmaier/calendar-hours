@@ -47,6 +47,17 @@ struct TonePalette: Equatable {
         ]
     }
 
+    /// The greys that are not white in a widget without hues, usually and with more contrast.
+    ///
+    /// The system makes everything that is dark weak there.
+    private enum WithoutHue {
+        private static let soft = (usual: 0xB3, stronger: 0xCC)
+        private static let line = (usual: 0x55, stronger: 0x75)
+        private static let home = (usual: 0x99, stronger: 0xF2)
+        private static let rail = (usual: 0x99, stronger: 0xA8)
+        static let greys = [Tone.soft: soft, .line: line, .home: home, .rail: rail]
+    }
+
     private static let white = 255.0
 
     private static let ground: Grey = (0xF8, 0x07)
@@ -85,8 +96,13 @@ struct TonePalette: Equatable {
     /// Whether glass lies on the sheet.
     private var hasGlass = false
     /// Whether everything stands on the wallpaper, where the system gives the colour.
-    private(set) var isOnWallpaper = false
+    private var isOnWallpaper = false
+    /// Whether the system takes the background and all hues away.
+    private var isWithoutHue = false
 
+    /// Whether nothing but its strength tells a tone from another, so that a word has to be cut out
+    /// of what is filled.
+    var isOfOneColor: Bool { isOnWallpaper || isWithoutHue }
     /// The background of everything.
     var ground: Color { color(of: Self.ground) }
     /// The background of a widget.
@@ -143,6 +159,16 @@ struct TonePalette: Equatable {
         return palette
     }
 
+    /// Returns the tones for a widget of which the system takes the background and all hues away.
+    ///
+    /// It does so in the light appearance as in the dark one, for example on the desktop of a Mac
+    /// behind windows.
+    func withoutHue() -> Self {
+        var palette = self
+        palette.isWithoutHue = true
+        return palette
+    }
+
     /// Returns the colour of a mark, which can lie on the way from one tone to another.
     func color(of mark: Mark) -> Color {
         let color = color(of: mark.tone)
@@ -155,6 +181,12 @@ struct TonePalette: Equatable {
     /// Of an open one, which has no colour, only counts how much it covers.
     func color(of tone: Tone) -> Color {
         if isOnWallpaper { return .primary.opacity(OnWallpaper.strengths[tone] ?? 1) }
+        if isWithoutHue {
+            guard let grey = WithoutHue.greys[tone] else { return .white }
+            return Color(
+                white: Double(contrast == .increased ? grey.stronger : grey.usual) / Self.white
+            )
+        }
         if hasGlass, tone == .pane { return scheme == .dark ? .black : .white }
         let all = contrast == .increased ? Self.strongerGreys : Self.greys
         guard let grey = all[tone] else { return tone == .now ? now : .black }

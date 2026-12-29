@@ -10,17 +10,21 @@ public struct CalendarUse: Hashable, Sendable {
     ///
     /// They are those of the other calendars while this year is open.
     public let hours: [CalendarID: Duration]
+    /// What the events of each calendar say about its use, for each one that has an event.
+    public let evidence: [CalendarID: CalendarEvidence]
 
     /// Adds up what the calendars held at one moment.
     ///
     /// It can take longer than a frame, so it does not belong on the main actor.
     public init(_ snapshot: Snapshot) {
-        let year = Period(.year, containing: snapshot.clock.day(of: snapshot.time))
+        let today = snapshot.clock.day(of: snapshot.time)
+        let year = Period(.year, containing: today)
         let years =
             year.advanced(by: -1).days.lowerBound...year.advanced(by: 1).days.upperBound
-        let used = EventIndex(snapshot.events, clock: snapshot.clock).others
+        let used = EventIndex(snapshot.events, on: years, clock: snapshot.clock).others
         calendars = Set(used.filter { $0.value.sum(over: years) != nil }.keys)
         hours = used.compactMapValues { $0.sum(over: year.days) }
+        evidence = CalendarEvidence.all(in: snapshot.events, clock: snapshot.clock, today: today)
     }
 
     /// Returns calendars in the order in which the settings offer them.

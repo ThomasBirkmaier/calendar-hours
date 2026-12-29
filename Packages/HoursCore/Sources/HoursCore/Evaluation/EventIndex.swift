@@ -8,8 +8,8 @@ struct EventIndex {
         let event: CountedEvent
         /// The part of the event that lies on the day.
         let time: DateInterval?
-        /// Whether the event starts on the day.
-        let isStart: Bool
+        /// Whether it is the first share of the event, so that each event is found once.
+        let isFirst: Bool
     }
 
     /// The days off with the reason that counts first.
@@ -26,6 +26,10 @@ struct EventIndex {
     /// An other calendar has no role, and the user has not left it out. This is the only place that
     /// skips those that are left out.
     private(set) var other: [CalendarID: [Day: [Share]]] = [:]
+    /// The days that count, in ranges of which no two share a day.
+    ///
+    /// Nobody asks for the others, and an event can last until the year 9999.
+    private let days: [ClosedRange<Day>]
     private let rules: EvaluationRules
     private let clock: DayClock
 
@@ -39,7 +43,13 @@ struct EventIndex {
         }
     }
 
-    init(_ events: some Sequence<CalendarEvent>, rules: EvaluationRules, clock: DayClock) {
+    init(
+        _ events: some Sequence<CalendarEvent>,
+        on days: [ClosedRange<Day>],
+        rules: EvaluationRules,
+        clock: DayClock,
+    ) {
+        self.days = days
         self.rules = rules
         self.clock = clock
         for event in events {
@@ -78,22 +88,28 @@ struct EventIndex {
         return workStarts.contains(day) ? .atHome : nil
     }
 
+    /// Returns those of the days of an event that count.
+    private func counting(_ touched: ClosedRange<Day>) -> [Day] {
+        days.filter(touched.overlaps).flatMap { Array(touched.clamped(to: $0)) }
+    }
+
     /// Returns the days that an event touches with its share of each.
     ///
     /// Most events lie on one day and need no cut, for which the clock would have to find out when
     /// the day starts and ends.
     private func shares(of event: CountedEvent) -> [(Day, Share)] {
-        let days = clock.days(in: event.time)
-        guard days.count > 1 else {
-            return [(days.lowerBound, Share(event: event, time: event.time, isStart: true))]
+        let touched = clock.days(in: event.time)
+        guard touched.count > 1 else {
+            return [(touched.lowerBound, Share(event: event, time: event.time, isFirst: true))]
         }
-        return days.map { day in
+        let counted = counting(touched)
+        return counted.map { day in
             (
                 day,
                 Share(
                     event: event,
                     time: event.time.intersection(with: clock.interval(of: day)),
-                    isStart: day == days.lowerBound,
+                    isFirst: day == counted.first,
                 ),
             )
         }
@@ -125,7 +141,7 @@ struct EventIndex {
 
     private mutating func addAllDay(_ event: CalendarEvent, _ days: ClosedRange<Day>) {
         guard let dayOff = rules.dayOff(for: event) else { return }
-        for day in days where day.weekday.isWorkingDay {
+        for day in counting(days) where day.weekday.isWorkingDay {
             if let known = daysOff[day], known.reason <= dayOff.reason { continue }
             daysOff[day] = dayOff
         }

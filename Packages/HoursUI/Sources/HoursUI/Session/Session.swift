@@ -210,8 +210,9 @@ public final class Session {
         guard isInFront else {
             pinch(.lost)
             drag(.lost)
-            // The system tells several times that the app is not in front.
-            if wasInFront { renewWidgets?() }
+            // The system tells several times that the app is not in front. An app that is stopped
+            // now could not renew the widgets any more after the last change.
+            if wasInFront, AppFront.stopsBehind { renewWidgets?() }
             return
         }
         model.refresh()
