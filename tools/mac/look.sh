@@ -195,11 +195,14 @@ wide=("-NSWindow Frame main" "0 0 1120 720 0 0 1120 743 ")
 printf '\n== the first start with the calendars of this Mac\n'
 open --stderr "${PWD}/${OUT}/app.log" "${APP}" --args -AppleLocale en_GB "${wide[@]}"
 sleep 6
+"${LIMIT}" 20 "${OUT}/swipe/swipe" 76 446 click || printf 'the hand has failed\n'
+sleep 3
 take asks all
-for process in UserNotificationCenter "${NAME}" CoreServicesUIAgent; do
+ask 'get name of every process whose (count of windows) > 0'
+for process in UserNotificationCenter CoreServicesUIAgent; do
   printf '%s: ' "${process}"
   ask "get {name, position, size} of windows of process \"${process}\""
-  ask "get name of buttons of windows of process \"${process}\""
+  ask "get {name, position, size} of buttons of windows of process \"${process}\""
 done
 ask 'click button "Allow Full Access" of window 1 of process "UserNotificationCenter"'
 sleep 4
