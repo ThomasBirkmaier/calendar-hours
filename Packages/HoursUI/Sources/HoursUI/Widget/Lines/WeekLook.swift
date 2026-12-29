@@ -14,6 +14,12 @@ struct WeekLook {
     static let plain = Self(words: nil)
     /// The days with their letters.
     static let letters = Self(words: .letters)
+    /// Lower days with their letters, between two lines of text.
+    static let low = Self(
+        words: .letters,
+        letter: WidgetDesign.Day.lowLetter,
+        letterFoot: WidgetDesign.Day.lowLetterFoot,
+    )
     /// The days on the glass of the large widget.
     static let glass = Self(
         words: .hours,
@@ -32,6 +38,9 @@ struct WeekLook {
 
     /// What is written in the days, or nil.
     let words: Words?
+    /// How large a letter is that stands alone, and how far its foot is below the middle.
+    var letter = WidgetDesign.Day.letter
+    var letterFoot = WidgetDesign.Day.letterFoot
     /// How round the corners of a day are.
     var corner = WidgetDesign.Day.corner
     /// What stays free at both sides of a day.

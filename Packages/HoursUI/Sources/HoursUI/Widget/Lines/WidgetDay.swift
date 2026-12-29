@@ -50,6 +50,6 @@ struct WidgetDay: View {
 
     @ViewBuilder
     private var words: some View {
-        if let kind = look.words { DayWords(block: block, box: box, words: kind) }
+        if let kind = look.words { DayWords(block: block, box: box, words: kind, look: look) }
     }
 }

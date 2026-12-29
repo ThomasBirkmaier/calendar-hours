@@ -1,7 +1,10 @@
 import HoursScreen
 import SwiftUI
 
-/// The round widget: a figure, a short bar and a word, all of them in the middle.
+/// The round widget of the week: a figure, a short bar and a word, all of them in the middle.
+///
+/// Nothing lies behind them, because the figure and the word are wider than a circle at their
+/// height.
 struct CircleView: View {
     private typealias Design = WidgetDesign.Circle
 
@@ -28,7 +31,6 @@ struct CircleView: View {
 
     var body: some View {
         ZStack {
-            CircleGround()
             if let glance = page.glance {
                 figures(glance)
             } else if let note = page.note {
@@ -38,6 +40,7 @@ struct CircleView: View {
                     .minimumScaleFactor(Design.least)
                     .multilineTextAlignment(.center)
                     .frame(width: Design.cause)
+                    .frame(width: size.width, height: size.height)
             }
         }
     }

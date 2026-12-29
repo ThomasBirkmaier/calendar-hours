@@ -106,19 +106,27 @@ is 31 high from edge to edge for a finger.
 Everything else is that of the medium widget, counted from the right margin. Without days on site the rows have
 the whole width.
 
-## Lock Screen, rectangular, 172 × 76
+## Lock Screen, rectangular, 158 × 60
 
-- "This week": 15 semibold, at 2, foot at 24. On the same foot the hours and the target end at 170, 15:
-  "37.5" semibold, " / 36" regular with 0.85 of the strength.
-- The line of the week from 1 to 169, middle at 49, 22 high, with the letters of the days: 13 semibold,
-  foot 4.7 below the middle. On a filled day the letter is cut out, so that the wallpaper shows through.
-  A day narrower than 7 has no letter.
+These are the sizes that an iPhone 16 Pro Max gives. Three lines, with their places counted from the middle:
+
+- "This week": 15 semibold, at 2, foot 16 above. On the same foot the hours and the target end 2 before the
+  right edge, 15: "37.5" semibold, " / 36" regular with 0.85 of the strength.
+- The line of the week from 1 to 3 before the right edge, middle 2 below, 15 high, with the letters of the days:
+  11 semibold, foot 4 below the middle of the line. On a filled day the letter is cut out, so that the wallpaper
+  shows through. A day narrower than 7 has no letter.
+- "On site" and the attendance rate of the week, 15 semibold, foot 29 below. It is that of the week and not of the
+  month, as the hours and the days above it are.
 - Notches, rail and scale are those of the small widget.
 - The system gives all colours. The rail has 0.55 of the strength.
 
-## Lock Screen, round, 76 × 76
+[Without days on site](without-on-site.md#widgets) and while a cause withholds the rate there are two lines: the
+feet at 24, the middle of the days at 49, 22 high, with letters of 13 and their feet 4.7 below the middle.
 
-`AccessoryWidgetBackground()`, and on it in the middle:
+## Lock Screen, round, 60 × 60
+
+Nothing lies behind the round widgets: at its head and at its foot a circle is narrower than their texts. That of
+the week has in the middle, in a widget 76 high:
 
 - hours: 20 semibold, tracking −0.4, foot at 34;
 - a line 42 wide at 43: the rail with 0.6 of the strength, a bar of 3, notches of 2 at the target, 3
@@ -130,11 +138,27 @@ the whole width.
 "This week 37.5 / 36" as plain text of the system, which arranges it itself. So it gets the text without a
 box of the app around it.
 
-## This month, small and round
+## Lock Screen, round with several periods
 
-A widget of its own for the present month, in the same two sizes. It shows the days on site, or the hours for
-somebody who does not use days on site. `WidgetPage` has the forms `month` and `roundMonth` for it, and
-`WidgetPage.glance` has all that a small and a round widget show, of the week as well as of the month.
+Two widgets show one figure for each period, below the word that says what the figures are: "on site", or "hours"
+for somebody who does not use days on site. "This month" has the month and the year, so nothing stands twice
+beside the rectangle. "Week, month and year" has the week as well and tells everything alone. Feet are counted
+from the middle. The letters "W", "M" and "Y" begin 27 before the middle and the figures end 28 behind it.
+
+| Element | Two periods | Three periods |
+| --- | --- | --- |
+| "on site" in the middle, regular with 0.85 of the strength | 13, foot −17 | 12, foot −18 |
+| letter, regular with 0.85 of the strength | 14 | 14 |
+| figure, semibold: "39%" | 15 | 14 |
+| feet of the lines | 5, 26 | −3, 13, 29 |
+
+Hours are whole, "153", and have a decimal place below 10, "9.5". While a calendar is missing, only the cause
+stands there, and without days on site the hours. `WidgetPage.tally` has all that these widgets show.
+
+## This month, small
+
+A widget of its own for the present month. It shows the days on site, or the hours for somebody who does not use
+days on site. `WidgetPage.glance` has all that a small widget and the round one of the week show.
 
 - **Small, days on site:** "October" 15 semibold with " on site" regular in `soft`; the attendance rate, which
   looks like the hours; a bar from 16 to 154 with its middle at 128, 7 high in `site` on a rail in `home`,
@@ -143,17 +167,12 @@ somebody who does not use days on site. `WidgetPage` has the forms `month` and `
 - **Small, hours:** "October"; the hours with "h" behind them, because the target of a month is too long for
   this place; a bar from 16 to 154 with its middle at 128, which looks like that of October in the medium
   widget but has no mark of today; "Target 151.2", 13 in `soft`, foot at 154.
-- **Round, days on site:** "59%", the line with the notches at the goal, and "on site".
-- **Round, hours:** whole hours, "153", and below 10 hours a decimal place, "9.5"; the line with the notches
-  at the target, at 0.94, and "Oct".
 - **Old figures:** the age takes the place of the last line, "1 more day" or "Target 151.2".
 - **A vacation or holiday calendar missing:** the small widget shows the hours with "h" instead of the
-  attendance rate, without " on site" and without a bar, and the cause below them. The round one has room only
-  for the cause, and without days on site for the hours.
+  attendance rate, without " on site" and without a bar, and the cause below them.
 - **A commute calendar missing:** the small widget shows the hours, and as the target is certain, it stands
   behind them in place of the "h": "152.8 / 151.2". The target keeps its size, and the hours get smaller so that
-  both fit between 14 and 154, to 0.6 at least. The bar stays, and the cause stands at the foot. The round one
-  has only the cause.
+  both fit between 14 and 154, to 0.6 at least. The bar stays, and the cause stands at the foot.
 
 ## When something is missing
 
@@ -195,13 +214,14 @@ and Trips".
 ## VoiceOver
 
 Each widget but the large one is one element. It speaks the period with its hours and its target, in the medium
-widget one sentence for each row with the days on site, then the cause or the age.
+widget and in the rectangle with the days on site, then the cause or the age.
 
 The large widget has one element for the glass, a button for each week of the list, and one element each for the
 month and the year. The glass speaks the hours with the target and the time with the commute, the attendance
 rate, the difference and the reasons for days off, then the cause or the age. A button speaks the name, the
 dates and the hours of its week, and the reason for one that is off as a whole.
 
-The widget of the month speaks one sentence, the same in both sizes: the attendance rate with the days that
-the goal still needs, or the hours of the month with their target. This is more than its words show, because
-nobody hears the bar and its notches. So it stays the same when the age has taken the place of the last line.
+The widget of the month speaks one sentence: the attendance rate with the days that the goal still needs, or the
+hours of the month with their target. This is more than its words show, because nobody hears the bar and its
+notches. So it stays the same when the age has taken the place of the last line. The round widgets with several
+periods speak such a sentence for each of them.

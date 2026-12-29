@@ -7,7 +7,7 @@ public struct HoursWidget: Widget {
     public var body: some WidgetConfiguration {
         StaticConfiguration(
             kind: "hours",
-            provider: HoursProvider(reader: .device, isOfMonth: false),
+            provider: HoursProvider(reader: .device, topic: .hours),
         ) { entry in
             WidgetFrame(page: entry.page)
         }
