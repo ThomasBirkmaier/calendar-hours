@@ -179,7 +179,7 @@ act() {
   tell_windows
   tr -d '\0' <"${OUT}/app.log" | cut -c 1-160 >"${OUT}/act.log"
   grep -c '^turn' "${OUT}/act.log" || true
-  grep -v '^turn' "${OUT}/act.log" | head -n 4
+  grep -v '^turn' "${OUT}/act.log" | head -n 4 || true
   grep '^hand' "${OUT}/act.log" | tail -n 2 || true
 }
 
