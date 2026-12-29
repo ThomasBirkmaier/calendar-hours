@@ -62,6 +62,8 @@ final class FollowedModel {
 
     /// Waits until the model has read more often than before and has answered all changes.
     ///
+    /// On a busy computer the reading comes some time after the source has been asked.
+    ///
     /// - Returns: How often it has read.
     @discardableResult
     func untilSilence(after earlier: Int = 0) async throws -> Int {
@@ -71,6 +73,8 @@ final class FollowedModel {
             reads = await source.reads
             try await Task.sleep(for: .milliseconds(200) + pause * 2)
         }
+        let time = await source.lastTime
+        await untilReading { $0.snapshot.time >= time }
         return reads
     }
 
