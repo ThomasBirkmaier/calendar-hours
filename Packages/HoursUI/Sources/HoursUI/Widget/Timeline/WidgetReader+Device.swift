@@ -4,21 +4,23 @@ import HoursDevice
 import HoursScreen
 
 extension WidgetReader {
-    /// The reader of the calendars and the settings of this device.
+    /// Scratch: the reader of the invented calendars on an invented afternoon.
     ///
-    /// It changes nothing, neither here nor on another device.
+    /// The choice of a week is the real one, from the storage that the app and its widgets share.
     static var device: Self {
-        Self(
-            source: EventKitSource.shared,
+        let day = InventedAfternoon.day
+        return Self(
+            source: InventedSource(today: day),
             settings: {
-                SettingsDocument(
-                    device: UserDefaults.shared,
-                    account: NSUbiquitousKeyValueStore.default,
-                )
+                (try? InventedSettings.complete.document(today: day)) ?? SettingsDocument()
             },
-            choice: { UserDefaults.shared.weekChoice },
-            now: { (.now, DayClock(timeZone: .current)) },
-            formats: Formats(locale: .current),
+            choice: {
+                UserDefaults.shared.weekChoice.map { choice in
+                    WeekChoice(choice.week, at: choice.time + InventedAfternoon.ahead)
+                }
+            },
+            now: { (Date.now + InventedAfternoon.ahead, InventedAfternoon.clock) },
+            formats: Formats(locale: Locale(identifier: "en_GB")),
         )
     }
 }

@@ -31,6 +31,8 @@ struct WidgetReader: Sendable {
     /// system does not let it look again.
     @concurrent
     func timeline(_ form: WidgetPage.Form) async -> Timeline<HoursEntry> {
+        LookLog.note("reading start \(form)")
+        defer { LookLog.note("reading end \(form)") }
         let (time, clock) = now()
         let schedule = schedule(form, at: time, clock)
         let choices = settings()
@@ -42,7 +44,7 @@ struct WidgetReader: Sendable {
         )
         return Timeline(
             entries: entries(form, of: schedule, facts),
-            policy: .after(schedule.nextReading),
+            policy: .after(schedule.nextReading - InventedAfternoon.ahead),
         )
     }
 
@@ -60,13 +62,17 @@ struct WidgetReader: Sendable {
         )
     }
 
+    /// Scratch: the system has to show the entries in the real time, not in the invented one.
     private func entries(
         _ form: WidgetPage.Form,
         of schedule: WidgetSchedule,
         _ facts: Facts,
     ) -> [HoursEntry] {
         schedule.entries.map { entry in
-            HoursEntry(date: entry.date, page: WidgetPage(form, at: entry, facts, formats))
+            HoursEntry(
+                date: entry.date - InventedAfternoon.ahead,
+                page: WidgetPage(form, at: entry, facts, formats),
+            )
         }
     }
 }

@@ -25,6 +25,8 @@ struct ReadWeek: AppIntent {
     }
 
     func perform() -> some IntentResult {
+        LookLog.note("perform start \(week)")
+        defer { LookLog.note("perform end \(week)") }
         UserDefaults.shared.weekChoice = WeekChoice(Weeks.week(week), at: .now)
         return .result()
     }
