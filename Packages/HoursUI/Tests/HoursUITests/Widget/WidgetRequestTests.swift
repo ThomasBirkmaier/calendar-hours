@@ -46,7 +46,7 @@ struct WidgetRequestTests {
         await start()
         let before = renewals.count
         test.session.comes(toFront: false)
-        #expect(renewals.count == before + 1)
+        #expect(renewals.count == before + (AppFront.stopsBehind ? 1 : 0))
         office.createEvent(at: test.clock.now, isReported: false)
         test.session.comes(toFront: true)
         await renewals.reach(changes: 4)

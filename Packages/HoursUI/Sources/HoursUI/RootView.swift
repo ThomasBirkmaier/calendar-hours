@@ -27,7 +27,7 @@ struct RootView: View {
     @State
     private var size = CGSize.zero
     @ScaledMetric
-    private var text = 1.0
+    private var text = TextScale.length
     @Environment(\.displayScale)
     private var density
     @Environment(\.colorScheme)
@@ -36,8 +36,6 @@ struct RootView: View {
     private var contrast
     @Environment(\.accessibilityReduceMotion)
     private var reducesMotion
-    @Environment(\.scenePhase)
-    private var phase
     @Environment(\.openURL)
     private var openURL
     @Environment(WindowBar.self)
@@ -46,7 +44,7 @@ struct RootView: View {
     private var surroundings: Surroundings {
         Surroundings(
             size: size,
-            text: text,
+            text: text / TextScale.length,
             density: density,
             reducesMotion: reducesMotion,
             hasTitleBar: bar != nil,
@@ -83,7 +81,7 @@ struct RootView: View {
         .onChange(of: surroundings, initial: true) { _, new in
             session.adapt(to: new.room, reducesMotion: new.reducesMotion)
         }
-        .onChange(of: phase, initial: true) { session.comes(toFront: $1 == .active) }
+        .modifier(AppFront(comes: session.comes(toFront:)))
         .task { await session.follow() }
     }
 

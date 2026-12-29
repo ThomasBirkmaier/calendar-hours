@@ -9,6 +9,15 @@ extension HomeTests {
         static let weeks = 0.7
     }
 
+    /// The smallest size of text and the first two above the default leave the picture its room.
+    func testALargerTextKeepsTheStrip() {
+        for step in ["XS", "XL", "XXL"] {
+            let size = "UICTContentSizeCategory\(step)"
+            let app = InventedApp(options: ["-UIPreferredContentSizeCategoryName", size])
+            XCTAssertTrue(app.frames("This week, 11 to 17 January"), step)
+        }
+    }
+
     /// The rules close with a tap beside them, which opens nothing.
     func testRulesCloseWithATapAnywhere() {
         let app = InventedApp()
