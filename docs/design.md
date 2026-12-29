@@ -17,7 +17,8 @@ build every view. Requirements in `spec/` win where they ask for something else.
 | [Everyone and every window](design/access.md) | large text, VoiceOver, an iPhone with a keyboard or a pointer |
 | [Mac](design/mac.md) | what stands where in a narrow, a wide and a very wide window |
 | [From one arrangement to the next](design/mac-ways.md) | how one of these windows becomes the other |
-| [Window on a Mac](design/mac-window.md) | toolbar, settings, menus, pointer, hand, keys, what only a Mac can judge |
+| [Settings on a Mac](design/mac-settings.md) | how the figures uncover them, their light, first run |
+| [Window on a Mac](design/mac-window.md) | toolbar, menus, pointer, hand, keys, what only a Mac can judge |
 
 ## Idea
 

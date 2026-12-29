@@ -20,8 +20,8 @@ the strip
 ```
 
 All that is not named here is as on the iPhone: tones, lines and glass in [Design](../design.md), the weeks
-in [Strip](strip.md), a day in [Week open](week.md). Toolbar, settings, menus, pointer and keys stand in
-[Window on a Mac](mac-window.md).
+in [Strip](strip.md), a day in [Week open](week.md). Toolbar, menus, pointer and keys stand in
+[Window on a Mac](mac-window.md), the settings in [Settings on a Mac](mac-settings.md).
 
 - Lengths are points. `W` is the width of the window, `H` its height below the toolbar, which is the safe
   area. Heights count down from the lower edge of the toolbar. A text stands on its foot.
@@ -288,7 +288,7 @@ WITH, all feet and the bar of 2026 are 10 less in these sheets, where its two ro
 
 - Several missing calendars are one cause. "Choose" opens the first of these questions, which has their names.
 - A notice belongs to no week. It stands while the present week is read; in every other week "Today" has the
-  place. The toolbar fades both. It goes when its reason has gone. It stays while the settings are beside, but
+  place. The toolbar fades both. It goes when its reason has gone. It stays while the settings are open, but
   the question goes while the holidays are open there, because a click would close them. The notices stay
   while the strip shows the week of a changed setting: nobody reads that week, so "Today" does not come.
 - Several notices stand one below another in the order of `HomeFigures.notices`, in the middle of the height

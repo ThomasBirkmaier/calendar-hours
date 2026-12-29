@@ -58,4 +58,18 @@ struct SettingsWindowTests {
         let screen = screen(after: [.tap(.hours(.month)), Self.settings, Self.settings])
         #expect(screen.place.open == .hours(.month))
     }
+
+    @Test(arguments: [440.0, 756, 1_120])
+    mutating func `[SR-8cd854aef6d3/AK-m7qd] a click on a rate asks for its goal`(
+        width: Double
+    ) throws {
+        try scenario.setTarget(40)
+        scenario.setGoal(60)
+        scenario.addOrdinaryDays(Period(.week, containing: scenario.today).days)
+        let page = try #require(scenario.figures(in: width, after: [Self.settings]))
+        let click = try #require(page.month.onSite?.rate.step)
+        let asked = scenario.figures(in: width, after: [Self.settings, click])
+        #expect(asked?.opened == .settings(scenario.settingsPage(asking: .goal)))
+        #expect(scenario.figures(in: width, after: [Self.settings, click, click]) == page)
+    }
 }

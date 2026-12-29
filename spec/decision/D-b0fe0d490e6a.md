@@ -11,6 +11,7 @@ Decided:
 - The layout for a wide window on a Mac is one of its own and not that of the iPhone in the middle of a window.
 - It speaks the same language as the app on the iPhone: the same numbers, forms, colours and words.
 - A narrow window on a Mac is the iPhone: it has the layout of the iPhone.
+- The settings are a part of the window and not a window of their own, where they seemed forgotten. The numbers sink like a curtain and uncover them, so the user sees every number beside the setting that changes it.
 
 Open:
 
@@ -22,14 +23,14 @@ Open:
 6. Where do the events of an other calendar stand in a wide window? Assumed: In the days, in the place of the work events, because a week shows its events there.
 7. What stays when the window gets wider or narrower? Assumed: The selected week and the open number. Only the layout changes.
 8. How wide is the window when the app is started for the first time? Assumed: Wide.
-9. Are the settings a part of the window? Assumed: No, they are a window of their own, so that the user sees every number beside the setting that changes it.
-10. What does the window with the numbers show when a setting changes? Assumed: The first week that the change changes, and then again what it showed before.
-11. What happens when the user closes the window with the numbers? Assumed: The app ends.
+9. What gives way to the settings? Assumed: In a wide window the month and the year, which become low rows, or the days of the week, where the month and the year stand below them. In a narrow window the week, the month and the year become three lines as on an iPhone. The strip shows a whole year meanwhile.
+10. What does the window show when a setting changes? Assumed: The first week that the change changes, and then again the whole year.
+11. What happens when the user closes the window? Assumed: The app ends.
 12. In which menu do the commands for the period stand? Assumed: In “View”, as in the Calendar app. There is no menu “Go”.
 13. How far do the arrow keys go? Assumed: ← and → go to the previous and the next week, and together with ⌘ to the previous and the next month or year as long as a number of a month or a year is open.
 14. Where does the app say on a Mac that a change could not be saved, that an update is needed or that non-working holidays have to be selected? Assumed: At the top of the window while the current week is selected. [Ask for the non-working holidays](reqseq:8e5d7940-76e9-4676-8a57-156a9dad08c5?version=n2:e17e6ea9a6395406) names the week view for this question; on a Mac the app follows this assumption.
 15. Does the pointer change anything before the user clicks? Assumed: No. It only shows the numbers of a week or a day and the times of an event.
 16. Which commands stand in the menu bar, and with which keys? Assumed: Those that decide what the window shows, which are the week with ⌘1, the month with ⌘2, the year with ⌘3, the attendance rate with ⌘4, the current week with ⌘T, the previous and the next period with ⌘← and ⌘→, and each other calendar without a key. Besides them the settings with ⌘ and the comma, how the app counts with ⌘? and a removed weekly target with ⌘Z. A command that the app cannot carry out at the moment cannot be chosen.
 17. Can the user do without the pointer? Assumed: Yes. The keyboard alone reaches every number, every period and every event. On an iPhone with a keyboard it reaches every number and every period.
-18. What is different from the iPhone in a narrow window on a Mac? Assumed: Only what the operating system has a place for. The name and the dates of the week are the title of the window, the buttons stand in its toolbar, the notices stand at its top and the settings are a window of their own.
+18. What is different from the iPhone in a narrow window on a Mac? Assumed: Only what the operating system has a place for. The name and the dates of the week are the title of the window, the buttons stand in its toolbar and the notices stand at its top.
 19. Does a wide window show the hours of each title? Assumed: Not yet. Its days show the events, and a narrow window shows the titles.
