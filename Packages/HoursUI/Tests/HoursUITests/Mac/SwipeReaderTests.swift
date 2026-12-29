@@ -48,10 +48,10 @@ struct SwipeReaderTests {
 
     @Test
     func `fingers that drift, or go up and down, move nothing`() {
-        let drift = [(3.0, 1.0), (-4, 0), (5, -2), (-6, 0), (2, 1)]
-        #expect(Self.read(drift).allSatisfy(\.isEmpty))
-        let upright = (1...30).map { (Double($0 % 5) * 3, 12.0) }
-        #expect(Self.read(upright).allSatisfy(\.isEmpty))
+        let drift = Self.read([(3, 1), (-4, 0), (5, -2), (-6, 0), (2, 1)])
+        let upright = Self.read((1...30).map { (Double($0 % 5) * 3, 12) })
+        let moves = (drift + upright).flatMap(\.self)
+        #expect(moves.isEmpty)
     }
 
     @Test
