@@ -46,9 +46,30 @@ extension Screen {
         Self(.none(on: today, settings), room: Room(size: Size(width: 440, height: 860)))
     }
 
+    /// Whether the figures tell of what is seen: of the week under the cursor or, on the way from
+    /// one year to another, of the nearer year.
+    func tellsOfWhatIsSeen(at moment: Date) -> Bool {
+        tellsOfNearerYear(at: moment) || tellsOfWeekUnderCursor(at: moment)
+    }
+
     /// Whether the figures tell of the week under the cursor.
     func tellsOfWeekUnderCursor(at moment: Date) -> Bool {
         Weeks.number(of: day(at: moment)) == Int(pose(at: moment).week.rounded())
+    }
+
+    /// Whether the figures tell of the year that is nearer, while the cursor still is on its way
+    /// from a week of the year before.
+    private func tellsOfNearerYear(at moment: Date) -> Bool {
+        let pose = pose(at: moment)
+        let week = Weeks.thursday(of: pose.nearestWeek)
+        let days = pose.yearPlace.nearest.days
+        return pose.year > 0.99 && days.contains(day(at: moment)) && !days.contains(week)
+    }
+
+    /// Returns the middle of the glass.
+    func middleOfGlass(at moment: Date) -> Spot {
+        let glass = RunnerShape(on: scale(at: moment)).rest
+        return Spot(left: glass.middle, top: (glass.top + glass.bottom).half)
     }
 
     /// Whether everything comes to rest where the place wants it, soon after a moment.

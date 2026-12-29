@@ -16,6 +16,8 @@ enum Design {
         static let widest = 1.25
         /// How far a year has the strip for itself when its neighbours cannot be seen any more.
         static let wholeYear = 0.99
+        /// So near to a year, in weeks, the strip stands on it.
+        static let besideYear = 0.01
         /// The space on the left and on the right of a year.
         static let yearLeft = 14.0...20
         static let yearRight = 8.0...20

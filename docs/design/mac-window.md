@@ -86,10 +86,13 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   weeks a second and at most 90, in an exponential way with a time constant of 0.16…0.55 s. From these 4
   on the hand is closed and the glass stands out, until the button is up. Before, a button that is held
   does nothing. A click on a running strip only stops it.
-- In a year the drag moves the glass. It comes to the pointer in 0.12 s, then it follows and stays there.
+- In a year the drag moves the glass that it begins on, and beside it the [strip](strip.md#hand).
 - **Two fingers.** A local `NSEvent` monitor for `.scrollWheel` of the main window. Precise deltas move the
-  strip everywhere in the window, with the momentum of the system. The first event decides: a swipe that
-  begins upright does nothing. 90 ms after the last event the strip goes to the nearest week.
+  strip everywhere in the window, with the momentum of the system. A swipe takes hold of it once its whole
+  way is more than 10 to the side and further to the side than up or down, and moves it from there on. The
+  first event decides nothing: its way is about a point, often upright, as fingers roll when they come down.
+  So fingers that rest and a swipe up or down move nothing. Momentum alone never takes hold. 90 ms after the
+  last event the strip goes to the nearest week.
 - **A wheel with notches** counts only over the strip. A notch goes to the week beside the present goal, by
   `Step.visit(week:)`, whatever the strip frames. `Step.move` would go a month on in an open month.
 - **Pinch** goes over all widths between a year and a week and ends at the nearest length of time. An open
@@ -141,8 +144,9 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   off", in place of one for each rate.
 - **Widgets** have the small and the medium size of [Widgets](widgets.md), in full colour on `card` on an
   empty desktop. Behind windows the system takes ground and hue away. Give it opaque greys then: figures,
-  bars and full days #FFFFFF, targets #B3B3B3, rails and outlines #999999, letters on a full day #1E1E1E. Red
-  marks get white and keep place and length. Full, outlined and notched still say everything.
+  bars and full days #FFFFFF, targets #B3B3B3, rails and outlines #999999, hairlines #555555. With Increase
+  Contrast targets get #CCCCCC, outlines #F2F2F2, rails #A8A8A8 and hairlines #757575. Red marks get white
+  and keep place and length. Full, outlined and notched still say everything.
 - **Increase Contrast, Reduce Transparency:** the runner is a sheet in `pane` with a border of 1 in `soft`, as
   on the iPhone. **Show Borders:** figures that open have a hairline frame in `edge`, corners 12, at rest too.
 - **Reduce Motion:** arrangements and states change in a fade of 0.22 s.

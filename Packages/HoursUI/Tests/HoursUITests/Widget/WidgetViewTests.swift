@@ -87,6 +87,27 @@ struct WidgetViewTests {
         #expect(!drawing.isPainted(in: CGRect(x: 0, y: 80, width: width, height: 40)))
     }
 
+    @Test(arguments: [ColorScheme.light, .dark])
+    func `without hues the hours are the brightest and a rail is not`(
+        scheme: ColorScheme
+    ) async throws {
+        let reader = try WidgetReader(on: Self.today, access: .denied)
+        let empty = try #require(await reader.timeline(.small).entries.first).page
+        let full = try WidgetReader(on: Self.today)
+        let page = try #require(await full.timeline(.small).entries.first).page
+        let drawings = [empty, page]
+            .map { page in
+                let view = WidgetView(page: page, shape: .small)
+                    .environment(\.widgetRenderingMode, .vibrant)
+                    .environment(\.colorScheme, scheme)
+                return Drawing(of: view, on: .black, width: 170, height: 170)
+            }
+        let rail = drawings[0].contents(of: CGRect(x: 0, y: 133, width: 170, height: 1)).max()
+        let hours = drawings[1].contents(of: CGRect(x: 14, y: 40, width: 80, height: 50)).max()
+        #expect(rail.map { (0x90...0xA2).contains($0) } == true)
+        #expect(hours == 0xFF)
+    }
+
     @Test
     func `a cause goes on below in the small widget, one line further down`() async throws {
         let reader = try WidgetReader(on: Self.today) { settings in

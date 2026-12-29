@@ -11,6 +11,8 @@ struct FakeScrollView {
 
     var offset = Self.middle
     var moment = start
+    /// Where the finger comes down, or nil for a trackpad.
+    var finger: Spot?
 
     /// Puts the finger down, moves it, lifts it with a speed and waits for the strip to rest.
     ///
@@ -21,7 +23,7 @@ struct FakeScrollView {
         speed: Double,
         until end: Double = 9,
     ) -> [Double] {
-        screen.scroll(.touched(offset), at: moment)
+        screen.scroll(.touched(offset, finger: finger), at: moment)
         for _ in 0..<12 { move(&screen, to: offset + way / 12) }
         let goal = screen.landing(near: offset + speed * Self.reach, at: moment)
         var places: [Double] = []

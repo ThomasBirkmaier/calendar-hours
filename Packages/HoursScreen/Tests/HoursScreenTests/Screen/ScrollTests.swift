@@ -21,8 +21,7 @@ struct ScrollTests {
         #expect(last == last.rounded())
         #expect(last == Double(Weeks.number(of: screen.place.day)))
         #expect(screen.rests(soonAfter: view.moment))
-        let direction = screen.place.unit == .year ? -1.0 : 1
-        #expect((last - first) * speed * direction >= 0)
+        #expect((last - first) * speed >= 0)
         // After the finger has left, the strip never turns back on its way.
         let steps = zip(places, places.dropFirst()).map { ($1 - $0) * (last - places[0]) }
         #expect(steps.allSatisfy { $0 >= -1e-9 })
@@ -99,7 +98,7 @@ struct ScrollTests {
         var screen = Screen.on()
         screen.take(.tap(.hours(.year)), at: start - 9)
         let cursor = screen.scale(at: start).cursor
-        screen.scroll(.touched(0), at: start)
+        screen.scroll(.touched(0, finger: screen.middleOfGlass(at: start)), at: start)
         screen.scroll(.moved(-way), at: start)
         let place = screen.scale(at: start).cursor
         let edges = 20.0...420

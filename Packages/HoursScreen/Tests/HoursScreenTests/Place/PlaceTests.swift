@@ -57,7 +57,7 @@ struct PlaceTests {
             var place = before
             place.tap(.settings(nil), home: Self.today)
             #expect(place.open == .settings(nil) && place.unit == .year)
-            place.move(by: 2, today: Self.today)
+            place.move(by: 2, of: place.unit, today: Self.today)
             if closing == .back {
                 place.goBack(home: Self.today)
             } else {
@@ -71,7 +71,7 @@ struct PlaceTests {
     func `a figure below the settings opens and closes them, whatever was open before`() {
         for before in [[], [Place.Open.hours(.month)]] {
             var place = place(after: before + [.settings(.goal)])
-            place.move(by: 1, today: Self.today)
+            place.move(by: 1, of: place.unit, today: Self.today)
             place.tap(.hours(.month), home: Self.today)
             #expect(place == self.place(.hours(.month)))
         }
@@ -223,10 +223,10 @@ struct PlaceTests {
             place.tap(.attendance(unit), home: day)
             place.show(Self.today)
             let before = place.period(unit)
-            place.move(by: count, today: day)
+            place.move(by: count, of: place.unit, today: day)
             #expect(place.shownDay == nil && place.period(unit) == before.advanced(by: count))
             #expect(place.day.weekday == .thursday)
-            place.move(by: -count, today: day)
+            place.move(by: -count, of: place.unit, today: day)
             #expect(place.period(unit) == before && place.day == day)
         }
     }

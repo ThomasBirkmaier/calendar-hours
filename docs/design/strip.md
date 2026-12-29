@@ -196,7 +196,8 @@ the present week comes under it.
 | touch while it runs | it stops there; this is no tap |
 | tap on a week | the strip goes to this week |
 | tap on a day of the grid | the hours of its week open; in a year the strip only goes to this week |
-| drag in a year | the strip stands still and the cursor follows the finger |
+| drag of the glass in a year | the strip stands still and the glass goes with the finger; it takes hold up to 22 from the middle of the glass |
+| drag beside it in a year | the strip follows the finger, so the next year comes from the side; the figures turn to the year that is nearer |
 | two fingers | the zoom follows them and the week under the cursor stays, however unevenly they move; when they leave, the nearest of the three lengths of time is framed, nothing runs on, and no button is pressed on which one of them came down; one that stays longer moves nothing |
 
 - What is open stays open for the new length of time: hours, days on site, list or one calendar. The titles
@@ -208,6 +209,14 @@ the present week comes under it.
   0.8 of its width in a month. It is divided by 1 + speed / 14, in weeks per second, when the strip
   goes on its own. Under a hand the depth stays the same however fast the hand is: under a finger on the
   strip or above it, a trackpad and a wheel.
+- A year that a hand has pulled by more than 80, with its momentum, gives way to the next one. A push never
+  leads past one, however fast it is, so nobody lands in a year that they did not mean. The glass goes with
+  its week, stands at the end of the strip once this week has left it, and goes to the week of today or the
+  first one of the new year. A hand that comes back in the same push finds the week that was read.
+- Two fingers on a trackpad pull the years as well. The strip goes to the year at the first sign of their
+  momentum, and what is left of it moves nothing.
+- A step or a swipe above the strip also lets the next year come from the side, in the time of the way to the
+  next week. A year further away takes the place of the one that is seen at once.
 - A way to a far week is one glide of `Design.Movement.weekFromAfar`, not a run through all weeks.
 - While the settings are open, a hand on the strip goes first: what a changed setting shows there ends.
 - The hand touches the strip from its top to the foot of the months. `Screen` decides what a touch means,

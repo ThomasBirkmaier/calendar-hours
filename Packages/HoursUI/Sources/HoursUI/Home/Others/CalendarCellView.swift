@@ -10,8 +10,8 @@ struct CalendarCellView: View {
     /// Whether it stands on a sheet, which draws the hairlines above all of its places and has a
     /// line below the name of the calendar that is open.
     let isOnSheet: Bool
-    /// The room for the dot, or nil on a sheet, whose calendars have none.
-    let space: CalendarCell.Space?
+    /// The room for the dot.
+    let space: CalendarCell.Space
     @Environment(\.palette)
     private var palette
     @Environment(\.displayScale)
@@ -37,10 +37,8 @@ struct CalendarCellView: View {
 
     @ViewBuilder
     private func calendar(_ figure: OtherCalendarFigure) -> some View {
-        if let space {
-            CalendarDot(calendar: .device(figure.id), size: space.dot)
-                .frame(width: space.name, alignment: .leading)
-        }
+        CalendarDot(calendar: .device(figure.id), size: space.dot)
+            .frame(width: space.name, alignment: .leading)
         Text(verbatim: figure.name)
             .lettering(HomeDesign.Size.small, .regular, .soft)
             .modifier(WholeName(name: figure.name))

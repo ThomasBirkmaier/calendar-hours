@@ -1,4 +1,4 @@
-import Foundation
+import XCUIAutomation
 
 extension InventedApp {
     /// How long a slow simulator may take to show something.
@@ -17,10 +17,12 @@ extension InventedApp {
         "This week, 11 to 17 January: actual 37.5 hours, target \(target)"
     }
 
-    /// Swipes across above the strip, which leads to the next week, month or year on the way.
-    func go(_ way: Way) {
-        let height = 0.2
-        flick(way, in: app, at: height)
+    /// Swipes across the figures of the week, which leads to the next one on the way.
+    func go(_ way: Way) { go(way, over: .hoursOfWeek) }
+
+    /// Swipes across the row of a figure, which goes on by its week, its month or its year.
+    func go(_ way: Way, over figure: Figure) {
+        flick(way, in: app, at: self.figure(figure).frame.midY / app.frame.height)
     }
 
     /// Opens the settings.

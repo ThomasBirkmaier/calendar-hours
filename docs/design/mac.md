@@ -218,9 +218,9 @@ WITH, all feet and the bar of 2026 are 10 less in these sheets, where its two ro
 - **Sheet:** two columns with 28 between them and three rows. The first place has the period: "This week",
   "October" or "2026". Names stand left and hours right, 15. With more than five calendars there are four,
   and the last place, such as "+7", leads to the next ones. Nothing opens for this.
-- The calendar on the strip is always among those shown, in the first place if it would not be there. The
-  number at the end is that of all calendars that are not shown.
-- The calendar on the strip has a line of 1.33 in `ink` below its name. None has a dot, as no tap opens a list here.
+- A [dot](calendars.md) stands before each name, as in the list of the iPhone, which no tap opens here.
+- The calendar on the strip has a line of 1.33 in `ink` below its name. It is always among those shown, in the
+  first place if it would not be there. The number at the end is that of all calendars that are not shown.
 - A calendar keeps its page and its place, whatever is on the strip. The one that gives its place away for the
   calendar on the strip is in the menu. A name that is cut has its full text as a tooltip.
 - **Its events** stand in the days, because these are where a week shows its events. Its blocks are full in

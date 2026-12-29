@@ -22,6 +22,8 @@ final class TestSession {
     var week: Double { session.screen.pose(at: clock.now).week }
     /// The first and the last day of the week that the screen names.
     var days: ClosedRange<Day> { session.screen.period(.week, at: clock.now).days }
+    /// The year that the screen names.
+    var year: Period { session.screen.period(.year, at: clock.now) }
 
     /// How high all days on the strip are together.
     var heightOfDays: Double { session.days(at: clock.now).map(\.height).reduce(0, +) }

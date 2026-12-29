@@ -150,10 +150,10 @@ struct PinchTests {
         var screen = Screen.on(Day(1, 7, 2_026))
         screen.take(.tap(.hours(.year)), at: start - 9)
         screen.scroll(.touched(0), at: start)
-        let first = screen.pose(at: start).week
+        let first = screen.pose(at: start)
         screen.scroll(.moved(10), at: start)
-        let second = screen.pose(at: start).week
-        #expect(second < first)
+        let second = screen.pose(at: start)
+        #expect(second.week == first.week && second.firstWeek > first.firstWeek)
         screen.pinch(.begins, at: start)
         screen.pinch(.moves(8), at: start)
         screen.pinch(.ends, at: start)

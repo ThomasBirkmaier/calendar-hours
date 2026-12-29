@@ -3,7 +3,7 @@ import HoursScreen
 import SwiftUI
 import Synchronization
 
-/// Lets the scroll view of the strip rest on whole weeks.
+/// Lets the scroll view of the strip rest on whole weeks and on whole years.
 ///
 /// SwiftUI asks for the landing outside of the main actor. After a change it can still ask the
 /// behaviour that it got before. So there is one for the whole session, and it holds the newest
@@ -23,7 +23,7 @@ final class StripLanding: ScrollTargetBehavior {
         screen.withLock { $0 = next }
     }
 
-    /// Returns the offset of a whole week near the one that the momentum leads to.
+    /// Returns the offset of a whole week or year near the one that the momentum leads to.
     func landing(near proposed: Double) -> Double {
         screen.withLock { $0.landing(near: proposed, at: now()) }
     }

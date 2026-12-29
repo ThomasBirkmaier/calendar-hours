@@ -69,7 +69,8 @@ This week ⌃
 - `Room.calendarDot(in:)` and `Room.calendarText(in:)` say where dot and texts stand. The dot begins with the
   hairline above it and stands in the middle of the row. It keeps its size with larger text, comes and goes
   with its row, and is there only where a tap has opened the list: not in the line, in the header, before
-  "+3" or in the list for large text.
+  "+3" or in the list for large text. In [page and sheet](mac.md#other-calendars-in-page-and-sheet) on a Mac
+  it stands with all calendars, because nothing opens there.
 - 6 stay free between the last row and the strip, and the strip stays at least 80 high. When there are
   more calendars than cells, the last cell says "+3", which are all that are not on this page, and leads to
   the next ones. After the last page comes the first one, and `Screen.listPage` counts them. A page goes as
