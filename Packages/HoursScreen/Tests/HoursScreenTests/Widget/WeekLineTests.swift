@@ -17,7 +17,7 @@ struct WeekLineTests {
     /// Returns a part of the line in the hours of an ordinary week.
     private func hours(_ part: Double) -> Double { (part * 44 * 100).rounded() / 100 }
 
-    @Test(arguments: [WidgetPage.Form.small, .medium, .lockScreen])
+    @Test(arguments: [WidgetPage.Form.small, .medium, .rectangle, .lockScreen])
     mutating func `the days stand one after the other, those on site filled`(
         form: WidgetPage.Form
     ) throws {
@@ -64,7 +64,7 @@ struct WeekLineTests {
         #expect(try line().blocks.map(\.isFilled) == [false, true, true, true, false])
     }
 
-    @Test(arguments: [WidgetPage.Form.small, .medium, .lockScreen])
+    @Test(arguments: [WidgetPage.Form.small, .medium, .rectangle, .lockScreen])
     mutating func `without days on site all are filled, and only a wide line has another scale`(
         form: WidgetPage.Form
     ) throws {

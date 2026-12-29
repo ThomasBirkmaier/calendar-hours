@@ -6,15 +6,18 @@ public import HoursCore
 /// somebody looks at the widget. A tap opens the app, except on a week in the list of the large
 /// one.
 public struct WidgetPage: Hashable, Sendable {
-    /// The week, and in the medium widget below it the month and the year, or the month in a widget
-    /// of its own.
+    /// The week, and in the medium widget below it the month and the year, or the periods of a
+    /// widget that tells of one thing.
     ///
     /// The large widget has the month and the year alone, below its weeks. There is none when the
     /// calendars leave every figure open or the figures no longer last.
     public let rows: [Row]
-    /// The one figure of a small or a round widget, or nil without a row and for the medium and
-    /// the large one.
+    /// The one figure of a small widget or of the round one of the week, or nil without a row and
+    /// for a widget with several.
     public let glance: Glance?
+    /// The figures of a round widget with several periods, or nil without a row and for any other
+    /// one.
+    public let tally: Tally?
     /// What stands on the glass of the large widget, or nil without a figure and for any other one.
     public let glass: Glass?
     /// The week on the glass of the large widget and those of the list below it, from the top to
@@ -56,7 +59,8 @@ public struct WidgetPage: Hashable, Sendable {
         note = words
         text = shown.first?.text ?? absence.short
         let isAged = entry.isOld && day != nil && form.showsAge(beside: words)
-        glance = Glance(shown.first, in: form, showsAge: isAged, later, formats)
+        glance = Glance(shown.first, in: form, showsAge: isAged, later)
+        tally = Tally(shown, in: form, later, formats)
         let reading = isAged ? later.reading.content : nil
         let time = reading.map { Self.age(of: $0.snapshot, later, formats) }
         age = time

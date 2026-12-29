@@ -23,14 +23,22 @@ enum WidgetShape {
         }
     }
 
-    /// Returns what the page has room for in the widget of the month or in that of the hours.
-    func form(isOfMonth: Bool) -> WidgetPage.Form {
-        if isOfMonth { return isOnWallpaper ? .roundMonth : .month }
-        return switch self {
+    private var formOfHours: WidgetPage.Form {
+        switch self {
         case .small: .small
         case .medium: .medium
         case .large: .large
-        case .rectangle, .circle, .line: .lockScreen
+        case .rectangle: .rectangle
+        case .circle, .line: .lockScreen
+        }
+    }
+
+    /// Returns what the page of a widget has room for in this size.
+    func form(of topic: WidgetTopic) -> WidgetPage.Form {
+        switch topic {
+        case .hours: formOfHours
+        case .month: isOnWallpaper ? .roundMonth : .month
+        case .periods: .roundWeek
         }
     }
 }

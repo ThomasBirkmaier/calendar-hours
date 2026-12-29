@@ -80,10 +80,24 @@ struct WidgetTextTests {
                 for side in [141, 158, 170] { #expect(!isCut(entry.page, .small, (side, side))) }
             }
         }
-        for form in [WidgetPage.Form.lockScreen, .roundMonth] {
-            let page = try #require(await reader.timeline(form).entries.first).page
-            #expect(!isCut(page, .circle, (76, 76)))
-            #expect(form == .roundMonth || !isCut(page, .rectangle, (172, 76)))
+    }
+
+    @Test(
+        arguments: ["en_GB", "de_DE"],
+        [[], [.vacation], [.vacation, .holidays], [.work]] as [[CalendarRole]],
+    )
+    func `the Lock Screen has room for all texts`(
+        region: String,
+        roles: [CalendarRole],
+    ) async throws {
+        for uses in [true, false] {
+            let reader = try Self.reader(without: roles, region: region, countsDaysOnSite: uses)
+            for form in [WidgetPage.Form.lockScreen, .roundMonth, .roundWeek] {
+                let page = try #require(await reader.timeline(form).entries.first).page
+                for side in [60, 76] { #expect(!isCut(page, .circle, (side, side))) }
+            }
+            let page = try #require(await reader.timeline(.rectangle).entries.first).page
+            for size in [(158, 60), (172, 76)] { #expect(!isCut(page, .rectangle, size)) }
         }
     }
 

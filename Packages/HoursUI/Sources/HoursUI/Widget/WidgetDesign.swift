@@ -18,6 +18,12 @@ enum WidgetDesign {
     /// The days of a week.
     enum Day {
         static let corner = 3.0
+        /// How large the letter in it is, and how far its foot stands below the middle: usually,
+        /// and on a low day.
+        static let letter = 13.0
+        static let letterFoot = 4.7
+        static let lowLetter = 11.0
+        static let lowLetterFoot = 4.0
         /// What stays free at both sides of a day.
         static let air = 1.0
         /// How far outside the days the notches at the target begin, and how long they are.
@@ -100,6 +106,38 @@ enum WidgetDesign {
         /// The foot of a cause in place of the line, and how many lines it can have.
         static let note = 43.0
         static let lines = 2
+        /// How high a day is above the attendance rate, and where the three lines then stand below
+        /// the middle of the widget.
+        static let lowDay = 15.0
+        static let upperFoot = -16.0
+        static let middleLine = 2.0
+        static let lowerFoot = 29.0
+    }
+
+    /// The circle with the figures of several periods, with places below its middle.
+    enum Tally {
+        /// Where a letter begins and a figure ends beside the middle, and the least space between
+        /// both.
+        static let left = 27.0
+        static let right = 28.0
+        static let gap = 2.0
+        /// How large a letter is.
+        static let letter = 14.0
+        /// How many periods leave room for larger texts.
+        static let few = 2
+        /// With two periods: how large the word above them and a figure are, the feet of the word
+        /// and of the first line, and from one line to the next one.
+        static let subjectOfTwo = 13.0
+        static let subjectFootOfTwo = -17.0
+        static let figureOfTwo = 15.0
+        static let footOfTwo = 5.0
+        static let stepOfTwo = 21.0
+        /// The same with three periods, which stand closer to each other.
+        static let subjectOfThree = 12.0
+        static let subjectFootOfThree = -18.0
+        static let figureOfThree = 14.0
+        static let footOfThree = -3.0
+        static let stepOfThree = 16.0
     }
 
     /// The circle on the Lock Screen, with places above and below its middle.

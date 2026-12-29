@@ -5,14 +5,21 @@ extension WidgetPage.Row {
     ///
     /// In two weeks the same hours are equally long. Only where the line has taken the width of the
     /// rates its target stands above those of the month and of the year, as in the app.
-    private init(ofWeek period: Period, _ facts: Facts, _ formats: Formats, showsRate: Bool) {
+    private init(
+        ofWeek period: Period,
+        in form: WidgetPage.Form,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
         let name = facts.name(of: period, formats)
         let hours = HoursFigure(of: name, .nothing, facts, formats, saying: nil)
+        // The rectangle has no room for a cause, so its line of the rate goes with it.
+        let showsRate = form == .medium || form == .rectangle && facts.cause == nil
         let figures = showsRate ? OnSiteFigures(of: name, .nothing, facts, formats) : nil
         id = period.unit
         self.name = name
         self.hours = hours
-        let isWide = showsRate && !facts.countsDaysOnSite
+        let isWide = form == .medium && !facts.countsDaysOnSite
         let room = isWide ? facts.wholeLine(of: period) : nil
         week = WeekLine(of: period, room: room ?? WeekLine.usualRoom, facts, formats)
         line = nil
@@ -33,13 +40,13 @@ extension WidgetPage.Row {
         sentences = Self.sentences(row.hours, row.onSite)
     }
 
-    /// Creates the row of the month in a widget of its own, which tells of one thing: of days on
-    /// site or of the hours.
+    /// Creates the row of a period in the widget of the month or in a round one, which tell of one
+    /// thing: of days on site or of the hours.
     ///
-    /// While a cause withholds the attendance rate, the hours take its place. The round widget has
-    /// no room for both and only says the cause, so it has no row then.
+    /// While a cause withholds the attendance rate, the hours take its place. A round widget has no
+    /// room for both and only says the cause, so it has no row then.
     private init?(
-        ofMonth period: Period,
+        ofOneThing period: Period,
         in form: WidgetPage.Form,
         _ facts: Facts,
         _ formats: Formats,
@@ -53,7 +60,7 @@ extension WidgetPage.Row {
         self.name = name
         self.hours = hours
         week = nil
-        line = HoursLine(of: period, facts)
+        line = form == .month ? HoursLine(of: period, facts) : nil
         upToToday = nil
         onSite = figures
         sentences = [figures?.rate.spoken ?? hours.spoken]
@@ -68,16 +75,20 @@ extension WidgetPage.Row {
     ) -> [Self] {
         let week = Period(.week, containing: day)
         let month = Period(.month, containing: day)
+        let year = Period(.year, containing: day)
         return switch form {
-        case .small, .lockScreen: [Self(ofWeek: week, facts, formats, showsRate: false)]
+        case .small, .rectangle, .lockScreen: [Self(ofWeek: week, in: form, facts, formats)]
         case .medium:
-            [Self(ofWeek: week, facts, formats, showsRate: true)]
+            [Self(ofWeek: week, in: form, facts, formats)]
                 + all(in: .large, around: day, facts, formats)
         case .large:
-            [month, Period(.year, containing: day)]
-                .map { Self(PeriodRow(of: $0, .nothing, facts, formats)) }
-        case .month, .roundMonth:
-            [Self(ofMonth: month, in: form, facts, formats)].compactMap(\.self)
+            [month, year].map { Self(PeriodRow(of: $0, .nothing, facts, formats)) }
+        case .month:
+            [month].compactMap { Self(ofOneThing: $0, in: form, facts, formats) }
+        case .roundMonth:
+            [month, year].compactMap { Self(ofOneThing: $0, in: form, facts, formats) }
+        case .roundWeek:
+            [week, month, year].compactMap { Self(ofOneThing: $0, in: form, facts, formats) }
         }
     }
 

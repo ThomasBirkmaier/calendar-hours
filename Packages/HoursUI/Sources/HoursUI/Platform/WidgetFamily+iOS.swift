@@ -9,6 +9,8 @@
         ]
         /// The sizes of the widget with the days on site.
         static let ofDaysOnSite = [Self.systemSmall, .accessoryCircular]
+        /// What the gallery says about it.
+        static let wordsOfMonth = "Your figures of this month. The round widget adds the year."
 
         /// The arrangement that belongs to the size.
         var shape: WidgetShape {
