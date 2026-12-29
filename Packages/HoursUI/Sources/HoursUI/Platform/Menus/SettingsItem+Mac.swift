@@ -1,4 +1,5 @@
 #if os(macOS)
+    import HoursScreen
     import SwiftUI
 
     /// The entry of the menu that opens the settings in the window, or closes them.

@@ -32,7 +32,7 @@ struct Pointing: Equatable {
         events.read((isAtRest ? event : nil) ?? screen.place.event, at: moment)
         // The light follows also while something moves, because the strip goes to what an answer
         // changes.
-        let question = QuestionPointer.allCases.lazy.compactMap { questions[$0] }.first
+        let question = QuestionPointer.allCases.compactMap { questions[$0] }.first
         light.read(question, on: screen, at: moment)
     }
 
