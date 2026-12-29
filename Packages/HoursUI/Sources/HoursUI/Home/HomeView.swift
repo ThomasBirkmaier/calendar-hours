@@ -108,7 +108,7 @@ struct HomeView: View {
             Board {
                 CauseRow(note: figures.week.note, place: week.note, take: take)
                     .fills(measures.whole)
-                seenOthers
+                seenOthers.keepsKeysTogetherOnTrial()
             }
         }
     }

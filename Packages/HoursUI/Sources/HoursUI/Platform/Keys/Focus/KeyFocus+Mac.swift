@@ -1,6 +1,7 @@
 #if os(macOS)
     import HoursCore
     import HoursScreen
+    import OSLog
     import SwiftUI
 
     /// Lets the views in a window hand on the focus and see whether the person goes by keys.
@@ -48,6 +49,11 @@
                 .environment(\.showsFocus, sight.isByKeys)
                 .onAppear { sight.watch() }
                 .onDisappear { sight.end() }
+                .onChange(of: stop.wrappedValue) { _, now in
+                    let words = now.map { String(describing: $0) } ?? "nothing"
+                    Logger(subsystem: "focus", category: "stop")
+                        .notice("\(words, privacy: .public)")
+                }
                 .modifier(FocusKeeper(stop: stop, word: word, session: session))
                 .onChange(of: asked) { session.read(asked, by: .keys) }
                 .onChange(of: session.screen.place.open) { _, open in

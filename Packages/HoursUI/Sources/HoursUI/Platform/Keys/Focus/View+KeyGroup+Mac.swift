@@ -1,4 +1,5 @@
 #if os(macOS)
+    import Foundation
     import SwiftUI
 
     extension View {
@@ -8,5 +9,13 @@
         ///
         /// - Returns: The view.
         func keepsKeysTogether() -> some View { focusSection() }
+
+        /// Does the same when an option of the app asks for it.
+        ///
+        /// - Returns: The view.
+        @ViewBuilder
+        func keepsKeysTogetherOnTrial() -> some View {
+            if UserDefaults.standard.bool(forKey: "grouped") { focusSection() } else { self }
+        }
     }
 #endif
