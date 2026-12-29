@@ -142,10 +142,10 @@ struct StepTests {
     }
 
     @Test
-    func `another year replaces the one that is seen, but not a strip that still runs`() {
+    func `a year far away replaces the one that is seen, but not a strip that still runs`() {
         var screen = Screen.on()
         screen.take(.tap(.hours(.year)), at: start - 9)
-        screen.take(.move(1), at: start)
+        screen.take(.move(2), at: start)
         #expect(screen.pose(at: start) == Pose(at: screen.place))
         screen.take(.tap(.hours(.year)), at: start + 9)
         screen.take(.visit(week: Weeks.number(of: screen.today)), at: start + 18)

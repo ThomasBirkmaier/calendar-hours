@@ -70,11 +70,11 @@ struct DragTests {
         screen.take(.tap(.hours(.year)), at: start - 9)
         screen.scroll(.touched(0), at: start)
         screen.scroll(.moved(-10), at: start)
-        let seen = screen.pose(at: start).week
+        let seen = screen.pose(at: start).yearPlace
         screen.drag(along: .across, by: 5, speed: 0)
         screen.scroll(.rested, at: start)
-        // A swipe that is too short leaves the cursor on a whole week.
-        #expect(seen != seen.rounded() && screen.rests(soonAfter: start))
+        // A swipe that is too short leaves the strip on a whole year.
+        #expect(!seen.isWhole && screen.rests(soonAfter: start))
         screen.drag(.begins(.across), at: start + 9)
         screen.scroll(.touched(0), at: start + 9)
         screen.drag(.ends(speed: 900), at: start + 9)

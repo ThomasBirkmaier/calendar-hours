@@ -43,7 +43,9 @@
             let converter = context.converter
             let way = converter.localTranslation ?? .zero
             let speed = converter.localVelocity ?? .zero
-            context.coordinator.reader.read(stage, way: way, speed: speed).forEach(report)
+            context.coordinator.reader
+                .read(stage, at: converter.localLocation, way: way, speed: speed)
+                .forEach(report)
         }
     }
 #endif

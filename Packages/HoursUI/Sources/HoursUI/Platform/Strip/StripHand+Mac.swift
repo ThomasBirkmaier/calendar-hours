@@ -21,6 +21,9 @@
         /// Whether what is left of a swipe still moves the strip.
         private var hasMomentum = false
 
+        /// When two fingers move the strip, which reports no time of its own.
+        private var now: TimeInterval { session.now().timeIntervalSinceReferenceDate }
+
         /// Creates the hand of a strip.
         ///
         /// - Parameters:
@@ -73,14 +76,16 @@
             switch swipe {
             case .begins:
                 hasMomentum = true
+                speed = HandSpeed()
                 takeHold()
             case .moves(let way):
                 hasMomentum = true
                 carry(by: way)
             case .runsOn(let way):
                 guard hasMomentum else { return }
-                // In a year the cursor follows the fingers, and nothing runs on.
-                carry(by: session.screen.place.unit == .year ? 0 : way)
+                carry(by: way)
+                // A year has one goal, so it does not wait there until the momentum ends.
+                if session.screen.place.unit == .year { letGoOfYear() }
             case .turns(let weeks): session.go(weeks: weeks)
             }
         }
@@ -120,8 +125,19 @@
 
         private func pull(_ drag: PointerDrag) {
             move(by: drag.way)
+            noteSpeed(at: drag.time)
+        }
+
+        /// Remembers where the hand has moved the strip at a time.
+        private func noteSpeed(at time: TimeInterval) {
             let week = session.screen.pose(at: session.now()).week
-            speed.note(scroll.offset, week: week, at: drag.time)
+            speed.note(scroll.offset, week: week, at: time)
+        }
+
+        /// Lets a year go with the speed that two fingers have given it.
+        private func letGoOfYear() {
+            hasMomentum = false
+            letGo(speed.push(at: now))
         }
 
         /// Moves the content by a number of points to the right.
@@ -133,6 +149,7 @@
         private func carry(by way: Double) {
             if phase != .interacting { takeHold() }
             move(by: way)
+            noteSpeed(at: now)
             waitForSilence()
         }
 
@@ -142,10 +159,11 @@
             enter(.interacting)
         }
 
-        /// Lets the strip glide to a whole week.
+        /// Lets the strip glide to a whole week, or to a whole year when it frames one.
         ///
         /// - Parameter push: How many points in a second the hand has moved the offset at its end.
         private func letGo(_ push: Double) {
+            wait?.cancel()
             let start = scroll.offset
             let goal = session.landing.landing(near: start + push * Glide.reach)
             let glide = Glide(from: start, to: goal, push: push)

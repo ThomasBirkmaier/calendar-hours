@@ -126,7 +126,7 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   weeks a second and at most 90, in an exponential way with a time constant of 0.16…0.55 s. From these 4
   on the hand is closed and the glass stands out, until the button is up. Before, a button that is held
   does nothing. A click on a running strip only stops it.
-- In a year the drag moves the glass. It comes to the pointer in 0.12 s, then it follows and stays there.
+- In a year the drag moves the glass that it begins on, and beside it the [strip](strip.md#hand).
 - **Two fingers.** A local `NSEvent` monitor for `.scrollWheel` of the main window. Precise deltas move the
   strip everywhere in the window, with the momentum of the system. The first event decides: a swipe that
   begins upright does nothing. 90 ms after the last event the strip goes to the nearest week.

@@ -40,7 +40,10 @@ The columns close up or spread by `Pose.zoom`, evenly from a few weeks to a year
 into a bar of two parts on the way to a year. The hours of the weeks and the names of the months cross
 over in the middle of the way.
 
-A finger that goes across above the strip leads a month or a year on, as `Step.move` does.
+A finger that goes across above the strip leads on by the row on which it came down: a week on the week, a
+month on the month, a year on the year, whatever the strip frames. Below these rows and on the events of a
+day it goes on by what is framed. A year on the strip goes with the finger only from its own row. From the
+other two the strip stands still, and only the glass goes to the new week.
 
 A tap on the figure again leads back to the week that is read. A tap on the other row goes straight there,
 and the frame travels with it.
