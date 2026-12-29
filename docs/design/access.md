@@ -72,7 +72,8 @@ The order is that of the meaning, not of the place:
   split follows: "This week, 12 to 18 October: 3 on site, 2 home".
   [Without days on site](without-on-site.md) no element says anything about them.
 - A week or a month that is off as a whole has "–" on the strip, like every one without hours. VoiceOver says
-  "off" for it, as beside its own figure.
+  "off" for it, as beside its own figure. Of a week that two months share only the days in the open one
+  count, so it names no others: "Week 40, 1 to 4 October: actual 6 hours".
 - In the settings each sentence is spoken as a whole with its value. A question is a group; a choice says
   what speaks for it and whether it is selected. A calendar that is left out is not: "Garden, 45 hours this
   year". A "−" or "+" speaks the new value. "Start" says when it asks first: "Start, asks which holidays are
