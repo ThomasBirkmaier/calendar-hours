@@ -133,7 +133,7 @@ struct Scenario {
 
     /// Evaluates a range of days.
     func evaluation(of days: ClosedRange<Day>) -> Evaluation {
-        Evaluation(of: days, events: events, rules: rules, clock: clock)
+        Evaluation(of: [days], events: events, rules: rules, clock: clock)
     }
 }
 

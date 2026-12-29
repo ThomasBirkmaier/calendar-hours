@@ -30,7 +30,7 @@ extension Facts {
     /// Nothing is asked before the first reading, nor while a holiday calendar is missing: what is
     /// selected can belong to that one, and its cause comes first.
     func asksForHolidays(by settings: SettingsDocument) -> Bool {
-        guard let events = snapshot.content?.events, let rules = rules(by: settings).content,
+        guard let events = snapshot.content?.allDayEvents, let rules = rules(by: settings).content,
             missingCalendars(for: .holidays, by: settings).isEmpty
         else { return false }
         return rules.needsHolidays(among: events)
@@ -46,7 +46,7 @@ extension Facts {
                 snapshot.map { snapshot in
                     TitleEvidence.all(
                         for: list,
-                        in: snapshot.events,
+                        in: snapshot.allDayEvents,
                         rules: rules,
                         today: moment.today,
                     )

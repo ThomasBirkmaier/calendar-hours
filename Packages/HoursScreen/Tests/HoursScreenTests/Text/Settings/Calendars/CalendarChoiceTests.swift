@@ -155,7 +155,8 @@ struct CalendarChoiceTests {
         )
         let settings = SettingsDocument()
         let reading = Reading(snapshot, settings: settings)
-        let facts = Facts(reading, by: settings, at: scenario.moment)
+        let use = CalendarUse(snapshot)
+        let facts = Facts(reading, by: settings, at: scenario.moment, use: use)
         let choices = CalendarsPage(for: .work, settings, facts, .british).choices.content
         #expect(choices?.map(\.account) == ["Cloud", "Mail", nil])
         #expect(choices?.map(\.spoken) == ["Private, Cloud", "Private, Mail", "Projects"])
