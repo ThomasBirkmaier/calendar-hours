@@ -133,7 +133,8 @@ tools/evidence.sh
 It tests a copy of the last commit, which the file names, and refuses changes that are not committed.
 A UI test that fails stands in the file as well, and then the command fails. A run that skipped a test
 or that Xcode did not finish writes no file. The UI tests run on the iPhone 17 of the simulator, or on
-the one whose name follows the command. Files of earlier runs stay as they are.
+the one whose name follows the command, and then on the Mac itself, which they keep busy: nobody can use it
+meanwhile, and keyboard navigation has to be on in System Settings. Files of earlier runs stay as they are.
 
 Evidence is recorded once before each release, not with every change. After a change to a requirement,
 its earlier results no longer count: ReqSeq warns, the gate lets that pass, and `tools/release.sh`

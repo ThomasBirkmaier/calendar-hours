@@ -76,9 +76,9 @@ BASH
   PATH="${PWD}/.git/seed:${PATH}"
 }
 BOTH=testSeedSR5eed5eed5eedAKsownSR5eed5eed5eedAKseed
-accepts_after evidence "tests that all pass" $'Enriched 2 test cases\nwritten: spec/evidence/' \
+accepts_after evidence "tests that all pass" $'Enriched 3 test cases\nwritten: spec/evidence/' \
   replace_tests "${BOTH}" Passed
-refuses_after evidence "a UI test that fails" $'Enriched 2 test cases\nwritten: spec/evidence/
+refuses_after evidence "a UI test that fails" $'Enriched 3 test cases\nwritten: spec/evidence/
 not all UI tests pass' replace_tests "${BOTH}" Failed
 refuses_after evidence "a UI test that was skipped" "skipped, so nothing is written" \
   replace_tests "${BOTH}" Skipped

@@ -41,23 +41,11 @@ allow_warnings() {
   done
 }
 
-# Without a certificate, the system ends an app at its start that has a right of an Apple account,
-# and asks a person about the group. With invented calendars, the app needs neither of the two.
-leave_out_rights() {
-  local rights="${SOURCE}/App/Config/Mac.entitlements"
-  /usr/libexec/PlistBuddy -c 'Delete :com.apple.security.application-groups' \
-    -c 'Delete :com.apple.developer.ubiquity-kvstore-identifier' "${rights}"
-  if grep 'com[.]apple[.]developer' "${rights}" >&2; then
-    fail "Mac.entitlements has another right that needs an Apple account"
-  fi
-  change App/Config/Product.xcconfig 'REGISTER_APP_GROUPS = YES' 'REGISTER_APP_GROUPS = NO'
-}
-
 rm -rf "${OUT}"
 mkdir -p "${SOURCE}"
 git archive HEAD | tar -xf - -C "${SOURCE}"
 allow_warnings
-leave_out_rights
+"${TOOLS_DIR}/mac/rights.sh" "${SOURCE}"
 printf 'In the copy that is built here:\n'
 printf -- '- %s\n' 'warnings are no errors' 'the app has no group and no store in iCloud'
 "${TOOLS_DIR}/mac/effects.sh"
