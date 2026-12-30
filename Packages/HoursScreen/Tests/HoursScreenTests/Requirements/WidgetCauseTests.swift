@@ -69,6 +69,29 @@ struct WidgetCauseTests {
     }
 
     @Test
+    mutating func `[SR-fa15447615b1/AK-qbp5] the Lock Screen says why the target is absent`()
+        throws
+    {
+        scenario.removeCalendar(Scenario.vacation)
+        let rectangle = try scenario.widget(.rectangle)
+        #expect(rectangle.rows.map(\.hours.text) == ["37.5"])
+        #expect(rectangle.rows.map(\.hours.behindActual) == ["h"])
+        #expect(rectangle.note?.short == "Calendar missing")
+        let widget = try scenario.widget(.lockScreen)
+        #expect(widget.glance?.figure == "37.5" && widget.glance?.cause == "Calendar missing")
+        #expect(widget.text == "37.5 h, calendar missing")
+        #expect(widget.longText == "This week 37.5 h, calendar missing")
+    }
+
+    @Test
+    mutating func `the Lock Screen keeps its target without a commute calendar`() throws {
+        scenario.removeCalendar(Scenario.commute)
+        let widget = try scenario.widget(.lockScreen)
+        #expect(widget.glance?.label == "/ 40" && widget.glance?.cause == nil)
+        #expect(widget.text == "This week 37.5 / 40" && widget.longText == nil)
+    }
+
+    @Test
     mutating func `[SR-fa15447615b1/AK-hsp1] without a commute calendar the target stays`() throws {
         let known = try scenario.widget(.medium).rows
         scenario.removeCalendar(Scenario.commute)

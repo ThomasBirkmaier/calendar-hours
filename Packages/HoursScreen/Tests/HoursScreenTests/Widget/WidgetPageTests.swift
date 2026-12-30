@@ -37,13 +37,17 @@ struct WidgetPageTests {
 
     @Test
     mutating func `one short text says the most important`() throws {
-        #expect(try scenario.widget(.lockScreen).text == "This week 37.5 / 36")
+        let whole = try scenario.widget(.lockScreen)
+        #expect(whole.text == "This week 37.5 / 36" && whole.longText == nil)
         scenario.removeCalendar(Scenario.vacation)
-        #expect(try scenario.widget(.lockScreen).text == "This week 37.5 h")
         scenario.removeCalendar(Scenario.work)
-        #expect(try scenario.widget(.lockScreen).text == "Calendars missing")
-        let later = scenario.time(on: Day(1, 12, 2_026), 0)
-        #expect(try scenario.widget(.lockScreen, seen: later).text == "Open app")
+        let cause = try scenario.widget(.lockScreen)
+        #expect(cause.text == "Calendars missing" && cause.longText == "Calendars missing")
+        let later = try scenario.widget(
+            .lockScreen,
+            seen: scenario.time(on: Day(1, 12, 2_026), 0),
+        )
+        #expect(later.text == "Open app" && later.longText == "Open the app to refresh")
     }
 
     @Test
