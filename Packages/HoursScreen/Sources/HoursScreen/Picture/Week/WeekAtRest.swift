@@ -35,13 +35,13 @@ struct WeekAtRest {
     ///   - week: The days and their events.
     ///   - steps: What was known of its hours and what is known now.
     ///   - space: Where it stands.
-    ///   - clock: How each hour of the day is written.
+    ///   - clock: Tells the time and how each hour is written.
     ///   - ruler: Tells the widths of the texts.
     init(
         _ week: WeekTimes,
         after steps: WeekSteps,
         in space: WeekSpace,
-        _ clock: [String],
+        _ clock: WallClock,
         _ ruler: Ruler,
     ) {
         let columns = space.columnsAtRest

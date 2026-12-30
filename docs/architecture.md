@@ -56,9 +56,9 @@ flowchart LR
    without another look at the calendars. `CalendarUse(snapshot)` says how long each calendar has been
    used. No figure depends on it: `Facts` take it only for the settings, which offer all calendars by it.
    `HoursModel` makes it with each look, away from the main actor, together with the reading.
-3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
-   time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
-   years: today's year and that of the period on show, each with the year before and after it.
+3. `HoursModel` keeps the newest reading, and the `time` for the line of now. It reads again after a
+   change of the calendars, the day, the time zone or the days on show, and joins changes within 0.1 s. A
+   reading covers whole years: today's and that of the period on show, each with the ones beside it.
 4. `Screen` is a value with the whole state of the screen. Only steps, touches and the next page of the list
    of calendars change it, and new facts, which close what they do not know any more.
 5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is

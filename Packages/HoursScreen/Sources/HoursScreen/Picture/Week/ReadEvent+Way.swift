@@ -11,7 +11,7 @@ extension ReadEvent {
     ///   - change: The way of the strip from the one to the other.
     ///   - space: Where they stand.
     ///   - formats: How the device writes times.
-    ///   - clock: How each hour of the day is written.
+    ///   - clock: Tells the time and how each hour is written.
     ///   - ruler: Tells the widths of the texts.
     init?(
         _ reading: EventReading,
@@ -19,7 +19,7 @@ extension ReadEvent {
         _ change: WeekChange,
         _ space: WeekSpace,
         _ formats: Formats,
-        _ clock: [String],
+        _ clock: WallClock,
         _ ruler: Ruler,
     ) {
         let seen = reading.seen * pair.source.seen * space.notes

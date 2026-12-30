@@ -92,6 +92,19 @@ any form of it the dot stands alone, 62 behind `left`, between the date and the 
 events" where this is too long. Without days on site, or [while a commute calendar is missing](states.md), it
 says "No work". A week that holds nothing at all says it once above its rows and not in each of them.
 
+**Now** is an upright line in the row of today, at the time that it is: `Design.Line.now` wide in `now`, from the
+upper to the lower edge of the row. `DayPicture.line(at:_:)` draws it.
+
+- It lies over the blocks and the way to work, which leave 1.33 free at both sides of it. So it shows how much
+  of an event is left.
+- A name or a reason that it would cross stays whole. The line leaves out the height of this text, from 4
+  beside it on and in full from 2 on.
+- Only the week of today has it, and none is there while it is earlier or later than the scale, on a weekend
+  day without a row, or in a week without a scale. The scale never gets longer for it.
+- In page and sheet on a Mac the days always stand, and so does the line, also among the events of a calendar.
+- It goes on with each full minute. It gets longer and shorter instead of fading. So it comes with the ways to
+  work as the week opens, and goes before what only the next week has comes.
+
 ## Events of a day
 
 A tap in a row shows all events of this day with their times, so no finger has to aim at a block.
@@ -163,7 +176,7 @@ way: its letter goes in 0…0.25, its events come apart, its corners go from 4 t
 0.5…0.8. The letter of a day of several events is gone before that, while the day comes clear of the
 others (`Position.loose`): from the last to the first, and it spreads only when it is clear. Weekday, date,
 hours and the hairline above come with it. The name of the day waits until its block and its dot have left
-this place. The ways to work come in 0.7…1.
+this place. The ways to work and the line of now come in 0.7…1.
 
 It closes the same way back: a tap on the figures, a pull up, `Step.back`, or a tap on another figure.
 

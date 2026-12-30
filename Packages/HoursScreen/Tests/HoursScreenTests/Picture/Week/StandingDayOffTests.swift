@@ -13,7 +13,7 @@ struct StandingDayOffTests {
     private var rows: [WeekRow] {
         let space = RowSpace(left: 0, times: 100...380, right: 438, isWide: true)
         return scenario.times()
-            .map { WeekRows($0, in: space, Formats.british.wholeHours, .even).days } ?? []
+            .map { WeekRows($0, in: space, scenario.wallClock, .even).days } ?? []
     }
     private var row: WeekRow? { rows.first }
     /// The names that are left on Monday.

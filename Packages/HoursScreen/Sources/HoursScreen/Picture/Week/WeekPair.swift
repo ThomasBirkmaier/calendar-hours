@@ -18,13 +18,13 @@ extension WeekPair {
     ///   - source: Whose events they hold.
     ///   - strip: The strip below them.
     ///   - space: Where they stand, in a pose that says how far the strip has gone.
-    ///   - clock: How each hour of the day is written.
+    ///   - clock: Tells the time and how each hour is written.
     ///   - ruler: Tells the widths of the texts.
     init(
         of source: RowSource,
         above strip: StripPicture,
         in space: WeekSpace,
-        _ clock: [String],
+        _ clock: WallClock,
         _ ruler: Ruler,
     ) {
         self.source = source

@@ -35,11 +35,17 @@ public final class HoursModel {
         let use: CalendarUse
     }
 
+    private static let minute: TimeInterval = 60
+
     /// The day, the time zone and the access as they are now.
     ///
     /// It changes at once, while the next reading still takes its time. So a view asks it first
     /// whether the figures of `reading` still count.
     public private(set) var moment: Moment
+    /// The time that it is, without its seconds.
+    ///
+    /// No figure depends on it, so it has nothing to do with `moment`.
+    public private(set) var time: Date
     /// The newest reading, or nil until the first one is there.
     ///
     /// It stays until the next one replaces it. After a step to a neighbour, to another length or
@@ -77,6 +83,7 @@ public final class HoursModel {
     private let answers = Newest<Answer>()
     private let source: any CalendarSource
     private let settings: SettingsStore
+    private let now: @Sendable () -> Date
     private let currentMoment: @Sendable () -> Moment
     private let center: NotificationCenter
     private let pause: Duration
@@ -113,10 +120,18 @@ public final class HoursModel {
         self.period = period
         self.center = center
         self.pause = pause
+        self.now = now
+        time = Self.fullMinute(before: now())
         currentMoment = {
             Moment(at: now(), clock: DayClock(timeZone: timeZone()), access: source.access)
         }
         moment = currentMoment()
+    }
+
+    /// Returns a time without its seconds, as a clock on the wall shows it.
+    private static func fullMinute(before time: Date) -> Date {
+        let minutes = (time.timeIntervalSinceReferenceDate / minute).rounded(.down)
+        return Date(timeIntervalSinceReferenceDate: minutes * minute)
     }
 
     /// Evaluates a snapshot away from the main actor.
@@ -165,8 +180,25 @@ public final class HoursModel {
             group.addTask {
                 await self.answers.follow({ self.basis }, pause: .zero, ask: Self.evaluate)
             }
+            group.addTask { await self.followClock() }
             await looks.follow({ self.demand }, pause: pause, ask: look)
         }
+    }
+
+    /// Takes over the time at each full minute, until the task is cancelled.
+    private func followClock() async {
+        while !Task.isCancelled {
+            takeTime()
+            let passed = now().timeIntervalSince(time)
+            // Nobody notices a second, and the device can wake up for several things at once.
+            try? await Task.sleep(for: .seconds(Self.minute - passed), tolerance: .seconds(1))
+        }
+    }
+
+    /// Takes over the time, which tells the views only when it is another one.
+    private func takeTime() {
+        let current = Self.fullMinute(before: now())
+        if current != time { time = current }
     }
 
     /// Takes over the day, the time zone and the access at once, and asks for a new reading.
@@ -175,6 +207,7 @@ public final class HoursModel {
     /// change while the app was suspended.
     public func refresh() {
         moment = currentMoment()
+        takeTime()
         changes += 1
     }
 

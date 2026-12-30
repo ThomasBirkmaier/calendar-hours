@@ -67,7 +67,10 @@ struct OpenWeekTests {
         let times = open.labels.filter { $0.text.contains(":") }
         #expect(times.map(\.text) == ["08:00", "12:00", "16:00"])
         #expect(times.map { ($0.mark.label?.room.middle ?? 0).rounded() } == [111, 202, 294])
-        let lines = open.marks.filter { $0.line.count == 2 && $0.line[0].left == $0.line[1].left }
+        let lines = open.marks.filter { mark in
+            let isUpright = mark.line.count == 2 && mark.line[0].left == mark.line[1].left
+            return isUpright && ![.now, .open].contains(mark.tone)
+        }
         // A short one at each of the 11 hours between both ends, and a long one at each time.
         #expect(lines.count == 14)
         let ends = open.rows.last.map { [$0.box.bottom] } ?? []
@@ -83,7 +86,7 @@ struct OpenWeekTests {
                 WeekRows(
                     times,
                     in: RowSpace(.column, in: .usual),
-                    Formats.british.wholeHours,
+                    scenario.wallClock,
                     Ruler(text: text, width: Ruler.width(of:_:)),
                 )
             }

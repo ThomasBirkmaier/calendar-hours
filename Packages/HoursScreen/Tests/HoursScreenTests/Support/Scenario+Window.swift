@@ -23,7 +23,7 @@ extension Scenario {
 
     /// Returns what draws the week in one pose after the other, while an event may be read.
     func drawings(in room: Room, reading: EventReading? = nil) -> (Pose) -> WeekDrawing {
-        let picture = WeekPicture(above: StripPicture(facts, .british))
+        let picture = WeekPicture(above: StripPicture(facts, .british)).telling(time)
         return { pose in
             picture.drawing(pose, in: room, nil, reading: reading, width: Ruler.width(of:_:))
         }
