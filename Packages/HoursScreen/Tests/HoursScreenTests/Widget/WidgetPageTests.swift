@@ -90,7 +90,7 @@ struct WidgetPageTests {
         (Day(19, 10, 2_026), "As of 14 Oct 12:00", "As of 14 October 12:00"),
         (Day(30, 11, 2_026), "As of 14 Oct 12:00", "As of 14 October 12:00"),
     ])
-    func `the age has the day when it was another one`(
+    func `[SR-cb242e3203aa/AK-qqqn] [SR-cb242e3203aa/AK-sfpp] an older age has its day`(
         day: Day,
         text: String,
         spoken: String,
@@ -101,7 +101,9 @@ struct WidgetPageTests {
     }
 
     @Test(arguments: WidgetPage.Form.allCases)
-    func `after the next month a widget asks to open the app`(form: WidgetPage.Form) throws {
+    func `[SR-d8ac060163a0/AK-qbf7] after the next month a widget asks to open the app`(
+        form: WidgetPage.Form
+    ) throws {
         let seen = scenario.time(on: Day(1, 12, 2_026), 0)
         let widget = try scenario.widget(form, seen: seen)
         #expect(widget.rows.isEmpty && widget.glass == nil && widget.weeks.isEmpty)
@@ -111,7 +113,8 @@ struct WidgetPageTests {
     }
 
     @Test
-    func `before the first reading the widget has only the names`() throws {
+    func `[SR-368881d98c89/AK-x52v] before the first reading the widget has only the names`() throws
+    {
         let schedule = WidgetSchedule(readingAt: scenario.time, clock: scenario.clock)
         let entry = try #require(schedule.entries.first)
         let widget = WidgetPage(.medium, at: entry, scenario.unread, .british)

@@ -28,7 +28,7 @@ struct CalendarChoiceTests {
     }
 
     @Test
-    mutating func `the calendar with the most hours comes first and shows its week`() {
+    mutating func `[SR-3a21c3646743/AK-y2v2] the one with the most hours comes first`() {
         scenario.calendars = ["Choir", "Office", "Archive"]
         addWeeks("Choir", 1...1, until: 10)
         addWeeks("Office", 0...4, until: 16)
@@ -88,7 +88,7 @@ struct CalendarChoiceTests {
     }
 
     @Test
-    mutating func `days off are known by their full days and not by hours`() {
+    mutating func `[SR-3a21c3646743/AK-d0sq] days off are known by their full days`() {
         scenario.calendars += ["Trips", "Birthdays", "Choir"]
         addWeeks("Trips", 0...4, until: 16)
         addWeeks("Choir", 1...1, until: 10)
@@ -138,7 +138,7 @@ struct CalendarChoiceTests {
     }
 
     @Test
-    func `the account stands only beside calendars with the same name`() {
+    func `[SR-3a21c3646743/AK-v041] the account stands only beside calendars with the same name`() {
         let calendars = [("Private", "Cloud"), ("Private", "Mail"), ("Projects", "Mail")]
             .map { name, account in
                 DeviceCalendar(

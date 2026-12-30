@@ -72,7 +72,8 @@ struct WindowSettingsTests {
     }
 
     @Test(arguments: widths)
-    func `a command for another length of time closes them`(width: Double) {
+    func `[SR-93d00e07a1fa/AK-s44m] a command for another length of time closes them`(width: Double)
+    {
         for unit in Period.Unit.allCases {
             let screen = window(width, .tap(.settings(Self.goal)), .frame(unit))
             #expect(!screen.place.isInSettings && screen.place.unit == unit)
@@ -134,5 +135,12 @@ struct WindowSettingsTests {
         let page = scenario.home(on: screen, at: screen.restsFrom(at: start))
         #expect(page.settings?.introduction?.hasPrefix("Found in your calendars") == true)
         #expect(page.figures?.settings.text == "Start" && page.figures?.settings.change != nil)
+    }
+
+    @Test(arguments: widths)
+    func `[SR-93d00e07a1fa/AK-tchx] a step beside them goes on by a year`(width: Double) {
+        let screen = window(width, .tap(.settings(nil)), .move(1))
+        #expect(screen.today.month.year == 2_026)
+        #expect(screen.place.day.month.year == 2_027 && screen.place.isInSettings)
     }
 }

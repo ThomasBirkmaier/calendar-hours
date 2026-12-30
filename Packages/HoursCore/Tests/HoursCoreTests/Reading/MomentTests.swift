@@ -21,7 +21,7 @@ struct MomentTests {
     }
 
     @Test
-    func `the day is the one in the time zone of the device`() {
+    func `[SR-711d4f855784/AK-nwr4] the day is the one in the time zone of the device`() {
         let moment = Moment(at: Self.time - 1, clock: Self.berlin, access: .granted)
         #expect(moment.today == .tuesday)
         #expect(moment.clock == Self.berlin)

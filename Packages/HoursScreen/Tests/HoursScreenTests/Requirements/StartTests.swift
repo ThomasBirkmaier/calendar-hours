@@ -45,4 +45,13 @@ struct StartTests {
         #expect(screen.pose(at: start) == Pose(at: screen.place))
         #expect(screen.names([.year], at: start) == ["2027"])
     }
+
+    @Test
+    func `[SR-09f5de7985f6/AK-xd7c] an earlier day in another time zone is another day`() {
+        var screen = Screen.on(Day(15, 1, 2_027))
+        screen.take(.tap(.hours(.year)), at: start - 9)
+        screen.comeBack(on: Day(14, 1, 2_027), at: start)
+        #expect(screen.place.unit == .week && screen.place.open == nil)
+        #expect(screen.names([.week], at: start) == ["This week", "11 – 17 Jan"])
+    }
 }

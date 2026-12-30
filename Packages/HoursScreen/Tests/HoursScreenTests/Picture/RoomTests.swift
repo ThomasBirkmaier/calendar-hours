@@ -11,7 +11,7 @@ struct RoomTests {
     ]
 
     @Test(arguments: sizes, [0.8, 1])
-    func `with usual and with small text everything stands below one another in every state`(
+    func `[SR-3c8e16507705/AK-hsgb] with small text nothing overlaps`(
         size: Size,
         text: Double,
     ) {

@@ -96,7 +96,9 @@ struct TitleChoiceTests {
     }
 
     @Test
-    mutating func `all holidays can be ticked and cleared at once`() throws {
+    mutating func `[SR-402f3c572567/AK-qdfy] [SR-402f3c572567/AK-yf0f] all can be ticked at once`()
+        throws
+    {
         #expect(scenario.titles(for: .holidays).all == nil)
         addHoliday("New Year", Day(1, 1, 2_026))
         addHoliday("Good Friday", Day(3, 4, 2_026))
@@ -158,5 +160,20 @@ struct TitleChoiceTests {
         addHoliday("Christmas Day", Day(25, 12, 2_026))
         let page = TitlesPage(for: .holidays, scenario.settings, scenario.facts, .american)
         #expect(page.choices.content?.map(\.evidence?.text) == ["Fri Dec 25"])
+    }
+
+    @Test
+    mutating func `[SR-402f3c572567/AK-yyqm] [SR-fe5adc101f1a/AK-k34s] old titles are gone`() {
+        scenario.today = Day(13, 1, 2_027)
+        scenario.settings = SettingsDocument()
+        scenario.assign(.work, to: Scenario.work)
+        scenario.assign(.holidays, to: Scenario.holidays)
+        for (title, calendar) in [("Good Friday", Scenario.holidays), ("Sick", Scenario.work)] {
+            let list = title == "Sick" ? TitleList.sickness : .holidays
+            scenario.addAllDay(title, on: Day(7, 4, 2_023)...Day(7, 4, 2_023), in: calendar)
+            #expect(spoken(for: list).isEmpty)
+            scenario.addAllDay(title, on: Day(3, 4, 2_026)...Day(3, 4, 2_026), in: calendar)
+            #expect(spoken(for: list).count == 1)
+        }
     }
 }

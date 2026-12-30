@@ -38,7 +38,7 @@ struct WindowVisitTests {
         [nil, .hours(.month), .hours(.year), .attendance(.week), .other(training, .month)]
             as [Place.Open?],
     )
-    mutating func `in a wide one the year stays, and only the glass goes there and back`(
+    mutating func `[SR-0894f59c5ad2/AK-z3ch] in a wide one only the glass goes there and back`(
         width: Double,
         open: Place.Open?,
     ) throws {

@@ -17,7 +17,9 @@ struct WindowSettingsFiguresTests {
     }
 
     @Test(arguments: [440.0, 756, 1_120])
-    func `each figure leads to the sentence by which it is counted`(width: Double) throws {
+    func `[SR-8cd854aef6d3/AK-kwwv] [SR-8cd854aef6d3/AK-kz2y] each figure leads to its sentence`(
+        width: Double
+    ) throws {
         let page = try #require(scenario.figures(in: width, after: [Self.settings]))
         let hours = [page.week.hours, page.month.hours, page.year.hours].map(\.step)
         #expect(hours.allSatisfy { $0 == .tap(.settings(.calendars(.work))) })

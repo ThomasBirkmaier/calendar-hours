@@ -37,7 +37,9 @@ struct WidgetListTests {
     }
 
     @Test
-    mutating func `[SR-2f176a635318/AK-r79h] the days on site look different`() throws {
+    mutating func `[SR-2f176a635318/AK-r79h] [SR-edf58fbbb0eb/AK-fjck] days on site are filled`()
+        throws
+    {
         scenario.addWeek(
             from: mondays[0],
             Array(repeating: at(8), count: 5),

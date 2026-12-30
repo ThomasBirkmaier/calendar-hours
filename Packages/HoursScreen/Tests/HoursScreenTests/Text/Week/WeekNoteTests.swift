@@ -16,7 +16,7 @@ struct WeekNoteTests {
     }
 
     @Test
-    mutating func `days off for the same reason stand together`() {
+    mutating func `[SR-7f2993126831/AK-tcc5] days off for the same reason stand together`() {
         scenario.addAllDay("Hiking", on: days(0...1))
         scenario.addAllDay("Hiking", on: days(3...3))
         scenario.addAllDay("Moving", on: days(4...4))
@@ -39,7 +39,9 @@ struct WeekNoteTests {
     }
 
     @Test(arguments: ["Vacation", " vacation ", "", " "])
-    mutating func `a title that says no more than the kind stands alone`(title: String) {
+    mutating func `[SR-9ff76a83f7a6/AK-tn6t] a title that says no more than the kind stands alone`(
+        title: String
+    ) {
         scenario.addAllDay(title, on: days(2...2))
         let kind = daysOff.first?.reason
         #expect(kind?.title.lowercased() == "vacation" && kind?.kind == nil)
@@ -77,7 +79,9 @@ struct WeekNoteTests {
     }
 
     @Test(arguments: [nil, .hours(.month), .hours(.week)] as [Place.Open?])
-    func `an empty week says so whether it is open or not`(open: Place.Open?) {
+    func `[SR-7f2993126831/AK-n4vm] an empty week says so whether it is open or not`(
+        open: Place.Open?
+    ) {
         #expect(scenario.week(beside: open).note == .empty("Nothing recorded"))
     }
 

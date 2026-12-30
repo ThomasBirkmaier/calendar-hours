@@ -36,7 +36,7 @@ struct StripDaysTests {
     }
 
     @Test
-    mutating func `[SR-bd72cb1b3771/AK-ch49] the grid tells on site, home and off apart`() {
+    mutating func `[SR-bd72cb1b3771/AK-ch49] [SR-edf58fbbb0eb/AK-vmx6] on site, home and off`() {
         let monday = Day(8, in: february)
         let wednesday = monday.advanced(by: 2)
         scenario.addCommute(on: monday)

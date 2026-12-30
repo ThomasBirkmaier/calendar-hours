@@ -62,7 +62,9 @@ struct SettingsPageTests {
     }
 
     @Test
-    mutating func `each word opens its question and is a whole sentence for VoiceOver`() throws {
+    mutating func `[SR-c7b9b036cd57/AK-n17f] each word opens its question and is a sentence`()
+        throws
+    {
         try scenario.setTarget(37, 30)
         try scenario.apply(scenario.goal.toggle.change)
         let words = (0..<7).flatMap(words)

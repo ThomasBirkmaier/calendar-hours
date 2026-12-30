@@ -99,7 +99,8 @@ struct YearPullTests {
     }
 
     @Test
-    func `a hand that goes far leads on by as many years as it has gone`() {
+    func `[SR-47608d630086/AK-bxkv] a hand that goes far leads on by as many years as it has gone`()
+    {
         var screen = year()
         var view = FakeScrollView()
         _ = view.flick(&screen, by: 800, speed: 0)
