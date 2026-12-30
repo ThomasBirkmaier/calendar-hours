@@ -111,6 +111,8 @@ struct OthersRow: View {
                     isPaged: lineup.isPaged,
                 )
             }
+            // Without this the stack stands a pixel lower than the texts beside it.
+            .modifier(OnMiddle())
             .padding(.horizontal, Self.side)
         }
         .answersKeys(.step(figure.step), isSeen: isSeen) { take(figure.step) }

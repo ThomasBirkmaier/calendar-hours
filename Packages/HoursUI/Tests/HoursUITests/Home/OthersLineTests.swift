@@ -10,7 +10,11 @@ import Testing
 @Suite("The other calendars side by side")
 struct OthersLineTests {
     /// Draws the line of the other calendars in a window of a width.
-    private static func drawing(_ test: TestSession, width: Int) throws -> Drawing {
+    private static func drawing(
+        _ test: TestSession,
+        width: Int,
+        density: Int = 1,
+    ) throws -> Drawing {
         let others = try test.figures().others
         let line = OthersLine(
             name: others?.name.title ?? "",
@@ -21,7 +25,13 @@ struct OthersLineTests {
         ) { step in
             Issue.record("Nobody has asked for \(step).")
         }
-        return Drawing(of: Board { line }, on: .white, width: width, height: 860)
+        return Drawing(
+            of: Board { line },
+            on: .white,
+            width: width,
+            height: 860,
+            density: density,
+        )
     }
 
     /// Returns how wide a line is drawn when nothing limits it, in points.
@@ -163,6 +173,18 @@ struct OthersLineTests {
         let sign = CGRect(x: end + 9, y: foot - 8, width: 10, height: 6)
         #expect(drawing.isPainted(in: sign))
         #expect(!drawing.isPainted(in: CGRect(x: end + 1, y: foot - 11, width: 7, height: 11)))
+    }
+
+    @Test(arguments: [2, 3])
+    func `the calendars stand on one foot with the number of the others`(density: Int) async throws
+    {
+        let test = try TestSession()
+        await test.follow()
+        let drawing = try Self.drawing(test, width: 440, density: density)
+        let calendars = try #require(drawing.commonFoot(from: 0, to: (440 - 60) * density))
+        // The digit alone, because its plus sign has no foot.
+        let others = drawing.commonFoot(from: (440 - 30) * density, to: 440 * density)
+        #expect(calendars == others)
     }
 
     @Test(arguments: [(30.0, 30), (90, 50)])
