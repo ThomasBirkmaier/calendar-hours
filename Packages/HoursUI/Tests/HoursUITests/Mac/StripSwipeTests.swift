@@ -70,6 +70,21 @@ struct StripSwipeTests {
         #expect(test.year == year.advanced(by: years))
     }
 
+    @Test(arguments: [(0.6, 0), (0.03, 1)])
+    func `the speed of a swipe is that of the fingers, however late the app is told`(
+        seconds: Double,
+        years: Int,
+    ) {
+        test.finish(.tap(.hours(.year)))
+        let year = test.year
+        hand.follow(.begins, at: 1)
+        // The clock of the session stands still, as if all of this came at once.
+        for step in 1...4 { hand.follow(.moves(-10), at: 1 + seconds * Double(step) / 4) }
+        hand.follow(.runsOn(0), at: 1 + seconds)
+        test.rest()
+        #expect(test.year == year.advanced(by: years))
+    }
+
     @Test
     func `each notch of a wheel goes on by one week, also in a year`() {
         hand.follow(.turns(weeks: 1))

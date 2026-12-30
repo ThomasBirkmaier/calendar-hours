@@ -22,9 +22,6 @@
         /// Whether what is left of a swipe still moves the strip.
         private var hasMomentum = false
 
-        /// When two fingers move the strip, which reports no time of its own.
-        private var now: TimeInterval { session.now().timeIntervalSinceReferenceDate }
-
         /// Creates the hand of a strip.
         ///
         /// - Parameters:
@@ -69,7 +66,12 @@
         }
 
         /// Follows a wheel or two fingers on a trackpad, unless a pointer holds the strip.
-        func follow(_ swipe: Swipe) {
+        ///
+        /// - Parameters:
+        ///   - swipe: What they do.
+        ///   - time: When they did it, in seconds since the start of the device. The app can be
+        ///     told later, and of several movements at once, which would make them look faster.
+        func follow(_ swipe: Swipe, at time: TimeInterval) {
             guard !isPressed else { return }
             switch swipe {
             case .begins:
@@ -78,12 +80,12 @@
                 takeHold()
             case .moves(let way):
                 hasMomentum = true
-                carry(by: way)
+                carry(by: way, at: time)
             case .runsOn(let way):
                 guard hasMomentum else { return }
-                carry(by: way)
+                carry(by: way, at: time)
                 // A year has one goal, so it does not wait there until the momentum ends.
-                if session.screen.place.unit == .year { letGoOfYear() }
+                if session.screen.place.unit == .year { letGoOfYear(at: time) }
             case .turns(let weeks): session.go(weeks: weeks)
             }
         }
@@ -132,9 +134,9 @@
         }
 
         /// Lets a year go with the speed that two fingers have given it.
-        private func letGoOfYear() {
+        private func letGoOfYear(at time: TimeInterval) {
             hasMomentum = false
-            letGo(speed.push(at: now))
+            letGo(speed.push(at: time))
         }
 
         /// Moves the content by a number of points to the right.
@@ -143,10 +145,10 @@
         }
 
         /// Moves the content with two fingers, also when they have paused before.
-        private func carry(by way: Double) {
+        private func carry(by way: Double, at time: TimeInterval) {
             if phase != .interacting { takeHold() }
             move(by: way)
-            noteSpeed(at: now)
+            noteSpeed(at: time)
             waitForSilence()
         }
 

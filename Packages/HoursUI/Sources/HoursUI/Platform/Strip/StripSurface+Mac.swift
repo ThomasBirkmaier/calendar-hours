@@ -25,7 +25,7 @@
                 )
                 .pointerStyle(isHeld ? .grabActive : .grabIdle)
                 .modifier(Hovering(read: \.self, tell: session.point))
-                .background { WheelReader { hand.follow($0) } }
+                .background { WheelReader { hand.follow($0, at: $1) } }
                 .modifier(StripFocus())
                 .onDisappear {
                     hand.end()
