@@ -34,6 +34,17 @@ extension TestSession {
         session.week(at: clock.now, try figures().week.note, in: .full)
     }
 
+    /// Returns where the line at the time that it is stands, or nil when there is none.
+    func placeOfNow() throws -> Double? {
+        for mark in try drawing().marks where mark.tone == .now {
+            guard case .line(let line) = mark.form, line.start.left == line.end.left else {
+                continue
+            }
+            return line.start.left
+        }
+        return nil
+    }
+
     /// Returns everything above the strip as it is now, without anybody who taps it.
     func homeView() throws -> HomeView {
         let (week, figures) = (try drawing(), try figures())

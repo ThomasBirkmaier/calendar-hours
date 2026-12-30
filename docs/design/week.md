@@ -131,7 +131,7 @@ Fri 16     [ Focus ] [    ]                    6.3
   leaves the day as it is. It never covers the figures of the week, the time with the commute below
   them or the row of the month.
 - With a day go the lines at both of its ends. The blocks of the day itself stay as they are on the sheet,
-  without the hairlines of the hours. The hairline of the sheet lies on that between two days.
+  and today with its line of now, without the hairlines of the hours. The hairline of the sheet lies on that between two days.
 - An event is a line `DaySheet.event` high. The title stands at the left of the box, below the beginning of
   the times of day, 13 medium in `ink`, with its foot 4.6 below the middle, and "Commute" 6 behind it, 13 in `soft`, unless the title says so itself.
   The times end at the right of the box, 13 in `soft`.
