@@ -18,7 +18,8 @@ struct WindowEdgeTests {
 
     init() async throws {
         test = try TestSession()
-        host = NSHostingView(rootView: MainWindow(session: test.session, window: WindowState()))
+        let window = WindowState(clock: ContinuousClock())
+        host = NSHostingView(rootView: MainWindow(session: test.session, window: window))
         await test.follow()
     }
 

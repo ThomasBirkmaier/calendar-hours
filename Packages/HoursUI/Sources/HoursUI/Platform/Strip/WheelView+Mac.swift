@@ -6,15 +6,16 @@
     /// The system gives them to the view under the pointer, but a swipe moves the strip from
     /// everywhere in the window.
     final class WheelView: NSView {
-        private let report: (Swipe) -> Void
+        private let report: (Swipe, TimeInterval) -> Void
         private var reader = SwipeReader()
         private var monitor: Any?
         private weak var home: NSWindow?
 
         /// Creates the view, which lies where the strip is.
         ///
-        /// - Parameter report: Takes a part of a swipe or a turn that means the strip.
-        init(report: @escaping (Swipe) -> Void) {
+        /// - Parameter report: Takes a part of a swipe or a turn that means the strip, and when it
+        ///   was, in seconds since the start of the device.
+        init(report: @escaping (Swipe, TimeInterval) -> Void) {
             self.report = report
             super.init(frame: .zero)
         }
@@ -41,7 +42,7 @@
             guard event.windowNumber == home?.windowNumber else { return false }
             let isOverStrip = bounds.contains(convert(event.locationInWindow, from: nil))
             let swipes = reader.read(WheelTurn(event), isOverStrip: isOverStrip)
-            swipes.forEach(report)
+            for swipe in swipes { report(swipe, event.timestamp) }
             return !swipes.isEmpty
         }
 

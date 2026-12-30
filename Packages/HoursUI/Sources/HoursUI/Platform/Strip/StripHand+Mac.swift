@@ -6,12 +6,13 @@
 
     /// Moves the strip on a Mac, as a scroll view does it on an iPhone.
     ///
-    /// It reports the same phases and the same offsets, so a hand means the same on both.
+    /// It reports the same phases and the same offsets, so a hand means the same on both. Only once
+    /// it has let go, the strip finds its own way to its rest. A clock that moved it there would be
+    /// called too rarely while the window draws without a pause, so the strip would stand and leap.
     @MainActor
     final class StripHand {
         private let session: Session
         private let scroll: StripScroll
-        private let timer: any FrameTimer
         private let clock: any Clock<Duration>
         private var phase = ScrollPhase.idle
         private var speed = HandSpeed()
@@ -21,25 +22,19 @@
         /// Whether what is left of a swipe still moves the strip.
         private var hasMomentum = false
 
-        /// When two fingers move the strip, which reports no time of its own.
-        private var now: TimeInterval { session.now().timeIntervalSinceReferenceDate }
-
         /// Creates the hand of a strip.
         ///
         /// - Parameters:
         ///   - session: Knows which week is under the cursor.
         ///   - scroll: Tells the session what the hand does.
-        ///   - timer: Calls for the pictures while the strip glides.
         ///   - clock: Measures how long a trackpad is silent.
         init(
             _ session: Session,
             moving scroll: StripScroll,
-            timer: any FrameTimer,
             clock: any Clock<Duration>,
         ) {
             self.session = session
             self.scroll = scroll
-            self.timer = timer
             self.clock = clock
         }
 
@@ -71,7 +66,12 @@
         }
 
         /// Follows a wheel or two fingers on a trackpad, unless a pointer holds the strip.
-        func follow(_ swipe: Swipe) {
+        ///
+        /// - Parameters:
+        ///   - swipe: What they do.
+        ///   - time: When they did it, in seconds since the start of the device. The app can be
+        ///     told later, and of several movements at once, which would make them look faster.
+        func follow(_ swipe: Swipe, at time: TimeInterval) {
             guard !isPressed else { return }
             switch swipe {
             case .begins:
@@ -80,12 +80,12 @@
                 takeHold()
             case .moves(let way):
                 hasMomentum = true
-                carry(by: way)
+                carry(by: way, at: time)
             case .runsOn(let way):
                 guard hasMomentum else { return }
-                carry(by: way)
+                carry(by: way, at: time)
                 // A year has one goal, so it does not wait there until the momentum ends.
-                if session.screen.place.unit == .year { letGoOfYear() }
+                if session.screen.place.unit == .year { letGoOfYear(at: time) }
             case .turns(let weeks): session.go(weeks: weeks)
             }
         }
@@ -95,7 +95,6 @@
             if isPressed { lift(nil) }
             guard phase != .idle else { return }
             wait?.cancel()
-            timer.stop()
             enter(.idle)
         }
 
@@ -135,9 +134,9 @@
         }
 
         /// Lets a year go with the speed that two fingers have given it.
-        private func letGoOfYear() {
+        private func letGoOfYear(at time: TimeInterval) {
             hasMomentum = false
-            letGo(speed.push(at: now))
+            letGo(speed.push(at: time))
         }
 
         /// Moves the content by a number of points to the right.
@@ -146,16 +145,15 @@
         }
 
         /// Moves the content with two fingers, also when they have paused before.
-        private func carry(by way: Double) {
+        private func carry(by way: Double, at time: TimeInterval) {
             if phase != .interacting { takeHold() }
             move(by: way)
-            noteSpeed(at: now)
+            noteSpeed(at: time)
             waitForSilence()
         }
 
         private func takeHold() {
             wait?.cancel()
-            timer.stop()
             enter(.interacting)
         }
 
@@ -164,20 +162,8 @@
         /// - Parameter push: How many points in a second the hand has moved the offset at its end.
         private func letGo(_ push: Double) {
             wait?.cancel()
-            let start = scroll.offset
-            let goal = session.landing.landing(near: start + push * Glide.reach)
-            let glide = Glide(from: start, to: goal, push: push)
-            enter(.decelerating)
-            timer.start { [weak self] seconds in
-                guard let self else { return }
-                if let offset = glide.offset(after: seconds) {
-                    scroll.move(to: offset)
-                } else {
-                    scroll.move(to: goal)
-                    timer.stop()
-                    enter(.idle)
-                }
-            }
+            session.scroll(.thrown(speed: push))
+            enter(.idle)
         }
 
         private func enter(_ next: ScrollPhase) {
@@ -201,8 +187,6 @@
 
         isolated deinit {
             wait?.cancel()
-            // The display would call for ever.
-            timer.stop()
         }
     }
 #endif

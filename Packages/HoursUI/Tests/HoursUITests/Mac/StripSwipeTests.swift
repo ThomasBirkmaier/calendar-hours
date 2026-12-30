@@ -8,7 +8,6 @@ import Testing
 @Suite("What the strip does with two fingers or a wheel")
 struct StripSwipeTests {
     private let test: TestSession
-    private let frames = TestFrames()
     private let clock = WaitClock()
     private let hand: StripHand
     /// The week of today.
@@ -18,7 +17,7 @@ struct StripSwipeTests {
         test = try TestSession()
         start = test.week
         let scroll = StripScroll(session: test.session, clock: ContinuousClock())
-        hand = StripHand(test.session, moving: scroll, timer: frames, clock: clock)
+        hand = StripHand(test.session, moving: scroll, clock: clock)
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -30,10 +29,10 @@ struct StripSwipeTests {
         // Each week holds the cursor a little, so between two of them it is not quite there.
         #expect(abs(test.week - (start + 80 / 56)) < 0.1)
         try await clock.go(on: .milliseconds(89))
-        #expect(!frames.isRunning)
+        #expect(!test.isMoving)
         try await clock.go(on: .milliseconds(1))
-        #expect(frames.isRunning)
-        frames.run(for: 9)
+        #expect(test.isMoving)
+        test.rest()
         #expect(test.week == start + 1)
     }
 
@@ -42,9 +41,9 @@ struct StripSwipeTests {
         hand.follow(.begins)
         hand.follow(.moves(-28))
         try await clock.go(on: .milliseconds(90))
-        #expect(frames.isRunning)
+        #expect(!test.session.hold.isHeld)
         hand.follow(.runsOn(-84))
-        #expect(!frames.isRunning)
+        #expect(test.session.hold.isHeld)
         #expect(abs(test.week - (start + 2)) < 0.001)
     }
 
@@ -65,14 +64,27 @@ struct StripSwipeTests {
         let year = test.year
         hand.follow(.begins)
         for _ in 1...4 { hand.follow(.moves(way / 4)) }
-        #expect(!frames.isRunning)
+        #expect(test.session.hold.isHeld)
         // The first part of the momentum says that the fingers have left, and the rest is lost.
         for _ in 1...9 { hand.follow(.runsOn(way / 90)) }
-        #expect(frames.isRunning)
-        frames.run(for: 9)
+        #expect(!test.session.hold.isHeld && test.isMoving)
         test.rest()
         #expect(test.year == year.advanced(by: years))
-        #expect(!frames.isRunning)
+    }
+
+    @Test(arguments: [(0.6, 0), (0.03, 1)])
+    func `the speed of a swipe is that of the fingers, however late the app is told`(
+        seconds: Double,
+        years: Int,
+    ) {
+        test.finish(.tap(.hours(.year)))
+        let year = test.year
+        hand.follow(.begins, at: 1)
+        // The clock of the session stands still, as if all of this came at once.
+        for step in 1...4 { hand.follow(.moves(-10), at: 1 + seconds * Double(step) / 4) }
+        hand.follow(.runsOn(0), at: 1 + seconds)
+        test.rest()
+        #expect(test.year == year.advanced(by: years))
     }
 
     @Test
