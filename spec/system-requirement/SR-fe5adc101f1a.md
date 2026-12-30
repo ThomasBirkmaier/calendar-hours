@@ -26,8 +26,8 @@ verification-method: test
 refines:
   - { id: 4b1fa676-2649-4136-968f-7c472f4f7ead, version: n2:eea790b1389633be, title: Vacation and holidays lower the target }
 based-on:
-  - { id: 62568332-bad7-467f-827b-f0da1184faff, version: n2:07f22f9545543ab6, title: How days off are recognised }
-  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
+  - { id: 62568332-bad7-467f-827b-f0da1184faff, version: n2:6b63b68987102345, title: How days off are recognised }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
 ---
 
 The system shall let the user select the sick titles from the titles of the all-day events in the work calendar and the titles that are already sick titles. At least these are the titles of the last, the current and the next calendar year and those of the year on show.

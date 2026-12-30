@@ -20,9 +20,9 @@ acceptance-criteria:
     text: Given no calendar has the calendar role commute and every calendar has another one, when the user opens the selection of the commute calendars, then the app says that commutes in a calendar of their own do not count as work, that a day with one is on site and that all calendars are in use.
 verification-method: test
 refines:
-  - { id: c2d2455a-150b-43ad-9f1f-af837fe64252, version: n2:4d39739d3b5a192c, title: See days on site only when I use them }
+  - { id: c2d2455a-150b-43ad-9f1f-af837fe64252, version: n2:669b48c02e47eb78, title: See days on site only when I use them }
 based-on:
-  - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:27591947c088bea3, title: Days on site are optional }
+  - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:642704b475a902db, title: Days on site are optional }
 ---
 
 As long as no calendar has the calendar role commute, the system shall lead from a sentence in the settings, which says that days on site are not counted, to the selection of the commute calendars, which says what a commute calendar does.

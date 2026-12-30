@@ -24,8 +24,8 @@ verification-method: test
 refines:
   - { id: 946c971b-867d-4781-8477-34ed9767d8f3, version: n2:8d92f2606aec4952, title: Use the app on a Mac like a Mac app }
 based-on:
-  - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:0c8c3949f8fe42ec, title: What a wide window on a Mac shows }
-  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:e2f905c894d15c5d, title: What the views contain }
+  - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:80213a6426ea0f8c, title: What a wide window on a Mac shows }
+  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:69acb7b6cd546d68, title: What the views contain }
 ---
 
 The system shall show the settings together with the numbers of the week, the month and the year, on a Mac in the same window. On a Mac a click on one of these numbers opens the setting that has the most to do with it.

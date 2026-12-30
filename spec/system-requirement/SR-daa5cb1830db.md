@@ -36,8 +36,8 @@ verification-method: test
 refines:
   - { id: 6fa0c002-acad-4fa5-b0ef-77adf8d013bd, version: n2:65cc41c68c3e0653, title: "On iPhone, on Mac and in the widget" }
 based-on:
-  - { id: 17aec322-ec68-4d4e-bff1-72390eca0f3d, version: n2:b44f5fe5a79401e4, title: How settings are kept in step }
-  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
+  - { id: 17aec322-ec68-4d4e-bff1-72390eca0f3d, version: n2:a5f93397399535ff, title: How settings are kept in step }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
 ---
 
 The system shall apply a calendar role and the choice to leave a calendar out on each device to the calendar with the same name in the same account or, if the device has no calendar in an account of this name, to the only calendar with the same name. Two calendars with the same name in the same account are one calendar for this. A choice to leave out or to show a calendar that was made under its own account comes before one made under another.
