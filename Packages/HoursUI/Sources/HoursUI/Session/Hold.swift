@@ -40,7 +40,7 @@ struct Hold {
         switch scroll {
         case .touched: grip = .finger
         case .lifted: grip = .momentum
-        case .moved: break
+        case .moved, .thrown: break
         case .rested: grip = .free
         }
         if let last, moment > last.moment {

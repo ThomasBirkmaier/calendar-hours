@@ -27,6 +27,9 @@ extension Screen {
         guard place.unit == .year, pose.year > Design.Strip.wholeYear else { return day }
         let year = pose.yearPlace.nearest
         guard !year.days.contains(day) else { return day }
+        // The week in which two years meet belongs to the one of its Thursday.
+        let thursday = Weeks.thursday(of: pose.nearestWeek)
+        guard !year.days.contains(thursday) else { return thursday }
         return year.days.contains(place.day) ? place.day : Weeks.entry(to: year, today: today)
     }
 

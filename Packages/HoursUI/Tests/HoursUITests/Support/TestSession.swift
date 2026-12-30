@@ -25,6 +25,11 @@ final class TestSession {
     /// The year that the screen names.
     var year: Period { session.screen.period(.year, at: clock.now) }
 
+    /// Whether anything on the screen is on its way.
+    var isMoving: Bool {
+        session.screen.pose(at: clock.now) != session.screen.pose(at: clock.now + 0.02)
+    }
+
     /// How high all days on the strip are together.
     var heightOfDays: Double { session.days(at: clock.now).map(\.height).reduce(0, +) }
     /// The hours below the months of a year on the strip, as long as they are seen.

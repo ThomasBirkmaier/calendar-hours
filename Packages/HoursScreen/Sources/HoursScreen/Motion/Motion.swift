@@ -76,6 +76,29 @@ struct Motion: Hashable {
         }
     }
 
+    /// Lets some of the numbers glide to where they belong: fast at first, then ever slower.
+    ///
+    /// All of them lose the same part of their way in the same time, so they stay together. One
+    /// that is there or on its way there is left alone.
+    ///
+    /// - Parameters:
+    ///   - parts: The numbers.
+    ///   - goal: Where they come to rest.
+    ///   - memory: The time after which a third of the way is left.
+    ///   - start: The moment at which they set out.
+    mutating func glide(
+        _ parts: [Pose.Part],
+        to goal: Pose,
+        memory: TimeInterval,
+        at start: Date,
+    ) {
+        for part in parts where self[part].goal != goal[part] {
+            let left = goal[part] - self[part].state(at: start).value
+            let spring = Spring(memory: memory)
+            self[part].go(to: goal[part], by: spring, at: start, speed: left / memory)
+        }
+    }
+
     /// Sends one of the numbers off with a spring of its own.
     mutating func send(_ part: Pose.Part, to goal: Double, by spring: Spring, at start: Date) {
         self[part].go(to: goal, by: spring, at: start, speed: nil)

@@ -44,7 +44,6 @@
                 initialValue: StripHand(
                     session,
                     moving: scroll,
-                    timer: DisplayTimer(),
                     clock: ContinuousClock(),
                 )
             )

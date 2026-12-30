@@ -9,6 +9,9 @@ settings come into it in [Settings on a Mac](mac-settings.md).
 - One window, its toolbar also in full screen. Closing it ends the app. The system keeps its size and place.
 - The least size is a content of 400 × (600 − height of the toolbar), or 400 × 600 as `minSize` of the window.
 - The title is "This week" or "Week 38", the subtitle "12 – 18 Oct". The toolbar has no ground and no line.
+- While weeks race past, title and toolbar keep the last one, and name a week once it has stayed under the
+  cursor for 0.25 s. The system lays out the whole bar for each change, which takes 11 to 20 ms and so as
+  long as a picture at 60 Hz. The figures below follow each week.
 - On the right stand "Today", then the gear of the [settings](mac-settings.md) and "How it counts", an i, in
   the glass of the system, which the last two share. "Today" is there only while another week is read, never
   dimmed, with a chevron to the side on which today lies. In the present week a [notice](mac.md#states) can
@@ -81,6 +84,11 @@ settings come into it in [Settings on a Mac](mac-settings.md).
 The empty `ScrollView` of the iPhone is not used on a Mac: it does not scroll by a drag of the mouse, gets
 events only over itself, and cannot tell a wheel from a trackpad. The Mac gives `Scroll` its values itself.
 
+Once the hand has let go, it only says with which speed it has `thrown` the strip, and `Screen` makes a way of
+it, as after a step. A clock of its own that moves the strip for each picture comes too late: while another
+year opens, the canvas needs about 15 ms for each picture, and such a clock was called only for every second
+to sixth one. The strip then stood still for up to 156 ms and leapt. (MacBook Pro M1 Pro, 60 Hz, macOS 27.3)
+
 - **Drag.** An own `NSPanGestureRecognizer` on the strip begins after 4. The speed is that of the last 90 ms,
   none after a rest of 70 ms. The strip lands on the whole week nearest to place + 0.34 × speed, speed in
   weeks a second and at most 90, in an exponential way with a time constant of 0.16…0.55 s. From these 4
@@ -99,7 +107,7 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   month counts as weeks, because both have one width, and stays open when it is the nearest.
 - A drag above the strip begins after 4 as well, so a click with an unsteady hand still counts. It does
   nothing in page and sheet. In the column it opens the week and leads on, as on the iPhone.
-- A trackpad taps lightly for each week.
+- A trackpad taps lightly for each week, as long as the hand or its momentum moves the strip.
 
 ## Keys and focus
 

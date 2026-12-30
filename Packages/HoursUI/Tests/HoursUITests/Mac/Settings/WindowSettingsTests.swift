@@ -91,7 +91,7 @@ struct WindowSettingsTests {
 
     @Test
     func `the menu brings nothing back while the settings are closed`() throws {
-        let window = WindowState()
+        let window = WindowState(clock: ContinuousClock())
         let items = UndoItems(session: session, window: window)
         _ = try test.ask(.targets)
         try test.press(test.targets().addition)
