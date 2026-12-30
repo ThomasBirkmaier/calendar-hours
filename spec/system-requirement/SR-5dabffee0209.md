@@ -18,6 +18,8 @@ refines:
 based-on:
   - { id: fc3160f4-1ed7-4e8a-afd3-743ff047f9a6, version: n2:80855dff8c8b84e0, title: How commute time is recognised }
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
+supersedes:
+  - { id: e1febbc3-74c3-4814-b4eb-bf6a1a07eceb, version: n2:ab1bc1ef32e81de8, title: Select commute titles }
 ---
 
 The system shall treat each timed event in a commute calendar as a commute event, whatever its title.
