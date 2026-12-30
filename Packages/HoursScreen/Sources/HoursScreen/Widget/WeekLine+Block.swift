@@ -19,6 +19,8 @@ extension WeekLine {
         ///
         /// For somebody who does not use days on site all days are alike and filled.
         public let isFilled: Bool
+        /// What VoiceOver speaks of it, such as “Tuesday 7.5 hours on site”.
+        let spoken: String
 
         /// Creates the block of a day at a place on the line, which the day takes a part of.
         init(
@@ -32,7 +34,13 @@ extension WeekLine {
             hours = formats.hours.hoursOfDay(record.actual)
             isToday = record.day == facts.moment.today
             (start, length) = place
-            isFilled = !facts.countsDaysOnSite || record.attendance == .onSite
+            let isOnSite = facts.countsDaysOnSite && record.attendance == .onSite
+            isFilled = !facts.countsDaysOnSite || isOnSite
+            spoken = Wording.Days.spokenHours(
+                formats.spoken(hours: hours),
+                on: record.day.weekday.name,
+                isOnSite: isOnSite,
+            )
         }
     }
 }

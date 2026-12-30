@@ -35,10 +35,17 @@ extension WidgetPage.Glass {
     ///
     /// - Parameters:
     ///   - week: The week that is read.
+    ///   - line: Its days with their hours, or nil without any.
     ///   - age: How old the figures are, or nil.
     ///   - facts: What is known.
     ///   - formats: How the device writes numbers and dates.
-    init(of week: Period, age: SpokenText?, _ facts: Facts, _ formats: Formats) {
+    init(
+        of week: Period,
+        line: WeekLine?,
+        age: SpokenText?,
+        _ facts: Facts,
+        _ formats: Formats,
+    ) {
         let page = WeekPage(of: week.days.lowerBound, noteOf: week, .glass, facts, formats)
         let daysOff = WeekPage.DaysOffLine.all(in: week, facts, formats)
         name = page.name
@@ -54,6 +61,7 @@ extension WidgetPage.Glass {
             + [page.difference.content?.spoken].compactMap(\.self)
         sentences =
             [Wording.sentence(page.name.spoken, joining: figures)]
+            + [Wording.joined(line?.blocks.map(\.spoken) ?? [])].filter { !$0.isEmpty }
             + (daysOff.first?.daysOff.map(\.spoken) ?? [])
     }
 }

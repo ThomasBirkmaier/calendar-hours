@@ -28,8 +28,19 @@ struct WidgetVoiceTests {
         #expect(
             try scenario.widget(.large).spoken == """
                 This week, 11 to 17 January: actual 37.5 hours, target 36 hours, \
-                1.5 hours over the target
+                1.5 hours over the target. Monday 8.5 hours, Tuesday 7.5 hours, \
+                Wednesday 8 hours, Thursday 7.25 hours, Friday 6.25 hours
                 """
+        )
+    }
+
+    @Test
+    func `[SR-c7b9b036cd57/AK-e4tn] the days on the glass with their hours`() throws {
+        let days =
+            "Tuesday 7.5 hours on site, Wednesday 8 hours on site, Thursday 7.25 hours on site"
+        #expect(
+            try scenario.widget(.large).spoken
+                .hasSuffix(". Monday 8.5 hours, \(days), Friday 6.25 hours")
         )
     }
 
@@ -38,12 +49,11 @@ struct WidgetVoiceTests {
         throws
     {
         scenario.add("Train", on: Day(13, 10, 2_026), at(18)..<at(20, 15), in: Scenario.commute)
-        #expect(
-            try scenario.widget(.large).spoken == """
-                This week, 12 to 18 October: actual 37.5 hours, with the commute 42 hours, \
-                target 36 hours, 60 percent on site, 1.5 hours over the target
-                """
-        )
+        let week = """
+            This week, 12 to 18 October: actual 37.5 hours, with the commute 42 hours, \
+            target 36 hours, 60 percent on site, 1.5 hours over the target. Monday
+            """
+        #expect(try scenario.widget(.large).spoken.hasPrefix(week))
     }
 
     @Test

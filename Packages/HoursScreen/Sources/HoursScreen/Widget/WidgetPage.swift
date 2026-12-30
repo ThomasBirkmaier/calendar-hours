@@ -66,9 +66,12 @@ public struct WidgetPage: Hashable, Sendable {
         age = time
         let present = day.map { Period(.week, containing: $0) }
         let week = form == .large ? present.map { entry.chosenWeek ?? $0 } : nil
-        let onGlass = week.map { Glass(of: $0, age: time, later, formats) }
+        let list = week.map { Week.all(reading: $0, later, formats) } ?? []
+        let onGlass = week.map { read in
+            Glass(of: read, line: list.first?.line, age: time, later, formats)
+        }
         glass = onGlass
-        weeks = week.map { Week.all(reading: $0, later, formats) } ?? []
+        weeks = list
         spoken = Wording.Voice.sentences(
             (onGlass?.sentences ?? shown.flatMap(\.sentences))
                 + [words?.spoken, time?.spoken].compactMap(\.self)

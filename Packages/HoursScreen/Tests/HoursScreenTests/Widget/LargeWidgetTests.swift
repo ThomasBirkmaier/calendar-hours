@@ -226,7 +226,7 @@ struct LargeWidgetTests {
     func `old figures tell their age last`() throws {
         let seen = scenario.time(on: scenario.today, at(17))
         let widget = try scenario.widget(.large, seen: seen)
-        #expect(widget.spoken.hasSuffix("1.5 hours over the target. As of 12:00"))
+        #expect(widget.spoken.hasSuffix("Friday 6.25 hours. As of 12:00"))
         #expect(widget.glass?.name.dates == "12 – 18 Oct" && widget.age?.text == "As of 12:00")
     }
 }

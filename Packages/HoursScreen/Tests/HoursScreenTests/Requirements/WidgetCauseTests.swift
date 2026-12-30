@@ -97,7 +97,9 @@ struct WidgetCauseTests {
         #expect(
             widget.spoken == """
                 This week, 12 to 18 October: actual 37.5 hours, target 40 hours, \
-                2.5 hours under the target. Commute calendar missing: Commute
+                2.5 hours under the target. Monday 8.5 hours, Tuesday 7.5 hours, \
+                Wednesday 8 hours, Thursday 7.25 hours, Friday 6.25 hours. \
+                Commute calendar missing: Commute
                 """
         )
     }

@@ -218,7 +218,8 @@ widget and in the rectangle with the days on site, then the cause or the age.
 
 The large widget has one element for the glass, a button for each week of the list, and one element each for the
 month and the year. The glass speaks the hours with the target and the time with the commute, the attendance
-rate, the difference and the reasons for days off, then the cause or the age. A button speaks the name, the
+rate and the difference, then each day with its hours and whether it is on site, the reasons for days off, and
+the cause or the age. A button speaks the name, the
 dates and the hours of its week, and the reason for one that is off as a whole.
 
 The widget of the month speaks one sentence: the attendance rate with the days that the goal still needs, or the
