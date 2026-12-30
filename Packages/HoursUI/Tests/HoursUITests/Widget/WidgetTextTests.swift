@@ -171,4 +171,38 @@ struct WidgetTextTests {
             #expect(drawings[1].isPainted(from: 0, to: width))
         }
     }
+
+    @Test
+    func `[SR-3c8e16507705/AK-mcn6] the largest text changes no widget`() async throws {
+        let reader = try Self.reader(without: [])
+        let cases: [(form: WidgetPage.Form, shape: WidgetShape)] = [
+            (.small, .small), (.month, .small), (.medium, .medium), (.large, .large),
+            (.rectangle, .rectangle), (.lockScreen, .circle), (.roundMonth, .circle),
+            (.roundWeek, .circle),
+        ]
+        for (form, shape) in cases {
+            let size =
+                switch shape {
+                case .small: (158, 158)
+                case .medium: (338, 158)
+                case .large: (364, 382)
+                case .rectangle: (158, 60)
+                case .circle, .line: (60, 60)
+                }
+            let page = try #require(await reader.timeline(form).entries.first).page
+            #expect(!isCut(page, shape, size))
+            let drawings = [DynamicTypeSize.large, .accessibility5]
+                .map { text in
+                    Drawing(
+                        of: WidgetView(page: page, shape: shape)
+                            .environment(\.dynamicTypeSize, text),
+                        on: shape.isOnWallpaper ? .gray : .white,
+                        width: size.0,
+                        height: size.1,
+                    )
+                    .contents(of: CGRect(x: 0, y: 0, width: size.0, height: size.1))
+                }
+            #expect(drawings[0] == drawings[1], "\(form)")
+        }
+    }
 }

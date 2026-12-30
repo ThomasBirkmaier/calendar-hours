@@ -1,9 +1,9 @@
 import Foundation
 import HoursCore
 import HoursDevice
-import HoursScreen
 import Testing
 
+@testable import HoursScreen
 @testable import HoursUI
 
 @MainActor
@@ -62,5 +62,33 @@ struct SessionSettingsTests {
             else { return false }
             return goal.goal == nil
         }
+    }
+
+    @Test
+    func `[SR-44038ea7c1e2/AK-xn7x] a change that is stored takes the notice away`() async throws {
+        await test.follow()
+        // No page offers such a target, so nothing can store it.
+        let change = TargetChange(target: .seconds(1), month: Month(4, of: 2_027))
+        test.set(.target(change))
+        #expect(try test.figures().notices == [.notStored])
+        test.set(.goal(OnSiteGoal(percent: 70)))
+        #expect(try test.figures().notices.isEmpty)
+    }
+
+    @Test
+    func `[SR-076b2c2da5c4/AK-vd0y] a month follows a target of another device`() async throws {
+        await test.follow()
+        test.finish(.tap(.hours(.month)))
+        test.finish(.move(3))
+        await test.until { $0.figures(at: $0.restsFrom)?.month.hours.target.content == "176" }
+        let arrival = ContinuousClock.now
+        let account = try #require(test.places.last)
+        try SettingsStore(device: InventedStorage(), account: account)
+            .change { settings in
+                try settings.setTarget(.seconds(32 * 3_600), from: Month(4, of: 2_027), at: .now)
+            }
+        try test.session.desk.store.exchange()
+        await test.until { $0.figures(at: $0.restsFrom)?.month.hours.target.content == "140.8" }
+        #expect(ContinuousClock.now - arrival < .seconds(5))
     }
 }

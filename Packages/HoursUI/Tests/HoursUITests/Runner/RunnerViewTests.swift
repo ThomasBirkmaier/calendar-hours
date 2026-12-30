@@ -62,7 +62,7 @@ struct RunnerViewTests {
         (false, ColorSchemeContrast.standard, true), (true, .standard, false),
         (false, .increased, false), (true, .increased, false),
     ])
-    func `each of the two settings takes the glass away`(
+    func `[SR-0ba02f13900d/AK-csfw] [SR-0ba02f13900d/AK-mhr3] [SR-0ba02f13900d/AK-sy17] the glass`(
         reducesTransparency: Bool,
         contrast: ColorSchemeContrast,
         isGlass: Bool,

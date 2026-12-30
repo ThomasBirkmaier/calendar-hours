@@ -71,6 +71,27 @@ final class OfficeSource: CalendarSource {
         if isReported { signal.yield() }
     }
 
+    /// Changes how long every event takes, or deletes it, as the app hears of it.
+    ///
+    /// - Parameter change: Returns the new length for the present one, or nil to delete the event.
+    func changeEvents(_ change: (Double) -> Double?) {
+        store.withLock { store in
+            store.events = store.events.compactMap { event in
+                guard case .timed(let time) = event.time else { return event }
+                return change(time.duration)
+                    .map { length in
+                        let time = CalendarEvent.Time(from: time.start, to: time.start + length)
+                        return CalendarEvent(
+                            calendar: event.calendar,
+                            title: event.title,
+                            time: time,
+                        )
+                    }
+            }
+        }
+        signal.yield()
+    }
+
     /// Creates an event of an hour in the calendar for work before the app looks at it.
     func createWork(_ title: String, at start: Date) {
         store.withLock { $0.events.append(Self.event(title, in: Self.calendar, at: start)) }
