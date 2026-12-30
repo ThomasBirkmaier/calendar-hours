@@ -152,14 +152,10 @@ html:not(.js) #hand{display:none}
 .facts p{margin-top:8px}
 .facts .sent{color:var(--ink)}
 .get{margin-top:44px}
-.get ol{position:relative;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin-top:18px}
-.get ol::before{content:"";position:absolute;inset:0 -100vw auto 0;height:4px;border-top:var(--hair) solid var(--edge);background:repeating-linear-gradient(90deg,var(--edge) 0 var(--hair),transparent var(--hair) 8px)}
-.get li{position:relative;padding:14px 0 0 9px;line-height:1.3}
-.get li::before{content:"";position:absolute;left:0;top:0;bottom:2px;width:var(--hair);background:var(--edge)}
-.get .now::before{width:1.67px;top:-9px;background:var(--now)}
-.get li span{display:block;color:var(--soft);font-size:var(--small)}
-.get li b{font-weight:600}
-.get>p{margin-top:12px;font-size:var(--small)}
+.get p{margin-top:8px}
+.store{display:inline-block;margin-top:16px;padding:12px 20px;border:var(--hair) solid var(--edge);border-radius:99px;font-weight:600;text-decoration:none}
+.store:active{background:var(--press)}
+@media (hover:hover){.store:hover{background:var(--press)}}
 .foot{margin-top:20px}
 
 /* A wide window: one drawing with two instruments. --top is the air above the app. The app stays in view while the numbers and their source pass */
@@ -205,8 +201,8 @@ html:not(.js) #hand{display:none}
   .facts h2{font-size:var(--h1);letter-spacing:-.022em;line-height:1.08}
   .facts p:first-child{margin-top:calc(9*var(--u))}
   .get{margin-top:var(--gap);display:grid;grid-template-columns:1fr var(--stage);column-gap:calc(56*var(--u));align-items:start}
-  .get ol{grid-area:1/2/3/3;margin-top:calc(14*var(--u))}
-  .get>p{margin-top:calc(4*var(--u))}
+  .get p{margin-top:calc(4*var(--u))}
+  .store{grid-area:1/2/3/3;justify-self:start;margin:0}
   .foot{margin-top:calc(64*var(--u))}
 }
 
@@ -224,9 +220,7 @@ html:not(.js) #hand{display:none}
   .calendar .ev.way,.calendar .ev[style*="--a:20;"]{line-height:calc(.75*var(--hour) - 2px)}
   .app{outline:1px solid CanvasText}
   .key .site,.key .way,.view .site .work,.view .way,.slab.site i,.slab.site b,.ride,.live i:not(.opens){forced-color-adjust:none;background:CanvasText;color:Canvas}
-  .day .now,.day .now::before,.get .now::before,.today-mark{forced-color-adjust:none;background:Highlight}
-  .get ol::before{forced-color-adjust:none;border-color:CanvasText;background:none}
-  .get li::before{background:CanvasText;forced-color-adjust:none}
+  .day .now,.day .now::before,.today-mark{forced-color-adjust:none;background:Highlight}
   .rim{display:none}
   .numbers label:has(:checked){outline:2px solid Highlight}
   .numbers label:has(:focus-visible){outline-width:4px}
