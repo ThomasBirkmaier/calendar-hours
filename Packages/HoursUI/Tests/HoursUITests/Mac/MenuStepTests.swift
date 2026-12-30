@@ -55,7 +55,9 @@ struct MenuStepTests {
     }
 
     @Test
-    func `the other calendars stay open for another length of time`() async throws {
+    func `[SR-93d00e07a1fa/AK-qvkr] the other calendars stay open for another length of time`()
+        async throws
+    {
         await test.follow()
         test.finish(.tap(.others(.week)))
         frame(.month)

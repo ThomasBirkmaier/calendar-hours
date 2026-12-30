@@ -35,4 +35,12 @@ extension SelectPeriodTests {
         XCTAssertTrue(app.frames("This week, 11 to 17 January"))
         XCTAssertTrue(app.shows(year: "2027"))
     }
+
+    /// A keyboard at an iPhone moves the weeks with its arrows.
+    func testArrowKeySR9537f7d274bbAKy65d() {
+        let app = InventedApp()
+        XCTAssertTrue(app.frames("This week, 11 to 17 January"))
+        app.app.typeKey(.rightArrow, modifierFlags: [])
+        XCTAssertTrue(app.frames("Week 3, 18 to 24 January"))
+    }
 }

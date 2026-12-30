@@ -52,4 +52,11 @@ struct CancelledEventsTests {
         let record = try #require(evaluation.record(of: .monday))
         #expect(record.events.map(\.title) == [EventTitle("Project work")])
     }
+
+    @Test
+    func `[SR-b2fd07b05821/AK-kdxc] an event that is marked as free counts`() throws {
+        let event = calendars.event("Project work")
+        event.availability = .free
+        #expect(try calendars.week(of: [event]).actual == "1")
+    }
 }

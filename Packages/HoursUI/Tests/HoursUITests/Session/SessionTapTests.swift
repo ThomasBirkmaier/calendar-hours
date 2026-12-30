@@ -38,7 +38,7 @@ struct SessionTapTests {
     }
 
     @Test
-    func `an open question of the system is asked, and its answer brings the figures`()
+    func `[SR-8a9bc32dd819/AK-g08j] the system is asked, and its answer brings figures`()
         async throws
     {
         let test = try TestSession(access: .undecided)
@@ -99,5 +99,20 @@ struct SessionTapTests {
         test.session.comes(toFront: true)
         test.session.take(.step(.rules)) { Issue.record("The rules open no page.") }
         #expect(test.session.screen.place.showsRules)
+    }
+
+    @Test
+    func `[SR-7d55c627a45e/AK-v1b4] whoever comes back with the access finds the hours`()
+        async throws
+    {
+        let source = EvenSource(today: .wednesday, access: .denied)
+        let test = try TestSession(source: source)
+        await test.follow { $0.missingAccess != nil }
+        test.session.comes(toFront: false)
+        source.grantAccess()
+        test.session.comes(toFront: true)
+        await test.until { $0.hasColumns }
+        #expect(try test.figures().week.hours.actual.content == "41.3")
+        #expect(test.session.missingAccess == nil)
     }
 }

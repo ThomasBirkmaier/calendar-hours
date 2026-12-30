@@ -15,7 +15,7 @@ struct UnreadableSettingsTests {
     private let account = FakeStorage()
 
     @Test
-    func `damaged settings are kept under a second name`() throws {
+    func `[SR-ff241bc3f75d/AK-fh0g] damaged settings are kept under a second name`() throws {
         device.set(Self.damaged, forKey: Self.name)
         let store = SettingsStore(device: device, account: account)
         #expect(store.document == SettingsDocument())
@@ -25,7 +25,9 @@ struct UnreadableSettingsTests {
     }
 
     @Test
-    func `a value of another kind is kept under a second name`() async throws {
+    func `[SR-ff241bc3f75d/AK-hxg2] a value of another kind is kept under a second name`()
+        async throws
+    {
         account.set("text", forKey: Self.name)
         let store = SettingsStore(device: device, account: account)
         let reports = try await SettingsLog.reports { try store.change { try $0.setGoal() } }

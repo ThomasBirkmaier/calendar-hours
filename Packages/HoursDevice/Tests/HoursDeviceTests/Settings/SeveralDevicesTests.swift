@@ -142,4 +142,16 @@ struct SeveralDevicesTests {
             #expect(onComputer.document == onPhone.document)
         }
     }
+
+    @Test
+    func `[SR-076b2c2da5c4/AK-dm7b] what waited for a connection arrives with it`() throws {
+        try onPhone.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: .now) }
+        try onComputer.exchange()
+        #expect(onComputer.document.weeklyTargets.byStartMonth.isEmpty)
+        phone.replace(computer)
+        try onComputer.exchange()
+        #expect(
+            onComputer.document.weeklyTargets.byStartMonth == [.april2027: .seconds(115_200)]
+        )
+    }
 }

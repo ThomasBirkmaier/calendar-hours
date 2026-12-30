@@ -21,7 +21,7 @@ struct FirstStartTests {
     }
 
     @Test
-    func `the settings open by themselves with a proposal, and nothing is set`() async {
+    func `[SR-c4042eaec089/AK-js7f] the settings open with a proposal`() async {
         await read()
         #expect(test.page?.introduction != nil)
         #expect(test.session.desk.shown.isProposal)
@@ -40,7 +40,8 @@ struct FirstStartTests {
     }
 
     @Test
-    func `the figures follow an answer that is not stored`() async throws {
+    func `[SR-8ac6055709a2/AK-mg9n] the figures follow an answer that is not stored`() async throws
+    {
         await read()
         guard case .calendars(let page) = try test.ask(.calendars(.work)) else {
             Issue.record("The question for the work calendar is not open.")
@@ -104,5 +105,13 @@ struct FirstStartTests {
         #expect(test.session.desk.store.document == SettingsDocument())
         test.finish(.tap(.settings(nil)))
         #expect(test.session.desk.shown.document == answered)
+    }
+
+    @Test
+    func `[SR-12ff0158f242/AK-xf5y] an end before “Start” leaves nothing set`() async {
+        await read()
+        #expect(test.session.desk.shown.isProposal)
+        let next = SettingsStore(device: test.places[0], account: test.places[1])
+        #expect(next.document.assignedCalendars.isEmpty && next.document == SettingsDocument())
     }
 }

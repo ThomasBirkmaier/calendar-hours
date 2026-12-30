@@ -38,13 +38,17 @@ struct TonePaletteTests {
     }
 
     @Test(arguments: [ColorScheme.light, .dark], least)
-    func `every colour stands out from the background`(scheme: ColorScheme, least: (Tone, Double)) {
+    func `[SR-1bb546215ea8/AK-mhtn] [SR-1bb546215ea8/AK-dtr5] every colour stands out`(
+        scheme: ColorScheme,
+        least: (Tone, Double),
+    ) {
         let palette = TonePalette(scheme, .standard)
         #expect(Self.contrast(of: palette.color(of: least.0), on: palette) >= least.1)
+        #expect((Self.light(of: palette.ground) > 0.5) == (scheme == .light))
     }
 
     @Test(arguments: [ColorScheme.light, .dark], more)
-    func `every colour stands out further when a person asks for more contrast`(
+    func `[SR-93e4440dbf03/AK-n9zv] every colour stands out further with more contrast`(
         scheme: ColorScheme,
         more: (Tone, Double),
     ) {
