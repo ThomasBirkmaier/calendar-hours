@@ -14,6 +14,17 @@ struct SessionWeekTests {
         test = try TestSession()
     }
 
+    /// Returns where the line at the time that it is stands, or nil when there is none.
+    private func placeOfNow() throws -> Double? {
+        for mark in try test.drawing().marks where mark.tone == .now {
+            guard case .line(let line) = mark.form, line.start.left == line.end.left else {
+                continue
+            }
+            return line.start.left
+        }
+        return nil
+    }
+
     @Test
     func `a week far away has its days as soon as it is under the cursor`() async throws {
         await test.follow()
@@ -55,17 +66,10 @@ struct SessionWeekTests {
     {
         await test.follow()
         test.finish(.tap(.hours(.week)))
-        let place = {
-            try test.drawing().marks
-                .filter { $0.tone == .now }
-                .map(\.bounds)
-                .last { $0.height > $0.width }?
-                .left
-        }
-        let first = try #require(try place())
+        let first = try #require(try placeOfNow())
         test.clock.go(on: 3_600)
         test.session.model.refresh()
-        #expect(try #require(try place()) > first)
+        #expect(try #require(try placeOfNow()) > first)
     }
 
     @Test
