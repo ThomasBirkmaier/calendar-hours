@@ -16,12 +16,12 @@ acceptance-criteria:
     text: Given a commute calendar, an on-site goal of 60 % that the current month has reached and a later weekday of this month without an event, when the user opens the attendance rate of this month, then the app shows this weekday without a record.
 verification-method: test
 refines:
-  - { id: af2a9c18-772c-44c3-830a-f594f1c191e7, version: n2:581f6866f3f2617f, title: See what a number is made of }
+  - { id: af2a9c18-772c-44c3-830a-f594f1c191e7, version: n2:849dad16f0258b05, title: See what a number is made of }
   - { id: 053d369c-adb2-4a83-835e-68e59db545de, version: n2:0df4af5b774b5193, title: Reach a goal for days on site }
 based-on:
-  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:0279699630d1e232, title: What the views contain }
-  - { id: c857e139-ddbb-4eb5-9941-1a37d8674f89, version: n2:a5e3093adf418218, title: How the on-site goal works }
-  - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:27591947c088bea3, title: Days on site are optional }
+  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:69acb7b6cd546d68, title: What the views contain }
+  - { id: c857e139-ddbb-4eb5-9941-1a37d8674f89, version: n2:fee7df2d44c2e835, title: How the on-site goal works }
+  - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:642704b475a902db, title: Days on site are optional }
 ---
 
 The system shall show, together with the attendance rate of a month that the user opens, each weekday of this month that is not a recorded day with a mark of its own, at its place before today or from today on. Where the system shows the views as a list for large text, and where VoiceOver speaks the day, it says in words whether such a weekday is still open or was not recorded.
