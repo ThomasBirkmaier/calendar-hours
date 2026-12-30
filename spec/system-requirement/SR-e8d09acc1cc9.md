@@ -12,9 +12,9 @@ acceptance-criteria:
     text: Given the user has not decided about the calendar access yet, when the app is opened, then it offers the policy.
 verification-method: test
 refines:
-  - { id: 8a364fb2-c384-439c-b080-23fe26c2b54a, version: n2:e3917d93e3775358, title: Delete what the app has stored }
+  - { id: 8a364fb2-c384-439c-b080-23fe26c2b54a, version: n2:a090a672e8a9b01b, title: Delete what the app has stored }
 based-on:
-  - { id: 0e5e8802-7bcc-4178-aafd-6cdc3d68e1c1, version: n2:4061c1e9f9b26368, title: No account and no server }
+  - { id: 0e5e8802-7bcc-4178-aafd-6cdc3d68e1c1, version: n2:380c35322e45c392, title: No account and no server }
 ---
 
-The system shall lead to its privacy policy from the settings and, without calendar access, from the view that says so.
+The system shall lead to its privacy policy from the settings and, without calendar access, from the page that says so.

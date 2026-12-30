@@ -106,8 +106,8 @@ enum WidgetDesign {
         /// The foot of a cause in place of the line, and how many lines it can have.
         static let note = 43.0
         static let lines = 2
-        /// How high a day is above the attendance rate, and where the three lines then stand below
-        /// the middle of the widget.
+        /// How high a day is above the attendance rate or a cause, and where the three lines then
+        /// stand below the middle of the widget.
         static let lowDay = 15.0
         static let upperFoot = -16.0
         static let middleLine = 2.0
@@ -149,6 +149,8 @@ enum WidgetDesign {
         static let line = 5.0
         static let width = 42.0
         static let labelFoot = 24.0
+        /// The foot of the first line of a cause below a figure.
+        static let causeFoot = 10.0
         /// How wide a figure and the word at the foot can be, and a cause in the middle.
         static let text = 62.0
         static let cause = 65.0

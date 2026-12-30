@@ -22,7 +22,9 @@ struct StripSwipeTests {
     }
 
     @Test(.timeLimit(.minutes(1)))
-    func `the strip goes to a week once the trackpad is silent`() async throws {
+    func `[SR-5ccedf27e2d8/AK-tcm4] the strip goes to a week once the trackpad is silent`()
+        async throws
+    {
         hand.follow(.begins)
         for _ in 1...4 { hand.follow(.moves(-20)) }
         // Each week holds the cursor a little, so between two of them it is not quite there.

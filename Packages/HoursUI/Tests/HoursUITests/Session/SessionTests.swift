@@ -31,7 +31,9 @@ struct SessionTests {
     }
 
     @Test
-    func `the figures of another time zone go before the next reading is there`() async throws {
+    func `[SR-711d4f855784/AK-m2f3] the figures of another time zone go before the next reading`()
+        async throws
+    {
         let test = try TestSession()
         await test.follow()
         #expect(!test.isStripEmpty)
@@ -144,5 +146,15 @@ struct SessionTests {
         await test.session.waitForRest()
         #expect(!test.session.isMoving)
         #expect(test.week == start + 1)
+    }
+
+    @Test
+    func `[SR-bd410cb69cdb/AK-m1hm] without an account the week is there`() async throws {
+        let test = try TestSession(hasAccount: false)
+        await test.follow()
+        let figures = try test.figures()
+        #expect(figures.week.hours.actual.content == "41.3")
+        #expect(figures.notices.isEmpty && figures.opened == nil)
+        #expect(test.session.missingAccess == nil)
     }
 }

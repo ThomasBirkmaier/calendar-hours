@@ -34,10 +34,10 @@ acceptance-criteria:
     text: Given no calendar has the calendar role commute, when the user opens the actual hours of a week, then the app shows no time with the commute.
 verification-method: test
 refines:
-  - { id: c2d2455a-150b-43ad-9f1f-af837fe64252, version: n2:4d39739d3b5a192c, title: See days on site only when I use them }
+  - { id: c2d2455a-150b-43ad-9f1f-af837fe64252, version: n2:669b48c02e47eb78, title: See days on site only when I use them }
 based-on:
   - { id: 5518ea74-280c-42c3-9cf4-69ab7e782998, version: n2:81c7a8cb1ffc3c14, title: How the attendance rate is calculated }
-  - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:27591947c088bea3, title: Days on site are optional }
+  - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:642704b475a902db, title: Days on site are optional }
 ---
 
 As long as no calendar has the calendar role commute, the app and its widgets shall show nothing about days on site and leave no empty place for it. Only the settings say that the app does not count days on site, and what a commute calendar does.

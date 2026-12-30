@@ -35,16 +35,16 @@ acceptance-criteria:
   - key: tp5y
     text: Given “Garden” is the only calendar without a calendar role that holds a timed event and is not left out, when the user opens the settings, then the app does not offer to leave it out.
   - key: v8h9
-    text: Given no calendar has ever had a calendar role, when the user opens the app for the first time, then it shows all other calendars and does not ask about them.
+    text: Given no calendar has ever had a calendar role, when the user opens the app for the first time, then the settings do not ask about the other calendars, and once they are closed the app shows all of them.
   - key: bqsf
     text: Given iPhone and Mac use the same Apple Account and are not connected to the internet, when the user gives “Garden” the calendar role work on the iPhone and then leaves it out on the Mac, both are connected again and iCloud has delivered both changes, then “Garden” is a work calendar on both.
 verification-method: test
 refines:
   - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:dd3bb4e66066cf3d, title: See the hours of other calendars }
 based-on:
-  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:5be9c39e72066e74, title: Hour totals of other calendars }
-  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:e496216164246a3d, title: How calendars are assigned }
-  - { id: 17aec322-ec68-4d4e-bff1-72390eca0f3d, version: n2:c34153d05ad7a455, title: How settings are kept in step }
+  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:a8a301c5c6233da3, title: Hour totals of other calendars }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
+  - { id: 17aec322-ec68-4d4e-bff1-72390eca0f3d, version: n2:a5f93397399535ff, title: How settings are kept in step }
 ---
 
 The system shall let the user leave out each other calendar that holds a timed event in the last, the current or the next calendar year, and bring back each left-out calendar. As long as no calendar is left out and fewer than two calendars can be left out, the system shall not offer this choice. A calendar with a calendar role is not a left-out calendar.

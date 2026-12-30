@@ -84,7 +84,7 @@ struct SpokenHomeTests {
     }
 
     @Test
-    mutating func `what stands at the foot is apart from the figures`() throws {
+    mutating func `[SR-c7b9b036cd57/AK-s6xj] what stands at the foot is apart`() throws {
         scenario.memory.isStored = false
         let home = scenario.home(after: [.tap(.hours(.month))])
         let spoken = SpokenHome(home)

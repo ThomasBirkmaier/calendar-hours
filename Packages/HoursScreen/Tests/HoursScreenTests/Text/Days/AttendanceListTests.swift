@@ -66,4 +66,24 @@ struct AttendanceListTests {
         let page = scenario.attendancePage(of: .attendance(.year), at: Day(1, 1, 2_050))
         #expect(page?.days == .waiting)
     }
+
+    @Test
+    func `[SR-6344ecbbbdb3/AK-g392] a day without a record says whether it has passed`() {
+        let spoken = scenario.attendance(of: .attendance(.month)).map(\.spoken)
+        #expect(spoken.contains("Monday, 12 October: not recorded"))
+        #expect(spoken.contains("Thursday, 15 October: nothing planned"))
+    }
+
+    @Test
+    mutating func `[SR-6344ecbbbdb3/AK-wkmw] a goal that is reached leaves nothing to plan`() throws
+    {
+        scenario.setGoal(60)
+        // Seven of the fourteen days that it takes are there already, and Thursday stays empty.
+        for day in 19...27 { scenario.addCommute(on: Day(day, 10, 2_026)) }
+        let october = try #require(scenario.home(after: []).figures).month
+        #expect(october.onSite?.goal == 0.6)
+        #expect(october.onSite?.remaining == nil)
+        let day = scenario.attendance(of: .attendance(.month)).first { $0.name == "Thu 15 Oct" }
+        #expect(day?.kind == "Nothing planned")
+    }
 }

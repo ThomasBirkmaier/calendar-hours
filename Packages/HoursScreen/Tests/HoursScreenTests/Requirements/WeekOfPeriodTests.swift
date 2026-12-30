@@ -72,4 +72,17 @@ struct WeekOfPeriodTests {
         let reason = try row(of: day, from: .year).dayOff
         #expect(reason?.title == "Hiking" && reason?.kind == "Vacation")
     }
+
+    @Test
+    func `[SR-61dedd443d7a/AK-qq2v] a week of today opens the month of today`() {
+        var screen = Screen.on(Day(14, 10, 2_026))
+        screen.take(.tap(.hours(.month)), at: start)
+        screen.take(.move(-1), at: start)
+        #expect(screen.place.period(.month) == Period(.month, containing: Day(1, 9, 2_026)))
+        let week = Weeks.number(of: Day(28, 9, 2_026))
+        screen.take(.visit(week: week), at: start)
+        #expect(Weeks.number(of: screen.place.day) == week)
+        #expect(screen.place.open == .hours(.month))
+        #expect(screen.place.period(.month) == Period(.month, containing: Day(1, 10, 2_026)))
+    }
 }

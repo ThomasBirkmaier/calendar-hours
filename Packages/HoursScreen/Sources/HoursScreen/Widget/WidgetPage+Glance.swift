@@ -1,3 +1,5 @@
+import HoursCore
+
 extension WidgetPage {
     /// What a small widget or the round one of the week shows of its period: one figure with a line
     /// and a few words.
@@ -20,6 +22,9 @@ extension WidgetPage {
         public let foot: String?
         /// The word at the foot of the round widget, such as “/ 36”, or nil without one.
         public let label: String?
+        /// The cause that withholds the target hours, which takes the place of the line and of the
+        /// word in the round widget, such as “Calendar missing”, or nil without one.
+        public let cause: String?
     }
 }
 
@@ -45,7 +50,7 @@ extension WidgetPage.Glance {
         guard let row else { return nil }
         switch form {
         case .small, .lockScreen:
-            self.init(ofWeek: row)
+            self.init(ofWeek: row, facts)
         case .medium, .large, .rectangle, .roundMonth, .roundWeek:
             return nil
         case .month:
@@ -57,7 +62,7 @@ extension WidgetPage.Glance {
         }
     }
 
-    private init(ofWeek row: WidgetPage.Row) {
+    private init(ofWeek row: WidgetPage.Row, _ facts: Facts) {
         name = row.name.title
         subject = nil
         figure = row.hours.text
@@ -66,6 +71,7 @@ extension WidgetPage.Glance {
         line = row.week.map(Line.week)
         foot = nil
         label = row.hours.behindActual
+        cause = facts.cause?.of(.targetHours).map { WidgetPage.Note($0).short }
     }
 
     private init(_ row: WidgetPage.Row, _ onSite: OnSiteFigures, showsAge: Bool) {
@@ -77,6 +83,7 @@ extension WidgetPage.Glance {
         line = .onSite(onSite)
         foot = showsAge ? nil : onSite.remaining?.text
         label = nil
+        cause = nil
     }
 
     /// Creates the hours of a month.
@@ -94,5 +101,6 @@ extension WidgetPage.Glance {
         line = row.line.map(Line.hours)
         foot = hasFoot ? row.hours.target.content.map(Wording.Widgets.target) : nil
         label = nil
+        cause = nil
     }
 }

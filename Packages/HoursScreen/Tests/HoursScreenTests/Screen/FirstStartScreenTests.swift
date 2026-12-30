@@ -32,7 +32,7 @@ struct FirstStartScreenTests {
     }
 
     @Test
-    func `who closes them is asked again only on another day`() {
+    func `[SR-c4042eaec089/AK-gp30] [SR-c4042eaec089/AK-ty29] who closes them is asked next day`() {
         var screen = Screen.on(scenario.today)
         tell(&screen)
         screen.take(.back, at: start)
@@ -47,7 +47,7 @@ struct FirstStartScreenTests {
     }
 
     @Test
-    mutating func `they stay closed when a calendar has a role, also when it loses it later`() {
+    mutating func `[SR-c4042eaec089/AK-yj1x] they stay closed when a calendar has or had a role`() {
         var screen = Screen.on(scenario.today)
         scenario.assign(.work, to: "Work")
         tell(&screen)

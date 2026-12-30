@@ -83,7 +83,7 @@ struct NoticeTests {
     }
 
     @Test
-    mutating func `no notice hides another one, a cause or a day off`() throws {
+    mutating func `[SR-44038ea7c1e2/AK-mxzm] no notice hides another one or a cause`() throws {
         try receiveLaterSettings()
         scenario.memory.isStored = false
         scenario.addAllDay("Hiking", on: scenario.today...scenario.today)

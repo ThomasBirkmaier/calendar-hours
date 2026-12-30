@@ -120,8 +120,10 @@ These are the sizes that an iPhone 16 Pro Max gives. Three lines, with their pla
 - Notches, rail and scale are those of the small widget.
 - The system gives all colours. The rail has 0.55 of the strength.
 
-[Without days on site](without-on-site.md#widgets) and while a cause withholds the rate there are two lines: the
-feet at 24, the middle of the days at 49, 22 high, with letters of 13 and their feet 4.7 below the middle.
+While a cause withholds a figure, "Calendar missing" stands in the place of the attendance rate, 13 with 0.85 of
+the strength, also [without days on site](without-on-site.md#widgets). Without them and without a cause there are
+two lines: the feet at 24, the middle of the days at 49, 22 high, with letters of 13 and their feet 4.7 below the
+middle.
 
 ## Lock Screen, round, 60 × 60
 
@@ -133,10 +135,14 @@ the week has in the middle, in a widget 76 high:
   beside the middle. The scale is that of the line of the week;
 - "/ 36": 13 with 0.85 of the strength, foot at 62.
 
+While a cause withholds the target, "Calendar" and "missing" take the place of the line and of "/ 36", 13 with
+0.85 of the strength, the foot of the first line at 48.
+
 ## Lock Screen, one line
 
 "This week 37.5 / 36" as plain text of the system, which arranges it itself. So it gets the text without a
-box of the app around it.
+box of the app around it. While a cause withholds the target, it is "This week 37.5 h, calendar missing", and
+"37.5 h, calendar missing" where this does not fit.
 
 ## Lock Screen, round with several periods
 
@@ -178,8 +184,8 @@ days on site. `WidgetPage.glance` has all that a small widget and the round one 
 
 | State | Small | Medium | Lock Screen |
 | --- | --- | --- | --- |
-| vacation or holiday calendar missing | "37.5 h", days without target; "Calendar missing" at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column "Calendar" and "missing", 13 `soft`, in two lines that end at 348, feet at 32 and 49. [Without days on site](without-on-site.md#widgets) a line at the foot | hours without target |
-| commute calendar missing | "37.5 / 36", rail and notches stay, a day without a known commute is an outline; "Calendar missing" as above | hours, targets, bars and marks of today stay; the right column as above | everything stays, a day without a known commute is an outline |
+| vacation or holiday calendar missing | "37.5 h", days without target; "Calendar missing" at 16, foot at 158, 13 `soft` | hours with "h" and without bars; in the right column "Calendar" and "missing", 13 `soft`, in two lines that end at 348, feet at 32 and 49. [Without days on site](without-on-site.md#widgets) a line at the foot | hours without target, and the cause as told above |
+| commute calendar missing | "37.5 / 36", rail and notches stay, a day without a known commute is an outline; "Calendar missing" as above | hours, targets, bars and marks of today stay; the right column as above | the week keeps its hours, its target and its days, of which one without a known commute is an outline. The rectangle has the cause in the place of the rate, and the round widgets with several periods have it alone |
 | work calendar missing or not chosen, no access | only the cause, in as many lines as it needs | the same over the whole width | the cause in place of the line |
 | nothing planned | "0" in `soft`, empty rail with its notches | the same, days on site "–" | the same |
 | days off alone | "Off" in `soft`; for a week no line, for the month an empty rail | the same for each row, the year like the month | the same |

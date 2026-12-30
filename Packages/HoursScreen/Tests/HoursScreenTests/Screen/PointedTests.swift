@@ -54,7 +54,7 @@ struct PointedTests {
     }
 
     @Test
-    func `it reads nothing while the weeks move, while a hand holds them and below the rules`() {
+    func `[SR-2b491c3bf75a/AK-hv2j] it reads nothing while the weeks move or are held`() {
         let next = day.advanced(by: 7)
         for step in [Step.move(3), .tap(.hours(.year)), .rules] {
             var moved = screen(nil)

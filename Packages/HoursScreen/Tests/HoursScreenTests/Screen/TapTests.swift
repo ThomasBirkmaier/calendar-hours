@@ -7,7 +7,7 @@ import Testing
 /// What a touch on the strip means when it leaves.
 struct TapTests {
     @Test
-    func `a touch that stops the strip is no tap, the next one is`() {
+    func `[SR-6448df5fbd7e/AK-yqtx] a touch that stops the strip is no tap, the next one is`() {
         var screen = Screen.on()
         var view = FakeScrollView()
         _ = view.flick(&screen, by: 100, speed: 4_000, until: 0.3)

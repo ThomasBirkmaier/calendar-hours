@@ -18,9 +18,12 @@ struct LockScreenTests {
         _ form: WidgetPage.Form,
         size: CGSize,
         countsDaysOnSite: Bool = true,
+        without role: CalendarRole? = nil,
     ) async throws -> Drawing {
         let reader = try WidgetReader(on: Self.today) { settings in
             settings.countDaysOnSite(countsDaysOnSite)
+            let gone = CalendarDescription(title: "Gone", account: "Cloud")
+            if let role { settings.assign(role, to: gone, at: .distantFuture) }
         }
         let page = try #require(await reader.timeline(form).entries.first).page
         return Drawing(
@@ -61,6 +64,39 @@ struct LockScreenTests {
         )
         #expect(drawing.feet(from: 2, to: 30).first.map { abs($0 - 24) <= 1 } == true)
         #expect(!drawing.isPainted(in: CGRect(x: 0, y: 67, width: 172, height: 9)))
+    }
+
+    @Test(arguments: [CalendarRole.vacation, .commute], [true, false])
+    func `the rectangle has the cause in its third line`(
+        role: CalendarRole,
+        countsDaysOnSite: Bool,
+    ) async throws {
+        let drawing = try await drawing(
+            .rectangle,
+            .rectangle,
+            size: CGSize(width: 158, height: 60),
+            countsDaysOnSite: countsDaysOnSite,
+            without: role,
+        )
+        let feet = drawing.feet(from: 2, to: 30)
+        #expect(feet.contains { abs($0 - 14) <= 1 })
+        #expect(feet.last.map { abs($0 - 59) <= 1 } == true)
+        // No rate stands at the right of it.
+        #expect(!drawing.isPainted(in: CGRect(x: 130, y: 48, width: 28, height: 12)))
+    }
+
+    @Test(arguments: [60, 76])
+    func `the round widget of the week has the cause below its hours`(side: Int) async throws {
+        let size = CGSize(width: side, height: side)
+        let whole = try await drawing(.circle, .lockScreen, size: size)
+        let drawing = try await drawing(.circle, .lockScreen, size: size, without: .vacation)
+        let middle = side / 2
+        let hours = CGRect(x: 0, y: 0, width: side, height: middle - 3)
+        #expect(drawing.contents(of: hours) == whole.contents(of: hours))
+        // The feet of “Calendar” and of “missing”, whose last letter reaches below its line.
+        let feet = drawing.feet(from: middle - 20, to: middle + 10).filter { $0 > middle }
+        #expect(feet.contains { abs($0 - (middle + 10)) <= 1 })
+        #expect(feet.contains { abs($0 - (middle + 26)) <= 1 })
     }
 
     @Test(arguments: [

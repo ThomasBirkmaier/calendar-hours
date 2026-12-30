@@ -46,16 +46,20 @@ struct PeriodTextTests {
         Size(width: 375, height: 667), Size(width: 375, height: 812),
         Size(width: 393, height: 852), Size(width: 440, height: 956),
     ])
-    func `no figure is cut, whatever the size of the text was before`(size: Size) throws {
-        for text in [1.12, 1.24, 1.35, 1] {
+    func `[SR-3c8e16507705/AK-hsgb] no figure is cut, whatever size came before`(size: Size) throws
+    {
+        for text in [1.12, 1.24, 1.35, 0.82, 1] {
             let room = Room(size: size, text: text)
             // A list takes the place of the picture when the text is too large for it.
-            guard room.fits else { continue }
+            guard room.fits else {
+                #expect(text > 1)
+                continue
+            }
             test.session.adapt(to: room, reducesMotion: false)
             #expect(try test.figures().year.hours.behindActual?.contains(".") == true)
             // Only the name of a calendar may end with “…” in its line.
             #expect(try !isCut(above: test.measures.heights.others), "at rest at \(text)")
-            for unit in [Period.Unit.month, .year] {
+            for unit in [Period.Unit.week, .month, .year] {
                 test.finish(.tap(.attendance(unit)))
                 #expect(try !isCut(), "\(unit) at \(text)")
                 test.finish(.back)

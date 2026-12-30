@@ -279,7 +279,7 @@ figures. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`
 | --- | --- | --- |
 | rules, texts, movement, picture | on values, with invented calendars, and with random touches in any order | Linux and Mac, every line of `HoursCore` and `HoursScreen` |
 | reading, settings, access | with an invented source and storage | Mac |
-| a criterion "shows …" | on `HomePage`, with the reference in the name; one UI test for each surface compares what is spoken with the same `HomePage` | Linux; simulator |
+| a criterion | with the reference in the name: one about a rule on the evaluation, one that says "shows …" on `HomePage`, for each figure at least once; one UI test for each surface compares what is spoken with the same `HomePage` | Linux; simulator |
 | rate of frames, touch on glass, iCloud, reload of widgets | by hand on devices, noted with device and version | before a release |
 
 A passed test is evidence for a criterion only when the surface exists and its UI test passes. UI

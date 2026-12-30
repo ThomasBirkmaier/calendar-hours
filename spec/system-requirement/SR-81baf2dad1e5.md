@@ -32,9 +32,11 @@ acceptance-criteria:
     text: Given “Vacation” had a calendar role and the user has deleted all settings, when the app is started again, then it suggests vacation for “Vacation”, which has no calendar role before the user confirms it.
 verification-method: test
 refines:
-  - { id: ad3a6c66-5858-42b1-b959-662d0757b02d, version: n2:3474b6956dbc7783, title: Choose my calendars with little effort }
+  - { id: ad3a6c66-5858-42b1-b959-662d0757b02d, version: n2:2ea0aee55b185915, title: Choose my calendars with little effort }
 based-on:
-  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
+  - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
+supersedes:
+  - { id: 0e3ae0e1-e954-4dd3-af2c-295d8f228e62, version: n2:7a9435a6d734318f, title: Suggest commute titles }
 ---
 
 As long as no calendar has ever had a calendar role, or none since the last deletion of all settings, the system shall suggest a calendar role for each calendar whose name contains role words of only this calendar role.

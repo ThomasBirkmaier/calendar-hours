@@ -32,4 +32,11 @@ struct DayVoiceTests {
             scenario.days(of: goodFriday).last?.spoken == "Friday, 26 March: Holiday, Good Friday"
         )
     }
+
+    @Test
+    mutating func `[SR-9ff76a83f7a6/AK-gx0r] a vacation is spoken with its title`() {
+        let wednesday = Day(20, 1, 2_027)
+        scenario.addAllDay("Hiking", on: wednesday...wednesday)
+        #expect(scenario.days()[2].spoken == "Wednesday, 20 January: Vacation, Hiking")
+    }
 }

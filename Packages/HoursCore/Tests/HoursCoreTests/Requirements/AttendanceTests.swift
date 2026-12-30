@@ -117,4 +117,11 @@ struct AttendanceTests {
     private mutating func commute(on days: Day...) {
         scenario.addCommute(on: days)
     }
+
+    @Test
+    mutating func `[SR-35dc69d63569/AK-n7p4] a commute on a Saturday is no day on site`() throws {
+        scenario.addWork(on: .monday ... .friday)
+        commute(on: Day.friday.advanced(by: 1))
+        #expect(try week.attendance == "0")
+    }
 }

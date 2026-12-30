@@ -133,4 +133,19 @@ struct WidgetRoundTests {
         let seen = scenario.time(on: scenario.today, at(17))
         for form in Self.forms { #expect(try scenario.widget(form, seen: seen).age == nil) }
     }
+
+    @Test
+    mutating func `[SR-9cdeeff5da11/AK-jd49] half an hour more rounds up`() throws {
+        scenario.assign(nil, to: Scenario.commute)
+        scenario.addWork(lasting: at(12, 30), on: [scenario.today])
+        #expect(try figures(.roundMonth).first == "M 13")
+    }
+
+    @Test
+    mutating func `[SR-e99f88cf8e8b/AK-tzk3] VoiceOver speaks the exact hours`() throws {
+        scenario.assign(nil, to: Scenario.commute)
+        scenario.addWork(from: Day(1, 10, 2_026), 152, 48)
+        #expect(try figures(.roundMonth).first == "M 153")
+        #expect(try scenario.widget(.roundMonth).spoken.contains("October: actual 152.8 hours"))
+    }
 }

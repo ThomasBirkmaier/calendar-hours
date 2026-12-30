@@ -21,7 +21,7 @@ struct CalendarAccessTests {
     }
 
     @Test
-    func `write-only access is undecided until the system has asked for more`() {
+    func `[SR-fa15447615b1/AK-p5dg] adding events is no access`() {
         #expect(CalendarAccess(.writeOnly, isRefused: false) == .undecided)
         #expect(CalendarAccess(.writeOnly, isRefused: true) == .denied)
     }

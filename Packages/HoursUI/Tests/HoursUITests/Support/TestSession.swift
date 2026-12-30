@@ -40,12 +40,14 @@ final class TestSession {
     /// - Parameters:
     ///   - today: The day of the clock.
     ///   - access: Whether the calendars may be read.
+    ///   - hasAccount: Whether the device is signed in to an Apple Account.
     ///   - source: Other calendars than the usual ones, or nil.
     ///   - edit: Changes what the person has set, or nil.
     /// - Throws: `EncodingError` when the settings cannot be written.
     init(
         on today: Day = .wednesday,
         access: CalendarAccess = .granted,
+        hasAccount: Bool = true,
         source: (any CalendarSource)? = nil,
         _ edit: ((inout SettingsDocument) -> Void)? = nil,
     ) throws {
@@ -53,7 +55,10 @@ final class TestSession {
         var document = try EvenSource.settings(today: today)
         edit?(&document)
         let (device, account) = (try InventedStorage(document), InventedStorage())
-        let settings = SettingsStore(device: device, account: account)
+        let settings = SettingsStore(
+            device: device,
+            account: hasAccount ? account : NoAccount(),
+        )
         let model = HoursModel(
             source: source ?? EvenSource(today: today, access: access),
             settings: settings,

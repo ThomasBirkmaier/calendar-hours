@@ -208,7 +208,7 @@ struct StepTests {
     }
 
     @Test
-    func `with less motion everything is there at once`() {
+    func `[SR-29bf303a5f31/AK-hfqr] with less motion everything is there at once`() {
         var screen = Screen.on()
         screen.reducesMotion = true
         screen.take(.tap(.attendance(.year)), at: start)

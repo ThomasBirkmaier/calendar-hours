@@ -31,7 +31,7 @@ struct PointerTextTests {
     private func week(_ day: Day) -> Pointed { .week(Weeks.number(of: day)) }
 
     @Test
-    func `a week says its hours, its target and its attendance rate, then less of it`() throws {
+    func `[SR-2b491c3bf75a/AK-tvg3] a week says its hours, its target and its rate`() throws {
         var scenario = try scenario()
         #expect(
             forms(scenario, week(day)) == [
@@ -98,7 +98,7 @@ struct PointerTextTests {
     }
 
     @Test
-    func `a day says where the work was done and its hours, then only these`() throws {
+    func `[SR-2b491c3bf75a/AK-ffvy] a day says where the work was done and its hours`() throws {
         var scenario = try scenario()
         #expect(forms(scenario, .day(day)) == ["Tue 6 Oct [On site] 7.5", "Tue 6 Oct 7.5"])
         #expect(

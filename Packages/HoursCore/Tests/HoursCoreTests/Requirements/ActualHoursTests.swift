@@ -47,7 +47,9 @@ struct ActualHoursTests {
     }
 
     @Test
-    mutating func `an event whose end lies before its start has no duration`() throws {
+    mutating func `[SR-b2fd07b05821/AK-d7pq] an event that ends before its start is nothing`()
+        throws
+    {
         let start = scenario.clock.start(of: .monday)
         let time = CalendarEvent.Time(from: start, to: start.addingTimeInterval(-60))
         scenario.events = [
@@ -126,5 +128,19 @@ struct ActualHoursTests {
         scenario.addCommute(on: [.monday])
         scenario.add("Project", on: .monday, at(7, 30)..<at(9))
         #expect(try week.actual == "1.5")
+    }
+
+    @Test
+    mutating func `[SR-b2fd07b05821/AK-stn1] an event without end fills its week`() throws {
+        let start = scenario.clock.start(of: .wednesday).addingTimeInterval(8 * 3_600)
+        let end = scenario.clock.start(of: Day(1, in: Month(1, of: 9_999)))
+        scenario.events = [
+            .init(
+                calendar: Scenario.work,
+                title: EventTitle("Project"),
+                time: .init(from: start, to: end),
+            )
+        ]
+        #expect(try week.actual == "112")
     }
 }

@@ -41,10 +41,12 @@ struct SettingsStoreTests {
     }
 
     @Test
-    func `a change is on the device and in the account at once`() throws {
-        try store.change { try $0.setGoal() }
-        #expect(SettingsDocument(in: device).onSiteGoal?.percent == 60)
-        #expect(SettingsDocument(in: account).onSiteGoal?.percent == 60)
+    func `[SR-076b2c2da5c4/AK-cw6q] a change is on the device and in the account at once`() throws {
+        try store.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: .now) }
+        for place in [device, account] {
+            let targets = SettingsDocument(in: place).weeklyTargets
+            #expect(targets.byStartMonth == [.april2027: .seconds(115_200)])
+        }
     }
 
     @Test
@@ -135,5 +137,21 @@ struct SettingsStoreTests {
         try started.exchange()
         #expect(started.document.onSiteGoal?.percent == 60)
         #expect(SettingsDocument(in: other) == started.document)
+    }
+
+    @Test
+    func `[SR-076b2c2da5c4/AK-rjp4] a start takes over what arrived before it`() throws {
+        let other = FakeStorage()
+        try SettingsStore(device: other, account: FakeStorage())
+            .change { settings in
+                try settings.setTarget(.seconds(144_000), from: .january2027, at: .now)
+            }
+        try store.change { try $0.setTarget(.seconds(115_200), from: .april2027, at: .now) }
+        let started = SettingsStore(device: other, account: account)
+        try started.exchange()
+        #expect(
+            started.document.weeklyTargets.byStartMonth
+                == [.january2027: .seconds(144_000), .april2027: .seconds(115_200)]
+        )
     }
 }

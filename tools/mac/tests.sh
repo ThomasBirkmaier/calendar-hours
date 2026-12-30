@@ -47,8 +47,6 @@ show_tests() {
 tests=("${PWD}/${PRODUCTS}"/*.xctestrun)
 [[ -f "${tests[0]}" ]] || fail "there are no tests to run"
 keep_pictures "${tests[0]}"
-# Some tests go by the key Tab. The system does not take this from the options of an app.
-defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 status=0
 # The longest test takes 95 s there.
 "${LIMIT}" "$(($1 - 30))" xcodebuild test-without-building -xctestrun "${tests[0]}" \

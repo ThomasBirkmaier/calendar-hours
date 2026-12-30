@@ -14,7 +14,7 @@ verification-method: test
 refines:
   - { id: 6fa0c002-acad-4fa5-b0ef-77adf8d013bd, version: n2:65cc41c68c3e0653, title: "On iPhone, on Mac and in the widget" }
 based-on:
-  - { id: 17aec322-ec68-4d4e-bff1-72390eca0f3d, version: n2:b44f5fe5a79401e4, title: How settings are kept in step }
+  - { id: 17aec322-ec68-4d4e-bff1-72390eca0f3d, version: n2:a5f93397399535ff, title: How settings are kept in step }
 ---
 
 If a later version of the app on another device has stored a setting that this version cannot read, the system shall keep this setting unchanged when it stores and transfers its own settings, until the user deletes all settings.

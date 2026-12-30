@@ -18,14 +18,16 @@ acceptance-criteria:
     text: Given “Commute” has the calendar role commute and “Vacation” has the calendar role vacation and is missing in the device calendar, when a round widget with several periods is refreshed, then it shows that a calendar is missing and no number.
   - key: hj23
     text: Given VoiceOver is on, “Commute” has the calendar role commute, the current month has an attendance rate of 60 % and the current year one of 63 %, when VoiceOver comes to the round widget of the month and the year, then it speaks the month with 60 percent and the year with 63 percent as attendance rates.
+  - key: tzk3
+    text: Given VoiceOver is on, no calendar has the calendar role commute and the current month has 152.8 h of actual hours, when VoiceOver comes to the round widget of the month and the year, then it speaks 152.8 hours as the actual hours of the month.
 verification-method: test
 refines:
   - { id: 6fa0c002-acad-4fa5-b0ef-77adf8d013bd, version: n2:65cc41c68c3e0653, title: "On iPhone, on Mac and in the widget" }
   - { id: 0626a311-37b1-48a0-a267-d914c6de9bcc, version: n2:2490e01cfa227e36, title: Evaluate the share of days at home and on site }
 based-on:
   - { id: 6a13ceff-1827-4eb9-92cd-1b6670f677db, version: n2:ed63a2df0fadbbb1, title: What the widget contains and where it is }
-  - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:075d4939bee722cf, title: Days on site are optional }
+  - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:642704b475a902db, title: Days on site are optional }
   - { id: 5518ea74-280c-42c3-9cf4-69ab7e782998, version: n2:81c7a8cb1ffc3c14, title: How the attendance rate is calculated }
 ---
 
-The system shall offer two round widgets for the Lock Screen of the iPhone, one for the current month and the current year, and one for the current week, the current month and the current year. As long as at least one calendar has the calendar role commute, they show the attendance rate of each of these periods, otherwise its actual hours.
+The system shall offer two round widgets for the Lock Screen of the iPhone, one for the current month and the current year, and one for the current week, the current month and the current year. As long as at least one calendar has the calendar role commute, they show the attendance rate of each of these periods, otherwise its actual hours, from 10 h on as whole hours. VoiceOver speaks these hours rounded to 0.1 h.
