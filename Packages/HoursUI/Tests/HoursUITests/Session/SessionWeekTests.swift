@@ -1,4 +1,5 @@
 import HoursCore
+import HoursDevice
 import Testing
 
 @testable import HoursScreen
@@ -57,9 +58,9 @@ struct SessionWeekTests {
         let place = {
             try test.drawing().marks
                 .filter { $0.tone == .now }
-                .compactMap { mark in if case .line(let line) = mark.form { line } else { nil } }
-                .last { $0.start.left == $0.end.left }?
-                .start.left
+                .map(\.bounds)
+                .last { $0.height > $0.width }?
+                .left
         }
         let first = try #require(try place())
         test.clock.go(on: 3_600)

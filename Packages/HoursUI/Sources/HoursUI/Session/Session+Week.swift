@@ -1,5 +1,6 @@
 import Foundation
 import HoursCore
+import HoursDevice
 import HoursScreen
 
 extension Session {
