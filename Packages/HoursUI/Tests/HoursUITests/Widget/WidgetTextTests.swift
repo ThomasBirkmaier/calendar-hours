@@ -84,7 +84,7 @@ struct WidgetTextTests {
 
     @Test(
         arguments: ["en_GB", "de_DE"],
-        [[], [.vacation], [.vacation, .holidays], [.work]] as [[CalendarRole]],
+        [[], [.vacation], [.commute], [.vacation, .holidays], [.work]] as [[CalendarRole]],
     )
     func `the Lock Screen has room for all texts`(
         region: String,
@@ -149,13 +149,16 @@ struct WidgetTextTests {
         #expect(widths[0] > widths[1] + 8 && widths[1] > 40)
     }
 
-    @Test
-    func `the line above the time tells the role of the calendar if it has room`() async throws {
-        let reader = try Self.reader(without: [.work])
+    @Test(arguments: [(CalendarRole.work, 120), (.vacation, 180)])
+    func `the line above the time has more words if it has room`(
+        role: CalendarRole,
+        narrow: Int,
+    ) async throws {
+        let reader = try Self.reader(without: [role])
         let page = try #require(await reader.timeline(.lockScreen).entries.first).page
-        let note = try #require(page.note)
-        #expect(page.text == note.short && note.text != note.short)
-        for (width, text) in [(300, note.text), (120, note.short)] {
+        let long = try #require(page.longText)
+        #expect(page.text != long)
+        for (width, text) in [(300, long), (narrow, page.text)] {
             let view = WidgetView(page: page, shape: .line)
             // The system gets the text itself and not a box around it.
             let words = Text(verbatim: text)

@@ -86,7 +86,9 @@ struct WidgetRateTests {
     ) throws {
         scenario.addOrdinaryDays(week)
         scenario.removeCalendar(calendar)
-        let row = try #require(try scenario.widget(.rectangle).rows.first)
+        let widget = try scenario.widget(.rectangle)
+        let row = try #require(widget.rows.first)
         #expect(row.hours.actual == .known("37.5") && row.onSite == nil && row.week != nil)
+        #expect(widget.note?.short == "Calendar missing")
     }
 }

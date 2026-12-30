@@ -26,6 +26,12 @@ extension Wording {
 
         /// Returns target hours that stand by themselves, such as “Target 151.2”.
         static func target(_ hours: String) -> String { "Target \(hours)" }
+
+        /// Tells the hours and why nothing stands behind them, such as “37.5 h, calendar missing”.
+        static func hours(_ hours: String, beside cause: String) -> String {
+            "\(hours), \(cause.lowercased())"
+        }
+
         static func asOf(_ time: String) -> String { "As of \(time)" }
     }
 }

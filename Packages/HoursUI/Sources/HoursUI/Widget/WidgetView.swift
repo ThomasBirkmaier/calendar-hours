@@ -44,8 +44,8 @@ struct WidgetView: View {
     /// The texts as they are, because the system arranges the line above the time itself.
     private var line: some View {
         ViewThatFits {
-            // The cause tells the role of the calendar if there is room for it.
-            if page.rows.isEmpty, let note = page.note { Text(verbatim: note.text) }
+            // A cause tells the role of the calendar, or the hours their week, if there is room.
+            if let text = page.longText { Text(verbatim: text) }
             Text(verbatim: page.text)
         }
     }

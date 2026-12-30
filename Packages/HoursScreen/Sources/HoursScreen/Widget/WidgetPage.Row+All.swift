@@ -13,7 +13,7 @@ extension WidgetPage.Row {
     ) {
         let name = facts.name(of: period, formats)
         let hours = HoursFigure(of: name, .nothing, facts, formats, saying: nil)
-        // The rectangle has no room for a cause, so its line of the rate goes with it.
+        // In the rectangle a cause takes the line of the rate.
         let showsRate = form == .medium || form == .rectangle && facts.cause == nil
         let figures = showsRate ? OnSiteFigures(of: name, .nothing, facts, formats) : nil
         id = period.unit

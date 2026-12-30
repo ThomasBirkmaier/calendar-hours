@@ -31,7 +31,13 @@ public struct WidgetPage: Hashable, Sendable {
     public let age: SpokenText?
     /// The most important in one short text, such as “This week 37.5 / 36”, for the line above the
     /// time on the Lock Screen.
+    ///
+    /// While a cause withholds the target hours, it stands behind the actual ones: “37.5 h,
+    /// calendar missing”.
     public let text: String
+    /// The same with more words for a line that has room for them, or nil without any: the name of
+    /// the week before such hours, or the role of the calendar in a cause that stands there alone.
+    public let longText: String?
     /// What VoiceOver speaks for the whole widget, in the large one for the glass alone, because
     /// its weeks and its rows speak for themselves.
     public let spoken: String
@@ -57,7 +63,9 @@ public struct WidgetPage: Hashable, Sendable {
         let absence = cause.map(Note.init) ?? .outdated
         let words = entry.day == nil || cause != nil ? absence : nil
         note = words
-        text = shown.first?.text ?? absence.short
+        let withheld = later.cause?.of(.targetHours).map(Note.init)
+        text = shown.first?.text(beside: withheld) ?? absence.short
+        longText = shown.first.map { $0.longText(beside: withheld) } ?? absence.text
         let isAged = entry.isOld && day != nil && form.showsAge(beside: words)
         glance = Glance(shown.first, in: form, showsAge: isAged, later)
         tally = Tally(shown, in: form, later, formats)
