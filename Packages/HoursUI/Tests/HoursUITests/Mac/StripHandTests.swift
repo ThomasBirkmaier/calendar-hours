@@ -10,7 +10,6 @@ import Testing
 @Suite("What the strip does under the hand of a Mac")
 struct StripHandTests {
     private let test: TestSession
-    private let frames = TestFrames()
     private let clock = WaitClock()
     private let hand: StripHand
     /// The week of today.
@@ -20,7 +19,7 @@ struct StripHandTests {
         test = try TestSession()
         start = test.week
         let scroll = StripScroll(session: test.session, clock: ContinuousClock())
-        hand = StripHand(test.session, moving: scroll, timer: frames, clock: clock)
+        hand = StripHand(test.session, moving: scroll, clock: clock)
     }
 
     /// Returns a part of the way of the pointer, which came down on the left of the strip.
@@ -67,9 +66,9 @@ struct StripHandTests {
     ) {
         // The movement before lies partly in the time that counts for the speed.
         pull(way, rest: 0.08)
-        frames.run(for: 9)
+        test.rest()
         #expect(test.week == start + weeks)
-        #expect(!frames.isRunning)
+        #expect(!test.session.hold.isHeld)
     }
 
     @Test
@@ -78,9 +77,9 @@ struct StripHandTests {
         pull(-112)
         let left = test.week
         #expect(abs(left - (start + 2)) < 0.001)
-        frames.run(for: 0.1)
+        test.clock.go(on: 0.1)
         #expect(test.week > left + 1 && test.week < start + 8)
-        frames.run(for: 9)
+        test.rest()
         #expect(test.week == start + 9)
         #expect(!test.session.hold.isHeld)
     }
@@ -95,7 +94,6 @@ struct StripHandTests {
         test.clock.go(on: 0.5)
         #expect(abs(runner().growth - growth) < 0.05)
         hand.follow(drag(.ends, way: 0, time: 1.5, left: left))
-        frames.run(for: 1)
         test.rest()
         #expect(runner().growth == 0)
     }
@@ -108,7 +106,6 @@ struct StripHandTests {
         hand.follow(drag(.goesOn, way: 60, time: 1.1))
         #expect(abs(CGRect(runner().rest).midX - (left + 60)) < 1)
         hand.follow(drag(.ends, way: 0, time: 1.1))
-        frames.run(for: 9)
         test.rest()
         // It rests on a whole week, which is 7.5 points wide.
         #expect(abs(CGRect(runner().rest).midX - (left + 60)) < 4)
@@ -119,8 +116,7 @@ struct StripHandTests {
         test.finish(.tap(.hours(.year)))
         let year = test.year
         pull(-200, rest: 0.1)
-        #expect(frames.isRunning)
-        frames.run(for: 9)
+        #expect(test.isMoving)
         test.rest()
         #expect(test.year == year.advanced(by: 1))
     }
@@ -128,13 +124,13 @@ struct StripHandTests {
     @Test
     func `a pointer that comes while the strip glides takes hold of it`() {
         pull(-112)
-        frames.run(for: 0.1)
+        test.clock.go(on: 0.1)
         let seen = test.week
         hand.follow(drag(.begins, way: 0, time: 2))
-        #expect(!frames.isRunning)
-        #expect(test.week == seen)
+        test.clock.go(on: 0.5)
+        #expect(abs(test.week - seen) < 0.001)
         hand.follow(drag(.isLost, way: 0, time: 2.5))
-        frames.run(for: 9)
+        test.rest()
         #expect(test.week == seen.rounded())
     }
 
@@ -147,7 +143,7 @@ struct StripHandTests {
         for swipe in [Swipe.runsOn(-60), .begins, .moves(-60), .turns(weeks: 3)] {
             hand.follow(swipe)
         }
-        #expect(test.week == seen && !frames.isRunning)
+        #expect(test.week == seen)
         hand.follow(drag(.goesOn, way: -56, time: 1.1))
         #expect(abs(test.week - (seen + 1)) < 0.001)
     }
@@ -157,46 +153,32 @@ struct StripHandTests {
         hand.follow(.begins)
         pull(-56, rest: 0.1)
         hand.follow(.runsOn(-280))
-        #expect(frames.isRunning, "What is left of the momentum moves nothing")
+        #expect(!test.session.hold.isHeld, "What is left of the momentum moves nothing")
+        test.rest()
+        #expect(test.week == start + 1)
         hand.follow(.moves(-56))
-        #expect(!frames.isRunning)
         #expect(abs(test.week - (start + 2)) < 0.001)
     }
 
     @Test(arguments: [false, true])
     func `a strip that goes away while it moves is held by nobody`(isPressed: Bool) {
-        if isPressed { hand.follow(drag(.begins, way: 0, time: 1)) } else { pull(-112) }
+        hand.follow(.begins)
+        hand.follow(.moves(-28))
+        if isPressed { hand.follow(drag(.begins, way: 0, time: 1)) }
         #expect(test.session.hold.isHeld)
         hand.end()
-        #expect(!test.session.hold.isHeld && !frames.isRunning)
-    }
-
-    @Test
-    func `nothing calls for a hand that is gone`() {
-        let calls = TestFrames()
-        var guest: StripHand? = StripHand(
-            test.session,
-            moving: StripScroll(session: test.session, clock: ContinuousClock()),
-            timer: calls,
-            clock: clock,
-        )
-        guest?.follow(drag(.begins, way: 0, time: 1))
-        guest?.follow(drag(.ends, way: 0, time: 1))
-        #expect(calls.isRunning)
-        guest = nil
-        #expect(!calls.isRunning)
+        #expect(!test.session.hold.isHeld)
     }
 
     @Test
     func `a step takes the strip out of its glide`() {
         pull(-112)
-        frames.run(for: 0.1)
+        test.clock.go(on: 0.1)
         test.session.take(.today)
         test.rest()
-        frames.run(for: 9)
         #expect(test.week == start)
         pull(-60, rest: 0.1)
-        frames.run(for: 9)
+        test.rest()
         #expect(test.week == start + 1)
     }
 }

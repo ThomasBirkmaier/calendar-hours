@@ -11,7 +11,6 @@ struct StripClickTests {
     private static let twoWeeksOn = 332.0
 
     private let test: TestSession
-    private let frames = TestFrames()
     private let hand: StripHand
     /// The week of today.
     private let start: Double
@@ -20,13 +19,12 @@ struct StripClickTests {
         test = try TestSession()
         start = test.week
         let scroll = StripScroll(session: test.session, clock: ContinuousClock())
-        hand = StripHand(test.session, moving: scroll, timer: frames, clock: WaitClock())
+        hand = StripHand(test.session, moving: scroll, clock: WaitClock())
     }
 
     /// Clicks and waits until everything rests.
     private func click() {
         hand.click(at: Spot(left: Self.twoWeeksOn, top: 60), time: 1)
-        frames.run(for: 9)
         test.rest()
     }
 
@@ -51,13 +49,13 @@ struct StripClickTests {
     @Test
     func `a click while the strip glides only stops it`() {
         fling()
-        frames.run(for: 0.2)
+        test.clock.go(on: 0.2)
         let seen = test.week
         #expect(seen > start + 2.5)
         click()
         #expect(abs(test.week - seen) <= 0.5 && test.week == test.week.rounded())
         fling()
-        frames.run(for: 9)
+        test.rest()
         #expect(test.week > seen + 5, "Without a click it goes further")
     }
 
@@ -80,7 +78,7 @@ struct StripClickTests {
         hand.click(at: Spot(left: Self.twoWeeksOn, top: 60), time: 1)
         hand.follow(.runsOn(-280))
         #expect(abs(test.week - seen) <= 0.5)
-        frames.run(for: 9)
+        test.rest()
         #expect(abs(test.week - seen) <= 0.5)
     }
 

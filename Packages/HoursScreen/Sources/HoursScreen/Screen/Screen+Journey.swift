@@ -125,9 +125,15 @@ extension Screen {
     }
 
     /// Leads the strip home some time after a hand that has ended a visit has left it.
+    ///
+    /// A strip that the hand has thrown already goes to a whole week, and the look begins there.
     mutating func leaveStay(at moment: Date) {
-        motion.release(.week, to: motion.goal(of: .week).rounded(), speed: nil, at: moment)
-        journey = .stay(planHome(at: moment + Ways.look, after: moment))
+        let look = motion.arrival(of: .week, within: Ways.near, at: moment)
+        let goal = motion.goal(of: .week)
+        if goal != goal.rounded() {
+            motion.release(.week, to: goal.rounded(), speed: nil, at: moment)
+        }
+        journey = .stay(planHome(at: look + Ways.look, after: moment))
     }
 
     /// Lets the columns and their scale go to what is known now, later than all else.
