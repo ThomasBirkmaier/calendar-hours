@@ -117,8 +117,8 @@ in every glance. The line of the week shows it as the way to the notches, and th
 | days on site of a month or a year | `line` to `W` − 8 | the row | the grid of days |
 
 A finger that pulls down above `Heights.month` opens the week, and the row of the month stays under it. A
-finger that goes across anywhere above the strip leads to the next week. The strip moves with it, by one
-week at most and then only a little further. A second tap on a figure closes it. When something is open,
+finger that goes across a row above the strip leads to the next week, month or year, whichever stands in this
+row ([periods](periods.md)). The strip moves with it, by one step at most and then only a little further. A second tap on a figure closes it. When something is open,
 the same boxes follow `Heights` and `Columns`.
 
 ## Buttons

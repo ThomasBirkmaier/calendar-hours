@@ -151,7 +151,7 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   Contrast targets get #CCCCCC, outlines #F2F2F2, rails #A8A8A8 and hairlines #757575. Red marks get white
   and keep place and length. Full, outlined and notched still say everything.
 - **Increase Contrast, Reduce Transparency:** the runner is a sheet in `pane` with a border of 1 in `soft`, as
-  on the iPhone. **Show Borders:** figures that open have a hairline frame in `edge`, corners 12, at rest too.
+  on the iPhone.
 - **Reduce Motion:** arrangements and states change in a fade of 0.22 s.
 - **Large text** does not exist on a Mac: `Room.text` is always 1 and the list for large text is not used.
   Page and sheet have no text under 13, the settings none under 12.
@@ -164,7 +164,7 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
 - **Menus:** `CommandGroup` in place of `.toolbar`, `.undoRedo`, `.help`; `Toggle` gives the ticks. The group
   `.pasteboard` stays as it is.
 - **Hand:** `NSPanGestureRecognizer`; `NSEvent.addLocalMonitorForEvents(matching: .scrollWheel)`, where
-  `hasPreciseScrollingDeltas` is false for a wheel with notches; `MagnifyGesture`;
+  `hasPreciseScrollingDeltas` is false for a wheel with notches; `NSMagnificationGestureRecognizer`;
   `sensoryFeedback(.alignment, trigger:)`; `onContinuousHover`; `pointerStyle` with `.grabIdle` and
   `.grabActive`; `allowsWindowActivationEvents(false)`; `appearsActive`.
 - **Keys:** `focusable(interactions:)` with `.edit` for strip and days and `.activate` for figures,
@@ -172,7 +172,7 @@ events only over itself, and cannot tell a wheel from a trackpad. The Mac gives 
   tells keys and clicks. `defaultFocus` comes too early: there is no strip before the window has a size, so
   the strip takes the focus when it appears. `NSAccentColorName` in `Info.plist` names the grey for the ring.
 - **Glass and settings of a person:** `glassEffect(.clear.interactive(), in:)`, `colorSchemeContrast`,
-  `accessibilityReduceTransparency`, `accessibilityReduceMotion`, `accessibilityShowBorders`, `displayScale`.
+  `accessibilityReduceTransparency`, `accessibilityReduceMotion`, `displayScale`.
 - **Widgets:** `widgetRenderingMode` `.fullColor` and `.vibrant`; `containerBackground(for: .widget)`.
 
 ## Only to be judged on a Mac
