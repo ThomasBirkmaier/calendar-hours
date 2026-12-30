@@ -22,6 +22,8 @@ acceptance-criteria:
     text: Given today is 30 December 2026 and the actual hours of 2027 are open, when the user selects the week from 28 December 2026 to 3 January 2027, then the month view shows January 2027 and the year view 2027.
   - key: xkqx
     text: Given today is 30 November 2026 and the actual hours of November 2026 are open, when the user goes one month forward, then the week from 30 November to 6 December 2026 is selected and the month view shows December 2026.
+  - key: qq2v
+    text: Given today is 14 October 2026 and the actual hours of September 2026 are open, when the user selects the week from 28 September to 4 October 2026, then the month view shows October 2026 and the actual hours of October 2026 are open.
 verification-method: test
 refines:
   - { id: a46fcc7d-926b-4390-9326-66cf70020f4e, version: n2:5931289f4a4a564c, title: "A few fixed views: week, month, year" }

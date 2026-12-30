@@ -22,6 +22,8 @@ acceptance-criteria:
     text: Given a weekly target of 38.4 h from January 2027, no day off and today is Monday, 1 February 2027, when the month view of February 2027 is shown, then it marks 7.7 h of the 153.6 h of target hours.
   - key: t0kr
     text: Given a work event 08:00–12:00 and a commute event 07:57–08:00 on Monday as the only events of the week, when the user opens the actual hours of this week, then the app shows 4.1 h with the commute.
+  - key: jd49
+    text: Given no calendar has the calendar role commute and the current month has 12 h 30 min of actual hours, when the round widget of the month and the year is refreshed, then it shows 13 h for the month.
 verification-method: test
 refines:
   - { id: 53e6f25d-a289-415f-b54b-5fbb78834e8d, version: n2:219de5803908ccd9, title: See working hours against the weekly target }
@@ -29,4 +31,4 @@ based-on:
   - { id: e54624a4-52fa-4db1-97df-2ccdc3026727, version: n2:e41d8bd42fe6f61a, title: How working hours are counted }
 ---
 
-The system shall show the actual hours, the time with the commute, the target hours, the target hours up to today and the calendar hours of a week, a month or a year rounded to 0.1 h, with 0.05 h rounded up, and a whole number of hours without a decimal place. Where a year shows the hours of its months side by side, [Show the parts of month and year](reqseq:470e716a-a683-4815-bd9f-1f80bd1043c4?version=n2:9277c50269802b34) applies.
+The system shall show the actual hours, the time with the commute, the target hours, the target hours up to today and the calendar hours of a week, a month or a year rounded to 0.1 h, with 0.05 h rounded up, and a whole number of hours without a decimal place. A round widget shows whole hours from 10 h on, with half an hour rounded up. Where a year shows the hours of its months side by side, [Show the parts of month and year](reqseq:470e716a-a683-4815-bd9f-1f80bd1043c4?version=n2:9277c50269802b34) applies.

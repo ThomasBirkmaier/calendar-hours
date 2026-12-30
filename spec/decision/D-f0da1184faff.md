@@ -21,4 +21,4 @@ Open:
 3. How exactly must a title match a sick title or a non-working holiday? Assumed: Completely; upper and lower case and spaces at either end make no difference.
 4. How does the user learn that the non-working holidays still have to be selected? Assumed: The app asks for them as long as there are holidays and none of them is non-working: in the settings, in the week view of this week, and when the user confirms the suggestions. It selects none itself, because the device calendar does not say which holidays are off.
 5. How does the user say that no holiday is off? Assumed: With “None” as the holiday calendar. An empty selection means that nobody has answered yet.
-6. Does the app tell of a new title in a later year? Assumed: No. The selection offers the titles of three years.
+6. Does the app tell of a new title in a later year? Assumed: No. The selection offers the titles of the last, the current and the next year and those of the year on show, whenever the user opens it.

@@ -20,6 +20,8 @@ acceptance-criteria:
     text: Given “Sick” is a sick title, when the app is quit and started again, then “Sick” is still a sick title.
   - key: v4v0
     text: Given “Sick” is a sick title and no event in the work calendar has this title, when the user opens the selection, then it offers “Sick” as selected.
+  - key: k34s
+    text: Given today is 13 January 2027, the current week is selected and the work calendar holds the all-day event “Sick” only in 2023, when the user opens the selection, then it does not offer “Sick”.
 verification-method: test
 refines:
   - { id: 4b1fa676-2649-4136-968f-7c472f4f7ead, version: n2:eea790b1389633be, title: Vacation and holidays lower the target }
@@ -28,4 +30,4 @@ based-on:
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:733e274da85be561, title: How calendars are assigned }
 ---
 
-The system shall let the user select the sick titles from the titles of the all-day events in the work calendar and the titles that are already sick titles.
+The system shall let the user select the sick titles from the titles of the all-day events in the work calendar and the titles that are already sick titles. At least these are the titles of the last, the current and the next calendar year and those of the year on show.

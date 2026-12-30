@@ -17,4 +17,4 @@ based-on:
   - { id: 0e5e8802-7bcc-4178-aafd-6cdc3d68e1c1, version: n2:4061c1e9f9b26368, title: No account and no server }
 ---
 
-The system shall lead to its privacy policy from the settings and, without calendar access, from the view that says so.
+The system shall lead to its privacy policy from the settings and, without calendar access, from the page that says so.

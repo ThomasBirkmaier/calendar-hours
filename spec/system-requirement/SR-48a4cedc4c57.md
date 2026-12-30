@@ -35,7 +35,7 @@ acceptance-criteria:
   - key: tp5y
     text: Given “Garden” is the only calendar without a calendar role that holds a timed event and is not left out, when the user opens the settings, then the app does not offer to leave it out.
   - key: v8h9
-    text: Given no calendar has ever had a calendar role, when the user opens the app for the first time, then it shows all other calendars and does not ask about them.
+    text: Given no calendar has ever had a calendar role, when the user opens the app for the first time, then the settings do not ask about the other calendars, and once they are closed the app shows all of them.
   - key: bqsf
     text: Given iPhone and Mac use the same Apple Account and are not connected to the internet, when the user gives “Garden” the calendar role work on the iPhone and then leaves it out on the Mac, both are connected again and iCloud has delivered both changes, then “Garden” is a work calendar on both.
 verification-method: test
