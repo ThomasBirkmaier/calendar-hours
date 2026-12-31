@@ -63,23 +63,6 @@ struct SevenWeeksChoiceTests {
     }
 
     @Test
-    func `[SR-b502d393fd6f/AK-mxmb] a week without a column is not read`() throws {
-        let (time, later) = (
-            scenario.time(on: scenario.today, at(10)),
-            scenario.time(on: scenario.today, at(10, 1)),
-        )
-        // The first one has the first column, and the second one has none.
-        let subtitles = try [Day(30, 11, 2_026), Day(23, 11, 2_026)]
-            .map { monday in
-                let choice = WeekChoice(Period(.week, containing: monday), at: time)
-                return try scenario.widget(.sevenWeeks, read: later, choice: choice)
-                    .glass?
-                    .subtitle
-            }
-        #expect(subtitles == ["30 Nov – 6 Dec", "11 – 17 Jan"])
-    }
-
-    @Test
     mutating func `[SR-b502d393fd6f/AK-sp1q] month and year stay the current ones`() throws {
         scenario.addWork(from: Day(14, 12, 2_026), 20)
         let widget = try widget(tapping: ["W51": at(10)])
@@ -89,7 +72,7 @@ struct SevenWeeksChoiceTests {
     }
 
     @Test
-    func `the first column leaves with its week, and then the new one is read`() throws {
+    func `[SR-b502d393fd6f/AK-bxhv] the first column leaves with its week`() throws {
         let first = Period(.week, containing: Day(30, 11, 2_026))
         var scenario = scenario
         scenario.today = Day(17, 1, 2_027)

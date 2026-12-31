@@ -10,8 +10,8 @@ struct WidgetReader: Sendable {
     let source: any CalendarSource
     /// Returns the settings as they are now.
     let settings: @Sendable () -> SettingsDocument
-    /// Returns the week that somebody has chosen last in a large widget, or nil without one.
-    let choice: @Sendable () -> WeekChoice?
+    /// Returns the week that somebody has chosen last in a widget, or nil without one.
+    let choice: @Sendable (WeekChooser) -> WeekChoice?
     /// Returns the time and the clock of the device.
     let now: @Sendable () -> (time: Date, clock: DayClock)
     /// How the device writes numbers, dates and times.
@@ -51,12 +51,11 @@ struct WidgetReader: Sendable {
         at time: Date,
         _ clock: DayClock,
     ) -> WidgetSchedule {
-        let weeks = form.listedWeeks
-        return WidgetSchedule(
+        WidgetSchedule(
             readingAt: time,
             clock: clock,
-            listing: weeks,
-            choice: weeks > 0 ? choice() : nil,
+            listing: form.listedWeeks,
+            choice: WeekChooser(form).flatMap(choice),
         )
     }
 

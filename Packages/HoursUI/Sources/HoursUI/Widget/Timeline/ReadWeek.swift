@@ -14,18 +14,23 @@ struct ReadWeek: AppIntent {
     /// The number of the week.
     @Parameter(title: "Week")
     var week: Int
+    /// The widget that was tapped, by its name.
+    @Parameter(title: "Widget")
+    var widget: String
 
     init() {
-        // The system fills in the week.
+        // The system fills in the week and the widget.
     }
 
-    /// Creates what a tap on a week does.
-    init(_ week: Int) {
+    /// Creates what a tap on a week does in a widget.
+    init(_ week: Int, in widget: WeekChooser) {
         self.week = week
+        self.widget = widget.rawValue
     }
 
     func perform() -> some IntentResult {
-        UserDefaults.shared.weekChoice = WeekChoice(Weeks.week(week), at: .now)
+        let choice = WeekChoice(Weeks.week(week), at: .now)
+        WeekChooser(rawValue: widget).map { UserDefaults.shared.keep(choice, in: $0) }
         return .result()
     }
 }

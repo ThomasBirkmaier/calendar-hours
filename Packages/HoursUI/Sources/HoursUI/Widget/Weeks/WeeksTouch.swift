@@ -22,10 +22,12 @@ struct WeeksTouch: View {
             ForEach(Array(page.weeks.enumerated()), id: \.element.id) { index, week in
                 // The one that is read has nothing to change, so a tap there opens the app.
                 if !week.isRead {
-                    Button(intent: ReadWeek(week.id)) { Color.clear.contentShape(.rect) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(week.spoken)
-                        .fills(Self.box(of: index, in: measures))
+                    Button(intent: ReadWeek(week.id, in: .columns)) {
+                        Color.clear.contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(week.spoken)
+                    .fills(Self.box(of: index, in: measures))
                 }
             }
             ForEach(Array(page.rows.enumerated()), id: \.element.id) { index, row in

@@ -150,7 +150,7 @@ one tone where nothing is known of days on site.
 | line of the target | #ABABAB | #5E5E5E | 0.45 |
 
 **Another week.** A tap on a column moves the glass there, without the app. A tap on "Now" leads back, and so do
-five minutes. The choice is the same one as in the large widget, but a week without a column is not read here.
+five minutes. The large widget has a choice of its own.
 All between the middles of two gaps belongs to a column for a finger, 52 wide and 178 high.
 
 ## Lock Screen, rectangular, 158 × 60

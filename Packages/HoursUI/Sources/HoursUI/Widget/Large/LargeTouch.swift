@@ -17,7 +17,7 @@ struct LargeTouch: View {
         Board {
             OnlyHeard(words: page.spoken).fills(LargeDesign.glass(in: measures.size))
             ForEach(list) { week in
-                Button(intent: ReadWeek(week.id)) { Color.clear.contentShape(.rect) }
+                Button(intent: ReadWeek(week.id, in: .list)) { Color.clear.contentShape(.rect) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(week.spoken)
                     .fills(row(LargeDesign.middle(of: week.place), LargeDesign.List.pitch))
