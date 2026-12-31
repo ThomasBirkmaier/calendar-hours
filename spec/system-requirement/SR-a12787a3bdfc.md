@@ -50,10 +50,10 @@ verification-method: test
 refines:
   - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:dd3bb4e66066cf3d, title: See the hours of other calendars }
 based-on:
-  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:a8a301c5c6233da3, title: Hour totals of other calendars }
-  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:69acb7b6cd546d68, title: What the views contain }
+  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:b39ea59c1e956e2c, title: Hour totals of other calendars }
+  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:31a09453ce42bd06, title: What the views contain }
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
-  - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:80213a6426ea0f8c, title: What a wide window on a Mac shows }
+  - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:b11c4aca83bcb97b, title: What a wide window on a Mac shows }
 ---
 
 As long as neither the hours of a week nor an attendance rate nor the settings are open, the system shall show the calendar hours of the other calendars in the selected week. In a wide window only an open attendance rate and the settings take their place. While the hours of a month or a year are open, the calendar hours are those of this month or this year. Each other calendar with a timed event in the selected week or the selected year is named, the one with the most calendar hours in this year first and those with the same calendar hours in the alphabetical order of their names. If they do not all fit, the system shows as many as fit and the number of the others, and all of them on request, one part after the other where they do not all fit at once. In a wide window a calendar whose calendar hours are open is always among those shown, in the first place if it does not fit otherwise. Elsewhere it stands there alone.

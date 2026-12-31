@@ -19,7 +19,7 @@ refines:
   - { id: a46fcc7d-926b-4390-9326-66cf70020f4e, version: n2:5931289f4a4a564c, title: "A few fixed views: week, month, year" }
 based-on:
   - { id: 0dea6518-1d83-4e41-b375-55eb3517994b, version: n2:d344e60f2b30f433, title: How the app looks }
-  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:69acb7b6cd546d68, title: What the views contain }
+  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:31a09453ce42bd06, title: What the views contain }
 ---
 
 The system shall select the week to which the user moves the strip and the week that the user taps on it.

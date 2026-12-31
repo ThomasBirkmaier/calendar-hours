@@ -25,9 +25,9 @@ refines:
   - { id: af2a9c18-772c-44c3-830a-f594f1c191e7, version: n2:849dad16f0258b05, title: See what a number is made of }
   - { id: 42b4c459-872a-4088-8f07-0862dd596291, version: n2:dd3bb4e66066cf3d, title: See the hours of other calendars }
 based-on:
-  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:a8a301c5c6233da3, title: Hour totals of other calendars }
-  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:69acb7b6cd546d68, title: What the views contain }
-  - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:80213a6426ea0f8c, title: What a wide window on a Mac shows }
+  - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:b39ea59c1e956e2c, title: Hour totals of other calendars }
+  - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:31a09453ce42bd06, title: What the views contain }
+  - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:b11c4aca83bcb97b, title: What a wide window on a Mac shows }
 ---
 
 The system shall show on request the title, start time and end time of each event that counts towards the calendar hours of an other calendar or the hours of a title of work in the selected period. In a wide window the days of the selected week show them. The events of the other weeks of a month or a year stand there as soon as the user goes to these weeks.
