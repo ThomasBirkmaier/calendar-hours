@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The name of a calendar and its hours.
 ///
-/// While its titles are open, a sign behind them leads to the
-/// choice of another one or, where these do not open, a line stands below the name.
+/// While its titles are open, a sign behind them leads to the choice of another one or, where these
+/// do not open, a line stands below the name.
 struct OtherCalendarText: View {
     /// The most room for a name, but not for that of an open calendar.
     static let widest = 130.0

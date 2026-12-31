@@ -143,6 +143,19 @@ struct OnlyInLineTests {
     }
 
     @Test
+    func `the calendars and the open one stand on the foot of the period`() async throws {
+        let test = try TestSession()
+        await test.follow()
+        for step in [Step.close, .tap(.work(.week)), .tap(.hours(.month))] {
+            test.finish(step)
+            let (foot, drawing) = (test.measures.heights.calendars, try Self.drawing(test))
+            let rows = { CGRect(x: 110, y: foot + $0, width: 80, height: 2) }
+            #expect(drawing.isPainted(in: rows(-3)), "\(step)")
+            #expect(!drawing.isPainted(in: rows(-15)) && !drawing.isPainted(in: rows(6)))
+        }
+    }
+
+    @Test
     func `the arms of the chevron go straight to the ends of the cross`() {
         let box = CGRect(x: -7, y: -7, width: 14, height: 14)
         let bounds = { CrossShape(turn: $0).path(in: box).boundingRect }

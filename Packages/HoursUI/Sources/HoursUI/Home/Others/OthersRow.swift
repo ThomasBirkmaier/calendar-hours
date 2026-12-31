@@ -88,7 +88,8 @@ struct OthersRow: View {
             }
             .answersKeys(.step(step), isSeen: true) { take(step) }
         } else {
-            label()
+            // As high as the line, like a button, so that it stands on the same foot.
+            label().frame(maxHeight: .infinity)
         }
     }
 
