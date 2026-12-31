@@ -1,5 +1,6 @@
 import Foundation
 import HoursCore
+import HoursScreen
 
 /// The weeks that somebody has chosen in the widgets.
 ///

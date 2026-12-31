@@ -29,8 +29,9 @@ struct ReadWeek: AppIntent {
     }
 
     func perform() -> some IntentResult {
-        let choice = WeekChoice(Weeks.week(week), at: .now)
-        WeekChooser(rawValue: widget).map { UserDefaults.shared.keep(choice, in: $0) }
+        if let chooser = WeekChooser(rawValue: widget) {
+            UserDefaults.shared.keep(WeekChoice(Weeks.week(week), at: .now), in: chooser)
+        }
         return .result()
     }
 }
