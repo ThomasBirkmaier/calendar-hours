@@ -3,7 +3,7 @@ import Foundation
 import HoursCore
 import HoursScreen
 
-/// Brings a week of the large widget onto its glass.
+/// Brings a week of a large widget onto its glass.
 ///
 /// The system runs it after a tap, without the app, and then asks the widget for a new page.
 struct ReadWeek: AppIntent {

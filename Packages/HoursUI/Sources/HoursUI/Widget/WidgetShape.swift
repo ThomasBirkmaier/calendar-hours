@@ -8,6 +8,8 @@ enum WidgetShape {
     case medium
     /// The large square on the Home Screen of the iPhone.
     case large
+    /// The same square with seven weeks as columns.
+    case weeks
     /// The rectangle on the Lock Screen.
     case rectangle
     /// The circle on the Lock Screen.
@@ -18,16 +20,20 @@ enum WidgetShape {
     /// Whether it lies on the wallpaper, where the system gives all colours.
     var isOnWallpaper: Bool {
         switch self {
-        case .small, .medium, .large: false
+        case .small, .medium, .large, .weeks: false
         case .rectangle, .circle, .line: true
         }
     }
+
+    /// Whether it is a large square, which has weeks that a tap can choose.
+    var isLarge: Bool { self == .large || self == .weeks }
 
     private var formOfHours: WidgetPage.Form {
         switch self {
         case .small: .small
         case .medium: .medium
         case .large: .large
+        case .weeks: .sevenWeeks
         case .rectangle: .rectangle
         case .circle, .line: .lockScreen
         }
@@ -39,6 +45,7 @@ enum WidgetShape {
         case .hours: formOfHours
         case .month: isOnWallpaper ? .roundMonth : .month
         case .periods: .roundWeek
+        case .weeks: .sevenWeeks
         }
     }
 }

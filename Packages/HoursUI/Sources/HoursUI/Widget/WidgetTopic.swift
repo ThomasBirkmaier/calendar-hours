@@ -6,4 +6,6 @@ enum WidgetTopic: Sendable {
     case month
     /// This week, this month and this year, each with one figure.
     case periods
+    /// This week and the six weeks before it, calmly.
+    case weeks
 }

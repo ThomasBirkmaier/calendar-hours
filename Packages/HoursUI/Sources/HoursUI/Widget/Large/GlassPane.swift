@@ -2,13 +2,15 @@ import HoursScreen
 import SwiftUI
 import WidgetKit
 
-/// The glass over the week that is read: a matt pane that stands out of the widget as the camera
-/// does on the back of an iPhone.
+/// The glass over the week that is read in a large widget: a matt pane that stands out of it as the
+/// camera does on the back of an iPhone.
 struct GlassPane: View {
     private typealias Design = PaneDesign
 
     /// The pixels of the screen.
     let grid: PixelGrid
+    /// How round its corners are.
+    var corner = LargeDesign.Glass.corner
     @Environment(\.palette)
     private var palette
     @Environment(\.colorScheme)
@@ -19,7 +21,7 @@ struct GlassPane: View {
     private var mode
 
     private var form: RoundedRectangle {
-        RoundedRectangle(cornerRadius: LargeDesign.Glass.corner, style: .continuous)
+        RoundedRectangle(cornerRadius: corner, style: .continuous)
     }
     private var line: Double { grid.width(LineWidth.plain) }
 

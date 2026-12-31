@@ -3,7 +3,7 @@ import CoreGraphics
 /// The room in which a widget is arranged, and how much smaller it is then shown.
 ///
 /// In a low widget the rows would touch each other, because their texts keep their size. So it is a
-/// higher one that gets smaller as a whole. The large widget has no room to spare in any size, so
+/// higher one that gets smaller as a whole. The large widgets have no room to spare in any size, so
 /// it is always the drawn one that gets smaller or larger.
 struct WidgetRoom: Equatable {
     /// The lowest small or medium widget whose rows have enough air between them.
@@ -23,7 +23,7 @@ struct WidgetRoom: Equatable {
         let fit =
             switch shape {
             case .small, .medium: min(size.height / Self.least, 1)
-            case .large: size.height / LargeDesign.height
+            case .large, .weeks: size.height / LargeDesign.height
             case .rectangle, .circle, .line: 1.0
             }
         part = fit > 0 ? fit : 1

@@ -222,7 +222,7 @@ the glass of the system, see [Window on a Mac](design/mac-window.md).
 1. the runner over the strip, see [Strip](design/strip.md),
 2. the buttons at the bottom, see [Home](design/home.md),
 3. the panel of rules, see [Causes, notices and rules](design/states.md),
-4. the week that is read in the large widget, where it is drawn, see [Widgets](design/widgets.md#large-378--394).
+4. the week that is read in both large widgets, where it is drawn, see [Widgets](design/widgets.md#large-378--394).
 
 Rows, blocks, frames, settings, all other widgets, the sheet with the events of a day and the
 one button of the page without access are not glass. No glass has a tint, not even "Done".
