@@ -34,6 +34,8 @@ public enum Step: Hashable, Sendable {
     case today
     /// Goes back one step.
     case back
+    /// Closes all that is open and leads back to the week that is read.
+    case close
 }
 
 extension Step {
@@ -41,7 +43,7 @@ extension Step {
     var goesThroughTime: Bool {
         switch self {
         case .visit, .day, .event, .nextEvent, .hours, .move, .today: true
-        case .tap, .frame, .title, .rules, .back: false
+        case .tap, .frame, .title, .rules, .back, .close: false
         }
     }
 

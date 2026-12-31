@@ -62,7 +62,7 @@ struct HomeList: View {
             month
             ListLine()
             year
-            if let others = figures.others, others.work != nil || !others.all.isEmpty {
+            if let others = figures.others, !others.listed.isEmpty {
                 ListLine()
                 OthersGroup(others: others, opened: figures.opened, take: take)
             }
@@ -107,7 +107,7 @@ struct HomeList: View {
     @ViewBuilder
     private func period(_ row: PeriodRow, _ length: Period.Unit) -> some View {
         // The work of a month or a year opens below its weeks or months, which stay.
-        let isOpen = row.hours.isOpen || length == unit && figures.others?.work?.isOpen == true
+        let isOpen = row.hours.isOpen || length == unit && figures.others?.opened?.id == .work
         PeriodGroup(
             row: row,
             rateTitle: figures.week.rateTitle,

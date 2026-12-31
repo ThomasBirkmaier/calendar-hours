@@ -92,7 +92,7 @@ struct WithCommuteTests {
             test.finish(.tap(open))
             #expect(Self.place(of: unit, in: test).opacity == 0, "\(open)")
             #expect(try Self.words(of: unit, in: test) == nil)
-            test.finish(.tap(.hours(.week)))
+            test.finish(.close)
             test.finish(.tap(.hours(unit)))
         }
     }

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The work and all other calendars in the list, each with its titles once it is open.
 struct OthersGroup: View {
-    /// The calendars, and the word for the work while it stands in front of them.
+    /// The calendars, and the work, which stands in front of them.
     let others: OtherCalendars
     /// What is open, which can be one of them or the work.
     let opened: OpenedPage?
@@ -18,25 +18,7 @@ struct OthersGroup: View {
         Text(verbatim: others.name.title)
             .listText(.subheadline, .regular, .soft)
             .padding(.top, ListDesign.air)
-        if let work = others.work {
-            ListButton(
-                spoken: work.spoken,
-                state: .of(isOpen: work.isOpen),
-                step: work.step,
-                take: take,
-            ) {
-                ListRow(
-                    name: work.text,
-                    nameTone: .ink,
-                    detail: nil,
-                    value: nil,
-                    tone: .ink,
-                    isStrong: work.isOpen,
-                )
-            }
-            if work.isOpen { titles }
-        }
-        ForEach(others.all) { calendar in
+        ForEach(others.listed) { calendar in
             ListButton(
                 spoken: calendar.spoken,
                 state: .of(isOpen: calendar.isOpen),
@@ -45,7 +27,7 @@ struct OthersGroup: View {
             ) {
                 ListRow(
                     name: calendar.name,
-                    nameTone: .soft,
+                    nameTone: calendar.id == .work ? .ink : .soft,
                     detail: nil,
                     value: calendar.hours.text,
                     tone: calendar.hours.content == nil ? .soft : .ink,

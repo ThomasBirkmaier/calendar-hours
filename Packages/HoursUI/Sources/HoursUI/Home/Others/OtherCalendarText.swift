@@ -1,8 +1,10 @@
 import HoursScreen
 import SwiftUI
 
-/// The name of a calendar and its hours, with a sign behind them that closes its titles or, where
-/// these do not open, a line below the name.
+/// The name of a calendar and its hours.
+///
+/// While its titles are open, a sign behind them leads to the
+/// choice of another one or, where these do not open, a line stands below the name.
 struct OtherCalendarText: View {
     /// The most room for a name, but not for that of an open calendar.
     static let widest = 130.0
@@ -18,10 +20,14 @@ struct OtherCalendarText: View {
     let figure: OtherCalendarFigure
     /// The most room for its name.
     let room: Double
+    /// Whether another one can be chosen while this one is open, so that the sign has its room.
+    let hasSign: Bool
     /// How much is seen of the sign, from 0 to 1.
-    let closing: Double
+    let choosing: Double
     /// Whether an open calendar has the line and not the sign.
     let isPaged: Bool
+    @Environment(\.textScale)
+    private var text
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
@@ -29,7 +35,7 @@ struct OtherCalendarText: View {
                 Text(verbatim: figure.name)
                     .lettering(HomeDesign.Size.small, .regular, .soft)
                     .modifier(WholeName(name: figure.name))
-                    .modifier(LineBelow(isSeen: isPaged && figure.isOpen))
+                    .modifier(LineBelow(isSeen: isPaged && figure.isMarked))
             }
             FigureText(text: figure.hours.text ?? "", number: figure.hoursNumber)
                 .lettering(
@@ -41,6 +47,14 @@ struct OtherCalendarText: View {
                 // The figure can switch at once, but it moves with its name and its sign.
                 .geometryGroup()
         }
-        .modifier(LineSign(isOpen: figure.isOpen && !isPaged, strength: isPaged ? 0 : closing))
+        .overlay(alignment: Alignment(horizontal: .trailing, vertical: .firstTextBaseline)) {
+            Chevron(isOpen: false, rise: Self.rise * text)
+                .alignmentGuide(.trailing) { sign in
+                    sign[HorizontalAlignment.center] - Self.chevron
+                }
+                .opacity(hasSign ? choosing : 0)
+        }
+        .padding(.trailing, hasSign && figure.isMarked ? Self.sign : 0)
+        .modifier(OnMiddle())
     }
 }

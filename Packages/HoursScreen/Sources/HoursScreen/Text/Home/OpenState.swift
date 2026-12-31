@@ -39,6 +39,8 @@ struct OpenState: Hashable {
     let open: Place.Open?
     /// What is open below the settings, or nil.
     let below: Place.Open?
+    /// Whose titles the open list of the calendars marks, also below the settings, or nil.
+    private(set) var marked: TitleSource?
     /// Whether the days of the week always stand, as in a wide window, so a tap means what it does
     /// there.
     private(set) var daysStand = false
@@ -46,8 +48,9 @@ struct OpenState: Hashable {
     private(set) var event: DayEvent?
     /// The title whose events are open among others, or nil.
     private(set) var title: EventTitle?
-    /// The hours of a month or a year of which anything is seen, so also those that close, or nil.
-    private(set) var closingHours: Place.Open?
+    /// What leads to the titles of the work without any other calendar and of which anything is
+    /// seen, so also while it closes: the hours of a month or a year, or these titles in a week.
+    private(set) var closing: Place.Open?
     /// Whether what is open has not all of its room.
     let isOnWay: Bool
     /// The day whose events are on show, or nil, also while its row moves with the week.
@@ -92,12 +95,14 @@ extension OpenState {
         let seen = screen.pose(at: time)
         open = place.open(in: screen.room.arrangement)
         below = place.below(in: screen.room.arrangement)
+        marked = place.marked
         daysStand = screen.room.arrangement.isWide
         event = daysStand ? place.event : nil
         title = place.title(at: screen.day(at: time))
         // The one that gives way to the other is open further as long as its line is seen.
         let nearer = seen.monthOpen > seen.yearOpen ? Period.Unit.month : .year
-        closingHours = seen.periodOpen > 0 ? .hours(nearer) : nil
+        let closesWeek = seen.weekFramed > screen.rest.weekFramed
+        closing = seen.periodOpen > 0 ? .hours(nearer) : closesWeek ? .work(.week) : nil
         isOnWay = max(seen.opening, seen.share, seen.settings) < 1
         // A finger that closes the week moves the rows of the days, so the events go before that.
         let isRowMoving = goal.opening > 0 && seen.opening <= Design.DaySheet.stays

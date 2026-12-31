@@ -15,7 +15,7 @@ struct ListPageTests {
     private var found: [Int?] {
         get throws {
             let cells = test.measures.cells.indices.map(test.measures.boxOfCell)
-            return try #require(try test.figures().others).all
+            return try #require(try test.figures().others).listed
                 .map { figure in
                     let stop = test.stops().first { $0.element.tap == .step(figure.step) }
                     return cells.firstIndex { $0 == stop?.box }
@@ -47,17 +47,18 @@ struct ListPageTests {
     }
 
     @Test
-    func `the pages show every calendar once, and then the first ones again`() throws {
-        let names = try #require(try test.figures().others).all.map(\.name)
-        #expect(names.count == 4)
+    func `the pages show the work and every calendar once, and then the first ones again`() throws {
+        let names = try #require(try test.figures().others).listed.map(\.name)
+        #expect(names.count == 5 && names[0] == "Work")
         for (number, name) in (names + names).enumerated() {
-            #expect(try page(number, in: 2) == [name, "1: +3"])
+            #expect(try page(number, in: 2) == [name, "1: +4"])
         }
-        #expect(try page(0, in: 3) == [names[0], names[1], "2: +2"])
-        #expect(try page(1, in: 3) == [names[2], names[3], "2: +2"])
-        #expect(try page(2, in: 3) == page(0, in: 3))
+        #expect(try page(0, in: 3) == [names[0], names[1], "2: +3"])
+        #expect(try page(1, in: 3) == [names[2], names[3], "2: +3"])
+        #expect(try page(2, in: 3) == [names[4], "2: +4"])
+        #expect(try page(3, in: 3) == page(0, in: 3))
         // Where all have a place there is one page, however many have been turned elsewhere.
-        #expect(try page(3, in: 4) == names && page(3, in: 6) == names)
+        #expect(try page(3, in: 5) == names && page(3, in: 6) == names)
     }
 
     @Test
@@ -92,10 +93,10 @@ struct ListPageTests {
         let first = pixels()
         let cells = CalendarCell.page(0, of: others, in: 2)
         list().press(try #require(cells.first))
-        #expect(steps == [others.all[0].step] && turns == 0)
-        for number in 1...4 {
+        #expect(steps == [others.listed[0].step] && turns == 0)
+        for number in 1...5 {
             list().press(try #require(cells.last))
-            #expect(turns == number && (pixels() == first) == (number == 4))
+            #expect(turns == number && (pixels() == first) == (number == 5))
         }
     }
 
@@ -103,11 +104,11 @@ struct ListPageTests {
     func `an exploring finger finds the calendars of the page that is seen`() throws {
         test.finish(.tap(.others(.week)))
         #expect(test.measures.cells.count == 2)
-        #expect(try found == [0, nil, nil, nil])
+        #expect(try found == [0, nil, nil, nil, nil])
         test.session.turnList()
-        #expect(try found == [nil, 0, nil, nil])
+        #expect(try found == [nil, 0, nil, nil, nil])
         let boxes = test.stops().filter { $0.element.tap?.isOfOthers == true }.map(\.box)
-        #expect(boxes.count == 5 && Set(boxes.map(\.debugDescription)).count == 5)
+        #expect(boxes.count == 6 && Set(boxes.map(\.debugDescription)).count == 6)
     }
 
     @Test
@@ -138,10 +139,13 @@ struct ListPageTests {
         for opening in [Step.tap(.others(.week)), .tap(.others(.month))] {
             test.finish(.tap(.others(.week)))
             test.session.turnList()
+            // Another length of time keeps the page, because the calendars keep their order.
             test.finish(.tap(.hours(.month)))
+            #expect(test.session.screen.listPage == 1)
+            test.finish(.close)
             test.finish(opening)
             #expect(test.session.screen.listPage == 0)
-            test.finish(.back)
+            test.finish(.close)
         }
     }
 
@@ -151,14 +155,15 @@ struct ListPageTests {
         test.finish(.move(52))
         let others = try #require(try test.figures().others)
         #expect(others.all.isEmpty)
-        #expect((0...2).allSatisfy { CalendarCell.page(3, of: others, in: $0).isEmpty })
+        // The work is always there.
+        #expect((1...2).allSatisfy { CalendarCell.page(3, of: others, in: $0).count == 1 })
+        #expect(CalendarCell.page(3, of: others, in: 2).first?.source == .work)
         #expect(test.stops().contains { $0.element.spoken == "Close the list" })
         let home = try test.homeView()
-        #expect(home.closing == .tap(.others(.week)))
         let drawing = Drawing(of: home, on: .white, width: 440, height: 560)
         let (left, foot) = (test.measures.columns.left, test.measures.heights.calendars)
         #expect(drawing.isPainted(in: CGRect(x: left, y: foot - 11, width: 40, height: 11)))
-        // The sign stands behind the name of the week, which is 51 long.
-        #expect(drawing.isPainted(in: CGRect(x: left + 58, y: foot - 9, width: 20, height: 8)))
+        let right = test.measures.columns.right
+        #expect(drawing.isPainted(in: CGRect(x: right - 11, y: foot - 11, width: 12, height: 12)))
     }
 }

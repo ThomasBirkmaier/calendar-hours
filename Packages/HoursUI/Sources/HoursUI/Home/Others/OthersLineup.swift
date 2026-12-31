@@ -1,38 +1,43 @@
 import CoreGraphics
 import HoursScreen
 
-/// What has room in the line of the other calendars, and what gives way to the whole name of the
-/// one that is open.
+/// What has room in the line of the other calendars.
 struct OthersLineup: Equatable {
-    /// How many of the calendars and the word for the work always stand there, if need be with
-    /// short names.
+    /// How many of the calendars always stand there, if need be with short names.
     private static let least = 2
 
     /// The calendars, or nil when there are none and the work stands there alone.
     let line: OtherCalendars.Line?
+    /// The one that has the line for itself, or nil.
+    ///
+    /// It is the work without any other calendar, or the one whose titles are open or have given
+    /// way to the list.
+    let only: OtherCalendarFigure?
     /// Whether the period stands in front of them.
     let hasPeriod: Bool
-    /// The word for the work, or nil when there is none or no room for it.
-    let work: WorkEntry?
-    /// The room for the name of the open calendar, or nil when the line has room for all of it.
+    /// The room for the name of the only one, or nil when the line has room for all of it.
     ///
     /// It does not change with the hours, so the name always ends with the same letter.
     let room: Double?
-    /// The room for the dots before the names, or nil where the number of the others opens the list
-    /// of all, which has them.
+    /// Whether a tap on the line leads to the choice of another one, so that the open one has a
+    /// sign for it.
+    let hasChoice: Bool
+    /// The room for the dots before the names, or nil where a tap on the line opens the list of
+    /// all, which has them.
     private(set) var dots: CalendarCell.Space?
 
-    /// Whether this number leads to the next ones, and what is open has a line below its name in
-    /// place of a sign.
+    /// Whether the number of the others leads to the next ones, and what is open has a line below
+    /// its name in place of a sign.
     var isPaged: Bool { dots != nil }
+    /// Whether one of them has the line for itself.
+    var isAlone: Bool { only != nil }
 
-    /// The calendars that the line names.
-    var figures: [OtherCalendarFigure] { line?.figures ?? [] }
-    /// What is open among all of this, or nil.
-    var opened: OpenInLine? {
-        work?.isOpen == true
-            ? .work : figures.first(where: \.isOpen).map { .calendar($0.id) }
-    }
+    /// Those that the line names.
+    var figures: [OtherCalendarFigure] { only.map { [$0] } ?? line?.figures ?? [] }
+    /// What says how many it leaves out, or nil when it names each one and beside the only one.
+    var rest: TapText? { isAlone ? nil : line?.rest }
+    /// The one among them whose titles are open, or nil.
+    var opened: TitleSource? { figures.first(where: \.isOpen)?.id }
 }
 
 extension HomeMeasures {
@@ -54,13 +59,13 @@ extension HomeMeasures {
 }
 
 extension OthersLineup {
-    /// Finds the line with the most calendars that fit.
+    /// Finds the line with the most calendars that fit, or the only one that stands there.
     ///
     /// The widths of the texts tell it. To lay out every line in each frame would take longer than
     /// a frame when there are many calendars.
     ///
-    /// Where the open calendar needs more room, the calendars behind it leave the line first, then
-    /// the work and then the period.
+    /// The only one keeps the line to itself while the list takes the place of its titles. Where it
+    /// needs more room, the period gives way.
     ///
     /// - Parameters:
     ///   - known: The calendars.
@@ -69,34 +74,26 @@ extension OthersLineup {
     ///   - widths: Measures the texts.
     @MainActor
     init?(of known: OtherCalendars, in space: Double, text: Double, _ widths: TextWidths) {
-        let hasOpen = known.all.contains(where: \.isOpen)
-        let least = hasOpen ? 1 : min(Self.least - (known.work == nil ? 0 : 1), known.all.count)
-        let lines = known.lines.filter { $0.figures.count >= least }
-        let work = known.work.map { OthersRow.width(of: $0, text: text, widths) } ?? 0
-        let width = { OthersRow.width(of: $0, among: known, text: text, widths) }
-        guard let shortest = lines.last else {
-            guard let alone = known.work else { return nil }
-            self.init(line: nil, hasPeriod: true, work: alone, room: nil)
+        let marked = known.listed.first(where: \.isMarked)
+        guard let only = marked ?? (known.all.isEmpty ? known.work : nil) else {
+            let least = min(Self.least, known.all.count)
+            let lines = known.lines.filter { $0.figures.count >= least }
+            let fits = { OthersRow.width(of: $0, among: known, text: text, widths) <= space }
+            guard let line = lines.first(where: fits) ?? lines.last else { return nil }
+            self.init(line: line, only: nil, hasPeriod: true, room: nil, hasChoice: true)
             return
         }
-        let open = shortest.figures.first(where: \.isOpen)
-        if let line = lines.first(where: { width($0) + work <= space }) {
-            self.init(line: line, hasPeriod: true, work: known.work, room: nil)
-        } else if let open, width(shortest) > space {
-            // Without the period, the row begins where the calendar does.
-            let period = OthersRow.width(ofPeriodIn: known, text: text, widths) + OthersRow.side
-            let missing = width(shortest) - period - space
-            let name = OthersRow.width(ofName: open.name, text: text, widths)
-            let room = missing > 0 ? max(name - missing, 0) : nil
-            self.init(line: shortest, hasPeriod: false, work: nil, room: room)
-        } else {
-            let hasWork = open == nil
-            self.init(
-                line: shortest,
-                hasPeriod: true,
-                work: hasWork ? known.work : nil,
-                room: nil,
-            )
-        }
+        let whole = OthersRow.width(ofOnly: only, among: known, text: text, widths)
+        // Without the period, the row begins where the calendar does.
+        let period = OthersRow.width(ofPeriodIn: known, text: text, widths) + OthersRow.side
+        let missing = whole - period - space
+        let name = OthersRow.width(ofName: only.name, text: text, widths)
+        self.init(
+            line: known.lines.first,
+            only: only,
+            hasPeriod: whole <= space,
+            room: missing > 0 ? max(name - missing, 0) : nil,
+            hasChoice: known.leadsToList,
+        )
     }
 }

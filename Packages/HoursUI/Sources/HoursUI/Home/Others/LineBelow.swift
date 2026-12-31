@@ -1,7 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// Draws a line below the name of the calendar that the strip shows.
+/// Draws a line below the name of the one whose titles are open or that the list marks.
 struct LineBelow: ViewModifier {
     /// From the foot of the name to the middle of the line, in points.
     nonisolated private static let way = 5.0

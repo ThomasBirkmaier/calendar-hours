@@ -68,7 +68,7 @@ public struct Screen: Hashable, Sendable {
         pose.daysKnown = withholdsDays ? 0 : 1
         // A calendar that leaves the strip keeps its heights, and a list that closes its lines.
         pose.calendarHours =
-            place.open?.calendar.map(calendars.hours) ?? motion.goal(of: .calendarHours)
+            place.calendarOnStrip.map(calendars.hours) ?? motion.goal(of: .calendarHours)
         pose.lines =
             pose.list > 0 ? calendars.lines(beside: place.day) : motion.goal(of: .lines)
         pose.grasp = touch?.hand == .onGlass ? 1 : 0
@@ -169,8 +169,17 @@ public struct Screen: Hashable, Sendable {
         case .frame(let unit): frame(unit)
         case .move(let count): place.move(by: count, of: place.unit, today: today)
         case .today: place.goToToday(today)
-        case .back, .rules: place.goBack(home: home, in: room.arrangement)
+        case .back, .rules, .close: leave(by: step)
         case .visit, .day, .event, .nextEvent: read(step, at: moment)
+        }
+    }
+
+    /// Closes the last thing that has been opened, or all of them.
+    private mutating func leave(by step: Step) {
+        if step == .close {
+            place.close(home: home)
+        } else {
+            place.goBack(home: home, in: room.arrangement)
         }
     }
 

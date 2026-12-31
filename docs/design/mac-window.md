@@ -33,8 +33,8 @@ settings come into it in [Settings on a Mac](mac-settings.md).
 | Window | Minimize ⌘M, Zoom, Fill, Center, Move & Resize ▸, Bring All to Front, the window |
 | Help | How It Counts ⌘I |
 
-- Week, Month and Year say with a tick what the strip frames. They keep what is open for the new length. The
-  titles of work stay from a month to a year and back, and ⌘1 leads from them to the week.
+- Week, Month and Year say with a tick what the strip frames. They keep what is open for the new length,
+  also the list, a calendar and the titles of work.
 - "Days on Site" has a tick while they are open and is dimmed while a calendar is missing, also a commute
   calendar. WITHOUT it is not there, not only dimmed as is usual, because nothing of "on site" exists then.
 - "Other Calendars" lists all that are not left out, with a tick at the one on the strip. "Work" is none of them.
@@ -123,14 +123,14 @@ to sixth one. The strip then stood still for up to 156 ms and leapt. (MacBook Pr
 - `onKeyPress` and `onExitCommand` stand at the root of the content, which holds everything that takes the
   focus. In the toolbar only Tab, Space and Return do something. The menu works from everywhere.
 - Tab goes row by row through the window, each from the left to the right: the hours and the days on site of
-  each period, the days (one stop, at the height of the day that it stands on), "Work", each calendar with its
-  titles and "+2", the strip, "Today" or the question of a notice, "How it counts". A stop lies 3 inside of its
+  each period, the days (one stop, at the height of the day that it stands on), the line of the other
+  calendars, in the list the header and each entry, with titles open the calendar, the ✕ and each title, the strip, "Today" or the question of a notice, "How it counts". A stop lies 3 inside of its
   box, because the system takes rows that touch for one. The hours of the week are a stop only when a click
   does something. The strip has the focus at the start.
 - The popover takes the focus and gives it back when it closes. When a figure with the focus stops being a
   button, as the hours of the week when a column gets wider, the focus goes to the days, and back.
-- When a button with the focus goes, the one that asks for the same gets it, as the header of the list for
-  "+2", otherwise the strip. Without a focus no key would reach the content. So every button of the content
+- When a button with the focus goes, the one that asks for the same gets it, otherwise the first of what
+  stands in place of the other calendars, as the header of the list for their line, otherwise the strip. Without a focus no key would reach the content. So every button of the content
   is a stop, but for the ones that Escape stands for: beside a sheet and beside an open question.
 - When the settings open, the focus goes to their first word, or to the one whose question is open, and Tab
   goes on through the words and what their questions offer, column by column, before it goes to the days and

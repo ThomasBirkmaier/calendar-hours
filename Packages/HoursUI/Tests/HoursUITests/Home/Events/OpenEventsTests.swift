@@ -24,7 +24,7 @@ struct OpenEventsTests {
         #expect(test.eventGrid == opening.grid)
         #expect(try test.events() == opening)
         let week = Period(.week, containing: .wednesday)
-        #expect(opening.source == EventsSource(calendar: calendar.id, period: week))
+        #expect(opening.source == EventsSource(calendar: calendar.id.calendar, period: week))
         test.finish(calendar.step)
         #expect(test.measures.events == 0)
     }

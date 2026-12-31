@@ -82,13 +82,13 @@ struct CalendarTests {
     func `one that is opened while another one goes takes its place on the way`() {
         var screen = screen()
         screen.take(.tap(.other(Self.training, .week)), at: start - 9)
-        screen.take(.tap(.hours(.month)), at: start)
+        screen.take(.close, at: start)
         screen.take(.tap(.other(Self.study, .month)), at: start + 0.1)
         let pose = screen.pose(at: start + 0.1)
         #expect(pose.calendar > 0.5 && pose.calendar < 1)
         #expect(pose.calendars.named == Self.study && pose.calendars.parts == [Self.training: 1])
         // After it has gone, the next one comes out of the line and not from its heights.
-        screen.take(.tap(.hours(.month)), at: start + 3)
+        screen.take(.close, at: start + 3)
         screen.take(.tap(.other(Self.training, .month)), at: start + 6)
         let next = screen.pose(at: start + 6.1)
         #expect(Array(next.calendars.parts.keys) == [Self.training] && next.calendarHours == 6)

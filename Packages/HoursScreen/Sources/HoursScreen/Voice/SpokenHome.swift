@@ -21,18 +21,16 @@ public struct SpokenHome: Hashable, Sendable {
     ///   - page: What the home screen says.
     ///   - line: The line of the other calendars that has room, or nil while none is seen. What it
     ///     leaves out leads to the list of all, or in a wide window to the next ones.
-    ///   - hasWork: Whether the word for the work has room in front of this line.
     public init(
         _ page: HomePage,
         showing line: OtherCalendars.Line? = nil,
-        hasWork: Bool = true,
     ) {
         switch page {
         case .noAccess(let page):
             figures = Self.elements(of: page.cause)
             foot = page.links.map(Element.init) + Self.elements(of: page.notices)
         case .figures(let page):
-            figures = Self.elements(of: page, showing: line, hasWork: hasWork)
+            figures = Self.elements(of: page, showing: line)
             foot = Self.buttons(of: page)
         }
     }
@@ -44,14 +42,12 @@ public struct SpokenHome: Hashable, Sendable {
     private static func elements(
         of page: HomeFigures,
         showing line: OtherCalendars.Line?,
-        hasWork: Bool,
     ) -> [Element] {
         let parts = [
             elements(of: page.week, page.dayKey), page.shownDay.map(elements) ?? [],
             elements(of: page.month, page.dayKey), elements(of: page.year, page.dayKey),
             page.dayKey.flatMap(Element.init).map { [$0] } ?? [],
-            page.others.map { elements(of: $0, showing: line, hasWork: hasWork, page.opened) }
-                ?? [],
+            page.others.map { elements(of: $0, showing: line, page.opened) } ?? [],
         ]
         return parts.flatMap(\.self) + days(behind: page.opened)
             + (page.parts?.content ?? []).map(Element.init)

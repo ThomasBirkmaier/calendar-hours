@@ -21,12 +21,7 @@ extension TestSession {
 
     /// Returns what the package says that VoiceOver speaks of the screen now.
     func spoken(of figures: HomeFigures) -> SpokenHome {
-        let lineup = lineup(of: figures)
-        return SpokenHome(
-            .figures(figures),
-            showing: lineup?.line,
-            hasWork: lineup?.work != nil,
-        )
+        SpokenHome(.figures(figures), showing: lineup(of: figures)?.line)
     }
 
     /// Returns the days of the week and the places of their texts now.

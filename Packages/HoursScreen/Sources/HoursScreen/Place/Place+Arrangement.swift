@@ -4,8 +4,9 @@ extension Place {
     /// Returns what is open as it is read in an arrangement, or nil at rest in the column.
     ///
     /// Where the days of the week always stand, the hours of the week are read as long as nothing
-    /// else is open. The list of all calendars and the titles of the work have no place there, so
-    /// the hours behind them are read. All of them open again in the column.
+    /// else is open. The list of the calendars and the titles of the work have no place there, so
+    /// the calendar that the list marks or the hours behind them are read. All of them open again
+    /// in the column.
     public func open(in arrangement: Arrangement) -> Open? {
         read(open, in: arrangement)
     }
@@ -20,7 +21,8 @@ extension Place {
         guard arrangement.isWide else { return open }
         return switch open {
         case nil: .hours(.week)
-        case .others(let unit), .work(let unit): .hours(unit)
+        case .others(let unit): marked?.calendar.map { .other($0, unit) } ?? .hours(unit)
+        case .work(let unit): .hours(unit)
         default: open
         }
     }
@@ -28,13 +30,14 @@ extension Place {
     /// Opens something in an arrangement, or closes it when it is open.
     ///
     /// Where the days of the week always stand, their hours have nothing to open. They only close
-    /// what else is open.
+    /// what else is open, but a calendar stays open while the week takes the place of a month or a
+    /// year.
     mutating func tap(_ target: Open, home: Day, in arrangement: Arrangement) {
         if !arrangement.isWide || target.isSettings {
             tap(target, home: home)
         } else if target == open(in: arrangement) {
             closeWhereDaysStand()
-        } else if target == .hours(.week) {
+        } else if target == .hours(.week), open(in: arrangement)?.calendar == nil {
             closeSettings(home)
             opened = nil
         } else {

@@ -19,45 +19,60 @@ struct WorkPlaceTests {
     }
 
     @Test(arguments: [Period.Unit.month, .year])
-    func `a tap on the work, on the figure or a step back leads to the open hours`(
-        unit: Period.Unit
-    ) {
+    func `a step back leads to the list, or to the hours that lay behind it`(unit: Period.Unit) {
         let work = Place.Open.work(unit)
-        for open in [screen(after: .hours(unit), work), screen(after: .others(unit), work)] {
+        let lists = [
+            (screen(after: .hours(unit), work), Place.Open.hours(unit)),
+            (screen(after: .others(unit), work), .others(unit)),
+        ]
+        for (open, behind) in lists {
             #expect(open.place.open == work && open.place.unit == unit)
-            for step in [Step.tap(work), .tap(.hours(unit)), .back] {
+            for step in [Step.tap(work), .back] {
                 var closed = open
                 closed.take(step, at: start)
-                #expect(closed.place.open == .hours(unit))
+                #expect(closed.place.open == behind)
             }
         }
+    }
+
+    @Test
+    mutating func `the list marks nothing once the calendar from which it came has gone`() {
+        scenario.addOther("Family", 18..<20, on: scenario.today)
+        var screen = screen(after: .other(Self.training, .month), .others(.month))
+        screen.follow(scenario.facts, at: start)
+        #expect(screen.place.calendarOnStrip == Self.training)
+        scenario.removeCalendar("Training")
+        screen.follow(scenario.facts, at: start)
+        #expect(screen.place.open == .others(.month) && screen.place.calendarOnStrip == nil)
     }
 
     @Test
     func `the work and a calendar take the place of each other`() {
         let calendar = Place.Open.other(Self.training, .month)
         var screen = screen(after: .others(.month), calendar, .work(.month))
-        #expect(screen.place.open == .work(.month) && !screen.place.hasList)
+        #expect(screen.place.open == .work(.month) && screen.place.hasList)
         screen.take(.tap(calendar), at: start)
         #expect(screen.place.open == calendar)
         screen.take(.back, at: start)
-        #expect(screen.place.open == .hours(.month))
+        #expect(screen.place.open == .others(.month))
     }
 
     @Test
-    func `the work goes over to a year and back, and closes for a week`() {
+    func `the work goes over to a year, a month and a week, and closes there`() {
         var screen = screen(after: .work(.month))
-        for unit in [Period.Unit.year, .month] {
+        for unit in [Period.Unit.year, .month, .week] {
             screen.take(.frame(unit), at: start)
             #expect(screen.place.open == .work(unit) && screen.place.day == scenario.today)
         }
-        screen.take(.tap(.work(.year)), at: start)
-        #expect(screen.place.open == .work(.year))
-        screen.take(.frame(.week), at: start)
-        #expect(screen.place == Place(today: scenario.today))
-        // A week has no titles of work.
         screen.take(.tap(.work(.week)), at: start)
         #expect(screen.place == Place(today: scenario.today))
+    }
+
+    @Test
+    func `the list marks the work, and nothing but its hours stands on the strip`() {
+        let place = screen(after: .work(.month), .others(.month)).place
+        #expect(place.open == .others(.month) && place.marked == .work)
+        #expect(place.calendarOnStrip == nil)
     }
 
     @Test

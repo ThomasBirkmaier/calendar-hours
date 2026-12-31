@@ -1,8 +1,10 @@
 import HoursScreen
 import SwiftUI
 
-/// The length of time, the word for the work, some calendars with their hours, and how many more
-/// there are.
+/// The length of time, some calendars with their hours, and how many more there are.
+///
+/// Where the days of the week always stand, each calendar is a button. Elsewhere the whole line is
+/// a single one, which lies below these texts, see `OthersButtons`.
 struct OthersRow: View {
     /// Half of the space between two calendars, which belongs to the box of each.
     static let side = 9.0
@@ -20,27 +22,25 @@ struct OthersRow: View {
     let name: String
     /// What has room in the line.
     let lineup: OthersLineup
-    /// What is open in it, or the last that was.
-    let opened: OpenInLine?
-    /// How much is seen of the sign that closes them, from 0 to 1.
-    let closing: Double
-    /// Whether it is there to be used, and does not make way for the list of all calendars.
-    let isSeen: Bool
-    /// Does what a tap asks for.
-    let take: (Step) -> Void
+    /// The one whose titles are open, or the last that was.
+    let opened: TitleSource?
+    /// How much is seen of the sign behind it, from 0 to 1.
+    let choosing: Double
+    /// Does what a tap on one of the calendars asks for, or nil where these are only texts.
+    let take: ((Step) -> Void)?
 
     var body: some View {
         HStack(spacing: 0) {
             if lineup.hasPeriod { period }
-            // What has no room any more goes at once, so nothing moves over it.
-            if let work = lineup.work { button(of: work).fades(in: Self.arrives, out: nil) }
             ForEach(lineup.figures) { figure in
-                button(of: figure).fades(in: Self.arrives, out: nil)
+                // What has no room any more goes at once, so nothing moves over it.
+                pressed(figure.step) { text(of: figure) }.fades(in: Self.arrives, out: nil)
             }
             Spacer(minLength: 0)
             rest
         }
         .padding(.leading, lineup.hasPeriod ? 0 : -Self.side)
+        .padding(.trailing, lineup.isPaged ? 0 : OthersSign.room)
         .buttonStyle(PressStyle())
         .animation(.calm(Springs.others), value: lineup.opened)
         .modifier(Following(text: changing, seconds: Springs.others))
@@ -63,10 +63,8 @@ struct OthersRow: View {
 
     @ViewBuilder
     private var rest: some View {
-        if let others = lineup.line?.rest, case .step(let step) = others.tap {
-            Button {
-                take(step)
-            } label: {
+        if let others = lineup.rest, case .step(let step) = others.tap {
+            pressed(step) {
                 Text(verbatim: others.text)
                     .contentTransition(.identity)
                     .lettering(HomeDesign.Size.small, .semibold, .ink)
@@ -75,46 +73,41 @@ struct OthersRow: View {
                     .padding(.trailing, Self.end)
                     .frame(width: Self.rest, alignment: .trailing)
             }
-            .answersKeys(.step(step), isSeen: isSeen) { take(step) }
+            .fades(in: Self.arrives, out: nil)
         }
     }
 
-    private func button(of work: WorkEntry) -> some View {
-        Button {
-            take(work.step)
-        } label: {
-            Text(verbatim: work.text)
-                .lettering(HomeDesign.Size.small, .regular, .ink)
-                .fixedSize()
-                .modifier(
-                    LineSign(isOpen: work.isOpen, strength: opened == .work ? closing : 0)
-                )
-                .padding(.horizontal, Self.side)
-        }
-        .answersKeys(.step(work.step), isSeen: isSeen) { take(work.step) }
-    }
-
-    private func button(of figure: OtherCalendarFigure) -> some View {
-        Button {
-            take(figure.step)
-        } label: {
-            HStack(spacing: 0) {
-                if let dots = lineup.dots {
-                    CalendarDot(calendar: .device(figure.id), size: dots.dot)
-                        .frame(width: dots.name, alignment: .leading)
-                }
-                OtherCalendarText(
-                    figure: figure,
-                    room: figure.isOpen && !lineup.isPaged
-                        ? lineup.room ?? .infinity : OtherCalendarText.widest,
-                    closing: opened == .calendar(figure.id) ? closing : 0,
-                    isPaged: lineup.isPaged,
-                )
+    /// Returns something that is a button where the calendars are.
+    @ViewBuilder
+    private func pressed(_ step: Step, @ViewBuilder _ label: () -> some View) -> some View {
+        if let take {
+            Button {
+                take(step)
+            } label: {
+                label()
             }
-            // Without this the stack stands a pixel lower than the texts beside it.
-            .modifier(OnMiddle())
-            .padding(.horizontal, Self.side)
+            .answersKeys(.step(step), isSeen: true) { take(step) }
+        } else {
+            label()
         }
-        .answersKeys(.step(figure.step), isSeen: isSeen) { take(figure.step) }
+    }
+
+    private func text(of figure: OtherCalendarFigure) -> some View {
+        HStack(spacing: 0) {
+            if let dots = lineup.dots {
+                TitleDot(source: figure.id, size: dots.dot)
+                    .frame(width: dots.name, alignment: .leading)
+            }
+            OtherCalendarText(
+                figure: figure,
+                room: lineup.isAlone ? lineup.room ?? .infinity : OtherCalendarText.widest,
+                hasSign: lineup.hasChoice,
+                choosing: opened == figure.id ? choosing : 0,
+                isPaged: lineup.isPaged,
+            )
+        }
+        // Without this the stack stands a pixel lower than the texts beside it.
+        .modifier(OnMiddle())
+        .padding(.horizontal, Self.side)
     }
 }

@@ -52,11 +52,12 @@ struct ListDotTests {
     }
 
     @Test(arguments: [1, 1.235])
-    func `each calendar has one of 8 below the beginning of its hairline`(text: Double) throws {
+    func `each name has one of 8 below the beginning of its hairline`(text: Double) throws {
         let drawing = try drawing(height: 956, text: text)
         let cells = test.measures.cells.map { CGRect($0) }
-        #expect(cells.count == 4)
-        for cell in cells {
+        // The work stands in front of the four calendars.
+        #expect(cells.count == 6)
+        for cell in cells.prefix(5) {
             let dot = try #require(dot(in: cell, of: drawing))
             #expect(dot.minX == cell.minX && dot.width == 8 && 8...9 ~= dot.height, "\(dot)")
             #expect(abs(dot.midY - cell.midY) <= 1, "\(dot) in \(cell)")

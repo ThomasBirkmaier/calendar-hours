@@ -45,9 +45,8 @@ struct HomeMeasures: Equatable {
     let periodOpen: Double
     /// How much larger than by default the device shows text.
     let text: Double
-    /// Whether the list of all calendars is open.
-    let isListed: Bool
-    /// How many pages of this list have been turned since it was opened, and since the start.
+    /// How many pages of the list of all calendars have been turned since it was opened, and since
+    /// the start.
     let page: Int
     let turnedPages: Int
     /// The places in this list.
@@ -115,7 +114,6 @@ struct HomeMeasures: Equatable {
         commute = room.placeOfCommute(in: .week, pose)
         heightOfCommute = room.heightOfCommute(onSite: pose.onSite)
         (month, year) = (place(heights.month, .month), place(heights.year, .year))
-        isListed = screen.open?.unitOfList != nil
         cells = room.calendarCells(pose)
         (others, places) = (room.others(pose), room.calendarGrid(pose))
         calendarDots = CalendarCell.Space(in: others, on: room)

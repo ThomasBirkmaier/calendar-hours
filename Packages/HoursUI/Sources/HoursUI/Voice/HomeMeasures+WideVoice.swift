@@ -24,11 +24,35 @@ extension HomeMeasures {
         }
     }
 
+    /// Returns the boxes of the other calendars and of what opens and closes them.
+    ///
+    /// - Parameters:
+    ///   - others: The other calendars.
+    ///   - lineup: Those of them that have room in their line or on a sheet.
+    ///   - taps: What their elements do, in their order.
+    /// - Returns: The boxes, each with what a tap in it does.
+    func boxes(
+        of others: OtherCalendars,
+        _ lineup: OthersLineup?,
+        for taps: [Tap],
+    ) -> [(Tap, CGRect)] {
+        if others.isListed { return boxesOfList(others) }
+        guard others.isPaged else { return boxesOfLine(others) }
+        if let lineup, !places.isEmpty { return boxes(of: lineup) }
+        let line = box(
+            from: columns.left,
+            to: columns.right,
+            top: heights.others,
+            foot: boxOfLine.maxY,
+        )
+        return Array(zip(taps, line.columns(taps.count)))
+    }
+
     /// Returns the places of the calendars on a sheet, and the one that leads to more of them.
-    func boxes(of lineup: OthersLineup) -> [(Tap, CGRect)] {
+    private func boxes(of lineup: OthersLineup) -> [(Tap, CGRect)] {
         let calendars = zip(lineup.figures, places.dropFirst())
             .map { (Tap.step($0.step), CGRect($1)) }
-        guard let more = lineup.line?.rest?.tap, let last = places.last else { return calendars }
+        guard let more = lineup.rest?.tap, let last = places.last else { return calendars }
         return calendars + [(more, CGRect(last))]
     }
 }

@@ -62,22 +62,21 @@ struct MenuStepTests {
         test.finish(.tap(.others(.week)))
         frame(.month)
         #expect(place.open == .others(.month))
-        let calendar = try #require(test.figures().others?.all.first)
-        test.finish(calendar.step)
-        #expect(place.open == .other(calendar.id, .month))
+        let calendar = try #require(test.figures().others?.all.first?.id.calendar)
+        test.finish(.tap(.other(calendar, .month)))
         frame(.year)
-        #expect(place.open == .other(calendar.id, .year))
+        #expect(place.open == .other(calendar, .year))
     }
 
     @Test
-    func `the titles of work stay open in a month and in a year only`() {
+    func `[SR-93d00e07a1fa/AK-vcvj] the titles of the work stay open for a week as well`() {
         test.finish(.tap(.work(.month)))
         frame(.year)
         #expect(place.open == .work(.year))
         frame(.month)
         #expect(place.open == .work(.month))
         frame(.week)
-        #expect(place.open == nil)
+        #expect(place.open == .work(.week))
     }
 
     @Test

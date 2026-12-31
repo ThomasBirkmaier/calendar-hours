@@ -1,7 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// The word for the work and the other calendars side by side, as many as fit.
+/// The other calendars side by side, as many as fit, or the only one whose titles are open.
 struct OthersLine: View {
     /// The name of the period whose hours they show.
     let name: String
@@ -13,13 +13,11 @@ struct OthersLine: View {
     let measures: HomeMeasures
     /// How much is seen of the line, from 0 to 1.
     let strength: Double
-    /// Does what a tap asks for.
-    let take: (Step) -> Void
-    /// What was open last, for the sign that still goes.
+    /// The last one whose titles were open, for the sign that still goes.
     @State
-    private var last: OpenInLine?
+    private var last: TitleSource?
 
-    private var opened: OpenInLine? { lineup?.opened }
+    private var opened: TitleSource? { lineup?.opened }
 
     var body: some View {
         ZStack {
@@ -29,9 +27,8 @@ struct OthersLine: View {
                     name: name,
                     lineup: lineup,
                     opened: opened ?? last,
-                    closing: measures.events.part(of: 0...1),
-                    isSeen: !stage.isList,
-                    take: take,
+                    choosing: measures.events.part(of: 0...1),
+                    take: nil,
                 )
                 .transition(.identity)
             }
@@ -39,7 +36,7 @@ struct OthersLine: View {
         .modifier(ListedBy(time: .line, stage: stage, belongsToList: false))
         .opacity(stage.tiesLineToEvents ? measures.strengthOfLineAfterList : 1)
         .opacity(strength)
-        .allowsHitTesting(!stage.isList)
+        .allowsHitTesting(false)
         .fills(measures.boxOfLine)
         .onChange(of: opened, initial: true) { if let opened { last = opened } }
     }

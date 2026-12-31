@@ -49,12 +49,10 @@ struct HomeMemoryTests {
         #expect(memory.daysOnSite(with: open(.remaining)) == .month)
     }
 
-    @Test
-    func `the titles of a calendar take the place of the list only when it was open before`()
-        throws
-    {
-        let calendar = try #require(try test.figures().others?.all.first).id
-        let titles = Place.Open.other(calendar, .week)
+    @Test(arguments: [false, true])
+    func `titles take the place of the list only when it was open before`(isWork: Bool) throws {
+        let calendar = try #require(try test.figures().others?.all.first?.id.calendar)
+        let titles = isWork ? Place.Open.work(.week) : .other(calendar, .week)
         var memory = HomeMemory()
         #expect(memory.stage(with: open()) == .line && memory.stage(with: open(titles)) == .line)
         let list = open(.others(.week))
@@ -74,7 +72,7 @@ struct HomeMemoryTests {
 
     @Test
     func `the list covers its length of time only while it is open itself`() throws {
-        let calendar = try #require(try test.figures().others?.all.first).id
+        let calendar = try #require(try test.figures().others?.all.first?.id.calendar)
         #expect(open(.others(.month))?.unitOfList == .month)
         // The titles of the calendar have the place of the list then.
         #expect(open(.others(.month), .other(calendar, .month))?.unitOfList == nil)

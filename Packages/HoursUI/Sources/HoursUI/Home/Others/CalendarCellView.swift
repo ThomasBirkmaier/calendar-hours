@@ -7,8 +7,7 @@ struct CalendarCellView: View {
 
     /// What stands there.
     let content: CalendarCell.Content
-    /// Whether it stands on a sheet, which draws the hairlines above all of its places and has a
-    /// line below the name of the calendar that is open.
+    /// Whether it stands on a sheet, which draws the hairlines above all of its places.
     let isOnSheet: Bool
     /// The room for the dot.
     let space: CalendarCell.Space
@@ -37,12 +36,12 @@ struct CalendarCellView: View {
 
     @ViewBuilder
     private func calendar(_ figure: OtherCalendarFigure) -> some View {
-        CalendarDot(calendar: .device(figure.id), size: space.dot)
+        TitleDot(source: figure.id, size: space.dot)
             .frame(width: space.name, alignment: .leading)
         Text(verbatim: figure.name)
             .lettering(HomeDesign.Size.small, .regular, .soft)
             .modifier(WholeName(name: figure.name))
-            .modifier(LineBelow(isSeen: isOnSheet && figure.isOpen))
+            .modifier(LineBelow(isSeen: figure.isMarked))
             .modifier(OnMiddle())
         Spacer(minLength: Self.gap)
         hours(

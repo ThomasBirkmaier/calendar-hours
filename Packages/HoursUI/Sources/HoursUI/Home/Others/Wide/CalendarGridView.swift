@@ -16,7 +16,7 @@ struct CalendarGridView: View {
         ForEach(Array(zip(lineup.figures, places.dropFirst())), id: \.0.id) { figure, place in
             button(.calendar(figure), figure.step, at: place)
         }
-        if let rest = lineup.line?.rest, case .step(let step) = rest.tap, let last = places.last {
+        if let rest = lineup.rest, case .step(let step) = rest.tap, let last = places.last {
             button(.more(rest.text), step, at: last)
         }
     }

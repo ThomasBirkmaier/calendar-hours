@@ -12,6 +12,8 @@ struct ComingListTests {
     private static let area = CGRect(x: 0, y: 0, width: 440, height: 860)
     private let test: TestSession
 
+    private var isListed: Bool { get throws { try test.figures().others?.isListed == true } }
+
     init() async throws {
         test = try TestSession()
         await test.follow()
@@ -24,8 +26,7 @@ struct ComingListTests {
             name: others.name.title,
             others: others,
             lineup: test.measures.lineup(of: others, test.session.widths),
-            closing: test.measures.isListed ? .tap(.others(.week)) : nil,
-            stage: test.measures.isListed ? .list : .line,
+            stage: others.isListed ? .list : .line,
             measures: test.measures,
             turn: { Issue.record("Nobody has turned a page.") },
             take: { Issue.record("Nobody has asked for \($0).") },
@@ -51,14 +52,14 @@ struct ComingListTests {
         if opensAnew {
             for _ in 1...2 {
                 test.finish(.tap(.others(.week)))
-                if test.measures.isListed { test.session.turnList() }
+                if try isListed { test.session.turnList() }
                 _ = try shown()
             }
         }
         test.finish(.tap(.others(.week)))
         let drawing = try shown()
         let cells = test.measures.cells.map { CGRect($0) }
-        #expect(cells.count == 4 && test.measures.isListed && test.measures.page == 0)
+        #expect(try cells.count == 6 && isListed && test.measures.page == 0)
         for cell in cells {
             let hours = CGRect(x: cell.maxX - 14, y: cell.minY, width: 14, height: cell.height)
             #expect(!drawing.isPainted(in: hours), "\(cell)")

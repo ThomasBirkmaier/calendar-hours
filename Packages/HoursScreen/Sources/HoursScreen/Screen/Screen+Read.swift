@@ -16,7 +16,8 @@ extension Screen {
         case .nextEvent(let last) where room.arrangement.isWide:
             readWeek(of: last.day, at: moment)
             place.readNextEvent(upTo: last)
-        case .nextEvent, .title, .tap, .rules, .hours, .frame, .move, .today, .back: break
+        case .nextEvent, .title, .tap, .rules, .hours, .frame, .move, .today, .back, .close:
+            break
         }
     }
 

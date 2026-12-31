@@ -36,6 +36,9 @@ extension Room {
         }
     }
 
+    /// Where the figure of the month stands among the places of the frame.
+    private static let placeOfMonth = 2
+
     /// Returns the hairlines around the figures above the strip that are open, or nothing while
     /// none is.
     ///
@@ -61,7 +64,7 @@ extension Room {
         let places = places(pose, heights(pose))
         return switch unit {
         case .week: places[0].box(ofDays: isOnSite)
-        case .month: places[1].box(ofDays: isOnSite)
+        case .month: places[Self.placeOfMonth].box(ofDays: isOnSite)
         case .year: places[places.count - 1].box(ofDays: isOnSite)
         }
     }
@@ -115,8 +118,8 @@ extension Room {
         )
     }
 
-    /// Returns the places of the frame around the days on site of the week and around a figure of
-    /// the month and of the year.
+    /// Returns the places of the frame around the days on site of the week, around its hours and
+    /// around a figure of the month and of the year.
     private func places(_ pose: Pose, _ heights: Heights) -> [Place] {
         let wide = arrangementWay(pose).rows
         let (ofWeek, ofRow) = daysOnSite(pose)
@@ -130,6 +133,14 @@ extension Room {
                 open: ofWeek,
                 days: 1,
                 seen: 1,
+                top: heights.headline - head,
+                foot: row.mixed(with: foot, wide),
+                columns: columns(pose),
+            ),
+            Place(
+                open: pose.weekFramed.clamped(to: 0...1),
+                days: 0,
+                seen: besideLine(pose),
                 top: heights.headline - head,
                 foot: row.mixed(with: foot, wide),
                 columns: columns(pose),
@@ -153,8 +164,15 @@ extension Room {
         ]
     }
 
-    /// Returns the frame of the hours of a month or a year and of all days on site, or nothing when
-    /// none of them is open.
+    /// Returns how much is seen of a frame of the week that reaches down to its line, from 0 to 1,
+    /// because it waits until the days are back there.
+    private func besideLine(_ pose: Pose) -> Double {
+        let falls = pose.opening * (1 - arrangementWay(pose).rows)
+        return 1 - falls.part(of: Figure.daysReturn)
+    }
+
+    /// Returns the frame of the hours of a month or a year, of those of a week whose calendars are
+    /// open and of all days on site, or nothing when none of them is open.
     ///
     /// Where a cause withholds the days on site, their place is empty and has none.
     private func others(_ pose: Pose, _ places: [Place]) -> [Mark] {
@@ -168,9 +186,7 @@ extension Room {
         }
         let (top, foot, seen) = (mixed(\.top), mixed(\.foot), shown / all)
         let share = pose.share.clamped(to: 0...1)
-        // That of the week reaches down beside the line, so it waits until the days are back there.
-        let falls = pose.opening * (1 - arrangementWay(pose).rows)
-        let rate = share * (1 - falls.part(of: Figure.daysReturn))
+        let rate = share * besideLine(pose)
         let hours = all - daysOnSite(pose).ofWeek
         let frame = { (left: Double, right: Double, part: Double) in
             let box = Box(left: left, top: top, width: right - left, height: foot - top)

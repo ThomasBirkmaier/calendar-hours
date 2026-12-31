@@ -17,16 +17,20 @@ struct SeenCalendars {
         _ facts: Facts,
         _ formats: Formats,
     ) {
-        let turns = state.daysStand ? screen.listPage : nil
-        let calendars = { (unit: Period.Unit, open: Place.Open?) in
-            OtherCalendars(in: unit, beside: open, turned: turns, at: day, facts, formats)
+        let calendars = { (unit: Period.Unit, target: Place.Open?) in
+            let seen = OpenCalendars(
+                open: target,
+                marked: state.marked,
+                turns: state.daysStand ? screen.listPage : nil,
+            )
+            return OtherCalendars(in: unit, beside: seen, at: day, facts, formats)
         }
         let present = state.unitOfOthers.flatMap { calendars($0, state.open) }
         shown = present
         covered =
             if present == nil, state.isOnWay {
                 state.unitOfCoveredOthers.flatMap { calendars($0, state.covered) }
-                    ?? state.closingHours.flatMap { calendars($0.unit, $0) }
+                    ?? state.closing.flatMap { calendars($0.unit, $0) }
             } else {
                 nil
             }

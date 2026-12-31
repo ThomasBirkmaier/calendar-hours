@@ -131,14 +131,9 @@ extension SpokenHome.Element {
         self.init(spoken: part.spoken, tap: .step(part.step), disclosure: nil)
     }
 
-    /// Creates the hours of an other calendar.
+    /// Creates the hours of an other calendar or of the work.
     init(_ calendar: OtherCalendarFigure) {
         self.init(calendar.spoken, calendar.step, isOpen: calendar.isOpen)
-    }
-
-    /// Creates the word that opens the titles of the work.
-    init(_ work: WorkEntry) {
-        self.init(work.spoken, work.step, isOpen: work.isOpen)
     }
 
     /// Creates a title with its hours, which is a text when it is the only one and always open.

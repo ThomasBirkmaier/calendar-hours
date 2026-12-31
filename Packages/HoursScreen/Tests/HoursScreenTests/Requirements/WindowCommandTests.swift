@@ -84,7 +84,12 @@ struct WindowCommandTests {
         let year = screen(440, after: .tap(.work(.month)), .frame(.year))
         #expect(year.place.open == .work(.year) && year.place.day == today)
         #expect(screen(440, after: .tap(.work(.year)), .frame(.month)).place.open == .work(.month))
-        #expect(screen(440, after: .tap(.work(.month)), .frame(.week)).place.open == nil)
+    }
+
+    @Test
+    func `[SR-93d00e07a1fa/AK-vcvj] the titles of the work go on to the week`() {
+        let week = screen(440, after: .tap(.work(.month)), .frame(.week))
+        #expect(week.place.open == .work(.week) && week.place.day == today)
     }
 
     @Test(arguments: widths)

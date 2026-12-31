@@ -12,6 +12,7 @@ extension Pose {
         case daysKnown
         case settings
         case events
+        case weekFramed
         case monthOpen
         case yearOpen
         case monthShare
@@ -56,6 +57,7 @@ extension Pose {
             case .daysKnown: \.daysKnown
             case .settings: \.settings
             case .events: \.events
+            case .weekFramed: \.weekFramed
             case .monthOpen: \.monthOpen
             case .yearOpen: \.yearOpen
             case .monthShare: \.monthShare

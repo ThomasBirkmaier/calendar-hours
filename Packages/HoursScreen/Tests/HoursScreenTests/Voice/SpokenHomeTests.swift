@@ -29,7 +29,7 @@ struct SpokenHomeTests {
                 "October: actual 37.5 hours, target 158.4 hours, target up to today 72 hours",
                 "October: 60 percent on site",
                 "2026: actual 37.5 hours, target 1,879.2 hours, target up to today 1,476 hours",
-                "2026: 60 percent on site", "Training, \(week): 2 hours",
+                "2026: 60 percent on site", "\(week): Training 2 hours",
             ] + buttons
         )
         #expect(

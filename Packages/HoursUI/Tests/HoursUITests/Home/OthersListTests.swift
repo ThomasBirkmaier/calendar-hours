@@ -24,8 +24,7 @@ struct OthersListTests {
             name: others.name.title,
             others: others,
             lineup: test.measures.lineup(of: others, test.session.widths),
-            closing: test.measures.isListed ? .tap(.others(.week)) : nil,
-            stage: test.measures.isListed ? .list : .line,
+            stage: others.isListed ? .list : .line,
             measures: test.measures,
             turn: { Issue.record("Nobody has turned a page.") },
             take: { Issue.record("Nobody has asked for \($0).") },
@@ -50,15 +49,19 @@ struct OthersListTests {
         test.finish(.tap(.others(.week)))
         let drawing = try drawing()
         let cells = test.measures.cells.map { CGRect($0) }
-        #expect(cells.count == 4)
-        for cell in cells {
+        // The work stands in front of the four calendars.
+        #expect(cells.count == 6)
+        for cell in cells.prefix(5) {
             #expect(texts(in: cell).allSatisfy(drawing.isPainted(in:)), "\(cell)")
         }
         let foot = test.measures.heights.calendars
         let left = test.measures.columns.left
         #expect(drawing.isPainted(in: CGRect(x: left, y: foot - 11, width: 60, height: 11)))
-        // The sign behind the name closes the list.
-        #expect(drawing.isPainted(in: CGRect(x: left + 74, y: foot - 9, width: 20, height: 8)))
+        // Nothing stands behind the name up to the cross at the end.
+        let right = test.measures.columns.right
+        let gap = CGRect(x: left + 80, y: foot - 11, width: right - left - 95, height: 11)
+        #expect(!drawing.isPainted(in: gap))
+        #expect(drawing.isPainted(in: CGRect(x: right - 11, y: foot - 11, width: 12, height: 12)))
     }
 
     @Test
@@ -76,7 +79,7 @@ struct OthersListTests {
         )
         #expect(line.isPainted(in: gap))
         #expect(try !drawing().isPainted(in: gap))
-        test.finish(.tap(.others(.week)))
+        test.finish(.close)
         #expect(try drawing().contents(of: whole) == line.contents(of: whole))
     }
 
@@ -87,10 +90,26 @@ struct OthersListTests {
         test.finish(.tap(.others(.week)))
         let list = try drawing()
         test.finish(try #require(try test.figures().others).all[1].step)
-        #expect(try !test.measures.isListed && test.homeView().closing == nil)
+        #expect(try test.figures().others?.isListed == false)
         test.finish(.back)
         #expect(try drawing().contents(of: whole) == list.contents(of: whole))
-        #expect(try test.homeView().closing == .tap(.others(.week)))
+        #expect(try test.figures().others?.isListed == true)
+    }
+
+    @Test
+    func `the list has a line below the calendar from which it has been opened`() throws {
+        test.finish(.tap(.others(.week)))
+        let study = try #require(try test.figures().others).all[1]
+        let cell = CGRect(test.measures.cells[2])
+        // Below the feet of the letters, where only a name with a long letter reaches as well.
+        let line = CGRect(x: cell.minX + 16, y: cell.midY + 5 + 4, width: 24, height: 2)
+        let dark = { [self] in
+            try drawing().contents(of: line).count { $0 < 128 }
+        }
+        #expect(try dark() < 24)
+        test.finish(study.step)
+        test.finish(.tap(.others(.week)))
+        #expect(try dark() >= 24)
     }
 
     @Test
@@ -123,9 +142,8 @@ struct OthersListTests {
 
     @Test
     func `for the titles of a calendar all of the list goes at once`() {
-        let (row, sign) = (ListTime.row(3), ListTime.sign)
         let quickly = ListTime.line.animation(opens: true)
-        for time in [row, sign] {
+        for time in [ListTime.row(0), .row(3)] {
             #expect(time.animation(to: .eventsAfterList, belongsToList: true) == quickly)
             #expect(time.animation(to: .list, belongsToList: true) == time.animation(opens: true))
             #expect(time.animation(to: .line, belongsToList: true) == time.animation(opens: false))
@@ -158,7 +176,7 @@ struct OthersListTests {
         test.finish(.tap(.others(.week)))
         let others = try #require(try test.figures().others)
         let stops = test.stops()
-        for (index, figure) in others.all.enumerated() {
+        for (index, figure) in others.listed.enumerated() {
             let stop = stops.first { $0.element.tap == .step(figure.step) }
             #expect(stop?.box == test.measures.boxOfCell(index), "\(figure.name)")
         }
@@ -193,13 +211,12 @@ struct OthersListTests {
     @Test
     func `the last row fades while the strip rises over it`() {
         test.finish(.tap(.others(.week)))
-        #expect((0..<4).map(test.measures.strengthOfCell) == [1, 1, 1, 1])
-        // In the next year no calendar has an event yet, so a single row is left.
+        #expect((0..<6).map(test.measures.strengthOfCell).allSatisfy { $0 == 1 })
+        // In the next year no calendar has an event yet, so only the row of the work is left.
         test.session.take(.move(52))
-        test.clock.go(on: 0.4)
-        let strengths = (0..<5).map(test.measures.strengthOfCell)
-        #expect(strengths[..<2] == [1, 1])
-        #expect(strengths[2...].allSatisfy { $0 < 0.1 })
+        test.clock.go(on: 0.6)
+        let strengths = (0..<6).map(test.measures.strengthOfCell)
+        #expect(strengths[..<2] == [1, 1] && strengths[2...].allSatisfy { $0 < 0.1 })
     }
 
     @Test

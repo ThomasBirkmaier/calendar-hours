@@ -43,8 +43,7 @@ struct WideOthers: View {
                     name: others.name.title,
                     lineup: lineup,
                     opened: nil,
-                    closing: 0,
-                    isSeen: true,
+                    choosing: 0,
                     take: take,
                 )
                 .fills(measures.boxOfLine)

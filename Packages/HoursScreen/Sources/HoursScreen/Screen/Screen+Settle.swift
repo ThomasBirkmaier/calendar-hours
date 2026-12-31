@@ -18,7 +18,7 @@ extension Screen {
         let atOnce =
             reducesMotion
             ? Pose.Part.allCases : hiddenSizes(at: moment) + setOutForYear(goal, at: moment)
-        if let calendar = place.open?.calendar {
+        if let calendar = place.calendarOnStrip {
             motion.show(calendar, at: moment, atOnce: reducesMotion)
         }
         if !reducesMotion { openList(goal, at: moment) }

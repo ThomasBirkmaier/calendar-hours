@@ -23,6 +23,13 @@ extension OthersLineup {
         }
         let page = places.isEmpty ? known.page(where: fits) : known.grid
         guard let page else { return nil }
-        self.init(line: page, hasPeriod: true, work: nil, room: nil, dots: dots)
+        self.init(
+            line: page,
+            only: nil,
+            hasPeriod: true,
+            room: nil,
+            hasChoice: false,
+            dots: dots,
+        )
     }
 }

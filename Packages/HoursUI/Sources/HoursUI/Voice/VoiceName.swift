@@ -33,13 +33,15 @@ struct VoiceName: Hashable {
 
     /// Returns where VoiceOver goes on when nothing has this name any more.
     ///
-    /// From days on site that are gone, it goes to the hours of the same period.
+    /// From days on site that are gone, it goes to the hours of the same period, and from the other
+    /// calendars or what closes them to the first of what stands in their place.
     ///
     /// - Parameter names: All names that there are now.
     /// - Returns: One of them, or nil as long as this one is there and when VoiceOver itself
     ///   finds the next place.
     func next(in names: [Self]) -> Self? {
-        guard !names.contains(self), case .onSite(let unit) = subject else { return nil }
-        return names.first { $0.subject == .hours(unit) }
+        guard !names.contains(self) else { return nil }
+        if case .onSite(let unit) = subject { return names.first { $0.subject == .hours(unit) } }
+        return tap?.isOfOthers == true ? names.first { $0.tap?.isOfOthers == true } : nil
     }
 }

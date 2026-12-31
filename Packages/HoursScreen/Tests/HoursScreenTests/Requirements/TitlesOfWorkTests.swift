@@ -3,7 +3,7 @@ import Testing
 
 @testable import HoursScreen
 
-/// The titles behind the actual hours of a month or a year.
+/// The titles behind the actual hours of a week, a month or a year.
 struct TitlesOfWorkTests {
     private static let work = Step.tap(.work(.month))
 
@@ -12,8 +12,8 @@ struct TitlesOfWorkTests {
 
     init() { scenario.today = Day(13, 1, 2_027) }
 
-    /// Returns the word that leads to them, once the person has done some steps.
-    private func entry(after steps: Step...) -> WorkEntry? {
+    /// Returns what leads to them, once the person has done some steps.
+    private func entry(after steps: Step...) -> OtherCalendarFigure? {
         scenario.home(after: steps).figures?.others?.work
     }
 
@@ -52,7 +52,7 @@ struct TitlesOfWorkTests {
         #expect(entry(after: Self.work)?.isOpen == true)
         scenario.removeCalendar(Scenario.work)
         let page = scenario.home(after: [Self.work]).figures
-        #expect(page?.others?.work == nil && page?.opened == nil)
+        #expect(page?.others == nil && page?.opened == nil)
         #expect(page?.month.name.title == "January" && page?.month.hours.isOpen == true)
     }
 
@@ -73,17 +73,20 @@ struct TitlesOfWorkTests {
     }
 
     @Test
-    mutating func `[SR-f27c6a7804ae/AK-j10t] nothing leads to them at rest`() {
+    mutating func `[SR-f27c6a7804ae/AK-j10t] the list leads to those of a week`() throws {
         scenario.addOther("Training", 18..<20, on: scenario.today)
-        let page = scenario.home(after: []).figures
-        #expect(page?.others?.all.count == 1 && page?.others?.work == nil)
+        scenario.add("Focus", on: monday, at(8)..<at(12))
+        let list = Step.tap(.others(.week))
+        #expect(scenario.others(after: nil)?.step == list)
+        let step = try #require(entry(after: list)?.step)
+        #expect(scenario.titles(after: list, step) == [["Focus", "4"]])
     }
 
     @Test
     func `[SR-f27c6a7804ae/AK-fgm8] they need no other calendar`() throws {
         let page = scenario.home(after: [.tap(.hours(.month)), .move(1)]).figures
         let others = try #require(page?.others)
-        #expect(others.work?.text == "Work" && others.work?.step == Self.work)
+        #expect(others.work?.name == "Work" && others.step == Self.work)
         #expect(others.all.isEmpty && others.lines.isEmpty && others.name.title == "February")
     }
 
@@ -93,8 +96,8 @@ struct TitlesOfWorkTests {
         for name in ["Training", "Choir", "Study", "Family", "Errands"] {
             scenario.addOther(name, 18..<20, on: scenario.today)
         }
-        let others = scenario.others(after: .tap(.hours(.month)), Self.work)
-        #expect(others?.work?.isOpen == true && others?.all.count == 5)
+        let others = scenario.others(after: .tap(.hours(.month)))
+        #expect(others?.work != nil && others?.all.count == 5)
         let line = others?.lines.first { $0.figures.count == 2 }
         #expect(line?.rest?.text == "+3" && line?.rest?.spoken == "3 more calendars")
         #expect(others?.page { _ in true }?.rest == nil)

@@ -1,7 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// All other calendars with their hours, two in a row.
+/// The work and all other calendars with their hours, two in a row.
 struct OthersList: View {
     private static let inRow = 2
 

@@ -5,12 +5,11 @@ import XCTest
 /// A Mac hides the names of these buttons from tests, because VoiceOver speaks others there.
 @MainActor
 final class TitlesTests: XCTestCase {
-    /// A calendar opens in a month, a title of it opens, and each tap leads back again.
+    /// A calendar opens in a month, a title of it opens, and one tap closes all of it.
     func testCalendarOpensIntoTitlesAndEvents() {
         let app = InventedApp(on: "2026-10-14")
         app.tap(.hoursOfMonth)
-        XCTAssertTrue(app.offers("Training, 16.8"))
-        app.press("Training, 16.8")
+        XCTAssertTrue(app.openTitles(of: "Training", in: "October"))
         let title = "Strength, 6.25 hours"
         XCTAssertTrue(app.offers(title))
         let words = "Thursday, 15 October: Strength from 18:30 to 19:45"
@@ -20,17 +19,30 @@ final class TitlesTests: XCTestCase {
         XCTAssertTrue(event.waitForExistence(timeout: InventedApp.patience))
         app.press(title)
         XCTAssertTrue(event.waitForNonExistence(timeout: InventedApp.patience))
-        app.press("Training, 16.8")
+        app.closeTitles()
         XCTAssertTrue(app.app.buttons[title].waitForNonExistence(timeout: InventedApp.patience))
-        XCTAssertTrue(app.isOpen(.hoursOfMonth))
+        XCTAssertTrue(app.isClosed())
+        XCTAssertTrue(app.frames("This week, 12 to 18 October"))
+    }
+
+    /// The titles of a calendar stay open from the month to the year and back to the week.
+    func testCalendarStaysOpenInAnotherPeriod() {
+        let app = InventedApp(on: "2026-10-14")
+        app.tap(.hoursOfMonth)
+        XCTAssertTrue(app.openTitles(of: "Training", in: "October"))
+        app.tap(.hoursOfYear)
+        XCTAssertTrue(app.offers("Swimming, 42 hours"))
+        XCTAssertTrue(app.frames("2026"))
+        app.tap(.hoursOfWeek)
+        XCTAssertTrue(app.frames("This week, 12 to 18 October"))
+        XCTAssertTrue(app.offers("Close the titles"))
     }
 
     /// A title with more events than have room goes to the top of the list.
     func testListGoesToTheTitleThatOpens() {
         let app = InventedApp(on: "2026-10-14")
         app.tap(.hoursOfYear)
-        XCTAssertTrue(app.offers("Training, 179"))
-        app.press("Training, 179")
+        XCTAssertTrue(app.openTitles(of: "Training", in: "2026"))
         XCTAssertTrue(app.offers("Swimming, 42 hours"))
         let title = app.app.buttons["Swimming, 42 hours"]
         let longest = app.app.buttons["Cycling, 72.5 hours"]
@@ -47,8 +59,7 @@ final class TitlesTests: XCTestCase {
     func testTitleBelowALongOneOpensInSight() {
         let app = InventedApp(on: "2026-10-14")
         app.tap(.hoursOfMonth)
-        XCTAssertTrue(app.offers("Work"))
-        app.press("Work")
+        XCTAssertTrue(app.openTitles(of: "Work", in: "October"))
         XCTAssertTrue(app.offers("Focus, 69 hours"))
         app.press("Focus, 69 hours")
         let title = app.app.buttons["Review, 1.5 hours"]
@@ -66,13 +77,11 @@ final class TitlesTests: XCTestCase {
         XCTAssertTrue(title.isHittable)
     }
 
-    /// "Work" opens the titles of the work, and another month closes the open one.
+    /// The list opens the titles of the work, and another month closes the open one.
     func testWorkOpensIntoItsTitles() {
         let app = InventedApp(on: "2026-10-14")
-        XCTAssertFalse(app.app.buttons["Work"].exists)
         app.tap(.hoursOfMonth)
-        XCTAssertTrue(app.offers("Work"))
-        app.press("Work")
+        XCTAssertTrue(app.openTitles(of: "Work", in: "October"))
         XCTAssertTrue(app.offers("Focus, 69 hours"))
         app.press("Focus, 69 hours")
         let title = app.app.buttons["Focus, 69 hours"]
@@ -83,9 +92,9 @@ final class TitlesTests: XCTestCase {
         app.go(.forward, over: .hoursOfMonth)
         XCTAssertTrue(app.offers("Focus, 69 hours"))
         XCTAssertEqual(title.valueText, "Closed")
-        app.press("Work")
+        app.closeTitles()
         XCTAssertTrue(title.waitForNonExistence(timeout: InventedApp.patience))
-        XCTAssertTrue(app.isOpen(.hoursOfMonth))
+        XCTAssertTrue(app.isClosed())
     }
 
     deinit {

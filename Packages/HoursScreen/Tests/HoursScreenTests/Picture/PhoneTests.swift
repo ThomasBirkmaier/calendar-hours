@@ -21,7 +21,7 @@ struct PhoneTests {
         (.attendance(.week), [192, 291_030.02]),
         (.attendance(.month), [243, 266_585.22]),
         (.attendance(.year), [327, 486_788.06]),
-        (.others(.week), [168, 257_949.83]),
+        (.others(.week), [169, 258_491.83]),
         (.others(.year), [179, 272_740.84]),
         (.settings(nil), [165, 278_977.19]),
     ]
@@ -30,10 +30,10 @@ struct PhoneTests {
         (.hours(.week), [198, 316_955.13]),
         (.hours(.month), [210, 280_957.72]),
         (.hours(.year), [169, 292_264.81]),
-        (.others(.week), [167, 287_719.50]),
-        (.others(.month), [210, 276_143.10]),
-        (.others(.year), [169, 284_383.52]),
-        (.other(CalendarID("Training"), .week), [113, 203_170.97]),
+        (.others(.week), [168, 290_915.84]),
+        (.others(.month), [210, 279_423.10]),
+        (.others(.year), [169, 289_728.19]),
+        (.other(CalendarID("Training"), .week), [114, 203_877.30]),
         (.other(CalendarID("Training"), .month), [142, 172_117.32]),
         (.settings(nil), [156, 292_116.22]),
     ]
