@@ -18,6 +18,8 @@ final class TitlesTests: XCTestCase {
         let words = "Thursday, 15 October: Strength from 18:30 to 19:45"
         let event = app.app.descendants(matching: .any)[words]
         XCTAssertTrue(event.waitForExistence(timeout: InventedApp.patience))
+        app.closeTitles()
+        XCTAssertTrue(event.waitForNonExistence(timeout: InventedApp.patience))
         // The next test finds the window as wide as it was.
         app.pullEdge(to: wide)
     }
