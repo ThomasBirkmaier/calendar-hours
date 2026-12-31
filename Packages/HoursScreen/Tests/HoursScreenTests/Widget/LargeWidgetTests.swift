@@ -42,12 +42,13 @@ struct LargeWidgetTests {
     }
 
     @Test
-    func `only the large widget has a glass and lists weeks`() throws {
+    func `only the two large widgets have a glass and show weeks`() throws {
         for form in WidgetPage.Form.allCases {
             let widget = try scenario.widget(form)
-            #expect((widget.glass != nil) == (form == .large))
-            #expect(widget.weeks.count == (form == .large ? 5 : 0))
-            #expect(form.listedWeeks == (form == .large ? 4 : 0))
+            let earlier = [WidgetPage.Form.large: 4, .sevenWeeks: 6][form]
+            #expect((widget.glass != nil) == (earlier != nil))
+            #expect(widget.weeks.count == (earlier.map { $0 + 1 } ?? 0))
+            #expect(form.listedWeeks == earlier ?? 0)
         }
         #expect(try scenario.widget(.large).rows.map(\.id) == [.month, .year])
     }

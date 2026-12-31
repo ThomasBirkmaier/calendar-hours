@@ -9,6 +9,9 @@ public struct WeekLine: Hashable, Sendable {
     public let filled: Double
     /// Where the target hours end, or nil when there are none to work or a cause withholds them.
     public let target: Double?
+    /// How much of the hours is on days on site, or nil for somebody who does not use days on site
+    /// and as long as nobody knows it.
+    public let onSite: Double?
 
     /// Creates the line of a week, or nil as long as nobody knows its days and when it is off as a
     /// whole.
@@ -36,5 +39,7 @@ public struct WeekLine: Hashable, Sendable {
         blocks = days
         filled = actual / length
         target = expected > .zero ? expected / length : nil
+        let siteDays = days.filter(\.isFilled).map(\.length)
+        onSite = facts.tellsDaysOnSite ? siteDays.reduce(0, +) : nil
     }
 }

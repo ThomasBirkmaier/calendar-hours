@@ -1,6 +1,10 @@
 import HoursCore
 
 extension Facts {
+    /// Whether a day with hours is known to be on site or at home, for somebody who uses days on
+    /// site.
+    var tellsDaysOnSite: Bool { countsDaysOnSite && knows(.timeWithCommute) }
+
     /// Returns whether no cause withholds a figure.
     func knows(_ figure: Figure) -> Bool { cause?.of(figure) == nil }
 

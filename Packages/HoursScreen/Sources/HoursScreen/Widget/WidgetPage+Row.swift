@@ -25,6 +25,13 @@ extension WidgetPage {
         /// What stands before the attendance rate in a line of its own, or nil without one.
         public var rateTitle: String? { onSite.map { _ in Wording.Rate.title } }
 
+        /// The name with the attendance rate behind it, such as “October · 59% on site”, or the
+        /// name alone without a rate.
+        public var nameWithRate: String {
+            guard let rate = onSite?.rate.percent.content else { return name.title }
+            return Wording.Widgets.rate(rate, of: name.title)
+        }
+
         /// What VoiceOver speaks where the row is an element of its own.
         public var spoken: String { Wording.sentence(name.spoken, joining: sentences) }
 
