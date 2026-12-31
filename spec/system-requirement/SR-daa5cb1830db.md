@@ -1,7 +1,7 @@
 ---
 id: b239a82c-aeb2-4fd6-9060-daa5cb1830db
 type: system-requirement
-status: draft
+status: approved
 title: Find a chosen calendar on each device
 rationale: The same calendar has another identifier on each device, and its account can have another name there.
 requirement-type: functional
@@ -38,6 +38,7 @@ refines:
 based-on:
   - { id: 17aec322-ec68-4d4e-bff1-72390eca0f3d, version: n2:a5f93397399535ff, title: How settings are kept in step }
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
+status-version: n2:2881d2ae1530756d
 ---
 
 The system shall apply a calendar role and the choice to leave a calendar out on each device to the calendar with the same name in the same account or, if the device has no calendar in an account of this name, to the only calendar with the same name. Two calendars with the same name in the same account are one calendar for this. A choice to leave out or to show a calendar that was made under its own account comes before one made under another.

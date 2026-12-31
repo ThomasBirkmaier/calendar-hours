@@ -1,7 +1,7 @@
 ---
 id: 99a4dada-6b65-4213-98d0-6344ecbbbdb3
 type: system-requirement
-status: draft
+status: approved
 title: Show the weekdays without a record
 rationale: Only the days show why a goal is within reach or not. The place before or after today already tells an open day from a past one.
 requirement-type: functional
@@ -22,6 +22,7 @@ based-on:
   - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:31a09453ce42bd06, title: What the views contain }
   - { id: c857e139-ddbb-4eb5-9941-1a37d8674f89, version: n2:fee7df2d44c2e835, title: How the on-site goal works }
   - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:642704b475a902db, title: Days on site are optional }
+status-version: n2:8cbc105ff11eb513
 ---
 
 The system shall show, together with the attendance rate of a month that the user opens, each weekday of this month that is not a recorded day with a mark of its own, at its place before today or from today on. Where the system shows the views as a list for large text, and where VoiceOver speaks the day, it says in words whether such a weekday is still open or was not recorded.

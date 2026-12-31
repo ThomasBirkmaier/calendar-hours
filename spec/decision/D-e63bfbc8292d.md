@@ -1,8 +1,9 @@
 ---
 id: 55c61554-177c-48c8-9b6e-e63bfbc8292d
 type: decision
-status: draft
+status: approved
 title: How current the numbers are
+status-version: n2:79ac81a4ca82516c
 ---
 
 Open:

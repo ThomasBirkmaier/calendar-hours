@@ -1,8 +1,9 @@
 ---
 id: 62568332-bad7-467f-827b-f0da1184faff
 type: decision
-status: draft
+status: approved
 title: How days off are recognised
+status-version: n2:6b63b68987102345
 ---
 
 Decided:

@@ -1,7 +1,7 @@
 ---
 id: 1b0ba8da-81df-4781-b9cc-eb5ae3eec25f
 type: system-requirement
-status: draft
+status: approved
 title: Show the events of an other calendar
 rationale: The totals of the other calendars should be as easy to check as the working hours.
 requirement-type: functional
@@ -28,6 +28,7 @@ based-on:
   - { id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f, version: n2:b39ea59c1e956e2c, title: Hour totals of other calendars }
   - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:31a09453ce42bd06, title: What the views contain }
   - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:b11c4aca83bcb97b, title: What a wide window on a Mac shows }
+status-version: n2:a6408e2532d8f034
 ---
 
 The system shall show on request the title, start time and end time of each event that counts towards the calendar hours of an other calendar or the hours of a title of work in the selected period. In a wide window the days of the selected week show them. The events of the other weeks of a month or a year stand there as soon as the user goes to these weeks.

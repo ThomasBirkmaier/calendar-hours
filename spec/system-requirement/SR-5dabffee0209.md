@@ -1,7 +1,7 @@
 ---
 id: dc14e5eb-694e-4849-a643-5dabffee0209
 type: system-requirement
-status: draft
+status: approved
 title: Treat events in a commute calendar as commute events
 rationale: A commute is no working time, and only the user knows which calendar holds commutes.
 requirement-type: functional
@@ -20,6 +20,7 @@ based-on:
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
 supersedes:
   - { id: e1febbc3-74c3-4814-b4eb-bf6a1a07eceb, version: n2:ab1bc1ef32e81de8, title: Select commute titles }
+status-version: n2:e429eb3e51aa5f43
 ---
 
 The system shall treat each timed event in a commute calendar as a commute event, whatever its title.

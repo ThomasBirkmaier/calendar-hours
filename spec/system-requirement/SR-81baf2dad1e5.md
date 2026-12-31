@@ -1,7 +1,7 @@
 ---
 id: 642c62e1-642f-4712-b21d-81baf2dad1e5
 type: system-requirement
-status: draft
+status: approved
 title: Suggest what the calendars hold
 rationale: The user should only have to confirm what is already clear from the names.
 requirement-type: functional
@@ -37,6 +37,7 @@ based-on:
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
 supersedes:
   - { id: 0e3ae0e1-e954-4dd3-af2c-295d8f228e62, version: n2:7a9435a6d734318f, title: Suggest commute titles }
+status-version: n2:9c0e6c88015e42bf
 ---
 
 As long as no calendar has ever had a calendar role, or none since the last deletion of all settings, the system shall suggest a calendar role for each calendar whose name contains role words of only this calendar role.

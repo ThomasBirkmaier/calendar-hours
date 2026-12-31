@@ -1,9 +1,10 @@
 ---
 id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45
 type: decision
-status: draft
+status: approved
 title: Days on site are optional
 rationale: For somebody to whom days on site mean nothing, the attendance rate is a field without a use.
+status-version: n2:642704b475a902db
 ---
 
 Decided:

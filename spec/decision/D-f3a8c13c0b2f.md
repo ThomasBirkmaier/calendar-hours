@@ -1,8 +1,9 @@
 ---
 id: 43b53da7-4855-4cfc-abbb-f3a8c13c0b2f
 type: decision
-status: draft
+status: approved
 title: Hour totals of other calendars
+status-version: n2:b39ea59c1e956e2c
 ---
 
 Decided:

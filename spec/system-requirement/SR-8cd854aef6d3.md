@@ -1,7 +1,7 @@
 ---
 id: c6b851ba-af56-4a45-9085-8cd854aef6d3
 type: system-requirement
-status: draft
+status: approved
 title: Show the settings beside the numbers
 rationale: The numbers show what a setting means and what a changed one does. In a window of their own the settings stand apart from what they explain.
 requirement-type: functional
@@ -26,6 +26,7 @@ refines:
 based-on:
   - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:b11c4aca83bcb97b, title: What a wide window on a Mac shows }
   - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:31a09453ce42bd06, title: What the views contain }
+status-version: n2:761abf07160484c2
 ---
 
 The system shall show the settings together with the numbers of the week, the month and the year, on a Mac in the same window. On a Mac a click on one of these numbers opens the setting that has the most to do with it.

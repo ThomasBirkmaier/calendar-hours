@@ -1,7 +1,7 @@
 ---
 id: 982f3f51-514f-4ebb-a69b-e99f88cf8e8b
 type: system-requirement
-status: draft
+status: approved
 title: Offer round widgets for several periods
 rationale: Beside the rectangular widget the week would stand there twice, and without it the week would be absent.
 requirement-type: functional
@@ -28,6 +28,7 @@ based-on:
   - { id: 6a13ceff-1827-4eb9-92cd-1b6670f677db, version: n2:ed63a2df0fadbbb1, title: What the widget contains and where it is }
   - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:642704b475a902db, title: Days on site are optional }
   - { id: 5518ea74-280c-42c3-9cf4-69ab7e782998, version: n2:81c7a8cb1ffc3c14, title: How the attendance rate is calculated }
+status-version: n2:4b256f820af84e18
 ---
 
 The system shall offer two round widgets for the Lock Screen of the iPhone, one for the current month and the current year, and one for the current week, the current month and the current year. As long as at least one calendar has the calendar role commute, they show the attendance rate of each of these periods, otherwise its actual hours, from 10 h on as whole hours. VoiceOver speaks these hours rounded to 0.1 h.

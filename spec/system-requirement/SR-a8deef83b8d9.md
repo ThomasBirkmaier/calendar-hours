@@ -1,7 +1,7 @@
 ---
 id: c469377e-7a3e-4b20-9cf9-a8deef83b8d9
 type: system-requirement
-status: draft
+status: approved
 title: Show the hours summary of the month
 rationale: "Assumed: Over a month, weeks above and below the target balance out, which no single week shows."
 requirement-type: functional
@@ -22,6 +22,7 @@ refines:
 based-on:
   - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:31a09453ce42bd06, title: What the views contain }
   - { id: 30dc40df-4eee-4611-b77a-1415cee6f29e, version: n2:cd70085753d9323e, title: How the weekly target is set }
+status-version: n2:05540a1f588be2eb
 ---
 
 The system shall offer a month view with the hours summary of the selected month.

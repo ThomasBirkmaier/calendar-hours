@@ -1,9 +1,10 @@
 ---
 id: 0e5e8802-7bcc-4178-aafd-6cdc3d68e1c1
 type: decision
-status: draft
+status: approved
 title: No account and no server
 rationale: "Assumed: A calendar holds private events, and data that never leave the device cannot be lost elsewhere."
+status-version: n2:380c35322e45c392
 ---
 
 Decided:

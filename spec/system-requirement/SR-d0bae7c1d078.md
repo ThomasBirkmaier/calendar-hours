@@ -1,7 +1,7 @@
 ---
 id: aba5a310-05e4-4243-854c-d0bae7c1d078
 type: system-requirement
-status: draft
+status: approved
 title: Evaluate each day with the weekly target of its time
 rationale: A change of the weekly target must not change the evaluation of earlier months afterwards.
 requirement-type: functional
@@ -17,6 +17,7 @@ refines:
   - { id: 98e46c89-0e64-44ec-9b0a-36fa9418bfc0, version: n2:848a471158dc8ad2, title: The weekly target can change }
 based-on:
   - { id: 30dc40df-4eee-4611-b77a-1415cee6f29e, version: n2:cd70085753d9323e, title: How the weekly target is set }
+status-version: n2:048cc4a79f3960e8
 ---
 
 From the earliest start month on, the system shall use for each day the weekly target whose start month is the latest of all start months that are not after the month of that day.

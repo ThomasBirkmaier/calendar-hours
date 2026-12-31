@@ -1,7 +1,7 @@
 ---
 id: e90984f8-8c98-4584-b0a6-fe5adc101f1a
 type: system-requirement
-status: draft
+status: approved
 title: Select sick titles
 rationale: "Sickness can be recognised only by the title. Assumed: The title can be anything."
 requirement-type: functional
@@ -28,6 +28,7 @@ refines:
 based-on:
   - { id: 62568332-bad7-467f-827b-f0da1184faff, version: n2:6b63b68987102345, title: How days off are recognised }
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
+status-version: n2:7eb15c221e2d516f
 ---
 
 The system shall let the user select the sick titles from the titles of the all-day events in the work calendar and the titles that are already sick titles. At least these are the titles of the last, the current and the next calendar year and those of the year on show.

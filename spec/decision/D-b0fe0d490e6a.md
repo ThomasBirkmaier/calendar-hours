@@ -1,9 +1,10 @@
 ---
 id: c82b21cb-934c-4037-9637-b0fe0d490e6a
 type: decision
-status: draft
+status: approved
 title: What a wide window on a Mac shows
 rationale: A Mac has more room than an iPhone, and a layout for a narrow screen leaves most of a wide window empty.
+status-version: n2:b11c4aca83bcb97b
 ---
 
 Decided:

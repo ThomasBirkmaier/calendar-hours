@@ -1,7 +1,7 @@
 ---
 id: 9bd6ee92-3d8c-4d90-ab78-6448df5fbd7e
 type: system-requirement
-status: draft
+status: approved
 title: Select a week on the strip
 rationale: The strip shows many weeks at a glance, so any of them is one touch away.
 requirement-type: functional
@@ -20,6 +20,7 @@ refines:
 based-on:
   - { id: 0dea6518-1d83-4e41-b375-55eb3517994b, version: n2:d344e60f2b30f433, title: How the app looks }
   - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:31a09453ce42bd06, title: What the views contain }
+status-version: n2:6d6a4ff45672da11
 ---
 
 The system shall select the week to which the user moves the strip and the week that the user taps on it.

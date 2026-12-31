@@ -1,7 +1,7 @@
 ---
 id: dc194e31-3f2b-4d10-8a6c-07caefd9bcf7
 type: system-requirement
-status: draft
+status: approved
 title: Leave out days on site without a commute calendar
 rationale: "For somebody to whom days on site mean nothing, the attendance rate is a field without a use, and its room is better given to the hours. Assumed: Whoever chooses no commute calendar does not want to count days on site."
 requirement-type: functional
@@ -38,6 +38,7 @@ refines:
 based-on:
   - { id: 5518ea74-280c-42c3-9cf4-69ab7e782998, version: n2:81c7a8cb1ffc3c14, title: How the attendance rate is calculated }
   - { id: 5f0262f6-47f7-4ffc-af08-a6aed3f50d45, version: n2:642704b475a902db, title: Days on site are optional }
+status-version: n2:395ef670d41f26d0
 ---
 
 As long as no calendar has the calendar role commute, the app and its widgets shall show nothing about days on site and leave no empty place for it. Only the settings say that the app does not count days on site, and what a commute calendar does.

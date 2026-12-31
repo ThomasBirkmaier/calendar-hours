@@ -1,7 +1,7 @@
 ---
 id: 6556e959-5dde-4d85-b761-a12787a3bdfc
 type: system-requirement
-status: draft
+status: approved
 title: Show the calendar hours of other calendars
 rationale: The other calendars also hold maintained times, for example for training, whose extent is visible nowhere else. In the order of the year each calendar keeps its place from week to week. On an iPhone and in a narrow window a single line leaves the room to the working hours.
 requirement-type: functional
@@ -54,6 +54,7 @@ based-on:
   - { id: 1aa6fe3c-0ef6-48ea-9ffe-9ba770169753, version: n2:31a09453ce42bd06, title: What the views contain }
   - { id: 8e2a7db1-aaf6-40af-9225-4a50ba08fa54, version: n2:8db6ac4097e38fbd, title: How calendars are assigned }
   - { id: c82b21cb-934c-4037-9637-b0fe0d490e6a, version: n2:b11c4aca83bcb97b, title: What a wide window on a Mac shows }
+status-version: n2:7e2ffeea6d0c53aa
 ---
 
 As long as neither the hours of a week nor an attendance rate nor the settings are open, the system shall show the calendar hours of the other calendars in the selected week. In a wide window only an open attendance rate and the settings take their place. While the hours of a month or a year are open, the calendar hours are those of this month or this year. Each other calendar with a timed event in the selected week or the selected year is named, the one with the most calendar hours in this year first and those with the same calendar hours in the alphabetical order of their names. If they do not all fit, the system shows as many as fit and the number of the others, and all of them on request, one part after the other where they do not all fit at once. In a wide window a calendar whose calendar hours are open is always among those shown, in the first place if it does not fit otherwise. Elsewhere it stands there alone.
