@@ -39,22 +39,27 @@ extension Scenario {
         )
     }
 
-    /// Returns the large widget once somebody has tapped weeks of its list one after the other.
+    /// Returns a large widget once somebody has tapped weeks of it one after the other.
     ///
-    /// Each week is named by what stands before its days and has the time of the tap, in minutes of
-    /// today. The widget is seen at the last one, unless another time is given.
-    func widget(tapping taps: KeyValuePairs<String, Int>, seen: Int? = nil) throws -> WidgetPage {
+    /// Each week is named by what stands before its days or below its column and has the time of
+    /// the tap, in minutes of today. The widget is seen at the last one, unless another time is
+    /// given.
+    func widget(
+        tapping taps: KeyValuePairs<String, Int>,
+        in form: WidgetPage.Form = .large,
+        seen: Int? = nil,
+    ) throws -> WidgetPage {
         var choice: WeekChoice?
         for (label, minutes) in taps {
             let time = time(on: today, minutes)
-            let list = try widget(.large, read: choice?.time ?? time, seen: time, choice: choice)
-                .weeks.dropFirst()
-            let week = try #require(list.first { $0.label == label })
+            let weeks = try widget(form, read: choice?.time ?? time, seen: time, choice: choice)
+                .weeks
+            let week = try #require(weeks.first { !$0.isRead && $0.label == label })
             choice = WeekChoice(Weeks.week(week.id), at: time)
         }
         let last = try #require(choice)
         let time = seen.map { self.time(on: today, $0) }
-        return try widget(.large, read: last.time, seen: time, choice: last)
+        return try widget(form, read: last.time, seen: time, choice: last)
     }
 
     /// Adds work without a break from the start of a day on, in hours and minutes.

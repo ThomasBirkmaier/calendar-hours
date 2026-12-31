@@ -51,7 +51,7 @@ extension WidgetPage.Glance {
         switch form {
         case .small, .lockScreen:
             self.init(ofWeek: row, facts)
-        case .medium, .large, .rectangle, .roundMonth, .roundWeek:
+        case .medium, .large, .sevenWeeks, .rectangle, .roundMonth, .roundWeek:
             return nil
         case .month:
             if let onSite = row.onSite {

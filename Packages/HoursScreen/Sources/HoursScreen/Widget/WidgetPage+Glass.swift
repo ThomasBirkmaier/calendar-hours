@@ -17,6 +17,9 @@ extension WidgetPage {
         /// What stands above the attendance rate, or nil for somebody who does not use days on site
         /// and while a cause withholds the rate.
         public let rateTitle: String?
+        /// What stands behind the attendance rate in the widget of seven weeks, which has no title
+        /// above it, or nil as well.
+        public var rateUnit: String? { rateTitle.map { _ in Wording.Widgets.onSite } }
         /// The attendance rate, or nil for somebody who does not use days on site.
         public let onSite: OnSiteFigures?
         /// Why days are off, in ever fewer words, or nothing without a day off.
