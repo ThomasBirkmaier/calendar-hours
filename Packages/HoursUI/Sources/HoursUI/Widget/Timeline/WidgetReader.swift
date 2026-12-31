@@ -10,7 +10,7 @@ struct WidgetReader: Sendable {
     let source: any CalendarSource
     /// Returns the settings as they are now.
     let settings: @Sendable () -> SettingsDocument
-    /// Returns the week that somebody has chosen last in the large widget, or nil without one.
+    /// Returns the week that somebody has chosen last in a large widget, or nil without one.
     let choice: @Sendable () -> WeekChoice?
     /// Returns the time and the clock of the device.
     let now: @Sendable () -> (time: Date, clock: DayClock)

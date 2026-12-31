@@ -105,7 +105,7 @@ struct WidgetTextTests {
         arguments: ["en_GB", "en_US"],
         [[], [.vacation, .holidays], [.work]] as [[CalendarRole]],
     )
-    func `the large widget has room for all its texts`(
+    func `the large widgets have room for all their texts`(
         region: String,
         roles: [CalendarRole],
     ) async throws {
@@ -119,8 +119,12 @@ struct WidgetTextTests {
                 countsDaysOnSite: uses,
                 weeksBack: weeksBack,
             )
-            for entry in await reader.timeline(.large).entries.prefix(4) {
-                for size in Self.largeSizes { #expect(!isCut(entry.page, .large, size)) }
+            for (form, shape) in [
+                (WidgetPage.Form.large, WidgetShape.large), (.sevenWeeks, .weeks),
+            ] {
+                for entry in await reader.timeline(form).entries.prefix(4) {
+                    for size in Self.largeSizes { #expect(!isCut(entry.page, shape, size)) }
+                }
             }
         }
     }
