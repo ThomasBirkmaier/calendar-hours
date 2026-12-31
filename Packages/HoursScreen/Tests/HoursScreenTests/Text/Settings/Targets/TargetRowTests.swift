@@ -49,9 +49,13 @@ struct TargetRowTests {
     }
 
     @Test
-    mutating func `[SR-47c34919e8f1/AK-dhb0] the only target can go as well`() throws {
+    mutating func `[SR-47c34919e8f1/AK-dhb0] [SR-b330488915bd/AK-hjnq] the only one only goes`()
+        throws
+    {
         try scenario.apply(scenario.targets.rows.last?.removal?.change)
-        let removal = try #require(scenario.targets.rows.first?.removal)
+        let row = try #require(scenario.targets.rows.first)
+        #expect(row.start == "At first" && row.hours.text == "40\u{202F}h" && row.move == nil)
+        let removal = try #require(row.removal)
         #expect(removal.text == "Remove the weekly target")
         try scenario.apply(removal.change)
         #expect(scenario.targets.rows.isEmpty && scenario.week().hours.target == .nothing)
@@ -87,7 +91,9 @@ struct TargetRowTests {
     }
 
     @Test
-    mutating func `a new target starts after today and after all others`() throws {
+    mutating func `[SR-c70b3ebf8bbf/AK-vj4s] [SR-c70b3ebf8bbf/AK-gp9k] a new one starts after all`()
+        throws
+    {
         #expect(scenario.targets.addition.text == "Add a change")
         try scenario.apply(scenario.targets.addition.change)
         try scenario.apply(scenario.targets.addition.change)

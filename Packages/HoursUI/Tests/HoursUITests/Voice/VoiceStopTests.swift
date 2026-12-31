@@ -43,8 +43,9 @@ struct VoiceStopTests {
         #expect(titles.count > 1)
         let all = test.spoken(of: try test.figures()).figures
         #expect(before.map(\.spoken) + titles + behind.map(\.spoken) == all.map(\.spoken))
-        #expect(behind.first?.tap?.isOfOthers == true)
-        #expect(before.last?.tap == step.map(Tap.step))
+        #expect(behind.first?.tap == .step(.close))
+        // The line itself opens the list again.
+        #expect(before.last?.tap == .step(.tap(.others(.month))))
         let order = stops.map { VoiceOrder.priority(of: $0, in: stops) }
         #expect(zip(order, order.dropFirst()).allSatisfy { $0 > $1 })
         #expect(order.allSatisfy { VoiceOrder.strip < $0 && $0 < VoiceOrder.sentences })
@@ -94,7 +95,7 @@ struct VoiceStopTests {
     @Test(
         arguments: [
             nil, Step.tap(.hours(.week)), .tap(.hours(.month)), .tap(.hours(.year)),
-            .tap(.others(.week)),
+            .tap(.others(.week)), .tap(.work(.week)), .tap(.work(.month)),
         ],
         [false, true],
     )
@@ -112,7 +113,7 @@ struct VoiceStopTests {
         let boxes = test.stops()
             .filter { $0.element.tap != nil }
             .map(\.box)
-        #expect(boxes.count > 6)
+        #expect(boxes.count > 4)
         #expect(boxes.allSatisfy { $0.width >= 24 && $0.height >= 24 })
         for (index, box) in boxes.enumerated() {
             for other in boxes.dropFirst(index + 1) {

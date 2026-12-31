@@ -32,33 +32,44 @@ struct Drawing {
         self.init(of: canvas, on: .white)
     }
 
-    /// Paints a view on an area of some points, with one pixel for each.
-    init(of content: some View, on ground: Color, width: Int = 100, height: Int = 100) {
+    /// Paints a view on an area of some points, with one pixel for each or with several side by
+    /// side.
+    init(
+        of content: some View,
+        on ground: Color,
+        width: Int = 100,
+        height: Int = 100,
+        density: Int = 1,
+    ) {
         let view = content.frame(
             width: Double(width),
             height: Double(height),
             alignment: .topLeading,
         )
-        var bytes = [UInt8](repeating: 255, count: width * height)
-        ImageRenderer(content: view.background(ground))
+        let (columns, rows) = (width * density, height * density)
+        var bytes = [UInt8](repeating: 255, count: columns * rows)
+        let renderer = ImageRenderer(content: view.background(ground))
+        renderer.scale = Double(density)
+        renderer
             .render { size, paint in
                 bytes.withUnsafeMutableBytes { buffer in
                     let context = unsafe CGContext(
                         data: buffer.baseAddress,
-                        width: width,
-                        height: height,
+                        width: columns,
+                        height: rows,
                         bitsPerComponent: 8,
-                        bytesPerRow: width,
+                        bytesPerRow: columns,
                         space: CGColorSpaceCreateDeviceGray(),
                         bitmapInfo: CGImageAlphaInfo.none.rawValue,
                     )
                     guard let context, size.width > 0 else { return }
+                    context.scaleBy(x: Double(density), y: Double(density))
                     paint(context)
                 }
             }
         pixels = bytes
-        self.width = width
-        self.height = height
+        self.width = columns
+        self.height = rows
     }
 
     /// Returns how wide a view is when nothing limits it, in points.
@@ -98,6 +109,15 @@ struct Drawing {
     func feet(from left: Int, to right: Int) -> [Int] {
         let isDark = (0..<height).map { row in (left..<right).contains { isPainted($0, row) } }
         return isDark.indices.dropFirst().filter { isDark[$0 - 1] && !isDark[$0] }
+    }
+
+    /// Returns the row in which most of some columns end at the bottom, which is the foot of the
+    /// letters there.
+    func commonFoot(from left: Int, to right: Int) -> Int? {
+        let ends = (left..<right)
+            .compactMap { column in (0..<height).last { isPainted(column, $0) } }
+        let counts = Dictionary(grouping: ends) { $0 }.mapValues(\.count)
+        return counts.max { ($0.value, $0.key) < ($1.value, $1.key) }?.key
     }
 
     /// Returns how bright the points of a row are.

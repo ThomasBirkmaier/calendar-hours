@@ -86,10 +86,12 @@ struct PeriodOffTests {
     @Test
     mutating func `[SR-37fd60dba474/AK-vwgj] a widget says that the week is off`() throws {
         scenario.addAllDay("Hiking", on: days)
-        for form in [WidgetPage.Form.small, .medium, .lockScreen] {
+        for form in [WidgetPage.Form.small, .medium, .rectangle, .lockScreen] {
             let week = try #require(scenario.widget(form).rows.first)
             #expect(week.hours.text == "Off" && week.week == nil)
         }
         #expect(try scenario.widget(.lockScreen).text == "This week Off")
+        let large = try scenario.widget(.large)
+        #expect(large.glass?.hours.text == "Off" && large.weeks.first?.line == nil)
     }
 }

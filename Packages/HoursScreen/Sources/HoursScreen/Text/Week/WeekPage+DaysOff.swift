@@ -34,5 +34,18 @@ extension WeekPage {
             }
             return groups.compactMap { days in days.first?.dayOff.map { Self(days, $0) } }
         }
+
+        /// Returns the days off of a week with each reason once, in the order in which they begin.
+        ///
+        /// It is for a place where no reason stands below its days.
+        static func byReason(in week: [DayRecord]) -> [Self] {
+            let reasons = week.compactMap { $0.dayOff.map(DayOffText.init) }
+            let known = reasons.enumerated()
+                .filter { index, reason in !reasons.prefix(index).contains(reason) }
+            return known.compactMap { _, reason in
+                let days = week.filter { $0.dayOff.map(DayOffText.init) == reason }
+                return days.first?.dayOff.map { Self(days, $0) }
+            }
+        }
     }
 }

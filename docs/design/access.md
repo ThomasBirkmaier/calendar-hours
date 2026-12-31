@@ -35,7 +35,8 @@ bottom.
   events of an open day stand between it and the next day. In the picture the days stand side by side, and
   there VoiceOver speaks all of them before the events, and what is open on the strip after all figures.
   Each is a row with its name on the left and its figure on the right, or below it when both do not fit.
-- "Work" is a row above the calendars whenever it would stand in their line. Its titles come out below it.
+- "Work" is a row above the calendars whenever it has titles to open. All of them stand there at any time, so no
+  list opens here. The titles come out below their row, and the same row closes them.
 - The settings are the same sentences. A sentence may take several lines, its words stay whole.
 - The buttons at the bottom keep their places and their size. The system blurs the texts that go on below
   them, as it does at the top.
@@ -49,10 +50,11 @@ The order is that of the meaning, not of the place:
    the week open, each day, then the events of the day that is touched;
 3. the month: hours and target, target up to today, attendance rate, remaining days, split;
 4. the year in the same way;
-5. "Work" with the period, "Work, October", while it stands in the line, and the other calendars, each with the
-   period; behind the open one of them its titles, and behind the open title its events, day by day; then
-   "2 more calendars" or "Close the list". Of two with the same name each says its account, because on the
-   screen nothing but a dot tells them apart: "Calendar, Home, October: 6 hours";
+5. the line of the other calendars, one button that says all of them with their hours and opens the list. In the
+   list: the work and the calendars, each with the period, "Work, October", then "Close the list". With titles
+   open: the open calendar, which leads to the list, its titles, and behind the open title its events, day by
+   day, then "Close the titles". Of two with the same name each says its account, because on the screen nothing
+   but a dot tells them apart: "Calendar, Home, October: 6 hours";
 6. what is open on the strip: the days behind an attendance rate, the weeks of a month, the months of a
    year;
 7. the strip;

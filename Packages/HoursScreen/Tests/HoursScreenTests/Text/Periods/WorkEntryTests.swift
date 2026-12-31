@@ -4,14 +4,15 @@ import Testing
 
 @testable import HoursScreen
 
-/// Where the word for the work stands beside the other calendars.
+/// Where the work stands beside the other calendars.
 struct WorkEntryTests {
     private static let training = CalendarID("Training")
 
     private var scenario = Scenario()
 
-    /// Returns the word on the home screen once something has been tapped and everything rests.
-    private func entry(after taps: Place.Open...) -> WorkEntry? {
+    /// Returns the hours of the work beside the calendars once something has been tapped and
+    /// everything rests.
+    private func entry(after taps: Place.Open...) -> OtherCalendarFigure? {
         scenario.home(after: taps.map(Step.tap)).figures?.others?.work
     }
 
@@ -27,28 +28,40 @@ struct WorkEntryTests {
 
     @Test(
         arguments: [
-            (.hours(.week), nil), (.hours(.month), .closed), (.hours(.year), .closed),
-            (.work(.month), .open), (.work(.year), .open), (.other(training, .week), nil),
-            (.other(training, .month), .closed), (.other(training, .year), .closed),
-            (.others(.month), nil), (.attendance(.month), nil), (.remaining, nil),
-            (.settings(nil), nil),
-        ] as [(Place.Open, SpokenHome.Element.Disclosure?)]
+            (nil, [false]), (.hours(.week), []), (.hours(.month), [false]),
+            (.hours(.year), [false]),
+            (.work(.week), [true]), (.work(.month), [true]), (.work(.year), [true]),
+            (.other(training, .week), [false]), (.others(.month), [false]),
+            (.attendance(.month), []),
+            (.remaining, [false]), (.settings(nil), []),
+        ] as [(Place.Open?, [Bool])]
     )
-    mutating func `it is there while the hours of a month or a year are open, and open or not`(
-        open: Place.Open,
-        state: SpokenHome.Element.Disclosure?,
+    mutating func `it is known wherever the calendars stand, and open or not`(
+        open: Place.Open?,
+        isOpen: [Bool],
     ) {
         scenario.addOther("Training", 18..<20, on: scenario.today)
-        #expect(entry(after: open).map(SpokenHome.Element.init)?.disclosure == state)
-        #expect(entry() == nil)
+        let work = scenario.home(after: [open.map(Step.tap)]).figures?.others?.work
+        let entries = [work].compactMap(\.self)
+        #expect(entries.map(\.isOpen) == isOpen && entries.map(\.isMarked) == isOpen)
     }
 
     @Test
-    func `it says the period only to VoiceOver, because the hours stand above it`() {
+    mutating func `it has the actual hours of the period`() {
+        scenario.add("Focus", on: scenario.today, at(8)..<at(12))
         let (month, year) = (entry(after: .hours(.month)), entry(after: .work(.year)))
-        #expect(month?.text == "Work" && month?.spoken == "Work, October")
-        #expect(year?.text == "Work" && year?.spoken == "Work, 2026")
+        #expect(month?.name == "Work" && month?.spoken == "Work, October: 4 hours")
+        #expect(month?.hours == .known("4") && month?.hoursNumber == 4)
+        #expect(year?.spoken == "Work, 2026: 4 hours")
         #expect(month?.step == .tap(.work(.month)) && year?.step == .tap(.work(.year)))
+    }
+
+    @Test
+    func `without other calendars nothing leads to it in a week at rest, but its titles stay`() {
+        #expect(entry() == nil && scenario.others(after: nil) == nil)
+        let week = scenario.others(after: .tap(.hours(.month)), .tap(.work(.month)), .frame(.week))
+        #expect(week?.opened?.id == .work && week?.step == .tap(.work(.week)))
+        #expect(week?.closing?.tap == .step(.close))
     }
 
     @Test(arguments: [756.0, 1_120])
@@ -57,6 +70,7 @@ struct WorkEntryTests {
         for open in [Place.Open.hours(.month), .work(.month), .other(Self.training, .year)] {
             let figures = scenario.figures(in: width, after: [.tap(open)])
             #expect(figures?.others?.all.count == 1 && figures?.others?.work == nil)
+            #expect(figures?.others?.step == nil && figures?.others?.closing == nil)
             #expect(figures?.coveredOthers == nil && figures?.opened == nil)
         }
     }
@@ -65,14 +79,14 @@ struct WorkEntryTests {
     mutating func `it stays while a month is read and while only days off are uncertain`() {
         let month = Step.tap(.hours(.month))
         let unread = scenario.home(after: [month, .move(300)]).figures
-        #expect(unread?.month.hours.actual == .waiting && unread?.others?.work != nil)
+        #expect(unread?.month.hours.actual == .waiting && unread?.others?.work?.hours == .waiting)
         scenario.removeCalendar(Scenario.vacation)
         #expect(entry(after: .hours(.month)) != nil)
     }
 
     @Test(
         arguments: [
-            [.hours(.month)], [.work(.month)], [.other(training, .month)],
+            [.hours(.month)], [.work(.month)], [.other(training, .month)], [.others(.month)],
         ] as [[Place.Open]]
     )
     mutating func `what is open stays so in the line while the settings come over it`(
@@ -96,6 +110,13 @@ struct WorkEntryTests {
             #expect(rest.others == nil && rest.coveredOthers == nil)
         }
         #expect(scenario.home(after: []).figures?.coveredOthers == nil)
+    }
+
+    @Test
+    func `without other calendars its titles of a week are known until they have closed`() throws {
+        let (onWay, rest) = try figures(after: [.work(.week), .hours(.week)])
+        #expect(onWay.others == nil && onWay.coveredOthers?.opened?.id == .work)
+        #expect(rest.others == nil && rest.coveredOthers == nil)
     }
 
     @Test(arguments: [(.month, .year), (.year, .month)] as [(Period.Unit, Period.Unit)])

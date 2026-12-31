@@ -34,12 +34,17 @@ struct TonePalette: Equatable {
         static let strongerDark = 0.5
     }
 
-    /// How strong the tones are on a wallpaper, for which the system gives the colour.
+    /// How strong the tones are where the system gives the colour.
     private enum OnWallpaper {
         private static let soft = 0.85
         private static let rail = 0.55
+        private static let line = 0.3
+        private static let siteAway = 0.5
+        private static let homeAway = 0.65
         /// The tones that do not have their full strength.
-        static let strengths = [Tone.soft: soft, .rail: rail]
+        static let strengths = [
+            Tone.soft: soft, .rail: rail, .line: line, .siteAway: siteAway, .homeAway: homeAway,
+        ]
     }
 
     /// The greys that are not white in a widget without hues, usually and with more contrast.
@@ -90,11 +95,14 @@ struct TonePalette: Equatable {
     private let contrast: ColorSchemeContrast
     /// Whether glass lies on the sheet.
     private var hasGlass = false
-    /// Whether everything stands on the wallpaper of the Lock Screen.
+    /// Whether everything stands on the wallpaper, where the system gives the colour.
     private var isOnWallpaper = false
     /// Whether the system takes the background and all hues away.
     private var isWithoutHue = false
 
+    /// Whether nothing but its strength tells a tone from another, so that a word has to be cut out
+    /// of what is filled.
+    var isOfOneColor: Bool { isOnWallpaper || isWithoutHue }
     /// The background of everything.
     var ground: Color { color(of: Self.ground) }
     /// The background of a widget.
@@ -143,7 +151,8 @@ struct TonePalette: Equatable {
         return palette
     }
 
-    /// Returns the tones for the Lock Screen: one colour of the system in several strengths.
+    /// Returns the tones for the Lock Screen and for a clear or tinted Home Screen: one colour of
+    /// the system in several strengths.
     func onWallpaper() -> Self {
         var palette = self
         palette.isOnWallpaper = true

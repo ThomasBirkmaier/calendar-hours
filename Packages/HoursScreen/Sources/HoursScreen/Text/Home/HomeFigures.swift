@@ -22,7 +22,7 @@ public struct HomeFigures: Hashable, Sendable {
     ///
     /// They are known while the days of a week, a rate or the settings come into their place or
     /// leave it, tell of the same time as all figures, and fade on this way. Nobody can tap them.
-    /// Without other calendars it is the word for the work, also while its month or year closes.
+    /// Without other calendars it is what leads to the titles of the work, also while it closes.
     public let coveredOthers: OtherCalendars?
     /// All other calendars for a menu, also while something else has their place above the strip,
     /// or none on a screen without a title bar, which has no menus.

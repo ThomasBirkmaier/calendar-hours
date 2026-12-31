@@ -36,13 +36,6 @@ extension HomeMeasures {
         }
     }
 
-    /// The row of the other calendars, as long as only a line of them is on show.
-    ///
-    /// The titles of one of them can lie between it and the strip. They speak for themselves.
-    private var line: CGRect {
-        box(from: columns.left, to: columns.right, top: heights.others, foot: boxOfLine.maxY)
-    }
-
     /// Returns where VoiceOver stops above the strip and on it, in the order in which it goes.
     ///
     /// The buttons at the foot and the notices between them speak for themselves.
@@ -57,8 +50,7 @@ extension HomeMeasures {
     ///     a sheet.
     ///   - cause: The word that leads to absent figures, or nil when it is not seen.
     ///   - openDay: The day whose events are open, or nil.
-    ///   - lineup: The work and the calendars that have room in their line. What it leaves out
-    ///     leads to the list of all.
+    ///   - lineup: The calendars that have room in their line.
     /// - Returns: The stops.
     func stops(
         of figures: HomeFigures,
@@ -67,9 +59,7 @@ extension HomeMeasures {
         _ openDay: OpenDay?,
         _ lineup: OthersLineup?,
     ) -> [VoiceStop] {
-        let hasWork = lineup?.work != nil
-        let elements = SpokenHome(.figures(figures), showing: lineup?.line, hasWork: hasWork)
-            .figures
+        let elements = SpokenHome(.figures(figures), showing: lineup?.line).figures
         let boxOfCause = boxOfCause(with: cause, above: days)
         let ofFigures = self.boxes(of: figures, days)
         let boxes = boxes(
@@ -81,7 +71,7 @@ extension HomeMeasures {
         )
         var (last, name) = (Tap?.none, VoiceName(subject: nil, tap: nil))
         var numbers: [VoiceName: Int] = [:]
-        let open = elements.firstIndex { $0.tap?.isOfTitles == true && $0.disclosure == .open }
+        let open = elements.firstIndex { $0.tap?.isOfOthers == true && $0.disclosure == .open }
         return elements.enumerated()
             .compactMap { order, element in
                 last = element.tap ?? last
@@ -131,13 +121,8 @@ extension HomeMeasures {
         if case .cause(let cause) = figures.week.note, let tap = cause.button.tap {
             found.append((tap, boxOfCause))
         }
-        if isListed {
-            found += figures.others.map(boxesOfList) ?? []
-        } else if let lineup, !places.isEmpty {
-            found += boxes(of: lineup)
-        } else {
-            let calendars = taps.filter(\.isOfOthers)
-            found += zip(calendars, line.columns(calendars.count))
+        if let others = figures.others {
+            found += boxes(of: others, lineup, for: taps.filter(\.isOfOthers))
         }
         let known = Set(found.map(\.0))
         // What is open on the strip stands there one behind the other: the weeks of a month, the

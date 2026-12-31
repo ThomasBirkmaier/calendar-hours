@@ -1,3 +1,5 @@
+import HoursCore
+
 extension Wording {
     /// The widgets and the age of their figures.
     enum Widgets {
@@ -6,11 +8,30 @@ extension Wording {
         static let noWorkCalendar = "No work calendar"
         static let outdated = "Open the app to refresh"
         static let outdatedShort = "Open app"
-        /// Stands behind the name of a month and below its attendance rate.
+        /// Stands before the present week as long as another one is read.
+        static let now = "Now"
+        /// Stands behind the name of a month and above the attendance rates of a round widget.
         static let onSite = "on site"
+        /// Stands there above hours.
+        static let hours = "hours"
+
+        /// Returns the letter of a period, which is all that a round widget has room for.
+        static func letter(of unit: Period.Unit) -> String {
+            switch unit {
+            case .week: "W"
+            case .month: "M"
+            case .year: "Y"
+            }
+        }
 
         /// Returns target hours that stand by themselves, such as “Target 151.2”.
         static func target(_ hours: String) -> String { "Target \(hours)" }
+
+        /// Tells the hours and why nothing stands behind them, such as “37.5 h, calendar missing”.
+        static func hours(_ hours: String, beside cause: String) -> String {
+            "\(hours), \(cause.lowercased())"
+        }
+
         static func asOf(_ time: String) -> String { "As of \(time)" }
     }
 }

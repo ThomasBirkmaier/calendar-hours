@@ -37,13 +37,17 @@ struct WidgetPageTests {
 
     @Test
     mutating func `one short text says the most important`() throws {
-        #expect(try scenario.widget(.lockScreen).text == "This week 37.5 / 36")
+        let whole = try scenario.widget(.lockScreen)
+        #expect(whole.text == "This week 37.5 / 36" && whole.longText == nil)
         scenario.removeCalendar(Scenario.vacation)
-        #expect(try scenario.widget(.lockScreen).text == "This week 37.5 h")
         scenario.removeCalendar(Scenario.work)
-        #expect(try scenario.widget(.lockScreen).text == "Calendars missing")
-        let later = scenario.time(on: Day(1, 12, 2_026), 0)
-        #expect(try scenario.widget(.lockScreen, seen: later).text == "Open app")
+        let cause = try scenario.widget(.lockScreen)
+        #expect(cause.text == "Calendars missing" && cause.longText == "Calendars missing")
+        let later = try scenario.widget(
+            .lockScreen,
+            seen: scenario.time(on: Day(1, 12, 2_026), 0),
+        )
+        #expect(later.text == "Open app" && later.longText == "Open the app to refresh")
     }
 
     @Test
@@ -86,7 +90,7 @@ struct WidgetPageTests {
         (Day(19, 10, 2_026), "As of 14 Oct 12:00", "As of 14 October 12:00"),
         (Day(30, 11, 2_026), "As of 14 Oct 12:00", "As of 14 October 12:00"),
     ])
-    func `the age has the day when it was another one`(
+    func `[SR-cb242e3203aa/AK-qqqn] [SR-cb242e3203aa/AK-sfpp] an older age has its day`(
         day: Day,
         text: String,
         spoken: String,
@@ -97,16 +101,20 @@ struct WidgetPageTests {
     }
 
     @Test(arguments: WidgetPage.Form.allCases)
-    func `after the next month a widget asks to open the app`(form: WidgetPage.Form) throws {
+    func `[SR-d8ac060163a0/AK-qbf7] after the next month a widget asks to open the app`(
+        form: WidgetPage.Form
+    ) throws {
         let seen = scenario.time(on: Day(1, 12, 2_026), 0)
         let widget = try scenario.widget(form, seen: seen)
-        #expect(widget.rows.isEmpty && widget.age == nil)
+        #expect(widget.rows.isEmpty && widget.glass == nil && widget.weeks.isEmpty)
+        #expect(widget.age == nil)
         #expect(widget.note?.text == "Open the app to refresh")
         #expect(widget.spoken == "Open the app to refresh")
     }
 
     @Test
-    func `before the first reading the widget has only the names`() throws {
+    func `[SR-368881d98c89/AK-x52v] before the first reading the widget has only the names`() throws
+    {
         let schedule = WidgetSchedule(readingAt: scenario.time, clock: scenario.clock)
         let entry = try #require(schedule.entries.first)
         let widget = WidgetPage(.medium, at: entry, scenario.unread, .british)

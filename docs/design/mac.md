@@ -214,7 +214,7 @@ WITH, all feet and the bar of 2026 are 10 less in these sheets, where its two ro
 
 ## Other calendars in page and sheet
 
-- **Page:** the line of the iPhone. "+2" at its end leads to the next calendars in the same line.
+- **Page:** the line of the iPhone, but each calendar is a button. "+2" leads to the next ones in the same line.
 - **Sheet:** two columns with 28 between them and three rows. The first place has the period: "This week",
   "October" or "2026". Names stand left and hours right, 15. With more than five calendars there are four,
   and the last place, such as "+7", leads to the next ones. Nothing opens for this.
@@ -237,10 +237,10 @@ WITH, all feet and the bar of 2026 are 10 less in these sheets, where its two ro
 | Click on | Column | Page and sheet |
 | --- | --- | --- |
 | hours of the week | opens and closes the days | back to the week when something else is open, else nothing |
-| hours of October or 2026 | weeks or months on the strip | the same; no figure moves |
+| hours of October or 2026 | weeks or months on the strip; an open list or calendar stays | the same; no figure moves, and a calendar stays |
 | days on site | the grid; the share gets large | the grid; nothing above the strip moves |
-| a calendar | its hours on the strip, and above it those of its titles | its hours on the strip, and its events in the days |
-| "Work", a title | the titles of work, the events of the title | neither is there |
+| a calendar | the list of all calendars, and there: its hours on the strip, and above it those of its titles | its hours on the strip, and its events in the days |
+| "Work", a title | in the list the titles of work; the events of the title | neither is there |
 | a week on the strip | goes there | the same |
 | a day of the grid of a week or a month | goes to its week, closes the grid, opens the hours | the same; the days show this week |
 | a day of the grid of a year | goes to its week, the grid stays | the same |

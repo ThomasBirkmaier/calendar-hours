@@ -19,12 +19,17 @@ struct RowFrame {
     let times: [WeekChange.Seen<WrittenHour>]
     /// How much is seen of all times of day, which an opened week without an event does not have.
     let seen: Double
+    /// How much is there of the line at the time that it is.
+    ///
+    /// Only the week of today has it, as long as its times of day hold this time and today has a
+    /// row.
+    let now: Double
 
     /// The frame of a week that has not been read, beside which this one comes or goes: the rows
     /// stay where they are, and nothing of them is seen.
     var unread: Self {
         let days = Weekday.allCases.map { Row(height: $0.isWorkingDay ? 1 : 0, seen: 0) }
-        return Self(rows: days, hours: hours, times: [], seen: 0)
+        return Self(rows: days, hours: hours, times: [], seen: 0, now: 0)
     }
 
     /// Returns the frame on the way to another one, which goes evenly from the scale of one to that
@@ -41,6 +46,7 @@ struct RowFrame {
             hours: hours.mixed(with: next.hours, change.part),
             times: change.seen(times, next.times),
             seen: change.seen(seen, next.seen),
+            now: change.seen(now, next.now),
         )
     }
 }

@@ -12,7 +12,7 @@ struct CauseTextTests {
     }
 
     @Test
-    func `an open access is asked for by the system`() {
+    func `[SR-8a9bc32dd819/AK-kxmr] an open access is asked for by the system`() {
         let text = CauseText(.accessUndecided)
         #expect(text.title == "No calendar access")
         #expect(
@@ -38,7 +38,7 @@ struct CauseTextTests {
     }
 
     @Test
-    func `without a work calendar the way leads to its choice`() {
+    func `[SR-8277161abbbc/AK-byyz] without a work calendar the way leads to its choice`() {
         let text = CauseText(.noWorkCalendar)
         #expect(text.title == "Which calendar is for work?" && text.detail == nil)
         #expect(text.button.text == "Choose")
@@ -54,7 +54,7 @@ struct CauseTextTests {
     }
 
     @Test
-    func `a missing calendar has its role and the way leads to the choice of another one`() {
+    func `[SR-8277161abbbc/AK-wbj1] a missing calendar leads to the choice of another one`() {
         let text = missing(["Trips": .vacation])
         #expect(text.title == "Vacation calendar missing" && text.detail == nil)
         #expect(text.spoken == "Vacation calendar missing: Trips")
@@ -77,7 +77,7 @@ struct CauseTextTests {
     }
 
     @Test
-    func `all missing calendars are spoken, those with work first`() {
+    func `[SR-8277161abbbc/AK-hr8y] all missing calendars are spoken, those with work first`() {
         let two = missing(["Vacation": .vacation, "Holidays": .holidays])
         #expect(two.title == "Calendars missing")
         #expect(two.spoken == "Calendars missing: Vacation and Holidays")

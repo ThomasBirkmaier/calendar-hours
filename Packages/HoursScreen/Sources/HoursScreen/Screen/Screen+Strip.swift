@@ -43,15 +43,20 @@ extension Screen {
         case .lifted:
             touch?.lift()
             settle(at: moment)
-        case .rested:
-            // The finger that has stopped the strip leaves about now, and this may be reported
-            // later. The wait also has a beginning, so that a clock which is set back ends it.
-            let leaving = moment - Design.Touch.leaving..<moment + Design.Touch.leaving
-            noTaps = noTaps?.clamped(to: leaving)
-            guard touch != nil else { return }
-            touch = nil
-            settle(at: moment)
+        case .thrown(let speed): glide(with: speed, at: moment)
+        case .rested: comeToRest(at: moment)
         }
+    }
+
+    /// Ends the touch that is on the strip, because nothing moves it any more.
+    private mutating func comeToRest(at moment: Date) {
+        // The finger that has stopped the strip leaves about now, and this may be reported later.
+        // The wait also has a beginning, so that a clock which is set back ends it.
+        let leaving = moment - Design.Touch.leaving..<moment + Design.Touch.leaving
+        noTaps = noTaps?.clamped(to: leaving)
+        guard touch != nil else { return }
+        touch = nil
+        settle(at: moment)
     }
 
     /// Takes the strip along by a number of points, but not while two fingers zoom it.
@@ -150,7 +155,7 @@ extension Screen {
 
     /// Returns 1 while the strip follows the finger, or -1 while a year is seen, in which the
     /// glass follows it.
-    private func direction(at moment: Date) -> Double {
+    func direction(at moment: Date) -> Double {
         pose(at: moment).unit == .year ? -1 : 1
     }
 

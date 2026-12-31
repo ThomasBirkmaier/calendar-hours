@@ -29,6 +29,11 @@ struct CalendarWeeks {
             .reduce(into: [:]) { longest, week in
                 longest.merge(week.hours, uniquingKeysWith: max)
             }
-        sizes = CalendarSizes(longest: longest, years: years, ends: ends)
+        sizes = CalendarSizes(
+            longest: longest,
+            years: years,
+            ends: ends,
+            hasWork: facts.knows(.actualHours),
+        )
     }
 }

@@ -21,7 +21,7 @@ struct WidgetRoomTests {
         height: Double,
         arrangement: (places: MediumPlaces, day: Double),
     ) {
-        let room = WidgetRoom(of: CGSize(width: 2 * height, height: height), hasRows: true)
+        let room = WidgetRoom(of: CGSize(width: 2 * height, height: height), in: .medium)
         let measures = WidgetMeasures(size: room.size, grid: PixelGrid(density: 3))
         let (places, day) = arrangement
         for index in places.rows.indices.dropLast() {
@@ -39,16 +39,26 @@ struct WidgetRoomTests {
     @Test(arguments: [(141.0, 141.0 / 155), (155, 1), (170, 1)])
     func `only a low widget gets smaller, and it fills its size`(height: Double, part: Double) {
         let size = CGSize(width: 292, height: height)
-        let room = WidgetRoom(of: size, hasRows: true)
+        let room = WidgetRoom(of: size, in: .medium)
         #expect(room.part == part)
         #expect(abs(room.size.width * part - size.width) < 0.001)
         #expect(abs(room.size.height * part - size.height) < 0.001)
     }
 
+    @Test(arguments: [(321.0, 324.0), (364, 382), (378, 394), (382, 400)])
+    func `the large widget is always arranged at the same height`(width: Double, height: Double) {
+        let room = WidgetRoom(of: CGSize(width: width, height: height), in: .large)
+        #expect(abs(room.size.height - 394) < 0.001)
+        #expect(abs(room.size.width * room.part - width) < 0.001)
+        #expect(abs(room.size.height * room.part - height) < 0.001)
+        // So nearly the same width is left in all of them.
+        #expect((372...394).contains(room.size.width))
+    }
+
     @Test
     func `a widget on the Lock Screen keeps its size`() {
         let size = CGSize(width: 76, height: 76)
-        let room = WidgetRoom(of: size, hasRows: false)
+        let room = WidgetRoom(of: size, in: .circle)
         #expect(room.size == size && room.part == 1)
     }
 }

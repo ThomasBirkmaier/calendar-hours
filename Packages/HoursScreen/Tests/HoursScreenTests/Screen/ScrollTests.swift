@@ -8,7 +8,7 @@ struct ScrollTests {
     private static let opens: [Place.Open?] = [nil, .hours(.month), .hours(.year)]
 
     @Test(arguments: [-6_000.0, -900, -40, 0, 300, 2_500, 8_000], opens)
-    func `a flick rests on a week that lies in the direction of the finger`(
+    func `[SR-6448df5fbd7e/AK-cc34] [SR-6448df5fbd7e/AK-cvy9] a flick rests on a week on its way`(
         speed: Double,
         open: Place.Open?,
     ) {
@@ -94,7 +94,9 @@ struct ScrollTests {
     }
 
     @Test(arguments: [-900.0, -150, -30, 30, 150, 900])
-    func `in a year the cursor stays under the finger and inside the year`(way: Double) {
+    func `[SR-6448df5fbd7e/AK-gm3k] in a year the cursor follows the finger and stays inside`(
+        way: Double
+    ) {
         var screen = Screen.on()
         screen.take(.tap(.hours(.year)), at: start - 9)
         let cursor = screen.scale(at: start).cursor

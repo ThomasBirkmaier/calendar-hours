@@ -11,14 +11,14 @@ extension ReadEvent {
     ///   - week: The week with the events that stand in the rows.
     ///   - space: The room of the rows at rest.
     ///   - formats: How the device writes times.
-    ///   - clock: How each hour of the day is written.
+    ///   - clock: Tells the time and how each hour is written.
     ///   - ruler: Tells the widths of the texts.
     init?(
         _ reading: EventReading,
         in week: WeekTimes,
         _ space: RowSpace,
         _ formats: Formats,
-        _ clock: [String],
+        _ clock: WallClock,
         _ ruler: Ruler,
     ) {
         let position = reading.event.position

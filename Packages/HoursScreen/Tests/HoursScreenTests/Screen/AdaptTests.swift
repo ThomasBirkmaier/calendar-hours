@@ -56,7 +56,9 @@ struct AdaptTests {
         nil, Place.Open.hours(.week), .hours(.month), .hours(.year), .attendance(.week),
         .remaining, .others(.week), .other(CalendarID("Training"), .month),
     ])
-    func `what is open stays open and the strip keeps its week`(open: Place.Open?) {
+    func `[SR-2c61623dd3eb/AK-csr7] [SR-2c61623dd3eb/AK-bzn7] what is open stays, and the week`(
+        open: Place.Open?
+    ) {
         var screen = screen(440)
         screen.take(.visit(week: 1_300), at: start)
         if let open { screen.take(.tap(open), at: start) }
@@ -87,7 +89,7 @@ struct AdaptTests {
     }
 
     @Test
-    func `with less motion another arrangement is there at once`() {
+    func `[SR-29bf303a5f31/AK-st83] with less motion another arrangement is there at once`() {
         var screen = screen(440)
         screen.reducesMotion = true
         screen.adapt(to: .window(1_120), at: start)

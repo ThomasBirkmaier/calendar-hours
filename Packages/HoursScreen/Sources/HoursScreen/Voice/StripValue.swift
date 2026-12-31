@@ -36,7 +36,7 @@ public struct StripValue: Hashable, Sendable {
         previousName = Wording.Voice.previous(unit)
         let period = facts.name(of: place.period(place.unit), formats)
         value = period.spoken
-        valueWithFigures = Self.figures(of: period, place.open?.calendar, facts, formats)
+        valueWithFigures = Self.figures(of: period, place.calendarOnStrip, facts, formats)
     }
 
     /// Returns what the hours of the work or of a calendar say of a period.
@@ -52,7 +52,7 @@ public struct StripValue: Hashable, Sendable {
                 shown,
                 among: facts.namesakes,
                 in: name,
-                beside: nil,
+                beside: .nothing,
                 summary,
                 formats,
             )

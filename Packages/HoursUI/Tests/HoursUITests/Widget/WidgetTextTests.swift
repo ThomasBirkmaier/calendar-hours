@@ -15,6 +15,10 @@ struct WidgetTextTests {
     nonisolated private static let mediumSizes = [
         (292, 141), (329, 155), (338, 158), (364, 170),
     ]
+    /// The sizes of the large widget, which is arranged in nearly the same width in all of them.
+    nonisolated private static let largeSizes = [
+        (321, 324), (329, 345), (364, 382), (378, 394),
+    ]
     private static let today = Day(14, in: Month(10, of: 2_026))
 
     /// Returns a reader that finds some calendars no longer, for somebody who uses days on site or
@@ -23,8 +27,9 @@ struct WidgetTextTests {
         without roles: [CalendarRole],
         region: String = "en_GB",
         countsDaysOnSite: Bool = true,
+        weeksBack: Int? = nil,
     ) throws -> WidgetReader {
-        try WidgetReader(on: today, region: region) { settings in
+        try WidgetReader(on: today, region: region, weeksBack: weeksBack) { settings in
             settings.countDaysOnSite(countsDaysOnSite)
             for role in roles {
                 let title = role == .work ? "Office" : "US Holidays of \(role.rawValue)"
@@ -75,10 +80,48 @@ struct WidgetTextTests {
                 for side in [141, 158, 170] { #expect(!isCut(entry.page, .small, (side, side))) }
             }
         }
-        for form in [WidgetPage.Form.lockScreen, .roundMonth] {
-            let page = try #require(await reader.timeline(form).entries.first).page
-            #expect(!isCut(page, .circle, (76, 76)))
-            #expect(form == .roundMonth || !isCut(page, .rectangle, (172, 76)))
+    }
+
+    @Test(
+        arguments: ["en_GB", "de_DE"],
+        [[], [.vacation], [.commute], [.vacation, .holidays], [.work]] as [[CalendarRole]],
+    )
+    func `the Lock Screen has room for all texts`(
+        region: String,
+        roles: [CalendarRole],
+    ) async throws {
+        for uses in [true, false] {
+            let reader = try Self.reader(without: roles, region: region, countsDaysOnSite: uses)
+            for form in [WidgetPage.Form.lockScreen, .roundMonth, .roundWeek] {
+                let page = try #require(await reader.timeline(form).entries.first).page
+                for side in [60, 76] { #expect(!isCut(page, .circle, (side, side))) }
+            }
+            let page = try #require(await reader.timeline(.rectangle).entries.first).page
+            for size in [(158, 60), (172, 76)] { #expect(!isCut(page, .rectangle, size)) }
+        }
+    }
+
+    @Test(
+        arguments: ["en_GB", "en_US"],
+        [[], [.vacation, .holidays], [.work]] as [[CalendarRole]],
+    )
+    func `the large widget has room for all its texts`(
+        region: String,
+        roles: [CalendarRole],
+    ) async throws {
+        let cases: [(usesDaysOnSite: Bool, weeksBack: Int?)] = [
+            (true, nil), (true, 1), (false, nil),
+        ]
+        for (uses, weeksBack) in cases {
+            let reader = try Self.reader(
+                without: roles,
+                region: region,
+                countsDaysOnSite: uses,
+                weeksBack: weeksBack,
+            )
+            for entry in await reader.timeline(.large).entries.prefix(4) {
+                for size in Self.largeSizes { #expect(!isCut(entry.page, .large, size)) }
+            }
         }
     }
 
@@ -106,13 +149,16 @@ struct WidgetTextTests {
         #expect(widths[0] > widths[1] + 8 && widths[1] > 40)
     }
 
-    @Test
-    func `the line above the time tells the role of the calendar if it has room`() async throws {
-        let reader = try Self.reader(without: [.work])
+    @Test(arguments: [(CalendarRole.work, 120), (.vacation, 180)])
+    func `the line above the time has more words if it has room`(
+        role: CalendarRole,
+        narrow: Int,
+    ) async throws {
+        let reader = try Self.reader(without: [role])
         let page = try #require(await reader.timeline(.lockScreen).entries.first).page
-        let note = try #require(page.note)
-        #expect(page.text == note.short && note.text != note.short)
-        for (width, text) in [(300, note.text), (120, note.short)] {
+        let long = try #require(page.longText)
+        #expect(page.text != long)
+        for (width, text) in [(300, long), (narrow, page.text)] {
             let view = WidgetView(page: page, shape: .line)
             // The system gets the text itself and not a box around it.
             let words = Text(verbatim: text)

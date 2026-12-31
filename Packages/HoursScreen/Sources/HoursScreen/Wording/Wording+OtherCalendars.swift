@@ -2,6 +2,7 @@ extension Wording {
     /// The calendars whose hours stand beside the work.
     enum OtherCalendars {
         static let closeList = "Close the list"
+        static let closeTitles = "Close the titles"
         static let spokenNoHours = "no hours"
         /// What the number of the others leads to where the next ones take the place of these.
         static let nextPage = "More calendars"

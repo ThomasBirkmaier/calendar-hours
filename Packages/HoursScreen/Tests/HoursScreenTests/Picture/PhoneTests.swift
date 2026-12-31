@@ -15,25 +15,25 @@ struct PhoneTests {
 
     private static let withDaysOnSite: [State] = [
         (nil, [168, 259_958.14]),
-        (.hours(.week), [201, 291_566.86]),
+        (.hours(.week), [203, 293_374.19]),
         (.hours(.month), [211, 226_247.58]),
         (.hours(.year), [179, 279_489.48]),
         (.attendance(.week), [192, 291_030.02]),
         (.attendance(.month), [243, 266_585.22]),
         (.attendance(.year), [327, 486_788.06]),
-        (.others(.week), [168, 257_949.83]),
+        (.others(.week), [169, 258_491.83]),
         (.others(.year), [179, 272_740.84]),
         (.settings(nil), [165, 278_977.19]),
     ]
     private static let withoutDaysOnSite: [State] = [
         (nil, [167, 291_349.45]),
-        (.hours(.week), [196, 315_106.46]),
+        (.hours(.week), [198, 316_955.13]),
         (.hours(.month), [210, 280_957.72]),
         (.hours(.year), [169, 292_264.81]),
-        (.others(.week), [167, 287_719.50]),
-        (.others(.month), [210, 276_143.10]),
-        (.others(.year), [169, 284_383.52]),
-        (.other(CalendarID("Training"), .week), [113, 203_170.97]),
+        (.others(.week), [168, 290_915.84]),
+        (.others(.month), [210, 279_423.10]),
+        (.others(.year), [169, 289_728.19]),
+        (.other(CalendarID("Training"), .week), [114, 203_877.30]),
         (.other(CalendarID("Training"), .month), [142, 172_117.32]),
         (.settings(nil), [156, 292_116.22]),
     ]
@@ -59,7 +59,7 @@ struct PhoneTests {
         let rest = max(screen.restsFrom(at: start), start)
         let (pose, scale) = (screen.pose(at: rest), screen.scale(at: rest))
         let runner = strip.runner(on: scale)
-        let week = WeekPicture(above: strip)
+        let week = WeekPicture(above: strip).telling(scenario.time)
             .drawing(pose, in: room, scenario.week().note, width: Ruler.width(of:_:))
         let months = runner.months.flatMap { [$0.name, $0.figure].compactMap(\.self) }
         let marks = strip.marks(on: scale) + runner.marks + runner.labels + months + runner.cursor

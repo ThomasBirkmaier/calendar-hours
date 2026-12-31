@@ -13,7 +13,7 @@ public struct MainScene: Scene {
 
     #if os(macOS)
         @State
-        private var window = WindowState()
+        private var window = WindowState(clock: ContinuousClock())
     #else
         /// What the menu tells of the strip, or nil before the window is there.
         @State

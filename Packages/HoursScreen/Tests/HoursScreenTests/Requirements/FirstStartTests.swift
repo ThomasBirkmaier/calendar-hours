@@ -120,7 +120,8 @@ struct FirstStartTests {
     }
 
     @Test
-    mutating func `nothing counts when the settings are left`() {
+    mutating func `[SR-8ac6055709a2/AK-h8yk] [SR-8ac6055709a2/AK-s9vm] only a confirmation counts`()
+    {
         scenario.calendars = ["Work", "Commute"]
         scenario.addCommute(on: monday)
         #expect(home.figures?.month.onSite?.rate.percent == .known("100%"))
@@ -128,6 +129,7 @@ struct FirstStartTests {
         closed.take(.back, at: start)
         let left = scenario.home(on: closed, at: closed.restsFrom(at: start)).figures
         #expect(left?.week.note == .cause(CauseText(.noWorkCalendar)))
+        #expect(left?.week.hours.text == "–")
         #expect(scenario.settings == SettingsDocument())
     }
 

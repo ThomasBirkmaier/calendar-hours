@@ -22,13 +22,31 @@ extension WidgetPage {
         /// and for somebody who does not use days on site.
         public let onSite: OnSiteFigures?
 
-        /// The name with the hours, such as “This week 37.5 / 36”.
-        var text: String {
-            [name.title, hours.text, hours.behindActual].compactMap(\.self)
-                .joined(separator: " ")
-        }
+        /// What stands before the attendance rate in a line of its own, or nil without one.
+        public var rateTitle: String? { onSite.map { _ in Wording.Rate.title } }
+
+        /// What VoiceOver speaks where the row is an element of its own.
+        public var spoken: String { Wording.sentence(name.spoken, joining: sentences) }
 
         /// The sentences that VoiceOver speaks.
         let sentences: [String]
+    }
+}
+
+extension WidgetPage.Row {
+    /// Returns the row in one short text: the name with the hours, such as “This week 37.5 / 36”,
+    /// or the hours with the cause that withholds their target.
+    func text(beside cause: WidgetPage.Note?) -> String {
+        guard let cause else { return words([name.title]) }
+        return Wording.Widgets.hours(words([]), beside: cause.short)
+    }
+
+    /// Returns the name as well where a cause has taken its place, or nil without a cause.
+    func longText(beside cause: WidgetPage.Note?) -> String? {
+        cause.map { Wording.Widgets.hours(words([name.title]), beside: $0.short) }
+    }
+
+    private func words(_ first: [String]) -> String {
+        (first + [hours.text, hours.behindActual].compactMap(\.self)).joined(separator: " ")
     }
 }

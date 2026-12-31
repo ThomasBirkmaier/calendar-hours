@@ -52,9 +52,6 @@ struct HomeView: View {
     @State
     private var pointed: SpokenHome.Element.Subject?
 
-    /// What closes the list of all calendars, or nil while it is not open.
-    var closing: Step? { open?.unitOfList.map { .tap(.others($0)) } }
-
     /// The name of the period whose hours the other calendars show, or nil when there are none.
     ///
     /// An open list has a name in a year without any as well, because the name closes it. The name
@@ -123,11 +120,14 @@ struct HomeView: View {
                 measures: measures,
             ) { take(.step($0)) }
         } else if let nameOfOthers {
+            // Those that only fade below something else take no finger.
+            if let present = figures.others {
+                OthersButtons(others: present, measures: measures) { take(.step($0)) }
+            }
             OthersView(
                 name: nameOfOthers,
                 others: others,
                 lineup: lineup,
-                closing: closing,
                 stage: memory.stage(with: open),
                 measures: measures,
                 turn: turn,

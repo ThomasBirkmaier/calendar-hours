@@ -13,9 +13,9 @@ public struct Place: Hashable, Sendable {
         case attendance(Period.Unit)
         /// The weekdays of the month and what they mean for the on-site goal.
         case remaining
-        /// The hours of each title of the work in a month or a year.
+        /// The hours of each title of the work.
         case work(Period.Unit)
-        /// The totals of all other calendars.
+        /// The list of the work and all other calendars with their hours.
         case others(Period.Unit)
         /// The hours of each title of one other calendar.
         case other(CalendarID, Period.Unit)
@@ -63,7 +63,7 @@ public struct Place: Hashable, Sendable {
     /// `SettingsPage` leaves it out without a commute calendar.
     var opened: Opened? {
         didSet {
-            if opened?.calendar != oldValue?.calendar { event = nil }
+            if opened?.source?.calendar != oldValue?.source?.calendar { event = nil }
             if opened?.onShow != oldValue?.onShow { title = nil }
         }
     }
@@ -100,8 +100,19 @@ public struct Place: Hashable, Sendable {
     /// them close, also below the settings.
     public var hasList: Bool { opened?.hasList == true }
 
-    /// The other calendar whose hours are open, also below the settings, or nil.
-    var calendar: CalendarID? { opened?.calendar }
+    /// The other calendar whose hours are open or marked in the open list, also below the settings,
+    /// or nil.
+    var calendar: CalendarID? { opened?.source?.calendar }
+
+    /// The other calendar whose hours the strip shows in place of the work, or nil.
+    ///
+    /// It stays there while the list is open in which it is marked.
+    public var calendarOnStrip: CalendarID? { isInSettings ? nil : calendar }
+
+    /// Whose titles the open list marks, because it has taken their place, or nil.
+    var marked: TitleSource? {
+        if case .list(let source, _) = opened { source } else { nil }
+    }
 
     /// The length of the period that the strip frames and that a step in time moves by.
     public var unit: Period.Unit { open?.unit ?? .week }
@@ -152,9 +163,10 @@ extension Place {
 extension Place {
     /// Opens something, or closes it when it is open.
     ///
-    /// The settings also close when one of their questions is open. The titles of an other calendar
-    /// take the place of the list and lead back to it, while the list takes theirs for good. What
-    /// is open for another length of time does not close, but goes over to this one.
+    /// The settings also close when one of their questions is open. The titles of a calendar take
+    /// the place of the list and lead back to it, while the list takes theirs for good and marks
+    /// the calendar. What is open for another length of time does not close, but goes over to this
+    /// one. So do the list and the titles when the hours of another length are tapped.
     ///
     /// The events of a day lie as a sheet on the opened week. A tap on anything beside it only
     /// takes the sheet away, so that nobody loses the week with it.
@@ -169,15 +181,28 @@ extension Place {
         if isInSettings, !target.isSettings {
             // No figure below the settings is marked as open, so what is tapped there opens.
             closeSettings(home)
+            if case .hours(let unit) = target, let kept = opened, kept.staysForHours {
+                opened = kept.framing(unit)
+                return
+            }
             opened = nil
         }
-        if let figure = Opened(target, after: opened) {
+        if case .hours(let unit) = target, let kept = opened, kept.staysForHours {
+            opened = kept.afterTap(onHoursOf: unit)
+        } else if let figure = Opened(target, after: opened) {
             toggle(figure)
         } else if target == .settings(nil), isInSettings {
             closeSettings(home)
         } else if case .settings(let question) = target {
             cover = .settings(cover == .settings(question) ? nil : question)
         }
+    }
+
+    /// Closes all that is open and stays in the week that is read.
+    mutating func close(home: Day) {
+        hideDay()
+        closeSettings(home)
+        opened = nil
     }
 
     /// Goes to the day of today and keeps open what is open.
@@ -205,8 +230,8 @@ extension Place {
     /// Goes back one step.
     ///
     /// It leads from the rules to what lies below them, from a day to what is open, from the
-    /// settings to what was open before them, from one calendar to the list of all when it came
-    /// from there, and at last to rest.
+    /// settings to what was open before them, from the titles of a calendar to the list when they
+    /// came from there, and at last to rest.
     ///
     /// - Parameter home: The day that the person reads once the settings have closed.
     mutating func goBack(home: Day) {
@@ -251,26 +276,5 @@ extension Place {
     private mutating func toggle(_ figure: Opened) {
         let next = opened?.onShow == figure.onShow ? opened?.behind : figure
         opened = countsDaysOnSite ? next : next?.withoutRates
-    }
-}
-
-extension Place.Open {
-    /// Whether the settings are open, with a question or without one.
-    var isSettings: Bool { if case .settings = self { true } else { false } }
-
-    /// The calendar whose hours the strip shows in place of the work, or nil.
-    public var calendar: CalendarID? {
-        if case .other(let calendar, _) = self { calendar } else { nil }
-    }
-
-    /// The length of the period that the strip frames meanwhile.
-    var unit: Period.Unit {
-        switch self {
-        case .hours(let unit), .attendance(let unit), .work(let unit), .others(let unit),
-            .other(_, let unit):
-            unit
-        case .remaining: .month
-        case .settings: .year
-        }
     }
 }

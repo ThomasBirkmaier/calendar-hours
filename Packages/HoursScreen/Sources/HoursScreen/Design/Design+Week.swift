@@ -96,6 +96,15 @@ extension Design {
         static let edge = 1.0...8
     }
 
+    /// The line at the time that it is, in the row of today.
+    enum NowInRow {
+        /// The space on each side of it in a block and in a commute.
+        static let air = 1.333
+        /// How far beside a text it leaves out the height of this text, and from where on it has
+        /// its whole length again.
+        static let textSides = 2.0...4
+    }
+
     /// What goes and what comes on the way from one week to another and while the week opens, in
     /// parts of the way.
     enum WeekChange {

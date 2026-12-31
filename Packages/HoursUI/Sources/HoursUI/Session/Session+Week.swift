@@ -1,5 +1,6 @@
 import Foundation
 import HoursCore
+import HoursDevice
 import HoursScreen
 
 extension Session {
@@ -13,6 +14,7 @@ extension Session {
     func week(at moment: Date, _ note: WeekPage.Note?, in light: Light) -> WeekDrawing {
         let (pose, widths) = (screen.pose(at: moment), widths)
         return weekPicture.lit(by: light)
+            .telling(model.time)
             .drawing(
                 pose,
                 in: screen.room,

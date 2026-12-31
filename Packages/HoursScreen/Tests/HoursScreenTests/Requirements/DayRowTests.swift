@@ -82,4 +82,16 @@ struct DayRowTests {
         #expect(row?.dayOff?.title == "Hiking" && row?.dayOff?.kind == "Vacation")
         #expect(row?.hours == .nothing && row?.kind == nil && row?.noEvents == nil)
     }
+
+    @Test
+    mutating func `[SR-1c33d6fc41d7/AK-c22y] an empty day has no number`() {
+        scenario.add("Project", on: monday, at(9)..<at(12))
+        #expect(scenario.days()[2].weekday == "Wed" && hours[2] == "–")
+    }
+
+    @Test
+    mutating func `[SR-1c33d6fc41d7/AK-w5b2] an empty weekend has no rows`() {
+        scenario.add("Project", on: monday, at(9)..<at(12))
+        #expect(scenario.days().map(\.weekday) == ["Mon", "Tue", "Wed", "Thu", "Fri"])
+    }
 }

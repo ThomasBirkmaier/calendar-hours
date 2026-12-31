@@ -1,7 +1,7 @@
 ---
 id: e1febbc3-74c3-4814-b4eb-bf6a1a07eceb
 type: system-requirement
-status: draft
+status: obsolete
 title: Select commute titles
 rationale: The title of a commute can be anything, so the app cannot prescribe it.
 requirement-type: functional
@@ -32,4 +32,4 @@ based-on:
 
 The system shall let the user select the commute titles from the titles of the timed events in the work calendar and the titles that are already commute titles.
 
-This contradicts “Treat events in a commute calendar as commute events”, and the app follows that requirement. Open: Is this requirement obsolete? Assumed: Yes, because no title means commute time any more.
+Obsolete: No title means commute time any more. “Treat events in a commute calendar as commute events” is what the app follows.

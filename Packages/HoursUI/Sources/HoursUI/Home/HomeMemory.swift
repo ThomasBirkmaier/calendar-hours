@@ -38,8 +38,8 @@ struct HomeMemory: Equatable {
     func stage(with open: Place.Open?) -> OthersStage {
         switch open {
         case .others: stage.tiesLineToEvents ? .listAfterEvents : .list
-        case .other: stage == .line ? .line : .eventsAfterList
-        case .hours, .attendance, .remaining, .work, .settings, nil: .line
+        case .work, .other: stage == .line ? .line : .eventsAfterList
+        case .hours, .attendance, .remaining, .settings, nil: .line
         }
     }
 }

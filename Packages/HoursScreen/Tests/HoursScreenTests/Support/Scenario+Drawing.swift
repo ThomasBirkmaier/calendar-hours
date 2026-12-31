@@ -22,7 +22,7 @@ extension Scenario {
             known,
             .british,
         )
-        return WeekPicture(above: strip)
+        return WeekPicture(above: strip).telling(time)
     }
 
     /// Returns what is seen of this week in a pose with a part of its days open.

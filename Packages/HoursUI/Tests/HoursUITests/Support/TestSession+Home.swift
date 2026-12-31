@@ -21,17 +21,23 @@ extension TestSession {
 
     /// Returns what the package says that VoiceOver speaks of the screen now.
     func spoken(of figures: HomeFigures) -> SpokenHome {
-        let lineup = lineup(of: figures)
-        return SpokenHome(
-            .figures(figures),
-            showing: lineup?.line,
-            hasWork: lineup?.work != nil,
-        )
+        SpokenHome(.figures(figures), showing: lineup(of: figures)?.line)
     }
 
     /// Returns the days of the week and the places of their texts now.
     func drawing() throws -> WeekDrawing {
         session.week(at: clock.now, try figures().week.note, in: .full)
+    }
+
+    /// Returns where the line at the time that it is stands, or nil when there is none.
+    func placeOfNow() throws -> Double? {
+        for mark in try drawing().marks where mark.tone == .now {
+            guard case .line(let line) = mark.form, line.start.left == line.end.left else {
+                continue
+            }
+            return line.start.left
+        }
+        return nil
     }
 
     /// Returns everything above the strip as it is now, without anybody who taps it.

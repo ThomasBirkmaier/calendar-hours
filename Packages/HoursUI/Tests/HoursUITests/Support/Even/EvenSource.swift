@@ -61,6 +61,11 @@ final class EvenSource: CalendarSource {
         signal.yield()
     }
 
+    /// Grants the access in the settings of the system, which tell the app nothing of it.
+    func grantAccess() {
+        decision.withLock { $0 = .granted }
+    }
+
     func snapshot(of days: [ClosedRange<Day>], clock: DayClock) -> Snapshot {
         let noon = clock.start(of: today) + 43_200
         return Snapshot(

@@ -54,9 +54,15 @@ struct WeekScene {
     /// - Parameters:
     ///   - today: The weekday of today.
     ///   - distance: How far the present week is away, in weeks.
+    ///   - clock: Tells the time that it is.
     ///   - light: The light in which it is seen.
     /// - Returns: The marks, what lies behind first.
-    func marks(today: Weekday, _ distance: Double, _ light: Light) -> [Mark] {
+    func marks(
+        today: Weekday,
+        _ distance: Double,
+        _ clock: WallClock,
+        _ light: Light,
+    ) -> [Mark] {
         let seen = space.seen * space.days
         guard seen > 0 else { return [] }
         let hours = HoursPicture(
@@ -69,6 +75,7 @@ struct WeekScene {
         )
         let picture = DayLinePicture(week: week, line: line, space: space)
         let present = picture.today(below: days[today.rawValue].whole, distance)
+        let time = days[clock.day.weekday.rawValue].line(at: clock.hour, week.frame.now * seen)
         let marks =
             hours.marks().lit(by: light, as: .scale) + days.dropFirst().map(\.hairline)
             + picture.marks().lit(by: light, as: .target)
@@ -77,7 +84,7 @@ struct WeekScene {
         // What only takes something away does so to the end. If it faded with what it covers, the
         // inside of a day at home would be grey on the way.
         return marks.map { $0.tone == .open ? $0 : $0.faded(to: seen) }
-            + [present].compactMap(\.self)
+            + [present].compactMap(\.self) + time
     }
 
     /// Places the texts of the days.

@@ -10,7 +10,9 @@ struct AccessQuestionTests {
     private enum Failure: Error { case interrupted }
 
     @Test(arguments: [EKAuthorizationStatus.notDetermined, .writeOnly])
-    func `an undecided access is granted after a yes`(before: EKAuthorizationStatus) async throws {
+    func `[SR-8a9bc32dd819/AK-nmfz] the system asks, and a yes counts`(
+        before: EKAuthorizationStatus
+    ) async throws {
         let status = Mutex(before)
         let question = AccessQuestion { status.withLock(\.self) }
         #expect(question.access == .undecided)
@@ -45,7 +47,9 @@ struct AccessQuestionTests {
     }
 
     @Test(arguments: [EKAuthorizationStatus.fullAccess, .denied, .restricted])
-    func `a decided access asks nothing`(status: EKAuthorizationStatus) async throws {
+    func `[SR-8a9bc32dd819/AK-myt4] a decided access asks nothing`(status: EKAuthorizationStatus)
+        async throws
+    {
         var asked = 0
         try await AccessQuestion { status }
             .ask {

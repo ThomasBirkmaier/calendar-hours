@@ -14,15 +14,21 @@ struct WidgetShapeTests {
         week: WidgetPage.Form,
         month: WidgetPage.Form,
     ) {
-        #expect(shape.form(isOfMonth: false) == week && shape.form(isOfMonth: true) == month)
+        #expect(shape.form(of: .hours) == week && shape.form(of: .month) == month)
+    }
+
+    @Test
+    func `the round widget of all periods has the week as well`() {
+        #expect(WidgetShape.circle.form(of: .periods) == .roundWeek)
     }
 
     @Test
     func `the system colours all widgets of the Lock Screen and no other one`() {
-        let shapes = [WidgetShape.small, .medium, .rectangle, .circle, .line]
-        #expect(shapes.map(\.isOnWallpaper) == [false, false, true, true, true])
-        #expect(
-            shapes.map { $0.form(isOfMonth: false) == .lockScreen } == shapes.map(\.isOnWallpaper)
-        )
+        let shapes = [WidgetShape.small, .medium, .large, .rectangle, .circle, .line]
+        #expect(shapes.map(\.isOnWallpaper) == [false, false, false, true, true, true])
+        let forms: [WidgetPage.Form] = [
+            .small, .medium, .large, .rectangle, .lockScreen, .lockScreen,
+        ]
+        #expect(shapes.map { $0.form(of: .hours) } == forms)
     }
 }

@@ -174,21 +174,24 @@ struct CalendarPictureTests {
         }
         let sizes = scenario.picture.calendars.sizes
         #expect(sizes.longest[Self.training] == 9 && sizes.longest[CalendarID("Study")] == 3)
-        // Two calendars stand beside each other. The last week of 2025 also holds the first days
-        // of 2026, and there the list names all three.
+        // Two stand beside each other, and the work is the first of them. The last week of 2025
+        // also holds the first days of 2026, and there the list names all three calendars.
         let days = [Day(8, 1, 2_026), Day(1, 1, 2_026), Day(18, 12, 2_025)]
-        #expect(days.map(sizes.lines) == [1, 2, 1])
+        #expect(days.map(sizes.lines) == [1, 2, 2])
         for day in days {
-            let named = scenario.home(after: [.tap(.others(.week)), .day(day)]).figures?.others?.all
+            let named = scenario.home(after: [.tap(.others(.week)), .day(day)]).figures?.others?
+                .listed
             #expect(Double(((named?.count ?? 0) + 1) / 2) == sizes.lines(beside: day))
         }
         // Who reads 2025 reads two of them at its end, and a year without any has one line.
-        #expect([Day(31, 12, 2_025), Day(14, 10, 2_030)].map(sizes.lines) == [1, 1])
+        #expect([Day(31, 12, 2_025), Day(14, 10, 2_030)].map(sizes.lines) == [2, 1])
     }
 
     @Test
     mutating func `a missing work calendar leaves a calendar its hours`() {
         scenario.removeCalendar(Scenario.work)
         #expect(blocks(scale()).count == 2 && !scenario.picture.isEmpty)
+        // Then the list has no place for the work either.
+        #expect(!scenario.picture.calendars.sizes.hasWork)
     }
 }

@@ -26,7 +26,7 @@ October                  152.8 h
 | month and year | name and "152.8 h", alone in the middle of their row, their foot 6 below it | name and "–" |
 | strip | columns without target and ring, their days filled as in the line of the week; short hairline of the cursor | empty scale |
 | grid of days | if it was open, each day with hours or a commute keeps its block, filled or as an outline as above, and its date. There are no dots, because nobody knows which of the other days are off | empty |
-| other calendars | as always | as always, but without "Work"; its titles close, and the month or the year stays open |
+| other calendars | as always | as always, but the list is without "Work"; its titles close, and the month or the year stays open |
 
 A commute makes a day one on site even when it is off. So no missing calendar can change that, and only the
 rate is withheld. The time with the commute stays as well while a calendar of days off is missing.

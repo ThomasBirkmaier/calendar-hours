@@ -66,4 +66,30 @@ struct EventsPlanTests {
         let list = events.grid.list(of: plan.counts, below: plan.name)
         #expect(list.top == events.grid.space.top + events.grid.row)
     }
+
+    @Test
+    func `[SR-3c8e16507705/AK-kgwr] a name that the line shortens stands whole above`() async throws
+    {
+        let name = "Choir of the old town and its halls 1, 2"
+        #expect(name.count == 40)
+        let source = OfficeSource(clubs: 3)
+        source.createClub(name, playingAt: TestClock(.wednesday, hour: 12).now)
+        let test = try TestSession(source: source) { OfficeSource.choose(in: &$0) }
+        test.session.adapt(
+            to: Room(size: Size(width: 375, height: 667)),
+            reducesMotion: false,
+        )
+        await test.follow { !$0.picture.isEmpty }
+        test.rest()
+        let calendars = try #require(try test.figures().others).all
+        test.finish(try #require(calendars.first { $0.name == name }).step)
+        #expect(test.lineup(of: try test.figures())?.room != nil)
+        let events = try test.events()
+        #expect(events.name == name)
+        // It takes as many lines as it needs, and the list begins below them.
+        let plan = EventsPlan(for: events, text: 1, test.session.widths)
+        #expect(plan.name > 0)
+        let list = events.grid.list(of: plan.counts, below: plan.name)
+        #expect(list.top > events.grid.space.top)
+    }
 }

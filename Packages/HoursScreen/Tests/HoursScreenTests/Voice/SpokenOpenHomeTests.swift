@@ -72,12 +72,11 @@ struct SpokenOpenHomeTests {
         #expect(
             scenario.elements(.hours(.year)).contains { $0.spoken == "October: actual 0 hours" }
         )
-        let titles = scenario.elements(calendar).dropFirst(7).prefix(6).map(\.spoken)
+        let titles = scenario.elements(calendar).dropFirst(7).prefix(5).map(\.spoken)
         #expect(
             titles == [
-                "Work, October", "Training, October: 2 hours",
-                "Event, Wednesday, 14 October, 2 hours",
-                "Wednesday, 14 October: Event from 18:00 to 20:00", "Choir, October: 1 hour",
+                "Training, October: 2 hours", "Event, Wednesday, 14 October, 2 hours",
+                "Wednesday, 14 October: Event from 18:00 to 20:00", "Close the titles",
                 "Week 40, 1 to 4 October: no hours",
             ]
         )
@@ -86,19 +85,18 @@ struct SpokenOpenHomeTests {
     }
 
     @Test
-    mutating func `what a line of calendars leaves out opens their list, which can be closed`() {
+    mutating func `the line says how many calendars it leaves out`() {
         for title in ["Training", "Choir", "Study"] {
             scenario.addOther(title, 18..<20, on: scenario.today)
         }
-        let list = Step.tap(.others(.week))
-        for (count, words) in [(1, "2 more calendars"), (2, "1 more calendar"), (3, nil)] {
-            let page = scenario.home(after: [])
+        let page = scenario.home(after: [])
+        for (count, words) in [(1, "2 more calendars"), (2, "1 more calendar"), (3, "2 hours")] {
             let line = page.figures?.others?.lines.first { $0.figures.count == count }
-            let elements = SpokenHome(page, showing: line).elements.filter { $0.tap == .step(list) }
-            #expect(elements.map(\.spoken) == [words].compactMap(\.self))
+            let button = SpokenHome(page, showing: line).elements
+                .first { $0.tap == .step(.tap(.others(.week))) }
+            #expect(button?.spoken.hasSuffix(", \(words)") == (count < 3))
+            #expect(button?.spoken.hasSuffix(words) == true)
         }
-        let closing = scenario.elements(.others(.week)).filter { $0.tap == .step(list) }
-        #expect(closing.map(\.spoken) == ["Close the list"])
     }
 
     @Test

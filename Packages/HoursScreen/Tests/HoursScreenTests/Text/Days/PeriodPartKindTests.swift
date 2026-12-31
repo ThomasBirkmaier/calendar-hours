@@ -21,7 +21,8 @@ struct PeriodPartKindTests {
     }
 
     @Test
-    func `an open rate of a year has the rates of the months`() {
+    func `[SR-9fc8474ed592/AK-vwhn] [SR-9fc8474ed592/AK-ktk3] a year has the rates of its months`()
+    {
         let months = scenario.parts(of: .attendance(.year))
         #expect(
             months.map(\.value.text) == Array(repeating: "–", count: 8) + ["64", "71", "–", "–"]
@@ -33,7 +34,8 @@ struct PeriodPartKindTests {
     }
 
     @Test
-    func `an open calendar has its own hours, in a month only those of its days`() {
+    func `[SR-b220165ba282/AK-vtt4] [SR-b220165ba282/AK-sq4s] an open calendar has its own hours`()
+    {
         let weeks = scenario.parts(of: .other(training, .month))
         #expect(weeks.map(\.value.text) == ["3", "–", "–", "–", "–"])
         #expect(weeks[0].spoken == "Week 40, 1 to 4 October: 3 hours")

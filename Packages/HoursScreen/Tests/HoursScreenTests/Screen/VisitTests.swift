@@ -13,7 +13,7 @@ struct VisitTests {
     init() throws { journeys = try Journeys() }
 
     @Test
-    mutating func `the strip goes to the first week of a new target, stays there and comes home`()
+    mutating func `[SR-0894f59c5ad2/AK-ns61] the strip goes to a new target, stays and comes home`()
         throws
     {
         journeys.change()
@@ -165,7 +165,7 @@ struct VisitTests {
     }
 
     @Test(arguments: [0.1, 0.4, 1.2, 1.9])
-    mutating func `who closes the settings reads the present week, and the strip comes there`(
+    mutating func `[SR-0894f59c5ad2/AK-ndhz] who closes the settings reads the present week`(
         after: Double
     ) {
         journeys.change()
@@ -190,7 +190,7 @@ struct VisitTests {
     }
 
     @Test
-    mutating func `a change stays in place where the strip cannot or must not move`() {
+    mutating func `[SR-29bf303a5f31/AK-qnnr] a change stays in place where nothing may move`() {
         var (held, calm, closed, large) = (journeys, journeys, journeys, journeys)
         held.screen.scroll(.touched(0), at: start)
         calm.screen.reducesMotion = true

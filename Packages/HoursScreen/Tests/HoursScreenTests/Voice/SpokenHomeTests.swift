@@ -29,7 +29,7 @@ struct SpokenHomeTests {
                 "October: actual 37.5 hours, target 158.4 hours, target up to today 72 hours",
                 "October: 60 percent on site",
                 "2026: actual 37.5 hours, target 1,879.2 hours, target up to today 1,476 hours",
-                "2026: 60 percent on site", "Training, \(week): 2 hours",
+                "2026: 60 percent on site", "\(week): Training 2 hours",
             ] + buttons
         )
         #expect(
@@ -84,7 +84,7 @@ struct SpokenHomeTests {
     }
 
     @Test
-    mutating func `what stands at the foot is apart from the figures`() throws {
+    mutating func `[SR-c7b9b036cd57/AK-s6xj] what stands at the foot is apart`() throws {
         scenario.memory.isStored = false
         let home = scenario.home(after: [.tap(.hours(.month))])
         let spoken = SpokenHome(home)

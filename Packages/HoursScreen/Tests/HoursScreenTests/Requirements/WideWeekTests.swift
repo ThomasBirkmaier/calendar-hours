@@ -35,7 +35,7 @@ struct WideWeekTests {
     }
 
     @Test
-    mutating func `the settings press them together where they lie across the window`() throws {
+    mutating func `[SR-217b0933ea38/AK-mq8d] [SR-217b0933ea38/AK-wrs2] the settings`() throws {
         try scenario.setTarget(40)
         #expect(!showsDays(in: 756, after: .tap(.settings(nil))))
         #expect(showsDays(in: 1_120, after: .tap(.settings(nil))))
@@ -74,7 +74,9 @@ struct WideWeekTests {
     }
 
     @Test
-    mutating func `[SR-b572f767c010/AK-g15g] an empty week has its reason in this place`() throws {
+    mutating func `[SR-b572f767c010/AK-g15g] [SR-7f2993126831/AK-gc08] an empty week says so`()
+        throws
+    {
         try scenario.setTarget(40)
         let next = scenario.figures(after: [.move(1)])?.week
         #expect(next?.difference == .nothing && next?.hours.target == .known("40"))

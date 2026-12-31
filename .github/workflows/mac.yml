@@ -1,6 +1,6 @@
 # Builds the app for the Mac, starts it, takes pictures of it and runs the UI tests, on a Mac of
 # GitHub that has macOS 27. Beside that, the whole gate runs there, with the parts that need Xcode,
-# and all tests, those of the app on an iPhone of the simulator.
+# and all tests, those of the app on an iPhone of the simulator and on the Mac.
 # Only a push to a branch below mac/ starts it: no pull request, no plan and not the main branch.
 name: Mac
 
@@ -70,7 +70,7 @@ jobs:
         run: |
           tools/install.sh
           tools/mac/effects.sh
-      - name: Run all tests, those of the app on an iPhone of the simulator
+      - name: Run all tests, those of the app on an iPhone of the simulator and on the Mac
         run: |
           DEVELOPER_DIR="/Applications/Xcode_$(<.xcode-version).app/Contents/Developer" \
             tools/evidence.sh

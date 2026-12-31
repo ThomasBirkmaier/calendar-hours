@@ -8,8 +8,8 @@ All of them open on the strip, so they look alike and lead back the same way.
 Above the strip almost nothing moves. The figure that is open gets its frame, the strip shows the time.
 
 - A chevron up stands 14 behind the name, with its middle 6.5 above the foot. While the list of all calendars or
-  the titles of a calendar or of work are open below, it is away, because these have the way back at their own
-  head. The frame stays.
+  the titles of a calendar or of work are open below, it is away, because these have the way back at the end
+  of their line. The frame stays, and a tap on another period [keeps them open](calendars.md).
 - "Target today 72" comes below the mark in `now`: 13 semibold in `soft`, foot at `RowHeights.note`. It is
   centred on the mark but stays between `left` and `hours`. It is there only for the present month or year, and
   not while titles are open below. On the way from an open week it comes while `Heights.narrowing` goes from 0.5
@@ -28,8 +28,7 @@ Above the strip almost nothing moves. The figure that is open gets its frame, th
   the way each of them takes as much of this room as it is open itself. So a tap on "59%" moves no row, though
   the hours of this month open with their rate.
 - The chevron down behind the target of the week goes, because the hint has been taken.
-- The line of the other calendars now has the hours of this month or year, and before them "Work", which
-  opens the titles of work with their hours, see [Work](calendars.md#work).
+- The line of the other calendars now has the hours of this month or year.
 - The strip has a frame around the same weeks, of the same kind as the one around the figure.
 
 On the strip an open month has the hours of its weeks in place of their dates, and an open year the hours

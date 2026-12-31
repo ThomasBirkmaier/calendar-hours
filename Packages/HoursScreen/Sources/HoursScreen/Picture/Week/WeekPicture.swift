@@ -1,9 +1,10 @@
+public import Foundation
 import HoursCore
 
 /// Draws the week above the strip: a line of its days, which open into rows with their events.
 ///
-/// It knows no time. All that moves follows from the pose, so a finger can stop and turn round
-/// everywhere, and between two weeks the picture is a mix of both.
+/// It knows no time but the one that it tells. All that moves follows from the pose, so a finger
+/// can stop and turn round everywhere, and between two weeks the picture is a mix of both.
 ///
 /// It is made from the strip below it. So both always show the same hours, also on the way to those
 /// of another reading, and beside days on site the line of the days has the scale of the strip.
@@ -12,14 +13,16 @@ import HoursCore
 public struct WeekPicture: Sendable {
     private let strip: StripPicture
     /// How the hours of the day are written.
-    private let clock: [String]
+    private let hours: [String]
     /// The light in which it is seen.
     private var light = Light.full
+    /// The time that it tells, which no week holds before `telling(_:)` sets it.
+    private var time = Date.distantPast
 
     /// Creates the picture above a strip.
     public init(above strip: StripPicture) {
         self.strip = strip
-        clock = strip.texts.formats.wholeHours
+        hours = strip.texts.formats.wholeHours
     }
 
     /// Returns the picture as it is seen in a light.
@@ -28,6 +31,13 @@ public struct WeekPicture: Sendable {
     public func lit(by light: Light) -> Self {
         var picture = self
         picture.light = light
+        return picture
+    }
+
+    /// Returns the picture with a line at the time that it is, in the row of today.
+    public func telling(_ time: Date) -> Self {
+        var picture = self
+        picture.time = time
         return picture
     }
 
@@ -51,6 +61,7 @@ public struct WeekPicture: Sendable {
         guard room.fits else { return WeekDrawing(marks: [], rows: [], note: nil) }
         let space = WeekSpace(pose, in: room)
         let ruler = Ruler(text: room.text, width: width)
+        let clock = WallClock(hours, at: time, strip.texts.facts.moment.clock)
         let change = WeekChange(at: pose.toldWeek)
         let pairs = pose.rowSources.map { source in
             WeekPair(of: source, above: strip, in: space, clock, ruler)
@@ -69,7 +80,7 @@ public struct WeekPicture: Sendable {
         }
         let scene = WeekScene(week, reading: event, in: space)
         let distance = abs(pose.toldWeek - Double(strip.present))
-        let marks = scene.marks(today: strip.today.weekday, distance, light)
+        let marks = scene.marks(today: strip.today.weekday, distance, clock, light)
         return WeekDrawing(
             marks: marks.filter(\.isSeen).map { $0.sharp(on: room.pixels) },
             rows: shown?.read.map { scene.rows($0, today: strip.today) } ?? [],

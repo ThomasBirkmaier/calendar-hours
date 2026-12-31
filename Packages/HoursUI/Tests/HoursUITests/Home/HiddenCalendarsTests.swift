@@ -97,13 +97,12 @@ struct HiddenCalendarsTests {
         let measures = test.measures
         let foot = measures.heights.calendars
         let name = CGRect(x: measures.columns.left, y: foot - 11, width: 40, height: 11)
-        func drawing(closing: Step?) -> Drawing {
+        func drawing(_ stage: OthersStage) -> Drawing {
             let view = OthersView(
                 name: "Week 2",
                 others: nil,
                 lineup: nil,
-                closing: closing,
-                stage: closing == nil ? .line : .list,
+                stage: stage,
                 measures: measures,
             ) {
                 Issue.record("Nobody has turned a page.")
@@ -112,7 +111,7 @@ struct HiddenCalendarsTests {
             }
             return Drawing(of: Board { view }, on: .white, width: 440, height: 860)
         }
-        #expect(drawing(closing: .tap(.others(.week))).isPainted(in: name))
-        #expect(!drawing(closing: nil).isPainted(in: name))
+        #expect(drawing(.list).isPainted(in: name))
+        #expect(!drawing(.line).isPainted(in: name))
     }
 }

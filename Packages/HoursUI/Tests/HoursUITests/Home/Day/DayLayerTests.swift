@@ -77,10 +77,15 @@ struct DayLayerTests {
             try #require(try test.openDay()), try Self.drawing(of: test, on: .white),
         )
         let row = CGRect(day.place.box).insetBy(dx: 14, dy: 6)
+        let now = try #require(try test.placeOfNow())
+        let (top, end) = (day.place.box.top + 5, 380.0)
         // The lines of the hours go on beside the sheet, but not on it.
-        let head = CGRect(x: 90, y: day.place.box.top + 5, width: 290, height: 2)
-        #expect(drawing.contents(of: head).allSatisfy { $0 == 255 })
-        #expect(week.contents(of: head).contains { $0 < 250 })
+        let besides = CGRect(x: now + 3, y: top, width: end - now - 3, height: 2)
+        #expect(drawing.contents(of: besides).allSatisfy { $0 == 255 })
+        #expect(week.contents(of: besides).contains { $0 < 250 })
+        // The line at the time that it is belongs to the day, so it stands on the sheet too.
+        let line = CGRect(x: now - 1, y: top, width: 2, height: 2)
+        #expect(drawing.contents(of: line).contains { $0 < 200 })
         let isPainted = drawing.contents(of: row).map { $0 < 120 }
         #expect(isPainted == week.contents(of: row).map { $0 < 120 } && isPainted.contains(true))
     }

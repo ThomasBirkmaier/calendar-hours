@@ -18,7 +18,7 @@ struct ListStopTests {
     }
 
     @Test(
-        arguments: [2, 5, 11, 13],
+        arguments: [2, 5, 11, 12],
         [CGSize(width: 440, height: 860), CGSize(width: 360, height: 640)],
     )
     func `every calendar has a box of its own on each page`(clubs: Int, size: CGSize) async throws {
@@ -28,7 +28,8 @@ struct ListStopTests {
         test.finish(.tap(.others(.week)))
         for _ in 0..<4 {
             let boxes = test.stops().filter { $0.element.tap?.isOfOthers == true }.map(\.box)
-            #expect(boxes.count == clubs + 1)
+            // The work comes first, and what closes the list comes last.
+            #expect(boxes.count == 1 + clubs + 1)
             #expect(boxes.allSatisfy { $0.width >= 24 && $0.height >= 24 })
             for (index, box) in boxes.enumerated() {
                 let others = boxes.dropFirst(index + 1).map(box.intersection)
@@ -38,23 +39,42 @@ struct ListStopTests {
         }
     }
 
-    @Test
-    func `the words for the calendars that a line leaves out open the list and close it`()
-        async throws
-    {
-        let test = try await Self.session(clubs: 9)
-        let rest = try #require(test.lineup(of: try test.figures())?.line?.rest)
-        let list = Tap.step(.tap(.others(.week)))
-        let last = try #require(test.stops().last { $0.element.tap?.isOfOthers == true })
-        #expect(rest.tap == list && last.element.tap == list && last.element.spoken == rest.spoken)
+    @Test(arguments: [1, 9])
+    func `the whole line is one button for the list, which comes in its place`(
+        clubs: Int
+    ) async throws {
+        let test = try await Self.session(clubs: clubs)
+        let others = { test.stops().filter { $0.element.tap?.isOfOthers == true } }
+        let line = try #require(others().first)
+        #expect(others().count == 1 && line.element.tap == .step(.tap(.others(.week))))
+        #expect(line.box.minX == 8 && line.box.maxX == 440 - 8)
+        if clubs > 1 {
+            let rest = try #require(test.lineup(of: try test.figures())?.line?.rest)
+            #expect(line.element.spoken.hasSuffix(rest.spoken))
+        }
         test.finish(.tap(.others(.week)))
-        let closing = try #require(test.stops().last { $0.element.tap?.isOfOthers == true })
-        #expect(closing.element.tap == list && closing.id == last.id)
+        let list = others()
+        #expect(list.last?.element.tap == .step(.close))
+        // VoiceOver goes on with the first one of the list, and back to the line.
+        #expect(line.id.next(in: test.stops().map(\.id)) == list.first?.id)
+        test.finish(.close)
+        #expect(list.last?.id.next(in: test.stops().map(\.id)) == line.id)
     }
 
-    @Test
-    func `a line with room for all calendars leads to no list`() async throws {
-        let test = try await Self.session(clubs: 1)
-        #expect(!test.stops().contains { $0.element.tap == .step(.tap(.others(.week))) })
+    @Test(arguments: [Period.Unit.week, .year])
+    func `beside open titles the line and what closes them share the row`(
+        unit: Period.Unit
+    ) async throws {
+        let test = try await Self.session(clubs: 2)
+        test.finish(.tap(.work(unit)))
+        let stops = test.stops().filter { $0.element.tap?.isOfOthers == true }
+        #expect(stops.map(\.element.tap) == [.step(.tap(.others(unit))), .step(.close)])
+        #expect(stops.map(\.element.disclosure) == [.open, nil])
+        #expect(stops[0].box.maxX == stops[1].box.minX && stops[1].box.maxX == 440 - 8)
+        #expect(stops[1].box.width == 56 && stops[0].box.minY == stops[1].box.minY)
+        // A finger finds both from a little above the row on.
+        let measures = test.measures
+        #expect(measures.boxOfClosing.contains(stops[1].box))
+        #expect(measures.boxOfRow(isClosable: true).contains(stops[0].box))
     }
 }

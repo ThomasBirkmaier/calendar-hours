@@ -1,8 +1,11 @@
 // Puts the results of the packages and of the UI tests into one JUnit file, which it prints.
-// Usage: node junit.js <test results of Xcode as JSON> <JUnit file of a package> …
+// Usage: node junit.js <test results of Xcode as JSON> … <JUnit file of a package> …
 import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 
-const [results, ...files] = process.argv.slice(2);
+const paths = process.argv.slice(2);
+const results = paths.filter((path) => path.endsWith(".json"));
+const files = paths.filter((path) => !path.endsWith(".json"));
 
 // XML has no form for most control characters, and Xcode colours some messages with them.
 const text = (value) =>
@@ -33,13 +36,15 @@ const outcome = (test) => {
   return `<failure message="${text([test.result, ...messagesOf(test)].join("\n"))}"/>`;
 };
 
-const suiteOfApp = () => {
-  const tests = JSON.parse(readFileSync(results, "utf8")).testNodes.flatMap((node) => casesOf(node));
+// Some UI tests run on two devices, so the name of the file tells them apart.
+const suiteOfApp = (file) => {
+  const name = `CalendarHoursUITests ${basename(file, ".json")}`;
+  const tests = JSON.parse(readFileSync(file, "utf8")).testNodes.flatMap((node) => casesOf(node));
   const lines = tests.map((test) => {
     const seconds = test.durationInSeconds ?? 0;
     return `<testcase classname="${text(test.suite)}" name="${nameOf(test)}" time="${seconds}">${outcome(test)}</testcase>`;
   });
-  return [`<testsuite name="CalendarHoursUITests" tests="${tests.length}">`, ...lines, "</testsuite>"];
+  return [`<testsuite name="${text(name)}" tests="${tests.length}">`, ...lines, "</testsuite>"];
 };
 
 // Swift gives the suite of every package the same name. The copy that is tested lies in a build folder
@@ -50,5 +55,5 @@ const suiteOfPackage = (file) => {
   return suite.replace(/name="[^"]*"/, `name="${name}"`);
 };
 
-const suites = [...files.map(suiteOfPackage), ...suiteOfApp()];
+const suites = [...files.map(suiteOfPackage), ...results.flatMap(suiteOfApp)];
 console.log(['<?xml version="1.0" encoding="UTF-8"?>', "<testsuites>", ...suites, "</testsuites>"].join("\n"));

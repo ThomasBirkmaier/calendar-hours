@@ -25,7 +25,7 @@ struct SmallView: View {
                     last(foot, at: Design.foot)
                 }
             } else if let note = page.note {
-                OnlyNote(note: note, foot: Design.name, rail: Design.week, measures: measures)
+                OnlyNote(note: note, foot: Design.name, rails: [Design.week], measures: measures)
             }
         }
     }
@@ -42,19 +42,13 @@ struct SmallView: View {
     }
 
     private func figure(_ glance: WidgetPage.Glance) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(verbatim: glance.figure ?? "")
-                .tracking(WidgetDesign.Size.tracking)
-                .lettering(WidgetDesign.Size.figure, .medium, glance.isFaint ? .soft : .ink)
-            if let unit = glance.unit {
-                Text(verbatim: unit)
-                    .lettering(WidgetDesign.Size.unit, .regular, .soft)
-                    .padding(.leading, Design.gap - WidgetDesign.Size.tracking)
-                    // In a week of a hundred hours the large figure gets smaller.
-                    .layoutPriority(1)
-            }
-        }
-        .minimumScaleFactor(Design.least)
+        WidgetFigure(
+            text: glance.figure ?? "",
+            number: nil,
+            unit: glance.unit,
+            isFaint: glance.isFaint,
+            look: .small,
+        )
         .stands(
             TextPlace(
                 foot: measures.height(of: Design.figure),
@@ -72,7 +66,7 @@ struct SmallView: View {
             WeekLineView(
                 line: week,
                 box: line(at: Design.week, height: Design.day),
-                hasLetters: false,
+                look: .plain,
                 grid: measures.grid,
             )
             .fills(CGRect(origin: .zero, size: measures.size))

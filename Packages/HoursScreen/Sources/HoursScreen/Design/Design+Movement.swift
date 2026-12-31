@@ -47,6 +47,14 @@ extension Design {
         static let memory = 0.1
     }
 
+    /// How the strip runs on after a hand that no scroll view follows.
+    enum Glide {
+        /// How long the push of the hand carries it on, in seconds of its speed.
+        static let reach = 0.34
+        /// The least and the most time after which a third of the way is left, in seconds.
+        static let memory = 0.16...0.55
+    }
+
     /// How long the numbers of the picture take to their goals, in seconds, and how far some of
     /// them swing.
     enum Movement {
@@ -123,7 +131,7 @@ extension Spring {
         case .opening, .page, .sheet:
             // Another arrangement comes as the days of the week do.
             Self(duration: Movement.opening, bounce: 0)
-        case .share, .monthOpen, .yearOpen, .monthShare, .yearShare:
+        case .share, .weekFramed, .monthOpen, .yearOpen, .monthShare, .yearShare:
             // The frame around a figure goes evenly from one to another one only with one spring.
             Self(duration: Movement.share, bounce: Movement.shareBounce)
         case .settings: Self(duration: Movement.settings, bounce: 0)

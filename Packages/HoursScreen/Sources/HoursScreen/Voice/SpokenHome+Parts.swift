@@ -58,29 +58,30 @@ extension SpokenHome {
             + (day.events.content ?? []).map { Element($0.spoken) }
     }
 
-    /// Returns the word for the work and all other calendars.
+    /// Returns the other calendars.
     ///
     /// - Parameters:
     ///   - others: The other calendars.
     ///   - line: The line of them that has room, or nil while none is seen.
-    ///   - hasWork: Whether the word for the work has room in front of them.
     ///   - opened: What the person has opened.
-    /// - Returns: The word and the calendars, also those for which the line has no room, each with
-    ///   its titles as long as they are open, and then what opens or closes the list. Where the
-    ///   person turns the pages of the calendars, only those of the page are there.
+    /// - Returns: The line as a single button, with the titles behind it that are open. In the open
+    ///   list it is the work and each calendar. What closes both comes last. Where the person turns
+    ///   the pages of the calendars, it is each one of the page and what leads to the next ones.
     static func elements(
         of others: OtherCalendars,
         showing line: OtherCalendars.Line?,
-        hasWork: Bool,
         _ opened: OpenedPage?,
     ) -> [Element] {
+        guard let step = others.step else {
+            return (line?.figures ?? others.all).map(Element.init)
+                + [line?.rest].compactMap(\.self).map(Element.init)
+        }
+        let closing = [others.closing].compactMap(\.self).map(Element.init)
+        guard !others.isListed else { return others.listed.map(Element.init) + closing }
         let titles: [Element] =
             if case .calendar(let page) = opened { elements(of: page) } else { [] }
-        let work = hasWork ? others.work : nil
-        let shown = others.turns == nil ? others.all : line?.figures ?? others.all
-        return [work].compactMap(\.self).flatMap { [Element($0)] + ($0.isOpen ? titles : []) }
-            + shown.flatMap { [Element($0)] + ($0.isOpen ? titles : []) }
-            + [others.closing ?? line?.rest].compactMap(\.self).map(Element.init)
+        let isOpen = others.opened != nil
+        return [Element(others.spoken(showing: line), step, isOpen: isOpen)] + titles + closing
     }
 
     /// Returns the titles of an other calendar or of the work, the open one with its days.

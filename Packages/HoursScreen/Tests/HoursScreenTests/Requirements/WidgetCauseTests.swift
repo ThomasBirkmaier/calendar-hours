@@ -16,7 +16,8 @@ struct WidgetCauseTests {
     private func onlyText(_ form: WidgetPage.Form) throws -> String? {
         let widget = try scenario.widget(form)
         let isAlone =
-            widget.rows.isEmpty && widget.age == nil && widget.spoken == widget.note?.spoken
+            widget.rows.isEmpty && widget.glass == nil && widget.weeks.isEmpty
+            && widget.age == nil && widget.spoken == widget.note?.spoken
         return isAlone ? widget.note?.text : nil
     }
 
@@ -33,7 +34,7 @@ struct WidgetCauseTests {
         #expect(try onlyText(form) == "Work calendar missing")
     }
 
-    @Test(arguments: [WidgetPage.Form.lockScreen, .roundMonth])
+    @Test(arguments: [WidgetPage.Form.lockScreen, .roundMonth, .roundWeek])
     mutating func `[SR-fa15447615b1/AK-rhd4] the round widget has room for fewer words`(
         form: WidgetPage.Form
     ) throws {
@@ -68,6 +69,29 @@ struct WidgetCauseTests {
     }
 
     @Test
+    mutating func `[SR-fa15447615b1/AK-qbp5] the Lock Screen says why the target is absent`()
+        throws
+    {
+        scenario.removeCalendar(Scenario.vacation)
+        let rectangle = try scenario.widget(.rectangle)
+        #expect(rectangle.rows.map(\.hours.text) == ["37.5"])
+        #expect(rectangle.rows.map(\.hours.behindActual) == ["h"])
+        #expect(rectangle.note?.short == "Calendar missing")
+        let widget = try scenario.widget(.lockScreen)
+        #expect(widget.glance?.figure == "37.5" && widget.glance?.cause == "Calendar missing")
+        #expect(widget.text == "37.5 h, calendar missing")
+        #expect(widget.longText == "This week 37.5 h, calendar missing")
+    }
+
+    @Test
+    mutating func `the Lock Screen keeps its target without a commute calendar`() throws {
+        scenario.removeCalendar(Scenario.commute)
+        let widget = try scenario.widget(.lockScreen)
+        #expect(widget.glance?.label == "/ 40" && widget.glance?.cause == nil)
+        #expect(widget.text == "This week 37.5 / 40" && widget.longText == nil)
+    }
+
+    @Test
     mutating func `[SR-fa15447615b1/AK-hsp1] without a commute calendar the target stays`() throws {
         let known = try scenario.widget(.medium).rows
         scenario.removeCalendar(Scenario.commute)
@@ -80,6 +104,27 @@ struct WidgetCauseTests {
         #expect(widget.rows.first?.week?.target == known.first?.week?.target)
         #expect(widget.rows.allSatisfy { $0.onSite?.rate.percent.content == nil })
         #expect(widget.rows.allSatisfy { $0.onSite?.rate.percent != .nothing })
+    }
+
+    @Test
+    mutating func `[SR-fa15447615b1/AK-w713] in the large widget as well`() throws {
+        scenario.removeCalendar(Scenario.commute)
+        let widget = try scenario.widget(.large)
+        let glass = try #require(widget.glass)
+        #expect(widget.note?.text == "Commute calendar missing")
+        #expect(glass.hours.text == "37.5" && glass.hours.behindActual == "/ 40")
+        #expect(glass.difference == "−2.5" && glass.hours.withCommute == nil)
+        #expect(glass.rateTitle == nil && glass.onSite?.rate.percent.content == nil)
+        #expect(widget.rows.map(\.hours.behindActual) == ["/ 176", "/ 2,088"])
+        #expect(widget.rows.allSatisfy { $0.onSite?.rate.percent.content == nil })
+        #expect(
+            widget.spoken == """
+                This week, 12 to 18 October: actual 37.5 hours, target 40 hours, \
+                2.5 hours under the target. Monday 8.5 hours, Tuesday 7.5 hours, \
+                Wednesday 8 hours, Thursday 7.25 hours, Friday 6.25 hours. \
+                Commute calendar missing: Commute
+                """
+        )
     }
 
     @Test

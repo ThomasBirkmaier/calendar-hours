@@ -1,8 +1,7 @@
 import HoursScreen
 import SwiftUI
 
-/// The other calendars: a line with some of them behind the word for the work, or the list
-/// of all.
+/// The other calendars: a line with some of them, or the list of the work and all of them.
 struct OthersView: View {
     /// The name of the period whose hours they show.
     let name: String
@@ -10,8 +9,6 @@ struct OthersView: View {
     let others: OtherCalendars?
     /// What has room in the line, or nil when there is nothing.
     let lineup: OthersLineup?
-    /// What closes the list, or nil while it is not open.
-    let closing: Step?
     /// What stands in their row.
     let stage: OthersStage
     /// Where everything stands.
@@ -40,7 +37,6 @@ struct OthersView: View {
             stage: stage,
             measures: measures,
             strength: strength,
-            take: take,
         )
         if let others {
             OthersList(
@@ -54,16 +50,17 @@ struct OthersView: View {
         }
         OthersHeader(
             name: name,
-            closing: closing,
-            isLeaving: closing == nil && lineup?.hasPeriod != true,
-            stage: stage,
+            isLeaving: !isListed && lineup?.hasPeriod != true,
             measures: measures,
             strength: strength,
-            take: take,
         )
-        .onChange(of: [isListed, isAtRest], initial: true) {
-            hasLine = !isListed || (hasLine && !isAtRest)
-            hasList = isListed || (hasList && !isAtRest)
-        }
+        OthersSign(isOpen: others?.closing != nil, measures: measures)
+            .opacity(others == nil ? 0 : 1)
+            .animation(.calm(Springs.sign), value: others == nil)
+            .opacity(strength)
+            .onChange(of: [isListed, isAtRest], initial: true) {
+                hasLine = !isListed || (hasLine && !isAtRest)
+                hasList = isListed || (hasList && !isAtRest)
+            }
     }
 }

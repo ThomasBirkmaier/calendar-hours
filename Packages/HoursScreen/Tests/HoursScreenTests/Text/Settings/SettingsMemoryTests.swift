@@ -94,4 +94,15 @@ struct SettingsMemoryTests {
         try scenario.apply(scenario.goal.toggle.change)
         #expect(scenario.goal.goal?.text == "45%")
     }
+
+    @Test
+    mutating func `[SR-cd9996d11564/AK-q3rc] only the last of two targets comes back`() throws {
+        try scenario.setTarget(32, from: Month(3, of: 2_027))
+        try scenario.apply(scenario.targets.rows[1].removal?.change)
+        try scenario.apply(scenario.targets.rows.last?.removal?.change)
+        #expect(rows == ["At first: 40\u{202F}h"])
+        try scenario.apply(button(after: 4.9).change)
+        #expect(rows == ["At first: 40\u{202F}h", "Mar 2027: 32\u{202F}h"])
+        #expect(button(after: 4.9).text == "Add a change")
+    }
 }

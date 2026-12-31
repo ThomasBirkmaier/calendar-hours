@@ -21,60 +21,56 @@ struct SpokenTitlesTests {
         scenario.add("Focus", on: Day(2, 10, 2_026), at(8)..<at(12))
     }
 
-    /// Returns what VoiceOver comes to from the first of the calendars on.
-    private func elements(after steps: Step..., hasWork: Bool = true) -> [SpokenHome.Element] {
-        let page = scenario.home(after: steps)
-        let figures = SpokenHome(page, hasWork: hasWork).figures
-        return Array(figures.drop { !$0.spoken.hasPrefix("Work,") && !$0.spoken.hasPrefix("Lei") })
+    /// Returns what VoiceOver comes to from the line of the calendars on.
+    private func elements(after steps: Step...) -> [SpokenHome.Element] {
+        SpokenHome(scenario.home(after: steps)).calendars
     }
 
     @Test
     func `[SR-c7b9b036cd57/AK-m7hm] a title is spoken with its hours`() {
         let elements = elements(after: Self.leisure)
         #expect(
-            elements.map(\.spoken).prefix(5) == [
-                "Work, October", "Leisure, October: 13.5 hours", "Fishing, 11.5 hours",
-                "Concert, Friday, 23 October, 2 hours", "Study, October: 2 hours",
+            elements.map(\.spoken).prefix(4) == [
+                "Leisure, October: 13.5 hours", "Fishing, 11.5 hours",
+                "Concert, Friday, 23 October, 2 hours", "Close the titles",
             ]
         )
-        #expect(elements[2].tap == .step(.title(EventTitle("Fishing"))))
-        let states = elements.prefix(5).map { $0.disclosure?.words }
-        #expect(states == ["Closed", "Open", "Closed", "Closed", "Closed"])
+        #expect(elements[1].tap == .step(.title(EventTitle("Fishing"))))
+        #expect(elements.prefix(4).map(\.disclosure) == [.open, .closed, .closed, nil])
     }
 
     @Test
     func `the days of the open title follow it`() {
         let elements = elements(after: Self.leisure, .title(EventTitle("Fishing")))
         #expect(
-            elements.map(\.spoken)[2...6] == [
+            elements.map(\.spoken)[1...5] == [
                 "Fishing, 11.5 hours", "Saturday, 3 October: Fishing from 06:00 to 09:45",
                 "Saturday, 10 October: Fishing from 06:00 to 10:00",
                 "Saturday, 17 October: Fishing from 06:00 to 09:45",
                 "Concert, Friday, 23 October, 2 hours",
             ]
         )
-        #expect(elements[2].disclosure == .open && elements[3...5].allSatisfy { $0.tap == nil })
+        #expect(elements[1].disclosure == .open && elements[2...4].allSatisfy { $0.tap == nil })
     }
 
     @Test
-    func `the only title is a text, and those of the work follow their word`() {
+    func `the only title is a text, and those of the work follow its hours`() {
         let elements = elements(after: .tap(.hours(.month)), Self.work)
         #expect(
             elements.map(\.spoken).prefix(5) == [
-                "Work, October", "Focus, 8 hours", "Thursday, 1 October: Focus from 08:00 to 12:00",
-                "Friday, 2 October: Focus from 08:00 to 12:00", "Leisure, October: 13.5 hours",
+                "Work, October: 8 hours", "Focus, 8 hours",
+                "Thursday, 1 October: Focus from 08:00 to 12:00",
+                "Friday, 2 October: Focus from 08:00 to 12:00", "Close the titles",
             ]
         )
-        #expect(elements[0].disclosure == .open && elements[0].tap == .step(Self.work))
+        #expect(elements[0].disclosure == .open && elements[0].tap == .step(.tap(.others(.month))))
         #expect(elements[1].tap == nil && elements[1].disclosure == nil)
     }
 
     @Test
-    func `the word for the work is spoken only while it stands on the screen`() {
-        let hidden = elements(after: Self.leisure, hasWork: false)
-        #expect(hidden == Array(elements(after: Self.leisure).dropFirst()))
+    func `the work is spoken only while it stands on the screen`() {
         let steps: [[Step]] = [
-            [], [.tap(.others(.week))], [.tap(.others(.month))], [.tap(.hours(.week))],
+            [], [.tap(.hours(.week))], [.tap(.hours(.month))], [Self.leisure],
             [.tap(.attendance(.month))], [.tap(.settings(nil))],
         ]
         let pages = steps.map { SpokenHome(scenario.home(after: $0)) }
@@ -85,11 +81,14 @@ struct SpokenTitlesTests {
         for spoken in pages + windows {
             #expect(!spoken.elements.contains { $0.spoken.hasPrefix("Work") })
         }
+        #expect(elements(after: .tap(.others(.month))).first?.spoken == "Work, October: 8 hours")
     }
 
     @Test
-    func `a month without events says so behind the word for the work`() {
+    func `a month without events says so behind the hours of the work`() {
         let elements = elements(after: Self.work, .move(1))
-        #expect(elements.map(\.spoken).prefix(2) == ["Work, November", "No events"])
+        #expect(
+            elements.map(\.spoken).prefix(2) == ["Work, November: 0 hours", "No events"]
+        )
     }
 }

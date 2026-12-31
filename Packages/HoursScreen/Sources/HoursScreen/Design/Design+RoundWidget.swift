@@ -1,5 +1,5 @@
 extension Design {
-    /// The round widget of the month.
+    /// The round widgets with several periods.
     enum RoundWidget {
         /// From how many hours on they have no decimal place, because it has no room there.
         ///

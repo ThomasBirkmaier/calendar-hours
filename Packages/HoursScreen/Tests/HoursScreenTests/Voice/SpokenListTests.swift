@@ -13,38 +13,44 @@ struct SpokenListTests {
         }
     }
 
-    /// Returns what opens or closes the list, once the person has done some steps
-    /// and the line has room for one calendar.
-    private func ways(after steps: Step...) -> [SpokenHome.Element] {
+    /// Returns the line, or what it has opened, from the first of its elements on, once the person
+    /// has done some steps and the line has room for one calendar.
+    private func elements(after steps: Step...) -> [SpokenHome.Element] {
         let page = scenario.home(after: steps)
-        return SpokenHome(page, showing: page.figures?.others?.lines.last).elements
-            .filter { element in
-                if case .step(.tap(.others)) = element.tap { true } else { false }
-            }
-    }
-
-    private func way(_ words: String, _ unit: Period.Unit) -> SpokenHome.Element {
-        SpokenHome.Element(TapText(words, .step(.tap(.others(unit)))))
+        return SpokenHome(page, showing: page.figures?.others?.lines.last).calendars
     }
 
     @Test
-    func `the way into the list stands behind the calendars, and in its place the way out`() throws
-    {
-        #expect(ways() == [way("2 more calendars", .week)])
-        #expect(ways(after: .tap(.others(.week))) == [way("Close the list", .week)])
-        let page = scenario.home(after: [])
-        let line = page.figures?.others?.lines.last
-        let spoken = SpokenHome(page, showing: line).elements.map(\.spoken)
-        let last = try #require(spoken.lastIndex { $0.hasPrefix("Training, This week") })
-        #expect(spoken[last + 1] == "2 more calendars")
+    func `the line is one button, which says all that stands in it`() {
+        let line = elements()
+        #expect(
+            line.map(\.spoken) == ["This week, 12 to 18 October: Choir 2 hours, 2 more calendars"]
+        )
+        #expect(line.first?.tap == .step(.tap(.others(.week))) && line.first?.disclosure == .closed)
     }
 
     @Test
-    func `it leads to the list of the open month, also from the events of a calendar`() {
+    func `the open list has the work, all calendars and then the way out`() {
+        let list = elements(after: .tap(.others(.week)))
+        let week = "This week, 12 to 18 October"
+        #expect(
+            list.map(\.spoken) == [
+                "Work, \(week): 0 hours", "Choir, \(week): 2 hours", "Study, \(week): 2 hours",
+                "Training, \(week): 2 hours", "Close the list",
+            ]
+        )
+        #expect(list.last?.tap == .step(.close))
+        #expect(list.dropLast().allSatisfy { $0.disclosure == .closed })
+    }
+
+    @Test
+    func `an open calendar is the line, which leads back to the list of the same month`() {
         let choir = Step.tap(.other(CalendarID("Choir"), .month))
-        #expect(ways(after: .tap(.hours(.month))) == [way("2 more calendars", .month)])
-        #expect(ways(after: choir) == [way("2 more calendars", .month)])
-        #expect(ways(after: .tap(.hours(.week))).isEmpty)
+        let line = elements(after: choir)
+        #expect(line.first?.spoken == "Choir, October: 2 hours")
+        #expect(line.first?.tap == .step(.tap(.others(.month))) && line.first?.disclosure == .open)
+        #expect(line.contains { $0.spoken == "Close the titles" && $0.tap == .step(.close) })
+        #expect(elements(after: .tap(.hours(.week))).allSatisfy { $0.tap != .step(.close) })
     }
 
     @Test(arguments: [(Period.Unit.week, "Week 11"), (.month, "March"), (.year, "2025")])
@@ -54,13 +60,10 @@ struct SpokenListTests {
     ) throws {
         let empty = Step.visit(week: Weeks.number(of: Day(12, 3, 2_025)))
         let list = Step.tap(.others(unit))
-        #expect(ways(after: list, empty) == [way("Close the list", unit)])
         let others = try #require(scenario.others(after: list, empty))
         #expect(others.all.isEmpty && others.lines.isEmpty && others.page { _ in true } == nil)
-        #expect(others.closing?.text == name)
-        // Then only the word for the work stands beside an open month or year.
-        #expect(scenario.others(after: list, empty, list)?.all.isEmpty != false)
-        #expect(ways(after: list, empty, list).isEmpty)
-        #expect(ways(after: empty).isEmpty)
+        #expect(others.closing?.text == name && others.closing?.spoken == "Close the list")
+        #expect(others.listed.map(\.id) == [.work])
+        #expect(scenario.others(after: list, empty, .close) == nil)
     }
 }

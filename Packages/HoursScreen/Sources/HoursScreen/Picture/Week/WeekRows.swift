@@ -1,3 +1,5 @@
+import HoursCore
+
 /// What has room in the rows of a week: the hours above them, the names of the events and what
 /// stands beside these, each with how much of it is seen.
 ///
@@ -25,9 +27,9 @@ extension WeekRows {
     /// - Parameters:
     ///   - week: The days and their events.
     ///   - space: The room of an arrangement.
-    ///   - clock: How each hour of the day is written.
+    ///   - clock: Tells the time and how each hour is written.
     ///   - ruler: Tells the widths of the texts.
-    init(_ week: WeekTimes, in space: RowSpace, _ clock: [String], _ ruler: Ruler) {
+    init(_ week: WeekTimes, in space: RowSpace, _ clock: WallClock, _ ruler: Ruler) {
         let scale = TimeScale(hours: week.hours(besides: space.usual), places: space.times)
         let names =
             space.isWide
@@ -35,6 +37,7 @@ extension WeekRows {
             : EventNames(week.days, on: scale, ruler)
         // Where the days always stand, so does the scale. An opened week without an event has none.
         let hasTimes = space.isWide || week.hasEvents
+        let hasRow = { (day: Day) in week.days.contains { $0.day == day && $0.hasRow } }
         days = zip(week.days, names.names)
             .map { day, names in
                 let hasWords = day.dayOff.isEmpty && !week.isEmpty
@@ -52,8 +55,9 @@ extension WeekRows {
                 RowFrame.Row(height: day.hasRow ? 1 : 0, seen: day.hasRow ? 1 : 0)
             },
             hours: scale.hours,
-            times: hasTimes ? WeekChange.Seen.all(Self.times(on: scale, clock, ruler)) : [],
+            times: hasTimes ? WeekChange.Seen.all(Self.times(on: scale, clock.hours, ruler)) : [],
             seen: hasTimes ? 1 : 0,
+            now: hasTimes && hasRow(clock.day) && scale.hours.contains(clock.hour) ? 1 : 0,
         )
     }
 

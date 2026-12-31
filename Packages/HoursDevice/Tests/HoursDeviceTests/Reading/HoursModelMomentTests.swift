@@ -77,6 +77,33 @@ struct HoursModelMomentTests {
     }
 
     @Test
+    func `[SR-f782e2/AK-qccx] the time goes on with each minute, and nothing is read`() async throws
+    {
+        let (minute, start) = (DayClock.current.time(on: .wednesday, 8, 1), Date.now)
+        // It is a second and a half before this minute.
+        let followed = try FollowedModel(
+            timeZone: { .current },
+            now: { minute - 1.5 + Date.now.timeIntervalSince(start) },
+        )
+        #expect(followed.model.time < minute)
+        let reads = try await followed.untilSilence()
+        for await time in Observations({ followed.model.time }) where time >= minute { break }
+        #expect(
+            followed.model.time.timeIntervalSince(minute).truncatingRemainder(dividingBy: 60) == 0
+        )
+        #expect(await followed.source.reads == reads)
+    }
+
+    @Test
+    func `the time is right at once when the app comes to the front`() throws {
+        let time = Mutex(DayClock.current.time(on: .wednesday, 8))
+        let followed = try FollowedModel(timeZone: { .current }, now: { time.withLock(\.self) })
+        time.withLock { $0 += 630 }
+        followed.model.refresh()
+        #expect(followed.model.time == DayClock.current.time(on: .wednesday, 8, 10))
+    }
+
+    @Test
     func `midnight changes today, and the figures stay`() async throws {
         let time = Mutex(DayClock.berlin.time(on: .wednesday, 23, 59))
         let followed = try FollowedModel(timeZone: { .berlin }, now: { time.withLock(\.self) })

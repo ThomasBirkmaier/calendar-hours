@@ -22,7 +22,10 @@ struct DateFormatTests {
         ("en_GB", ["19 – 25 Oct", "28 Sep – 4 Oct", "28 Dec – 3 Jan"]),
         ("en_US", ["Oct 19 – 25", "Sep 28 – Oct 4", "Dec 28 – Jan 3"]),
     ])
-    func `the days of a week name each month once`(locale: String, texts: [String]) {
+    func `[SR-475354f2ee89/AK-bk07] the days of a week name each month once`(
+        locale: String,
+        texts: [String],
+    ) {
         let days = [Day(19, 10, 2_026), Day(28, 9, 2_026), Day(28, 12, 2_026)]
         #expect(days.map { format(locale).dates($0...$0.advanced(by: 6)) } == texts)
     }

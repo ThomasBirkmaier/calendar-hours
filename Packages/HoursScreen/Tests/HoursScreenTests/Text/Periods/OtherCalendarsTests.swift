@@ -77,6 +77,9 @@ struct OtherCalendarsTests {
         #expect(scenario.others(after: next) == nil)
         let others = try #require(scenario.others(after: open, next))
         #expect(others.all.map(\.name) == ["Training"] && others.all.map(\.hours) == [.nothing])
+        // The list that takes the place of its titles marks it there as well.
+        let list = scenario.others(after: open, next, .tap(.others(.week)))
+        #expect(list?.all.map(\.isMarked) == [true])
     }
 
     @Test
@@ -103,7 +106,7 @@ struct OtherCalendarsTests {
         try screen.take(.tap(#require(taps.last)), at: start)
         let onWay = scenario.home(on: screen, at: start + 0.1).figures
         #expect(onWay?.others == nil && onWay?.coveredOthers?.name.period.unit == unit)
-        #expect(onWay?.coveredOthers?.all.map(\.id) == unit.map { _ in [training] })
+        #expect(onWay?.coveredOthers?.all.map(\.id) == unit.map { _ in [.calendar(training)] })
         let rest = scenario.home(on: screen, at: start + 9).figures
         #expect(rest?.others == nil && rest?.coveredOthers == nil)
     }

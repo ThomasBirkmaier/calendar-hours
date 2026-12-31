@@ -124,7 +124,9 @@ struct HoursModelTests {
     }
 
     @Test
-    func `another time zone, in which the days are counted then`() async throws {
+    func `[SR-711d4f855784/AK-s9w2] another time zone, in which the days are counted then`()
+        async throws
+    {
         let zone = TravellingZone(.berlin)
         let travelling = try FollowedModel { zone.current }
         await travelling.untilReading()

@@ -33,7 +33,7 @@ struct TargetsPageTests {
     }
 
     @Test
-    mutating func `[SR-b330488915bd/AK-fwtv] the first target fills the week in which it is set`()
+    mutating func `[SR-b330488915bd/AK-fwtv] [SR-c70b3ebf8bbf/AK-yns7] the first target is 40 h`()
         throws
     {
         // It is a Saturday, and most days of this week lie in December.

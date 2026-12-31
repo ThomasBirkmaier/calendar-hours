@@ -23,15 +23,4 @@ struct RoomInLineTests {
         #expect(way > 2 * OthersRow.side)
         #expect(Self.rest(of: way) < 2 * OthersRow.side)
     }
-
-    @Test
-    func `the work comes once the calendars behind it are out of its place`() async throws {
-        let test = try TestSession()
-        await test.follow()
-        test.finish(.tap(.hours(.month)))
-        let work = try #require(try test.figures().others?.work)
-        let way = OthersRow.width(of: work, text: 1, test.session.widths)
-        #expect(way > 2 * OthersRow.side)
-        #expect(Self.rest(of: way) < 2 * OthersRow.side)
-    }
 }

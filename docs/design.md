@@ -94,9 +94,9 @@ greys have equal parts of red, green and blue. The contrast is that on `ground`,
   these are not used and the sheet is `pane`. The package knows only the tone `pane`: the view paints it
   in `paneBelowGlass` while there is glass, and in `pane` without it.
 - `now` stands for now, never for bad: the cursor on the present week, the mark and the date of today, the
-  target up to today, and the present week when the glass is elsewhere. No figure of hours is red. It
-  switches and never fades into another colour. The dot of a red calendar can be as red as `now`. It stands
-  before a name, among other dots.
+  line at the time that it is, the target up to today, and the present week when the glass is elsewhere. No
+  figure of hours is red. It switches and never fades into another colour. The dot of a red calendar can be
+  as red as `now`. It stands before a name, among other dots.
 - The colours of a person's calendars appear as dots before the name: 8.8 in the settings, 8 in the opened
   list and, where no list opens, in page and sheet on a Mac. Nowhere else.
 - `rim` lies inside the edge of such a dot, over its colour, so that a white calendar is seen in the light and
@@ -222,10 +222,10 @@ the glass of the system, see [Window on a Mac](design/mac-window.md).
 1. the runner over the strip, see [Strip](design/strip.md),
 2. the buttons at the bottom, see [Home](design/home.md),
 3. the panel of rules, see [Causes, notices and rules](design/states.md),
-4. the round widgets of the Lock Screen, with `AccessoryWidgetBackground()`.
+4. the week that is read in the large widget, where it is drawn, see [Widgets](design/widgets.md#large-378--394).
 
-Rows, blocks, frames, settings, widgets of the Home Screen, the sheet with the events of a day and the one
-button of the page without access are not glass. No glass has a tint, not even "Done".
+Rows, blocks, frames, settings, all other widgets, the sheet with the events of a day and the
+one button of the page without access are not glass. No glass has a tint, not even "Done".
 
 ## Movement
 

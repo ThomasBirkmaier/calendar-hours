@@ -48,7 +48,7 @@ struct DayRecordTests {
     }
 
     @Test
-    mutating func `only the day an event starts on is recorded`() throws {
+    mutating func `[SR-35dc69d63569/AK-xhxq] only the day an event starts on is recorded`() throws {
         scenario.assign(.commute, to: Scenario.commute)
         scenario.add("Train", on: .monday, at(23)..<at(25), in: Scenario.commute)
         scenario.add("Project", on: .wednesday, at(22)..<at(26))

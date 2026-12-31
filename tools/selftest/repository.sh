@@ -85,14 +85,42 @@ seed: true
 
 Seed.
 MD
-change_targets() {
-  local file
-  for file in spec/system-requirement/*.md; do
-    sed 's/version: n2:[0-9a-f]*/version: n2:0000000000000000/' "${file}" >seed.md
-    mv seed.md "${file}"
-  done
+# The new elements are drafts, because an approved one may not change at all.
+leave_outdated_relation() {
+  cat >spec/need/N-5eed5eed5eed.md <<'MD'
+---
+id: 5eed5eed-5eed-4eed-8eed-5eed5eed5eed
+type: need
+status: draft
+title: Seed
+---
+
+Seed.
+MD
+  cat >spec/system-requirement/SR-5eed5eed5eee.md <<'MD'
+---
+id: 5eed5eed-5eed-4eed-8eed-5eed5eed5eee
+type: system-requirement
+status: draft
+title: Seed
+rationale: Seed.
+requirement-type: functional
+acceptance-criteria:
+  - { key: seed, text: Seed. }
+refines:
+  - { id: 5eed5eed-5eed-4eed-8eed-5eed5eed5eed, version: n2:0000000000000000, title: Seed }
+---
+
+The system shall seed.
+MD
 }
-accepts_after requirements "relations to elements that changed" "" change_targets
+accepts_after requirements "a relation to an element that changed" "" leave_outdated_relation
+change_approved() {
+  local file
+  for file in spec/need/*.md; do printf '\nSeed.\n' >>"${file}"; done
+}
+refuses_after requirements "an approved element that changed" "element.changed-since-status" \
+  change_approved
 
 if [[ "${SYSTEM}" == Darwin ]]; then version=.xcode-version; else version=.swift-version; fi
 refuses toolchain "another compiler" "error: expected" "${version}" <<<"0.0.0"

@@ -1,6 +1,5 @@
 import HoursScreen
 import Observation
-import QuartzCore
 import SwiftUI
 
 /// Tells the session what the scroll view of the strip does, whose part a `StripHand` plays on a
@@ -122,7 +121,7 @@ final class StripScroll {
         offset = Self.middle
         position.scrollTo(x: Self.middle)
         // Otherwise the next finger could come first and take the way to the middle for its own.
-        CATransaction.flush()
+        Self.sendOff()
     }
 
     deinit {

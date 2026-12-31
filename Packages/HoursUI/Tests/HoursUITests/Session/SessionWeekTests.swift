@@ -1,4 +1,5 @@
 import HoursCore
+import HoursDevice
 import Testing
 
 @testable import HoursScreen
@@ -38,6 +39,7 @@ struct SessionWeekTests {
         let session = office.session
         let pose = session.screen.pose(at: clock.now)
         let above = WeekPicture(above: session.picture)
+            .telling(session.model.time)
             .drawing(
                 pose,
                 in: session.screen.room,
@@ -46,6 +48,17 @@ struct SessionWeekTests {
                 width: session.widths.width(of:in:),
             )
         #expect(try office.drawing().marks == above.marks)
+    }
+
+    @Test
+    func `[SR-f782e2/AK-qccx] the line at the time that it is goes on with the time`() async throws
+    {
+        await test.follow()
+        test.finish(.tap(.hours(.week)))
+        let first = try #require(try test.placeOfNow())
+        test.clock.go(on: 3_600)
+        test.session.model.refresh()
+        #expect(try #require(try test.placeOfNow()) > first)
     }
 
     @Test

@@ -23,6 +23,9 @@ extension Wording {
 
         /// Returns a time on another day than the one that is on show, such as “Mon 22:00”.
         static func time(_ time: String, on day: String) -> String { "\(day) \(time)" }
+        static func spokenHours(_ hours: String, on day: String, isOnSite: Bool) -> String {
+            "\(day) \(hours)" + (isOnSite ? " on site" : "")
+        }
         static func spokenEvent(_ title: String, _ start: String, _ end: String) -> String {
             "\(title) from \(start) to \(end)"
         }

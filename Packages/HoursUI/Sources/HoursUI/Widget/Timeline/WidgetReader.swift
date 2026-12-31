@@ -10,6 +10,8 @@ struct WidgetReader: Sendable {
     let source: any CalendarSource
     /// Returns the settings as they are now.
     let settings: @Sendable () -> SettingsDocument
+    /// Returns the week that somebody has chosen last in the large widget, or nil without one.
+    let choice: @Sendable () -> WeekChoice?
     /// Returns the time and the clock of the device.
     let now: @Sendable () -> (time: Date, clock: DayClock)
     /// How the device writes numbers, dates and times.
@@ -20,7 +22,7 @@ struct WidgetReader: Sendable {
         let (time, clock) = now()
         let moment = Moment(at: time, clock: clock, access: source.access)
         let facts = Facts(nil, by: settings(), at: moment)
-        return entries(form, of: WidgetSchedule(readingAt: time, clock: clock), facts)[0]
+        return entries(form, of: schedule(form, at: time, clock), facts)[0]
     }
 
     /// Looks at the calendars and returns what a widget shows from now on.
@@ -30,7 +32,7 @@ struct WidgetReader: Sendable {
     @concurrent
     func timeline(_ form: WidgetPage.Form) async -> Timeline<HoursEntry> {
         let (time, clock) = now()
-        let schedule = WidgetSchedule(readingAt: time, clock: clock)
+        let schedule = schedule(form, at: time, clock)
         let choices = settings()
         let snapshot = await source.snapshot(of: [schedule.days], clock: clock)
         let facts = Facts(
@@ -41,6 +43,20 @@ struct WidgetReader: Sendable {
         return Timeline(
             entries: entries(form, of: schedule, facts),
             policy: .after(schedule.nextReading),
+        )
+    }
+
+    private func schedule(
+        _ form: WidgetPage.Form,
+        at time: Date,
+        _ clock: DayClock,
+    ) -> WidgetSchedule {
+        let weeks = form.listedWeeks
+        return WidgetSchedule(
+            readingAt: time,
+            clock: clock,
+            listing: weeks,
+            choice: weeks > 0 ? choice() : nil,
         )
     }
 

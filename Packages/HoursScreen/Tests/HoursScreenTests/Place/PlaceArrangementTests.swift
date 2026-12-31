@@ -29,7 +29,6 @@ struct PlaceArrangementTests {
         #expect(screen.place.open == nil && open(screen) == .hours(.week))
         for other in [
             Place.Open.hours(.month), .hours(.year), .attendance(.week), .remaining,
-            .other(Self.training, .year),
         ] {
             // The hours of the week lead back from all else, and by themselves do nothing.
             for step in [Step.tap(other), .tap(other), .tap(other), .tap(.hours(.week))] {
@@ -39,6 +38,31 @@ struct PlaceArrangementTests {
             screen.take(.tap(.hours(.week)), at: start)
             #expect(screen.place.open == nil && open(screen) == .hours(.week))
         }
+    }
+
+    @Test(arguments: [756.0, 1_120])
+    func `a calendar stays open for the hours of another length and closes for its own`(
+        width: Double
+    ) {
+        var screen = screen(width, after: [.tap(.other(Self.training, .year))])
+        for (hours, next) in [
+            (Period.Unit.month, Place.Open.other(Self.training, .month)),
+            (.month, .other(Self.training, .week)), (.week, .hours(.week)),
+        ] {
+            screen.take(.tap(.hours(hours)), at: start)
+            #expect(open(screen) == next)
+        }
+        #expect(screen.place.open == nil)
+    }
+
+    @Test
+    func `the calendar that a list marks is read in a wide window`() {
+        let calendar = Place.Open.other(Self.training, .month)
+        var screen = screen(440, after: [.tap(calendar), .tap(.others(.month))])
+        screen.adapt(to: .window(1_120), at: start)
+        #expect(open(screen) == calendar && screen.rest.calendar == 1 && screen.rest.list == 0)
+        screen.take(.tap(calendar), at: start)
+        #expect(open(screen) == .hours(.month))
     }
 
     @Test
@@ -132,8 +156,9 @@ struct PlaceArrangementTests {
             screen.take(step, at: start)
             #expect(screen.place.open == open && screen.place.day == today)
         }
-        screen.take(.tap(.hours(.month)), at: start)
-        screen.take(.frame(.week), at: start)
+        for step in [Step.close, .tap(.hours(.month)), .frame(.week)] {
+            screen.take(step, at: start)
+        }
         #expect(screen.place.open == nil && screen.rests(soonAfter: start))
     }
 }

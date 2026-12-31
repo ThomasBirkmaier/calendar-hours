@@ -45,9 +45,12 @@ public struct Pose: Hashable, Sendable {
     /// How far the titles of an other calendar or of the work are open, from 0 to 1.
     public internal(set) var events = 0.0
 
+    /// How far the list or the titles of a calendar belong to the week, from 0 to 1, so that its
+    /// hours have a frame.
+    var weekFramed = 0.0
     /// How far a figure of the month is open and how far one of the year, each from 0 to 1.
     ///
-    /// The one of the hours stays open below a list of the other calendars and below one of them.
+    /// The one of the hours stays open below the list of the calendars and below one of them.
     var monthOpen = 0.0
     var yearOpen = 0.0
     /// How far a figure of either of them is open, also while the month gives way to its year.
@@ -185,10 +188,14 @@ extension Pose {
             case .year: Self.zooms.upperBound
             }
         show(place.open)
+        if let shown = place.calendarOnStrip {
+            calendar = 1
+            calendars = CalendarMix(of: shown)
+        }
         show(place.period(.year))
         // Where the days of the week stand, they show the events of a calendar, and all calendars
         // have a place of their own.
-        if arrangement.isWide { (events, list) = (0, 0) }
+        if arrangement.isWide { (events, list, weekFramed) = (0, 0, 0) }
     }
 
     /// Lets the picture show what is open.
@@ -201,12 +208,12 @@ extension Pose {
         case .hours(.week): opening = 1
         case .attendance, .remaining: (share, monthShare, yearShare) = (1, monthOpen, yearOpen)
         case .settings: settings = 1
-        case .others: list = 1
-        case .work: events = 1
-        case .other(let shown, _):
+        case .others(let unit):
+            list = 1
+            weekFramed = unit == .week ? 1 : 0
+        case .work(let unit), .other(_, let unit):
             events = 1
-            calendar = 1
-            calendars = CalendarMix(of: shown)
+            weekFramed = unit == .week ? 1 : 0
         case .hours, nil: break
         }
     }

@@ -53,12 +53,12 @@ flowchart LR
    call. It looks a second time when the store changes meanwhile, so an access that ends or a
    calendar that goes never leaves zero hours behind, but a cause.
 2. `Reading(snapshot, settings)` evaluates it. A changed setting evaluates the same snapshot again,
-   without another look at the calendars. `CalendarUse(snapshot)` says how long each calendar has been used. No
-   figure depends on it: `Facts` take it only for the settings, which offer all calendars by it. `HoursModel`
-   makes it with each look, away from the main actor, and it changes together with the reading of that look.
-3. `HoursModel` keeps the newest reading. It reads again after a change of the calendars, the day, the
-   time zone or the days on show, and joins changes that come within 0.1 s. A reading covers whole
-   years: today's year and that of the period on show, each with the year before and after it.
+   without another look at the calendars. `CalendarUse(snapshot)` says how long each calendar has been
+   used. No figure depends on it: `Facts` take it only for the settings, which offer all calendars by it.
+   `HoursModel` makes it with each look, away from the main actor, together with the reading.
+3. `HoursModel` keeps the newest reading, and the `time` for the line of now. It reads again after a
+   change of the calendars, the day, the time zone or the days on show, and joins changes within 0.1 s. A
+   reading covers whole years: today's and that of the period on show, each with the ones beside it.
 4. `Screen` is a value with the whole state of the screen. Only steps, touches and the next page of the list
    of calendars change it, and new facts, which close what they do not know any more.
 5. `HomePage` holds every text of the screen, `StripPicture` and `WeekPicture` every mark. The page is
@@ -247,24 +247,24 @@ same rules: `marks` beside the glass in quiet tones, `runner` in the glass in fu
 
 `Session` owns the screen, the model and the settings. Every touch, step and reading changes the
 screen in its `change`, which notes the moment, tells `StripLanding` and the model, and lets the frames
-run until everything rests. What runs for long hangs on `.task` of the root
-view and ends with it. After an `await`, a cancelled task changes nothing.
+run until everything rests. What runs for long hangs on `.task` of the root view and ends with it. After
+an `await`, a cancelled task changes nothing.
 
 ## Widgets
 
 The provider in `HoursUI` reads EventKit itself and merges the settings of the app group with those that
 iCloud has brought to the device, because the app may not have run for days. `WidgetPage` is a value
 like `HomePage`: its rows bring the same lines and marks, for the week the `WeekLine` of its days.
-`WidgetSchedule` plans an entry for now, for the time from which the figures are old, and for each new
-day, week and month until the end of the next month, so a widget moves on without a new reading.
+`WidgetSchedule` plans entries for now, for the time from which the figures are old, for tomorrow, and for
+each new week and month until the end of the next month, so a widget moves on without a new reading.
 
-No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on
-the desktop, figures older than two hours show their time, with the weekday when it was another day
-of this week and with the date from the next week on. The Lock Screen has no room for it. The app asks
-for a reload after each change, at most once in a second, and when it leaves the foreground. A setting
-from another device reaches the widget at its next reading. Filled and outlined carry the meaning,
-because the system tints widgets, and what is open is cut out and not painted. The small and the round
-widgets show a `Glance` of a page: of the week, or of the month for somebody who chooses that widget.
+No change of a calendar wakes a widget. It reads every 30 minutes at best. On the Home Screen and on the
+desktop, figures older than two hours show their time, with the weekday or the date when it was another
+day. The app asks for a reload after each change, at most once in a second, and when it leaves the
+foreground. A setting from another device reaches the widget at its next reading. Filled and outlined
+carry the meaning, because the system tints widgets, and what is open is cut out and not painted. The
+small widgets and the round one of the week show a `Glance` of a page, the other round ones a `Tally`. In
+the large one a tap on a `Week` runs the App Intent `ReadWeek`, which keeps a `WeekChoice` on this device.
 
 ## Accessibility
 
@@ -279,7 +279,7 @@ figures. Its parts are lists as well, for large text and VoiceOver: `PeriodPart`
 | --- | --- | --- |
 | rules, texts, movement, picture | on values, with invented calendars, and with random touches in any order | Linux and Mac, every line of `HoursCore` and `HoursScreen` |
 | reading, settings, access | with an invented source and storage | Mac |
-| a criterion "shows …" | on `HomePage`, with the reference in the name; one UI test for each surface compares what is spoken with the same `HomePage` | Linux; simulator |
+| a criterion | with the reference in the name: one about a rule on the evaluation, one that says "shows …" on `HomePage`, for each figure at least once; one UI test for each surface compares what is spoken with the same `HomePage` | Linux; simulator |
 | rate of frames, touch on glass, iCloud, reload of widgets | by hand on devices, noted with device and version | before a release |
 
 A passed test is evidence for a criterion only when the surface exists and its UI test passes. UI

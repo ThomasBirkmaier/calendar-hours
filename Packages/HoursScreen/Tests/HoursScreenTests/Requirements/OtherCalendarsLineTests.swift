@@ -50,22 +50,24 @@ struct OtherCalendarsLineTests {
     }
 
     @Test
-    func `[SR-a12787a3bdfc/AK-s3gt] a tap on their number shows all of them`() throws {
+    func `[SR-a12787a3bdfc/AK-s3gt] a tap on the line shows all of them`() throws {
         #expect(scenario.others()?.closing == nil)
-        let step = try #require(line(of: 2)?.rest?.step)
+        let step = try #require(scenario.others()?.step)
         let others = try #require(scenario.others(after: step))
         #expect(others.all.count == 5 && others.all.allSatisfy { $0.hours.content != nil })
         let closing = try #require(others.closing)
         #expect(closing.text == "This week" && closing.spoken == "Close the list")
         #expect(scenario.others(after: step, closing.step) == scenario.others())
-        // The events of a calendar take the place of the list, which cannot be closed then.
-        #expect(scenario.others(after: step, week("Choir"))?.closing == nil)
+        // From the titles of a calendar it leads to the same place.
+        let titles = try #require(scenario.others(after: step, week("Choir"))?.closing)
+        #expect(titles.spoken == "Close the titles" && titles.step == .close)
+        #expect(scenario.others(after: step, week("Choir"), titles.step) == scenario.others())
     }
 
     @Test
-    func `beside an open month their number shows all of them in this month`() throws {
+    func `beside an open month the line shows all of them in this month`() throws {
         let month = Step.tap(.hours(.month))
-        let step = try #require(line(of: 2, after: month)?.rest?.step)
+        let step = try #require(scenario.others(after: month)?.step)
         let others = try #require(scenario.others(after: month, step))
         let closing = try #require(others.closing)
         #expect(others.name.title == "October" && closing.text == "October")

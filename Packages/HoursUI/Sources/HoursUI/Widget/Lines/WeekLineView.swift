@@ -7,41 +7,25 @@ import SwiftUI
 struct WeekLineView: View {
     /// Between the last day and the rail.
     private static let gap = 3.0
-    /// The notches begin this far outside the days.
-    private static let start = 2.5
-    private static let notch = 3.0
 
     /// The days and the target.
     let line: WeekLine
     /// Where the days lie in the widget, all the way to the end of the scale.
     let box: CGRect
-    /// Whether each day has its letter.
-    let hasLetters: Bool
+    /// The measures and the tones.
+    let look: WeekLook
     /// The pixels of the screen.
     let grid: PixelGrid
     @Environment(\.palette)
     private var palette
 
-    private var filled: [WeekLine.Block] { line.blocks.filter(\.isFilled) }
-    private var outlined: [WeekLine.Block] { line.blocks.filter { !$0.isFilled } }
-
     var body: some View {
-        ZStack {
-            Board {
-                DayBlocks(blocks: filled, isOutline: false, grid: grid)
-                    .fill(palette.color(of: .site))
-                    .fills(box)
-                // What lies behind the widget shows through the letters.
-                letters(of: filled).blendMode(.destinationOut)
+        Board {
+            ForEach(line.blocks) { block in
+                let day = block.box(on: box, air: look.air, grid)
+                WidgetDay(block: block, size: day.size, look: look, grid: grid).fills(day)
             }
-            .compositingGroup()
-            Board {
-                DayBlocks(blocks: outlined, isOutline: true, grid: grid)
-                    .fill(palette.color(of: .home), style: FillStyle(eoFill: true))
-                    .fills(box)
-                letters(of: outlined).foregroundStyle(palette.color(of: .ink))
-                target
-            }
+            target
         }
     }
 
@@ -51,11 +35,11 @@ struct WeekLineView: View {
             Rectangle().fill(palette.color(of: .rail)).fills(rail(to: box.minX + box.width * place))
             Notches(
                 place: place,
-                start: Double(box.height).half + Self.start,
-                length: Self.notch,
+                start: Double(box.height).half + look.start,
+                length: look.notch,
                 grid: grid,
             )
-            .fill(palette.color(of: .ink))
+            .fill(palette.color(of: look.target))
             .fills(box)
         }
     }
@@ -65,15 +49,5 @@ struct WeekLineView: View {
         let isEmpty = line.blocks.isEmpty
         let first = box.minX + (isEmpty ? 0 : box.width * line.filled + Self.gap)
         return grid.level(box.midY, from: first, to: end, width: LineWidth.fine)
-    }
-
-    @ViewBuilder
-    private func letters(of blocks: [WeekLine.Block]) -> some View {
-        if hasLetters {
-            ForEach(blocks) { block in
-                let day = block.box(on: box, grid)
-                if day.width >= DayLetter.room { DayLetter(block: block, box: day) }
-            }
-        }
     }
 }
