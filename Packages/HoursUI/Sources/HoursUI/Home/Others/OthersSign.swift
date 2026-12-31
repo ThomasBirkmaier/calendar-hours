@@ -29,6 +29,8 @@ struct OthersSign: View {
         CrossShape(turn: isOpen ? 1 : 0)
             .stroke(palette.color(of: isOpen ? .ink : .soft), style: Self.line)
             .animation(.calm(Springs.sign), value: isOpen)
+            // Only its lines turn little by little. Its place is that of the moment.
+            .geometryGroup()
             .allowsHitTesting(false)
             .fills(box)
     }

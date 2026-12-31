@@ -102,9 +102,9 @@ struct OthersListTests {
         let study = try #require(try test.figures().others).all[1]
         let cell = CGRect(test.measures.cells[2])
         // Below the feet of the letters, where only a name with a long letter reaches as well.
-        let line = CGRect(x: cell.minX + 16, y: cell.midY + 5 + 4, width: 24, height: 2)
+        let line = CGRect(x: cell.minX + 16, y: cell.midY + 5 + 4, width: 24, height: 3)
         let dark = { [self] in
-            try drawing().contents(of: line).count { $0 < 128 }
+            try drawing().contents(of: line).count { $0 < 200 }
         }
         #expect(try dark() < 24)
         test.finish(study.step)
