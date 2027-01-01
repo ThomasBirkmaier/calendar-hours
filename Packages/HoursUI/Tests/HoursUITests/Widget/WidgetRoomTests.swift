@@ -46,8 +46,10 @@ struct WidgetRoomTests {
     }
 
     @Test(arguments: [(321.0, 324.0), (364, 382), (378, 394), (382, 400)])
-    func `the large widget is always arranged at the same height`(width: Double, height: Double) {
-        let room = WidgetRoom(of: CGSize(width: width, height: height), in: .large)
+    func `a large widget is always arranged at the same height`(width: Double, height: Double) {
+        let size = CGSize(width: width, height: height)
+        let room = WidgetRoom(of: size, in: .large)
+        #expect(WidgetRoom(of: size, in: .weeks) == room)
         #expect(abs(room.size.height - 394) < 0.001)
         #expect(abs(room.size.width * room.part - width) < 0.001)
         #expect(abs(room.size.height * room.part - height) < 0.001)

@@ -120,6 +120,8 @@ calendar missing". Its longest words fit into the 332 of this line.
 The [large widget](widgets.md#large-378--394) has neither the rate on its glass nor the column beside the month
 and the year, so the hours of both have the whole width.
 
+The widget of [seven weeks](widgets.md#seven-weeks-378--394) has columns and bars of one tone and no rate anywhere.
+
 The [widget of the month](widgets.md#this-month-small) shows the hours, with the target at 0.94 as in
 the medium one.
 

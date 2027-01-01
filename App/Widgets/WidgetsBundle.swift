@@ -7,6 +7,7 @@ import WidgetKit
 struct WidgetsBundle: WidgetBundle {
     var body: some Widget {
         HoursWidget()
+        SevenWeeksWidget()
         OnSiteWidget()
         PeriodsWidget()
     }

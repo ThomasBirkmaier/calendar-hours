@@ -26,7 +26,7 @@ struct WidgetView: View {
     /// What lies behind everything, which is nothing where the system gives the ground itself.
     private var ground: AnyShapeStyle {
         if shape.isOnWallpaper || mode == .vibrant { return AnyShapeStyle(.clear) }
-        guard shape == .large else { return AnyShapeStyle(palette.card) }
+        guard shape.isLarge else { return AnyShapeStyle(palette.card) }
         return AnyShapeStyle(LargeDesign.ground(palette))
     }
 
@@ -35,9 +35,9 @@ struct WidgetView: View {
             if shape == .line { line } else { picture }
         }
         .environment(\.palette, palette)
-        // The large widget has several elements, because its weeks are buttons.
-        .accessibilityElement(children: shape == .large ? .contain : .ignore)
-        .accessibilityLabel(shape == .large ? "" : page.spoken)
+        // A large widget has several elements, because its weeks are buttons.
+        .accessibilityElement(children: shape.isLarge ? .contain : .ignore)
+        .accessibilityLabel(shape.isLarge ? "" : page.spoken)
         .containerBackground(ground, for: .widget)
     }
 
@@ -67,6 +67,11 @@ struct WidgetView: View {
         case .medium: MediumView(page: page, measures: measures)
         case .large:
             LargeView(
+                page: page,
+                measures: WidgetMeasures(size: size, grid: grid, drawn: .large),
+            )
+        case .weeks:
+            SevenWeeksView(
                 page: page,
                 measures: WidgetMeasures(size: size, grid: grid, drawn: .large),
             )

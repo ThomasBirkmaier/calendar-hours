@@ -8,7 +8,7 @@ struct WidgetMeasures {
     struct Drawn {
         /// The small and the medium one.
         static let usual = Self(height: WidgetDesign.height, side: WidgetDesign.side)
-        /// The large one.
+        /// The large ones.
         static let large = Self(height: LargeDesign.height, side: LargeDesign.side)
 
         /// Its height.

@@ -81,7 +81,7 @@ extension WidgetPage.Row {
         case .medium:
             [Self(ofWeek: week, in: form, facts, formats)]
                 + all(in: .large, around: day, facts, formats)
-        case .large:
+        case .large, .sevenWeeks:
             [month, year].map { Self(PeriodRow(of: $0, .nothing, facts, formats)) }
         case .month:
             [month].compactMap { Self(ofOneThing: $0, in: form, facts, formats) }

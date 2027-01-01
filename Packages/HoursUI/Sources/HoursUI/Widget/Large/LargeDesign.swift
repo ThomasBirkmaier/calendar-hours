@@ -111,9 +111,11 @@ enum LargeDesign {
     }
 
     /// Returns the middle of the days of a week.
+    ///
+    /// A column never stands in this widget, so it counts as the week on the glass.
     static func middle(of place: WidgetPage.Week.Place) -> Double {
         switch place {
-        case .glass: Day.middle
+        case .glass, .column: Day.middle
         case .row(let index): List.first + Double(index) * List.pitch
         }
     }

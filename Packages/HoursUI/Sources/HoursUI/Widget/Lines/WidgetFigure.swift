@@ -19,7 +19,14 @@ struct WidgetFigure: View {
             unit: LargeDesign.Figure.unit,
             gap: LargeDesign.Figure.gap,
         )
-        /// The attendance rate beside them.
+        /// The hours above the columns of the widget of seven weeks.
+        static let weeks = Self(
+            size: WeeksDesign.Figure.size,
+            tracking: WeeksDesign.Figure.tracking,
+            unit: WeeksDesign.Figure.unit,
+            gap: WeeksDesign.Figure.gap,
+        )
+        /// The attendance rate beside those on the glass.
         static let rate = Self(
             size: LargeDesign.Figure.rate,
             tracking: LargeDesign.Figure.rateTracking,

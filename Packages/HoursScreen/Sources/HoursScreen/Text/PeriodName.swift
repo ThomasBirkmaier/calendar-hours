@@ -48,7 +48,7 @@ public struct PeriodName: Hashable, Sendable {
 
     /// Returns the number of a week in the year that its Thursday lies in, as calendars with weeks
     /// from Monday count.
-    private static func number(of week: Period) -> Int {
+    static func number(of week: Period) -> Int {
         let thursday = Weeks.thursday(of: Weeks.number(of: week.days.lowerBound))
         let year = Period(.year, containing: thursday)
         return year.days.lowerBound.distance(to: thursday) / daysInWeek + 1

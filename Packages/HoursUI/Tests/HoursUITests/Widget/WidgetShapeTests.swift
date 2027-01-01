@@ -23,12 +23,19 @@ struct WidgetShapeTests {
     }
 
     @Test
+    func `the widget of seven weeks has an arrangement of its own for them`() {
+        #expect(WidgetShape.large.form(of: .weeks) == .sevenWeeks)
+        #expect(WidgetShape.weeks.form(of: .hours) == .sevenWeeks)
+    }
+
+    @Test
     func `the system colours all widgets of the Lock Screen and no other one`() {
-        let shapes = [WidgetShape.small, .medium, .large, .rectangle, .circle, .line]
-        #expect(shapes.map(\.isOnWallpaper) == [false, false, false, true, true, true])
+        let shapes = [WidgetShape.small, .medium, .large, .weeks, .rectangle, .circle, .line]
+        #expect(shapes.map(\.isOnWallpaper) == [false, false, false, false, true, true, true])
         let forms: [WidgetPage.Form] = [
-            .small, .medium, .large, .rectangle, .lockScreen, .lockScreen,
+            .small, .medium, .large, .sevenWeeks, .rectangle, .lockScreen, .lockScreen,
         ]
         #expect(shapes.map { $0.form(of: .hours) } == forms)
+        #expect(shapes.filter(\.isLarge) == [.large, .weeks])
     }
 }

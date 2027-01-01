@@ -79,13 +79,14 @@ struct WidgetVoiceTests {
     }
 
     @Test
-    mutating func `a week in the list speaks its dates and its hours`() throws {
+    mutating func `[SR-c7b9b036cd57/AK-bhzz] an earlier week speaks its dates and its hours`()
+        throws
+    {
         scenario.today = Day(13, 1, 2_027)
         scenario.addWork(from: Day(4, 1, 2_027), 38, 30)
-        #expect(
-            try scenario.widget(.large).list.first?.spoken
-                == "Week 1, 4 to 10 January: actual 38.5 hours, target 36 hours"
-        )
+        let words = "Week 1, 4 to 10 January: actual 38.5 hours, target 36 hours"
+        #expect(try scenario.widget(.large).list.first?.spoken == words)
+        #expect(try scenario.widget(.sevenWeeks).weeks.dropLast().last?.spoken == words)
     }
 
     @Test

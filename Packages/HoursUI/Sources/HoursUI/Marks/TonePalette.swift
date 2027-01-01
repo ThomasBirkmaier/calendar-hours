@@ -103,6 +103,8 @@ struct TonePalette: Equatable {
     /// Whether nothing but its strength tells a tone from another, so that a word has to be cut out
     /// of what is filled.
     var isOfOneColor: Bool { isOnWallpaper || isWithoutHue }
+    /// Whether the person asks for more contrast.
+    var hasMoreContrast: Bool { contrast == .increased }
     /// The background of everything.
     var ground: Color { color(of: Self.ground) }
     /// The background of a widget.

@@ -4,13 +4,14 @@ public import HoursCore
 ///
 /// The day is that of the entry, not that of the reading. So “This week” is the week in which
 /// somebody looks at the widget. A tap opens the app, except on a week in the list of the large
-/// one.
+/// one and on a column of the widget of seven weeks.
 public struct WidgetPage: Hashable, Sendable {
     /// The week, and in the medium widget below it the month and the year, or the periods of a
     /// widget that tells of one thing.
     ///
-    /// The large widget has the month and the year alone, below its weeks. There is none when the
-    /// calendars leave every figure open or the figures no longer last.
+    /// The large widget and that of seven weeks have the month and the year alone, below their
+    /// weeks. There is none when the calendars leave every figure open or the figures no longer
+    /// last.
     public let rows: [Row]
     /// The one figure of a small widget or of the round one of the week, or nil without a row and
     /// for a widget with several.
@@ -18,11 +19,16 @@ public struct WidgetPage: Hashable, Sendable {
     /// The figures of a round widget with several periods, or nil without a row and for any other
     /// one.
     public let tally: Tally?
-    /// What stands on the glass of the large widget, or nil without a figure and for any other one.
+    /// What the large widget says of the week on its glass and that of seven weeks above its
+    /// columns, or nil without a figure and for any other one.
     public let glass: Glass?
     /// The week on the glass of the large widget and those of the list below it, from the top to
-    /// the bottom, or none as well.
+    /// the bottom, or the columns of the widget of seven weeks from the left to the right, or none
+    /// as well.
     public let weeks: [Week]
+    /// The days of the week that is read in the widget of seven weeks, or none as well and for a
+    /// week that is off as a whole.
+    public let days: [DayBar]
     /// Why figures are absent, or nil when nothing is wrong.
     public let note: Note?
     /// When the calendars were read, or nil as long as the figures are not old.
@@ -38,8 +44,8 @@ public struct WidgetPage: Hashable, Sendable {
     /// The same with more words for a line that has room for them, or nil without any: the name of
     /// the week before such hours, or the role of the calendar in a cause that stands there alone.
     public let longText: String?
-    /// What VoiceOver speaks for the whole widget, in the large one for the glass alone, because
-    /// its weeks and its rows speak for themselves.
+    /// What VoiceOver speaks for the whole widget, in the large one and in that of seven weeks
+    /// for the week that is read alone, because their weeks and their rows speak for themselves.
     public let spoken: String
 
     /// Creates the page of an entry.
@@ -72,14 +78,14 @@ public struct WidgetPage: Hashable, Sendable {
         let reading = isAged ? later.reading.content : nil
         let time = reading.map { Self.age(of: $0.snapshot, later, formats) }
         age = time
-        let present = day.map { Period(.week, containing: $0) }
-        let week = form == .large ? present.map { entry.chosenWeek ?? $0 } : nil
-        let list = week.map { Week.all(reading: $0, later, formats) } ?? []
+        let week = day.flatMap { form.week(readOn: $0, choosing: entry.chosenWeek) }
+        let list = week.map { Week.all(in: form, reading: $0, later, formats) } ?? []
         let onGlass = week.map { read in
-            Glass(of: read, line: list.first?.line, age: time, later, formats)
+            Glass(of: read, line: list.first(where: \.isRead)?.line, age: time, later, formats)
         }
         glass = onGlass
         weeks = list
+        days = form == .sevenWeeks ? week.map { DayBar.all(in: $0, later) } ?? [] : []
         spoken = Wording.Voice.sentences(
             (onGlass?.sentences ?? shown.flatMap(\.sentences))
                 + [words?.spoken, time?.spoken].compactMap(\.self)

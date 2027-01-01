@@ -22,7 +22,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Holiday calendar | A calendar with the calendar role holidays. |
 | Hours of a title | The time within a period that is covered by at least one event of a calendar with this title; for the work calendar, by at least one work event with it. All-day events do not count. |
 | Hours summary | The actual hours and the target hours of a period side by side. |
-| Large widget | The widget in the large square size that the operating system offers for the Home Screen of the iPhone. |
+| Large widget | The widget with a list of weeks in the large square size that the operating system offers for the Home Screen of the iPhone. |
 | Left-out calendar | A calendar in the device calendar without a calendar role that the user has left out. The app shows it only in the settings. |
 | Medium widget | The widget in the medium of the sizes that the operating system offers. |
 | Missing calendar | A calendar with a calendar role that the device calendar does not hold. The requirements state by what the app finds it on a device. |
@@ -55,6 +55,7 @@ These terms have exactly one meaning in the requirements under `spec/`. Numbers 
 | Week | Monday 00:00 to Sunday 24:00. |
 | Weekday | A day from Monday to Friday. |
 | Weekly target | The hours that the user sets as the working time of a week without days off. |
+| Widget of seven weeks | The calm widget in the large square size that the operating system offers for the Home Screen of the iPhone. It shows the current week and the six weeks before it as columns. |
 | Wide window | A window of the app on a Mac that has room for the days of the selected week, whatever number is open. Only the open settings can take their place. The [design](design/mac.md#rule) states from which width on. |
 | Work calendar | A calendar with the calendar role work. “The work calendar” means all of them, if there are several. |
 | Work event | A timed event in the work calendar. |
