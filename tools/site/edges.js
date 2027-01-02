@@ -6,7 +6,7 @@ let bad = 0;
 const is = (what, good, more = '') => (good || bad++, console.log(`${good ? 'ok   ' : 'BAD  '}${what}${good || more === '' ? '' : ': ' + more}`));
 // texts that lie over one another, that leave the window or a part of the page that is not to be left
 const faults = () => {
-  const out = [], seen = [...document.querySelectorAll('h1,h2,.lead,.top a,.name,.caption b,.hint,.calendar>.days .day>p,.key li,.key p,.app,.numbers label b,.numbers label span,.tip,.source p,.widgets p,.facts p,.facts li,.get li,.get>p,footer>*')]
+  const out = [], seen = [...document.querySelectorAll('h1,h2,.lead,.top a,.name,.caption b,.hint,.calendar>.days .day>p,.key li,.key p,.app,.numbers label b,.numbers label span,.tip,.source p,.widgets p,.facts p,.facts li,.get>*,footer>*')]
     .filter(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(e => {
       const r = document.createRange(); r.selectNodeContents(e);
       const rects = e.matches('.app') ? [e.getBoundingClientRect()] : [...r.getClientRects()].filter(b => b.width > 1);
@@ -61,9 +61,8 @@ const faults = () => {
     const found = await page.evaluate(() => {
       const css = (s, pseudo) => getComputedStyle(document.querySelector(s), pseudo), ground = css('html').backgroundColor, out = [];
       const edge = c => parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none' && c.borderTopColor !== ground;
-      for (const s of ['.calendar .ev.work', '.glass', '.key .home']) if (!edge(css(s))) out.push(s + ' has no edge');
+      for (const s of ['.calendar .ev.work', '.glass', '.key .home', '.store']) if (!edge(css(s))) out.push(s + ' has no edge');
       for (const s of ['.key .site', '.key .way', '.calendar>.days .now', '.view .site .work', '#part', '.slab.site b', '.ride']) if (css(s).backgroundColor === ground || css(s).backgroundColor === 'rgba(0, 0, 0, 0)') out.push(s + ' is empty');
-      if (css('.get .now', '::before').backgroundColor === ground) out.push('now is empty');
       const [a, b] = ['#o-start', '#o-week'].map(s => { const l = document.querySelector(s).parentElement; return [l, l.querySelector('b')].map(e => { const c = getComputedStyle(e); return c.outlineStyle + c.borderTopWidth + c.boxShadow + c.backgroundColor; }).join(); });
       if (a === b) out.push('the chosen name looks like the others');
       return out.join(' | ');

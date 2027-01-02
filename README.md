@@ -20,7 +20,7 @@ See week, month and year against your weekly target, and your share of days on s
 
 **[Homepage](https://thomasbirkmaier.github.io/calendar-hours/)** &nbsp;·&nbsp; [Privacy](https://thomasbirkmaier.github.io/calendar-hours/privacy.html) &nbsp;·&nbsp; [Build it](#build-it) &nbsp;·&nbsp; [Look inside](#look-inside) &nbsp;·&nbsp; [License](#license)
 
-Not out yet: a closed test is running, the App Store comes next. For iOS 27 and macOS 27 or later.
+**[Download on the App Store](https://apps.apple.com/app/id6851829435)**, for iOS 27 or later. The Mac app follows soon.
 
 ## See what a number is made of
 
