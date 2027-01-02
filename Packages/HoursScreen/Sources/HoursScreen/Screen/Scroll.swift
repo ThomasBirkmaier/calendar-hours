@@ -15,6 +15,11 @@ public enum Scroll: Hashable, Sendable {
     ///
     /// It also follows a trackpad or a wheel that takes hold of it, because no finger lies there.
     case lifted
+    /// A hand has let go of it with a speed, in points in a second, and no momentum moves it on.
+    ///
+    /// This is so on a Mac, where the strip finds its own way to its rest. The report of the rest
+    /// follows at once.
+    case thrown(speed: Double)
     /// It has come to rest, and no finger is on it any more.
     ///
     /// This follows every touch, even when a step or another finger has taken the strip meanwhile.

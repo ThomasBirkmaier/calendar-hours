@@ -10,12 +10,14 @@ import Testing
 @Suite("What the bar and the menus know of the window", .timeLimit(.minutes(1)))
 struct WindowStateTests {
     private let test: TestSession
-    private let window = WindowState()
+    private let clock = WaitClock()
+    private let window: WindowState
     /// The content of the window.
     private let host: NSHostingView<MainWindow>
 
     init() throws {
         test = try TestSession()
+        window = WindowState(clock: clock)
         host = NSHostingView(rootView: MainWindow(session: test.session, window: window))
         host.frame = CGRect(x: 0, y: 0, width: 440, height: 860)
     }
@@ -36,8 +38,27 @@ struct WindowStateTests {
         test.session.take(.move(2))
         test.rest()
         try await draw()
+        try await clock.go(on: .milliseconds(250))
         #expect(window.bar.figures?.week.name.title == "Week 4")
         #expect(window.bar.figures?.today?.isAhead == false)
+    }
+
+    // The system lays the whole bar out anew for each name, which is too slow for each picture.
+    @Test
+    func `while weeks race past, the bar keeps its week and names the one that stays`()
+        async throws
+    {
+        await test.follow()
+        try await draw()
+        for _ in 1...3 {
+            test.session.take(.move(1))
+            test.rest()
+            try await draw()
+            try await clock.go(on: .milliseconds(200))
+            #expect(window.bar.figures?.week.name.title == "This week")
+        }
+        try await clock.go(on: .milliseconds(50))
+        #expect(window.bar.figures?.week.name.title == "Week 5")
     }
 
     // Without access there are no columns to wait for: the page is there at once.
@@ -47,7 +68,7 @@ struct WindowStateTests {
     ) async throws {
         let later = try SettingsDocument.later()
         let told = try TestSession(access: access) { $0 = $0.merged(with: later) }
-        let state = WindowState()
+        let state = WindowState(clock: ContinuousClock())
         let view = NSHostingView(rootView: MainWindow(session: told.session, window: state))
         view.frame = CGRect(x: 0, y: 0, width: 440, height: 860)
         if access == .granted { await told.follow() }

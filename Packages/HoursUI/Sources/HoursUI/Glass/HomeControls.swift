@@ -16,8 +16,8 @@ struct HomeControls: View {
             Color.clear
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                .onChange(of: figures, initial: true) { bar.figures = $1 }
-                .onDisappear { bar.figures = nil }
+                .onChange(of: figures, initial: true) { bar.show($1) }
+                .onDisappear { bar.show(nil) }
         } else {
             BottomBar(figures: figures, take: take)
         }
